@@ -30,4 +30,5 @@ tablet remote or the website), the version, and how to reproduce it.
 Personal data is involved only in a narrow way (see https://nulljsfx.tech/privacy/): the project
 keeps no accounts and no user data. If a report shows a breach of personal data, it is handled as
 the privacy page and the GDPR require, including a notice to the Hellenic Data Protection
-Authority within 72 hours where needed.
+Authority within 72 hours where needed. The steps are the breach plan shared by all of Christos Koulaxizis's
+projects (BREACH-2, see `NULL_JSFX_BIBLE.md` V.5).
