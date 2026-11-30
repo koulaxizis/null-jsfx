@@ -2821,3 +2821,10 @@ entry and the Bible delta.
 - **Tests:** run after publishing: 19 assets attached; the catalog's sha256 of the 18 other assets match GitHub's digests; `hub/tests/release_smoke.sh 4.2.1` ok; the JSFX zip (913 files) carries the v4.2.1 footer; nulljsfx.tech shows v4.2.1 and "Released: 28/11/26", and all 18 `releases/latest/download/` links name assets of 4.2.1 (each answers 302 to the file); the F-Droid index (GitHub Pages copy; the workers.dev address is not reachable from the session) lists Remote for DAWs and Remote for Mixers at 4.2.1 (40201).
 - **Files:** this Bible (VI.3, Part X).
 - **Version:** v4.2.1.
+
+### 2026-11-30 · Hub: Tauri 2.13 and cookie 0.18.3
+- **Why:** the weekly dependency check (2026-11-30) found Tauri 2.13.0 and wry 0.58 (released 2026-11-28) and RUSTSEC-2026-0594 in `cookie` 0.18.2, which Tauri pulls in. The Hub is not affected: the advisory covers private cookies added after `fork()`, and the Hub uses neither. Christos approved the update on a decision card.
+- **What:** lockfile only (`Cargo.toml` already asks for `2`): `tauri` 2.13.0, `tauri-build` 2.8.0, `tauri-plugin` 2.8.0, `tauri-utils` 2.11.0, `wry` 0.58.2, `webkit2gtk` 3.0.0 (still WebKitGTK 4.1 and GTK 3, so the Linux build packages and the .deb dependencies do not change), `gtk` 0.19, `glib` 0.22 (which drops GHSA-wrw7-89jp-8q8g and the unmaintained `proc-macro-error`), `cookie` 0.18.3; `@tauri-apps/cli` 2.13.0.
+- **Files:** `hub/Cargo.lock`, `hub/package.json`, `hub/package-lock.json`, this Bible (Part X).
+- **Tests:** `cargo test -p null_hub_core` (15 and 4 passed); OSV over the new `Cargo.lock` (502 crates): only the unmaintained notices for `chrono`, `zbus_names`, `zvariant` and `zvariant_derive` remain. The Tauri app bundles and the Hub UI test run in CI only (no WebKitGTK in the session). No plugin or DSP file changed.
+- **Version:** v4.2.1 (no change).
