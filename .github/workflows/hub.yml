@@ -4,7 +4,9 @@ name: NULL JSFX Hub
 #   core      its engine (hub/core) tested on Windows, macOS and Linux
 #   ui        its page (hub/ui) in a browser against a stand-in, and the catalog check
 #   smoke     install and remove from the latest real release, fetching only the parts needed
-#   build     the app for Windows (setup .exe), Linux (.AppImage, .deb) and macOS (.dmg)
+#   build     the app for Windows (setup .exe), Linux (.AppImage, .deb) and macOS (.dmg); the
+#             AppImage opens plugin pages under a virtual X server
+#   arch      the AppImage opens plugin pages on Arch Linux without gst-plugins-good (#215)
 # With a release tag (the Release workflow, which builds a draft release, or a run by hand) the
 # app and NULL-JSFX-Catalog.json (what the Hub reads to know the release: tools/build_catalog.py)
 # are attached to that release. When the release is published, only the catalog is built again,
@@ -179,6 +181,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
+          # the AppImage brings these GStreamer plugins along (bundleMediaFramework in
+          # tauri.conf.json): WebKit needs autoaudiosink and the MP3 decoder of plugins-good for the
+          # plugin page; without them a system lacking gst-plugins-good crashed (#215)
+          sudo apt-get install -y gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Build
         working-directory: hub
@@ -201,16 +207,24 @@ jobs:
           esac
           ls -la out
 
-      - name: Starts and quits (Linux)
+      - name: Opens plugin pages (Linux)
+        # starts the AppImage under a virtual X server and opens two plugin pages (video, demo):
+        # the Hub must stay alive (#215)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y xvfb
+          sudo apt-get install -y xvfb xdotool imagemagick
           chmod +x out/NULL-JSFX-Hub-Linux.AppImage
-          export APPIMAGE_EXTRACT_AND_RUN=1 NULL_JSFX_HUB_DATA="$RUNNER_TEMP/hubdata"
-          xvfb-run -a out/NULL-JSFX-Hub-Linux.AppImage & pid=$!
-          sleep 15
-          kill -0 $pid || { echo "the Hub quit on its own"; exit 1; }
-          kill $pid || true
+          echo "GStreamer plugins in the AppImage:"
+          (cd "$RUNNER_TEMP" && "$GITHUB_WORKSPACE/out/NULL-JSFX-Hub-Linux.AppImage" --appimage-extract >/dev/null && ls squashfs-root/usr/lib/gstreamer-1.0 && rm -rf squashfs-root)
+          hub/tests/appimage_page.sh out/NULL-JSFX-Hub-Linux.AppImage hub-shots
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always() && runner.os == 'Linux'
+        with:
+          name: hub-appimage-shots
+          path: hub-shots
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: The released Hub (Windows)
         # from the newest published release other than $TAG that has one (a draft is not released
@@ -262,6 +276,37 @@ jobs:
           path: out/*
           compression-level: 0
           retention-days: 3
+
+  # The AppImage on Arch Linux without gst-plugins-good, where #215 crashed: it must open plugin
+  # pages with the GStreamer plugins it brings along.
+  arch:
+    needs: build
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Arch packages, without gst-plugins-good
+        run: |
+          pacman -Syu --noconfirm --needed gtk3 mesa gstreamer gst-plugins-base xorg-server-xvfb xdotool imagemagick python procps-ng
+          if pacman -Q gst-plugins-good; then echo "gst-plugins-good must not be installed"; exit 1; fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: NULL-JSFX-Hub-Linux
+          path: out
+      - name: Opens plugin pages
+        run: |
+          chmod +x out/NULL-JSFX-Hub-Linux.AppImage
+          hub/tests/appimage_page.sh out/NULL-JSFX-Hub-Linux.AppImage hub-shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: hub-appimage-shots-arch
+          path: hub-shots
+          if-no-files-found: ignore
+          retention-days: 14
 
   # The only job of the build that may write: it attaches the Hubs to the release and runs no
   # repository code (the build jobs, pull requests too, have a read-only token).
