@@ -188,8 +188,9 @@ function shown() {
 }
 
 function shotHtml(p, big) {
-  // the plugin page plays the presentation video, with its poster until it starts
-  const video = safeUrl(p.video), shot = safeUrl(p.shot), thumb = safeUrl(p.thumb);
+  // the plugin page plays the presentation video, with its poster until it starts; not where
+  // the window cannot play media (Linux without GStreamer's audio output, #215): the screenshot
+  const video = canPlay() ? safeUrl(p.video) : "", shot = safeUrl(p.shot), thumb = safeUrl(p.thumb);
   if (big && video) return `<video src="${esc(video)}" poster="${esc(video.replace(/\.mp4$/, ".jpg"))}" controls playsinline preload="none"></video>`;
   // a card shows the 3D render's thumbnail; if it cannot load, the screenshot, then the placeholder
   if (!big && thumb) return `<img class="thumb" src="${esc(thumb)}" alt="" loading="lazy"${shot ? ` data-fallback="${esc(shot)}"` : ""}>`;
@@ -197,6 +198,9 @@ function shotHtml(p, big) {
     ? `<img src="${esc(shot)}" alt="" ${big ? "" : 'loading="lazy"'}>`
     : "NULL";
 }
+
+/** false when the Hub found that this computer cannot play audio or video (View.media) */
+function canPlay() { return V?.media !== false; }
 
 function chips(p) {
   const s = st(p.id);
@@ -553,7 +557,7 @@ function setDemo(p) {
   stopDemo();
   const d = p.demo;
   const wet = safeUrl(d?.url), dry = safeUrl(V.catalog.demo_dry);
-  $("d-demo").hidden = !wet || !dry;
+  $("d-demo").hidden = !wet || !dry || !canPlay();
   if ($("d-demo").hidden) return;
   if (demo.wet.src !== wet) {
     demo.wet.src = wet;
@@ -594,6 +598,8 @@ function openDetail(id) {
   $("d-shot").innerHTML = shotHtml(p, true);
   // the video and the demo never play over each other
   $("d-shot").querySelector("video")?.addEventListener("play", () => { demo.wet.pause(); demo.dry.pause(); $("d-play").textContent = tr("Play"); });
+  // a video this computer cannot decode: the screenshot instead
+  $("d-shot").querySelector("video")?.addEventListener("error", () => { if (detailId === id && p.shot) $("d-shot").innerHTML = shotHtml({ ...p, video: "" }, true); });
   $("d-guide").href = safeUrl(p.guide, "https://nulljsfx.tech");
   const s = st(id);
   $("d-formats").innerHTML = formats().filter(([f]) => p.formats.includes(f))

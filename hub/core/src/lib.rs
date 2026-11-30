@@ -6,6 +6,7 @@ pub mod catalog;
 pub mod extras;
 pub mod fileops;
 pub mod hosts;
+pub mod media;
 pub mod package;
 pub mod paths;
 

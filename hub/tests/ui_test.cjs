@@ -362,6 +362,34 @@ function check(cond, what) {
   await page.click('.side-foot a[href*="/support/"]');
   check((await calls()).some(([c, u]) => c === 'open' && u === 'https://nulljsfx.tech/support/'), 'the support link opens outside the Hub');
 
+  // a computer whose window cannot play media (Linux without GStreamer's audio output, #215):
+  // the plugin page opens with the screenshot and without the demo, and creates no media element
+  const quiet = await browser.newPage({ viewport: { width: 1280, height: 820 } });
+  quiet.on('pageerror', (e) => errors.push(String(e)));
+  await quiet.route('https://nulljsfx.tech/**', (route) => {
+    const file = path.join(root, new URL(route.request().url()).pathname);
+    if (fs.existsSync(file)) route.fulfill({ path: file });
+    else route.abort();
+  });
+  await quiet.addInitScript(() => { window.__noMedia = true; });
+  await quiet.addInitScript(mock, catalog);
+  await quiet.goto('file://' + path.join(hub, 'ui/index.html'));
+  await quiet.click('.card[data-id="tilt"]');
+  await quiet.waitForSelector('#detail:not([hidden])');
+  const tilt = catalog.plugins.find((p) => p.id === 'tilt');
+  check((await quiet.locator('#d-shot video').count()) === 0 && (await quiet.getAttribute('#d-shot img', 'src')) === tilt.shot, 'without media the plugin page shows the screenshot, no video');
+  check(await quiet.isHidden('#d-demo'), 'without media the plugin page has no demo');
+  check(await quiet.evaluate(() => [...document.querySelectorAll('audio, video')].length === 0), 'without media the page holds no audio or video element');
+  await quiet.close();
+
+  // a video this computer cannot decode gives way to the screenshot
+  await page.click('#nav button[data-view="all"]');
+  await page.click('.card[data-id="tilt"]');
+  await page.waitForSelector('#detail:not([hidden]) #d-shot video');
+  await page.evaluate(() => document.querySelector('#d-shot video').dispatchEvent(new Event('error')));
+  check((await page.locator('#d-shot video').count()) === 0 && (await page.locator('#d-shot img').count()) === 1, 'a video that cannot play gives way to the screenshot');
+  await page.keyboard.press('Escape');
+
   // the Hub's CSP allows no inline handlers: they would silently do nothing there
   const src = fs.readFileSync(path.join(hub, 'ui/index.html'), 'utf8') + fs.readFileSync(path.join(hub, 'ui/hub.js'), 'utf8');
   check(!/\son[a-z]+\s*=\s*["']/.test(src), 'no inline event handlers (blocked by the CSP)');

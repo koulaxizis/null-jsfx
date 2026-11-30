@@ -1,6 +1,7 @@
 // The stand-in for the Hub's Rust side, shared by tests/ui_test.cjs and the Hub video
 // (tools/video/hub_tour.cjs): the real catalog, a fake computer with Tilt's JSFX from an older
-// release, and every command the page sends recorded in window.__calls. It runs in the page
+// release, and every command the page sends recorded in window.__calls. window.__noMedia plays a
+// computer whose window cannot play media (View.media false, #215). It runs in the page
 // (page.addInitScript(mock, catalog)), so it must not use anything from Node.
 'use strict';
 
@@ -16,7 +17,7 @@ function mock(catalog) {
     let installed = 0, outdated = 0;
     for (const m of Object.values(state)) for (const s of Object.values(m)) { installed += s.installed; outdated += s.outdated; }
     for (const s of Object.values(extras)) outdated += s.outdated;
-    return JSON.parse(JSON.stringify({ catalog, state: { plugins: state, extras, installed, outdated }, settings, os: 'Linux', hubVersion: '2.1.0', hubUpdate: ['2.2', 'https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Hub-Linux.AppImage'], dataDir: '/home/me/.local/share/null-jsfx' }));
+    return JSON.parse(JSON.stringify({ catalog, state: { plugins: state, extras, installed, outdated }, settings, os: 'Linux', hubVersion: '2.1.0', hubUpdate: ['2.2', 'https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Hub-Linux.AppImage'], dataDir: '/home/me/.local/share/null-jsfx', media: !window.__noMedia }));
   };
   const listeners = {};
   window.__calls = [];
