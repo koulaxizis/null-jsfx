@@ -46,6 +46,10 @@ log="$work/hub.log"
 hub=$!
 pids+=($hub)
 
+# the number of pixels `compare -metric AE` reports: ImageMagick 6 prints "873023", 7 prints
+# "79586.3 (0.0632)" or "79591 (0.0632)"
+pixels() { local d="$(compare -metric AE "$1" "$2" null: 2>&1 || true)"; d="${d%% *}"; echo "${d%%.*}"; }
+
 fail() {
   echo "FAIL $*" >&2
   echo "--- the Hub's output:" >&2
@@ -73,11 +77,11 @@ for card in "Air:380" "Amp Simulator:695"; do
   alive "after opening $name"
   import -window root "$work/page$n.png"
   [ -n "$shots" ] && cp "$work/page$n.png" "$shots/hub-page-$n.png"
-  diff="$(compare -metric AE "$work/list.png" "$work/page$n.png" null: 2>&1 || true)"
-  [ "${diff%%.*}" -gt 20000 ] 2>/dev/null || fail "the page of $name did not open ($diff pixels changed)"
+  diff="$(pixels "$work/list.png" "$work/page$n.png")"
+  [ "$diff" -gt 20000 ] 2>/dev/null || fail "the page of $name did not open ($diff pixels changed)"
   if [ "$n" -gt 1 ]; then
-    other="$(compare -metric AE "$work/page$((n - 1)).png" "$work/page$n.png" null: 2>&1 || true)"
-    [ "${other%%.*}" -gt 2000 ] 2>/dev/null || fail "the page of $name looks like the one before ($other pixels changed)"
+    other="$(pixels "$work/page$((n - 1)).png" "$work/page$n.png")"
+    [ "$other" -gt 2000 ] 2>/dev/null || fail "the page of $name looks like the one before ($other pixels changed)"
   fi
   echo "ok   the page of $name opened ($diff pixels changed) and the Hub runs"
   if [ "$name" = "Amp Simulator" ]; then
