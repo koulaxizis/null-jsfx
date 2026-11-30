@@ -851,7 +851,7 @@ From the legal compliance check of 2026-11-23 (report: Claude Doc https://claude
 
 ### VI.1 Where the version lives
 
-This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21] and the 4.2.1 bump [verified 2026-11-28]. Change everything in it in one PR (R19).
+This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28] and the 4.2.2 bump [verified 2026-11-30]. Change everything in it in one PR (R19).
 
 | Place | What to change |
 |---|---|
@@ -2839,3 +2839,10 @@ entry and the Bible delta.
 - **Tests:** run locally (Ubuntu 24.04, no gst-plugins-good on the system): `hub/tests/appimage_page.sh` on the 4.2.1 AppImage fails as #215 (web process dead after opening Air); an AppImage built here with the change (88 MB, 109 GStreamer plugins) passes it: both pages open, the Amp Simulator demo plays (its button turns to Stop), no `autoaudiosink` message; the raw binary with `GST_PLUGIN_SYSTEM_PATH_1_0` on an empty folder logs the media notice and opens Amp Simulator's page without video and demo, the web process alive; `cargo test -p null_hub_core` (with 3 new `media` tests); `node tests/ui_test.cjs` (4 new checks: no video, no demo, no media element without media; a video error gives the screenshot). In CI: the build on ubuntu-22.04 with the page test, the Arch job, the core tests on 3 OS.
 - **Open:** the AppImage has no H.264/AAC decoder (gst-libav is GPL and patent-bound, left out), so the presentation videos (H.264) may not play in the AppImage; the page falls back to the screenshot. Proposed: WebM/VP9 copies of the videos, which gst-plugins-good decodes.
 - **Version:** v4.2.1 (no change); the fix reaches users with the next release (Christos decides; a patch 4.2.2 is proposed).
+
+### 2026-11-30 — release 4.2.2 (version bump) — the Hub on Arch Linux
+- **Why:** Christos chose a patch release, 4.2.2 (decision card, 2026-11-30), so the AppImage fix of #215 (PR #222) reaches Linux users.
+- **Changes:** the version moves from 4.2.1 to 4.2.2 in every place of VI.1: the footer of every plain and GFX `.jsfx` and of `null_gfx.jsfx-inc`, `FOOTER` in `tests/lint.py`, `web/tools/eel2js.js` (then `web/fx/*.js` regenerated), the remote's Lua bridge and page, `native/CMakeLists.txt` (`VERSION 4.2.2`), `hub/Cargo.toml` and the two Hub entries of `hub/Cargo.lock`, the doc comment in `hub/core/src/lib.rs`, `llms.txt`, and in `index.html` the version, "Released: 30/11/26", the Download and Release Notes headings and a 4.2.2 changelog section; `tools/build_site.py` regenerated the plugin, chain, Rack and Hub pages and `sitemap.xml`. New `release-notes/4.2.2.md` for the Release workflow. No DSP changed.
+- **Files:** as above, this Bible (VI.1, Part X).
+- **Tests:** run: `tests/lint.py`, `tools/build_site.py --check`, `node web/tools/build.js`, `tests/bible_order.py`, `tools/build_bible.py --check`. The rest in CI on the PR.
+- **Version:** v4.2.2. **Next:** merge when green, run `release.yml` with 4.2.2, Christos publishes, then the post-release checks, the VI.3 row and the answer on #215.
