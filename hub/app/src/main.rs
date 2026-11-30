@@ -26,6 +26,8 @@ struct App {
     catalog: Mutex<Option<Catalog>>,
     /// one install/update at a time, also against the daily check
     work: Mutex<()>,
+    /// the window can play the video and the demo (null_hub_core::media), looked up once
+    media: bool,
 }
 
 #[derive(Serialize)]
@@ -39,6 +41,9 @@ struct View {
     /// a newer Hub in the latest release, and where to get it
     hub_update: Option<(String, String)>,
     data_dir: String,
+    /// false: the plugin page shows no video and no demo (Linux without GStreamer's audio
+    /// output, #215)
+    media: bool,
 }
 
 fn view(app: &App) -> View {
@@ -58,6 +63,7 @@ fn view(app: &App) -> View {
         hub_version: env!("CARGO_PKG_VERSION"),
         hub_update: update,
         data_dir: paths::display(&hub.data),
+        media: app.media,
     }
 }
 
@@ -275,13 +281,17 @@ fn main() {
 
     let hub = Hub::open(paths::data_dir());
     let catalog = hub.cached_catalog();
+    let media = null_hub_core::media::can_play();
+    if !media {
+        eprintln!("NULL JSFX Hub: GStreamer's autoaudiosink (gst-plugins-good) was not found; plugin pages open without video and demo");
+    }
     tauri::Builder::default()
         // a second start (say, from the menu while it sits in the tray) shows the running one
         .plugin(tauri_plugin_single_instance::init(|handle, _, _| show(handle)))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN])))
-        .manage(App { hub: Mutex::new(hub), catalog: Mutex::new(catalog), work: Mutex::new(()) })
+        .manage(App { hub: Mutex::new(hub), catalog: Mutex::new(catalog), work: Mutex::new(()), media })
         .invoke_handler(tauri::generate_handler![
             hub_load,
             hub_refresh,
