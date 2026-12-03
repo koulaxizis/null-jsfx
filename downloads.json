@@ -1,8 +1,8 @@
 {
-  "display": 8735,
-  "total": 8735,
+  "display": 9039,
+  "total": 9039,
   "offset": 0,
-  "updated": "2026-12-01",
+  "updated": "2026-12-03",
   "assets": {
     "489296831": {
       "file": "1.0/null_jsfx.zip",
@@ -1298,15 +1298,15 @@
     },
     "812886944": {
       "file": "4.2.2/NULL-JSFX-Remote-Mixers-Android.apk",
-      "count": 1
+      "count": 4
     },
     "812886945": {
       "file": "4.2.2/NULL-JSFX-Remote-DAWs-Android.apk",
-      "count": 2
+      "count": 4
     },
     "813250796": {
       "file": "4.2.2/NULL-JSFX-Hub-Linux.AppImage",
-      "count": 6
+      "count": 11
     },
     "813251184": {
       "file": "4.2.2/NULL-JSFX-Hub-Linux.deb",
@@ -1314,11 +1314,11 @@
     },
     "813251290": {
       "file": "4.2.2/NULL-JSFX-Hub-Windows-Setup.exe",
-      "count": 29
+      "count": 50
     },
     "813251426": {
       "file": "4.2.2/NULL-JSFX-Hub-macOS.dmg",
-      "count": 17
+      "count": 32
     },
     "813251512": {
       "file": "4.2.2/NULL-JSFX-Installer-Linux-ARM64.sh",
@@ -1326,7 +1326,7 @@
     },
     "813254508": {
       "file": "4.2.2/NULL-JSFX-Installer-Linux.sh",
-      "count": 8
+      "count": 14
     },
     "813256016": {
       "file": "4.2.2/NULL-JSFX-Installer-Windows-ARM64.exe",
@@ -1334,11 +1334,11 @@
     },
     "813256132": {
       "file": "4.2.2/NULL-JSFX-Installer-Windows.exe",
-      "count": 38
+      "count": 90
     },
     "813256243": {
       "file": "4.2.2/NULL-JSFX-Installer-macOS.pkg",
-      "count": 11
+      "count": 19
     },
     "813259746": {
       "file": "4.2.2/NULL-JSFX-Installer-macOS.sh",
@@ -1346,7 +1346,7 @@
     },
     "813261962": {
       "file": "4.2.2/NULL-JSFX-JSFX.zip",
-      "count": 95
+      "count": 177
     },
     "813262026": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Linux-ARM64.zip",
@@ -1354,7 +1354,7 @@
     },
     "813263086": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Linux.zip",
-      "count": 38
+      "count": 46
     },
     "813264264": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Windows-ARM64.zip",
@@ -1362,22 +1362,22 @@
     },
     "813264842": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Windows.zip",
-      "count": 25
+      "count": 75
     },
     "813265619": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-macOS.zip",
-      "count": 17
+      "count": 31
     },
     "814445123": {
       "file": "4.2.2/NULL-JSFX-Catalog.json",
-      "count": 48
+      "count": 86
     }
   },
   "android": {
     "gr.koulaxizis.apps": {
       "estimate": 10,
-      "github": 298,
-      "manager": 10
+      "github": 305,
+      "manager": 11
     },
     "net.glarolykoi.android": {
       "github": 6,
@@ -1385,17 +1385,17 @@
       "play_appilix": 10
     },
     "online.useoros.assistant": {
-      "manager": 11
+      "manager": 13
     },
     "online.useoros.base": {
       "estimate": 2,
       "github": 4,
-      "manager": 3
+      "manager": 4
     },
     "online.useoros.bookmarks": {
       "estimate": 6,
       "github": 4,
-      "manager": 7
+      "manager": 8
     },
     "online.useoros.bookmarks_9045001": {
       "manager": 1
@@ -1403,22 +1403,22 @@
     "online.useoros.budget": {
       "estimate": 6,
       "github": 4,
-      "manager": 1
+      "manager": 2
     },
     "online.useoros.calculator": {
       "estimate": 6,
       "github": 4,
-      "manager": 18
+      "manager": 20
     },
     "online.useoros.calendar": {
       "estimate": 6,
       "github": 4,
-      "manager": 15
+      "manager": 16
     },
     "online.useoros.contacts": {
       "estimate": 6,
       "github": 4,
-      "manager": 4
+      "manager": 5
     },
     "online.useoros.crm": {
       "estimate": 6,
@@ -1428,7 +1428,7 @@
     "online.useoros.cycle": {
       "estimate": 6,
       "github": 5,
-      "manager": 2
+      "manager": 3
     },
     "online.useoros.diary": {
       "estimate": 6,
@@ -1437,7 +1437,7 @@
     "online.useoros.drive": {
       "estimate": 25,
       "github": 4,
-      "manager": 9
+      "manager": 10
     },
     "online.useoros.files": {
       "estimate": 6,
@@ -1452,7 +1452,7 @@
     "online.useoros.games": {
       "estimate": 6,
       "github": 4,
-      "manager": 13
+      "manager": 15
     },
     "online.useoros.habits": {
       "estimate": 6,
@@ -1465,7 +1465,7 @@
     "online.useoros.invoices": {
       "estimate": 6,
       "github": 4,
-      "manager": 3
+      "manager": 4
     },
     "online.useoros.kanban": {
       "estimate": 6,
@@ -1477,28 +1477,28 @@
     },
     "online.useoros.mail": {
       "estimate": 6,
-      "github": 5,
-      "manager": 3
+      "github": 6,
+      "manager": 4
     },
     "online.useoros.maps": {
       "estimate": 6,
       "github": 4,
-      "manager": 10
+      "manager": 12
     },
     "online.useoros.mindmap": {
       "estimate": 6,
       "github": 4,
-      "manager": 3
+      "manager": 4
     },
     "online.useoros.mood": {
       "estimate": 6,
       "github": 4,
-      "manager": 2
+      "manager": 3
     },
     "online.useoros.music": {
       "estimate": 6,
       "github": 5,
-      "manager": 17
+      "manager": 19
     },
     "online.useoros.music_8096000": {
       "manager": 2
@@ -1506,12 +1506,12 @@
     "online.useoros.notes": {
       "estimate": 6,
       "github": 4,
-      "manager": 13
+      "manager": 14
     },
     "online.useoros.passwords": {
       "estimate": 6,
       "github": 4,
-      "manager": 14
+      "manager": 16
     },
     "online.useoros.photolab": {
       "estimate": 6,
@@ -1520,40 +1520,46 @@
     "online.useoros.podcasts": {
       "estimate": 6,
       "github": 4,
-      "manager": 12
+      "manager": 13
     },
     "online.useoros.radio": {
       "estimate": 6,
       "github": 4,
-      "manager": 13
+      "manager": 15
     },
     "online.useoros.radio_9045001": {
       "manager": 1
     },
     "online.useoros.reader": {
       "estimate": 6,
-      "github": 4
+      "github": 4,
+      "manager": 1
     },
     "online.useoros.scanner": {
       "estimate": 6,
-      "github": 4,
+      "github": 5,
       "manager": 2
+    },
+    "online.useoros.scanner_9067002": {
+      "manager": 1
     },
     "online.useoros.slides": {
       "estimate": 6,
-      "github": 4
+      "github": 4,
+      "manager": 1
     },
     "online.useoros.spreadsheet": {
       "estimate": 6,
-      "github": 4
+      "github": 4,
+      "manager": 1
     },
     "online.useoros.stock": {
       "estimate": 6,
-      "github": 4
+      "github": 5
     },
     "online.useoros.studioremote": {
       "estimate": 15,
-      "github": 15,
+      "github": 17,
       "manager": 2
     },
     "online.useoros.time": {
@@ -1562,24 +1568,25 @@
     },
     "online.useoros.timesheet": {
       "estimate": 6,
-      "github": 4
+      "github": 5
     },
     "online.useoros.todo": {
       "estimate": 6,
       "github": 4,
-      "manager": 13
+      "manager": 15
     },
     "online.useoros.todo_9009001": {
       "manager": 1
     },
     "online.useoros.transfer": {
       "estimate": 6,
-      "github": 4
+      "github": 4,
+      "manager": 1
     },
     "online.useoros.twa": {
       "estimate": 120,
       "github": 5,
-      "manager": 18
+      "manager": 22
     },
     "online.useoros.twa_8091000": {
       "manager": 1
@@ -1591,7 +1598,7 @@
     "online.useoros.weather": {
       "estimate": 6,
       "github": 4,
-      "manager": 1
+      "manager": 2
     },
     "online.useoros.wiki": {
       "estimate": 6,
@@ -1619,12 +1626,12 @@
     },
     "tech.nulljsfx.remote.daws": {
       "estimate": 12,
-      "github": 131,
+      "github": 133,
       "manager": 3
     },
     "tech.nulljsfx.remote.mixers": {
       "estimate": 11,
-      "github": 70,
+      "github": 73,
       "manager": 2
     }
   }
