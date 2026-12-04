@@ -85,15 +85,33 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build git pkg-config nasm \
+          sudo apt-get install -y build-essential cmake ninja-build git pkg-config nasm ccache \
             libgl1-mesa-dev libx11-dev libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev
 
       - name: macOS deps
         if: runner.os == 'macOS'
-        run: brew install ninja nasm
+        run: brew install ninja nasm ccache
+
+      # Compiler cache (Linux/macOS; build.sh uses ccache when it is on PATH). Compiling is
+      # 15 of 54 Linux and 27 of 72 macOS minutes; unchanged sources come from the cache.
+      # ccache keys on the preprocessed source and the compiler flags, so the binaries
+      # (and the sound) are the same as a clean build.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: runner.os != 'Windows'
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.os }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.os }}-
 
       - name: Build
-        run: native/scripts/build.sh ${{ matrix.test }}
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_MAXSIZE: 1G
+          CCACHE_COMPILERCHECK: content
+        run: |
+          if command -v ccache >/dev/null 2>&1; then ccache --zero-stats; fi
+          native/scripts/build.sh ${{ matrix.test }}
+          if command -v ccache >/dev/null 2>&1; then ccache --show-stats; fi
 
       - name: Check the LV2 plugins against the JSFX (lilv)
         # needs the ysfx of the comparison tests (not built on Linux-ARM64, Bible B17)

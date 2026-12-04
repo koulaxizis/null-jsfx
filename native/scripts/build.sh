@@ -54,6 +54,12 @@ if [ "$tests" = ON ] && ! cmp -s "$repo/tests/ysfx_preprocessor.patch" "$repo/te
   bash "$repo/tests/run.sh" --build-only
 fi
 
+# Compiler cache when ccache is installed (Linux/macOS; CI caches it between runs). Set
+# NULL_NO_CCACHE=1 for a build without it.
+if [ "$os" != windows ] && [ -z "${NULL_NO_CCACHE:-}" ] && command -v ccache >/dev/null 2>&1; then
+  extra+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+fi
+
 cmake -S "$here" -B "$build" ${gen[@]+"${gen[@]}"} -DCMAKE_BUILD_TYPE=Release -DNULL_TESTS="$tests" ${extra[@]+"${extra[@]}"}
 cmake --build "$build" --config Release --parallel
 
