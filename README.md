@@ -14,7 +14,7 @@ Each plugin belongs to one of six categories, written on line 4 of its file:
 - **One Slider**: one control, instant result.
 - **Essentials**: the everyday mixing and mastering toolbox.
 - **Advanced**: deeper sound design, creative effects and special processing.
-- **Assisted** (beta): effects that set themselves: press Learn, play the track, pick a target. Fixed rules, no AI.
+- **Assisted**: effects that set themselves: press Learn, play the track, pick a target. Fixed rules, no AI.
 - **Instruments**: synths, keys, bass and drums, played from MIDI, no samples needed.
 - **MIDI**: tools that change the notes before they reach an instrument.
 
@@ -24,7 +24,7 @@ Each plugin belongs to one of six categories, written on line 4 of its file:
 | **One Slider** (27) | Air, Bass Presence (beta), Brighter, Chorus One, Closer (beta), Crunch, DJ Filter, Doubler, Driver, Echo One (beta), Exciter, Formant Shift, Grit, Louder, Mono Maker, Phatter, Pressure, Pumper, Riser, Smoother (beta), Snappy, Spread, Stretch, Sweeper, Tilt, Warmer (beta), Wetter |
 | **Essentials** (60) | Auto Pan, Auto-Leveler, Band Splitter, Bitcrusher, Breath Control, Cabinet Simulator, Channel Utility, Chorus, Click Repair, Clipper, Crossfeed, De-Clip, De-Hum, De-Plosive, DeEsser, Delay, Disperser, Draw EQ, Dynamic EQ, Dynamics, Envelope Follower, Filter, Flanger, Gate, Glue Comp, Hit Layer (beta), Limiter, Lo-Fi Comp (beta), Maximizer, Mid/Side Matrix, Multi-Tap Delay, Multiband Comp, Noise Generator, Octaver, Panner, Parametric EQ, Passive EQ, Phase Align, Phaser, Pitch Shifter, Reverb, Ring Mod, Room Tone, Saturation, Shaper, Sidechain Ducker, Space, Speaker Sim, Step Filter (beta), Stereo Width, Studio EQ, Tape, Tape Echo, Test Signal, Tone, Transient Shaper, Tremolo, Vibrato, Volume Shaper, Wah |
 | **Advanced** (52) | Amp Simulator, Band Spin (beta), Bass Management, Binaural Panner, Bloom Delay (beta), Comb Filter, Console Buss, Console Channel, Convolution, Downmix Check, Formant Filter, Frequency Shifter, Glitch FX, Granular Delay, Half Speed, Harmonizer, Key Detect (beta), Kick Shaper, Ladder Filter, Loudness Meter, Multichannel Loudness, Noise Reduction, Null Test (beta), Oscilloscope, OTT, Phase Distortion (beta), Pitch Correction, Reference, Resonance Suppressor, Resonator, Reverser, Robotizer, Rotary Speaker, Shimmer Reverb, Slicer, Spectral Blur (beta), Spectral Ducker, Spectral Freeze, Spectrum Analyzer, Spring Reverb, Step FX, Stereo Scope, Sub Bloom, Surround Panner, Tape Stop, Trance Gate, Transient Split, Tuner, Vinyl Age, Vocoder, VU Meter, Warped Delay |
-| **Assisted** (4) | Assisted Comp (beta), Assisted Delay (beta), Assisted EQ (beta), Assisted Reverb (beta) |
+| **Assisted** (4) | Assisted Comp, Assisted Delay, Assisted EQ, Assisted Reverb |
 | **Instruments** (17) | Bass, Choir (beta), Drum Machine, FM, Granular, Keys, Kick, Mallets, Modal Piano, Music Box (beta), Organ, Percussion, Pluck, Sampler, String Ensemble, Synth, Wind (beta) |
 | **MIDI** (14) | Arpeggiator, Beat Gen (beta), Chords, Drum Trigger, Euclid, Humanize, MIDI LFO, MIDI Monitor (beta), MIDI Utility, Note Echo, Pitch to MIDI, Riff, Scale, Strum (beta) |
 <!-- END PLUGIN LIST -->
