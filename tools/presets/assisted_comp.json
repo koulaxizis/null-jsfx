@@ -10,5 +10,22 @@
   ["Instrument Glue", {"Source": "Instrument", "Target": "Natural"}],
   ["Mix Glue", {"Source": "Mix", "Target": "Natural", "Amount (%)": 70}],
   ["Mix Punch", {"Source": "Mix", "Target": "Punchy", "Amount (%)": 60}],
-  ["Gentle Leveler", {"Source": "Mix", "Target": "Warm", "Amount (%)": 50}]
+  ["Gentle Leveler", {"Source": "Mix", "Target": "Warm", "Amount (%)": 50}],
+  ["Male Vocal Natural", {"Source": "Vocal", "Source Detail": "Male Vocal", "Target": "Natural"}],
+  ["Female Vocal Airy", {"Source": "Vocal", "Source Detail": "Female Vocal", "Target": "Natural", "Extra Target": "Airy"}],
+  ["Rap Vocal Tight", {"Source": "Vocal", "Source Detail": "Rap", "Target": "Natural", "Extra Target": "Modern"}],
+  ["Backing Vocals Glue", {"Source": "Vocal", "Source Detail": "Backing Vocal", "Target": "Natural"}],
+  ["Audiobook ACX", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Natural", "Extra Target": "Audiobook"}],
+  ["Broadcast -23 LUFS", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Natural", "Extra Target": "Broadcast"}],
+  ["Acoustic Guitar Even", {"Source": "Instrument", "Source Detail": "Acoustic Guitar", "Target": "Natural"}],
+  ["Electric Guitar Vintage", {"Source": "Instrument", "Source Detail": "Electric Guitar", "Target": "Natural", "Extra Target": "Vintage"}],
+  ["Piano Gentle", {"Source": "Instrument", "Source Detail": "Piano/Keys", "Target": "Warm"}],
+  ["Synth Lead Modern", {"Source": "Instrument", "Source Detail": "Synth Lead", "Target": "Natural", "Extra Target": "Modern"}],
+  ["Strings Soft", {"Source": "Instrument", "Source Detail": "Strings", "Target": "Natural", "Extra Target": "Dark"}],
+  ["Kick Punch", {"Source": "Drums", "Source Detail": "Kick", "Target": "Punchy"}],
+  ["Snare Snap", {"Source": "Drums", "Source Detail": "Snare", "Target": "Natural", "Extra Target": "Modern"}],
+  ["Overheads Glue", {"Source": "Drums", "Source Detail": "Overheads", "Target": "Natural"}],
+  ["Full Kit Vintage", {"Source": "Drums", "Source Detail": "Full Kit", "Target": "Natural", "Extra Target": "Vintage"}],
+  ["808 Bass Steady", {"Source": "Bass", "Source Detail": "Synth/808 Bass", "Target": "Natural", "Extra Target": "Modern"}],
+  ["Mix Streaming -14 LUFS", {"Source": "Mix", "Target": "Natural", "Extra Target": "Streaming", "Amount (%)": 70}]
 ]

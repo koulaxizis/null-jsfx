@@ -10,5 +10,22 @@
   ["Instrument Ambience", {"Source": "Instrument", "Target": "Natural"}],
   ["Instrument Lo-Fi Wash", {"Source": "Instrument", "Target": "Lo-Fi"}],
   ["Mix Glue Space", {"Source": "Mix", "Target": "Natural", "Amount (%)": 70}],
-  ["Long Warm Tail", {"Source": "Instrument", "Target": "Warm", "Length Trim": 1}]
+  ["Long Warm Tail", {"Source": "Instrument", "Target": "Warm", "Length Trim": 1}],
+  ["Male Vocal Plate", {"Source": "Vocal", "Source Detail": "Male Vocal", "Target": "Bright"}],
+  ["Female Vocal Airy Hall", {"Source": "Vocal", "Source Detail": "Female Vocal", "Target": "Natural", "Extra Target": "Airy"}],
+  ["Rap Vocal Short Room", {"Source": "Vocal", "Source Detail": "Rap", "Target": "Natural", "Extra Target": "Modern"}],
+  ["Backing Vocals Wash", {"Source": "Vocal", "Source Detail": "Backing Vocal", "Target": "Warm"}],
+  ["Audiobook Touch", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Natural", "Extra Target": "Audiobook"}],
+  ["Acoustic Guitar Room", {"Source": "Instrument", "Source Detail": "Acoustic Guitar", "Target": "Natural"}],
+  ["Electric Guitar Vintage", {"Source": "Instrument", "Source Detail": "Electric Guitar", "Target": "Natural", "Extra Target": "Vintage"}],
+  ["Piano Hall", {"Source": "Instrument", "Source Detail": "Piano/Keys", "Target": "Warm"}],
+  ["Synth Pad Dark Hall", {"Source": "Instrument", "Source Detail": "Synth Pad", "Target": "Natural", "Extra Target": "Dark"}],
+  ["Synth Lead Airy", {"Source": "Instrument", "Source Detail": "Synth Lead", "Target": "Natural", "Extra Target": "Airy"}],
+  ["Strings Hall", {"Source": "Instrument", "Source Detail": "Strings", "Target": "Warm"}],
+  ["Brass Room", {"Source": "Instrument", "Source Detail": "Brass/Wind", "Target": "Natural"}],
+  ["Kick Tight Room", {"Source": "Drums", "Source Detail": "Kick", "Target": "Punchy"}],
+  ["Snare Plate", {"Source": "Drums", "Source Detail": "Snare", "Target": "Bright"}],
+  ["Overheads Air", {"Source": "Drums", "Source Detail": "Overheads", "Target": "Natural", "Extra Target": "Airy"}],
+  ["Percussion Space", {"Source": "Drums", "Source Detail": "Percussion", "Target": "Natural"}],
+  ["Mix Modern Space", {"Source": "Mix", "Target": "Natural", "Extra Target": "Modern", "Amount (%)": 60}]
 ]

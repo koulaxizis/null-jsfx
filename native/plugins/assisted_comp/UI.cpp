@@ -13,20 +13,24 @@ START_NAMESPACE_DISTRHO
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SOURCE", 0, -1, false },
+    { 20, NullKnobsUI::kSelect, "DETAIL", 0, -1, false },
     { 14, NullKnobsUI::kSelect, "AUTO", 0, -1, false },
     { 2, NullKnobsUI::kSelect, "TARGET", 0, -1, false },
-    { 3, NullKnobsUI::kKnob, "AMOUNT", 0, -1, false },
+    { 19, NullKnobsUI::kSelect, "EXTRA", 0, -1, false },
+    { 3, NullKnobsUI::kKnob, "AMOUNT", 1, -1, false },
     { 4, NullKnobsUI::kKnob, "SQUASH", 1, -1, true },
     { 5, NullKnobsUI::kKnob, "SPEED", 1, -1, true },
     { 6, NullKnobsUI::kKnob, "MIX", 1, -1, false },
     { 7, NullKnobsUI::kKnob, "OUTPUT", 1, -1, true },
+    { 21, NullKnobsUI::kSelect, "LEARN REF", 2, -1, false },
+    { 22, NullKnobsUI::kSelect, "USE REF", 2, -1, false },
 };
 
 class UIAssistedComp : public NullKnobsUI
 {
 public:
     UIAssistedComp()
-        : NullKnobsUI({ "ASSISTED COMP", "ASSISTED", 480, 140, nullptr, 2, nullassistedcomp::kSliders,
+        : NullKnobsUI({ "ASSISTED COMP", "ASSISTED", 480, 140, nullptr, 3, nullassistedcomp::kSliders,
                         nullassistedcomp::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
 
 protected:

@@ -29,6 +29,21 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'A', 'D', 'l'); }
 
+    // inputs 1/2: the track (the main stereo bus, as before), inputs 3/4: the reference (since 4.3),
+    // a separate port (JSFX pins 3/4) that Learn Reference listens to
+    void initAudioPort(bool input, uint32_t index, AudioPort& port) override
+    {
+        if (input && index >= 2)
+        {
+            port.hints = kAudioPortIsSidechain;
+            port.name = index == 2 ? "Reference Left" : "Reference Right";
+            port.symbol = index == 2 ? "reference_left" : "reference_right";
+            return;
+        }
+        port.groupId = kPortGroupStereo;
+        NullMultiPlugin::initAudioPort(input, index, port);
+    }
+
     void valueChanged(uint32_t index, float v) override
     {
         fDsp.s[index] = nullassisteddelay::sliderValue(index, v);
@@ -44,7 +59,13 @@ protected:
         const TimePosition& tp = getTimePosition();
         const double tempo = tp.bbt.valid && tp.bbt.beatsPerMinute > 0.0 ? tp.bbt.beatsPerMinute : 120.0;
         bool learned = fDsp.block(tempo);
-        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames) || learned;
+        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames,
+#if DISTRHO_PLUGIN_NUM_INPUTS > 2
+                                inputs[2], inputs[3]
+#else
+                                nullptr, nullptr
+#endif
+                                ) || learned;
         if (learned)
         {
             // Learn wrote its sliders (and set Learn back to Off), as the JSFX does; the

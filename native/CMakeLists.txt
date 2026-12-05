@@ -168,6 +168,19 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins/rack/modules")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/plugins/rack/modules")
 endif()
 
+# Plugins whose Audio Unit is built apart with two inputs (scripts/au_stereo.txt): their VST3/CLAP
+# have a reference or sidechain input that auval -strict rejects in DPF's AU, and their AU shipped
+# before that input came, so it keeps working without it (NULL_AU_STEREO=1; scripts/build.sh puts
+# null_jsfx_<p>_austereo.component in the package as null_jsfx_<p>.component).
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/scripts/au_stereo.txt" _au_lines)
+set(_au_stereo)
+foreach(_l ${_au_lines})
+  string(REGEX REPLACE "[ \t]*#.*" "" _l "${_l}")
+  if(_l)
+    list(APPEND _au_stereo ${_l})
+  endif()
+endforeach()
+
 set(NULL_BUILT_PLUGINS "")
 foreach(_p ${_plugins})
   set(_dir "${CMAKE_CURRENT_SOURCE_DIR}/plugins/${_p}")
@@ -175,15 +188,29 @@ foreach(_p ${_plugins})
   if(NULL_UI AND EXISTS "${_dir}/UI.cpp")
     set(_ui "${_dir}/UI.cpp")
   endif()
+  set(_pt ${_targets})
+  set(_names null_jsfx_${_p})
+  if("au" IN_LIST _pt AND _p IN_LIST _au_stereo)
+    list(REMOVE_ITEM _pt au)
+    dpf_add_plugin(null_jsfx_${_p}_austereo
+      TARGETS au
+      UI_TYPE opengl
+      FILES_DSP "${_dir}/Plugin.cpp"
+      FILES_UI  ${_ui})
+    target_compile_definitions(null_jsfx_${_p}_austereo PUBLIC NULL_AU_STEREO=1)
+    list(APPEND _names null_jsfx_${_p}_austereo)
+  endif()
   dpf_add_plugin(null_jsfx_${_p}
-    TARGETS ${_targets}
+    TARGETS ${_pt}
     UI_TYPE opengl
     FILES_DSP "${_dir}/Plugin.cpp"
     FILES_UI  ${_ui})
-  target_include_directories(null_jsfx_${_p} PUBLIC "${_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/common")
-  if(NOT _ui)
-    target_compile_definitions(null_jsfx_${_p} PUBLIC NULL_NO_UI=1)
-  endif()
+  foreach(_n ${_names})
+    target_include_directories(${_n} PUBLIC "${_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/common")
+    if(NOT _ui)
+      target_compile_definitions(${_n} PUBLIC NULL_NO_UI=1)
+    endif()
+  endforeach()
   list(APPEND NULL_BUILT_PLUGINS ${_p})
 endforeach()
 
