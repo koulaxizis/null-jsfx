@@ -33,10 +33,11 @@ K = UI_W / 960
 
 # where things are in the 960 x 680 design (see native/plugins/rack/UI.cpp)
 PRESET_NAME = (118, 82)
-PRESET_ITEM = {  # in the open preset list
-    "Drum Bus": (62, 281), "Mastering Chain": (75, 395), "Multiband Distortion": (439, 167),
-    "Auto Filter": (419, 243), "Build-Up": (770, 167), "Rhythm Engine": (427, 623),
-    "Parallel Drum Smash": (439, 585), "Psychedelic Echo": (430, 604), "Cosmic Space": (425, 566),
+PRESET_ITEM = {  # in the open preset list (four groups since 2026-12-05: Chains, Routing, Macros, Mastering)
+    "Drum Bus": (62, 281), "Mastering Chain": (75, 395), "Multiband Distortion": (379, 167),
+    "Auto Filter": (359, 243), "Build-Up": (651, 167), "Rhythm Engine": (368, 623),
+    "Parallel Drum Smash": (380, 585), "Psychedelic Echo": (372, 604), "Cosmic Space": (365, 566),
+    "Master -14 LUFS": (815, 167),
 }
 SLOT = lambda i: (150, 161 + 35 * (i - 1))  # noqa: E731
 MOD = (386, 459)

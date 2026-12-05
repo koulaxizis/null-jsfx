@@ -28,7 +28,8 @@ K = 2
 UI_W, UI_H = 960 * K, 680 * K
 # (file name, preset, then clicks in the 960 x 680 design)
 SHOTS = [
-    ("mastering", "Mastering Chain", []),
+    ("mastering", "Master -14 LUFS", []),
+    ("presets", "Master -14 LUFS", [PRESET_NAME]),  # the preset list, with the Mastering group
     ("bands", "Multiband Distortion", [SLOT(2)]),
     ("lfo", "Auto Filter", []),
     ("macros", "Build-Up", [MOD]),

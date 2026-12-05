@@ -229,7 +229,7 @@ def rack_page(plugins, chains, version):
                     <a class="featured-btn" href="/#download">{DOWNLOAD_ICON}<span>Get the Rack</span></a>
                     <a class="pp-ghost" href="#tour">{PLAY_ICON}<span>Watch the tour</span></a>
                 </div>
-                {hero_media("rack", "rack", "mastering", "NULL JSFX Rack with the Mastering Chain preset", W, H)}
+                {hero_media("rack", "rack", "mastering", "NULL JSFX Rack with the Master -14 LUFS preset", W, H)}
             </header>
             {stats([(len(modules), "modules"), (len(presets), "presets"), (8, "slots"), (4, "lanes"), (5, "bands"), (32, "mod routes")])}
             <section class="pp-tour" id="tour">
@@ -239,8 +239,16 @@ def rack_page(plugins, chains, version):
     feats = rows([
         ("Chain", "Eight slots, any order",
          f"Pick any of {len(modules)} modules for each slot: the same DSP as the NULL JSFX plugins, so a module sounds exactly like its plugin. Drag a slot to reorder, bypass it or set its own mix.",
-         ["Every module with its own interface", "A/B, undo and presets per module", f"{len(presets)} factory presets in three groups"],
-         picture("rack", "mastering", "The Rack's chain with the Mastering Chain preset", W, H)),
+         ["Every module with its own interface", "A/B, undo and presets per module", f"{len(presets)} factory presets in four groups"],
+         picture("rack", "mastering", "The Rack's chain with the Master -14 LUFS preset", W, H)),
+        ("Mastering", "Track mastering, start to finish",
+         "A full mastering chain in the order engineers use: clean-up EQ, dynamic EQ, glue, multiband, tape color, "
+         "tone, stereo image with mono bass and a true-peak maximizer with dither, with presets for each loudness "
+         "target and genre. The loudness meter in the header shows short-term, integrated, LRA and true peak against "
+         "the target. Beta: tuned on test mixes, not yet on released records.",
+         ["Presets for -14, -16 and -18 LUFS, loud masters and CD, and 10 genres", "Macros for loudness, glue, tone, width and warmth",
+          "BS.1770 loudness and true peak, the same as the Loudness Meter plugin"],
+         picture("rack", "presets", "The Rack's preset list with the Mastering group", W, H)),
         ("Routing", "Bands, Mid/Side, left and right",
          "Put a slot on the lows, the mids or the highs at crossovers you choose, split into up to five bands, or work on mid, side, left or right alone.",
          ["Low-Mid and Mid-High crossovers on the front panel", "Split into 2 to 5 bands, with solo and bypass per band"],
@@ -267,7 +275,7 @@ def rack_page(plugins, chains, version):
                 <div class="pp-diagram-wrap">{RACK_DIAGRAM}</div>
             </section>"""
     preset_html = []
-    for g, title in (("Chain", "Chains"), ("Routing", "Routing"), ("Macro", "Macros")):
+    for g, title in (("Chain", "Chains"), ("Routing", "Routing"), ("Macro", "Macros"), ("Mastering", "Mastering")):
         names = groups.get(g, [])
         items = " ".join(f'<a href="/chains/{chain_slugs[n]}/">{e(n)}</a>' if n in chain_slugs else f"<span>{e(n)}</span>" for n in names)
         preset_html.append(f'<div class="pp-group"><h3>{title} <small>{len(names)}</small></h3><p class="pp-tags">{items}</p></div>')
