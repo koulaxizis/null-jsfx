@@ -59,7 +59,13 @@ protected:
         const TimePosition& tp = getTimePosition();
         const double tempo = tp.bbt.valid && tp.bbt.beatsPerMinute > 0.0 ? tp.bbt.beatsPerMinute : 120.0;
         bool learned = fDsp.block(tempo);
-        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames, inputs[2], inputs[3]) || learned;
+        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames,
+#if DISTRHO_PLUGIN_NUM_INPUTS > 2
+                                inputs[2], inputs[3]
+#else
+                                nullptr, nullptr
+#endif
+                                ) || learned;
         if (learned)
         {
             // Learn wrote its sliders (and set Learn back to Off), as the JSFX does; the

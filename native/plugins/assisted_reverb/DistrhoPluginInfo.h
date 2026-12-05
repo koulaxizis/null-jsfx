@@ -22,7 +22,11 @@
 #define DISTRHO_PLUGIN_HAS_UI        1
 #endif
 #define DISTRHO_PLUGIN_IS_RT_SAFE    1
+#ifdef NULL_AU_STEREO // the Audio Unit keeps two inputs (scripts/au_stereo.txt)
+#define DISTRHO_PLUGIN_NUM_INPUTS    2
+#else
 #define DISTRHO_PLUGIN_NUM_INPUTS    4 // 1/2 the track, 3/4 the reference (a separate port, since 4.3)
+#endif
 #define DISTRHO_PLUGIN_NUM_OUTPUTS   2
 #define DISTRHO_PLUGIN_WANT_LATENCY  0
 #define DISTRHO_PLUGIN_WANT_STATE    0

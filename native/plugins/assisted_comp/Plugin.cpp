@@ -57,7 +57,13 @@ protected:
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
         bool learned = fDsp.block();
-        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames, inputs[2], inputs[3]) || learned;
+        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames,
+#if DISTRHO_PLUGIN_NUM_INPUTS > 2
+                                inputs[2], inputs[3]
+#else
+                                nullptr, nullptr
+#endif
+                                ) || learned;
         if (learned)
         {
             // Learn wrote its sliders (and set Learn back to Off), as the JSFX does; the
