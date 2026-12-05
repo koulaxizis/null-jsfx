@@ -7,6 +7,10 @@
 #   4. tests/gfx_hist_test.jsfx - A/B and undo/redo of the GFX library (only when no plugins are given)
 #   5. tests/assisted_test - the Learn rules of the Assisted plugins, and their native DSP against
 #                           the JSFX (only when no plugins are given)
+#      tests/assisted_corpus_test - (4.3) the shared Learn analysis on our own instruments and drum
+#                           machine and on synthetic voices: the source it suggests and the pitch it
+#                           hears (only when no plugins are given; NULL_ASSISTED_CORPUS=<dir> adds
+#                           labelled WAV files)
 #   6. tests/preset_test  - every factory preset of the plain JSFX given: finite, no blow-up, and no
 #                           level jump from Default beyond tests/preset_levels.txt
 #   7. tests/noise_file_test - (4.2) Noise Reduction's Noise File and saved profile: the JSFX, the
@@ -49,7 +53,8 @@ if [ ! -x "$build/preset_test" ] || [ "$here/preset_test.cpp" -nt "$build/preset
 fi
 
 # the Assisted test also compiles the native DSP headers it compares against
-assisted_src=("$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/assisted_*/Assisted*DSP.hpp "$root/native/common/AssistedTargets.hpp")
+assisted_src=("$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/assisted_*/Assisted*DSP.hpp "$root/native/common/AssistedTargets.hpp" \
+  "$root/native/common/AssistedLearn.hpp")
 assisted_new=0
 [ -x "$build/assisted_test" ] || assisted_new=1
 for f in "${assisted_src[@]}"; do [ "$f" -nt "$build/assisted_test" ] && assisted_new=1; done
@@ -58,6 +63,9 @@ if [ $assisted_new -eq 1 ]; then
     -I "$root/native/plugins/assisted_comp" -I "$root/native/plugins/assisted_reverb" \
     -I "$root/native/plugins/assisted_delay" "$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl \
     -o "$build/assisted_test"
+fi
+if [ ! -x "$build/assisted_corpus_test" ] || [ "$here/assisted_corpus_test.cpp" -nt "$build/assisted_corpus_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/assisted_corpus_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/assisted_corpus_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/assisted_corpus_test"
 fi
 
 # the Noise File test compiles the native Noise Reduction headers it compares against
@@ -81,6 +89,7 @@ if [ $chains -eq 1 ]; then
   "$build/chain_test" "$root/DATA/Effects" "$root"/DATA/FXChains/*/*.RfxChain || status=1
   "$build/jsfx_test" "$here/gfx_hist_test.jsfx" || status=1
   "$build/assisted_test" "$root/DATA/Effects/null_jsfx" || status=1
+  "$build/assisted_corpus_test" "$root/DATA/Effects/null_jsfx" ${NULL_ASSISTED_CORPUS:+"$NULL_ASSISTED_CORPUS"} 2>/dev/null | grep -v '^     ' || status=1
 fi
 nf=$chains
 for f in "$@"; do case "$f" in */noise_reduction.jsfx|*/noise_reduction_gfx.jsfx) nf=1 ;; esac; done

@@ -8,26 +8,26 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[14];
+    float values[19];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Vocal Natural", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Vocal Warm", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Vocal Upfront", { 0.0f, 0.0f, 3.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Radio Voice", { 0.0f, 0.0f, 4.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Podcast Voice", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Punchy Drums", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Parallel Drums", { 0.0f, 1.0f, 6.0f, 100.0f, 0.0f, 0.0f, 40.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Steady Bass", { 0.0f, 2.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Instrument Glue", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Mix Glue", { 0.0f, 4.0f, 0.0f, 70.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Mix Punch", { 0.0f, 4.0f, 3.0f, 60.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
-    { "Gentle Leveler", { 0.0f, 4.0f, 1.0f, 50.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f } },
+    { "Default", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Vocal Natural", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Vocal Warm", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Vocal Upfront", { 0.0f, 0.0f, 3.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Radio Voice", { 0.0f, 0.0f, 4.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Podcast Voice", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Punchy Drums", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Parallel Drums", { 0.0f, 1.0f, 6.0f, 100.0f, 0.0f, 0.0f, 40.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Steady Bass", { 0.0f, 2.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Instrument Glue", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Mix Glue", { 0.0f, 4.0f, 0.0f, 70.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Mix Punch", { 0.0f, 4.0f, 3.0f, 60.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Gentle Leveler", { 0.0f, 4.0f, 1.0f, 50.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, -18.0f, -24.0f, 12.0f, 0.0f, -23.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 14;
+static constexpr uint32_t kNumValues = 19;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -46,6 +46,11 @@ static const char* const kHints[] = {
     "Hidden: the learned crest factor (peak over RMS)",
     "Hidden: the learned mean time between onsets (0 = none found)",
     "Hidden: the learned integrated loudness (BS.1770)",
+    "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by",
+    "Hidden: the source the last Learn suggested",
+    "Hidden: the share of the heard windows with a clear pitch, in % (-1 = learned before 4.3)",
+    "Hidden: the median pitch Learn heard (0 = none)",
+    "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -66,6 +71,11 @@ static const DiceParam kDice[] = {
     { 11, 0.0f, 30.0f, 0.1f, false },
     { 12, 0.0f, 2000.0f, 1.0f, false },
     { 13, -70.0f, 0.0f, 0.1f, false },
+    { 14, 0.0f, 1.0f, 1.0f, false },
+    { 15, 0.0f, 4.0f, 1.0f, false },
+    { 16, -1.0f, 100.0f, 1.0f, false },
+    { 17, 0.0f, 1000.0f, 1.0f, false },
+    { 18, 0.0f, 1000.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

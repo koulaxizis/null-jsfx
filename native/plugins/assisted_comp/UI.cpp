@@ -13,6 +13,7 @@ START_NAMESPACE_DISTRHO
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SOURCE", 0, -1, false },
+    { 14, NullKnobsUI::kSelect, "AUTO", 0, -1, false },
     { 2, NullKnobsUI::kSelect, "TARGET", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "AMOUNT", 0, -1, false },
     { 4, NullKnobsUI::kKnob, "SQUASH", 1, -1, true },
@@ -44,7 +45,7 @@ protected:
                 auto* p = static_cast<NullMultiPlugin*>(getPluginInstancePointer());
                 for (uint32_t i = 0; p && i < nullassistedcomp::kNumSliders; ++i)
                 {
-                    if (i != 0 && i < 8)
+                    if (i > 1 && i < 8) // Learn, Source (Auto Source) and the Learned sliders
                         continue;
                     const float v = p->value(i);
                     if (v != value(i))
@@ -103,6 +104,21 @@ protected:
         const bool learned = nullassistedcomp::sliderValue(8, value(8)) >= 0.5;
         label(tx, 70.0f, ALIGN_LEFT, 7.5f, 1.5f, theme::kMuted,
               listening ? "LISTENING" : learned ? "LEARNED" : "NOT LEARNED", true);
+        // what Learn heard (since 4.3), as in the GFX version: the source it suggests and, with a
+        // clear pitch, the pitch
+        const double heardVoiced = nullassistedcomp::sliderValue(16, value(16));
+        if (!listening && heardVoiced >= 0)
+        {
+            static const char* const kHeard[] = { "VOCAL", "DRUMS", "BASS", "INSTR.", "MIX" };
+            const int src = std::max(0, std::min(4, int(nullassistedcomp::sliderValue(15, value(15)))));
+            const double pitch = nullassistedcomp::sliderValue(17, value(17));
+            char hb[48];
+            if (heardVoiced >= 30 && pitch > 0)
+                std::snprintf(hb, sizeof(hb), "HEARD %s %d Hz", kHeard[src], int(pitch));
+            else
+                std::snprintf(hb, sizeof(hb), "HEARD %s", kHeard[src]);
+            label(tx + 248.0f, 70.0f, ALIGN_RIGHT, 7.5f, 1.5f, theme::kMuted, hb, true);
+        }
         if (listening)
         {
             const float prog = t->extra.load(std::memory_order_relaxed);

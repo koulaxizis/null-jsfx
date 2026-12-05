@@ -36,6 +36,15 @@ inline constexpr double kEqCorrection = 0.6;
 inline constexpr double kEqDeadband = 1.5;
 inline constexpr double kEqMaxCut = -6;
 inline constexpr double kEqMaxBoost = 4;
+inline constexpr double kEqResLo[5] = { 150, 60, 40, 80, 0 };
+inline constexpr double kEqResHi[5] = { 6000, 8000, 1000, 8000, 0 };
+inline constexpr double kEqResDb = 4;
+inline constexpr double kEqResDead = 2;
+inline constexpr double kEqResK = 0.7;
+inline constexpr double kEqResMax = 6;
+inline constexpr double kEqResQ = 4.3;
+inline constexpr double kEqSibThr = 9;
+inline constexpr double kEqSibScale = 0.5;
 
 // Assisted Comp
 inline constexpr double kCompReduction[7] = { 3, 4, 3, 6, 8, 5, 8 };
@@ -89,5 +98,26 @@ inline constexpr double kDlBrightRef = -18;
 inline constexpr double kDlBrightDb = 12;
 inline constexpr double kDlHighCutMin = 1000;
 inline constexpr double kDlHighCutMax = 16000;
+
+// the shared Learn analysis (AssistedLearn.hpp, "detect")
+inline constexpr double kLearnRel = 20;
+inline constexpr double kLearnYin = 0.15;
+inline constexpr double kLearnConsHigh = 0.05;
+inline constexpr double kDetDrumsCrest = 13;
+inline constexpr double kDetDrumsOnsets = 1;
+inline constexpr double kDetDrumsVoiced = 0.4;
+inline constexpr double kDetDrumsSpread = 2;
+inline constexpr double kDetDrumsHighSpread = 15;
+inline constexpr double kDetDrumsHigh = 0.05;
+inline constexpr double kDetHighSpreadFloor = -30;
+inline constexpr double kDetBassLow = 0.5;
+inline constexpr double kDetBassHigh = 0.02;
+inline constexpr double kDetBassVoiced = 0.25;
+inline constexpr double kDetVocalVoiced = 0.35;
+inline constexpr double kDetVocalCons = 0.04;
+inline constexpr double kDetVocalLow = 0.25;
+inline constexpr double kDetMixLow = 0.15;
+inline constexpr double kDetMixHigh = 0.01;
+inline constexpr double kDetMixVoiced = 0.6;
 
 } // namespace nullassisted

@@ -7,13 +7,16 @@
  * -60 dBFS RMS count). After 15 s of signal, or when Learn is turned off after 0.5 s, it writes
  * its measurements into its own sliders 9-16 and sets Learn (slider 1) back to Off, as the
  * JSFX does in its code; the plugin then stores them as its parameter values (learned()).
- * The EQ itself is seven RBJ stages (HPF, low shelf, mud, honk, presence, air shelf, LPF)
- * worked out from the sliders and the rule tables (AssistedTargets.hpp) in update().
+ * The EQ itself is ten RBJ stages (HPF, low shelf, mud, honk, presence, air shelf, LPF, three
+ * learned resonances) worked out from the sliders and the rule tables (AssistedTargets.hpp) in
+ * update(). Since 4.3 every window is kept and the relative gate, the sixth-octave bank and the
+ * shared analysis (AssistedLearn.hpp) follow the JSFX (sliders 17-28).
  * All buffers are members: nothing is allocated.
  */
 
 #pragma once
 
+#include "AssistedLearn.hpp"
 #include "AssistedTargets.hpp"
 
 #include <algorithm>
@@ -22,20 +25,26 @@
 
 namespace nullassistedeq {
 
-static constexpr int kNumValues = 16; // slider1..slider16 of assisted_eq.jsfx
+static constexpr int kNumValues = 28; // slider1..slider28 of assisted_eq.jsfx
 static constexpr int kBands = 29;
-static constexpr int kStages = 7;
+static constexpr int kBands6 = 43;
+static constexpr int kStages = 10;
+static constexpr int kMaxWindows = 320;
 
 class AssistedEqProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 300, 0, 0, 0, 20 };
+    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 300, 0, 0, 0, 20,
+                             0, 3, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
     void setSampleRate(double sr)
     {
         fSr = sr;
         for (int k = 0; k < kBands; ++k)
             fF[k] = 1000 * std::pow(10.0, double(k - 16) / 10);
+        for (int k = 0; k < kBands6; ++k)
+            fF6[k] = 1000 * std::pow(2.0, double(k - 24) / 6);
+        fLearn.setup(sr);
         for (int i = 0; i < kStages; ++i)
             for (int j = 0; j < 4; ++j)
                 fSt[i][j] = 0;
@@ -55,10 +64,18 @@ public:
         fMreg[0] = s[9]; fMreg[1] = s[10]; fMreg[2] = s[12]; fMreg[3] = s[13]; fMreg[4] = s[14];
         for (int i = 0; i < 5; ++i)
             fG[i] = amt * std::max(kEqMaxCut, std::min(kEqMaxBoost, kEqFlavor[fTgt][i] + (lr ? corr(i, fMreg[i]) : 0.0)));
+        if (lr && fSrc == 0 && s[21] >= kEqSibThr)
+        {
+            if (fG[3] > 0)
+                fG[3] *= kEqSibScale;
+            if (fG[4] > 0)
+                fG[4] *= kEqSibScale;
+        }
         fG[0] += s[4];
         fG[2] += s[5];
         fG[4] += s[6];
-        fHp = lr ? std::max(kEqSourceHpfLo[fSrc], std::min(kEqSourceHpfHi[fSrc], 0.7 * s[15])) : 0.0;
+        const bool pitched = s[18] >= 30 && s[20] > 0 && (fSrc == 0 || fSrc == 2 || fSrc == 3);
+        fHp = lr ? std::max(kEqSourceHpfLo[fSrc], std::min(kEqSourceHpfHi[fSrc], pitched ? 0.75 * s[20] : 0.7 * s[15])) : 0.0;
         if (fHp <= 20)
             fHp = 0;
         fHp = std::max(fHp, kEqTargetHpf[fTgt]);
@@ -71,6 +88,13 @@ public:
         set(4, 1, 3000, 0.8, fG[3]);
         set(5, 3, 10000, 0.7071, fG[4]);
         set(6, fLp > 0 && amt > 0 ? 5 : 0, fLp, 0.7071, 0);
+        fRf[0] = s[22]; fRx[0] = s[23]; fRf[1] = s[24]; fRx[1] = s[25]; fRf[2] = s[26]; fRx[2] = s[27];
+        for (int i = 0; i < 3; ++i)
+        {
+            const double g = lr ? res(i, amt) : 0.0;
+            fResG[i] = g;
+            set(7 + i, g < 0 ? 1 : 0, fRf[i], kEqResQ, g);
+        }
         double sw = 0, sh = 0;
         for (int i = 0; i < kBands; ++i)
         {
@@ -118,6 +142,7 @@ public:
             double l = inL[i], r = inR[i];
             if (fOn)
             {
+                fLearn.sample(l, r);
                 const double m = (l + r) * 0.5;
                 for (int k = 0; k < fNv; ++k)
                 {
@@ -126,18 +151,31 @@ public:
                     fZ2[k] = -fC0[k] * m - fC2[k] * y;
                     fWa[k] += y * y;
                 }
+                for (int k = 0; k < fNv6; ++k)
+                {
+                    const double y = fD0[k] * m + fY1[k];
+                    fY1[k] = fY2[k] - fD1[k] * y;
+                    fY2[k] = -fD0[k] * m - fD2[k] * y;
+                    fWa6[k] += y * y;
+                }
                 fWe += m * m;
                 fWn += 1;
                 if (fWn >= fWin)
                 {
-                    if (fWe > 0.000001 * fWn)
+                    if (fWe > 0.000001 * fWn && fNw < kMaxWindows)
                     {
+                        fLv[fNw] = 10 * std::log10(fWe / fWn);
                         for (int k = 0; k < fNv; ++k)
-                            fAcc[k] += fWa[k];
+                            fPw[fNw][k] = fWa[k];
+                        for (int k = 0; k < fNv6; ++k)
+                            fP6[fNw][k] = fWa6[k];
+                        fNw += 1;
                         fN += fWn;
                     }
                     for (int k = 0; k < kBands; ++k)
                         fWa[k] = 0;
+                    for (int k = 0; k < kBands6; ++k)
+                        fWa6[k] = 0;
                     fWe = 0;
                     fWn = 0;
                     if (fN >= fNeed)
@@ -191,6 +229,9 @@ public:
     double gain(int i) const { return fG[i]; }
     double mudFreq() const { return fMf; }
     double highPass() const { return fHp; }
+    // the cut of learned resonance i (0 when none), and its frequency
+    double resCut(int i) const { return fResG[i]; }
+    double resFreq(int i) const { return fRf[i]; }
     double autoLevel() const { return fAuto; }
     double outGain() const { return fOut; }
 
@@ -205,6 +246,24 @@ private:
         fC2[i] = (1 - al) / (1 + al);
     }
 
+    void band6(int i)
+    {
+        const double w = 2 * M_PI * fF6[i] / fSr;
+        const double x = std::log(2.0) / 12 * w / std::sin(w);
+        const double al = std::sin(w) * (std::exp(x) - std::exp(-x)) / 2;
+        fD0[i] = al / (1 + al);
+        fD1[i] = -2 * std::cos(w) / (1 + al);
+        fD2[i] = (1 - al) / (1 + al);
+    }
+
+    double res(int j, double amt) const
+    {
+        using namespace nullassisted;
+        const double f = fRf[j], x = fRx[j];
+        return f > 0 && f >= kEqResLo[fSrc] && f <= kEqResHi[fSrc]
+            ? -amt * std::max(0.0, std::min(kEqResMax, kEqResK * (x - kEqResDead))) : 0.0;
+    }
+
     void start()
     {
         fNv = 0;
@@ -216,13 +275,26 @@ private:
                 fNv = i + 1;
             }
         }
+        fNv6 = 0;
+        for (int i = 0; i < kBands6; ++i)
+        {
+            if (fF6[i] < 0.45 * fSr)
+            {
+                band6(i);
+                fNv6 = i + 1;
+            }
+        }
         for (int i = 0; i < kBands; ++i)
             fZ1[i] = fZ2[i] = fWa[i] = fAcc[i] = 0;
+        for (int i = 0; i < kBands6; ++i)
+            fY1[i] = fY2[i] = fWa6[i] = 0;
         fWe = 0;
         fWn = 0;
         fN = 0;
+        fNw = 0;
         fWin = std::floor(0.05 * fSr);
         fNeed = std::floor(15 * fSr);
+        fLearn.start();
         fOn = true;
     }
 
@@ -243,8 +315,71 @@ private:
     static double round1(double v) { return std::floor(v * 10 + 0.5) / 10; }
     static double clamp24(double v) { return std::max(-24.0, std::min(24.0, v)); }
 
+    // up to three resonances from the sixth-octave levels fL6 (dB), strongest first
+    void resonances()
+    {
+        using namespace nullassisted;
+        bool used[kBands6] = {};
+        for (int j = 0; j < 3; ++j)
+        {
+            int best = -1;
+            double bx = kEqResDb;
+            for (int c = 0, k = 2; c < std::max(0, fNv6 - 4); ++c, ++k)
+            {
+                const double x = fL6[k] - 0.5 * (fL6[k - 2] + fL6[k + 2]);
+                const double f = fF6[k];
+                bool skip = used[k] || fL6[k] < fL6[k - 1] || fL6[k] < fL6[k + 1];
+                if (fLearn.voiced >= 0.5 && fLearn.f0 > 0)
+                {
+                    for (int h = 1; h <= 4; ++h)
+                        if (std::fabs(std::log(f / (h * fLearn.f0)) / std::log(2.0)) < 1.0 / 12)
+                            skip = true;
+                }
+                if (!skip && x >= bx)
+                {
+                    best = k;
+                    bx = x;
+                }
+            }
+            if (best >= 0)
+            {
+                fRf[j] = std::floor(fF6[best] + 0.5);
+                fRx[j] = round1(std::min(24.0, bx));
+                for (int k = std::max(0, best - 2), c = 0; c < 5; ++c, ++k)
+                    if (k < kBands6)
+                        used[k] = true;
+            }
+            else
+            {
+                fRf[j] = 0;
+                fRx[j] = 0;
+            }
+        }
+        s[22] = fRf[0]; s[23] = fRx[0]; s[24] = fRf[1]; s[25] = fRx[1]; s[26] = fRf[2]; s[27] = fRx[2];
+    }
+
     void finish()
     {
+        const double g = fLearn.relGate(fLv, fNw);
+        for (int i = 0; i < kBands; ++i)
+            fAcc[i] = 0;
+        for (int i = 0; i < kBands6; ++i)
+            fL6[i] = 0;
+        fN = 0;
+        for (int w = 0; w < fNw; ++w)
+        {
+            if (fLv[w] >= g)
+            {
+                for (int i = 0; i < fNv; ++i)
+                    fAcc[i] += fPw[w][i];
+                for (int i = 0; i < fNv6; ++i)
+                    fL6[i] += fP6[w][i];
+                fN += fWin;
+            }
+        }
+        for (int i = 0; i < fNv6; ++i)
+            fL6[i] = 10 * std::log10(fL6[i] / std::max(1.0, fN) + 0.000000000000000000000000000001);
+        fLearn.finish();
         double mx = -1000;
         for (int i = 0; i < fNv; ++i)
         {
@@ -280,6 +415,14 @@ private:
         s[13] = round1(clamp24(region(19, 23)));
         s[14] = round1(clamp24(region(25, 28)));
         s[15] = std::max(20.0, std::min(500.0, std::floor(fF[lo] + 0.5)));
+        s[17] = fLearn.src;
+        s[18] = std::floor(100 * fLearn.voiced + 0.5);
+        s[19] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
+        s[20] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0lo + 0.5)));
+        s[21] = round1(std::max(0.0, std::min(30.0, fLearn.sib)));
+        resonances();
+        if (s[16] >= 0.5)
+            s[1] = fLearn.src;
         s[8] = 1;
         s[0] = 0;
         fOn = false;
@@ -357,6 +500,12 @@ private:
     double fWe = 0, fWn = 0, fN = 0, fWin = 2400, fNeed = 720000;
     bool fOn = false;
     double fPrev = 0;
+    double fF6[kBands6] = {}, fD0[kBands6] = {}, fD1[kBands6] = {}, fD2[kBands6] = {};
+    double fY1[kBands6] = {}, fY2[kBands6] = {}, fWa6[kBands6] = {}, fL6[kBands6] = {};
+    int fNv6 = 0, fNw = 0;
+    double fLv[kMaxWindows] = {}, fPw[kMaxWindows][kBands] = {}, fP6[kMaxWindows][kBands6] = {};
+    double fRf[3] = {}, fRx[3] = {}, fResG[3] = {};
+    nullassisted::AssistedLearn fLearn;
     double fCf[kStages][5] = {}, fSt[kStages][4] = {};
     double fG[5] = {}, fMreg[5] = {};
     double fHp = 0, fLp = 0, fMf = 300, fAuto = 0, fOut = 1;

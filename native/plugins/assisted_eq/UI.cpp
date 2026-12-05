@@ -13,6 +13,7 @@ START_NAMESPACE_DISTRHO
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SOURCE", 0, -1, false },
+    { 16, NullKnobsUI::kSelect, "AUTO", 0, -1, false },
     { 2, NullKnobsUI::kSelect, "TARGET", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "AMOUNT", 0, -1, false },
     { 4, NullKnobsUI::kKnob, "LOW TRIM", 1, -1, true },
@@ -44,7 +45,7 @@ protected:
                 auto* p = static_cast<NullMultiPlugin*>(getPluginInstancePointer());
                 for (uint32_t i = 0; p && i < nullassistedeq::kNumSliders; ++i)
                 {
-                    if (i != 0 && i < 8)
+                    if (i > 1 && i < 8) // Learn, Source (Auto Source) and the Learned sliders
                         continue;
                     const float v = p->value(i);
                     if (v != value(i))
@@ -61,7 +62,8 @@ protected:
         NullKnobsUI::uiIdle();
     }
 
-    // as in assisted_eq_gfx.jsfx: the EQ's response, Learn's progress, and what it does
+    // as in assisted_eq_gfx.jsfx: the EQ's response, Learn's progress, what it does and what it
+    // heard
     void drawDisplay() override
     {
         double sr = getSampleRate();
@@ -107,25 +109,29 @@ protected:
         }
         else
         {
-            // the three largest region gains, largest first, then the high-pass
+            // the three largest moves (region gains and resonance cuts), largest first, then the
+            // high-pass
             int used = 0, row = 0;
             for (int k = 0; k < 3; ++k)
             {
                 int best = -1;
                 double bv = 0.25;
-                for (int i = 0; i < 5; ++i)
+                for (int i = 0; i < 8; ++i)
                 {
-                    if (!(used & (1 << i)) && std::fabs(fDsp.gain(i)) >= bv)
+                    const double g = i < 5 ? fDsp.gain(i) : fDsp.resCut(i - 5);
+                    if (!(used & (1 << i)) && std::fabs(g) >= bv)
                     {
                         best = i;
-                        bv = std::fabs(fDsp.gain(i));
+                        bv = std::fabs(g);
                     }
                 }
                 if (best < 0)
                     break;
                 used |= 1 << best;
                 static const char* const kNames[] = { "LOW", "MUD", "HONK", "PRESENCE", "AIR" };
-                if (best == 1)
+                if (best >= 5)
+                    std::snprintf(buf, sizeof(buf), "RES %d Hz %+.1f dB", int(fDsp.resFreq(best - 5)), fDsp.resCut(best - 5));
+                else if (best == 1)
                     std::snprintf(buf, sizeof(buf), "MUD %d Hz %+.1f dB", int(fDsp.mudFreq()), fDsp.gain(1));
                 else
                     std::snprintf(buf, sizeof(buf), "%s %+.1f dB", kNames[best], fDsp.gain(best));
@@ -141,6 +147,21 @@ protected:
             if (row == 0)
                 label(tx, fVY + 30.0f, ALIGN_LEFT, 8.0f, 0.0f, theme::kMuted,
                       learned ? "NO CHANGES NEEDED" : "PRESS LEARN AND PLAY");
+        }
+        // what Learn heard (since 4.3), as in the GFX version: the source it suggests and, with a
+        // clear pitch, the pitch
+        const double heardVoiced = nullassistedeq::sliderValue(18, value(18));
+        if (!listening && heardVoiced >= 0)
+        {
+            static const char* const kHeard[] = { "VOCAL", "DRUMS", "BASS", "INSTR.", "MIX" };
+            const int src = std::max(0, std::min(4, int(nullassistedeq::sliderValue(17, value(17)))));
+            const double pitch = nullassistedeq::sliderValue(19, value(19));
+            char hb[48];
+            if (heardVoiced >= 30 && pitch > 0)
+                std::snprintf(hb, sizeof(hb), "HEARD %s %d Hz", kHeard[src], int(pitch));
+            else
+                std::snprintf(hb, sizeof(hb), "HEARD %s", kHeard[src]);
+            label(tx, fVY + fVH - 22.0f, ALIGN_LEFT, 7.5f, 1.5f, theme::kMuted, hb, true);
         }
         std::snprintf(buf, sizeof(buf), "LEVEL %+.1f dB", fDsp.autoLevel());
         label(tx, fVY + fVH - 6.0f, ALIGN_LEFT, 7.5f, 1.5f, theme::kMuted, buf, true);

@@ -11,7 +11,12 @@ them into:
         // END tables
     in @init (EEL2 memory tables: eel_eq, eel_comp, and FX_TABLES / FX_SCALARS for Reverb
     and Delay);
-  * native/common/AssistedTargets.hpp, the same numbers for the VST3/CLAP ports.
+  * native/common/AssistedTargets.hpp, the same numbers for the VST3/CLAP ports;
+  * since 4.3, the block between
+        // BEGIN learn (tools/build_assisted.py, do not edit)
+        // END learn
+    in @init of the same files: the numbers of "detect" and then tools/assisted_learn.eel, the
+    Learn analysis all four share (native/common/AssistedLearn.hpp is its C++ copy).
 
 It also checks that the Target and Source sliders of every Assisted JSFX list the targets and
 sources of the JSON, in the same order.
@@ -25,6 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools/assisted_targets.json"
+LEARN = ROOT / "tools/assisted_learn.eel"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
 PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay"}
@@ -85,6 +91,27 @@ def cpp_fx(d, kind):
     return out
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"
 END = "// END tables"
+LBEGIN = "// BEGIN learn (tools/build_assisted.py, do not edit)"
+LEND = "// END learn"
+
+# "detect" of the JSON: (key, EEL2 variable, C++ constant)
+DETECT = [("rel", "al_rel", "kLearnRel"), ("yin", "al_yth", "kLearnYin"), ("cons_high", "al_cons_hi", "kLearnConsHigh"),
+          ("drums_crest", "al_dr_crest", "kDetDrumsCrest"), ("drums_onsets", "al_dr_onr", "kDetDrumsOnsets"),
+          ("drums_voiced", "al_dr_voiced", "kDetDrumsVoiced"), ("drums_spread", "al_dr_spread", "kDetDrumsSpread"),
+          ("drums_hspread", "al_dr_hspread", "kDetDrumsHighSpread"),
+          ("drums_high", "al_dr_high", "kDetDrumsHigh"), ("hspread_floor", "al_hs_floor", "kDetHighSpreadFloor"), ("bass_low", "al_bs_low", "kDetBassLow"),
+          ("bass_high", "al_bs_high", "kDetBassHigh"), ("bass_voiced", "al_bs_voiced", "kDetBassVoiced"),
+          ("vocal_voiced", "al_vo_voiced", "kDetVocalVoiced"), ("vocal_cons", "al_vo_cons", "kDetVocalCons"),
+          ("vocal_low", "al_vo_low", "kDetVocalLow"), ("mix_low", "al_mx_low", "kDetMixLow"),
+          ("mix_high", "al_mx_high", "kDetMixHigh"), ("mix_voiced", "al_mx_voiced", "kDetMixVoiced")]
+
+
+def eel_learn(d):
+    sc = [f"{v} = {num(d['detect'][k])};" for k, v, _ in DETECT]
+    lines = [" ".join(sc[i:i + 5]) for i in range(0, len(sc), 5)]
+    for l in LEARN.read_text(encoding="utf-8").splitlines():
+        lines.append(l.rstrip())
+    return lines
 
 
 def num(v):
@@ -116,6 +143,12 @@ def eel_eq(d):
     lines += table("as_shph", [e["source_hpf"][k][1] for k in s])
     lines.append(f"as_k = {num(e['correction'])}; as_dead = {num(e['deadband'])}; "
                  f"as_cut = {num(e['max_cut'])}; as_boost = {num(e['max_boost'])};")
+    lines.append("as_rlo = 104; as_rhi = 112;")
+    lines += table("as_rlo", [e["res_range"][k][0] for k in s])
+    lines += table("as_rhi", [e["res_range"][k][1] for k in s])
+    lines.append(f"as_rdb = {num(e['res_db'])}; as_rdead = {num(e['res_dead'])}; as_rk = {num(e['res_k'])}; "
+                 f"as_rmax = {num(e['res_max'])}; as_rq = {num(e['res_q'])};")
+    lines.append(f"as_sib_thr = {num(e['sib_thr'])}; as_sib_scale = {num(e['sib_scale'])};")
     return lines
 
 
@@ -169,6 +202,15 @@ def header(d):
         f"inline constexpr double kEqDeadband = {num(e['deadband'])};",
         f"inline constexpr double kEqMaxCut = {num(e['max_cut'])};",
         f"inline constexpr double kEqMaxBoost = {num(e['max_boost'])};",
+        cpp_array("kEqResLo", [e["res_range"][k][0] for k in s]),
+        cpp_array("kEqResHi", [e["res_range"][k][1] for k in s]),
+        f"inline constexpr double kEqResDb = {num(e['res_db'])};",
+        f"inline constexpr double kEqResDead = {num(e['res_dead'])};",
+        f"inline constexpr double kEqResK = {num(e['res_k'])};",
+        f"inline constexpr double kEqResMax = {num(e['res_max'])};",
+        f"inline constexpr double kEqResQ = {num(e['res_q'])};",
+        f"inline constexpr double kEqSibThr = {num(e['sib_thr'])};",
+        f"inline constexpr double kEqSibScale = {num(e['sib_scale'])};",
         "",
         "// Assisted Comp",
         cpp_array("kCompReduction", [c["reduction"][k] for k in t]),
@@ -190,6 +232,9 @@ def header(d):
         "// Assisted Delay",
         *cpp_fx(d, "delay"),
         "",
+        "// the shared Learn analysis (AssistedLearn.hpp, \"detect\")",
+        *[f"inline constexpr double {c} = {num(d['detect'][k])};" for k, _, c in DETECT],
+        "",
         "} // namespace nullassisted",
         "",
     ]
@@ -201,13 +246,13 @@ def options(text, label):
     return [o.strip() for o in m.group(1).split(",")] if m else None
 
 
-def splice(text, lines, path):
-    start, end = text.find(BEGIN), text.find(END)
+def splice(text, lines, path, begin=BEGIN, end_mark=END):
+    start, end = text.find(begin), text.find(end_mark)
     if start < 0 or end < start:
-        sys.exit(f"build_assisted: {path.name}: no generated block ({BEGIN!r} ... {END!r})")
+        sys.exit(f"build_assisted: {path.name}: no generated block ({begin!r} ... {end_mark!r})")
     indent = text[text.rfind("\n", 0, start) + 1:start]
-    body = "".join(f"{indent}{l}\n" for l in lines)
-    return text[:start] + BEGIN + "\n" + body + indent + text[end:]
+    body = "".join(f"{indent}{l}\n" if l else "\n" for l in lines)
+    return text[:start] + begin + "\n" + body + indent + text[end:]
 
 
 def main(argv):
@@ -225,7 +270,8 @@ def main(argv):
                 errors.append(f"{path.name}: the Target slider must list {', '.join(d['targets'])}")
             if options(text, "Source") != d["sources"]:
                 errors.append(f"{path.name}: the Source slider must list {', '.join(d['sources'])}")
-            files[path] = splice(text, lines, path)
+            text = splice(text, lines, path)
+            files[path] = splice(text, eel_learn(d), path, LBEGIN, LEND)
     files[HEADER] = header(d)
     for e in errors:
         print(f"build_assisted: {e}")
