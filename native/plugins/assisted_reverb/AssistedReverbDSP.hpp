@@ -27,13 +27,13 @@
 
 namespace nullassistedreverb {
 
-static constexpr int kNumValues = 18; // slider1..slider18 of assisted_reverb.jsfx
+static constexpr int kNumValues = 24; // slider1..slider24 of assisted_reverb.jsfx
 static constexpr int kLevelBins = 800;
 
 class AssistedReverbProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, -18, -24, 0, -18, 0, 3, -1, 0, 0 };
+    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, -18, -24, 0, -18, 0, 3, -1, 0, 0, 0, 0, 0, 0, 0, -18 };
 
     // the JSFX's @init
     void setSampleRate(double sr)
@@ -53,6 +53,8 @@ public:
         fPdw = 0;
         fOn = false;
         fPrev = 0;
+        fRef = false;
+        fRprev = 0;
         fEnv = 0;
         fDuckg = 1;
         fLc1l = fLc2l = fLc1r = fLc2r = 0;
@@ -76,8 +78,9 @@ public:
     void update()
     {
         using namespace nullassisted;
-        fSrc = std::max(0, std::min(kSources - 1, int(s[1])));
-        fTgt = std::max(0, std::min(kTargets - 1, int(s[2])));
+        // since 4.3 Extra Target and Source Detail, when set, stand in for Target and Source
+        fSrc = s[19] >= 1 ? kSources - 1 + int(s[19]) : std::max(0, std::min(kSources - 1, int(s[1])));
+        fTgt = s[18] >= 1 ? kTargets - 1 + int(s[18]) : std::max(0, std::min(kTargets - 1, int(s[2])));
         const bool lr = s[8] >= 0.5;
         const double amt = s[3] / 100;
         fDec = kRvDecay[fTgt] * kRvDecayMul[fSrc];
@@ -89,7 +92,9 @@ public:
         fPdms = std::max(0.0, std::min(60.0, fPdms));
         fPdl = int(std::floor(fPdms * fSr / 1000 + 0.5));
         fLcf = std::max(kRvLowCut[fSrc], kRvLowCutTarget[fTgt]);
-        fHcf = kRvHighCut[fTgt] * (lr ? std::pow(2.0, (s[12] - kRvBrightRef) / kRvBrightDb) : 1.0);
+        // since 4.3 Use Reference: the tail is as bright as the learned reference, not the track
+        fUref = s[21] >= 0.5 && s[22] >= 0.5;
+        fHcf = kRvHighCut[fTgt] * (lr || fUref ? std::pow(2.0, ((fUref ? s[23] : s[12]) - kRvBrightRef) / kRvBrightDb) : 1.0);
         fHcf = std::max(kRvHighCutMin, std::min(kRvHighCutMax, fHcf)) * std::pow(2.0, s[5]);
         fHcf = std::max(500.0, std::min(20000.0, fHcf));
         bq(fLo, fLcf, true);
@@ -128,9 +133,23 @@ public:
     bool block()
     {
         bool changed = false;
+        // Learn Reference (since 4.3) does the same with the reference on inputs 3/4; Learn cancels it
         if (s[0] >= 0.5 && fPrev < 0.5)
+        {
+            if (fRef)
+            {
+                s[20] = 0;
+                changed = true;
+            }
+            fRef = false;
             start();
-        if (s[0] < 0.5 && fOn)
+        }
+        if (s[20] >= 0.5 && fRprev < 0.5 && !fOn)
+        {
+            fRef = true;
+            start();
+        }
+        if ((fRef ? s[20] : s[0]) < 0.5 && fOn)
         {
             if (fN >= 0.5 * fSr)
             {
@@ -138,22 +157,34 @@ public:
                 changed = true;
             }
             else
+            {
                 fOn = false;
+                fRef = false;
+            }
         }
         fPrev = s[0] >= 0.5 ? 1 : 0;
+        fRprev = s[20] >= 0.5 ? 1 : 0;
         return changed;
     }
 
     // the JSFX's @sample over a block; returns true when Learn finished in it
-    bool process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames)
+    // (since 4.3) refL/refR: the reference on inputs 3/4, which Learn Reference listens to (none: silence)
+    bool process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
+                 const float* refL = nullptr, const float* refR = nullptr)
     {
         bool changed = false;
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double l = inL[i], r = inR[i];
             const double x = std::max(std::fabs(l), std::fabs(r));
-            if (fOn && listen(l, r, x))
-                changed = true;
+            if (fOn)
+            {
+                // Learn listens to the track, Learn Reference to inputs 3/4
+                const double a = fRef ? (refL ? double(refL[i]) : 0.0) : l;
+                const double b = fRef ? (refR ? double(refR[i]) : 0.0) : r;
+                if (listen(a, b, fRef ? std::max(std::fabs(a), std::fabs(b)) : x))
+                    changed = true;
+            }
             fEnv += (x - fEnv) * (x > fEnv ? fDka : fDkr);
             if (fDuck > 0)
             {
@@ -347,6 +378,11 @@ private:
 
     void finish()
     {
+        // Learn Reference (since 4.3) measures as Learn does, keeps what the reference needs and
+        // puts the learned sliders back
+        double saved[4];
+        for (int i = 0; i < 4; ++i)
+            saved[i] = s[9 + i];
         double total = 0;
         for (int i = 0; i < kLevelBins; ++i)
             total += fLh[i];
@@ -370,6 +406,19 @@ private:
         s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, k))));
         s[11] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * 1000 / fSr + 0.5))) : 0.0;
         s[12] = round1(std::max(-60.0, std::min(0.0, ps > 0 ? 10 * std::log10(hs / ps + 0.000000000001) : -60.0)));
+        if (fRef)
+        {
+            s[23] = s[12];
+            for (int i = 0; i < 4; ++i)
+                s[9 + i] = saved[i];
+            s[22] = 1;
+            s[21] = 1;
+            s[20] = 0;
+            fOn = false;
+            fRef = false;
+            update();
+            return;
+        }
         // the shared analysis (since 4.3): the source it suggests, voicing and pitch
         fLearn.finish();
         s[14] = fLearn.src;
@@ -377,7 +426,12 @@ private:
         s[16] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
         s[17] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0lo + 0.5)));
         if (s[13] >= 0.5)
+        {
+            // Auto Source; a Source Detail of another source goes back to General
             s[1] = fLearn.src;
+            if (s[19] >= 1 && nullassisted::kSourceParent[nullassisted::kSources - 1 + int(s[19])] != fLearn.src)
+                s[19] = 0;
+        }
         s[8] = 1;
         s[0] = 0;
         fOn = false;
@@ -396,7 +450,8 @@ private:
     double fEf = 0, fEs = 0, fDka = 0, fDkr = 0, fH0 = 1, fH1 = 0, fH3 = 0, fH4 = 0;
     // learn state
     bool fOn = false;
-    double fPrev = 0;
+    double fPrev = 0, fRprev = 0;
+    bool fRef = false, fUref = false;
     double fLh[kLevelBins] = {};
     double fWin = 2400, fNeed = 720000;
     double fWn = 0, fWp = 0, fWh = 0, fWm = 0, fN = 0, fZ1 = 0, fZ2 = 0;

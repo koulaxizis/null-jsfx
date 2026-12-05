@@ -26,20 +26,22 @@
 
 namespace nullassistedcomp {
 
-static constexpr int kNumValues = 19; // slider1..slider19 of assisted_comp.jsfx
+static constexpr int kNumValues = 26; // slider1..slider26 of assisted_comp.jsfx
 static constexpr int kLevelBins = 800; // 0.1 dB from -80 dBFS
 static constexpr int kLoudBins = 700;  // 0.1 LU from -70 LUFS
 
 class AssistedCompProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 100, 0, 0, -18, -24, 12, 0, -23, 0, 3, -1, 0, 0 };
+    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 100, 0, 0, -18, -24, 12, 0, -23, 0, 3, -1, 0, 0, 0, 0, 0, 0, 0, 12, -23 };
 
     // the JSFX's @init
     void setSampleRate(double sr)
     {
         fSr = sr;
         fOn = false;
+        fRef = false;
+        fRprev = 0;
         fPrev = 0;
         fEnv = 1;
         fGr = 0;
@@ -68,11 +70,18 @@ public:
     void update()
     {
         using namespace nullassisted;
-        fSrc = std::max(0, std::min(kSources - 1, int(s[1])));
-        fTgt = std::max(0, std::min(kTargets - 1, int(s[2])));
+        // since 4.3 Extra Target and Source Detail, when set, stand in for Target and Source
+        fSrc = s[20] >= 1 ? kSources - 1 + int(s[20]) : std::max(0, std::min(kSources - 1, int(s[1])));
+        fTgt = s[19] >= 1 ? kTargets - 1 + int(s[19]) : std::max(0, std::min(kTargets - 1, int(s[2])));
         const bool lr = s[8] >= 0.5;
         const double amt = s[3] / 100;
         fRed = kCompReduction[fTgt] * amt;
+        // since 4.3 Use Reference: compress the loud parts until the crest factor is the reference's
+        // (1-12 dB), and aim the loudness at the reference's
+        fUref = lr && s[22] >= 0.5 && s[23] >= 0.5;
+        if (fUref)
+            fRed = std::max(1.0, std::min(12.0, s[11] - s[24])) * amt;
+        fLt = fUref ? s[25] : kCompLoudness[fTgt];
         fRatio = std::max(1.5, std::min(10.0, kCompRatio[fSrc] + kCompRatioAdd[fTgt]));
         fSlope = 1 - 1 / fRatio;
         fThr = std::max(-60.0, std::min(0.0, s[9] - fRed / fSlope - s[4]));
@@ -85,8 +94,8 @@ public:
         fAtc = 1 - std::exp(-1 / (fAtt * fSr / 1000));
         fRtc = 1 - std::exp(-1 / (fRel * fSr / 1000));
         fMk = fActive ? (fRed + std::max(0.0, s[4]) * fSlope) * 0.5 : 0.0;
-        fAuto = lr && kCompLoudness[fTgt] < 0
-                    ? std::max(-24.0, std::min(24.0, kCompLoudness[fTgt] - (s[13] + fMk - kCompLoudnessShare * 2 * fMk)))
+        fAuto = lr && fLt < 0
+                    ? std::max(-24.0, std::min(24.0, fLt - (s[13] + fMk - kCompLoudnessShare * 2 * fMk)))
                     : 0.0;
         fMkl = std::pow(10.0, fMk / 20);
         fMix = s[6] / 100;
@@ -98,9 +107,23 @@ public:
     bool block()
     {
         bool changed = false;
+        // Learn Reference (since 4.3) does the same with the reference on inputs 3/4; Learn cancels it
         if (s[0] >= 0.5 && fPrev < 0.5)
+        {
+            if (fRef)
+            {
+                s[21] = 0;
+                changed = true;
+            }
+            fRef = false;
             start();
-        if (s[0] < 0.5 && fOn)
+        }
+        if (s[21] >= 0.5 && fRprev < 0.5 && !fOn)
+        {
+            fRef = true;
+            start();
+        }
+        if ((fRef ? s[21] : s[0]) < 0.5 && fOn)
         {
             if (fN >= 0.5 * fSr)
             {
@@ -108,21 +131,33 @@ public:
                 changed = true;
             }
             else
+            {
                 fOn = false;
+                fRef = false;
+            }
         }
         fPrev = s[0] >= 0.5 ? 1 : 0;
+        fRprev = s[21] >= 0.5 ? 1 : 0;
         return changed;
     }
 
     // the JSFX's @sample over a block; returns true when Learn finished in it
-    bool process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames)
+    // (since 4.3) refL/refR: the reference on inputs 3/4, which Learn Reference listens to (none: silence)
+    bool process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
+                 const float* refL = nullptr, const float* refR = nullptr)
     {
         bool changed = false;
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double l = inL[i], r = inR[i];
-            if (fOn && listen(l, r))
-                changed = true;
+            if (fOn)
+            {
+                // Learn listens to the track, Learn Reference to inputs 3/4
+                const double a = fRef ? (refL ? double(refL[i]) : 0.0) : l;
+                const double b = fRef ? (refR ? double(refR[i]) : 0.0) : r;
+                if (listen(a, b))
+                    changed = true;
+            }
             if (fActive)
             {
                 const double x = std::max(std::max(std::fabs(l), std::fabs(r)), 0.000001);
@@ -161,7 +196,7 @@ public:
     double release() const { return fRel; }
     double makeup() const { return fMk; }
     double autoLevel() const { return fAuto; }
-    double loudnessTarget() const { return nullassisted::kCompLoudness[fTgt]; }
+    double loudnessTarget() const { return fLt; }
 
 private:
     void start()
@@ -280,6 +315,11 @@ private:
     // the measurements, written to the sliders; Learn goes back to Off
     void finish()
     {
+        // Learn Reference (since 4.3) measures as Learn does, keeps what the reference needs and
+        // puts the learned sliders back
+        double saved[5];
+        for (int i = 0; i < 5; ++i)
+            saved[i] = s[9 + i];
         double total = 0;
         for (int i = 0; i < kLevelBins; ++i)
             total += fLh[i];
@@ -324,6 +364,20 @@ private:
         }
         else
             s[13] = -70;
+        if (fRef)
+        {
+            s[24] = s[11];
+            s[25] = s[13];
+            for (int i = 0; i < 5; ++i)
+                s[9 + i] = saved[i];
+            s[23] = 1;
+            s[22] = 1;
+            s[21] = 0;
+            fOn = false;
+            fRef = false;
+            update();
+            return;
+        }
         // the shared analysis (since 4.3): the source it suggests, voicing and pitch
         fLearn.finish();
         s[15] = fLearn.src;
@@ -331,7 +385,12 @@ private:
         s[17] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
         s[18] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0lo + 0.5)));
         if (s[14] >= 0.5)
+        {
+            // Auto Source; a Source Detail of another source goes back to General
             s[1] = fLearn.src;
+            if (s[20] >= 1 && nullassisted::kSourceParent[nullassisted::kSources - 1 + int(s[20])] != fLearn.src)
+                s[20] = 0;
+        }
         s[8] = 1;
         s[0] = 0;
         fOn = false;
@@ -344,7 +403,8 @@ private:
     double fB0 = 1, fB1 = 0, fB2 = 0, fA1 = 0, fA2 = 0, fC1 = 0, fC2 = 0, fEf = 0, fEs = 0;
     // learn state
     bool fOn = false;
-    double fPrev = 0;
+    double fPrev = 0, fRprev = 0, fLt = 0;
+    bool fRef = false, fUref = false;
     double fLh[kLevelBins] = {}, fKc[kLoudBins] = {}, fKp[kLoudBins] = {}, fSub[4] = {};
     double fWin = 2400, fNeed = 720000, fSublen = 4800;
     double fWn = 0, fWp = 0, fN = 0;

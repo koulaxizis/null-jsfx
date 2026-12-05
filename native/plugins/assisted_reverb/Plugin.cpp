@@ -5,6 +5,8 @@
  */
 
 #include "NullPlugin.hpp"
+
+#include <atomic>
 #include "AssistedReverbDSP.hpp"
 #include "AssistedReverbSliders.hpp"
 
@@ -29,10 +31,28 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'A', 'R', 'v'); }
 
+    // inputs 1/2: the track (the main stereo bus, as before), inputs 3/4: the reference (since 4.3),
+    // a separate port (JSFX pins 3/4) that Learn Reference listens to
+    void initAudioPort(bool input, uint32_t index, AudioPort& port) override
+    {
+        if (input && index >= 2)
+        {
+            port.hints = kAudioPortIsSidechain;
+            port.name = index == 2 ? "Reference Left" : "Reference Right";
+            port.symbol = index == 2 ? "reference_left" : "reference_right";
+            return;
+        }
+        port.groupId = kPortGroupStereo;
+        NullMultiPlugin::initAudioPort(input, index, port);
+    }
+
     void valueChanged(uint32_t index, float v) override
     {
         fDsp.s[index] = nullassistedreverb::sliderValue(index, v);
-        fDsp.update();
+        // (4.3) the update runs once before the next block, as the JSFX's @slider does after all the
+        // sliders of a preset or an automation step moved: a line length depends on Target and Extra
+        // Target, and updating between two of them could reset a write position the JSFX keeps
+        fDirty.store(true, std::memory_order_release);
     }
 
     void onActivate() override { fDsp.setSampleRate(getSampleRate()); }
@@ -41,8 +61,10 @@ protected:
 
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
+        if (fDirty.exchange(false, std::memory_order_acq_rel))
+            fDsp.update();
         bool learned = fDsp.block();
-        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames) || learned;
+        learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames, inputs[2], inputs[3]) || learned;
         if (learned)
         {
             // Learn wrote its sliders (and set Learn back to Off), as the JSFX does; the
@@ -61,6 +83,7 @@ protected:
     }
 
 private:
+    std::atomic<bool> fDirty { false };
     nullassistedreverb::AssistedReverbProcessor fDsp;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginAssistedReverb)

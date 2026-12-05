@@ -161,6 +161,26 @@ CHAINS = [
         ("maximizer", {"Target": -23, "Ceiling": -1, "True Peak": "ON"}),
         ("loudness_meter", {"Target": "-23 LUFS", "Scale": "EBU +9"}),
     ]),
+    # since 4.3: the Assisted plugins in a row; press Learn on each and play the track
+    ("Assisted Vocal", [
+        ("assisted_eq", {"Source": "Vocal", "Target": "Natural", "Auto Source": "Off"}),
+        ("assisted_comp", {"Source": "Vocal", "Target": "Natural"}),
+        ("deesser", {"Target": 6500, "Reduction": -6}),
+        ("assisted_reverb", {"Source": "Vocal", "Target": "Natural"}),
+        ("assisted_delay", {"Source": "Vocal", "Target": "Natural"}),
+    ]),
+    ("Assisted Podcast", [
+        ("assisted_eq", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Podcast"}),
+        ("assisted_comp", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Podcast"}),
+        ("deesser", {"Target": 6000, "Reduction": -4}),
+        ("assisted_reverb", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Podcast", "Amount": 50}),
+        ("loudness_meter", {"Target": "-16 LUFS"}),
+    ]),
+    ("Assisted Drum Bus", [
+        ("assisted_eq", {"Source": "Drums", "Source Detail": "Full Kit", "Target": "Punchy"}),
+        ("assisted_comp", {"Source": "Drums", "Source Detail": "Full Kit", "Target": "Punchy"}),
+        ("assisted_reverb", {"Source": "Drums", "Source Detail": "Full Kit", "Target": "Punchy", "Amount": 70}),
+    ]),
     ("Mix Check", [
         ("loudness_meter", {}),
         ("spectrum_analyzer", {}),

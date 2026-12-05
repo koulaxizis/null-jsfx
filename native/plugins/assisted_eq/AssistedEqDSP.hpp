@@ -25,7 +25,7 @@
 
 namespace nullassistedeq {
 
-static constexpr int kNumValues = 28; // slider1..slider28 of assisted_eq.jsfx
+static constexpr int kNumValues = 38; // slider1..slider38 of assisted_eq.jsfx
 static constexpr int kBands = 29;
 static constexpr int kBands6 = 43;
 static constexpr int kStages = 10;
@@ -35,7 +35,8 @@ class AssistedEqProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
     double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 300, 0, 0, 0, 20,
-                             0, 3, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+                             0, 3, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                             0, 0, 0, 0, 0, 0, 0, 0 };
 
     void setSampleRate(double sr)
     {
@@ -50,6 +51,8 @@ public:
                 fSt[i][j] = 0;
         fOn = false;
         fPrev = 0;
+        fRef = false;
+        fRprev = 0;
         update();
     }
 
@@ -57,13 +60,21 @@ public:
     void update()
     {
         using namespace nullassisted;
-        fSrc = int(s[1]);
-        fTgt = int(s[2]);
+        // since 4.3 Extra Target and Source Detail, when set, stand in for Target and Source: fSx
+        // picks the table entries, fSrc stays the source it belongs to
+        fSx = s[29] >= 1 ? kSources - 1 + int(s[29]) : int(s[1]);
+        fSrc = kSourceParent[fSx];
+        fTgt = s[28] >= 1 ? kTargets - 1 + int(s[28]) : int(s[2]);
         const bool lr = s[8] >= 0.5;
         const double amt = s[3] / 100;
         fMreg[0] = s[9]; fMreg[1] = s[10]; fMreg[2] = s[12]; fMreg[3] = s[13]; fMreg[4] = s[14];
+        // since 4.3 Use Reference: the learned reference's region levels are the target, in place of
+        // the source's and the target's own (the target's filters stay)
+        fUref = s[31] >= 0.5 && s[32] >= 0.5;
         for (int i = 0; i < 5; ++i)
-            fG[i] = amt * std::max(kEqMaxCut, std::min(kEqMaxBoost, kEqFlavor[fTgt][i] + (lr ? corr(i, fMreg[i]) : 0.0)));
+            fRref[i] = s[33 + i];
+        for (int i = 0; i < 5; ++i)
+            fG[i] = amt * std::max(kEqMaxCut, std::min(kEqMaxBoost, (fUref ? 0.0 : kEqFlavor[fTgt][i]) + (lr ? corr(i, fMreg[i]) : 0.0)));
         if (lr && fSrc == 0 && s[21] >= kEqSibThr)
         {
             if (fG[3] > 0)
@@ -75,7 +86,7 @@ public:
         fG[2] += s[5];
         fG[4] += s[6];
         const bool pitched = s[18] >= 30 && s[20] > 0 && (fSrc == 0 || fSrc == 2 || fSrc == 3);
-        fHp = lr ? std::max(kEqSourceHpfLo[fSrc], std::min(kEqSourceHpfHi[fSrc], pitched ? 0.75 * s[20] : 0.7 * s[15])) : 0.0;
+        fHp = lr ? std::max(kEqSourceHpfLo[fSx], std::min(kEqSourceHpfHi[fSx], pitched ? 0.75 * s[20] : 0.7 * s[15])) : 0.0;
         if (fHp <= 20)
             fHp = 0;
         fHp = std::max(fHp, kEqTargetHpf[fTgt]);
@@ -117,9 +128,23 @@ public:
     bool block()
     {
         bool changed = false;
+        // Learn Reference (since 4.3) does the same with the reference on inputs 3/4; Learn cancels it
         if (s[0] >= 0.5 && fPrev < 0.5)
+        {
+            if (fRef)
+            {
+                s[30] = 0;
+                changed = true;
+            }
+            fRef = false;
             start();
-        if (s[0] < 0.5 && fOn)
+        }
+        if (s[30] >= 0.5 && fRprev < 0.5 && !fOn)
+        {
+            fRef = true;
+            start();
+        }
+        if ((fRef ? s[30] : s[0]) < 0.5 && fOn)
         {
             if (fN >= 0.5 * fSr)
             {
@@ -127,14 +152,20 @@ public:
                 changed = true;
             }
             else
+            {
                 fOn = false;
+                fRef = false;
+            }
         }
         fPrev = s[0] >= 0.5 ? 1 : 0;
+        fRprev = s[30] >= 0.5 ? 1 : 0;
         return changed;
     }
 
     // the JSFX's @sample over a block; returns true when Learn finished in it
-    bool process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames)
+    // (since 4.3) refL/refR: the reference on inputs 3/4, which Learn Reference listens to (none: silence)
+    bool process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
+                 const float* refL = nullptr, const float* refR = nullptr)
     {
         bool changed = false;
         for (uint32_t i = 0; i < frames; ++i)
@@ -142,8 +173,11 @@ public:
             double l = inL[i], r = inR[i];
             if (fOn)
             {
-                fLearn.sample(l, r);
-                const double m = (l + r) * 0.5;
+                // Learn listens to the track, Learn Reference to inputs 3/4
+                const double a = fRef ? (refL ? double(refL[i]) : 0.0) : l;
+                const double b = fRef ? (refR ? double(refR[i]) : 0.0) : r;
+                fLearn.sample(a, b);
+                const double m = (a + b) * 0.5;
                 for (int k = 0; k < fNv; ++k)
                 {
                     const double y = fC0[k] * m + fZ1[k];
@@ -260,7 +294,7 @@ private:
     {
         using namespace nullassisted;
         const double f = fRf[j], x = fRx[j];
-        return f > 0 && f >= kEqResLo[fSrc] && f <= kEqResHi[fSrc]
+        return f > 0 && f >= kEqResLo[fSx] && f <= kEqResHi[fSx]
             ? -amt * std::max(0.0, std::min(kEqResMax, kEqResK * (x - kEqResDead))) : 0.0;
     }
 
@@ -404,6 +438,26 @@ private:
         sum = n > 0 ? sum / n : 0.0;
         for (int i = 0; i < fNv; ++i)
             fDev[i] -= sum;
+        if (fRef)
+        {
+            // Learn Reference (since 4.3): only the region levels, kept as the reference
+            s[33] = round1(clamp24(region(4, 7)));
+            int rk = 9;
+            for (int i = 10; i < 14; ++i)
+                if (i < fNv && fDev[i] > fDev[rk])
+                    rk = i;
+            s[34] = round1(clamp24(region(std::max(9, rk - 1), std::min(13, rk + 1))));
+            s[35] = round1(clamp24(region(15, 18)));
+            s[36] = round1(clamp24(region(19, 23)));
+            s[37] = round1(clamp24(region(25, 28)));
+            s[32] = 1;
+            s[31] = 1;
+            s[30] = 0;
+            fOn = false;
+            fRef = false;
+            update();
+            return;
+        }
         s[9] = round1(clamp24(region(4, 7)));
         int pk = 9;
         for (int i = 10; i < 14; ++i)
@@ -422,7 +476,12 @@ private:
         s[21] = round1(std::max(0.0, std::min(30.0, fLearn.sib)));
         resonances();
         if (s[16] >= 0.5)
+        {
+            // Auto Source; a Source Detail of another source goes back to General
             s[1] = fLearn.src;
+            if (s[29] >= 1 && nullassisted::kSourceParent[nullassisted::kSources - 1 + int(s[29])] != fLearn.src)
+                s[29] = 0;
+        }
         s[8] = 1;
         s[0] = 0;
         fOn = false;
@@ -433,7 +492,7 @@ private:
     double corr(int r, double d) const
     {
         using namespace nullassisted;
-        const double x = d - kEqSourceRef[fSrc][r];
+        const double x = d - (fUref ? fRref[r] : kEqSourceRef[fSx][r]);
         const double sg = x > 0 ? 1.0 : x < 0 ? -1.0 : 0.0;
         double c = std::fabs(x) > kEqDeadband ? -kEqCorrection * (x - sg * kEqDeadband) : 0.0;
         c = std::max(kEqMaxCut, std::min(kEqMaxBoost, c));
@@ -499,7 +558,9 @@ private:
     int fNv = 0;
     double fWe = 0, fWn = 0, fN = 0, fWin = 2400, fNeed = 720000;
     bool fOn = false;
-    double fPrev = 0;
+    double fPrev = 0, fRprev = 0;
+    bool fRef = false, fUref = false;
+    double fRref[5] = {};
     double fF6[kBands6] = {}, fD0[kBands6] = {}, fD1[kBands6] = {}, fD2[kBands6] = {};
     double fY1[kBands6] = {}, fY2[kBands6] = {}, fWa6[kBands6] = {}, fL6[kBands6] = {};
     int fNv6 = 0, fNw = 0;
@@ -509,7 +570,7 @@ private:
     double fCf[kStages][5] = {}, fSt[kStages][4] = {};
     double fG[5] = {}, fMreg[5] = {};
     double fHp = 0, fLp = 0, fMf = 300, fAuto = 0, fOut = 1;
-    int fSrc = 0, fTgt = 0;
+    int fSrc = 0, fSx = 0, fTgt = 0;
 };
 
 } // namespace nullassistedeq
