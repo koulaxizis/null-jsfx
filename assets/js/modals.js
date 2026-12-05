@@ -3163,7 +3163,6 @@ const guides = {
     shot: 'assets/img/gfx/assisted_comp.png',
     video: 'assets/video/assisted_comp.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-comp/'
   },
   'assisted-delay': {
@@ -3191,7 +3190,6 @@ const guides = {
     shot: 'assets/img/gfx/assisted_delay.png',
     video: 'assets/video/assisted_delay.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-delay/'
   },
   'assisted-eq': {
@@ -3222,7 +3220,6 @@ const guides = {
     shot: 'assets/img/gfx/assisted_eq.png',
     video: 'assets/video/assisted_eq.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-eq/'
   },
   'assisted-reverb': {
@@ -3250,7 +3247,6 @@ const guides = {
     shot: 'assets/img/gfx/assisted_reverb.png',
     video: 'assets/video/assisted_reverb.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-reverb/'
   },
 
