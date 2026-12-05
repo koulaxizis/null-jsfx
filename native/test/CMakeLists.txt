@@ -27,6 +27,17 @@ if(APPLE)
   set_target_properties(state_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 
+# params_dump: params_<name> writes what the CLAP stores for its parameters (DPF symbols from its
+# own saved state, ranges, options, state keys) to params/<name>.json; param_symbols then checks
+# native/param_symbols.json against them (native/scripts/param_symbols.py, --write updates it)
+add_executable(params_dump params_dump.cpp)
+target_include_directories(params_dump PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
+target_link_libraries(params_dump PRIVATE ${CMAKE_DL_LIBS})
+if(APPLE)
+  set_target_properties(params_dump PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+endif()
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/params")
+
 # module_compare: compare.cpp with the Rack's modules linked in; module_<id> checks each module
 # against its JSFX like compare_<id> checks the plugin
 if(NULL_RACK_MODULES)
@@ -88,11 +99,21 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   # the saved state comes back exactly, whatever size the host's stream reads and writes are
   if(TARGET null_jsfx_${_p}-clap)
     add_test(NAME state_${_p} COMMAND state_test "${_bin}")
+    add_test(NAME params_${_p} COMMAND params_dump "${_bin}" "${CMAKE_BINARY_DIR}/params/${_p}.json")
+    set_tests_properties(params_${_p} PROPERTIES FIXTURES_SETUP param_dumps)
   endif()
   if(EXISTS "${_jsfx_dir}/gfx/${_p}_gfx.jsfx")
     add_test(NAME gfx_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_jsfx_dir}/gfx/${_p}_gfx.jsfx" --tol 0)
   endif()
 endforeach()
+
+# every dumped plugin must match native/param_symbols.json (symbols, order, ranges, options)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME param_symbols COMMAND Python3::Interpreter
+    "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/param_symbols.py" --check "${CMAKE_BINARY_DIR}/params")
+  set_tests_properties(param_symbols PROPERTIES FIXTURES_REQUIRED param_dumps)
+endif()
 
 # rt_test: realtime-safety checks of the DSP cores (plugins/*/<Name>DSP.hpp, no host): the lazy
 # buffer clear of Slicer and Half Speed against a full clear, and Convolution's staged IR build
