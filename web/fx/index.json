@@ -1959,7 +1959,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 102210
+   "bytes": 102851
   },
   {
    "id": "assisted_delay",
@@ -1973,7 +1973,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 18,
-   "bytes": 101620
+   "bytes": 102261
   },
   {
    "id": "assisted_eq",
@@ -1987,7 +1987,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 28,
-   "bytes": 154253
+   "bytes": 155731
   },
   {
    "id": "assisted_reverb",
@@ -2001,7 +2001,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 18,
-   "bytes": 113606
+   "bytes": 114247
   }
  ],
  "instruments": [
