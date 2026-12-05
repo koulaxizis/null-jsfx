@@ -10,8 +10,10 @@ the web version always follows the JSFX in `DATA/`. The first user is the Studio
 | Path | What it is |
 | --- | --- |
 | `tools/eel2js.js` | EEL2 → JavaScript translator (JSFX header, sliders, `@init`/`@slider`/`@block`/`@sample`/`@gfx`, functions, namespaces, `local`/`instance`, pass-by-reference) |
-| `tools/build.js` | Translates every effect into `fx/<id>.js` and writes `fx/index.json`. `--check` fails when `fx/` is out of date |
+| `tools/build.js` | Translates every effect into `fx/<id>.js` and writes `fx/index.json` and `fx/params.json`. `--check` fails when `fx/` is out of date |
 | `fx/` | Generated effects (do not edit). Each registers `globalThis.NULLFX[id]` |
+| `fx/params.json` | Generated parameter map of every plugin across its forms: JSFX slider numbers, the DPF symbols CLAP/VST3 store, ranges, options, ids (`tools/params.js`) |
+| `STATE_FORMATS.md` | How REAPER and other hosts store each form of a plugin, and how to read `params.json` |
 | `runtime/eel-rt.js` | EEL2 runtime: maths with EEL2's rounding rules, the 8M-slot memory, strings, FFT in WDL's order |
 | `runtime/null-fx.js` | Runs one effect the way REAPER does (`@init` on load and at transport start unless `ext_noinit` is set, `@slider` on change, latency) |
 | `runtime/null-worklet.js` | AudioWorklet processor `null-fx-chain`: a chain of effects with bypass, sliders, tempo/transport and IR files |

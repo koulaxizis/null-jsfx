@@ -1,0 +1,4 @@
+{
+ "about": "Changes to a released parameter of a NULL JSFX plugin: what an old project's saved value becomes. Source for web/fx/params.json and tests/param_stability.py (Bible R27, web/STATE_FORMATS.md). Fields: plugin (folder name), version (the first release with the change), symbol (as released), change (rename, remove, range, options, order), to (the new symbol, for rename), map (old value -> new value, where values move), note (why).",
+ "migrations": []
+}
