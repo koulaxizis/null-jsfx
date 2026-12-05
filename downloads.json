@@ -1,8 +1,8 @@
 {
-  "display": 9383,
-  "total": 9383,
+  "display": 9951,
+  "total": 9951,
   "offset": 0,
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "assets": {
     "489296831": {
       "file": "1.0/null_jsfx.zip",
@@ -94,7 +94,7 @@
     },
     "639495343": {
       "file": "2.2/NULL-JSFX-Installer-Windows.exe",
-      "count": 1
+      "count": 2
     },
     "639502739": {
       "file": "2.2/NULL-JSFX-Installer-macOS.sh",
@@ -1250,7 +1250,7 @@
     },
     "803369452": {
       "file": "4.2.1/NULL-JSFX-Installer-Linux.sh",
-      "count": 8
+      "count": 9
     },
     "803370236": {
       "file": "4.2.1/NULL-JSFX-Installer-Windows-ARM64.exe",
@@ -1270,7 +1270,7 @@
     },
     "803373570": {
       "file": "4.2.1/NULL-JSFX-JSFX.zip",
-      "count": 220
+      "count": 225
     },
     "803373622": {
       "file": "4.2.1/NULL-JSFX-VST3-CLAP-Linux-ARM64.zip",
@@ -1278,7 +1278,7 @@
     },
     "803374558": {
       "file": "4.2.1/NULL-JSFX-VST3-CLAP-Linux.zip",
-      "count": 71
+      "count": 75
     },
     "803375271": {
       "file": "4.2.1/NULL-JSFX-VST3-CLAP-Windows-ARM64.zip",
@@ -1298,85 +1298,85 @@
     },
     "812886944": {
       "file": "4.2.2/NULL-JSFX-Remote-Mixers-Android.apk",
-      "count": 6
+      "count": 18
     },
     "812886945": {
       "file": "4.2.2/NULL-JSFX-Remote-DAWs-Android.apk",
-      "count": 5
+      "count": 17
     },
     "813250796": {
       "file": "4.2.2/NULL-JSFX-Hub-Linux.AppImage",
-      "count": 14
+      "count": 18
     },
     "813251184": {
       "file": "4.2.2/NULL-JSFX-Hub-Linux.deb",
-      "count": 3
+      "count": 5
     },
     "813251290": {
       "file": "4.2.2/NULL-JSFX-Hub-Windows-Setup.exe",
-      "count": 72
+      "count": 122
     },
     "813251426": {
       "file": "4.2.2/NULL-JSFX-Hub-macOS.dmg",
-      "count": 40
+      "count": 62
     },
     "813251512": {
       "file": "4.2.2/NULL-JSFX-Installer-Linux-ARM64.sh",
-      "count": 1
+      "count": 3
     },
     "813254508": {
       "file": "4.2.2/NULL-JSFX-Installer-Linux.sh",
-      "count": 17
+      "count": 24
     },
     "813256016": {
       "file": "4.2.2/NULL-JSFX-Installer-Windows-ARM64.exe",
-      "count": 6
+      "count": 8
     },
     "813256132": {
       "file": "4.2.2/NULL-JSFX-Installer-Windows.exe",
-      "count": 129
+      "count": 193
     },
     "813256243": {
       "file": "4.2.2/NULL-JSFX-Installer-macOS.pkg",
-      "count": 27
+      "count": 44
     },
     "813259746": {
       "file": "4.2.2/NULL-JSFX-Installer-macOS.sh",
-      "count": 1
+      "count": 3
     },
     "813261962": {
       "file": "4.2.2/NULL-JSFX-JSFX.zip",
-      "count": 305
+      "count": 461
     },
     "813262026": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Linux-ARM64.zip",
-      "count": 2
+      "count": 4
     },
     "813263086": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Linux.zip",
-      "count": 52
+      "count": 91
     },
     "813264264": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Windows-ARM64.zip",
-      "count": 2
+      "count": 4
     },
     "813264842": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-Windows.zip",
-      "count": 121
+      "count": 196
     },
     "813265619": {
       "file": "4.2.2/NULL-JSFX-VST3-CLAP-macOS.zip",
-      "count": 53
+      "count": 67
     },
     "814445123": {
       "file": "4.2.2/NULL-JSFX-Catalog.json",
-      "count": 140
+      "count": 213
     }
   },
   "android": {
     "gr.koulaxizis.apps": {
       "estimate": 10,
-      "github": 309,
+      "github": 329,
       "manager": 11
     },
     "net.glarolykoi.android": {
@@ -1559,7 +1559,7 @@
     },
     "online.useoros.studioremote": {
       "estimate": 15,
-      "github": 18,
+      "github": 23,
       "manager": 2
     },
     "online.useoros.time": {
@@ -1616,22 +1616,22 @@
     },
     "tech.noxpress.liveoperator": {
       "estimate": 10,
-      "github": 52,
+      "github": 55,
       "manager": 2
     },
     "tech.noxpress.sitebridge": {
       "estimate": 14,
-      "github": 69,
+      "github": 73,
       "manager": 3
     },
     "tech.nulljsfx.remote.daws": {
       "estimate": 12,
-      "github": 133,
+      "github": 146,
       "manager": 3
     },
     "tech.nulljsfx.remote.mixers": {
       "estimate": 11,
-      "github": 75,
+      "github": 87,
       "manager": 2
     }
   }
