@@ -1003,6 +1003,115 @@ RACK_PRESETS = [
         slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/8", "Feedback": 40, "Mix": 100}, lane="B"),
     ], [], {"lane_mix": 25}),
 ]
+
+
+# ---- 2026-12-05: track mastering (Christos, proposals 1 and 2 of the mastering plan). One chain in
+# the order mastering engineers and the commercial suites use: clean-up EQ, problem control,
+# glue, multiband, colour, tone, image, then the true-peak limiter with dither last. Eight
+# positions, so it fits the Rack's eight slots; the Loud presets put a soft clipper in the tone
+# position (their tone moves to the EQ's high shelf). The Rack's preset menu shows them as their
+# own group, Mastering. A name ends with its loudness target ("-14 LUFS"): the Rack's loudness
+# meter takes its target line from it. The Maximizer's Input Gain is set so that a mix at about
+# -18 LUFS integrated (peaks around -3 dBFS) comes out near the target; a louder or quieter mix
+# needs Macro 1 (Loudness), which moves Input Gain by up to +6 dB, while the meter shows the
+# result. The REAPER twins end with the Loudness Meter. Macros: 1 Loudness, 2 Glue, 3 Tone,
+# 4 Width, 5 Warmth.
+MASTER_EQ = {"Low Freq": 25, "Low Type": "High Pass", "Low Q": 0.7,
+             "High Freq": 12000, "High Type": "High Shelf", "High Q": 0.7}
+MASTER_DEQ = {"B1 Freq": 250, "B1 Gain": -2, "B1 Q": 1, "B1 Threshold": -28,
+              "B2 Freq": 3500, "B2 Gain": -1.5, "B2 Q": 1.5, "B2 Threshold": -34,
+              "B3 Freq": 7000, "B3 Gain": -2, "B3 Q": 2, "B3 Threshold": -36,
+              "B4 Freq": 12000, "B4 Gain": 0, "B4 Q": 1, "B4 Threshold": -36,
+              "Attack": 5, "Release": 120}
+MASTER_GLUE = {"Threshold": -20, "Ratio": "2", "Attack": "30 ms", "Release": "Auto", "Makeup": 1,
+               "Sidechain HPF": 90}
+MASTER_MB = {"Crossover 1": 120, "Crossover 2": 1000, "Crossover 3": 6000,
+             "Low Threshold": -22, "Low Ratio": 2, "LowMid Threshold": -24, "LowMid Ratio": 1.5,
+             "HighMid Threshold": -26, "HighMid Ratio": 1.5, "High Threshold": -28, "High Ratio": 1.5,
+             "Attack": 30, "Release": 200, "Knee": 60}
+MASTER_COLOR = {"Mode": "Tape", "Drive": 12, "Mix": 35, "Oversampling": "2x"}
+MASTER_TONE = {"Low Freq": "30 Hz", "Low Boost": 1.5, "Low Atten": 1, "High Freq": "12 kHz", "High Boost": 1.5,
+               "Bandwidth": 5, "Atten Freq": "20 kHz", "High Atten": 0.5, "Tube": 15}
+MASTER_CLIP = {"Input": 2, "Ceiling": -1.5, "Knee": 30, "Oversampling": "4x"}
+MASTER_WIDTH = {"Width": 110, "Crossover": 120}
+MASTER_MAX = {"Input Gain": 0, "Ceiling": -1, "Release": 80, "Lookahead": 3, "Dither": "24-BIT",
+              "Character": "CLEAN", "True Peak": "ON"}
+
+
+def track_master(name, target, gain, eq=None, deq=None, glue=None, mb=None, color=None, tone=None, width=None,
+                 maxi=None, clip=None):
+    """A Mastering preset: MASTER_* with the given changes. clip (a dict of Clipper changes, {} for
+    MASTER_CLIP) puts the soft clipper in the tone position."""
+    lufs = f"{target} LUFS"
+    if not name.endswith(lufs):
+        sys.exit(f"build_chains: {name}: a Mastering preset's name ends with its target ({lufs})")
+    slots = [slot("parametric_eq", {**MASTER_EQ, **(eq or {})}),
+             slot("dynamic_eq", {**MASTER_DEQ, **(deq or {})}),
+             slot("glue_comp", {**MASTER_GLUE, **(glue or {})}),
+             slot("multiband_compressor", {**MASTER_MB, **(mb or {})}),
+             slot("saturation", {**MASTER_COLOR, **(color or {})}),
+             slot("clipper", {**MASTER_CLIP, **clip}) if clip is not None else
+             slot("passive_eq", {**MASTER_TONE, **(tone or {})}),
+             slot("stereo_width", {**MASTER_WIDTH, **(width or {})}),
+             slot("maximizer", {**MASTER_MAX, "Input Gain": gain, "Target": max(-24, min(-6, target)),
+                                **(maxi or {})}),
+             slot("loudness_meter", {"Target": min(("-14 LUFS", "-16 LUFS", "-23 LUFS"),
+                                                   key=lambda o: abs(float(o.split()[0]) - target))})]
+    tone_routes = ([("macro3", 1, "High Gain", 0.1)] if clip is not None else
+                   [("macro3", 6, "High Boost", 0.3), ("macro3", 6, "Low Boost", 0.2)])
+    routes = [("macro1", 8, "Input Gain", 0.25), ("macro2", 3, "Threshold", -0.2)] + tone_routes + \
+             [("macro4", 7, "Width", 0.15), ("macro5", 5, "Drive", 0.4)]
+    return (name, "Mastering", slots, routes, {})
+
+
+MASTERING = [
+    # loudness targets
+    track_master("Master -14 LUFS", -14, 5.5),
+    track_master("Master -16 LUFS", -16, 3.6),
+    track_master("Master -18 LUFS", -18, 0.9, glue={"Threshold": -16},
+                 mb={"Low Ratio": 1.5, "LowMid Ratio": 1.2, "HighMid Ratio": 1.2, "High Ratio": 1.2},
+                 color={"Drive": 8, "Mix": 25}, maxi={"Release": 150}),
+    track_master("Master -9 LUFS", -9, 8.8, clip={"Input": 4}, eq={"High Gain": 1},
+                 mb={"Low Ratio": 2.5, "LowMid Ratio": 2, "HighMid Ratio": 2, "High Ratio": 2},
+                 maxi={"Character": "PUNCHY"}),
+    track_master("Master CD -10 LUFS", -10, 9.2, clip={"Input": 1}, eq={"High Gain": 0.5},
+                 maxi={"Ceiling": -0.3, "Dither": "16-BIT", "Noise Shaping": "ON"}),
+    # genres
+    track_master("Master Pop -11 LUFS", -11, 9.8, glue={"Threshold": -22},
+                 tone={"High Boost": 2.5}, width={"Width": 115}),
+    track_master("Master Hip-Hop -10 LUFS", -10, 10.2, mb={"Low Ratio": 2.5},
+                 tone={"Low Freq": "60 Hz", "Low Boost": 2, "High Boost": 1},
+                 width={"Crossover": 150}, maxi={"Character": "PUNCHY"}),
+    track_master("Master EDM -9 LUFS", -9, 6.6, clip={"Input": 6}, eq={"High Gain": 1},
+                 mb={"Low Ratio": 2.5, "LowMid Ratio": 2, "HighMid Ratio": 2, "High Ratio": 2},
+                 width={"Width": 120, "Crossover": 150}, maxi={"Character": "PUNCHY"}),
+    track_master("Master Rock -10 LUFS", -10, 9.9, deq={"B2 Freq": 3000, "B2 Gain": -3},
+                 glue={"Attack": "10 ms"}, color={"Drive": 20, "Mix": 40},
+                 tone={"Low Freq": "60 Hz", "High Freq": "8 kHz", "High Boost": 1}, maxi={"Character": "PUNCHY"}),
+    track_master("Master Acoustic -14 LUFS", -14, 5.1, glue={"Threshold": -17},
+                 mb={"LowMid Ratio": 1.3, "HighMid Ratio": 1.3, "High Ratio": 1.3},
+                 color={"Drive": 8, "Mix": 25}, tone={"High Freq": "16 kHz", "High Boost": 1},
+                 width={"Width": 105}),
+    track_master("Master Orchestral -18 LUFS", -18, -0.2, glue={"Threshold": -14},
+                 mb={"Low Ratio": 1, "LowMid Ratio": 1, "HighMid Ratio": 1, "High Ratio": 1},
+                 color={"Drive": 5, "Mix": 15}, tone={"Low Boost": 0.5, "Low Atten": 0, "High Boost": 0.5},
+                 width={"Width": 100}, maxi={"Release": 150}),
+    track_master("Master Lo-Fi -14 LUFS", -14, 4.0, color={"Drive": 30, "Mix": 50},
+                 tone={"Low Freq": "60 Hz", "Low Boost": 2, "High Boost": 0, "Atten Freq": "10 kHz",
+                       "High Atten": 3, "Tube": 40},
+                 width={"Width": 95}, maxi={"Character": "WARM"}),
+    track_master("Master RnB -12 LUFS", -12, 7.7,
+                 tone={"Low Freq": "60 Hz", "Low Boost": 1.5, "High Freq": "16 kHz", "High Boost": 1.5},
+                 maxi={"Character": "WARM"}),
+    track_master("Master Laiko -11 LUFS", -11, 9.3, deq={"B2 Gain": -1},
+                 tone={"Low Freq": "60 Hz", "Low Boost": 1, "High Freq": "10 kHz", "High Boost": 1.5},
+                 width={"Width": 105}, maxi={"Character": "WARM"}),
+    track_master("Master Entechno -14 LUFS", -14, 5.5,
+                 mb={"LowMid Ratio": 1.3, "HighMid Ratio": 1.3, "High Ratio": 1.3},
+                 color={"Drive": 10, "Mix": 30}, tone={"Tube": 25, "High Boost": 1},
+                 width={"Width": 105}),
+]
+RACK_PRESETS += MASTERING
 RACK_ONLY_40 = {"Vocal Polish", "Drum Crush", "Lo-Fi Fade", "Wide Space", "Master Glue", "Breakdown Filter",
                 "Tape Wobble", "Dub Throw", "Multiband Transient", "Mud-Free Space", "Side Space",
                 "Mid/Side Master", "Melodic Glitch", "Feedback Drone", "Vocal Throw Lanes", "Quad Texture",

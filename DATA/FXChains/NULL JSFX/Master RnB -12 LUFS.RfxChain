@@ -1,0 +1,62 @@
+BYPASS 0 0
+<JS null_jsfx/parametric_eq.jsfx ""
+  25 0 0.7 4 0 548 0 1 2 0 2236 0 1 2 0 12000 0 0.7 1 0 15000 0 1 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {070D629E-CB0D-54D3-B95A-A47512C56ABC}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/dynamic_eq.jsfx ""
+  250 -2 1 -28 3500 -1.5 1.5 -34 7000 -2 2 -36 12000 0 1 -36 5 120 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6262F992-84E4-5438-A5A2-C3F0F67BE4AF}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/glue_comp.jsfx ""
+  -20 0 5 4 1 100 90 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {C9F9512C-7102-558E-B555-78F277653795}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/multiband_compressor.jsfx ""
+  120 1000 6000 -22 2 0 0 -24 1.5 0 0 -26 1.5 0 0 -28 1.5 0 0 30 200 60 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6B34A6D0-D20F-5EC4-905B-615FB7288541}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/saturation.jsfx ""
+  12 0 35 0 0 0 1 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {BBCB9004-0FCA-5D31-9705-9298D5A8C6E9}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/passive_eq.jsfx ""
+  2 1.5 1 6 1.5 5 2 0.5 15 0 0 0 -24 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {8E093398-7497-5299-89B7-2CEAC067BEC6}
+<PROGRAMENV 1 0
+  PARAMBASE 0.15
+  LFO 0
+  LFOWT 1 1
+  AUDIOCTL 0
+  AUDIOCTLWT 1 1
+  PLINK 0.666667 5:0 4 -0.1
+>
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/stereo_width.jsfx ""
+  110 100 120 0 100 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {A34E5C1B-28BA-5409-B0CE-35AC55CAB241}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/maximizer.jsfx ""
+  7.7 -1 80 3 0 1 2 0 2 0 150 4000 1 0 -12 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {313EBA1D-051D-5557-BF85-F8E220BC21D3}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/loudness_meter.jsfx ""
+  0 0 1 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {BEC254F3-A5E5-5F19-B39F-30CC559D1DAD}
+WAK 0 0

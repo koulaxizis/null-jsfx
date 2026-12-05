@@ -68,6 +68,8 @@ enum HitKind {
     kHitSceneStore,  // a: scene
     kHitSceneRecall, // a: scene
     kHitSceneClear,  // a: scene
+    kHitLufsTarget,  // the loudness target (left half steps down, right half up; 2026-12-05)
+    kHitLufsReset,   // starts the integrated loudness, LRA and true peak again
 };
 
 struct Hit {
@@ -865,6 +867,7 @@ protected:
             fSel = 0;
 
         drawHeader("RACK", "RACK");
+        drawLoudness();
         drawTopBar();
         drawChain();
         if (fModView)
@@ -890,6 +893,119 @@ protected:
             drawModsPopup();
         else if (fPopup == kPopupScenes)
             drawScenesPopup();
+    }
+
+    // ---- the loudness meter (2026-12-05), in the header -----------------------------------------
+    // Short-term loudness as a bar (the momentary as a tick) against the target line, then
+    // short-term, integrated, loudness range, the highest true peak and the target; RESET starts
+    // integrated, LRA and true peak again (the transport's start does too). It reads the plugin
+    // (RackPlugin.hpp); the sound never changes.
+
+    static constexpr float kLufsTargets[] = { -23.0f, -18.0f, -16.0f, -14.0f, -12.0f, -11.0f, -10.0f, -9.0f };
+    static constexpr uint32_t kNumLufsTargets = sizeof(kLufsTargets) / sizeof(kLufsTargets[0]);
+
+    static void lufsText(char* buf, size_t n, float v)
+    {
+        if (v <= -70.0f || !std::isfinite(v)) // below the BS.1770 absolute gate: silence (or dither alone)
+            std::snprintf(buf, n, "-");
+        else
+            std::snprintf(buf, n, "%.1f", double(v));
+    }
+
+    void drawLoudness()
+    {
+        RackPluginBase* p = plugin();
+        if (!p)
+            return;
+        const nullloud::View& v = p->loudness();
+        const float m = v.m.load(std::memory_order_relaxed), st = v.s.load(std::memory_order_relaxed);
+        const float in = v.integrated.load(std::memory_order_relaxed), lra = v.lra.load(std::memory_order_relaxed);
+        const float tp = v.tpMax.load(std::memory_order_relaxed);
+        const float target = p->lufsTarget();
+
+        // the bar: -36 .. -4 LUFS
+        const float bx = 236.0f, bw = 184.0f, by = 24.0f, bh = 6.0f, lo = -36.0f, hi = -4.0f;
+        auto at = [&](float l) { return bx + bw * clampf((l - lo) / (hi - lo), 0.0f, 1.0f); };
+        label(bx, 15.0f, ALIGN_LEFT, 7.0f, 1.5f, theme::kMuted, "LOUDNESS", true);
+        label(bx + bw, 15.0f, ALIGN_RIGHT, 6.5f, 1.0f, theme::kSlogan, "SHORT-TERM", true);
+        beginPath();
+        rect(bx, by, bw, bh);
+        fillColor(col(theme::kBorder));
+        fill();
+        if (st > lo)
+        {
+            beginPath();
+            rect(bx, by, at(st) - bx, bh);
+            fillColor(col(theme::kAccent));
+            fill();
+        }
+        if (m > lo)
+        {
+            beginPath();
+            rect(at(m) - 0.5f, by, 1.0f, bh);
+            fillColor(col(theme::kText));
+            fill();
+        }
+        beginPath();
+        rect(at(target) - 0.75f, by - 3.0f, 1.5f, bh + 6.0f);
+        fillColor(col(theme::kText));
+        fill();
+
+        // the readings
+        char buf[24];
+        const float x0 = 436.0f, dx = 54.0f, ly = 15.0f, vy = 29.0f;
+        const char* names[] = { "SHORT", "INTEGR.", "LRA", "TRUE PK" };
+        for (int i = 0; i < 4; ++i)
+            label(x0 + dx * float(i), ly, ALIGN_LEFT, 6.5f, 1.2f, theme::kMuted, names[i], true);
+        lufsText(buf, sizeof(buf), st);
+        label(x0, vy, ALIGN_LEFT, 9.5f, 0.0f, theme::kText, buf);
+        lufsText(buf, sizeof(buf), in);
+        label(x0 + dx, vy, ALIGN_LEFT, 9.5f, 0.0f, theme::kText, buf, true);
+        if (in > -70.0f)
+            std::snprintf(buf, sizeof(buf), "%.1f LU", double(lra));
+        else
+            std::snprintf(buf, sizeof(buf), "-");
+        label(x0 + dx * 2.0f, vy, ALIGN_LEFT, 9.5f, 0.0f, theme::kText, buf);
+        if (tp > 3.2e-4f) // above -70 dB
+            std::snprintf(buf, sizeof(buf), "%.1f", double(nulljsfx::toDb(tp)));
+        else
+            std::snprintf(buf, sizeof(buf), "-");
+        label(x0 + dx * 3.0f, vy, ALIGN_LEFT, 9.5f, 0.0f, theme::kText, buf);
+
+        // target: left half down, right half up
+        const float tx = x0 + dx * 4.0f, tw = 62.0f;
+        label(tx + tw * 0.5f, ly, ALIGN_CENTER, 6.5f, 1.2f, theme::kMuted, "TARGET", true);
+        addHit(tx, 6.0f, tw, 32.0f, kHitLufsTarget);
+        drawArrow(tx + 5.0f, vy, -1.0f);
+        drawArrow(tx + tw - 5.0f, vy, 1.0f);
+        std::snprintf(buf, sizeof(buf), "%g", double(target));
+        label(tx + tw * 0.5f, vy, ALIGN_CENTER, 9.5f, 0.0f, theme::kText, buf);
+
+        const float rx = tx + tw + 8.0f, rw = 44.0f, ry = 13.0f, rh = 18.0f;
+        const bool lit = hovered(kHitLufsReset, 0);
+        panel(rx, ry, rw, rh, theme::kBackground, lit ? theme::kTrackHover : theme::kBorder, 4.0f);
+        label(rx + rw * 0.5f, ry + rh * 0.5f, ALIGN_CENTER, 6.5f, 1.2f, lit ? theme::kText : theme::kMuted, "RESET", true);
+        addHit(rx, ry, rw, rh, kHitLufsReset);
+    }
+
+    void stepLufsTarget(int dir)
+    {
+        RackPluginBase* p = plugin();
+        if (!p)
+            return;
+        const float cur = p->lufsTarget();
+        int k = 0; // the nearest listed target
+        for (uint32_t i = 1; i < kNumLufsTargets; ++i)
+            if (std::fabs(kLufsTargets[i] - cur) < std::fabs(kLufsTargets[k] - cur))
+                k = int(i);
+        if (std::fabs(kLufsTargets[k] - cur) < 0.05f)
+            k += dir;
+        else if ((kLufsTargets[k] - cur) * float(dir) < 0.0f)
+            k += dir; // between two listed targets: the next one in that direction
+        k = std::max(0, std::min(int(kNumLufsTargets) - 1, k));
+        char buf[16];
+        std::snprintf(buf, sizeof(buf), "%g", double(kLufsTargets[k]));
+        setState("lufstarget", buf);
     }
 
     // preset, meters, crossovers, input, output, mix
@@ -2010,22 +2126,24 @@ protected:
     void drawPresetList()
     {
         dim();
-        static const char* const cats[] = { "Chain", "Routing", "Macro" };
-        static const char* const titles[] = { "CHAINS", "ROUTING", "MACROS" };
+        // 2026-12-05: + Mastering, the track mastering presets
+        static const char* const cats[] = { "Chain", "Routing", "Macro", "Mastering" };
+        static const char* const titles[] = { "CHAINS", "ROUTING", "MACROS", "MASTERING" };
+        constexpr int kGroups = 4;
         const float x = 24.0f, y = 100.0f, itemH = 19.0f, head = 66.0f, minColW = 150.0f, maxColW = 178.0f;
-        int counts[3] = {};
+        int counts[kGroups] = {};
         for (uint32_t i = 0; i < kNumPresets; ++i)
-            for (int c = 0; c < 3; ++c)
+            for (int c = 0; c < kGroups; ++c)
                 counts[c] += std::strcmp(kPresets[i].category, cats[c]) == 0;
         // as few rows as fit: a group takes as many columns as it needs, the columns stay at least
         // minColW wide while the window has room (beyond that they narrow and the names clip)
         const float room = float(kWidth) - x - 24.0f - 24.0f;
         const int maxRows = std::max(1, int((float(kHeight) - 16.0f - y - head) / itemH));
-        int rows = 1, cols[3] = { 1, 1, 1 }, totalCols = 3;
+        int rows = 1, cols[kGroups] = { 1, 1, 1, 1 }, totalCols = kGroups;
         for (rows = 1; rows <= maxRows; ++rows)
         {
             totalCols = 0;
-            for (int c = 0; c < 3; ++c)
+            for (int c = 0; c < kGroups; ++c)
             {
                 cols[c] = std::max(1, (counts[c] + rows - 1) / rows);
                 totalCols += cols[c];
@@ -2047,7 +2165,7 @@ protected:
         label(x + w - 16.0f, y + 20.0f, ALIGN_RIGHT, 6.5f, 1.2f, theme::kSlogan, "ALSO IN THE HOST'S PRESET MENU", true);
         float cx = x + 12.0f;
         char buf[16];
-        for (int c = 0; c < 3; ++c)
+        for (int c = 0; c < kGroups; ++c)
         {
             const float gw = colW * float(cols[c]);
             label(cx + 6.0f, y + 44.0f, ALIGN_LEFT, 7.5f, 2.0f, theme::kMuted, titles[c], true);
@@ -2258,6 +2376,13 @@ protected:
         }
         case kHitPresetOpen:
             fPopup = kPopupPresets;
+            break;
+        case kHitLufsTarget:
+            stepLufsTarget(x < h.x + h.w * 0.5f ? -1 : 1);
+            break;
+        case kHitLufsReset:
+            if (RackPluginBase* p = plugin())
+                p->resetLoudness();
             break;
         case kHitTab:
             fPage = h.a;
