@@ -97,6 +97,7 @@ protected:
         if (index >= rack::kNumPresets)
             return;
         fEngine->loadPreset(rack::kPresets[index]);
+        setLufsTarget(targetFromName(rack::kPresets[index].name));
         bumpState();
     }
 
@@ -104,12 +105,13 @@ protected:
 
     void initState(uint32_t index, State& s) override
     {
-        static const char* const keys[] = { "slots", "routes", "preset", "scenes", "noiseprofiles" };
-        static const char* const labels[] = { "Slots", "Routes", "Preset", "Scenes", "Noise Profiles" };
+        // 2026-12-05: + "lufstarget", the loudness meter's target in LUFS (RackPlugin.hpp)
+        static const char* const keys[] = { "slots", "routes", "preset", "scenes", "noiseprofiles", "lufstarget" };
+        static const char* const labels[] = { "Slots", "Routes", "Preset", "Scenes", "Noise Profiles", "Loudness Target" };
         s.hints = index == 4 ? kStateIsOnlyForDSP : kStateIsHostReadable;
         s.key = keys[index];
         s.label = labels[index];
-        s.defaultValue = index == 0 || index == 4 ? ",,,,,,," : (index == 2 ? "Init" : "");
+        s.defaultValue = index == 0 || index == 4 ? ",,,,,,," : (index == 2 ? "Init" : (index == 5 ? "-14" : ""));
     }
 
     String getState(const char* key) const override
@@ -129,6 +131,12 @@ protected:
         }
         if (std::strcmp(key, "preset") == 0)
             return String(fEngine->presetName().c_str());
+        if (std::strcmp(key, "lufstarget") == 0)
+        {
+            char buf[16];
+            std::snprintf(buf, sizeof(buf), "%g", double(lufsTarget()));
+            return String(buf);
+        }
         if (std::strcmp(key, "scenes") == 0)
         {
             std::unique_ptr<rack::Scene[]> sc(new rack::Scene[rack::kScenes]);
@@ -160,7 +168,18 @@ protected:
             fEngine->setRoutes(r, n);
         }
         else if (std::strcmp(key, "preset") == 0)
+        {
             fEngine->setPresetName(value);
+            // a Mastering preset brings its target; a session's own "lufstarget" comes after it
+            const float t = targetFromName(value);
+            if (t != 0.0f)
+                setLufsTarget(t);
+        }
+        else if (std::strcmp(key, "lufstarget") == 0)
+        {
+            setLufsTarget(float(std::atof(value)));
+            return; // the meter's line, not what the slots show: no bumpState
+        }
         else if (std::strcmp(key, "scenes") == 0)
         {
             std::unique_ptr<rack::Scene[]> sc(new rack::Scene[rack::kScenes]);
@@ -182,8 +201,16 @@ protected:
 
     // ---- audio -------------------------------------------------------------------------------
 
-    void activate() override { fEngine->setSampleRate(getSampleRate()); }
-    void sampleRateChanged(double sr) override { fEngine->setSampleRate(sr); }
+    void activate() override
+    {
+        fEngine->setSampleRate(getSampleRate());
+        setLoudnessRate(getSampleRate());
+    }
+    void sampleRateChanged(double sr) override
+    {
+        fEngine->setSampleRate(sr);
+        setLoudnessRate(sr);
+    }
 
     void run(const float** inputs, float** outputs, uint32_t frames, const MidiEvent* midi, uint32_t midiCount) override
     {
@@ -217,6 +244,7 @@ protected:
                 t.beat = double(tp.frame) / getSampleRate() * t.tempo / 60.0;
         }
         fEngine->process(inputs[0], inputs[1], outputs[0], outputs[1], frames, t);
+        measureLoudness(outputs[0], outputs[1], frames, t.playing);
         const uint32_t lat = fEngine->latency();
         if (lat != fLatency)
         {
