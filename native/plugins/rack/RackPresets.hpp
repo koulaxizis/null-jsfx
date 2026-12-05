@@ -5469,7 +5469,7 @@ static const Preset kPresets[] = {
     { "Master Acoustic -14 LUFS", "Mastering", kP122Slots, 8, kP122Routes, 6, nullptr, 0 },
     { "Master Orchestral -18 LUFS", "Mastering", kP123Slots, 8, kP123Routes, 6, nullptr, 0 },
     { "Master Lo-Fi -14 LUFS", "Mastering", kP124Slots, 8, kP124Routes, 6, nullptr, 0 },
-    { "Master R&B -12 LUFS", "Mastering", kP125Slots, 8, kP125Routes, 6, nullptr, 0 },
+    { "Master RnB -12 LUFS", "Mastering", kP125Slots, 8, kP125Routes, 6, nullptr, 0 },
     { "Master Laiko -11 LUFS", "Mastering", kP126Slots, 8, kP126Routes, 6, nullptr, 0 },
     { "Master Entechno -14 LUFS", "Mastering", kP127Slots, 8, kP127Routes, 6, nullptr, 0 },
 };

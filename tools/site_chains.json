@@ -100,7 +100,7 @@
   "Master Acoustic -14 LUFS": "Acoustic, folk and jazz: light compression and color, a gentle 16 kHz air lift and a natural image, at -14 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
   "Master Orchestral -18 LUFS": "Orchestral and cinematic: no multiband compression, light glue and color and a slow maximizer that keeps the dynamics, at -18 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
   "Master Lo-Fi -14 LUFS": "Lo-fi and chill: more tape and tube, a warm 60 Hz lift, rolled-off highs and a slightly narrower image, at -14 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
-  "Master R&B -12 LUFS": "R&B and soul: a warm 60 Hz lift, a silky 16 kHz top and a warm maximizer, at about -12 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
+  "Master RnB -12 LUFS": "R&B and soul: a warm 60 Hz lift, a silky 16 kHz top and a warm maximizer, at about -12 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
   "Master Laiko -11 LUFS": "Greek laiko: the voice kept forward with less cut at 3.5 kHz, a 10 kHz lift, a little low end and a warm maximizer, at about -11 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
   "Master Entechno -14 LUFS": "Greek entechno: acoustic instruments and voice with light compression, tube warmth and a gentle top, at -14 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth."
 }

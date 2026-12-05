@@ -1100,7 +1100,7 @@ MASTERING = [
                  tone={"Low Freq": "60 Hz", "Low Boost": 2, "High Boost": 0, "Atten Freq": "10 kHz",
                        "High Atten": 3, "Tube": 40},
                  width={"Width": 95}, maxi={"Character": "WARM"}),
-    track_master("Master R&B -12 LUFS", -12, 7.7,
+    track_master("Master RnB -12 LUFS", -12, 7.7,
                  tone={"Low Freq": "60 Hz", "Low Boost": 1.5, "High Freq": "16 kHz", "High Boost": 1.5},
                  maxi={"Character": "WARM"}),
     track_master("Master Laiko -11 LUFS", -11, 9.3, deq={"B2 Gain": -1},
