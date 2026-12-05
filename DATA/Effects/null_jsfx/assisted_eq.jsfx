@@ -20,6 +20,18 @@ slider13:0<-24,24,0.1>-Learned Honk (dB)
 slider14:0<-24,24,0.1>-Learned Presence (dB)
 slider15:0<-24,24,0.1>-Learned Air (dB)
 slider16:20<20,500,1>-Learned Lowest (Hz)
+slider17:0<0,1,1{Off,On}>Auto Source
+slider18:3<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>-Learned Source
+slider19:-1<-1,100,1>-Learned Voiced (%)
+slider20:0<0,1000,1>-Learned Pitch (Hz)
+slider21:0<0,1000,1>-Learned Pitch Low (Hz)
+slider22:0<0,30,0.1>-Learned Sibilance (dB)
+slider23:0<0,20000,1>-Learned Resonance 1 (Hz)
+slider24:0<0,24,0.1>-Learned Resonance 1 Excess (dB)
+slider25:0<0,20000,1>-Learned Resonance 2 (Hz)
+slider26:0<0,24,0.1>-Learned Resonance 2 Excess (dB)
+slider27:0<0,20000,1>-Learned Resonance 3 (Hz)
+slider28:0<0,24,0.1>-Learned Resonance 3 Excess (dB)
 
 in_pin:Left
 in_pin:Right
@@ -47,6 +59,19 @@ out_pin:Right
   // compensated automatically for the level change (the EQ's gain over the bands, weighted by
   // the learned spectrum), so A/B compares tone, not loudness. Before Learn, with Target
   // Natural, the EQ is flat. The numbers live in tools/assisted_targets.json.
+  // Since 4.3: every window is kept, and only those at most 20 dB under the loud parts count
+  // (the shared relative gate, below), so bleed, room noise and pauses do not colour what it
+  // measures. The shared analysis (the "learn" block) also stores the pitch, the voiced share,
+  // the sibilance and a guess at the source (Auto Source On sets Source to it). With a clear
+  // pitch (30% of the windows or more) on Vocal, Bass or Instrument, the learned high-pass sits
+  // at 0.75x the low pitch (its 10th percentile) instead of under the lowest band. A sibilant
+  // vocal (sibilance at or above sib_thr dB) gets only sib_scale of any presence and air boost.
+  // A second bank of 43 sixth-octave band-passes (62.5 Hz-8 kHz) finds up to three narrow
+  // resonances: bands at least res_db over the mean of the bands a third of an octave either
+  // side, at least half an octave apart, and not on the first four harmonics of a clear pitch;
+  // each gets a narrow cut (Q res_q) of res_k times its excess over res_dead dB, at most res_max
+  // dB, times Amount, when it lies in the source's res_range (none on Mix). Old projects keep
+  // their learned values (the new ones stay at their defaults, which change nothing).
   // BEGIN tables (tools/build_assisted.py, do not edit)
   as_flav = 0; as_thp = 40; as_tlp = 48; as_sref = 56; as_shpl = 88; as_shph = 96;
   as_flav[0] = 0; as_flav[1] = 0; as_flav[2] = 0; as_flav[3] = 0; as_flav[4] = 0; as_flav[5] = 1.5; as_flav[6] = 0; as_flav[7] = 0;
@@ -63,10 +88,274 @@ out_pin:Right
   as_shpl[0] = 60; as_shpl[1] = 20; as_shpl[2] = 20; as_shpl[3] = 40; as_shpl[4] = 20;
   as_shph[0] = 120; as_shph[1] = 40; as_shph[2] = 35; as_shph[3] = 100; as_shph[4] = 30;
   as_k = 0.6; as_dead = 1.5; as_cut = -6; as_boost = 4;
+  as_rlo = 104; as_rhi = 112;
+  as_rlo[0] = 150; as_rlo[1] = 60; as_rlo[2] = 40; as_rlo[3] = 80; as_rlo[4] = 0;
+  as_rhi[0] = 6000; as_rhi[1] = 8000; as_rhi[2] = 1000; as_rhi[3] = 8000; as_rhi[4] = 0;
+  as_rdb = 4; as_rdead = 2; as_rk = 0.7; as_rmax = 6; as_rq = 4.3;
+  as_sib_thr = 9; as_sib_scale = 0.5;
   // END tables
+  // BEGIN learn (tools/build_assisted.py, do not edit)
+  al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
+  al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
+  al_bs_low = 0.5; al_bs_high = 0.02; al_bs_voiced = 0.25; al_vo_voiced = 0.35; al_vo_cons = 0.04;
+  al_vo_low = 0.25; al_mx_low = 0.15; al_mx_high = 0.01; al_mx_voiced = 0.6;
+  // The Learn analysis that every Assisted plugin shares (since 4.3). tools/build_assisted.py writes
+  // this file, after the numbers of "detect" in tools/assisted_targets.json, into the "learn" block
+  // of each Assisted JSFX and its GFX version; native/common/AssistedLearn.hpp is the same code in
+  // C++. Edit it here and run the script.
+  //
+  // It runs beside each plugin's own Learn. The input is cut into 50 ms windows; a window counts
+  // when its stereo RMS is above -60 dBFS (at most al_nwmax windows, 16 s). Each window keeps its
+  // level, crest factor (peak over RMS), the share of its mono energy below 200 Hz and above 5 kHz,
+  // and its pitch: YIN (difference function, cumulative mean normalised, threshold al_yth, parabolic
+  // refinement) on a copy low-passed and decimated to at most 12 kHz, between 40 Hz and 1 kHz
+  // (0 = no clear pitch). Onsets as in Assisted Comp (a 5 ms envelope jumping 6 dB over a 100 ms
+  // one, 50 ms apart at least).
+  // al_finish() keeps only the windows at most al_rel dB under the loud parts (the 90th percentile
+  // of the window levels), so bleed, room noise and pauses do not count, and works out:
+  //   al_voiced  share of the kept windows with a pitch (0-1)
+  //   al_f0      median pitch of those windows (Hz, 0 = none), al_f0lo their 10th percentile
+  //   al_pspread how far their pitches spread (semitones, 10th to 90th percentile; 0 = none)
+  //   al_low, al_high  mean share of the energy below 200 Hz and above 5 kHz
+  //   al_crest   mean crest factor (dB), al_onr onsets per second of signal
+  //   al_cons    share of the kept windows without a pitch and with al_cons_hi or more above 5 kHz
+  //              (consonants: s, t, k, f)
+  //   al_sib     how far the brightest windows (95th percentile of the high share) stand over the
+  //              mean high share (dB): sibilance
+  //   al_hspread how far the high share moves from window to window (dB, 10th to 90th percentile,
+  //              the 10th taken as al_hs_floor at least so that a share near nothing does not count):
+  //              hats, snares and consonants come and go, a held tone does not
+  //   al_src     the source these suggest: 0 Vocal, 1 Drums, 2 Bass, 3 Instrument, 4 Mix, tried in
+  //              the order Drums, Bass, Vocal, Mix, else Instrument
+  // al_relgate(a, n) gives the gate of the same rule for any list of n window levels, so each
+  // plugin keeps the same windows in its own measurements.
+  // Memory: al_base .. al_base + al_size; set al_base, then call al_setup() in @init.
 
-  // memory: tables 0-127, analysis bands from 200, EQ stages from 600
+  function al_setup() local(w, al, cs)
+  (
+    al_nwmax = 320;
+    al_lv = al_base; al_cr = al_lv + 320; al_lo = al_cr + 320; al_hi = al_lo + 320;
+    al_f0s = al_hi + 320; al_hist = al_f0s + 320; al_buf = al_hist + 800; al_dif = al_buf + 1024;
+    al_size = 5 * 320 + 800 + 1024 + 512;
+    al_dec = max(1, ceil(srate / 12000));
+    al_fsd = srate / al_dec;
+    // the decimation low-pass (two RBJ stages, Q 0.7071), the 200 Hz low-pass and the 5 kHz high-pass
+    w = 2 * $pi * min(0.4 * al_fsd, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_db0 = (1 - cs) / 2 / (1 + al); al_db1 = (1 - cs) / (1 + al); al_db2 = al_db0;
+    al_da1 = -2 * cs / (1 + al); al_da2 = (1 - al) / (1 + al);
+    w = 2 * $pi * min(200, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_lb0 = (1 - cs) / 2 / (1 + al); al_lb1 = (1 - cs) / (1 + al); al_lb2 = al_lb0;
+    al_la1 = -2 * cs / (1 + al); al_la2 = (1 - al) / (1 + al);
+    w = 2 * $pi * min(5000, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_hb0 = (1 + cs) / 2 / (1 + al); al_hb1 = -(1 + cs) / (1 + al); al_hb2 = al_hb0;
+    al_ha1 = -2 * cs / (1 + al); al_ha2 = (1 - al) / (1 + al);
+    al_ef = 1 - exp(-1 / (0.005 * srate));
+    al_es = 1 - exp(-1 / (0.1 * srate));
+  );
+
+  function al_start()
+  (
+    al_win = floor(0.05 * srate);
+    al_nw = 0;
+    al_wn = al_wp = al_wpk = al_wm = al_wl = al_wh = 0;
+    al_bn = 0; al_ph = 0;
+    al_z1 = al_z2 = al_z3 = al_z4 = al_z5 = al_z6 = al_z7 = al_z8 = 0;
+    al_ff = al_fs = 0;
+    al_t = 0; al_last = -1; al_ons = 0;
+  );
+
+  // YIN on the decimated window al_buf[0 .. al_bn): the pitch in Hz, 0 when there is none
+  function al_yin() local(n, tmax, tmin, w, t, j, s, d, sum, found, best, a, b, c, den, off)
+  (
+    n = al_bn;
+    tmax = min(floor(al_fsd / 40), floor(n / 2));
+    tmin = max(2, floor(al_fsd / 1000));
+    w = n - tmax;
+    best = 0;
+    tmax > tmin + 2 ? (
+      sum = 0;
+      t = 1;
+      loop(tmax,
+        s = 0; j = 0;
+        loop(w,
+          d = al_buf[j] - al_buf[j + t];
+          s += d * d;
+          j += 1;
+        );
+        sum += s;
+        al_dif[t] = sum > 0 ? s * t / sum : 1;
+        t += 1;
+      );
+      found = 0;
+      t = tmin;
+      loop(tmax - 1 - tmin,
+        found == 0 && al_dif[t] < al_yth ? found = 1;
+        found == 1 && al_dif[t + 1] >= al_dif[t] ? ( best = t; found = 2; );
+        t += 1;
+      );
+    );
+    best > 0 ? (
+      a = al_dif[best - 1]; b = al_dif[best]; c = al_dif[best + 1];
+      den = a - 2 * b + c;
+      off = den > 0 ? 0.5 * (a - c) / den : 0;
+      al_fsd / (best + off);
+    ) : 0;
+  );
+
+  function al_window() local(r)
+  (
+    al_wp > 0.000001 * al_wn && al_nw < al_nwmax ? (
+      r = sqrt(al_wp / al_wn);
+      al_lv[al_nw] = 20 * log10(r);
+      al_cr[al_nw] = 20 * log10(max(al_wpk, r) / r);
+      al_lo[al_nw] = al_wm > 0 ? al_wl / al_wm : 0;
+      al_hi[al_nw] = al_wm > 0 ? al_wh / al_wm : 0;
+      al_f0s[al_nw] = al_wm > 0 ? al_yin() : 0;
+      al_nw += 1;
+    );
+    al_wn = al_wp = al_wpk = al_wm = al_wl = al_wh = 0;
+    al_bn = 0;
+  );
+
+  function al_sample(l, r) local(m, y, x)
+  (
+    m = (l + r) * 0.5;
+    al_wp += (l * l + r * r) * 0.5;
+    al_wpk = max(al_wpk, max(abs(l), abs(r)));
+    al_wm += m * m;
+    y = al_lb0 * m + al_z1;
+    al_z1 = al_lb1 * m - al_la1 * y + al_z2;
+    al_z2 = al_lb2 * m - al_la2 * y;
+    al_wl += y * y;
+    y = al_hb0 * m + al_z3;
+    al_z3 = al_hb1 * m - al_ha1 * y + al_z4;
+    al_z4 = al_hb2 * m - al_ha2 * y;
+    al_wh += y * y;
+    y = al_db0 * m + al_z5;
+    al_z5 = al_db1 * m - al_da1 * y + al_z6;
+    al_z6 = al_db2 * m - al_da2 * y;
+    x = y;
+    y = al_db0 * x + al_z7;
+    al_z7 = al_db1 * x - al_da1 * y + al_z8;
+    al_z8 = al_db2 * x - al_da2 * y;
+    al_ph += 1;
+    al_ph >= al_dec ? (
+      al_ph = 0;
+      al_bn < 1024 ? ( al_buf[al_bn] = y; al_bn += 1; );
+    );
+    x = max(abs(l), abs(r));
+    al_ff += (x - al_ff) * al_ef;
+    al_fs += (x - al_fs) * al_es;
+    al_ff > 0.003 && al_ff > 2 * al_fs && (al_last < 0 || al_t - al_last >= 0.05 * srate) ? (
+      al_ons += 1;
+      al_last = al_t;
+    );
+    al_t += 1;
+    al_wn += 1;
+    al_wn >= al_win ? al_window();
+  );
+
+  // the level (dB) under which a share p of the al_hist counts lies; bins of 0.1 dB from -80
+  function al_pct(p, total) local(c, i, r)
+  (
+    c = 0; i = 0; r = -1;
+    loop(800,
+      c += al_hist[i];
+      r < 0 && c >= p * total ? r = i;
+      i += 1;
+    );
+    -80 + (max(0, r) + 0.5) / 10;
+  );
+
+  // the relative gate of n window levels a[] (dB): al_rel under their 90th percentile, -60 at least
+  function al_relgate(a, n) local(i)
+  (
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(n,
+      al_hist[max(0, min(799, floor((a[i] + 80) * 10)))] += 1;
+      i += 1;
+    );
+    n > 0 ? max(-60, al_pct(0.9, n) - al_rel) : -60;
+  );
+
+  function al_finish() local(g, i, k, v, sh, f, mean, lo, hi)
+  (
+    g = al_relgate(al_lv, al_nw);
+    k = v = 0;
+    al_low = al_high = al_crest = al_cons = 0;
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        k += 1;
+        al_low += al_lo[i];
+        al_high += al_hi[i];
+        al_crest += al_cr[i];
+        al_f0s[i] > 0 ? (
+          v += 1;
+          // pitches in 0.1 semitone bins from 30 Hz
+          al_hist[max(0, min(799, floor(120 * log(al_f0s[i] / 30) / log(2))))] += 1;
+        ) : (
+          al_hi[i] >= al_cons_hi ? al_cons += 1;
+        );
+      );
+      i += 1;
+    );
+    al_voiced = k > 0 ? v / k : 0;
+    al_cons = k > 0 ? al_cons / k : 0;
+    mean = k > 0 ? al_high / k : 0;
+    al_low = k > 0 ? al_low / k : 0;
+    al_high = mean;
+    al_crest = k > 0 ? al_crest / k : 0;
+    al_onr = al_nw > 0 ? al_ons / (al_nw * 0.05) : 0;
+    al_f0 = al_f0lo = al_pspread = 0;
+    v > 0 ? (
+      // al_pct reads the bins as dB from -80: turn its answer back into the bin
+      lo = (al_pct(0.1, v) + 80) * 10 - 0.5;
+      al_f0lo = 30 * 2 ^ ((lo + 0.5) / 120);
+      lo = (al_pct(0.5, v) + 80) * 10 - 0.5;
+      al_f0 = 30 * 2 ^ ((lo + 0.5) / 120);
+      // the bins are tenths of a semitone and al_pct gives tenths of a bin
+      al_pspread = al_pct(0.9, v) - al_pct(0.1, v);
+    );
+    // sibilance: the 95th percentile of the high share (0.1 dB bins of 10 log10) over the mean
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        sh = 10 * log10(max(al_hi[i], 0.00000001));
+        al_hist[max(0, min(799, floor((sh + 80) * 10)))] += 1;
+      );
+      i += 1;
+    );
+    al_sib = k > 0 && mean > 0 ? max(0, al_pct(0.95, k) - 10 * log10(mean)) : 0;
+    al_hspread = k > 0 ? max(0, al_pct(0.9, k) - max(al_pct(0.1, k), al_hs_floor)) : 0;
+    f = al_onr >= al_dr_onr && (al_crest >= al_dr_crest || al_hspread >= al_dr_hspread || al_high >= al_dr_high)
+        && (al_voiced <= al_dr_voiced || al_pspread <= al_dr_spread) ? 1
+      : al_low >= al_bs_low && al_high <= al_bs_high && al_voiced >= al_bs_voiced ? 2
+      : al_voiced >= al_vo_voiced && al_cons >= al_vo_cons && al_low <= al_vo_low ? 0
+      : al_low >= al_mx_low && al_high >= al_mx_high && al_voiced <= al_mx_voiced ? 4
+      : 3;
+    al_src = f;
+  );
+  // END learn
+
+  // memory: tables 0-191, analysis bands from 200, EQ stages from 600; per window: the band
+  // energies from 1000, the levels from 10300; the sixth-octave bank from 10624, its window
+  // energies from 11100; the shared analysis from 25000
   ae_nb = 29;
+  ae_nb6 = 43;
+  ae_pw = 1000; ae_lv = 10300;
+  ae_l6 = 10624; ae_wa6 = 10668; ae_f6 = 10720; ae_d0 = 10770; ae_d1 = 10820; ae_d2 = 10870;
+  ae_y1 = 10920; ae_y2 = 10970; ae_p6 = 11100;
+  ae_nwmax = 320;
+  al_base = 25000;
+  al_setup();
+  freembuf(al_base + al_size);
   ae_f = 200; ae_c0 = 240; ae_c1 = 280; ae_c2 = 320; ae_z1 = 360; ae_z2 = 400;
   ae_wa = 440; ae_acc = 480; ae_dev = 520;
   ae_k = 0;
@@ -74,9 +363,15 @@ out_pin:Right
     ae_f[ae_k] = 1000 * 10 ^ ((ae_k - 16) / 10);
     ae_k += 1;
   );
-  // EQ stages: 0 HPF, 1 low shelf, 2 mud, 3 honk, 4 presence, 5 air shelf, 6 LPF;
-  // coefficients b0 b1 b2 a1 a2 at 600 + 5 * stage, state l1 l2 r1 r2 at 640 + 4 * stage
-  ae_cf = 600; ae_st = 640; ae_ns = 7;
+  ae_k = 0;
+  loop(ae_nb6,
+    ae_f6[ae_k] = 1000 * 2 ^ ((ae_k - 24) / 6);
+    ae_k += 1;
+  );
+  // EQ stages: 0 HPF, 1 low shelf, 2 mud, 3 honk, 4 presence, 5 air shelf, 6 LPF, 7-9 the
+  // learned resonances; coefficients b0 b1 b2 a1 a2 at 600 + 5 * stage, state l1 l2 r1 r2 at
+  // 650 + 4 * stage
+  ae_cf = 600; ae_st = 650; ae_ns = 10;
   memset(ae_st, 0, 4 * ae_ns);
   ae_on = 0;
   ae_prev = 0;
@@ -92,6 +387,17 @@ out_pin:Right
     ae_c2[i] = (1 - al) / (1 + al);
   );
 
+  // a sixth-octave band-pass of the second bank
+  function ae_band6(i) local(w, x, al)
+  (
+    w = 2 * $pi * ae_f6[i] / srate;
+    x = log(2) / 12 * w / sin(w);
+    al = sin(w) * (exp(x) - exp(-x)) / 2;
+    ae_d0[i] = al / (1 + al);
+    ae_d1[i] = -2 * cos(w) / (1 + al);
+    ae_d2[i] = (1 - al) / (1 + al);
+  );
+
   function ae_start() local(i)
   (
     ae_nv = 0;
@@ -103,11 +409,22 @@ out_pin:Right
       );
       i += 1;
     );
+    ae_nv6 = 0;
+    i = 0;
+    loop(ae_nb6,
+      ae_f6[i] < 0.45 * srate ? (
+        ae_band6(i);
+        ae_nv6 = i + 1;
+      );
+      i += 1;
+    );
     memset(ae_z1, 0, ae_nb); memset(ae_z2, 0, ae_nb);
     memset(ae_wa, 0, ae_nb); memset(ae_acc, 0, ae_nb);
-    ae_we = 0; ae_wn = 0; ae_n = 0;
+    memset(ae_y1, 0, ae_nb6); memset(ae_y2, 0, ae_nb6); memset(ae_wa6, 0, ae_nb6);
+    ae_we = 0; ae_wn = 0; ae_n = 0; ae_nw = 0;
     ae_win = floor(0.05 * srate);
     ae_need = floor(15 * srate);
+    al_start();
     ae_on = 1;
   );
 
@@ -192,7 +509,16 @@ out_pin:Right
     c;
   );
 
-  function update() local(lr, amt, i, sw, sh, w, db, r, nb)
+  // the cut of learned resonance j (0-2): none outside the source's range
+  function ae_res(j, amt) local(f, x)
+  (
+    f = ae_rf[j];
+    x = ae_rx[j];
+    f > 0 && f >= as_rlo[ae_src] && f <= as_rhi[ae_src] ?
+      -amt * max(0, min(as_rmax, as_rk * (x - as_rdead))) : 0;
+  );
+
+  function update() local(lr, amt, i, sw, sh, w, db, r, nb, g)
   (
     ae_src = slider2;
     ae_tgt = slider3;
@@ -205,11 +531,18 @@ out_pin:Right
       ae_g[i] = amt * max(as_cut, min(as_boost, as_flav[ae_tgt * 5 + i] + (lr ? ae_corr(i, ae_mreg[i]) : 0)));
       i += 1;
     );
+    // a sibilant vocal: less presence and air boost
+    lr && ae_src == 0 && slider22 >= as_sib_thr ? (
+      ae_g[3] > 0 ? ae_g[3] *= as_sib_scale;
+      ae_g[4] > 0 ? ae_g[4] *= as_sib_scale;
+    );
     ae_g[0] += slider5;
     ae_g[2] += slider6;
     ae_g[4] += slider7;
-    // high-pass: the learned one (inside the source's range) and the target's, the higher wins
-    ae_hp = lr ? max(as_shpl[ae_src], min(as_shph[ae_src], 0.7 * slider16)) : 0;
+    // high-pass: the learned one (inside the source's range) and the target's, the higher wins;
+    // with a clear pitch on Vocal, Bass or Instrument it follows the low pitch
+    ae_hp = lr ? max(as_shpl[ae_src], min(as_shph[ae_src],
+      slider19 >= 30 && slider21 > 0 && (ae_src == 0 || ae_src == 2 || ae_src == 3) ? 0.75 * slider21 : 0.7 * slider16)) : 0;
     ae_hp <= 20 ? ae_hp = 0;
     ae_hp = max(ae_hp, as_thp[ae_tgt]);
     ae_lp = as_tlp[ae_tgt];
@@ -221,6 +554,14 @@ out_pin:Right
     ae_set(4, 1, 3000, 0.8, ae_g[3]);
     ae_set(5, 3, 10000, 0.7071, ae_g[4]);
     ae_set(6, ae_lp > 0 && amt > 0 ? 5 : 0, ae_lp, 0.7071, 0);
+    ae_rf[0] = slider23; ae_rx[0] = slider24; ae_rf[1] = slider25; ae_rx[1] = slider26;
+    ae_rf[2] = slider27; ae_rx[2] = slider28;
+    i = 0;
+    loop(3,
+      g = lr ? ae_res(i, amt) : 0;
+      ae_set(7 + i, g < 0 ? 1 : 0, ae_rf[i], as_rq, g);
+      i += 1;
+    );
     // automatic level: the EQ's power gain over the analysis bands, each weighted by the
     // -4.5 dB/oct slope plus the learned deviation of its region
     sw = sh = 0;
@@ -241,8 +582,67 @@ out_pin:Right
   );
 
   // the measurements, written to the hidden sliders; Learn goes back to Off
-  function ae_finish() local(i, mx, s, n, lo)
+  // up to three resonances from the sixth-octave levels ae_l6 (dB), strongest first
+  function ae_resonances() local(j, k, best, bx, x, f, h, skip)
   (
+    memset(ae_used, 0, ae_nb6);
+    j = 0;
+    loop(3,
+      best = -1; bx = as_rdb;
+      k = 2;
+      loop(max(0, ae_nv6 - 4),
+        x = ae_l6[k] - 0.5 * (ae_l6[k - 2] + ae_l6[k + 2]);
+        f = ae_f6[k];
+        skip = ae_used[k] || ae_l6[k] < ae_l6[k - 1] || ae_l6[k] < ae_l6[k + 1];
+        al_voiced >= 0.5 && al_f0 > 0 ? (
+          h = 1;
+          loop(4,
+            abs(log(f / (h * al_f0)) / log(2)) < 1 / 12 ? skip = 1;
+            h += 1;
+          );
+        );
+        !skip && x >= bx ? ( best = k; bx = x; );
+        k += 1;
+      );
+      best >= 0 ? (
+        ae_rf[j] = floor(ae_f6[best] + 0.5);
+        ae_rx[j] = ae_round(min(24, bx));
+        k = max(0, best - 2);
+        loop(5, k < ae_nb6 ? ae_used[k] = 1; k += 1;);
+      ) : (
+        ae_rf[j] = 0;
+        ae_rx[j] = 0;
+      );
+      j += 1;
+    );
+    slider23 = ae_rf[0]; slider24 = ae_rx[0]; slider25 = ae_rf[1]; slider26 = ae_rx[1];
+    slider27 = ae_rf[2]; slider28 = ae_rx[2];
+  );
+
+  function ae_finish() local(i, mx, s, n, lo, g, w)
+  (
+    // the relative gate: only the windows at most 20 dB under the loud parts count
+    g = al_relgate(ae_lv, ae_nw);
+    memset(ae_acc, 0, ae_nb);
+    memset(ae_l6, 0, ae_nb6);
+    ae_n = 0;
+    w = 0;
+    loop(ae_nw,
+      ae_lv[w] >= g ? (
+        i = 0;
+        loop(ae_nv, ae_acc[i] += ae_pw[w * ae_nb + i]; i += 1;);
+        i = 0;
+        loop(ae_nv6, ae_l6[i] += ae_p6[w * ae_nb6 + i]; i += 1;);
+        ae_n += ae_win;
+      );
+      w += 1;
+    );
+    i = 0;
+    loop(ae_nv6,
+      ae_l6[i] = 10 * log10(ae_l6[i] / max(1, ae_n) + 0.000000000000000000000000000001);
+      i += 1;
+    );
+    al_finish();
     i = 0; mx = -1000;
     loop(ae_nv,
       ae_dev[i] = 10 * log10(ae_acc[i] / ae_n + 0.000000000000000000000000000001);
@@ -287,17 +687,28 @@ out_pin:Right
     slider14 = ae_round(max(-24, min(24, ae_region(19, 23))));
     slider15 = ae_round(max(-24, min(24, ae_region(25, 28))));
     slider16 = max(20, min(500, floor(ae_f[lo] + 0.5)));
+    // the shared analysis
+    slider18 = al_src;
+    slider19 = floor(100 * al_voiced + 0.5);
+    slider20 = max(0, min(1000, floor(al_f0 + 0.5)));
+    slider21 = max(0, min(1000, floor(al_f0lo + 0.5)));
+    slider22 = ae_round(max(0, min(30, al_sib)));
+    ae_resonances();
+    slider17 >= 0.5 ? slider2 = al_src;
     slider9 = 1;
     slider1 = 0;
     ae_on = 0;
     ae_prev = 0;
-    sliderchange(slider1); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
-    sliderchange(slider12); sliderchange(slider13); sliderchange(slider14); sliderchange(slider15);
-    sliderchange(slider16);
+    sliderchange(slider1); sliderchange(slider2); sliderchange(slider9); sliderchange(slider10);
+    sliderchange(slider11); sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+    sliderchange(slider15); sliderchange(slider16); sliderchange(slider18); sliderchange(slider19);
+    sliderchange(slider20); sliderchange(slider21); sliderchange(slider22); sliderchange(slider23);
+    sliderchange(slider24); sliderchange(slider25); sliderchange(slider26); sliderchange(slider27);
+    sliderchange(slider28);
     update();
   );
 
-  ae_mreg = 128; ae_g = 136;
+  ae_mreg = 128; ae_g = 136; ae_used = 144; ae_rf = 188; ae_rx = 192;
   update();
 
 @slider
@@ -314,6 +725,7 @@ out_pin:Right
 
 @sample
   ae_on ? (
+    al_sample(spl0, spl1);
     ae_m = (spl0 + spl1) * 0.5;
     ae_k = 0;
     loop(ae_nv,
@@ -323,18 +735,29 @@ out_pin:Right
       ae_wa[ae_k] += ae_y * ae_y;
       ae_k += 1;
     );
+    ae_k = 0;
+    loop(ae_nv6,
+      ae_y = ae_d0[ae_k] * ae_m + ae_y1[ae_k];
+      ae_y1[ae_k] = ae_y2[ae_k] - ae_d1[ae_k] * ae_y;
+      ae_y2[ae_k] = -ae_d0[ae_k] * ae_m - ae_d2[ae_k] * ae_y;
+      ae_wa6[ae_k] += ae_y * ae_y;
+      ae_k += 1;
+    );
     ae_we += ae_m * ae_m;
     ae_wn += 1;
     ae_wn >= ae_win ? (
-      ae_we > 0.000001 * ae_wn ? (
+      ae_we > 0.000001 * ae_wn && ae_nw < ae_nwmax ? (
+        // every counted window is kept: its level and band energies (the gate comes at the end)
+        ae_lv[ae_nw] = 10 * log10(ae_we / ae_wn);
         ae_k = 0;
-        loop(ae_nv,
-          ae_acc[ae_k] += ae_wa[ae_k];
-          ae_k += 1;
-        );
+        loop(ae_nv, ae_pw[ae_nw * ae_nb + ae_k] = ae_wa[ae_k]; ae_k += 1;);
+        ae_k = 0;
+        loop(ae_nv6, ae_p6[ae_nw * ae_nb6 + ae_k] = ae_wa6[ae_k]; ae_k += 1;);
+        ae_nw += 1;
         ae_n += ae_wn;
       );
       memset(ae_wa, 0, ae_nb);
+      memset(ae_wa6, 0, ae_nb6);
       ae_we = 0;
       ae_wn = 0;
       ae_n >= ae_need ? ae_finish();

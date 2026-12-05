@@ -53,6 +53,255 @@ out_pin:Right
   as_duckm[0] = 1; as_duckm[1] = 0.8; as_duckm[2] = 1; as_duckm[3] = 1.3; as_duckm[4] = 1; as_duckm[5] = 1.5; as_duckm[6] = 0.5;
   as_slap = 90; as_br_ref = -18; as_br_db = 12; as_hc_lo = 1000; as_hc_hi = 16000;
   // END tables
+  // BEGIN learn (tools/build_assisted.py, do not edit)
+  al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
+  al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
+  al_bs_low = 0.5; al_bs_high = 0.02; al_bs_voiced = 0.25; al_vo_voiced = 0.35; al_vo_cons = 0.04;
+  al_vo_low = 0.25; al_mx_low = 0.15; al_mx_high = 0.01; al_mx_voiced = 0.6;
+  // The Learn analysis that every Assisted plugin shares (since 4.3). tools/build_assisted.py writes
+  // this file, after the numbers of "detect" in tools/assisted_targets.json, into the "learn" block
+  // of each Assisted JSFX and its GFX version; native/common/AssistedLearn.hpp is the same code in
+  // C++. Edit it here and run the script.
+  //
+  // It runs beside each plugin's own Learn. The input is cut into 50 ms windows; a window counts
+  // when its stereo RMS is above -60 dBFS (at most al_nwmax windows, 16 s). Each window keeps its
+  // level, crest factor (peak over RMS), the share of its mono energy below 200 Hz and above 5 kHz,
+  // and its pitch: YIN (difference function, cumulative mean normalised, threshold al_yth, parabolic
+  // refinement) on a copy low-passed and decimated to at most 12 kHz, between 40 Hz and 1 kHz
+  // (0 = no clear pitch). Onsets as in Assisted Comp (a 5 ms envelope jumping 6 dB over a 100 ms
+  // one, 50 ms apart at least).
+  // al_finish() keeps only the windows at most al_rel dB under the loud parts (the 90th percentile
+  // of the window levels), so bleed, room noise and pauses do not count, and works out:
+  //   al_voiced  share of the kept windows with a pitch (0-1)
+  //   al_f0      median pitch of those windows (Hz, 0 = none), al_f0lo their 10th percentile
+  //   al_pspread how far their pitches spread (semitones, 10th to 90th percentile; 0 = none)
+  //   al_low, al_high  mean share of the energy below 200 Hz and above 5 kHz
+  //   al_crest   mean crest factor (dB), al_onr onsets per second of signal
+  //   al_cons    share of the kept windows without a pitch and with al_cons_hi or more above 5 kHz
+  //              (consonants: s, t, k, f)
+  //   al_sib     how far the brightest windows (95th percentile of the high share) stand over the
+  //              mean high share (dB): sibilance
+  //   al_hspread how far the high share moves from window to window (dB, 10th to 90th percentile,
+  //              the 10th taken as al_hs_floor at least so that a share near nothing does not count):
+  //              hats, snares and consonants come and go, a held tone does not
+  //   al_src     the source these suggest: 0 Vocal, 1 Drums, 2 Bass, 3 Instrument, 4 Mix, tried in
+  //              the order Drums, Bass, Vocal, Mix, else Instrument
+  // al_relgate(a, n) gives the gate of the same rule for any list of n window levels, so each
+  // plugin keeps the same windows in its own measurements.
+  // Memory: al_base .. al_base + al_size; set al_base, then call al_setup() in @init.
+
+  function al_setup() local(w, al, cs)
+  (
+    al_nwmax = 320;
+    al_lv = al_base; al_cr = al_lv + 320; al_lo = al_cr + 320; al_hi = al_lo + 320;
+    al_f0s = al_hi + 320; al_hist = al_f0s + 320; al_buf = al_hist + 800; al_dif = al_buf + 1024;
+    al_size = 5 * 320 + 800 + 1024 + 512;
+    al_dec = max(1, ceil(srate / 12000));
+    al_fsd = srate / al_dec;
+    // the decimation low-pass (two RBJ stages, Q 0.7071), the 200 Hz low-pass and the 5 kHz high-pass
+    w = 2 * $pi * min(0.4 * al_fsd, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_db0 = (1 - cs) / 2 / (1 + al); al_db1 = (1 - cs) / (1 + al); al_db2 = al_db0;
+    al_da1 = -2 * cs / (1 + al); al_da2 = (1 - al) / (1 + al);
+    w = 2 * $pi * min(200, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_lb0 = (1 - cs) / 2 / (1 + al); al_lb1 = (1 - cs) / (1 + al); al_lb2 = al_lb0;
+    al_la1 = -2 * cs / (1 + al); al_la2 = (1 - al) / (1 + al);
+    w = 2 * $pi * min(5000, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_hb0 = (1 + cs) / 2 / (1 + al); al_hb1 = -(1 + cs) / (1 + al); al_hb2 = al_hb0;
+    al_ha1 = -2 * cs / (1 + al); al_ha2 = (1 - al) / (1 + al);
+    al_ef = 1 - exp(-1 / (0.005 * srate));
+    al_es = 1 - exp(-1 / (0.1 * srate));
+  );
+
+  function al_start()
+  (
+    al_win = floor(0.05 * srate);
+    al_nw = 0;
+    al_wn = al_wp = al_wpk = al_wm = al_wl = al_wh = 0;
+    al_bn = 0; al_ph = 0;
+    al_z1 = al_z2 = al_z3 = al_z4 = al_z5 = al_z6 = al_z7 = al_z8 = 0;
+    al_ff = al_fs = 0;
+    al_t = 0; al_last = -1; al_ons = 0;
+  );
+
+  // YIN on the decimated window al_buf[0 .. al_bn): the pitch in Hz, 0 when there is none
+  function al_yin() local(n, tmax, tmin, w, t, j, s, d, sum, found, best, a, b, c, den, off)
+  (
+    n = al_bn;
+    tmax = min(floor(al_fsd / 40), floor(n / 2));
+    tmin = max(2, floor(al_fsd / 1000));
+    w = n - tmax;
+    best = 0;
+    tmax > tmin + 2 ? (
+      sum = 0;
+      t = 1;
+      loop(tmax,
+        s = 0; j = 0;
+        loop(w,
+          d = al_buf[j] - al_buf[j + t];
+          s += d * d;
+          j += 1;
+        );
+        sum += s;
+        al_dif[t] = sum > 0 ? s * t / sum : 1;
+        t += 1;
+      );
+      found = 0;
+      t = tmin;
+      loop(tmax - 1 - tmin,
+        found == 0 && al_dif[t] < al_yth ? found = 1;
+        found == 1 && al_dif[t + 1] >= al_dif[t] ? ( best = t; found = 2; );
+        t += 1;
+      );
+    );
+    best > 0 ? (
+      a = al_dif[best - 1]; b = al_dif[best]; c = al_dif[best + 1];
+      den = a - 2 * b + c;
+      off = den > 0 ? 0.5 * (a - c) / den : 0;
+      al_fsd / (best + off);
+    ) : 0;
+  );
+
+  function al_window() local(r)
+  (
+    al_wp > 0.000001 * al_wn && al_nw < al_nwmax ? (
+      r = sqrt(al_wp / al_wn);
+      al_lv[al_nw] = 20 * log10(r);
+      al_cr[al_nw] = 20 * log10(max(al_wpk, r) / r);
+      al_lo[al_nw] = al_wm > 0 ? al_wl / al_wm : 0;
+      al_hi[al_nw] = al_wm > 0 ? al_wh / al_wm : 0;
+      al_f0s[al_nw] = al_wm > 0 ? al_yin() : 0;
+      al_nw += 1;
+    );
+    al_wn = al_wp = al_wpk = al_wm = al_wl = al_wh = 0;
+    al_bn = 0;
+  );
+
+  function al_sample(l, r) local(m, y, x)
+  (
+    m = (l + r) * 0.5;
+    al_wp += (l * l + r * r) * 0.5;
+    al_wpk = max(al_wpk, max(abs(l), abs(r)));
+    al_wm += m * m;
+    y = al_lb0 * m + al_z1;
+    al_z1 = al_lb1 * m - al_la1 * y + al_z2;
+    al_z2 = al_lb2 * m - al_la2 * y;
+    al_wl += y * y;
+    y = al_hb0 * m + al_z3;
+    al_z3 = al_hb1 * m - al_ha1 * y + al_z4;
+    al_z4 = al_hb2 * m - al_ha2 * y;
+    al_wh += y * y;
+    y = al_db0 * m + al_z5;
+    al_z5 = al_db1 * m - al_da1 * y + al_z6;
+    al_z6 = al_db2 * m - al_da2 * y;
+    x = y;
+    y = al_db0 * x + al_z7;
+    al_z7 = al_db1 * x - al_da1 * y + al_z8;
+    al_z8 = al_db2 * x - al_da2 * y;
+    al_ph += 1;
+    al_ph >= al_dec ? (
+      al_ph = 0;
+      al_bn < 1024 ? ( al_buf[al_bn] = y; al_bn += 1; );
+    );
+    x = max(abs(l), abs(r));
+    al_ff += (x - al_ff) * al_ef;
+    al_fs += (x - al_fs) * al_es;
+    al_ff > 0.003 && al_ff > 2 * al_fs && (al_last < 0 || al_t - al_last >= 0.05 * srate) ? (
+      al_ons += 1;
+      al_last = al_t;
+    );
+    al_t += 1;
+    al_wn += 1;
+    al_wn >= al_win ? al_window();
+  );
+
+  // the level (dB) under which a share p of the al_hist counts lies; bins of 0.1 dB from -80
+  function al_pct(p, total) local(c, i, r)
+  (
+    c = 0; i = 0; r = -1;
+    loop(800,
+      c += al_hist[i];
+      r < 0 && c >= p * total ? r = i;
+      i += 1;
+    );
+    -80 + (max(0, r) + 0.5) / 10;
+  );
+
+  // the relative gate of n window levels a[] (dB): al_rel under their 90th percentile, -60 at least
+  function al_relgate(a, n) local(i)
+  (
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(n,
+      al_hist[max(0, min(799, floor((a[i] + 80) * 10)))] += 1;
+      i += 1;
+    );
+    n > 0 ? max(-60, al_pct(0.9, n) - al_rel) : -60;
+  );
+
+  function al_finish() local(g, i, k, v, sh, f, mean, lo, hi)
+  (
+    g = al_relgate(al_lv, al_nw);
+    k = v = 0;
+    al_low = al_high = al_crest = al_cons = 0;
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        k += 1;
+        al_low += al_lo[i];
+        al_high += al_hi[i];
+        al_crest += al_cr[i];
+        al_f0s[i] > 0 ? (
+          v += 1;
+          // pitches in 0.1 semitone bins from 30 Hz
+          al_hist[max(0, min(799, floor(120 * log(al_f0s[i] / 30) / log(2))))] += 1;
+        ) : (
+          al_hi[i] >= al_cons_hi ? al_cons += 1;
+        );
+      );
+      i += 1;
+    );
+    al_voiced = k > 0 ? v / k : 0;
+    al_cons = k > 0 ? al_cons / k : 0;
+    mean = k > 0 ? al_high / k : 0;
+    al_low = k > 0 ? al_low / k : 0;
+    al_high = mean;
+    al_crest = k > 0 ? al_crest / k : 0;
+    al_onr = al_nw > 0 ? al_ons / (al_nw * 0.05) : 0;
+    al_f0 = al_f0lo = al_pspread = 0;
+    v > 0 ? (
+      // al_pct reads the bins as dB from -80: turn its answer back into the bin
+      lo = (al_pct(0.1, v) + 80) * 10 - 0.5;
+      al_f0lo = 30 * 2 ^ ((lo + 0.5) / 120);
+      lo = (al_pct(0.5, v) + 80) * 10 - 0.5;
+      al_f0 = 30 * 2 ^ ((lo + 0.5) / 120);
+      // the bins are tenths of a semitone and al_pct gives tenths of a bin
+      al_pspread = al_pct(0.9, v) - al_pct(0.1, v);
+    );
+    // sibilance: the 95th percentile of the high share (0.1 dB bins of 10 log10) over the mean
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        sh = 10 * log10(max(al_hi[i], 0.00000001));
+        al_hist[max(0, min(799, floor((sh + 80) * 10)))] += 1;
+      );
+      i += 1;
+    );
+    al_sib = k > 0 && mean > 0 ? max(0, al_pct(0.95, k) - 10 * log10(mean)) : 0;
+    al_hspread = k > 0 ? max(0, al_pct(0.9, k) - max(al_pct(0.1, k), al_hs_floor)) : 0;
+    f = al_onr >= al_dr_onr && (al_crest >= al_dr_crest || al_hspread >= al_dr_hspread || al_high >= al_dr_high)
+        && (al_voiced <= al_dr_voiced || al_pspread <= al_dr_spread) ? 1
+      : al_low >= al_bs_low && al_high <= al_bs_high && al_voiced >= al_bs_voiced ? 2
+      : al_voiced >= al_vo_voiced && al_cons >= al_vo_cons && al_low <= al_vo_low ? 0
+      : al_low >= al_mx_low && al_high >= al_mx_high && al_voiced <= al_mx_voiced ? 4
+      : 3;
+    al_src = f;
+  );
+  // END learn
 
   // memory: tables 0-71; level histogram (800 bins) from 1000; the delay lines from 2000
   ad_lh = 1000; ad_nlh = 800;

@@ -544,6 +544,34 @@ int main(int argc, char** argv)
         auto eq = std::make_unique<nullassistedeq::AssistedEqProcessor>();
         test_native(dir + "/assisted_eq.jsfx", *eq, nullassistedeq::kNumValues, { { 1, 4 }, { 0, 1 } },
                     spectrum(48000, bump, -20));
+        // (4.3) a pitched tone with a strong 7th harmonic, hiss bursts between its notes and Auto Source On, so the
+        // pitch, voicing, sibilance, resonance and source guess of the shared analysis all count
+        const Gen voiced = [](size_t n, double& l, double& r) {
+            const double t = double(n) / 48000, ph = std::fmod(t, 0.5);
+            uint32_t h = uint32_t(n) * 2654435761u;
+            h ^= h >> 15;
+            const double noise = double(h & 0xffff) / 32768.0 - 1;
+            double y = 0;
+            if (ph < 0.4)
+            {
+                const double f = 150;
+                for (int k = 1; k <= 20; ++k)
+                    y += std::sin(2 * M_PI * k * f * t) / k * (k == 7 ? 2.5 : 1);
+                y *= 0.05;
+            }
+            else
+                y = 0.03 * noise;
+            l = y;
+            r = y;
+        };
+        eq = std::make_unique<nullassistedeq::AssistedEqProcessor>();
+        test_native(dir + "/assisted_eq.jsfx", *eq, nullassistedeq::kNumValues, { { 1, 0 }, { 16, 1 }, { 0, 1 } }, voiced);
+        {
+            char buf[200];
+            std::snprintf(buf, sizeof(buf), "native Assisted EQ hears the pitch, the resonance at the 7th harmonic and the hiss"
+                          " (%.0f Hz, %.0f Hz %.1f dB, %.1f dB, source %.0f, voiced %.0f)", eq->s[19], eq->s[22], eq->s[23], eq->s[21], eq->s[17], eq->s[18]);
+            check(std::fabs(eq->s[19] - 150) < 8 && eq->s[18] > 50 && eq->s[22] > 900 && eq->s[22] < 1200 && eq->s[21] > 0, buf);
+        }
         auto comp = std::make_unique<nullassistedcomp::AssistedCompProcessor>();
         test_native(dir + "/assisted_comp.jsfx", *comp, nullassistedcomp::kNumValues, { { 2, 5 }, { 0, 1 } },
                     spectrum(48000, ref, -30));

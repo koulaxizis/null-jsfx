@@ -3,7 +3,7 @@
   "targets": ["Natural", "Warm", "Bright", "Punchy", "Radio", "Podcast", "Lo-Fi"],
   "sources": ["Vocal", "Drums", "Bass", "Instrument", "Mix"],
   "eq": {
-    "_doc": "flavor: dB per region that the target adds on its own (Natural is flat). hpf/lpf: the target's own high-pass / low-pass in Hz (0 = none). source_ref: the region levels, in dB against a -4.5 dB/oct slope levelled at 500 Hz-4 kHz, that a healthy source of this kind shows; Learn corrects the measured levels toward these. source_hpf: the range in Hz where a learned high-pass may sit for that source. correction: the share of a measured deviation that is corrected; deadband: deviations smaller than this (dB) are left alone; max_cut / max_boost: the limits of a learned correction in dB.",
+    "_doc": "flavor: dB per region that the target adds on its own (Natural is flat). hpf/lpf: the target's own high-pass / low-pass in Hz (0 = none). source_ref: the region levels, in dB against a -4.5 dB/oct slope levelled at 500 Hz-4 kHz, that a healthy source of this kind shows; Learn corrects the measured levels toward these. source_hpf: the range in Hz where a learned high-pass may sit for that source. correction: the share of a measured deviation that is corrected; deadband: deviations smaller than this (dB) are left alone; max_cut / max_boost: the limits of a learned correction in dB. Since 4.3: res_db: how far a sixth-octave band must stand over the bands a third of an octave either side to count as a resonance; each one found is cut by res_k times its excess over res_dead dB, at most res_max dB, with Q res_q, when it lies in the source's res_range in Hz (none on Mix). sib_thr: a Vocal whose sibilance (the brightest windows over the mean, dB) reaches this keeps only sib_scale of any presence and air boost.",
     "flavor": {
       "Natural": [0, 0, 0, 0, 0],
       "Warm": [1.5, 0, 0, -1.5, -1.5],
@@ -26,7 +26,10 @@
     "correction": 0.6,
     "deadband": 1.5,
     "max_cut": -6,
-    "max_boost": 4
+    "max_boost": 4,
+    "res_db": 4, "res_dead": 2, "res_k": 0.7, "res_max": 6, "res_q": 4.3,
+    "res_range": {"Vocal": [150, 6000], "Drums": [60, 8000], "Bass": [40, 1000], "Instrument": [80, 8000], "Mix": [0, 0]},
+    "sib_thr": 9, "sib_scale": 0.5
   },
   "comp": {
     "_doc": "reduction: dB of gain reduction the target aims for on the loud parts (the 90th percentile of the 50 ms levels). ratio: per source, plus ratio_add per target. attack: ms for a low crest factor (9 dB and below) and a high one (15 dB and above), scaled by attack_mul per target. release: share of the mean time between onsets, kept between release_min and release_max ms (release_none when no onsets were found). loudness: the integrated loudness in LUFS that Output aims for after Learn (0 = leave the level alone); loudness_share: the share of the loud parts' reduction the loudness is taken to lose (makeup gives back half of it).",
@@ -95,5 +98,13 @@
     "mix_mul": {"Natural": 1, "Warm": 1, "Bright": 1, "Punchy": 0.8, "Radio": 0.6, "Podcast": 0.2, "Lo-Fi": 1.2},
     "duck": {"Vocal": 8, "Drums": 3, "Bass": 0, "Instrument": 4, "Mix": 3},
     "duck_mul": {"Natural": 1, "Warm": 0.8, "Bright": 1, "Punchy": 1.3, "Radio": 1, "Podcast": 1.5, "Lo-Fi": 0.5}
+  },
+  "detect": {
+    "_doc": "The shared Learn analysis of every Assisted plugin (tools/assisted_learn.eel, since 4.3). rel: windows more than this many dB under the loud parts (the 90th percentile of the 50 ms window levels) are left out of every measurement, so bleed, room noise and pauses do not count. yin: the YIN threshold for a pitch. cons_high: a window without a pitch whose energy above 5 kHz is at least this share counts as a consonant. The source guess (Auto Source) tries Drums (at least drums_onsets onsets per second; a mean crest factor of at least drums_crest dB, a high share that moves (its 90th over its 10th percentile in dB, the 10th taken as hspread_floor dB at least) by at least drums_hspread as hats and snares do, or a mean high share of at least drums_high as steady hats give; and a voiced share of at most drums_voiced or pitches within drums_spread semitones (10th to 90th percentile), as a tuned kick gives), Bass (energy share below 200 Hz at least bass_low and above 5 kHz at most bass_high, voiced share at least bass_voiced), Vocal (voiced share at least vocal_voiced, consonant share at least vocal_cons, share below 200 Hz at most vocal_low) and Mix (share below 200 Hz at least mix_low, above 5 kHz at least mix_high, voiced share at most mix_voiced), in that order; anything else is Instrument.",
+    "rel": 20, "yin": 0.15, "cons_high": 0.05,
+    "drums_crest": 13, "drums_hspread": 15, "hspread_floor": -30, "drums_high": 0.05, "drums_onsets": 1, "drums_voiced": 0.4, "drums_spread": 2,
+    "bass_low": 0.5, "bass_high": 0.02, "bass_voiced": 0.25,
+    "vocal_voiced": 0.35, "vocal_cons": 0.04, "vocal_low": 0.25,
+    "mix_low": 0.15, "mix_high": 0.01, "mix_voiced": 0.6
   }
 }
