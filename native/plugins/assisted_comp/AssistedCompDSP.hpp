@@ -7,13 +7,17 @@
  * the crest factor, the time between onsets and the BS.1770 integrated loudness. After 15 s of
  * signal, or when Learn is turned off after 0.5 s, it writes its measurements into its own
  * sliders 9-14 and sets Learn (slider 1) back to Off, as the JSFX does in its code; the plugin
- * then stores them as its parameter values. The compressor (peak detector, 6 dB soft knee,
+ * then stores them as its parameter values. Since 4.3 the shared analysis (AssistedLearn.hpp)
+ * runs beside it: the median and crest factor count only the windows its relative gate keeps,
+ * and it writes the suggested source, voicing and pitch into sliders 16-19 (and Source when Auto
+ * Source, slider 15, is On). The compressor (peak detector, 6 dB soft knee,
  * attack/release gain smoothing, makeup, Mix, Output) is worked out from the sliders and the
  * rule tables (AssistedTargets.hpp) in update(). All buffers are members: nothing is allocated.
  */
 
 #pragma once
 
+#include "AssistedLearn.hpp"
 #include "AssistedTargets.hpp"
 
 #include <algorithm>
@@ -22,14 +26,14 @@
 
 namespace nullassistedcomp {
 
-static constexpr int kNumValues = 14; // slider1..slider14 of assisted_comp.jsfx
+static constexpr int kNumValues = 19; // slider1..slider19 of assisted_comp.jsfx
 static constexpr int kLevelBins = 800; // 0.1 dB from -80 dBFS
 static constexpr int kLoudBins = 700;  // 0.1 LU from -70 LUFS
 
 class AssistedCompProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 100, 0, 0, -18, -24, 12, 0, -23 };
+    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 100, 0, 0, -18, -24, 12, 0, -23, 0, 3, -1, 0, 0 };
 
     // the JSFX's @init
     void setSampleRate(double sr)
@@ -56,6 +60,7 @@ public:
         fC2 = (1 - k / q + k * k) / c0;
         fEf = 1 - std::exp(-1 / (0.005 * sr));
         fEs = 1 - std::exp(-1 / (0.1 * sr));
+        fLearn.setup(sr);
         update();
     }
 
@@ -168,14 +173,14 @@ private:
         fWin = std::floor(0.05 * fSr);
         fNeed = std::floor(15 * fSr);
         fSublen = std::floor(0.1 * fSr);
-        fWn = fWp = fWpk = 0;
+        fWn = fWp = 0;
         fN = 0;
-        fCs = fCn = 0;
         fZ1l = fZ2l = fZ3l = fZ4l = 0;
         fZ1r = fZ2r = fZ3r = fZ4r = 0;
         fKacc = 0; fKn = 0; fKsubs = 0; fKw = 0;
         fFf = fFs = 0;
         fT = 0; fLast = -1; fIs = 0; fIn = 0;
+        fLearn.start();
         fOn = true;
     }
 
@@ -199,10 +204,10 @@ private:
     // one sample of the JSFX's learn analysis; returns true when Learn finished
     bool listen(double l, double r)
     {
-        // 50 ms windows: level and crest factor
+        fLearn.sample(l, r);
+        // 50 ms windows: level (the crest factor comes from the shared analysis)
         const double pw = (l * l + r * r) * 0.5;
         fWp += pw;
-        fWpk = std::max(fWpk, std::max(std::fabs(l), std::fabs(r)));
         fWn += 1;
         // onsets: a fast envelope jumping 6 dB over a slow one, 50 ms apart at least
         const double x = std::max(std::fabs(l), std::fabs(r));
@@ -259,12 +264,9 @@ private:
                 const double wr = std::sqrt(fWp / fWn);
                 const double lv = 20 * std::log10(wr);
                 fLh[int(std::max(0.0, std::min(double(kLevelBins - 1), std::floor((lv + 80) * 10))))] += 1;
-                fCs += 20 * std::log10(std::max(fWpk, wr) / wr);
-                fCn += 1;
                 fN += fWn;
             }
             fWp = 0;
-            fWpk = 0;
             fWn = 0;
             if (fN >= fNeed)
             {
@@ -282,8 +284,24 @@ private:
         for (int i = 0; i < kLevelBins; ++i)
             total += fLh[i];
         s[9] = round1(std::max(-80.0, std::min(0.0, pct(0.9, total))));
-        s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, total))));
-        s[11] = round1(std::max(0.0, std::min(30.0, fCn > 0 ? fCs / fCn : 12.0)));
+        // the median and the crest factor of the windows the relative gate keeps
+        const int nw = fLearn.windows();
+        const double* lv = fLearn.levels();
+        const double* cr = fLearn.crests();
+        const double g = fLearn.relGate(lv, nw);
+        std::fill(fLh, fLh + kLevelBins, 0.0);
+        double k = 0, cs = 0;
+        for (int i = 0; i < nw; ++i)
+        {
+            if (lv[i] >= g)
+            {
+                fLh[int(std::max(0.0, std::min(double(kLevelBins - 1), std::floor((lv[i] + 80) * 10))))] += 1;
+                cs += cr[i];
+                k += 1;
+            }
+        }
+        s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, k))));
+        s[11] = round1(std::max(0.0, std::min(30.0, k > 0 ? cs / k : 12.0)));
         s[12] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * 1000 / fSr + 0.5))) : 0.0;
         // integrated loudness: the mean of the blocks over -70 LUFS, then of those over it - 10 LU
         double p = 0, c = 0;
@@ -306,6 +324,14 @@ private:
         }
         else
             s[13] = -70;
+        // the shared analysis (since 4.3): the source it suggests, voicing and pitch
+        fLearn.finish();
+        s[15] = fLearn.src;
+        s[16] = std::floor(100 * fLearn.voiced + 0.5);
+        s[17] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
+        s[18] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0lo + 0.5)));
+        if (s[14] >= 0.5)
+            s[1] = fLearn.src;
         s[8] = 1;
         s[0] = 0;
         fOn = false;
@@ -321,11 +347,12 @@ private:
     double fPrev = 0;
     double fLh[kLevelBins] = {}, fKc[kLoudBins] = {}, fKp[kLoudBins] = {}, fSub[4] = {};
     double fWin = 2400, fNeed = 720000, fSublen = 4800;
-    double fWn = 0, fWp = 0, fWpk = 0, fN = 0, fCs = 0, fCn = 0;
+    double fWn = 0, fWp = 0, fN = 0;
     double fZ1l = 0, fZ2l = 0, fZ3l = 0, fZ4l = 0, fZ1r = 0, fZ2r = 0, fZ3r = 0, fZ4r = 0;
     double fKacc = 0, fKn = 0, fKsubs = 0;
     int fKw = 0;
     double fFf = 0, fFs = 0, fT = 0, fLast = -1, fIs = 0, fIn = 0;
+    nullassisted::AssistedLearn fLearn;
     // the compressor
     int fSrc = 0, fTgt = 0;
     double fRed = 0, fRatio = 2, fSlope = 0.5, fThr = 0, fAtt = 10, fRel = 150, fAtc = 0, fRtc = 0;

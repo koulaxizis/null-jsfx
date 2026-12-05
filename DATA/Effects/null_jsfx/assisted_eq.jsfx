@@ -344,7 +344,7 @@ out_pin:Right
   );
   // END learn
 
-  // memory: tables 0-191, analysis bands from 200, EQ stages from 600; per window: the band
+  // memory: tables and the resonances 0-199, analysis bands from 200, EQ stages from 600; per window: the band
   // energies from 1000, the levels from 10300; the sixth-octave bank from 10624, its window
   // energies from 11100; the shared analysis from 25000
   ae_nb = 29;
@@ -559,6 +559,7 @@ out_pin:Right
     i = 0;
     loop(3,
       g = lr ? ae_res(i, amt) : 0;
+      ae_rg[i] = g;
       ae_set(7 + i, g < 0 ? 1 : 0, ae_rf[i], as_rq, g);
       i += 1;
     );
@@ -708,7 +709,7 @@ out_pin:Right
     update();
   );
 
-  ae_mreg = 128; ae_g = 136; ae_used = 144; ae_rf = 188; ae_rx = 192;
+  ae_mreg = 128; ae_g = 136; ae_used = 144; ae_rf = 188; ae_rx = 192; ae_rg = 196;
   update();
 
 @slider

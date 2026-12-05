@@ -15,8 +15,8 @@ static const char* const kSourceOptions[] = { "Vocal", "Drums", "Bass", "Instrum
 static const char* const kTargetOptions[] = { "Natural", "Warm", "Bright", "Punchy", "Radio", "Podcast", "Lo-Fi" };
 static const char* const kLearnedOptions[] = { "No", "Yes" };
 
-// slider1..slider13 of assisted_delay.jsfx, in order; 9-13 are hidden in the JSFX and hold what
-// Learn measured
+// slider1..slider18 of assisted_delay.jsfx, in order; 9-13 and 15-18 are hidden in the JSFX
+// and hold what Learn measured; 14-18 came in 4.3
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Learn", "learn", 0.0f, 1.0f, 0.0f, "", 1.0f, kLearnOptions },
     { "Source", "source", 0.0f, 4.0f, 0.0f, "", 1.0f, kSourceOptions },
@@ -31,6 +31,11 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Learned Median", "learned_median", -80.0f, 0.0f, -24.0f, "dB", 0.1f },
     { "Learned Onset", "learned_onset", 0.0f, 2000.0f, 0.0f, "ms", 1.0f },
     { "Learned Bright", "learned_bright", -60.0f, 0.0f, -18.0f, "dB", 0.1f },
+    { "Auto Source", "auto_source", 0.0f, 1.0f, 0.0f, "", 1.0f, kLearnOptions },
+    { "Learned Source", "learned_source", 0.0f, 4.0f, 3.0f, "", 1.0f, kSourceOptions },
+    { "Learned Voiced", "learned_voiced", -1.0f, 100.0f, -1.0f, "%", 1.0f },
+    { "Learned Pitch", "learned_pitch", 0.0f, 1000.0f, 0.0f, "Hz", 1.0f },
+    { "Learned Pitch Low", "learned_pitch_low", 0.0f, 1000.0f, 0.0f, "Hz", 1.0f },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 

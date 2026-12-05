@@ -293,20 +293,30 @@ static void test_comp(const std::string& path)
 {
     const std::string name = path.substr(path.find_last_of('/') + 1);
     const double sr = 48000;
-    // a 1 kHz sine whose level steps every 0.5 s: three quiet steps at -30 dBFS, then one at -6
-    auto steps = [sr](size_t n, double& l, double& r) {
-        const double t = double(n) / sr;
-        const double db = (size_t(t / 0.5) % 4) == 3 ? -6.0 : -30.0;
-        l = r = std::pow(10.0, db / 20) * std::sqrt(2.0) * std::sin(2 * M_PI * 1000 * t);
+    // a 1 kHz sine whose level steps every 0.5 s: three quiet steps (-20 dBFS), then one at -6
+    auto steps = [sr](double quiet) {
+        return [sr, quiet](size_t n, double& l, double& r) {
+            const double t = double(n) / sr;
+            const double db = (size_t(t / 0.5) % 4) == 3 ? -6.0 : quiet;
+            l = r = std::pow(10.0, db / 20) * std::sqrt(2.0) * std::sin(2 * M_PI * 1000 * t);
+        };
     };
     if (ysfx_t* fx = load(path, sr))
     {
         ysfx_slider_set_value(fx, 0, 1);
-        render(fx, sr, 16, steps);
+        render(fx, sr, 16, steps(-20));
         check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
         check(std::fabs(slider(fx, 9) + 6) < 1, name + ": the loud parts read near -6 dBFS (" + std::to_string(slider(fx, 9)) + ")");
-        check(std::fabs(slider(fx, 10) + 30) < 1, name + ": the median reads near -30 dBFS (" + std::to_string(slider(fx, 10)) + ")");
+        check(std::fabs(slider(fx, 10) + 20) < 1, name + ": the median reads near -20 dBFS (" + std::to_string(slider(fx, 10)) + ")");
         check(std::fabs(slider(fx, 11) - 3) < 1, name + ": a sine's crest factor reads near 3 dB (" + std::to_string(slider(fx, 11)) + ")");
+        ysfx_free(fx);
+    }
+    // (4.3) the quiet steps 34 dB under the loud parts are left out by the relative gate
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, steps(-40));
+        check(std::fabs(slider(fx, 10) + 6) < 1, name + ": the relative gate leaves out parts 34 dB down (median " + std::to_string(slider(fx, 10)) + ")");
         ysfx_free(fx);
     }
     // clicks every 250 ms (a 2 ms burst at -6 dBFS over a -40 dBFS hum)
@@ -573,7 +583,7 @@ int main(int argc, char** argv)
             check(std::fabs(eq->s[19] - 150) < 8 && eq->s[18] > 50 && eq->s[22] > 900 && eq->s[22] < 1200 && eq->s[21] > 0, buf);
         }
         auto comp = std::make_unique<nullassistedcomp::AssistedCompProcessor>();
-        test_native(dir + "/assisted_comp.jsfx", *comp, nullassistedcomp::kNumValues, { { 2, 5 }, { 0, 1 } },
+        test_native(dir + "/assisted_comp.jsfx", *comp, nullassistedcomp::kNumValues, { { 2, 5 }, { 14, 1 }, { 0, 1 } },
                     spectrum(48000, ref, -30));
         // clicks over a spectrum, so onsets, levels and brightness all count
         const Gen sp = spectrum(48000, ref, -30);
@@ -585,9 +595,9 @@ int main(int argc, char** argv)
             r = b + d;
         };
         auto rv = std::make_unique<nullassistedreverb::AssistedReverbProcessor>();
-        test_native(dir + "/assisted_reverb.jsfx", *rv, nullassistedreverb::kNumValues, { { 2, 1 }, { 0, 1 } }, mixed);
+        test_native(dir + "/assisted_reverb.jsfx", *rv, nullassistedreverb::kNumValues, { { 2, 1 }, { 13, 1 }, { 0, 1 } }, mixed);
         auto dl = std::make_unique<nullassisteddelay::AssistedDelayProcessor>();
-        test_native(dir + "/assisted_delay.jsfx", *dl, nullassisteddelay::kNumValues, { { 2, 2 }, { 0, 1 } }, mixed, 100);
+        test_native(dir + "/assisted_delay.jsfx", *dl, nullassisteddelay::kNumValues, { { 2, 2 }, { 13, 1 }, { 0, 1 } }, mixed, 100);
     }
     for (const char* f : { "/assisted_reverb.jsfx", "/gfx/assisted_reverb_gfx.jsfx" })
         if (FILE* fp = std::fopen((dir + f).c_str(), "r"))

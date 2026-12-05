@@ -105,6 +105,11 @@ public:
             window();
     }
 
+    // the windows kept so far (above -60 dBFS), their levels (dBFS RMS) and crest factors (dB)
+    int windows() const { return fNw; }
+    const double* levels() const { return fLv; }
+    const double* crests() const { return fCr; }
+
     // the relative gate of n window levels (dB): kLearnRel under their 90th percentile, -60 at least
     double relGate(const double* a, int n)
     {

@@ -18,6 +18,11 @@ slider11:-24<-80,0,0.1>-Learned Median (dB)
 slider12:12<0,30,0.1>-Learned Crest (dB)
 slider13:0<0,2000,1>-Learned Onset (ms)
 slider14:-23<-70,0,0.1>-Learned Loudness (LUFS)
+slider15:0<0,1,1{Off,On}>Auto Source
+slider16:3<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>-Learned Source
+slider17:-1<-1,100,1>-Learned Voiced (%)
+slider18:0<0,1000,1>-Learned Pitch (Hz)
+slider19:0<0,1000,1>-Learned Pitch Low (Hz)
 
 in_pin:Left
 in_pin:Right
@@ -46,6 +51,12 @@ out_pin:Right
   // typical signal (loud parts at -18 dBFS, crest 12 dB), so it compresses gently from the
   // start. The compressor: peak detector (both channels), 6 dB soft knee, gain smoothed with
   // attack and release; Mix blends the dry signal back after makeup.
+  // Since 4.3 Learn also runs the analysis that every Assisted plugin shares (the learn block,
+  // tools/assisted_learn.eel): the median and the crest factor count only the windows at most 20 dB under
+  // the loud parts (the 90th percentile, which still counts every window), so bleed, room noise and
+  // pauses do not pull them down; and it stores the source the signal suggests, its voiced share
+  // and its pitch in the hidden sliders after Auto Source. With Auto Source On, Learn also sets
+  // Source to that suggestion.
   // BEGIN tables (tools/build_assisted.py, do not edit)
   as_red = 0; as_ratio = 8; as_radd = 16; as_amul = 24; as_loud = 32;
   as_red[0] = 3; as_red[1] = 4; as_red[2] = 3; as_red[3] = 6; as_red[4] = 8; as_red[5] = 5; as_red[6] = 8;
@@ -310,6 +321,10 @@ out_pin:Right
   ac_lh = 1000; ac_nlh = 800;
   ac_kc = 2000; ac_kp = 3000; ac_nkh = 700;
   ac_sub = 3800;
+  // the shared analysis after them
+  al_base = 4000;
+  al_setup();
+  freembuf(al_base + al_size);
   ac_on = 0;
   ac_prev = 0;
   ac_env = 1;
@@ -343,14 +358,14 @@ out_pin:Right
     ac_win = floor(0.05 * srate);
     ac_need = floor(15 * srate);
     ac_sublen = floor(0.1 * srate);
-    ac_wn = ac_wp = ac_wpk = 0;
+    ac_wn = ac_wp = 0;
     ac_n = 0;
-    ac_cs = ac_cn = 0;
     ac_z1l = ac_z2l = ac_z3l = ac_z4l = 0;
     ac_z1r = ac_z2r = ac_z3r = ac_z4r = 0;
     ac_kacc = 0; ac_kn = 0; ac_ksubs = 0; ac_kw = 0;
     ac_ff = ac_fs = 0;
     ac_t = 0; ac_last = -1; ac_is = 0; ac_in = 0;
+    al_start();
     ac_on = 1;
   );
 
@@ -399,13 +414,26 @@ out_pin:Right
   );
 
   // the measurements, written to the hidden sliders; Learn goes back to Off
-  function ac_finish() local(total, i, p, c, g, lo)
+  function ac_finish() local(total, i, p, c, g, lo, k)
   (
     total = 0; i = 0;
     loop(ac_nlh, total += ac_lh[i]; i += 1;);
     slider10 = ac_round(max(-80, min(0, ac_pct(0.9, total))));
-    slider11 = ac_round(max(-80, min(0, ac_pct(0.5, total))));
-    slider12 = ac_round(max(0, min(30, ac_cn > 0 ? ac_cs / ac_cn : 12)));
+    // the median and the crest factor of the windows the relative gate keeps (the shared
+    // analysis keeps the same windows, with the same levels and crest factors)
+    g = al_relgate(al_lv, al_nw);
+    memset(ac_lh, 0, ac_nlh);
+    k = c = 0; i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        ac_lh[max(0, min(ac_nlh - 1, floor((al_lv[i] + 80) * 10)))] += 1;
+        c += al_cr[i];
+        k += 1;
+      );
+      i += 1;
+    );
+    slider11 = ac_round(max(-80, min(0, ac_pct(0.5, k))));
+    slider12 = ac_round(max(0, min(30, k > 0 ? c / k : 12)));
     slider13 = ac_in >= 2 ? max(0, min(2000, floor(ac_is / ac_in * 1000 / srate + 0.5))) : 0;
     // integrated loudness: the mean of the blocks over -70 LUFS, then of those over it - 10 LU
     p = c = 0; i = 0;
@@ -419,12 +447,20 @@ out_pin:Right
     ) : (
       slider14 = -70;
     );
+    // the shared analysis (since 4.3): the source it suggests, voicing and pitch
+    al_finish();
+    slider16 = al_src;
+    slider17 = floor(100 * al_voiced + 0.5);
+    slider18 = max(0, min(1000, floor(al_f0 + 0.5)));
+    slider19 = max(0, min(1000, floor(al_f0lo + 0.5)));
+    slider15 >= 0.5 ? slider2 = al_src;
     slider9 = 1;
     slider1 = 0;
     ac_on = 0;
     ac_prev = 0;
     sliderchange(slider1); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
     sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+    sliderchange(slider2); sliderchange(slider16); sliderchange(slider17); sliderchange(slider18); sliderchange(slider19);
     update();
   );
 
@@ -444,10 +480,10 @@ out_pin:Right
 
 @sample
   ac_on ? (
-    // 50 ms windows: level and crest factor
+    al_sample(spl0, spl1);
+    // 50 ms windows: level (the crest factor comes from the shared analysis)
     ac_pw = (spl0 * spl0 + spl1 * spl1) * 0.5;
     ac_wp += ac_pw;
-    ac_wpk = max(ac_wpk, max(abs(spl0), abs(spl1)));
     ac_wn += 1;
     // onsets: a fast envelope jumping 6 dB over a slow one, 50 ms apart at least
     ac_x = max(abs(spl0), abs(spl1));
@@ -494,12 +530,9 @@ out_pin:Right
         ac_wr = sqrt(ac_wp / ac_wn);
         ac_lv = 20 * log10(ac_wr);
         ac_lh[max(0, min(ac_nlh - 1, floor((ac_lv + 80) * 10)))] += 1;
-        ac_cs += 20 * log10(max(ac_wpk, ac_wr) / ac_wr);
-        ac_cn += 1;
         ac_n += ac_wn;
       );
       ac_wp = 0;
-      ac_wpk = 0;
       ac_wn = 0;
       ac_n >= ac_need ? ac_finish();
     );

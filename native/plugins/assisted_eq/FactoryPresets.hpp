@@ -8,27 +8,27 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[16];
+    float values[28];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Vocal Warm", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Vocal Bright", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Radio Voice", { 0.0f, 0.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Podcast Voice", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Phone Voice", { 0.0f, 0.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Punchy Drums", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Natural Drums", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Warm Bass", { 0.0f, 2.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Bright Instrument", { 0.0f, 3.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Natural Instrument", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Mix Natural", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Mix Warm", { 0.0f, 4.0f, 1.0f, 75.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
-    { "Mix Bright", { 0.0f, 4.0f, 2.0f, 75.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f } },
+    { "Default", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Vocal Warm", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Vocal Bright", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Radio Voice", { 0.0f, 0.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Podcast Voice", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Phone Voice", { 0.0f, 0.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Punchy Drums", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Natural Drums", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Warm Bass", { 0.0f, 2.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Bright Instrument", { 0.0f, 3.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Natural Instrument", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Mix Natural", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Mix Warm", { 0.0f, 4.0f, 1.0f, 75.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Mix Bright", { 0.0f, 4.0f, 2.0f, 75.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 0.0f, 20.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 16;
+static constexpr uint32_t kNumValues = 28;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -49,6 +49,18 @@ static const char* const kHints[] = {
     "Hidden: the learned level of the presence region (2-5 kHz) against the reference, in dB",
     "Hidden: the learned level of the air region (8-16 kHz) against the reference, in dB",
     "Hidden: the lowest band with real content; the learned high-pass sits below it",
+    "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by",
+    "Hidden: the source the last Learn suggested",
+    "Hidden: the share of the heard windows with a clear pitch, in % (-1 = learned before 4.3)",
+    "Hidden: the median pitch Learn heard (0 = none)",
+    "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)",
+    "Hidden: how far the brightest moments stand over the average brightness (sibilance), in dB",
+    "Hidden: the strongest resonance Learn found (0 = none)",
+    "Hidden: how far that resonance stands over its neighbours, in dB",
+    "Hidden: the second resonance (0 = none)",
+    "Hidden: how far the second resonance stands over its neighbours, in dB",
+    "Hidden: the third resonance (0 = none)",
+    "Hidden: how far the third resonance stands over its neighbours, in dB",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -71,6 +83,18 @@ static const DiceParam kDice[] = {
     { 13, -24.0f, 24.0f, 0.1f, false },
     { 14, -24.0f, 24.0f, 0.1f, false },
     { 15, 20.0f, 500.0f, 1.0f, false },
+    { 16, 0.0f, 1.0f, 1.0f, false },
+    { 17, 0.0f, 4.0f, 1.0f, false },
+    { 18, -1.0f, 100.0f, 1.0f, false },
+    { 19, 0.0f, 1000.0f, 1.0f, false },
+    { 20, 0.0f, 1000.0f, 1.0f, false },
+    { 21, 0.0f, 30.0f, 0.1f, false },
+    { 22, 0.0f, 20000.0f, 1.0f, false },
+    { 23, 0.0f, 24.0f, 0.1f, false },
+    { 24, 0.0f, 20000.0f, 1.0f, false },
+    { 25, 0.0f, 24.0f, 0.1f, false },
+    { 26, 0.0f, 20000.0f, 1.0f, false },
+    { 27, 0.0f, 24.0f, 0.1f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

@@ -17,6 +17,11 @@ slider10:-18<-80,0,0.1>-Learned Loud (dB)
 slider11:-24<-80,0,0.1>-Learned Median (dB)
 slider12:0<0,2000,1>-Learned Onset (ms)
 slider13:-18<-60,0,0.1>-Learned Bright (dB)
+slider14:0<0,1,1{Off,On}>Auto Source
+slider15:3<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>-Learned Source
+slider16:-1<-1,100,1>-Learned Voiced (%)
+slider17:0<0,1000,1>-Learned Pitch (Hz)
+slider18:0<0,1000,1>-Learned Pitch Low (Hz)
 
 in_pin:Left
 in_pin:Right
@@ -42,6 +47,12 @@ out_pin:Right
   // The reverb: pre-delay, eight damped feedback combs per side whose feedback gives the decay
   // in seconds (the right side 23 samples longer at 44.1 kHz), four series all-passes, then a
   // 12 dB/oct low cut and high cut on the wet signal, which is added to the dry one.
+  // Since 4.3 Learn also runs the analysis that every Assisted plugin shares (the learn block,
+  // tools/assisted_learn.eel): the median and the brightness count only the windows at most 20 dB under
+  // the loud parts (the 90th percentile, which still counts every window), so bleed, room noise and
+  // pauses do not pull them down; and it stores the source the signal suggests, its voiced share
+  // and its pitch in the hidden sliders after Auto Source. With Auto Source On, Learn also sets
+  // Source to that suggestion.
   // BEGIN tables (tools/build_assisted.py, do not edit)
   as_dec = 0; as_decm = 8; as_size = 16; as_pdm = 24; as_lc = 32; as_lct = 40; as_hc = 48; as_mix = 56; as_mixm = 64; as_duck = 72; as_duckm = 80;
   as_dec[0] = 1.4; as_dec[1] = 1.8; as_dec[2] = 1.4; as_dec[3] = 0.9; as_dec[4] = 0.7; as_dec[5] = 0.5; as_dec[6] = 1.2;
@@ -325,7 +336,11 @@ out_pin:Right
   ar_pdn = ceil(0.061 * srate) + 2;
   memset(ar_st, 0, 100);
   memset(ar_buf, 0, ar_pd + ar_pdn - ar_buf);
-  freembuf(ar_pd + ar_pdn);
+  // the window energies above 4 kHz and in all (320 each), then the shared analysis
+  ar_hw = ar_pd + ar_pdn; ar_mw = ar_hw + 320;
+  al_base = ar_mw + 320;
+  al_setup();
+  freembuf(al_base + al_size);
   ar_pdw = 0;
   ar_on = 0;
   ar_prev = 0;
@@ -351,10 +366,11 @@ out_pin:Right
     ar_need = floor(15 * srate);
     ar_wn = ar_wp = ar_wh = ar_wm = 0;
     ar_n = 0;
-    ar_hs = ar_ps = 0;
+    ar_nw = 0;
     ar_z1 = ar_z2 = 0;
     ar_ff = ar_fs = 0;
     ar_t = 0; ar_last = -1; ar_is = 0; ar_in = 0;
+    al_start();
     ar_on = 1;
   );
 
@@ -438,20 +454,42 @@ out_pin:Right
   );
 
   // the measurements, written to the hidden sliders; Learn goes back to Off
-  function ar_finish() local(total, i)
+  function ar_finish() local(total, i, g, k, hs, ps)
   (
     total = 0; i = 0;
     loop(ar_nlh, total += ar_lh[i]; i += 1;);
     slider10 = ar_round(max(-80, min(0, ar_pct(0.9, total))));
-    slider11 = ar_round(max(-80, min(0, ar_pct(0.5, total))));
+    // the median and the brightness of the windows the relative gate keeps (the shared analysis
+    // keeps the same windows, with the same levels)
+    g = al_relgate(al_lv, al_nw);
+    memset(ar_lh, 0, ar_nlh);
+    k = hs = ps = 0; i = 0;
+    loop(min(ar_nw, al_nw),
+      al_lv[i] >= g ? (
+        ar_lh[max(0, min(ar_nlh - 1, floor((al_lv[i] + 80) * 10)))] += 1;
+        hs += ar_hw[i];
+        ps += ar_mw[i];
+        k += 1;
+      );
+      i += 1;
+    );
+    slider11 = ar_round(max(-80, min(0, ar_pct(0.5, k))));
     slider12 = ar_in >= 2 ? max(0, min(2000, floor(ar_is / ar_in * 1000 / srate + 0.5))) : 0;
-    slider13 = ar_round(max(-60, min(0, ar_ps > 0 ? 10 * log10(ar_hs / ar_ps + 0.000000000001) : -60)));
+    slider13 = ar_round(max(-60, min(0, ps > 0 ? 10 * log10(hs / ps + 0.000000000001) : -60)));
+    // the shared analysis (since 4.3): the source it suggests, voicing and pitch
+    al_finish();
+    slider15 = al_src;
+    slider16 = floor(100 * al_voiced + 0.5);
+    slider17 = max(0, min(1000, floor(al_f0 + 0.5)));
+    slider18 = max(0, min(1000, floor(al_f0lo + 0.5)));
+    slider14 >= 0.5 ? slider2 = al_src;
     slider9 = 1;
     slider1 = 0;
     ar_on = 0;
     ar_prev = 0;
     sliderchange(slider1); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
     sliderchange(slider12); sliderchange(slider13);
+    sliderchange(slider2); sliderchange(slider15); sliderchange(slider16); sliderchange(slider17); sliderchange(slider18);
     update();
   );
 
@@ -472,6 +510,7 @@ out_pin:Right
 @sample
   ar_x = max(abs(spl0), abs(spl1));
   ar_on ? (
+    al_sample(spl0, spl1);
     // 50 ms windows: level and the power above 4 kHz
     ar_m = (spl0 + spl1) * 0.5;
     ar_wp += (spl0 * spl0 + spl1 * spl1) * 0.5;
@@ -492,8 +531,7 @@ out_pin:Right
     ar_wn >= ar_win ? (
       ar_wp > 0.000001 * ar_wn ? (
         ar_lh[max(0, min(ar_nlh - 1, floor((10 * log10(ar_wp / ar_wn) + 80) * 10)))] += 1;
-        ar_hs += ar_wh;
-        ar_ps += ar_wm;
+        ar_nw < 320 ? ( ar_hw[ar_nw] = ar_wh; ar_mw[ar_nw] = ar_wm; ar_nw += 1; );
         ar_n += ar_wn;
       );
       ar_wp = ar_wh = ar_wm = 0;

@@ -10,10 +10,14 @@
  * (pre-delay, 8 damped combs and 4 all-passes per side, wet low cut and high cut, ducking) is
  * worked out from the sliders and the rule tables (AssistedTargets.hpp) in update().
  * The lines are sized in setSampleRate; process allocates nothing.
+ * Since 4.3 the shared analysis (AssistedLearn.hpp) runs beside it: the median and brightness
+ * count only the windows its relative gate keeps, and it writes the suggested source, voicing
+ * and pitch into sliders 15-18 (and Source when Auto Source, slider 14, is On).
  */
 
 #pragma once
 
+#include "AssistedLearn.hpp"
 #include "AssistedTargets.hpp"
 
 #include <algorithm>
@@ -23,13 +27,13 @@
 
 namespace nullassistedreverb {
 
-static constexpr int kNumValues = 13; // slider1..slider13 of assisted_reverb.jsfx
+static constexpr int kNumValues = 18; // slider1..slider18 of assisted_reverb.jsfx
 static constexpr int kLevelBins = 800;
 
 class AssistedReverbProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, -18, -24, 0, -18 };
+    double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, -18, -24, 0, -18, 0, 3, -1, 0, 0 };
 
     // the JSFX's @init
     void setSampleRate(double sr)
@@ -55,6 +59,7 @@ public:
         fHc1l = fHc2l = fHc1r = fHc2r = 0;
         fEf = 1 - std::exp(-1 / (0.005 * sr));
         fEs = 1 - std::exp(-1 / (0.1 * sr));
+        fLearn.setup(sr);
         fDka = 1 - std::exp(-1 / (0.01 * sr));
         fDkr = 1 - std::exp(-1 / (0.25 * sr));
         const double w = 2 * M_PI * std::min(4000.0, 0.45 * sr) / sr;
@@ -269,10 +274,11 @@ private:
         fNeed = std::floor(15 * fSr);
         fWn = fWp = fWh = fWm = 0;
         fN = 0;
-        fHs = fPs = 0;
+        fNw = 0;
         fZ1 = fZ2 = 0;
         fFf = fFs = 0;
         fT = 0; fLast = -1; fIs = 0; fIn = 0;
+        fLearn.start();
         fOn = true;
     }
 
@@ -294,6 +300,7 @@ private:
     // one sample of the JSFX's learn analysis; returns true when Learn finished
     bool listen(double l, double r, double x)
     {
+        fLearn.sample(l, r);
         const double m = (l + r) * 0.5;
         fWp += (l * l + r * r) * 0.5;
         const double y = fH0 * m + fZ1;
@@ -319,8 +326,12 @@ private:
             if (fWp > 0.000001 * fWn)
             {
                 fLh[int(std::max(0.0, std::min(double(kLevelBins - 1), std::floor((10 * std::log10(fWp / fWn) + 80) * 10))))] += 1;
-                fHs += fWh;
-                fPs += fWm;
+                if (fNw < nullassisted::AssistedLearn::kMaxWindows)
+                {
+                    fHw[fNw] = fWh;
+                    fMw[fNw] = fWm;
+                    fNw += 1;
+                }
                 fN += fWn;
             }
             fWp = fWh = fWm = 0;
@@ -340,9 +351,33 @@ private:
         for (int i = 0; i < kLevelBins; ++i)
             total += fLh[i];
         s[9] = round1(std::max(-80.0, std::min(0.0, pct(0.9, total))));
-        s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, total))));
+        // the median and the brightness of the windows the relative gate keeps
+        const int nw = fLearn.windows();
+        const double* lv = fLearn.levels();
+        const double g = fLearn.relGate(lv, nw);
+        std::fill(fLh, fLh + kLevelBins, 0.0);
+        double k = 0, hs = 0, ps = 0;
+        for (int i = 0; i < std::min(fNw, nw); ++i)
+        {
+            if (lv[i] >= g)
+            {
+                fLh[int(std::max(0.0, std::min(double(kLevelBins - 1), std::floor((lv[i] + 80) * 10))))] += 1;
+                hs += fHw[i];
+                ps += fMw[i];
+                k += 1;
+            }
+        }
+        s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, k))));
         s[11] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * 1000 / fSr + 0.5))) : 0.0;
-        s[12] = round1(std::max(-60.0, std::min(0.0, fPs > 0 ? 10 * std::log10(fHs / fPs + 0.000000000001) : -60.0)));
+        s[12] = round1(std::max(-60.0, std::min(0.0, ps > 0 ? 10 * std::log10(hs / ps + 0.000000000001) : -60.0)));
+        // the shared analysis (since 4.3): the source it suggests, voicing and pitch
+        fLearn.finish();
+        s[14] = fLearn.src;
+        s[15] = std::floor(100 * fLearn.voiced + 0.5);
+        s[16] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
+        s[17] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0lo + 0.5)));
+        if (s[13] >= 0.5)
+            s[1] = fLearn.src;
         s[8] = 1;
         s[0] = 0;
         fOn = false;
@@ -364,7 +399,10 @@ private:
     double fPrev = 0;
     double fLh[kLevelBins] = {};
     double fWin = 2400, fNeed = 720000;
-    double fWn = 0, fWp = 0, fWh = 0, fWm = 0, fN = 0, fHs = 0, fPs = 0, fZ1 = 0, fZ2 = 0;
+    double fWn = 0, fWp = 0, fWh = 0, fWm = 0, fN = 0, fZ1 = 0, fZ2 = 0;
+    double fHw[nullassisted::AssistedLearn::kMaxWindows] = {}, fMw[nullassisted::AssistedLearn::kMaxWindows] = {};
+    int fNw = 0;
+    nullassisted::AssistedLearn fLearn;
     double fFf = 0, fFs = 0, fT = 0, fLast = -1, fIs = 0, fIn = 0;
     // the reverb
     int fSrc = 0, fTgt = 0;

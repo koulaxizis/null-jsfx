@@ -48,6 +48,7 @@ protected:
             // Learn wrote its sliders (and set Learn back to Off), as the JSFX does; the
             // interface sees the count go up and tells the host
             setOwnValue(0, float(fDsp.s[0]));
+            setOwnValue(1, float(fDsp.s[1])); // Source, when Auto Source set it
             for (uint32_t i = 8; i < nullassistedeq::kNumSliders; ++i)
                 setOwnValue(i, float(fDsp.s[i]));
             taps.aux[1].store(taps.aux[1].load(std::memory_order_relaxed) + 1.0f, std::memory_order_release);
