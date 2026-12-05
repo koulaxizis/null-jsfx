@@ -25,7 +25,8 @@
  * sources: kSourceSymbols, "seq" added after 2.1), "preset" = the name of the preset the rack was
  * loaded from. 4.2: "noiseprofiles" = 8 entries separated by ',' as "slots", each the saved data
  * of the module in that slot (Noise Reduction: its "noiseprofile" string, NoiseFile.hpp), empty
- * for a slot without one (formatSlots / parseSlots).
+ * for a slot without one (formatSlots / parseSlots). 2026-12-05: "lufstarget" = the loudness
+ * meter's target in LUFS ("-14"), plugin state only (RackPlugin.hpp), not the engine's.
  */
 
 #pragma once

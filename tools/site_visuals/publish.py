@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 IMG = ROOT / "assets/img"
 CLIPS = ROOT / "assets/video/site"
 QUALITY = 80
-PICTURES = {"rack": ["mastering", "bands", "lanes"], "hub": ["plugins", "detail", "extras", "settings"]}
+PICTURES = {"rack": ["mastering", "presets", "bands", "lanes"], "hub": ["plugins", "detail", "extras", "settings"]}
 # assets/img/remotes/<name>.webp: (shot in the remote shots dir)
 REMOTES = {"daws-desk": "daws/ardour-desk.png", "daws-plugin": "daws/ardour-delay.png", "daws-phone": "daws/bitwig-desk-phone.png",
            "daws-mackie": "daws/mackie-desk.png", "daws-sends": "daws/bitwig-sends.png",
