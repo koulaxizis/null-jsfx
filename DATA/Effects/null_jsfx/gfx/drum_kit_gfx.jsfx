@@ -719,7 +719,6 @@ filename:63,null_jsfx_kits/user-16.txt
   loop(NV,
     dk_vb = VOX + dk_i * 16;
     dk_vb[V_ON] ? (
-      dk_nv += 1;
       dk_k = max(36, min(51, dk_vb[V_KEY])) - 36;
       21000[dk_k] = max(21000[dk_k], dk_vb[V_ENV]);
     );
@@ -733,6 +732,7 @@ filename:63,null_jsfx_kits/user-16.txt
     ng_col(NG_BG, 1);
     gfx_rect(X(dk_px), Y(dk_py), dk_pw * ng_s, dk_ph * ng_s);
     21000[dk_r] > 0 ? (
+      dk_nv += 1;
       ng_col(NG_ACCENT, 0.15 + 0.55 * min(1, 21000[dk_r]));
       gfx_rect(X(dk_px), Y(dk_py), dk_pw * ng_s, dk_ph * ng_s);
     );
@@ -750,7 +750,7 @@ filename:63,null_jsfx_kits/user-16.txt
   );
   ng_font(1, 7, 1);
   ng_col(NG_MUTED, 0.6);
-  sprintf(#dk_v, "%d / 32 VOICES", dk_nv);
+  sprintf(#dk_v, "%d / 16 PADS SOUNDING", dk_nv);
   ng_txt(#dk_v, 28, 206, 0, 1);
   ng_txt("CLICK A PAD TO HEAR IT AND EDIT IT BELOW", 612, 206, 2, 1);
 

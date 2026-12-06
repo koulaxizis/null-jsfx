@@ -31,6 +31,12 @@ jobs:
           path: tests/.build/ysfx
           key: ysfx-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
       - run: sudo apt-get install -y nasm
+      # the drum kits of NULL JSFX Sounds at the commit in sounds.lock (Drum Kit's tests read them)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .sounds
+          key: sounds-${{ hashFiles('sounds.lock') }}
+      - run: tools/fetch_sounds.sh
       - run: tests/run.sh
       # odd and very low sample rates (8 kHz phone audio, 22.05 kHz, and two odd rates of
       # clap-validator): every filter must stay below Nyquist; the plain JSFX share their audio

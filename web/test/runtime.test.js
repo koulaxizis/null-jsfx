@@ -140,6 +140,27 @@ function fakeCanvas() {
   };
 }
 
+test("Drum Kit plays a tiny kit handed over with setFiles, silent before it", function () {
+  var sr = 44100, FX = fx("drum_kit");
+  assert.strictEqual(FX.filenames["0"], "null_jsfx_kits/unruly-sticks.flac");
+  assert.strictEqual(FX.filenames["32"], "null_jsfx_kits/unruly-sticks.txt");
+  // a kick zone on key 36 (all velocities): 100 frames of a constant 0.5 on both channels
+  var map = HOST.parseNumbers("1\n44100\n2\n100\n1\n36,36,36,1,127,1,0,100,0,0,0\n");
+  assert.deepStrictEqual(Array.from(map.subarray(0, 6)), [1, 44100, 2, 100, 1, 36]);
+  var hits = new Float64Array(200).fill(0.5);
+  var e = new HOST.Effect(FX, R, { srate: sr, blockSize: 64, playing: true, sliders: { 3: 0 } });
+  function hit() {
+    var outs = [];
+    for (var c = 0; c < 8; c++) outs.push(new Float64Array(64));
+    e.process([], outs, 64, 0, [[0, 0x90, 36, 100]]);
+    return outs[0][10];
+  }
+  assert.strictEqual(hit(), 0, "no kit yet: silent");
+  e.setFiles({ 0: { channels: 2, srate: 44100, data: hits }, 32: { channels: 0, srate: 0, data: map } });
+  // centre pan: 0.5 * sqrt(2) * cos(pi / 4), Velocity 0%: full level
+  assert.ok(Math.abs(hit() - 0.5) < 1e-12, "the kit plays after setFiles");
+});
+
 test("dragging the slider in a GFX interface moves slider1 and tells the page", function () {
   globalThis.NULLRT = R; globalThis.NULLFXHost = HOST;
   var FX = fx("tilt"), cv = fakeCanvas(), got = [];

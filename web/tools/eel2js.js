@@ -66,7 +66,7 @@ function readJsfx(file, seen) {
   // for them. Newlines inside a block stay, so line numbers still match the file.
   text = text.replace(/<\?[\s\S]*?\?>/g, function (m) { return m.replace(/[^\n]/g, ""); });
   var lines = text.split("\n");
-  var hdr = { desc: "", author: "", tags: "", category: "", sliders: [], inPins: [], outPins: [], options: "", gfx: null };
+  var hdr = { desc: "", author: "", tags: "", category: "", sliders: [], inPins: [], outPins: [], options: "", gfx: null, filenames: {} };
   var sections = { init: [], slider: [], block: [], sample: [], gfx: [], serialize: [] };
   var imports = [];
   var cur = null;
@@ -94,6 +94,8 @@ function readJsfx(file, seen) {
     else if ((m = /^in_pin:(.*)$/.exec(line))) { if (m[1].trim() !== "none") hdr.inPins.push(m[1].trim()); }
     else if ((m = /^out_pin:(.*)$/.exec(line))) { if (m[1].trim() !== "none") hdr.outPins.push(m[1].trim()); }
     else if ((m = /^options:(.*)$/.exec(line))) hdr.options = m[1].trim();
+    // filename:N,path: file_open(N) opens it (Drum Kit's kits); the host hands the file over
+    else if ((m = /^filename:(\d+),(.*)$/.exec(line))) hdr.filenames[m[1]] = m[2].trim();
     else if ((m = /^import\s+(.*)$/.exec(line))) imports.push(m[1].trim());
   }
   var out = { file: abs, header: hdr, sections: sections, imported: [] };
@@ -733,6 +735,7 @@ Compiler.prototype.assign = function (n, scope) {
 Compiler.prototype.compound = function (op, cur, v) {
   switch (op) {
     case "=": return v;
+    case "file_var": return "H.fileVar(" + v + ", " + cur + ")";
     case "+=": return cur + " + " + v;
     case "-=": return cur + " - " + v;
     case "*=": return cur + " * " + v;
@@ -920,6 +923,14 @@ BUILTINS.file_riff = function (args, scope) {
   return ex(s.pre, "(H.fileRiff(" + s.vals[0] + "), " + nch + " = H.riffCh, " + sr + " = H.riffSr, 1)", false);
 };
 BUILTINS.file_var = function (args, scope) {
+  // into memory (file_var(h, ZT[i]), Drum Kit's map): the slot is read and written back
+  if (args.length === 2 && args[1].t === "mem") {
+    var hs = plainArgs(this, [args[0]], scope);
+    var tH = this.newTmp();
+    // op "file_var": the slot becomes H.fileVar(handle, the slot's value) (compound below)
+    var r = this.assign({ t: "asg", op: "file_var", target: args[1], value: { t: "__raw", v: tH } }, scope);
+    return ex(hs.pre.concat([tH + " = " + hs.vals[0] + ";\n"], r.pre), "(" + r.v + ", 1)", false);
+  }
   var v = varTarget(this, args[1], scope);
   var s = plainArgs(this, [args[0]], scope);
   return ex(s.pre, "(" + v + " = H.fileVar(" + s.vals[0] + ", " + v + "), 1)", false);
@@ -1041,6 +1052,7 @@ function emit(c, effect, bodies, io) {
   // instruments (no audio input, played by MIDI) and plugins that save state of their own
   if (c.usesMidi) meta.usesMidi = true;
   if (bodies.serialize.trim()) meta.serialize = true;
+  if (Object.keys(hdr.filenames).length) meta.filenames = hdr.filenames;
   // state @gfx and the audio share in REAPER, which a host running them apart passes over
   // (opts.share, from tools/build.js): pokes = variables @gfx sets and the audio takes and
   // clears; flash = memory the audio writes and @gfx reads and fades ([variable, length])

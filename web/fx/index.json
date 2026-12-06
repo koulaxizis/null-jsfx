@@ -2034,6 +2034,20 @@
    "bytes": 108581
   },
   {
+   "id": "drum_kit",
+   "name": "Drum Kit",
+   "category": "Instruments",
+   "tags": "instrument drum kit drums sampled recorded acoustic electronic one-shot velocity round robin choke midi multi-out gui",
+   "gfx": [
+    640,
+    420
+   ],
+   "ins": 0,
+   "outs": 8,
+   "sliders": 56,
+   "bytes": 154836
+  },
+  {
    "id": "drum_machine",
    "name": "Drum Machine",
    "category": "Instruments",
