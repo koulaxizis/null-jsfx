@@ -177,6 +177,7 @@ int main(int argc, char **argv)
             // a fresh instance per preset, so no tail of the one before is measured
             ysfx_config_t *conf = ysfx_config_new();
             ysfx_guess_file_roots(conf, path.c_str());
+            ysfx_register_builtin_audio_formats(conf);
             ysfx_set_log_reporter(conf, &reporter);
             ysfx_t *fx = ysfx_new(conf);
             ysfx_config_free(conf);

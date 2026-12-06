@@ -47,6 +47,7 @@ static ysfx_t *load(const char *path, double sr)
 {
     ysfx_config_t *cfg = ysfx_config_new();
     ysfx_guess_file_roots(cfg, path);
+    ysfx_register_builtin_audio_formats(cfg);
     ysfx_set_log_reporter(cfg, &reporter);
     ysfx_t *fx = ysfx_new(cfg);
     ysfx_config_free(cfg);
