@@ -108,7 +108,7 @@ public:
     {
         fSr = sr;
         fToneL = fToneR = 0.0;
-        fAlpha = 1.0 - std::exp(-2.0 * 3.14159265358979 * 800.0 / fSr);
+        fAlpha = toneAlpha(fSr);
         fEmXl = fEmYl = fEmXr = fEmYr = 0.0;
         fDeXl = fDeYl = fDeXr = fDeYr = 0.0;
         clearFocus();
@@ -135,7 +135,7 @@ public:
         fDrive = p.drive / 100.0;
         fMix = p.mix / 100.0;
         fMode = p.mode;
-        fAlpha = 1.0 - std::exp(-2.0 * 3.14159265358979 * 800.0 / fSr);
+        fAlpha = toneAlpha(fSr);
         fHi = std::pow(10.0, p.tone / 40.0);
         fLo = 1.0 / fHi;
         const double in = p.input, out = p.output, em = p.emphasis;
@@ -146,7 +146,8 @@ public:
         // Emphasis: H(s) = (hi s + lo w) / (s + w) at w = 2 pi 800 Hz (bilinear, prewarped)
         fEmOn = std::fabs(em) >= 0.00001;
         const double hi = std::pow(10.0, em / 40.0), lo = 1.0 / hi;
-        const double t = std::tan(nullclipper::kPi * std::fmin(800.0, fSr * 0.45) / fSr);
+        // EEL2: $pi * min(800, srate * 0.45) / srate is $pi * (min(...) / srate)
+        const double t = std::tan(nullclipper::kPi * (std::fmin(800.0, fSr * 0.45) / fSr));
         fB0 = hi + lo * t;
         fB1 = lo * t - hi;
         fA0 = 1.0 + t;
@@ -162,7 +163,8 @@ public:
         fFoOn = p.focus > 0;
         if (fFoOn)
         {
-            const double w = 2.0 * nullclipper::kPi * std::fmin(p.focus == 1 ? 100.0 : p.focus == 2 ? 1000.0 : 3000.0, 0.45 * fSr) / fSr;
+            // EEL2: 2 * $pi * min(...) / srate is (2 * $pi) * (min(...) / srate)
+            const double w = 2.0 * nullclipper::kPi * (std::fmin(p.focus == 1 ? 100.0 : p.focus == 2 ? 1000.0 : 3000.0, 0.45 * fSr) / fSr);
             const double a = std::pow(10.0, 9.0 / 40.0);
             const double al = std::sin(w) / (2.0 * 0.7);
             fP0 = 1.0 + al * a;
@@ -221,16 +223,18 @@ public:
             }
             if (fEmOn)
             {
-                double v = (fB0 * xl + fB1 * fEmXl - fA1 * fEmYl) / fA0;
+                // grouped as EEL2 parses "b0 x + b1 x1 - a1 y1": b0 x + (b1 x1 - a1 y1)
+                double v = (fB0 * xl + (fB1 * fEmXl - fA1 * fEmYl)) / fA0;
                 fEmXl = xl; fEmYl = v; xl = v;
-                v = (fB0 * xr + fB1 * fEmXr - fA1 * fEmYr) / fA0;
+                v = (fB0 * xr + (fB1 * fEmXr - fA1 * fEmYr)) / fA0;
                 fEmXr = xr; fEmYr = v; xr = v;
             }
             if (fFoOn)
             {
-                double v = (fP0 * xl + fP1 * fFa[0] + fP2 * fFa[1] - fP1 * fFa[2] - fQ2 * fFa[3]) / fQ0;
+                // EEL2: a + b + c - d - e is (a + b) + ((c - d) - e)
+                double v = ((fP0 * xl + fP1 * fFa[0]) + ((fP2 * fFa[1] - fP1 * fFa[2]) - fQ2 * fFa[3])) / fQ0;
                 fFa[1] = fFa[0]; fFa[0] = xl; fFa[3] = fFa[2]; fFa[2] = v; xl = v;
-                v = (fP0 * xr + fP1 * fFa[4] + fP2 * fFa[5] - fP1 * fFa[6] - fQ2 * fFa[7]) / fQ0;
+                v = ((fP0 * xr + fP1 * fFa[4]) + ((fP2 * fFa[5] - fP1 * fFa[6]) - fQ2 * fFa[7])) / fQ0;
                 fFa[5] = fFa[4]; fFa[4] = xr; fFa[7] = fFa[6]; fFa[6] = v; xr = v;
             }
             xl = xl * (1.0 + fDrive * 3.0);
@@ -294,17 +298,17 @@ public:
 
             if (fFoOn)
             {
-                double v = (fQ0 * wl + fP1 * fFb[0] + fQ2 * fFb[1] - fP1 * fFb[2] - fP2 * fFb[3]) / fP0;
+                double v = ((fQ0 * wl + fP1 * fFb[0]) + ((fQ2 * fFb[1] - fP1 * fFb[2]) - fP2 * fFb[3])) / fP0;
                 fFb[1] = fFb[0]; fFb[0] = wl; fFb[3] = fFb[2]; fFb[2] = v; wl = v;
-                v = (fQ0 * wr + fP1 * fFb[4] + fQ2 * fFb[5] - fP1 * fFb[6] - fP2 * fFb[7]) / fP0;
+                v = ((fQ0 * wr + fP1 * fFb[4]) + ((fQ2 * fFb[5] - fP1 * fFb[6]) - fP2 * fFb[7])) / fP0;
                 fFb[5] = fFb[4]; fFb[4] = wr; fFb[7] = fFb[6]; fFb[6] = v; wr = v;
             }
 
             if (fEmOn)
             {
-                double v = (fA0 * wl + fA1 * fDeYl - fB1 * fDeXl) / fB0;
+                double v = (fA0 * wl + (fA1 * fDeYl - fB1 * fDeXl)) / fB0;
                 fDeYl = wl; fDeXl = v; wl = v;
-                v = (fA0 * wr + fA1 * fDeYr - fB1 * fDeXr) / fB0;
+                v = (fA0 * wr + (fA1 * fDeYr - fB1 * fDeXr)) / fB0;
                 fDeYr = wr; fDeXr = v; wr = v;
             }
 
@@ -340,7 +344,10 @@ public:
     }
 
 private:
-    double dens(double y) const noexcept { return fDnOn ? y * (1.0 + fDn) / (1.0 + fDn * std::fabs(y)) : y; }
+    // EEL2: y * (1 + dn) / (1 + dn * abs(y)) is y * ((1 + dn) / (1 + dn * abs(y)))
+    double dens(double y) const noexcept { return fDnOn ? y * ((1.0 + fDn) / (1.0 + fDn * std::fabs(y))) : y; }
+    // tone_alpha: EEL2 reads -2 * 3.14159265358979 * 800 / srate as (-2 * 3.14159265358979) * (800 / srate)
+    static double toneAlpha(double sr) noexcept { return 1.0 - std::exp(-2.0 * 3.14159265358979 * (800.0 / sr)); }
     void clearFocus() noexcept
     {
         for (int k = 0; k < 8; ++k)

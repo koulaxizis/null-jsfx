@@ -49,17 +49,17 @@ private:
     void update()
     {
         nullsaturation::Params p;
-        p.drive = fV[0];
-        p.tone = fV[1];
-        p.mix = fV[2];
-        p.mode = int(std::lround(fV[3]));
-        p.input = fV[4];
-        p.output = fV[5];
-        p.oversampling = int(std::lround(fV[6]));
-        p.emphasis = fV[7];
-        p.channels = int(std::lround(fV[8]));
-        p.focus = int(std::lround(fV[9]));
-        p.density = fV[10];
+        p.drive = nullsaturation::sliderValue(0, fV[0]);
+        p.tone = nullsaturation::sliderValue(1, fV[1]);
+        p.mix = nullsaturation::sliderValue(2, fV[2]);
+        p.mode = int(std::lround(nullsaturation::sliderValue(3, fV[3])));
+        p.input = nullsaturation::sliderValue(4, fV[4]);
+        p.output = nullsaturation::sliderValue(5, fV[5]);
+        p.oversampling = int(std::lround(nullsaturation::sliderValue(6, fV[6])));
+        p.emphasis = nullsaturation::sliderValue(7, fV[7]);
+        p.channels = int(std::lround(nullsaturation::sliderValue(8, fV[8])));
+        p.focus = int(std::lround(nullsaturation::sliderValue(9, fV[9])));
+        p.density = nullsaturation::sliderValue(10, fV[10]);
         fDsp.setParams(p);
     }
 

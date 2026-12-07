@@ -51,17 +51,17 @@ private:
     void update()
     {
         nullsaturation::Params p;
-        p.drive = value(0);
-        p.tone = value(1);
-        p.mix = value(2);
-        p.mode = int(std::lround(value(3)));
-        p.input = value(4);
-        p.output = value(5);
-        p.oversampling = int(std::lround(value(6)));
-        p.emphasis = value(7);
-        p.channels = int(std::lround(value(8)));
-        p.focus = int(std::lround(value(9)));
-        p.density = value(10);
+        p.drive = nullsaturation::sliderValue(0, value(0));
+        p.tone = nullsaturation::sliderValue(1, value(1));
+        p.mix = nullsaturation::sliderValue(2, value(2));
+        p.mode = int(std::lround(nullsaturation::sliderValue(3, value(3))));
+        p.input = nullsaturation::sliderValue(4, value(4));
+        p.output = nullsaturation::sliderValue(5, value(5));
+        p.oversampling = int(std::lround(nullsaturation::sliderValue(6, value(6))));
+        p.emphasis = nullsaturation::sliderValue(7, value(7));
+        p.channels = int(std::lround(nullsaturation::sliderValue(8, value(8))));
+        p.focus = int(std::lround(nullsaturation::sliderValue(9, value(9))));
+        p.density = nullsaturation::sliderValue(10, value(10));
         fDsp.setParams(p);
         setLatency(uint32_t(fDsp.latency())); // pdc_delay
     }

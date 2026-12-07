@@ -35,6 +35,9 @@ static const DISTRHO::SliderInfo kSliders[] = {
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
+// the JSFX's double for a host float (NullSliders.hpp): 6.2 dB, not 6.19999980926513671875
+inline double sliderValue(uint32_t i, float v) noexcept { return DISTRHO::jsfxValue(kSliders[i], v); }
+
 // the same sliders with the selector's short mode names, for the interface
 static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[0], kSliders[1], kSliders[2],
