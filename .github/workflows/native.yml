@@ -20,9 +20,9 @@ name: VST3 and CLAP
 on:
   push:
     branches: [main]
-    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", ".github/workflows/native.yml"]
+    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
   pull_request:
-    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", ".github/workflows/native.yml"]
+    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -80,6 +80,16 @@ jobs:
         with:
           path: tests/.build/ysfx
           key: ysfx-${{ matrix.os }}-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
+
+      # the drum kits of NULL JSFX Sounds at the commit in sounds.lock (Drum Kit's tests read them)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        if: matrix.test != '' && runner.os != 'Windows'
+        with:
+          path: .sounds
+          key: sounds-${{ hashFiles('sounds.lock') }}
+      - name: Fetch NULL JSFX Sounds
+        if: matrix.test != '' && runner.os != 'Windows'
+        run: tools/fetch_sounds.sh
 
       - name: Linux deps
         if: runner.os == 'Linux'
@@ -219,6 +229,27 @@ jobs:
         with:
           name: release-NULL-JSFX-JSFX
           path: NULL-JSFX-JSFX.zip
+          compression-level: 0
+          retention-days: 3
+
+      # Drum Kit's kits (NULL JSFX Sounds at the commit in sounds.lock: CC0, CC-BY and MIT, credits
+      # in CREDITS.md) as a separate download: REAPER's Data/null_jsfx_kits, which the JSFX reads
+      # and the VST3/CLAP read too (or null_jsfx_kits in the home folder for other hosts)
+      - name: Sounds zip for the release
+        if: inputs.release_tag != ''
+        run: |
+          tools/fetch_sounds.sh
+          out="NULL-JSFX-Sounds"
+          mkdir -p "$out/Data"
+          cp -R DATA/Data/null_jsfx_kits "$out/Data/"
+          cp tools/SOUNDS_INSTALL.txt "$out/INSTALL.txt"
+          zip -qry NULL-JSFX-Sounds.zip "$out"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.release_tag != ''
+        with:
+          name: release-NULL-JSFX-Sounds
+          path: NULL-JSFX-Sounds.zip
           compression-level: 0
           retention-days: 3
 

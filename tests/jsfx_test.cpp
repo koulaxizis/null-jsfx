@@ -215,6 +215,7 @@ static Result test_plugin(const char *path)
             Preset preset = (Preset)std::min(p, (int)RANDOM);
             ysfx_config_t *cfg = ysfx_config_new();
             ysfx_guess_file_roots(cfg, path);
+            ysfx_register_builtin_audio_formats(cfg);
             ysfx_set_log_reporter(cfg, &reporter);
             ysfx_t *fx = ysfx_new(cfg);
             ysfx_config_free(cfg);

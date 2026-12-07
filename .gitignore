@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .ccache/
+
+# NULL JSFX Sounds, fetched by tools/fetch_sounds.sh (sounds.lock); never committed.
+DATA/Data/
+.sounds/

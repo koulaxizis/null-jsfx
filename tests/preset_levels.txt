@@ -48,3 +48,9 @@ wind 200 Mod Wheel Breath
 wind 200 Breath Controller
 wind 200 Aftertouch Swell
 wind 200 Expression Pedal
+
+# Drum Kit: the brush kit plays far softer than the stick kits even at Volume +12, and Groups
+# sends everything but the kick to pins 3..8 (the test phrase hits no kick)
+drum_kit 13 Swirly Brushy
+drum_kit 19 Short and Dry
+drum_kit 200 Groups Out (Multitrack)

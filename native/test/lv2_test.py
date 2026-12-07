@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zlib
 
 import numpy as np
 
@@ -237,11 +238,19 @@ def main():
         sys.exit(__doc__)
     bindir = os.path.abspath(sys.argv[1])
     only = set(sys.argv[2:])
+    # the instruments read their sets from the home folder, render_ref from DATA/Data: the LV2s
+    # (in this process) get a home whose null_jsfx_kits and null_jsfx_keys are DATA/Data's
+    home = tempfile.mkdtemp(prefix="lv2_home_")
+    for d in ("null_jsfx_kits", "null_jsfx_keys"):
+        src = os.path.join(ROOT, "DATA", "Data", d)
+        if os.path.isdir(src):
+            os.symlink(src, os.path.join(home, d))
+    os.environ["HOME"] = home
+    os.environ["XDG_CONFIG_HOME"] = home
     world = lilv.lilv_world_new()
     cls = {k: lilv.lilv_new_uri(world, v.encode()) for k, v in (
         ("audio", LV2 + "AudioPort"), ("control", LV2 + "ControlPort"), ("input", LV2 + "InputPort"),
         ("output", LV2 + "OutputPort"), ("atom", ATOM + "AtomPort"))}
-    rng = random.Random(7)
     failed = total = 0
     for bundle in sorted(os.listdir(bindir)):
         m = re.match(r"null_jsfx_(.+)\.lv2$", bundle)
@@ -252,6 +261,8 @@ def main():
         if not os.path.exists(path):
             continue  # the Rack has no JSFX
         total += 1
+        # each plugin's own random values: a plugin added before it does not change them
+        rng = random.Random(7 + zlib.crc32(name.encode()))
         lilv.lilv_world_load_bundle(world, lilv.lilv_new_file_uri(world, None, (os.path.join(bindir, bundle) + "/").encode()))
         plugin = lilv.lilv_plugins_get_by_uri(lilv.lilv_world_get_all_plugins(world),
                                               lilv.lilv_new_uri(world, f"https://nulljsfx.tech/plugins/{name}".encode()))
