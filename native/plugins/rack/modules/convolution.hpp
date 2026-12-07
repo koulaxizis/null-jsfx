@@ -39,7 +39,7 @@ public:
     ConvolutionModule()
     {
         for (uint32_t i = 0; i < kNumSliders; ++i)
-            fV[i] = nullconv::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullconv::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -52,7 +52,7 @@ public:
     {
         if (index >= kNumSliders)
             return;
-        fV[index] = DISTRHO::jsfxValue(kSliders[index], v);
+        fV[index] = DISTRHO::jsfxValue(nullconv::kSliders[index], v); // the JSFX's range: the test sets Source 5
         setParams();
     }
 
