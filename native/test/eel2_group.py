@@ -112,6 +112,11 @@ def atom(p):
         body += p.takew()
     return pre + body
 
+class Op(str):
+    # an operator that remembers the whitespace around it, so a rewritten run keeps its line breaks
+    pre = ' '
+    post = ' '
+
 def build(items):
     # items: [atom, op, atom, op, atom...]; EEL2 precedence climbing (all left-assoc)
     pos = [0]
@@ -130,7 +135,7 @@ def show(n, parent=None, side=None):
     if isinstance(n, str):
         return n
     op, l, r = n
-    s = show(l, op, 'L') + ' ' + op + ' ' + show(r, op, 'R')
+    s = show(l, op, 'L') + getattr(op, 'pre', ' ') + op + getattr(op, 'post', ' ') + show(r, op, 'R')
     if parent is None:
         return s
     need = CPP[op] < CPP[parent] or (side == 'R' and CPP[op] <= CPP[parent])
@@ -162,8 +167,9 @@ def expr_text(toks):
         items = [a]; raw = lead + a
         while p.peek() in LEVEL and p.peek(1) is not None:
             save = p.i
-            opw = p.takew(); op = opw.strip()
+            opw = p.takew(); op = Op(opw.strip())
             bw = p.ws()
+            op.pre, op.post = opw[:len(opw) - len(opw.lstrip())] or ' ', bw or ' '
             b = atom(p)
             if b is None:
                 p.i = save; break
@@ -190,31 +196,47 @@ def fix_line(code):
         return None
     return new
 
+def continued(code):
+    c = code.rstrip()
+    return re.search(r'(?<![+\-])[-+*/]$', c) is not None
+
+def starts_op(code):
+    return re.match(r'\s*[-+*/](?![-+=/*])', code) is not None
+
 def main():
     write = '--write' in sys.argv
     for f in [a for a in sys.argv[1:] if a != '--write']:
         lines = open(f).read().split('\n')
         changed = False
-        for i, l in enumerate(lines):
+        i = 0
+        while i < len(lines):
+            l = lines[i]
             st = l.strip()
             if not st or st.startswith(('#', '//', '*', '/*')):
+                i += 1
                 continue
-            code, sep, com = l.partition('//')
-            if '"' in code or "'" in code:
+            # a statement over several lines: join it while a line ends with an operator or the
+            # next one starts with one, and rewrite it as one piece (the line breaks stay)
+            j = i
+            while j + 1 < len(lines) and (continued(lines[j].split('//')[0]) or starts_op(lines[j + 1])):
+                j += 1
+            block = lines[i:j + 1]
+            if any('//' in b or '"' in b or "'" in b for b in block[:-1]) or ('"' in block[-1] or "'" in block[-1]):
+                i = j + 1
                 continue
-            c = code.rstrip()
-            if re.search(r'(?<![+\-])[-+*/]$', c) or re.match(r'\s*[-+*/](?![-+=])', c):
-                print(f'{f}:{i+1}: SKIP continued line', file=sys.stderr); continue
+            last_code, sep, com = block[-1].partition('//')
+            code = '\n'.join(block[:-1] + [last_code])
             try:
                 n = fix_line(code)
-            except Fail as e:
-                continue
-            if n is None:
-                continue
-            nl = n + code[len(code.rstrip()):] + (sep + com if sep else '')
-            print(f'{f}:{i+1}:\n  - {l.strip()}\n  + {nl.strip()}')
-            lines[i] = nl
-            changed = True
+            except Fail:
+                n = None
+            if n is not None:
+                new = (n + code[len(code.rstrip()):] + (sep + com if sep else '')).split('\n')
+                if len(new) == len(block):
+                    print(f'{f}:{i+1}:\n  - ' + '\n    '.join(b.strip() for b in block) + '\n  + ' + '\n    '.join(b.strip() for b in new))
+                    lines[i:j + 1] = new
+                    changed = True
+            i = j + 1
         if write and changed:
             open(f, 'w').write('\n'.join(lines))
 
