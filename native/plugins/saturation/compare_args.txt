@@ -1,0 +1,2 @@
+--sets 44,8.7,55,4,6.2,-19.9,2,5.3,0,2,39;17,11,56,5,-8.7,3.9,0,-6.3,1,0,59;44,0,100,4,0,0,0,5.3,0,0,0;70,-2.5,100,4,3.1,0,1,-7.7,0,3,20;25,4,100,4,-4.4,0,0,9.9,2,1,0
+# why: Bitcrush rounds to a step (floor), so a last-bit difference before it moves a sample to the next step. The sets put it after Input, Emphasis, Focus and Density: the native code takes each slider as the JSFX's decimal (sliderValue, not the host's float) and groups like EEL2 (a * b / c is a * (b / c), a + b - c is a + (b - c)). Set 1 failed before 4.3 (1.01e-4 in native/test/lv2_test.py, 3.2e-4 here).
