@@ -475,7 +475,7 @@ jobs:
       # tag and checked by SHA-256. There is no v2.0.0 tag yet; v2.0.0-beta3 reports 2.0.0.
       PLUGINVAL_TAG: v2.0.0-beta3
       # clap-validator (free-audio, MIT): no release binaries, built from this commit
-      CLAP_VALIDATOR_REV: b2f1d9b79b1d264a5747f46707d72b1aa40a02ef
+      CLAP_VALIDATOR_REV: 1ca4c22f3214089d8c422a8df096d977adfe7ce7
       PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
