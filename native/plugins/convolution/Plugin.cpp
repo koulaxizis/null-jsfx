@@ -31,7 +31,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', '9', 'C', 'v'); }
 
-    void valueChanged(uint32_t, float) override { setParams(); }
+    void valueChanged(uint32_t, double) override { setParams(); }
 
     void onActivate() override { init(getSampleRate()); }
 

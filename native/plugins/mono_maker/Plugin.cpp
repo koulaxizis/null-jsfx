@@ -28,7 +28,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'M', 'o', 'n'); }
 
-    void valueChanged(float v) override { fDsp.setAmount(v); }
+    void valueChanged(double v) override { fDsp.setAmount(v); }
 
     void onActivate() override
     {

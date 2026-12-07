@@ -20,7 +20,7 @@ public:
     LimiterModule()
     {
         for (uint32_t i = 0; i < nulllimiter::kNumSliders; ++i)
-            fV[i] = nulllimiter::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulllimiter::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nulllimiter::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulllimiter::kSliders[index], v);
         update();
     }
 
@@ -58,7 +58,7 @@ private:
     }
 
     nulllimiter::LimiterProcessor fDsp;
-    float fV[nulllimiter::kNumSliders];
+    double fV[nulllimiter::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new LimiterModule(); }

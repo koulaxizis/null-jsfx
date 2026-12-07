@@ -20,7 +20,7 @@ public:
     SpectralFreezeModule()
     {
         for (uint32_t i = 0; i < nullfreeze::kNumSliders; ++i)
-            fV[i] = nullfreeze::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullfreeze::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullfreeze::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullfreeze::kSliders[index], v);
         update();
     }
 
@@ -52,7 +52,7 @@ private:
     }
 
     nullfreeze::FreezeProcessor fDsp;
-    float fV[nullfreeze::kNumSliders];
+    double fV[nullfreeze::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new SpectralFreezeModule(); }

@@ -18,7 +18,7 @@ public:
     RoomToneModule()
     {
         for (uint32_t i = 0; i < nullrt::kNumSliders; ++i)
-            fV[i] = nullrt::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullrt::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -32,7 +32,7 @@ public:
     {
         if (index >= nullrt::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullrt::kSliders[index], v);
         nullrt::apply(fDsp, fV);
     }
 
@@ -44,7 +44,7 @@ public:
 
 private:
     nullrt::RoomTone fDsp;
-    float fV[nullrt::kNumSliders];
+    double fV[nullrt::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new RoomToneModule(); }

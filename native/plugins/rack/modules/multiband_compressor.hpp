@@ -20,7 +20,7 @@ public:
     MultibandCompressorModule()
     {
         for (uint32_t i = 0; i < nullmultiband::kNumSliders; ++i)
-            fV[i] = nullmultiband::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullmultiband::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullmultiband::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullmultiband::kSliders[index], v);
         update();
     }
 
@@ -67,7 +67,7 @@ private:
     }
 
     nullmultiband::MultibandProcessor fDsp;
-    float fV[nullmultiband::kNumSliders];
+    double fV[nullmultiband::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new MultibandCompressorModule(); }

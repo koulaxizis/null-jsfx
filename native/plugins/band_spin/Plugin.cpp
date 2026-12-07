@@ -32,7 +32,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'B', 'd', 'S'); }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     void onActivate() override
     {
@@ -65,7 +65,7 @@ protected:
 private:
     void update()
     {
-        float v[nullbandspin::kNumSliders];
+        double v[nullbandspin::kNumSliders];
         for (uint32_t i = 0; i < nullbandspin::kNumSliders; ++i)
             v[i] = value(i);
         double s[nullbandspin::kNumSliders];

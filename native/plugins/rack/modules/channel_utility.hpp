@@ -20,7 +20,7 @@ public:
     ChannelUtilityModule()
     {
         for (uint32_t i = 0; i < nullchannelutility::kNumSliders; ++i)
-            fV[i] = nullchannelutility::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullchannelutility::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -34,7 +34,7 @@ public:
     {
         if (index >= nullchannelutility::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullchannelutility::kSliders[index], v);
         update();
     }
 
@@ -66,7 +66,7 @@ private:
     }
 
     nullchannelutility::ChannelUtilityProcessor fDsp;
-    float fV[nullchannelutility::kNumSliders];
+    double fV[nullchannelutility::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ChannelUtilityModule(); }

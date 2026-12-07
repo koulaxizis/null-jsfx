@@ -29,7 +29,7 @@ protected:
         port.symbol = String(input ? "in_" : "out_") + String(nulldmx::kPinNames[index]).toLower();
     }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {

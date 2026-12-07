@@ -40,7 +40,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'N', 'R', 'd'); }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     // like the JSFX's @init: the learnt profile survives
     void onActivate() override { init(getSampleRate()); }

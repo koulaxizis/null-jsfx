@@ -18,7 +18,7 @@ public:
     RotarySpeakerModule()
     {
         for (uint32_t i = 0; i < nullrotary::kNumSliders; ++i)
-            fV[i] = nullrotary::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullrotary::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullrotary::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullrotary::kSliders[index], v);
         update();
     }
 
@@ -48,7 +48,7 @@ private:
     }
 
     nullrotary::RotaryProcessor fDsp;
-    float fV[nullrotary::kNumSliders];
+    double fV[nullrotary::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new RotarySpeakerModule(); }

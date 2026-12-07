@@ -18,7 +18,7 @@ public:
     ParametricEqModule()
     {
         for (uint32_t i = 0; i < nullpeq::kNumSliders; ++i)
-            fV[i] = nullpeq::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullpeq::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -32,7 +32,7 @@ public:
     {
         if (index >= nullpeq::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullpeq::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     }
 
     nullpeq::ParametricEqProcessor fDsp;
-    float fV[nullpeq::kNumSliders];
+    double fV[nullpeq::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ParametricEqModule(); }

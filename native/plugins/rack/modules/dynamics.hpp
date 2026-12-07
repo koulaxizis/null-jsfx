@@ -24,7 +24,7 @@ public:
     DynamicsModule()
     {
         for (uint32_t i = 0; i < nulldynamics::kNumSliders; ++i)
-            fV[i] = nulldynamics::kRackSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulldynamics::kRackSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -37,7 +37,7 @@ public:
     {
         if (index >= nulldynamics::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulldynamics::kRackSliders[index], v);
         update();
     }
 
@@ -62,7 +62,7 @@ private:
     }
 
     nulldynamics::DynamicsProcessor fDsp;
-    float fV[nulldynamics::kNumSliders];
+    double fV[nulldynamics::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new DynamicsModule(); }

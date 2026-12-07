@@ -18,7 +18,7 @@ public:
     TranceGateModule()
     {
         for (uint32_t i = 0; i < nulltrance::kNumSliders; ++i)
-            fV[i] = nulltrance::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulltrance::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nulltrance::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulltrance::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     }
 
     nulltrance::TranceGateProcessor fDsp;
-    float fV[nulltrance::kNumSliders];
+    double fV[nulltrance::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new TranceGateModule(); }

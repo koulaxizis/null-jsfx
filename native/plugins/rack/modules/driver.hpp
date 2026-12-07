@@ -28,8 +28,8 @@ public:
     {
         if (index != 0)
             return;
-        fAmount = v;
-        fDsp.setAmount(v);
+        fAmount = DISTRHO::jsfxValue(kSliders[0], v);
+        fDsp.setAmount(fAmount);
     }
 
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
@@ -40,7 +40,7 @@ public:
 
 private:
     nulldriver::DriverProcessor fDsp;
-    float fAmount = kSliders[0].def;
+    double fAmount = DISTRHO::sliderDecimal(kSliders[0].def);
 };
 
 inline nulljsfx::Module* create() { return new DriverModule(); }

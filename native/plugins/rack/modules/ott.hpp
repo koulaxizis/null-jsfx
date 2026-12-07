@@ -18,7 +18,7 @@ public:
     OttModule()
     {
         for (uint32_t i = 0; i < nullott::kNumSliders; ++i)
-            fV[i] = nullott::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullott::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullott::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullott::kSliders[index], v);
         update();
     }
 
@@ -48,7 +48,7 @@ private:
     }
 
     nullott::OttProcessor fDsp;
-    float fV[nullott::kNumSliders];
+    double fV[nullott::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new OttModule(); }

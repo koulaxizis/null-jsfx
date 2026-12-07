@@ -52,7 +52,7 @@ public:
     {
         if (index >= kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(kSliders[index], v);
         setParams();
     }
 
@@ -75,7 +75,7 @@ private:
     }
 
     nullconv::ConvolutionProcessor fDsp;
-    float fV[kNumSliders];
+    double fV[kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ConvolutionModule(); }

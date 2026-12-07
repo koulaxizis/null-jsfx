@@ -20,7 +20,7 @@ public:
     SaturationModule()
     {
         for (uint32_t i = 0; i < nullsaturation::kNumSliders; ++i)
-            fV[i] = nullsaturation::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullsaturation::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullsaturation::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullsaturation::kSliders[index], v);
         update();
     }
 
@@ -64,7 +64,7 @@ private:
     }
 
     nullsaturation::SaturationProcessor fDsp;
-    float fV[nullsaturation::kNumSliders];
+    double fV[nullsaturation::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new SaturationModule(); }

@@ -18,7 +18,7 @@ public:
     HalfSpeedModule()
     {
         for (uint32_t i = 0; i < nullhalfspeed::kNumSliders; ++i)
-            fV[i] = nullhalfspeed::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullhalfspeed::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullhalfspeed::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullhalfspeed::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nullhalfspeed::HalfSpeedProcessor fDsp;
-    float fV[nullhalfspeed::kNumSliders];
+    double fV[nullhalfspeed::kNumSliders];
     bool fWasPlaying = false;
 };
 

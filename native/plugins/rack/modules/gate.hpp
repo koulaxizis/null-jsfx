@@ -22,7 +22,7 @@ public:
     GateModule()
     {
         for (uint32_t i = 0; i < nullgate::kNumSliders; ++i)
-            fV[i] = nullgate::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullgate::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -35,7 +35,7 @@ public:
     {
         if (index >= nullgate::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullgate::kSliders[index], v);
         update();
     }
 
@@ -62,7 +62,7 @@ private:
     }
 
     nullgate::GateProcessor fDsp;
-    float fV[nullgate::kNumSliders];
+    double fV[nullgate::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new GateModule(); }

@@ -29,7 +29,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'A', 'D', 'l'); }
 
-    void valueChanged(uint32_t index, float v) override
+    void valueChanged(uint32_t index, double v) override
     {
         fDsp.s[index] = nullassisteddelay::sliderValue(index, v);
         fDsp.update();

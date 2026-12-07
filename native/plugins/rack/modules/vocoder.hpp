@@ -20,7 +20,7 @@ public:
     VocoderModule()
     {
         for (uint32_t i = 0; i < nullvocoder::kNumSliders; ++i)
-            fV[i] = nullvocoder::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullvocoder::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullvocoder::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullvocoder::kSliders[index], v);
         update();
     }
 
@@ -60,7 +60,7 @@ private:
     }
 
     nullvocoder::VocoderProcessor fDsp;
-    float fV[nullvocoder::kNumSliders];
+    double fV[nullvocoder::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new VocoderModule(); }

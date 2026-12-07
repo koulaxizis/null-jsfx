@@ -22,7 +22,7 @@ public:
     VolumeShaperModule()
     {
         for (uint32_t i = 0; i < nullvolshaper::kNumSliders; ++i)
-            fV[i] = nullvolshaper::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullvolshaper::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -36,7 +36,7 @@ public:
     {
         if (index >= nullvolshaper::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullvolshaper::kSliders[index], v);
         update();
     }
 
@@ -64,7 +64,7 @@ private:
     }
 
     nullvolshaper::VolumeShaperProcessor fDsp;
-    float fV[nullvolshaper::kNumSliders];
+    double fV[nullvolshaper::kNumSliders];
     const float* fKeyL = nullptr;
     const float* fKeyR = nullptr;
 };

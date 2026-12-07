@@ -20,7 +20,7 @@ public:
     CabinetSimulatorModule()
     {
         for (uint32_t i = 0; i < nullcab::kNumSliders; ++i)
-            fV[i] = nullcab::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullcab::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -34,7 +34,7 @@ public:
     {
         if (index >= nullcab::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullcab::kSliders[index], v);
         update();
     }
 
@@ -48,7 +48,7 @@ private:
     void update() { fDsp.setParams(int(std::lround(fV[0])), fV[1], fV[2], fV[3], fV[4], fV[5], fV[6]); }
 
     nullcab::CabinetSimulatorProcessor fDsp;
-    float fV[nullcab::kNumSliders];
+    double fV[nullcab::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new CabinetSimulatorModule(); }

@@ -18,7 +18,7 @@ public:
     PitchShifterModule()
     {
         for (uint32_t i = 0; i < nullpitchshifter::kNumSliders; ++i)
-            fV[i] = nullpitchshifter::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullpitchshifter::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullpitchshifter::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullpitchshifter::kSliders[index], v);
         update();
     }
 
@@ -49,7 +49,7 @@ private:
     }
 
     nullpitchshifter::PitchShifterProcessor fDsp;
-    float fV[nullpitchshifter::kNumSliders];
+    double fV[nullpitchshifter::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new PitchShifterModule(); }

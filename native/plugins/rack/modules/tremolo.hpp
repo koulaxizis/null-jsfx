@@ -20,7 +20,7 @@ public:
     TremoloModule()
     {
         for (uint32_t i = 0; i < nulltremolo::kNumSliders; ++i)
-            fV[i] = nulltremolo::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulltremolo::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nulltremolo::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulltremolo::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nulltremolo::TremoloProcessor fDsp;
-    float fV[nulltremolo::kNumSliders];
+    double fV[nulltremolo::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new TremoloModule(); }

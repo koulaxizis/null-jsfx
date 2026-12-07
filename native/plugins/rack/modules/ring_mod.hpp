@@ -18,7 +18,7 @@ public:
     RingModModule()
     {
         for (uint32_t i = 0; i < nullringmod::kNumSliders; ++i)
-            fV[i] = nullringmod::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullringmod::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullringmod::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullringmod::kSliders[index], v);
         update();
     }
 
@@ -49,7 +49,7 @@ private:
     }
 
     nullringmod::RingModProcessor fDsp;
-    float fV[nullringmod::kNumSliders];
+    double fV[nullringmod::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new RingModModule(); }
