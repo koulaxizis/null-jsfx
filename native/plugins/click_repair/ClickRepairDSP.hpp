@@ -139,8 +139,8 @@ private:
                 // the cubic through (-1, last2), (0, last), (n, buf[j]), (n + 1, y2) at 1
                 const double y2 = c.bad[(j + 1) % kRing] != 0.0 ? c.buf[j] : c.buf[(j + 1) % kRing];
                 const double dn = n;
-                y = (2.0 * (dn - 1.0) * (dn + 2.0) * c.last - dn * (dn - 1.0) * c.last2 + 2.0 * (dn + 2.0) * c.buf[j]
-                     - 2.0 * (dn - 1.0) * y2)
+                y = (2.0 * (dn - 1.0) * (dn + 2.0) * c.last - dn * (dn - 1.0) * c.last2 + (2.0 * (dn + 2.0) * c.buf[j]
+                     - 2.0 * (dn - 1.0) * y2))
                     / ((dn + 1.0) * (dn + 2.0));
             }
             else
