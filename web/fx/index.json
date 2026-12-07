@@ -2202,6 +2202,20 @@
    "bytes": 117798
   },
   {
+   "id": "sample_keys",
+   "name": "Sample Keys",
+   "category": "Instruments",
+   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba recorded velocity layers round robin sustain pedal polyphonic midi gui",
+   "gfx": [
+    640,
+    420
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 9,
+   "bytes": 89545
+  },
+  {
    "id": "sampler",
    "name": "Sampler",
    "category": "Instruments",

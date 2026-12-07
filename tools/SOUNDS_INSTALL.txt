@@ -1,21 +1,23 @@
-NULL JSFX Sounds: the drum kits of NULL Drum Kit
-=================================================
+NULL JSFX Sounds: the drum kits of NULL Drum Kit and the instruments of NULL Sample Keys
+=========================================================================================
 
-Free recorded and rendered drum kits (CC0, CC-BY and MIT; who made each sound and its licence
-are in Data/null_jsfx_kits/CREDITS.md). Source and tools: https://github.com/koulaxizis/null-jsfx-sounds
+Free recorded and rendered sounds (CC0, CC-BY and MIT; who made each sound and its licence are
+in Data/null_jsfx_kits/CREDITS.md and Data/null_jsfx_keys/CREDITS.md). Source and tools:
+https://github.com/koulaxizis/null-jsfx-sounds
 
 REAPER (JSFX, and the VST3/CLAP in REAPER)
-  Options > Show REAPER resource path in explorer/finder, then copy the folder
-  Data/null_jsfx_kits from this zip into that folder's Data folder, so that you have
-  <REAPER resource path>/Data/null_jsfx_kits/unruly-sticks.flac and so on.
+  Options > Show REAPER resource path in explorer/finder, then copy the folders
+  Data/null_jsfx_kits and Data/null_jsfx_keys from this zip into that folder's Data folder, so
+  that you have <REAPER resource path>/Data/null_jsfx_kits/unruly-sticks.flac,
+  <REAPER resource path>/Data/null_jsfx_keys/concert-grand.flac and so on.
 
 Other hosts (VST3/CLAP)
-  Copy the folder Data/null_jsfx_kits into your home folder instead:
-    Windows: C:\Users\<you>\null_jsfx_kits
-    macOS:   /Users/<you>/null_jsfx_kits
-    Linux:   /home/<you>/null_jsfx_kits
-  (Drum Kit looks in REAPER's Data folder first, then there.)
+  Copy the two folders into your home folder instead:
+    Windows: C:\Users\<you>\null_jsfx_kits and C:\Users\<you>\null_jsfx_keys
+    macOS:   /Users/<you>/null_jsfx_kits and /Users/<you>/null_jsfx_keys
+    Linux:   /home/<you>/null_jsfx_kits and /home/<you>/null_jsfx_keys
+  (Drum Kit and Sample Keys look in REAPER's Data folder first, then there.)
 
-Your own kits go in the same folder as user-01.flac and user-01.txt up to user-16 (the Kit
-menu's User 1 to User 16); the format and the tool that makes them are in the repository above
-(FORMAT.md, tools/curate.py).
+Your own kits and instruments go in the same folders as user-01.flac and user-01.txt up to
+user-16 (the Kit and Instrument menus' User 1 to User 16); the format and the tool that makes
+them are in the repository above (FORMAT.md, tools/curate.py).

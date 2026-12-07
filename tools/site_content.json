@@ -3091,6 +3091,31 @@
     "properties": "Signal chain: Input (summed to mono) → Drive → 800 Hz Crossover → Horn (0.8/6.7 Hz) + Drum (0.7/5.8 Hz) with AM and Doppler → Two Virtual Mics → Mix → Output. Rotors ramp with inertia (horn ~0.7 s, drum ~3 s, scaled by Acceleration); zero latency. Speed Follow pushes both rotors toward the fast speed as the input gets louder (an envelope, 10 ms up, 300 ms down).",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-rotary-speaker\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"24\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.4\"/><path d=\"M32,12 A20,20 0 0 1 52,32 M52,32 L48,25 M52,32 L57,26\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M32,52 A20,20 0 0 1 12,32 M12,32 L16,39 M12,32 L7,38\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
   },
+  "sample_keys": {
+    "card_desc": "Recorded Pianos, Guitar, Bass, Mallets",
+    "keywords": "sampler multisample sample keys piano grand piano upright piano acoustic guitar double bass pizzicato vibraphone marimba recorded velocity layers round robin sustain pedal free cc0 cc-by sfz midi instrument",
+    "slider_desc": [
+      "The instrument: 8 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone and Marimba; 8 slots for later instruments and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys).",
+      "The output level (-24 to +12 dB).",
+      "How much the key velocity changes the level (0% plays every note the same; the velocity always picks the recorded layer).",
+      "Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch.",
+      "Fine tuning of every note (-100 to +100 cents).",
+      "Fades every note in (0 to 500 ms).",
+      "How long a note takes to fade out (to -60 dB) after the key is let go (10 ms to 5 s).",
+      "On: the sustain pedal (CC 64) holds the notes let go until it lifts. Off: the pedal is ignored.",
+      "The stereo width (0% mono, 100% as recorded, up to 150% wider)."
+    ],
+    "uses": [
+      "A real recorded grand or upright piano for any song, free to use",
+      "Plucked double bass and acoustic guitar for demos and sketches",
+      "Vibraphone and marimba parts from Chords, Arpeggiator or a MIDI clip",
+      "Soft, slow-attack pads from a piano with Attack, Release and Width",
+      "Your own multisampled instruments in the 16 User slots"
+    ],
+    "properties": "An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), all notes off (CC 123) and all sound off (CC 120). The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument's files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-sample_keys\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"22\" width=\"48\" height=\"30\" rx=\"2\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M20,22 L20,52 M32,22 L32,52 M44,22 L44,52\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M14,22 L14,38 L18,38 L18,22 M26,22 L26,38 L30,38 L30,22 M38,22 L38,38 L42,38 L42,22 M50,22 L50,38\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M12,14 Q18,6 24,14 T36,14 T48,14\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.7\"/></svg>",
+    "beta": true
+  },
   "sampler": {
     "card_desc": "Sample Player for WAV & FLAC",
     "keywords": "sampler sample player wav flac one-shot chromatic multisample root key loop reverse start offset adsr envelope low-pass filter resonance filter envelope pitch bend sustain pedal polyphonic 16 voices midi instrument",

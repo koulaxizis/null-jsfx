@@ -91,8 +91,9 @@ inline std::vector<double> readNumbers(const std::string& path)
     return out;
 }
 
-// load_kit(k): its map, then its hits; out.ok tells whether it plays
-inline void readKit(int k, Kit& out)
+// a set's map (base + ".txt") and its audio (base + ".flac"); out.ok tells whether it plays
+// (also read by Sample Keys, whose instruments have the same format). base "" reads nothing.
+inline void readSetFiles(const std::string& base, Kit& out)
 {
     out.data.clear();
     out.ok = false;
@@ -100,14 +101,8 @@ inline void readKit(int k, Kit& out)
     out.frames = 0;
     out.channels = 2;
     out.rate = 44100;
-    const std::string dir = kitFolder(k);
-    if (dir.empty())
+    if (base.empty())
         return;
-#ifdef _WIN32
-    const std::string base = dir + "\\" + kKitFiles[k];
-#else
-    const std::string base = dir + "/" + kKitFiles[k];
-#endif
     const std::vector<double> v = readNumbers(base + ".txt");
     if (v.size() < 5 || v[0] != 1)
         return;
@@ -138,6 +133,18 @@ inline void readKit(int k, Kit& out)
     out.rate = file.sampleRate;
     out.frames = double(n / size_t(file.channels));
     out.ok = true;
+}
+
+// load_kit(k): its map, then its hits
+inline void readKit(int k, Kit& out)
+{
+    const std::string dir = kitFolder(k);
+#ifdef _WIN32
+    const std::string base = dir.empty() ? std::string() : dir + "\\" + kKitFiles[k];
+#else
+    const std::string base = dir.empty() ? std::string() : dir + "/" + kKitFiles[k];
+#endif
+    readSetFiles(base, out);
 }
 
 } // namespace nulldk

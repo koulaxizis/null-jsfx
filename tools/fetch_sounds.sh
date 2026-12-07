@@ -24,5 +24,7 @@ for kind in kits keys; do
     cp "$cache/sets/$kind"/*.flac "$cache/sets/$kind"/*.txt "$data/null_jsfx_$kind/"
   fi
 done
-cp "$cache/CREDITS.md" "$data/null_jsfx_kits/CREDITS.md"
+for kind in kits keys; do
+  if [ -d "$data/null_jsfx_$kind" ]; then cp "$cache/CREDITS.md" "$data/null_jsfx_$kind/CREDITS.md"; fi
+done
 echo "NULL JSFX Sounds ${commit:0:12} in DATA/Data"

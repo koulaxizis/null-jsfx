@@ -1,0 +1,18 @@
+[
+  ["Concert Grand", {"Instrument": "Concert Grand"}],
+  ["Salamander Grand", {"Instrument": "Salamander Grand"}],
+  ["Upright Piano", {"Instrument": "Upright Piano"}],
+  ["Scary Piano", {"Instrument": "Scary Piano"}],
+  ["Green Guitar", {"Instrument": "Green Guitar", "Volume (dB)": -3}],
+  ["Pizz Bass", {"Instrument": "Pizz Bass", "Volume (dB)": -3}],
+  ["Vibraphone", {"Instrument": "Vibraphone"}],
+  ["Marimba", {"Instrument": "Marimba"}],
+  ["Gentle Grand", {"Instrument": "Concert Grand", "Velocity": 40, "Attack": 12, "Release": 900, "Width": 80}],
+  ["Bright Stage Grand", {"Instrument": "Salamander Grand", "Velocity": 85, "Width": 120}],
+  ["Ambient Keys", {"Instrument": "Concert Grand", "Attack": 250, "Release": 4000, "Width": 140}],
+  ["Mono Upright", {"Instrument": "Upright Piano", "Width": 0, "Volume (dB)": -3}],
+  ["Saloon Upright", {"Instrument": "Upright Piano", "Fine": -12, "Release": 150}],
+  ["Pizz Bass Octave Down", {"Instrument": "Pizz Bass", "Transpose": -12, "Volume (dB)": -3}],
+  ["Mallet Swell", {"Instrument": "Vibraphone", "Attack": 180, "Release": 2500, "Volume (dB)": 2}],
+  ["Guitar Plucks", {"Instrument": "Green Guitar", "Release": 80, "Sustain Pedal": "Off", "Volume (dB)": -3}]
+]

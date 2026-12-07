@@ -107,23 +107,29 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   endif()
 endforeach()
 
-# Drum Kit reads its kits from a null_jsfx_kits folder: the JSFX from the Data folder next to
-# Effects (DATA/Data, filled by tools/fetch_sounds.sh), the CLAP from REAPER's Data folder or the
-# home folder. The CLAP's tests get a home and config folder of their own that point to DATA/Data.
-# Without the kits (no fetch) both are silent and the tests still compare.
-if(TARGET null_jsfx_drum_kit-clap AND EXISTS "${_jsfx_dir}/drum_kit.jsfx")
-  set(_kits_home "${CMAKE_CURRENT_BINARY_DIR}/kits_home")
-  get_filename_component(_kits "${_jsfx_dir}/../../Data/null_jsfx_kits" ABSOLUTE)
-  file(MAKE_DIRECTORY "${_kits_home}/REAPER/Data" "${_kits_home}/Library/Application Support/REAPER/Data")
-  foreach(_l "${_kits_home}/null_jsfx_kits" "${_kits_home}/REAPER/Data/null_jsfx_kits"
-             "${_kits_home}/Library/Application Support/REAPER/Data/null_jsfx_kits")
-    if(NOT EXISTS "${_l}" AND NOT IS_SYMLINK "${_l}")
-      file(CREATE_LINK "${_kits}" "${_l}" SYMBOLIC)
-    endif()
-  endforeach()
-  set_tests_properties(compare_drum_kit presets_drum_kit PROPERTIES
-    ENVIRONMENT "HOME=${_kits_home};XDG_CONFIG_HOME=${_kits_home}")
-endif()
+# Drum Kit and Sample Keys read their sets from a null_jsfx_kits or null_jsfx_keys folder: the
+# JSFX from the Data folder next to Effects (DATA/Data, filled by tools/fetch_sounds.sh), the
+# CLAP from REAPER's Data folder or the home folder. The CLAP's tests get a home and config folder
+# of their own that point to DATA/Data. Without the sounds (no fetch) both are silent and the
+# tests still compare.
+set(_sounds_home "${CMAKE_CURRENT_BINARY_DIR}/kits_home")
+foreach(_sp drum_kit:kits sample_keys:keys)
+  string(REPLACE ":" ";" _sp "${_sp}")
+  list(GET _sp 0 _p)
+  list(GET _sp 1 _kind)
+  if(TARGET null_jsfx_${_p}-clap AND EXISTS "${_jsfx_dir}/${_p}.jsfx")
+    get_filename_component(_sets "${_jsfx_dir}/../../Data/null_jsfx_${_kind}" ABSOLUTE)
+    file(MAKE_DIRECTORY "${_sounds_home}/REAPER/Data" "${_sounds_home}/Library/Application Support/REAPER/Data")
+    foreach(_l "${_sounds_home}/null_jsfx_${_kind}" "${_sounds_home}/REAPER/Data/null_jsfx_${_kind}"
+               "${_sounds_home}/Library/Application Support/REAPER/Data/null_jsfx_${_kind}")
+      if(NOT EXISTS "${_l}" AND NOT IS_SYMLINK "${_l}")
+        file(CREATE_LINK "${_sets}" "${_l}" SYMBOLIC)
+      endif()
+    endforeach()
+    set_tests_properties(compare_${_p} presets_${_p} PROPERTIES
+      ENVIRONMENT "HOME=${_sounds_home};XDG_CONFIG_HOME=${_sounds_home}")
+  endif()
+endforeach()
 
 # every dumped plugin must match native/param_symbols.json (symbols, order, ranges, options)
 find_package(Python3 COMPONENTS Interpreter)

@@ -232,16 +232,17 @@ jobs:
           compression-level: 0
           retention-days: 3
 
-      # Drum Kit's kits (NULL JSFX Sounds at the commit in sounds.lock: CC0, CC-BY and MIT, credits
-      # in CREDITS.md) as a separate download: REAPER's Data/null_jsfx_kits, which the JSFX reads
-      # and the VST3/CLAP read too (or null_jsfx_kits in the home folder for other hosts)
+      # Drum Kit's kits and Sample Keys' instruments (NULL JSFX Sounds at the commit in sounds.lock:
+      # CC0, CC-BY and MIT, credits in CREDITS.md) as a separate download: REAPER's
+      # Data/null_jsfx_kits and null_jsfx_keys, which the JSFX read and the VST3/CLAP read too (or
+      # the same folders in the home folder for other hosts)
       - name: Sounds zip for the release
         if: inputs.release_tag != ''
         run: |
           tools/fetch_sounds.sh
           out="NULL-JSFX-Sounds"
           mkdir -p "$out/Data"
-          cp -R DATA/Data/null_jsfx_kits "$out/Data/"
+          cp -R DATA/Data/null_jsfx_kits DATA/Data/null_jsfx_keys "$out/Data/"
           cp tools/SOUNDS_INSTALL.txt "$out/INSTALL.txt"
           zip -qry NULL-JSFX-Sounds.zip "$out"
 

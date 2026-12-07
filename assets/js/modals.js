@@ -3811,6 +3811,28 @@ const guides = {
     video: 'assets/video/pluck.mp4',
     page: 'plugins/pluck/'
   },
+  'sample-keys': {
+    title: 'SAMPLE KEYS',
+    subtitle: 'Recorded Pianos, Guitar, Bass, Mallets',
+    category: 'Instruments',
+    sliders: [
+      { name: 'Instrument', range: 'Concert Grand / Salamander Grand / Upright Piano / Scary Piano / Green Guitar / Pizz Bass / Vibraphone / Marimba / Keys 9 / Keys 10 / Keys 11 / Keys 12 / Keys 13 / Keys 14 / Keys 15 / Keys 16 / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The instrument: 8 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone and Marimba; 8 slots for later instruments and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_keys).' },
+      { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' },
+      { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level (0% plays every note the same; the velocity always picks the recorded layer).' },
+      { name: 'Transpose', range: '−24 to +24 st', desc: 'Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch.' },
+      { name: 'Fine', range: '−100 to +100 cents', desc: 'Fine tuning of every note (-100 to +100 cents).' },
+      { name: 'Attack', range: '0 to 500 ms', desc: 'Fades every note in (0 to 500 ms).' },
+      { name: 'Release', range: '10 to 5000 ms', desc: 'How long a note takes to fade out (to -60 dB) after the key is let go (10 ms to 5 s).' },
+      { name: 'Sustain Pedal', range: 'On / Off', desc: 'On: the sustain pedal (CC 64) holds the notes let go until it lifts. Off: the pedal is ignored.' },
+      { name: 'Width', range: '0 to 150%', desc: 'The stereo width (0% mono, 100% as recorded, up to 150% wider).' }
+    ],
+    uses: ['A real recorded grand or upright piano for any song, free to use', 'Plucked double bass and acoustic guitar for demos and sketches', 'Vibraphone and marimba parts from Chords, Arpeggiator or a MIDI clip', 'Soft, slow-attack pads from a piano with Attack, Release and Width', 'Your own multisampled instruments in the 16 User slots'],
+    properties: 'An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), all notes off (CC 123) and all sound off (CC 120). The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument\'s files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/sample_keys.png',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/sample-keys/'
+  },
   'sampler': {
     title: 'SAMPLER',
     subtitle: 'Sample Player for WAV & FLAC',
