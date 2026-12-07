@@ -39,7 +39,7 @@ inline double delayMs(double timeMs, bool sync, int subdivision, double tempo) n
 inline double sat(double x) noexcept
 {
     x = std::max(-3.0, std::min(3.0, x));
-    return x * (27.0 + x * x) / (27.0 + 9.0 * x * x);
+    return x * ((27.0 + x * x) / (27.0 + 9.0 * x * x));
 }
 
 // Schroeder all-pass (z^-len - g) / (1 - g z^-len) on a buffer of len samples (the JSFX's dl_ap)
@@ -105,9 +105,9 @@ public:
         fSync = sync;
         fPing = pingPong;
         fLcOn = lowCutHz > 20.0;
-        fLcA = 1.0 - std::exp(-2.0 * 3.141592653589793 * lowCutHz / fSr);
+        fLcA = 1.0 - std::exp(-2.0 * 3.141592653589793 * (lowCutHz / fSr));
         fHcOn = highCutHz < 20000.0;
-        fHcA = 1.0 - std::exp(-2.0 * 3.141592653589793 * highCutHz / fSr);
+        fHcA = 1.0 - std::exp(-2.0 * 3.141592653589793 * (highCutHz / fSr));
         fDrvOn = drivePct > 0.0;
         fDrvG = 1.0 + drivePct / 100.0 * 3.0;
         fModOn = modPct > 0.0;
@@ -303,7 +303,7 @@ private:
     void updateTime()
     {
         fDelayMs = delayMs(fTimeMs, fSync, fSubdivision, fTempo);
-        double d = std::floor(fDelayMs * fSr / 1000.0 + 0.5);
+        double d = std::floor(fDelayMs * (fSr / 1000.0) + 0.5);
         d = std::max(1.0, std::min(double(fSize - 1), d));
         fDelay = int(d);
         fRvLen = std::max(2, std::min(fDelay, fSize / 2 - 2));

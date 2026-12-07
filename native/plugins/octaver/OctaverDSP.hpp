@@ -31,8 +31,8 @@ public:
     void setSampleRate(double sr)
     {
         fSr = sr;
-        dcR = 1.0 - 2.0 * kPi * 20.0 / sr;
-        upR = 1.0 - 2.0 * kPi * 30.0 / sr;
+        dcR = 1.0 - 2.0 * kPi * (20.0 / sr);
+        upR = 1.0 - 2.0 * kPi * (30.0 / sr);
         envA = 1.0 - std::exp(-1.0 / (0.001 * sr));
         envR = 1.0 - std::exp(-1.0 / (0.06 * sr));
         envS = 1.0 - std::exp(-1.0 / (0.008 * sr));
@@ -55,8 +55,8 @@ public:
         tG1 = oct1 / 100.0 * 0.7;
         tG2 = oct2 / 100.0 * 0.7;
         tGu = up / 100.0;
-        toneK = 1.0 - std::exp(-2.0 * kPi * toneHz / fSr);
-        trkK = 1.0 - std::exp(-2.0 * kPi * trackHz / fSr);
+        toneK = 1.0 - std::exp(-2.0 * kPi * (toneHz / fSr));
+        trkK = 1.0 - std::exp(-2.0 * kPi * (trackHz / fSr));
         if (first)
         {
             gd = tGd; g1 = tG1; g2 = tG2; gu = tGu;

@@ -20,7 +20,7 @@ namespace nulllouder {
 static constexpr double kMaxGainDb = 12.0;
 static constexpr double kCeilingDb = -0.3;
 
-inline double gainForAmount(double amount) noexcept { return std::pow(10.0, amount / 100.0 * 12.0 / 20.0); }
+inline double gainForAmount(double amount) noexcept { return std::pow(10.0, amount / 100.0 * (12.0 / 20.0)); }
 inline double ceilingLin() noexcept { return std::pow(10.0, -0.3 / 20.0); }
 inline int lookahead(double sr) noexcept { return std::max(1, int(std::floor(0.002 * sr))); }
 

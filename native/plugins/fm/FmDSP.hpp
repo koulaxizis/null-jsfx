@@ -70,7 +70,7 @@ public:
         rvB.assign(size_t(8 * RVN), 0.0);
         static const double ms[8] = { 31.3, 37.9, 41.1, 43.7, 47.9, 53.3, 59.1, 67.7 };
         for (int k = 0; k < 8; ++k)
-            RVL[k] = std::floor(ms[k] * srate / 1000);
+            RVL[k] = std::floor(ms[k] * (srate / 1000));
         reset();
     }
 
@@ -111,18 +111,18 @@ public:
             const double lv = p[1] / 100;
             o[1] = CR[k] > 0 ? lv * lv : lv * lv * 8 * bright;
             o[2] = 1000 / (p[2] * srate);
-            o[3] = std::exp(-4.6 * 1000 / (p[3] * srate));
+            o[3] = std::exp(-4.6 * (1000 / (p[3] * srate)));
             o[4] = p[4] / 100;
-            o[5] = std::exp(-4.6 * 1000 / (p[5] * srate));
+            o[5] = std::exp(-4.6 * (1000 / (p[5] * srate)));
             o[6] = p[6] / 100;
         }
         ch_mix = s[31] / 100;
         rv_mix = s[32] / 100;
         const double rv_size = s[33] / 100;
         const double rv_t60 = 0.3 + 7.7 * rv_size * rv_size;
-        rv_dc = 1 - std::exp(-2 * kPi * (10000 - 6000 * rv_size) / srate);
+        rv_dc = 1 - std::exp(-2 * kPi * ((10000 - 6000 * rv_size) / srate));
         for (int k = 0; k < 8; ++k)
-            RVG[k] = std::pow(10.0, -3 * RVL[k] / (srate * rv_t60));
+            RVG[k] = std::pow(10.0, -3 * (RVL[k] / (srate * rv_t60)));
         oct = 12 * std::floor(s[34] + 0.5);
         bend_r = s[35];
         vol = std::pow(10.0, s[36] / 20);
@@ -278,10 +278,10 @@ private:
             v.tt += (cht[v.ch] - v.tt) * mpe_sm;
             mk = std::pow(2.0, v.tt);
             lk = 1 + v.pp;
-            f = 440 * std::pow(2.0, ((v.pt + (pmod + mpe_r * chb[v.ch])) - 69) / 12) / srate;
+            f = 440 * (std::pow(2.0, ((v.pt + (pmod + mpe_r * chb[v.ch])) - 69) / 12) / srate);
         }
         else
-            f = 440 * std::pow(2.0, (v.pt + pmod - 69) / 12) / srate;
+            f = 440 * (std::pow(2.0, (v.pt + (pmod - 69)) / 12) / srate);
         const double y4 = std::sin(2 * kPi * m[3] + fb_k * (m[16] + m[17])) * e4;
         m[17] = m[16];
         m[16] = y4 * 0.5;
@@ -340,7 +340,7 @@ private:
         {
             // MPE: a member channel's bend, pressure and timbre belong to its note
             if (c == 0xE0)
-                chb[cur_ch] = (d2 * 128 + d1 - 8192) / 8192.0;
+                chb[cur_ch] = (d2 * 128 + (d1 - 8192)) / 8192.0;
             else if (c == 0xD0)
                 chp[cur_ch] = d1 / 127.0;
             else
@@ -373,7 +373,7 @@ private:
             }
         }
         else if (c == 0xE0)
-            bend = (d2 * 128 + d1 - 8192) / 8192.0;
+            bend = (d2 * 128 + (d1 - 8192)) / 8192.0;
     }
 
     void tick(double& l, double& r)

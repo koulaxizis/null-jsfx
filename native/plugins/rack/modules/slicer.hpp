@@ -18,7 +18,7 @@ public:
     SlicerModule()
     {
         for (uint32_t i = 0; i < nullslicer::kNumSliders; ++i)
-            fV[i] = nullslicer::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullslicer::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullslicer::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullslicer::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nullslicer::SlicerProcessor fDsp;
-    float fV[nullslicer::kNumSliders];
+    double fV[nullslicer::kNumSliders];
     bool fWasPlaying = false;
 };
 

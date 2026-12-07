@@ -39,7 +39,7 @@ public:
         fWp = 0;
         fDt = -1.0;
         fGlide = 1.0 - std::exp(-1.0 / (0.08 * sr));
-        fHpc = 1.0 - std::exp(-2.0 * M_PI * 30.0 / sr);
+        fHpc = 1.0 - std::exp(-2.0 * M_PI * (30.0 / sr));
         fLfo = 0.0;
         fLpl = fLpr = fHpl = fHpr = 0.0;
         fOl = fOr = 0.0;
@@ -54,7 +54,7 @@ public:
         fFb = v[2] / 100.0;
         fBloom = v[3] / 100.0;
         fDepth = v[4] / 100.0 * 0.002 * fSr;
-        fLpc = 1.0 - std::exp(-2.0 * M_PI * std::min(v[5], 0.45 * fSr) / fSr);
+        fLpc = 1.0 - std::exp(-2.0 * M_PI * (std::min(v[5], 0.45 * fSr) / fSr));
         fW = v[6] / 100.0;
         fMix = v[7] / 100.0;
         fOut = std::pow(10.0, v[8] / 20.0);
@@ -66,7 +66,7 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double xl = inL[i], xr = inR[i];
-            double t = fSync != 0.0 ? fNote * 60.0 / (tempo > 0.0 ? tempo : 120.0) * fSr : fMs * 0.001 * fSr;
+            double t = fSync != 0.0 ? fNote * (60.0 / (tempo > 0.0 ? tempo : 120.0)) * fSr : fMs * 0.001 * fSr;
             t = std::min(fN - 2.0 * fDepth - 4.0, std::max(1.0, t));
             if (fDt < 0.0)
                 fDt = t;

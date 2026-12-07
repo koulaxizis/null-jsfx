@@ -55,12 +55,12 @@ public:
         fLearn.setup(sr);
         fDka = 1 - std::exp(-1 / (0.01 * sr));
         fDkr = 1 - std::exp(-1 / (0.25 * sr));
-        const double w = 2 * M_PI * std::min(4000.0, 0.45 * sr) / sr;
+        const double w = 2 * M_PI * (std::min(4000.0, 0.45 * sr) / sr);
         const double a = std::sin(w) / (2 * 0.7071067811865476);
         const double cs = std::cos(w);
         fH0 = (1 + cs) / 2 / (1 + a);
         fH1 = -(1 + cs) / (1 + a);
-        fH3 = -2 * cs / (1 + a);
+        fH3 = -2 * (cs / (1 + a));
         fH4 = (1 - a) / (1 + a);
         update();
     }
@@ -87,8 +87,8 @@ public:
         fHcf = kDlHighCut[fTgt] * (lr || fUref ? std::pow(2.0, ((fUref ? s[23] : s[12]) - kDlBrightRef) / kDlBrightDb) : 1.0);
         fHcf = std::max(kDlHighCutMin, std::min(kDlHighCutMax, fHcf)) * std::pow(2.0, s[5]);
         fHcf = std::max(500.0, std::min(20000.0, fHcf));
-        fLca = 1 - std::exp(-2 * M_PI * std::min(fLcf, 0.45 * fSr) / fSr);
-        fHca = 1 - std::exp(-2 * M_PI * std::min(fHcf, 0.45 * fSr) / fSr);
+        fLca = 1 - std::exp(-2 * M_PI * (std::min(fLcf, 0.45 * fSr) / fSr));
+        fHca = 1 - std::exp(-2 * M_PI * (std::min(fHcf, 0.45 * fSr) / fSr));
         fWet = kDlMix[fSrc] * kDlMixMul[fTgt] * amt * std::pow(10.0, s[6] / 20);
         fDuck = kDlDuck[fSrc] * kDlDuckMul[fTgt] * std::min(1.0, amt);
         fDlo = s[10];
@@ -163,7 +163,7 @@ public:
             if (fDuck > 0)
             {
                 const double dt = std::max(0.0, std::min(1.0, (20 * std::log10(std::max(fEnv, 0.000001)) - fDlo) / fDrng));
-                fDuckg = std::pow(10.0, -fDuck * dt / 20);
+                fDuckg = std::pow(10.0, -fDuck * (dt / 20));
             }
             else
                 fDuckg = 1;
@@ -217,7 +217,7 @@ private:
         using namespace nullassisted;
         fMs = kDlNote[fTgt] > 0 ? 60000 / fBpm * kDlNote[fTgt] : kDlSlapMs;
         fMs = std::max(1.0, std::min(3000.0, fMs));
-        fD = int(std::max(1.0, std::min(double(fSize - 1), std::floor(fMs * fSr / 1000 + 0.5))));
+        fD = int(std::max(1.0, std::min(double(fSize - 1), std::floor(fMs * (fSr / 1000) + 0.5))));
     }
 
     void start()
@@ -325,7 +325,7 @@ private:
             }
         }
         s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, k))));
-        s[11] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * 1000 / fSr + 0.5))) : 0.0;
+        s[11] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * (1000 / fSr) + 0.5))) : 0.0;
         s[12] = round1(std::max(-60.0, std::min(0.0, ps > 0 ? 10 * std::log10(hs / ps + 0.000000000001) : -60.0)));
         if (fRef)
         {

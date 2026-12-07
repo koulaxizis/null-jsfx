@@ -7,9 +7,9 @@ name: Web version
 on:
   push:
     branches: [main]
-    paths: ["web/**", "DATA/**", "tests/ysfx_preprocessor.patch", "tools/tune_wind.js", ".github/workflows/web.yml"]
+    paths: ["web/**", "DATA/**", "native/param_symbols.json", "native/plugins/*/DistrhoPluginInfo.h", "tools/param_migrations.json", "tests/ysfx_preprocessor.patch", "tools/tune_wind.js", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["web/**", "DATA/**", "tests/ysfx_preprocessor.patch", "tools/tune_wind.js", ".github/workflows/web.yml"]
+    paths: ["web/**", "DATA/**", "native/param_symbols.json", "native/plugins/*/DistrhoPluginInfo.h", "tools/param_migrations.json", "tests/ysfx_preprocessor.patch", "tools/tune_wind.js", ".github/workflows/web.yml"]
   workflow_dispatch:
 
 # Pull requests run on every push to their branch; a newer push cancels the older run of the same

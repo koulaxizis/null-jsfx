@@ -28,7 +28,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', '6', 't', 's'); }
 
-    void valueChanged(uint32_t index, float) override
+    void valueChanged(uint32_t index, double) override
     {
         if (index == 0)
         {

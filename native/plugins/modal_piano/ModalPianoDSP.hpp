@@ -36,14 +36,14 @@ struct Peak {
     void set(double f, double gdb, double q, double srate)
     {
         const double A = std::pow(10.0, gdb / 40.0);
-        const double w = 2.0 * M_PI * std::min(f, 0.45 * srate) / srate;
+        const double w = 2.0 * M_PI * (std::min(f, 0.45 * srate) / srate);
         const double cw = std::cos(w);
         const double al = std::sin(w) / (2.0 * q);
         const double a0 = 1.0 + al / A;
         b0 = (1.0 + al * A) / a0;
-        b1 = -2.0 * cw / a0;
+        b1 = -2.0 * (cw / a0);
         b2 = (1.0 - al * A) / a0;
-        a1 = -2.0 * cw / a0;
+        a1 = -2.0 * (cw / a0);
         a2 = (1.0 - al / A) / a0;
     }
 
@@ -111,7 +111,7 @@ public:
         fVol = std::pow(10.0, v[9] / 20.0);
         fBl.set(110.0, 6.0 * fBod, 0.9, fSr);
         fBh.set(2500.0, 3.0 * fBod, 1.1, fSr);
-        fThC = std::exp(-2.0 * M_PI * 2500.0 / fSr);
+        fThC = std::exp(-2.0 * M_PI * (2500.0 / fSr));
         for (int i = 0; i < kNV; ++i)
             if (fVkey[i] >= 0 && fVdm[i])
                 damp(i, true);
@@ -218,7 +218,7 @@ private:
             g *= 0.7;
         }
         const double ns = n < 32 ? 0.2 : n < 44 ? 0.7 : 1.0;
-        const double dc = fUni * ns / 2.0;
+        const double dc = fUni * (ns / 2.0);
         const double fmax = std::min(14000.0, 0.45 * fSr);
         const double tpi = 2.0 * M_PI;
         for (int i = 0; i < kNP * 2; ++i)
@@ -234,7 +234,7 @@ private:
             const double fk = k * f0 * std::sqrt(1.0 + B * k * k);
             if (!(fk < fmax && k <= kNP))
                 break;
-            const double comb = std::fabs(std::sin(M_PI * k / 8.0));
+            const double comb = std::fabs(std::sin(M_PI * (k / 8.0)));
             const double amp = comb / std::pow(double(k), 0.9) * std::exp(-fk / fh) * g;
             const double T = T0 / (1.0 + std::pow(fk / 1800.0, 1.4));
             if (!(amp > 0.000001))
@@ -265,11 +265,11 @@ private:
                     r = std::exp(-6.907755 / (T / 2.5 * fSr));
                     a = amp;
                 }
-                const double w = tpi * f / fSr;
+                const double w = tpi * (f / fSr);
                 p[0] = 2.0 * r * std::cos(w);
                 p[1] = r * r;
-                p[4] -= a * std::sin(w) / r;
-                p[5] -= a * std::sin(2.0 * w) / (r * r);
+                p[4] -= a * (std::sin(w) / r);
+                p[5] -= a * (std::sin(2.0 * w) / (r * r));
                 if (k == 1 && j)
                     fVlr[v] = r;
             }
@@ -280,8 +280,8 @@ private:
         fVat[v] = 0.0;
         fVta[v] = std::max(1.0, (0.0015 - 0.0011 * vh) * fSr);
         const double pan = std::max(-1.0, std::min(1.0, (n - 60) / 36.0));
-        fVgl[v] = std::cos((1.0 + pan * fWid) * M_PI / 4.0);
-        fVgr[v] = std::sin((1.0 + pan * fWid) * M_PI / 4.0);
+        fVgl[v] = std::cos((1.0 + pan * fWid) * (M_PI / 4.0));
+        fVgr[v] = std::sin((1.0 + pan * fWid) * (M_PI / 4.0));
         fVbt[v] = 0.0;
         fVbv[v] = 0.08 * fNoi * vh;
     }
@@ -292,8 +292,8 @@ private:
         int i = 0;
         while (i < fVn[v])
         {
-            const double e = p[4] * p[4] + p[1] * p[5] * p[5] - p[0] * p[4] * p[5];
-            if (e < 0.0000000001 * (1.0 - p[0] * p[0] / (4.0 * p[1])))
+            const double e = p[4] * p[4] + (p[1] * p[5] * p[5] - p[0] * p[4] * p[5]);
+            if (e < 0.0000000001 * (1.0 - p[0] * (p[0] / (4.0 * p[1]))))
             {
                 fVn[v] -= 1;
                 const double* q = res(v) + fVn[v] * 7;
@@ -395,7 +395,7 @@ private:
             }
             if (fVbt[v] < nb)
             {
-                th += fVbv[v] * (0.5 - 0.5 * std::cos(tpi * fVbt[v] / nb));
+                th += fVbv[v] * (0.5 - 0.5 * std::cos(tpi * (fVbt[v] / nb)));
                 fVbt[v] += 1.0;
             }
             sl += s * fVgl[v];
@@ -423,13 +423,13 @@ private:
         sl = (sl + fThLp * 0.7071) * 0.25;
         sr = (sr + fThLp * 0.7071) * 0.25;
 
-        double y = fBl.b0 * sl + fBl.b1 * b1x1 + fBl.b2 * b1x2 - fBl.a1 * b1y1 - fBl.a2 * b1y2;
+        double y = fBl.b0 * sl + fBl.b1 * b1x1 + (fBl.b2 * b1x2 - fBl.a1 * b1y1 - fBl.a2 * b1y2);
         b1x2 = b1x1; b1x1 = sl; b1y2 = b1y1; b1y1 = y;
-        const double zl = fBh.b0 * y + fBh.b1 * b2x1 + fBh.b2 * b2x2 - fBh.a1 * b2y1 - fBh.a2 * b2y2;
+        const double zl = fBh.b0 * y + fBh.b1 * b2x1 + (fBh.b2 * b2x2 - fBh.a1 * b2y1 - fBh.a2 * b2y2);
         b2x2 = b2x1; b2x1 = y; b2y2 = b2y1; b2y1 = zl;
-        y = fBl.b0 * sr + fBl.b1 * b3x1 + fBl.b2 * b3x2 - fBl.a1 * b3y1 - fBl.a2 * b3y2;
+        y = fBl.b0 * sr + fBl.b1 * b3x1 + (fBl.b2 * b3x2 - fBl.a1 * b3y1 - fBl.a2 * b3y2);
         b3x2 = b3x1; b3x1 = sr; b3y2 = b3y1; b3y1 = y;
-        const double zr = fBh.b0 * y + fBh.b1 * b4x1 + fBh.b2 * b4x2 - fBh.a1 * b4y1 - fBh.a2 * b4y2;
+        const double zr = fBh.b0 * y + fBh.b1 * b4x1 + (fBh.b2 * b4x2 - fBh.a1 * b4y1 - fBh.a2 * b4y2);
         b4x2 = b4x1; b4x1 = y; b4y2 = b4y1; b4y1 = zr;
 
         outL = zl * fVol;

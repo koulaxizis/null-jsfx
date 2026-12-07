@@ -131,6 +131,7 @@ static int test_chain(const std::string &file, const std::string &effects)
             std::string path = effects + "/" + f.path;
             ysfx_config_t *cfg = ysfx_config_new();
             ysfx_guess_file_roots(cfg, path.c_str());
+            ysfx_register_builtin_audio_formats(cfg);
             ysfx_set_log_reporter(cfg, &silent);
             ysfx_t *fx = ysfx_new(cfg);
             ysfx_config_free(cfg);

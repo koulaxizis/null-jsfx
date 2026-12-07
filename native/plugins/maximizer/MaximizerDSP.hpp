@@ -53,7 +53,7 @@ struct Crossover {
     double lb0 = 0.0, lb1 = 0.0, hb0 = 0.0, hb1 = 0.0, a1 = 0.0, a2 = 0.0;
     void set(double hz, double sr) noexcept
     {
-        const double w = 2.0 * 3.141592653589793 * std::min(hz, sr * 0.45) / sr;
+        const double w = 2.0 * 3.141592653589793 * (std::min(hz, sr * 0.45) / sr);
         const double cs = std::cos(w);
         const double al = std::sin(w) / (2.0 * std::sqrt(0.5));
         const double a0 = 1.0 + al;
@@ -61,7 +61,7 @@ struct Crossover {
         lb1 = (1.0 - cs) / a0;
         hb0 = (1.0 + cs) / 2.0 / a0;
         hb1 = -(1.0 + cs) / a0;
-        a1 = -2.0 * cs / a0;
+        a1 = -2.0 * (cs / a0);
         a2 = (1.0 - al) / a0;
     }
 };
@@ -222,8 +222,8 @@ public:
         fInDb = inputDb;
         fInGain = std::pow(10.0, inputDb / 20.0);
         fCeiling = std::pow(10.0, ceilingDb / 20.0);
-        fRel = std::exp(-1.0 / (releaseMs * fSr / 1000.0));
-        fLook = int(std::floor(lookaheadMs * fSr / 1000.0 + 0.5));
+        fRel = std::exp(-1.0 / (releaseMs * (fSr / 1000.0)));
+        fLook = int(std::floor(lookaheadMs * (fSr / 1000.0) + 0.5));
         fAtt = fLook < 1 ? 1.0 : 1.0 - std::exp(-5.0 / double(fLook));
         fOutGain = std::pow(10.0, std::min(outputDb, 0.0) / 20.0);
         fLink = link;
@@ -460,7 +460,7 @@ private:
             if (a > fCeiling)
             {
                 const double u = (a - fCeiling) / fCeiling;
-                x = (x > 0.0 ? 1.0 : -1.0) * (fCeiling + fCeiling * u / (1.0 + u));
+                x = (x > 0.0 ? 1.0 : -1.0) * (fCeiling + fCeiling * (u / (1.0 + u)));
             }
             return x;
         }

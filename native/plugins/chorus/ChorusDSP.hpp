@@ -52,21 +52,21 @@ public:
     {
         fDepth = depthMs;
         fMix = mixPct / 100.0;
-        fPhaseInc = kTwoPi * rateHz / fSr;
+        fPhaseInc = kTwoPi * (rateHz / fSr);
         fNv = std::fmax(1.0, std::fmin(4.0, std::floor(voices + 0.5)));
         fVOff = kTwoPi / fNv;
         fSpread = spreadPct;
-        fSpOff = spreadPct / 100.0 * kPi / fNv;
+        fSpOff = spreadPct / 100.0 * (kPi / fNv);
         fFb = feedbackPct / 100.0;
         fSync = sync;
         fCyc = cycleBeats;
         fHcOn = highCutHz < 20000.0;
-        fHcA = 1.0 - std::exp(-2.0 * kPi * highCutHz / fSr);
+        fHcA = 1.0 - std::exp(-2.0 * kPi * (highCutHz / fSr));
         fDim = dimension;
     }
 
     double phase() const noexcept { return fPhase / kTwoPi; } // 0..1 of the cycle
-    double rateHz() const noexcept { return fPhaseInc * fSr / kTwoPi; }
+    double rateHz() const noexcept { return fPhaseInc * (fSr / kTwoPi); }
 
     template <typename T>
     void process(const T* inL, const T* inR, T* outL, T* outR, uint32_t frames, bool playing = false,
@@ -76,7 +76,7 @@ public:
         if (fSync > 0)
         {
             const double bpm = tempo > 0.0 ? tempo : 120.0;
-            fPhaseInc = kTwoPi * bpm / 60.0 / fCyc / fSr;
+            fPhaseInc = kTwoPi * (bpm / 60.0 / fCyc / fSr);
             if (playing)
                 fPhase = kTwoPi * (beatPos / fCyc - std::floor(beatPos / fCyc));
         }
@@ -157,7 +157,7 @@ private:
     // ch_tap: buf read at lfo (-1..1) along the sweep, linearly interpolated
     double tap(const std::vector<double>& buf, double lfo) const noexcept
     {
-        double r = double(fW) - (fBase + lfo * fMod) * fSr / 1000.0;
+        double r = double(fW) - (fBase + lfo * fMod) * (fSr / 1000.0);
         r = r < 0.0 ? r + double(fSize) : r;
         const double ri = std::floor(r), rf = r - ri;
         const size_t i1 = size_t(ri), i2 = ri >= double(fSize - 1) ? 0 : size_t(ri) + 1;

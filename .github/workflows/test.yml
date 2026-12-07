@@ -31,6 +31,12 @@ jobs:
           path: tests/.build/ysfx
           key: ysfx-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
       - run: sudo apt-get install -y nasm
+      # the drum kits of NULL JSFX Sounds at the commit in sounds.lock (Drum Kit's tests read them)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .sounds
+          key: sounds-${{ hashFiles('sounds.lock') }}
+      - run: tools/fetch_sounds.sh
       - run: tests/run.sh
       # odd and very low sample rates (8 kHz phone audio, 22.05 kHz, and two odd rates of
       # clap-validator): every filter must stay below Nyquist; the plain JSFX share their audio
@@ -49,6 +55,15 @@ jobs:
       - run: python3 tests/bible_order.py
       # our F-Droid repository: store texts, APK names, pruning (fdroid-repo.yml)
       - run: python3 tests/fdroid_repo_test.py
+      # released parameters keep their DPF symbol, position, range and options unless
+      # tools/param_migrations.json says what an old value becomes (R27); the baseline is
+      # native/param_symbols.json in the newest release tag that has it, else on origin/main
+      - run: python3 tests/param_stability.py --self-test
+      - name: Parameter stability
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin main
+          git fetch --quiet --depth=1 origin 'refs/tags/*:refs/tags/*'
+          python3 tests/param_stability.py
 
   remote:
     # the tablet remote (remote/): page in a real browser + bridge script under a REAPER stand-in

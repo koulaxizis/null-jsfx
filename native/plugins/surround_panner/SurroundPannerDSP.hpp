@@ -60,7 +60,7 @@ public:
             for (int k = 6; k < 12; ++k) fGL[k] = fGR[k] = 0;
         if (fFmt == 1)
             for (int k = 8; k < 12; ++k) fGL[k] = fGR[k] = 0;
-        const double k = std::tan(M_PI * std::fmin(120.0, 0.45 * fSr) / fSr);
+        const double k = std::tan(M_PI * (std::fmin(120.0, 0.45 * fSr) / fSr));
         const double n = 1 / (1 + std::sqrt(2.0) * k + k * k);
         fB0 = k * k * n; fB1 = 2 * fB0; fB2 = fB0;
         fA1 = 2 * (k * k - 1) * n;
@@ -71,7 +71,7 @@ public:
             std::memcpy(fSR, fGR, sizeof(fSR));
             fInit = true;
         }
-        fSm = std::exp(-1 / (0.02 * fSr / 3));
+        fSm = std::exp(-1 / (0.02 * (fSr / 3)));
     }
 
     // @sample: in[0..1] in, out[0..11] out
@@ -112,7 +112,7 @@ private:
         if (x < 0) x += 360;
         double d = a2 - a1;
         if (d <= 0) d += 360;
-        a2 = d * M_PI / 180;
+        a2 = d * (M_PI / 180);
         x *= M_PI / 180;
         d = std::sin(a2);
         const double g1 = (std::cos(x) * std::sin(a2) - std::sin(x) * std::cos(a2)) / d;
@@ -120,8 +120,8 @@ private:
         d = g1 * g1 + g2 * g2;
         if (d > 0)
         {
-            dst[int(fSpk[i * 2 + 1])] += w * g1 * g1 / d;
-            dst[int(fSpk[j * 2 + 1])] += w * g2 * g2 / d;
+            dst[int(fSpk[i * 2 + 1])] += w * g1 * (g1 / d);
+            dst[int(fSpk[j * 2 + 1])] += w * g2 * (g2 / d);
         }
     }
 
@@ -146,7 +146,7 @@ private:
     void point(double a, double w)
     {
         a = a - std::floor((a + 180) / 360) * 360;
-        double e = fFmt == 2 ? std::cos(fElev * M_PI / 180) : 1;
+        double e = fFmt == 2 ? std::cos(fElev * (M_PI / 180)) : 1;
         e *= e;
         if (fCen > 0) vbap(a, ring(false, true), fTmp, w * e * fCen);
         if (fCen < 1) vbap(a, ring(false, false), fTmp, w * e * (1 - fCen));

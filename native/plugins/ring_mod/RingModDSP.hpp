@@ -37,7 +37,7 @@ public:
     void setParams(double rateHz, double carrierHz, double depthPct, double mixPct)
     {
         fCarrier = carrierHz;
-        fLInc = 2.0 * M_PI * rateHz / fSr;
+        fLInc = 2.0 * M_PI * (rateHz / fSr);
         fDepth = depthPct / 100.0;
         fMix = mixPct / 100.0;
     }
@@ -53,7 +53,7 @@ public:
             if (fLPhase >= 2.0 * M_PI)
                 fLPhase -= 2.0 * M_PI;
             const double freq = fCarrier * std::pow(2.0, fDepth * std::sin(fLPhase));
-            fCPhase += 2.0 * M_PI * freq / fSr;
+            fCPhase += 2.0 * M_PI * (freq / fSr);
             if (fCPhase >= 2.0 * M_PI)
                 fCPhase -= 2.0 * M_PI;
             const double c = std::sin(fCPhase);

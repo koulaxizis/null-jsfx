@@ -18,7 +18,7 @@ public:
     KickShaperModule()
     {
         for (uint32_t i = 0; i < nullkick::kNumSliders; ++i)
-            fV[i] = nullkick::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullkick::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullkick::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullkick::kSliders[index], v);
         update();
     }
 
@@ -48,7 +48,7 @@ private:
     }
 
     nullkick::KickShaperProcessor fDsp;
-    float fV[nullkick::kNumSliders];
+    double fV[nullkick::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new KickShaperModule(); }

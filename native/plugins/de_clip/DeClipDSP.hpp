@@ -99,10 +99,11 @@ private:
         double t = 0.0;
         for (int i = 0; i < int(m); ++i)
         {
-            double v = -(t + 1.0) * (t - m) * (t - m - 1.0) / d0 * a0
-                       + (t + 2.0) * (t - m) * (t - m - 1.0) / d1 * a1
-                       - (t + 2.0) * (t + 1.0) * (t - m - 1.0) / d1 * b0
-                       + (t + 2.0) * (t + 1.0) * (t - m) / d0 * b1;
+            // EEL2 grouping: a * b / c = a * (b / c), a + b - c = a + (b - c)
+            double v = -(t + 1.0) * (t - m) * ((t - m - 1.0) / d0) * a0
+                       + ((t + 2.0) * (t - m) * ((t - m - 1.0) / d1) * a1
+                          - (t + 2.0) * (t + 1.0) * ((t - m - 1.0) / d1) * b0)
+                       + (t + 2.0) * (t + 1.0) * ((t - m) / d0) * b1;
             v = sg * std::min(std::max(v * sg, fThr), fThr * 4.0);
             y[(s + i) % kRing] = v;
             t += 1.0;

@@ -6,9 +6,12 @@
 // audio input, played by MIDI) are translated the same way and listed apart in index.json
 // ("instruments"), so a host that only knows effects does not offer them as effects; so are the
 // MIDI effects (category MIDI: MIDI in, MIDI out, the audio passes through), listed as "midi".
+// It also writes web/fx/params.json, the parameter map of every plugin across its forms
+// (web/tools/params.js, web/STATE_FORMATS.md).
 "use strict";
 var fs = require("fs"), path = require("path");
 var T = require("./eel2js.js");
+var P = require("./params.js");
 
 var root = path.resolve(__dirname, "../..");
 var src = path.join(root, "DATA/Effects/null_jsfx");
@@ -32,7 +35,7 @@ function isMidi(file) { return /^\/\/category: MIDI$/m.test(fs.readFileSync(file
 function build() {
   var files = {};
   var ids = fs.readdirSync(src).filter(function (f) { return /\.jsfx$/.test(f); }).map(function (f) { return f.replace(/\.jsfx$/, ""); }).sort();
-  var index = [], instruments = [], midi = [];
+  var index = [], instruments = [], midi = [], kinds = {};
   ids.forEach(function (id) {
     var gfxFile = path.join(src, "gfx", id + "_gfx.jsfx");
     var hasGfx = fs.existsSync(gfxFile);
@@ -40,6 +43,7 @@ function build() {
     var r = T.translate(hasGfx ? gfxFile : path.join(src, id + ".jsfx"), { id: id, share: SHARE[id] });
     files[id + ".js"] = r.code;
     var plain = path.join(src, id + ".jsfx");
+    kinds[id] = isInstrument(plain) ? "instrument" : isMidi(plain) ? "midi" : "effect";
     (isInstrument(plain) ? instruments : isMidi(plain) ? midi : index).push({
       id: id, name: r.meta.name, category: r.meta.category, tags: r.meta.tags,
       gfx: r.meta.gfx ? [r.meta.gfx.w, r.meta.gfx.h] : null,
@@ -57,6 +61,7 @@ function build() {
   var all = { version: "2.0", effects: index, instruments: instruments };
   if (midi.length) all.midi = midi;
   files["index.json"] = JSON.stringify(all, null, 1) + "\n";
+  files["params.json"] = P.build(root, kinds, T);
   return files;
 }
 
@@ -73,10 +78,10 @@ if (check) {
     console.error("web/fx is out of date: " + stale.concat(extra).join(", ") + "\nRun: node web/tools/build.js");
     process.exit(1);
   }
-  console.log("web/fx is up to date (" + (Object.keys(files).length - 1) + " plugins)");
+  console.log("web/fx is up to date (" + (Object.keys(files).length - 2) + " plugins)");
 } else {
   if (!fs.existsSync(out)) fs.mkdirSync(out, { recursive: true });
   stale.forEach(function (name) { fs.writeFileSync(path.join(out, name), files[name]); });
   extra.forEach(function (name) { fs.unlinkSync(path.join(out, name)); });
-  console.log("wrote " + stale.length + " file(s), removed " + extra.length + "; " + (Object.keys(files).length - 1) + " plugins");
+  console.log("wrote " + stale.length + " file(s), removed " + extra.length + "; " + (Object.keys(files).length - 2) + " plugins");
 }

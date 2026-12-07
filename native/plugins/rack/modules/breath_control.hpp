@@ -18,7 +18,7 @@ public:
     BreathControlModule()
     {
         for (uint32_t i = 0; i < nullbreath::kNumSliders; ++i)
-            fV[i] = nullbreath::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullbreath::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullbreath::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullbreath::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     void update() { fDsp.setParams(fV[0], fV[1], fV[2], fV[3]); }
 
     nullbreath::BreathProcessor fDsp;
-    float fV[nullbreath::kNumSliders];
+    double fV[nullbreath::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new BreathControlModule(); }

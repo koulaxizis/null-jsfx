@@ -18,7 +18,7 @@ public:
     FlangerModule()
     {
         for (uint32_t i = 0; i < nullflanger::kNumSliders; ++i)
-            fV[i] = nullflanger::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullflanger::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullflanger::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullflanger::kSliders[index], v);
         update();
     }
 
@@ -58,7 +58,7 @@ private:
     }
 
     nullflanger::FlangerProcessor fDsp;
-    float fV[nullflanger::kNumSliders];
+    double fV[nullflanger::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new FlangerModule(); }

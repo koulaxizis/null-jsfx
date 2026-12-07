@@ -177,14 +177,14 @@ inline void halfbandDesign(double* e, double* d, int taps, double beta) noexcept
         const double dd = 2.0 * i - c;
         const double a = std::fabs(dd);
         const double sg = (int((a - 1.0) / 2.0) % 2) ? -1.0 : 1.0;
-        const double r = 2.0 * dd / (taps - 1);
+        const double r = 2.0 * (dd / (taps - 1));
         const double w = besselI0(beta * std::sqrt(std::max(0.0, 1.0 - r * r))) / besselI0(beta);
         d[i] = sg / (kPi * a) * w;
         s += d[i];
     }
     for (int i = 0; i < n; ++i)
     {
-        d[i] = 0.5 * d[i] / s;
+        d[i] = 0.5 * (d[i] / s);
         e[i] = 2.0 * d[i];
     }
 }
@@ -273,7 +273,7 @@ public:
         fOsPrev = -1;
         fPw = 0;
         fDw = 0;
-        fDcR = std::exp(-2.0 * kPi * 10.0 / sr);
+        fDcR = std::exp(-2.0 * kPi * (10.0 / sr));
         for (Channel* c : { &fL, &fR })
             c->dcx = c->dcy = c->x1 = c->x2 = c->y1 = c->y2 = 0.0;
     }
@@ -289,13 +289,13 @@ public:
         fGout = std::pow(10.0, p.output / 20.0);
         buildTable(shp <= 0 ? p.points : kShapePoints[std::min(shp, kNumShapes - 1)], fTp);
         fToneOn = p.tone < 20000.0;
-        const double w0 = 2.0 * kPi * std::min(p.tone, 0.45 * fSr) / fSr;
+        const double w0 = 2.0 * kPi * (std::min(p.tone, 0.45 * fSr) / fSr);
         const double cw = std::cos(w0);
         const double al = std::sin(w0) / (2.0 * 0.7071067811865476);
         const double a0 = 1.0 + al;
         fB0 = (1.0 - cw) / 2.0 / a0;
         fB1 = (1.0 - cw) / a0;
-        fA1 = -2.0 * cw / a0;
+        fA1 = -2.0 * (cw / a0);
         fA2 = (1.0 - al) / a0;
         const int os = p.oversampling;
         fOsf = os <= 0 ? 1 : os == 1 ? 2 : 4;
@@ -402,7 +402,7 @@ private:
         y = c.dcy;
         if (fToneOn)
         {
-            const double t = fB0 * y + fB1 * c.x1 + fB0 * c.x2 - fA1 * c.y1 - fA2 * c.y2;
+            const double t = fB0 * y + fB1 * c.x1 + (fB0 * c.x2 - fA1 * c.y1 - fA2 * c.y2);
             c.x2 = c.x1;
             c.x1 = y;
             c.y2 = c.y1;

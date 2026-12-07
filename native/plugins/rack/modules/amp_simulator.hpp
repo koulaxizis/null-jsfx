@@ -20,7 +20,7 @@ public:
     AmpSimulatorModule()
     {
         for (uint32_t i = 0; i < nullamp::kNumSliders; ++i)
-            fV[i] = nullamp::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullamp::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullamp::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullamp::kSliders[index], v);
         update();
     }
 
@@ -53,7 +53,7 @@ private:
     }
 
     nullamp::AmpSimulatorProcessor fDsp;
-    float fV[nullamp::kNumSliders];
+    double fV[nullamp::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new AmpSimulatorModule(); }

@@ -30,14 +30,14 @@ inline Coeffs coeffsFor(double amount, double sr) noexcept
     c.f = std::fmin(16000.0 - 6000.0 * t, 0.45 * sr);
     c.gdb = 9.0 * t;
     const double A = std::pow(10.0, c.gdb / 40.0);
-    const double w = 2.0 * kPi * c.f / sr;
+    const double w = 2.0 * kPi * (c.f / sr);
     const double cw = std::cos(w);
     const double sa = std::sqrt(A) * std::sin(w) * std::sqrt((A + 1.0 / A) * (1.0 / 0.5 - 1.0) + 2.0);
     const double a0 = (A + 1.0) - (A - 1.0) * cw + sa;
-    c.b0 = A * ((A + 1.0) + (A - 1.0) * cw + sa) / a0;
-    c.b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cw) / a0;
-    c.b2 = A * ((A + 1.0) + (A - 1.0) * cw - sa) / a0;
-    c.a1 = 2.0 * ((A - 1.0) - (A + 1.0) * cw) / a0;
+    c.b0 = A * (((A + 1.0) + (A - 1.0) * cw + sa) / a0);
+    c.b1 = -2.0 * A * (((A - 1.0) + (A + 1.0) * cw) / a0);
+    c.b2 = A * (((A + 1.0) + ((A - 1.0) * cw - sa)) / a0);
+    c.a1 = 2.0 * (((A - 1.0) - (A + 1.0) * cw) / a0);
     c.a2 = ((A + 1.0) - (A - 1.0) * cw - sa) / a0;
     return c;
 }
@@ -45,7 +45,7 @@ inline Coeffs coeffsFor(double amount, double sr) noexcept
 // the shelf's response in dB at frequency f (air_db in air_gfx.jsfx)
 inline double magnitudeDb(const Coeffs& c, double f, double sr) noexcept
 {
-    const double w = 2.0 * kPi * std::fmin(f, sr * 0.499) / sr;
+    const double w = 2.0 * kPi * (std::fmin(f, sr * 0.499) / sr);
     const double c1 = std::cos(w), s1 = std::sin(w), c2 = std::cos(2.0 * w), s2 = std::sin(2.0 * w);
     const double nr = c.b0 + c.b1 * c1 + c.b2 * c2, ni = -(c.b1 * s1 + c.b2 * s2);
     const double dr = 1.0 + c.a1 * c1 + c.a2 * c2, di = -(c.a1 * s1 + c.a2 * s2);
@@ -67,10 +67,10 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double xl = inL[i], xr = inR[i];
-            const double yl = c.b0 * xl + c.b1 * fXl1 + c.b2 * fXl2 - c.a1 * fYl1 - c.a2 * fYl2;
+            const double yl = c.b0 * xl + c.b1 * fXl1 + (c.b2 * fXl2 - c.a1 * fYl1 - c.a2 * fYl2);
             fXl2 = fXl1; fXl1 = xl;
             fYl2 = fYl1; fYl1 = yl;
-            const double yr = c.b0 * xr + c.b1 * fXr1 + c.b2 * fXr2 - c.a1 * fYr1 - c.a2 * fYr2;
+            const double yr = c.b0 * xr + c.b1 * fXr1 + (c.b2 * fXr2 - c.a1 * fYr1 - c.a2 * fYr2);
             fXr2 = fXr1; fXr1 = xr;
             fYr2 = fYr1; fYr1 = yr;
             outL[i] = static_cast<T>(yl);

@@ -104,8 +104,8 @@ public:
         rInc = 1 / ((pipe ? 0.08 : 0.006) * sr);
         sInc = 1 / (0.0015 * sr);
         exC = 1 - std::exp(-1 / (0.01 * sr));
-        xc = std::exp(-2 * kPi * 800 / sr);
-        const double cg = std::tan(kPi * 2500 / sr), ck = 1 / 0.8;
+        xc = std::exp(-2 * kPi * (800 / sr));
+        const double cg = std::tan(kPi * (2500 / sr)), ck = 1 / 0.8;
         cA1 = 1 / (1 + cg * (cg + ck));
         cA2 = cg * cA1;
         cA3 = cg * cA2;
@@ -214,7 +214,7 @@ private:
     {
         VN[v] = n; VG[v] = 1; VPEND[v] = -1;
         VE[v] = 0; VPH[v] = 0;
-        VDT[v] = 440 * std::pow(2.0, (n - 81) / 12) / fSr;
+        VDT[v] = 440 * (std::pow(2.0, (n - 81) / 12) / fSr);
         VPK[v] = perc; VPE[v] = 1;
         VCE[v] = 1;
         age += 1;
@@ -444,7 +444,7 @@ private:
             vbW = 0;
 
         x = std::max(-3.0, std::min(3.0, x * drive));
-        x = x * (27 + x * x) / (27 + 9 * x * x) * drvN;
+        x = x * ((27 + x * x) / (27 + 9 * x * x)) * drvN;
 
         const double sr = fSr;
         lp1 = (1 - xc) * x + xc * lp1;

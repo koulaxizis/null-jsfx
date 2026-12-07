@@ -25,7 +25,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'B', 'i', 'n'); }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     void onActivate() override { init(getSampleRate()); }
 
@@ -45,7 +45,7 @@ private:
 
     void update()
     {
-        float v[nullbp::kNumSliders];
+        double v[nullbp::kNumSliders];
         for (uint32_t i = 0; i < nullbp::kNumSliders; ++i)
             v[i] = value(i);
         nullbp::apply(fDsp, v);

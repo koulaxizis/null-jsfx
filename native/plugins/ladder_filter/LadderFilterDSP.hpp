@@ -55,7 +55,7 @@ inline Coeffs coeffs(double sr, double cutoff, double reso, double drivePct, int
 // display: the small-signal response in dB at f (lf_db in the GFX)
 inline double responseDb(const Coeffs& c, double f, double sr) noexcept
 {
-    const double w = 2 * kPi * std::min(f, sr * 0.499) / sr;
+    const double w = 2 * kPi * (std::min(f, sr * 0.499) / sr);
     const double cw = std::cos(w), sw = std::sin(w), g = c.wg;
     const double nr = g * (1 + cw), ni = -g * sw;
     const double dr = (1 + g) - (1 - g) * cw, di = (1 - g) * sw;
@@ -69,7 +69,7 @@ inline double responseDb(const Coeffs& c, double f, double sr) noexcept
     const double qr = c.mode == 0 ? pr : er, qi = c.mode == 0 ? pi : ei;
     const double mr = 1 + c.k * pr, mi = c.k * pi;
     const double gg = c.drive * c.outGain;
-    return 10 * std::log10(std::max(c.comp * c.comp * (qr * qr + qi * qi) / (mr * mr + mi * mi) * gg * gg, 1e-10));
+    return 10 * std::log10(std::max(c.comp * c.comp * ((qr * qr + qi * qi) / (mr * mr + mi * mi)) * gg * gg, 1e-10));
 }
 
 class LadderProcessor {
@@ -165,13 +165,13 @@ private:
         double u = (x * c.comp - c.k * S) / (1 + c.k * c.G4);
         // soft saturation inside the loop (tanh approximation)
         u = std::max(-3.0, std::min(3.0, u));
-        u = u * (27 + u * u) / (27 + 9 * u * u);
+        u = u * ((27 + u * u) / (27 + 9 * u * u));
         double v;
         v = (u - s.s1) * c.G;  const double y1 = v + s.s1; s.s1 = y1 + v;
         v = (y1 - s.s2) * c.G; const double y2 = v + s.s2; s.s2 = y2 + v;
         v = (y2 - s.s3) * c.G; const double y3 = v + s.s3; s.s3 = y3 + v;
         v = (y3 - s.s4) * c.G; const double y4 = v + s.s4; s.s4 = y4 + v;
-        return c.mode == 0 ? y4 : u - 4 * y1 + 6 * y2 - 4 * y3 + y4;
+        return c.mode == 0 ? y4 : u - 4 * y1 + (6 * y2 - 4 * y3) + y4;
     }
 
     double fSr = 48000.0;

@@ -26,7 +26,7 @@ struct Coefs {
 // high pass, notch, band pass (0 dB peak), all pass
 inline Coefs design(double freq, double gain, double q, int type, double sr) noexcept
 {
-    const double w = 2.0 * M_PI * std::min(freq, sr * 0.49) / sr;
+    const double w = 2.0 * M_PI * (std::min(freq, sr * 0.49) / sr);
     const double c = std::cos(w), s = std::sin(w);
     const double al = s / (2.0 * std::max(q, 0.05));
     const double A = std::pow(10.0, gain / 40.0), sq = std::sqrt(A);
@@ -40,12 +40,12 @@ inline Coefs design(double freq, double gain, double q, int type, double sr) noe
         k.b2 = A * ((A + 1) - (A - 1) * c - 2 * sq * al);
         a0 = (A + 1) + (A - 1) * c + 2 * sq * al;
         k.a1 = -2 * ((A - 1) + (A + 1) * c);
-        k.a2 = (A + 1) + (A - 1) * c - 2 * sq * al;
+        k.a2 = (A + 1) + ((A - 1) * c - 2 * sq * al);
         break;
     case 1:
         k.b0 = A * ((A + 1) + (A - 1) * c + 2 * sq * al);
         k.b1 = -2 * A * ((A - 1) + (A + 1) * c);
-        k.b2 = A * ((A + 1) + (A - 1) * c - 2 * sq * al);
+        k.b2 = A * ((A + 1) + ((A - 1) * c - 2 * sq * al));
         a0 = (A + 1) - (A - 1) * c + 2 * sq * al;
         k.a1 = 2 * ((A - 1) - (A + 1) * c);
         k.a2 = (A + 1) - (A - 1) * c - 2 * sq * al;
@@ -113,7 +113,7 @@ struct EqSetup {
     // the whole EQ at f Hz in dB (the GFX's pe_total)
     double responseDb(double f, double sr) const noexcept
     {
-        const double w = 2.0 * M_PI * std::min(f, sr * 0.4999) / sr;
+        const double w = 2.0 * M_PI * (std::min(f, sr * 0.4999) / sr);
         double db = 0.0;
         for (int i = 0; i < kBands; ++i)
             if (active[i])
@@ -145,10 +145,10 @@ public:
                     continue;
                 const Coefs& k = fS.k[i];
                 double* z = fZ[i]; // xl1 xl2 yl1 yl2 xr1 xr2 yr1 yr2
-                double y = k.b0 * l + k.b1 * z[0] + k.b2 * z[1] - k.a1 * z[2] - k.a2 * z[3];
+                double y = k.b0 * l + k.b1 * z[0] + (k.b2 * z[1] - k.a1 * z[2] - k.a2 * z[3]);
                 z[1] = z[0]; z[0] = l; z[3] = z[2]; z[2] = y;
                 l = y;
-                y = k.b0 * r + k.b1 * z[4] + k.b2 * z[5] - k.a1 * z[6] - k.a2 * z[7];
+                y = k.b0 * r + k.b1 * z[4] + (k.b2 * z[5] - k.a1 * z[6] - k.a2 * z[7]);
                 z[5] = z[4]; z[4] = r; z[7] = z[6]; z[6] = y;
                 r = y;
             }

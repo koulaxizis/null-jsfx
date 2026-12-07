@@ -5584,6 +5584,7 @@ static const LogSlider kLogSliders[] = {
     { "resonator", 3 },
     { "reverb", 6 },
     { "reverb", 7 },
+    { "sample_keys", 6 },
     { "sampler", 4 },
     { "sampler", 5 },
     { "sampler", 7 },

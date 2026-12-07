@@ -43,7 +43,7 @@ public:
         const int mode = int(std::lround(s[5]));
         fMix = s[7] / 100.0;
 
-        const double w = 2.0 * M_PI * std::min(s[6], fSr * 0.45) / fSr;
+        const double w = 2.0 * M_PI * (std::min(s[6], fSr * 0.45) / fSr);
         const double cs = std::cos(w);
         const double alpha = std::sin(w) / (2.0 * 0.707);
         const double n = 1.0 / (1.0 + alpha);
@@ -80,11 +80,11 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double xl = inL[i], xr = inR[i];
-            fPhase += 2.0 * M_PI * fRate / fSr;
+            fPhase += 2.0 * M_PI * (fRate / fSr);
             if (fPhase >= 2.0 * M_PI)
                 fPhase -= 2.0 * M_PI;
-            const double dl = std::max(1.0, (fDelMs + std::sin(fPhase) * fDepth) * fSr / 1000.0);
-            const double dr = std::max(1.0, (fDelMs + std::cos(fPhase) * fDepth) * fSr / 1000.0);
+            const double dl = std::max(1.0, (fDelMs + std::sin(fPhase) * fDepth) * (fSr / 1000.0));
+            const double dr = std::max(1.0, (fDelMs + std::cos(fPhase) * fDepth) * (fSr / 1000.0));
 
             double wl = biquad(fL, tap(bl, dl));
             double wr = biquad(fR, tap(br, dr));
@@ -120,7 +120,7 @@ private:
 
     double biquad(Biquad& s, double x) const noexcept
     {
-        const double y = fB0 * x + fB1 * s.x1 + fB2 * s.x2 - fA1 * s.y1 - fA2 * s.y2;
+        const double y = fB0 * x + fB1 * s.x1 + (fB2 * s.x2 - fA1 * s.y1 - fA2 * s.y2);
         s.x2 = s.x1; s.x1 = x;
         s.y2 = s.y1; s.y1 = y;
         return y;
@@ -131,7 +131,7 @@ private:
         double d = x * (1.0 + fDist * 3.0);
         d = std::max(-3.0, std::min(3.0, d));
         const double d2 = d * d;
-        return d * (27.0 + d2) / (27.0 + 9.0 * d2) / (1.0 + fDist);
+        return d * ((27.0 + d2) / (27.0 + 9.0 * d2) / (1.0 + fDist));
     }
 
     double fSr = 48000.0;

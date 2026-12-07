@@ -33,7 +33,7 @@ inline Coeffs coeffsFor(double slider, double srate) noexcept
     fc = std::fmin(fc, srate * 0.45);
     c.fc = fc;
     c.q = 0.707 + d * 1.5;
-    c.g = std::tan(kPi * fc / srate);
+    c.g = std::tan(kPi * (fc / srate));
     c.k = 1.0 / c.q;
     c.a1 = 1.0 / (1.0 + c.g * (c.g + c.k));
     c.a2 = c.g * c.a1;
@@ -48,7 +48,7 @@ inline double magnitudeDb(double f, double slider, double srate) noexcept
     const Coeffs c = coeffsFor(slider, srate);
     if (c.mode == 0)
         return 0.0;
-    const double om = std::tan(kPi * std::fmin(f, srate * 0.499) / srate) / c.g;
+    const double om = std::tan(kPi * (std::fmin(f, srate * 0.499) / srate)) / c.g;
     const double re = 1.0 - om * om, im = c.k * om;
     const double den = re * re + im * im;
     const double num = c.mode < 0 ? 1.0 : om * om * om * om;

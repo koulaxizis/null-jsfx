@@ -77,7 +77,7 @@ public:
         }
         else if (fP.signal == 4)
         {
-            x = fPlN < fPlLen ? 0.5 - 0.5 * std::cos(2.0 * kPi * fPlN / fPlLen) : 0.0;
+            x = fPlN < fPlLen ? 0.5 - 0.5 * std::cos(2.0 * kPi * (fPlN / fPlLen)) : 0.0;
             fPlN += 1.0;
             if (fPlN >= fPlEvery)
                 fPlN = 0.0;

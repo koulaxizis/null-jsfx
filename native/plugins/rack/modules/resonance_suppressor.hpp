@@ -20,7 +20,7 @@ public:
     ResonanceSuppressorModule()
     {
         for (uint32_t i = 0; i < nullrsp::kNumSliders; ++i)
-            fV[i] = nullrsp::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullrsp::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullrsp::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullrsp::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nullrsp::ResonanceSuppressorProcessor fDsp;
-    float fV[nullrsp::kNumSliders];
+    double fV[nullrsp::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ResonanceSuppressorModule(); }

@@ -29,21 +29,21 @@ struct Bell {
 
     void set(double sr, double freq, double q, double gain)
     {
-        const double w = 2.0 * M_PI * freq / sr, c = std::cos(w), al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * M_PI * (freq / sr), c = std::cos(w), al = std::sin(w) / (2.0 * q);
         const double A = std::pow(10.0, gain / 40.0);
         const double a0 = 1.0 + al / A;
-        b0 = (1.0 + al * A) / a0; b1 = -2.0 * c / a0; b2 = (1.0 - al * A) / a0;
-        a1 = -2.0 * c / a0; a2 = (1.0 - al / A) / a0;
+        b0 = (1.0 + al * A) / a0; b1 = -2.0 * (c / a0); b2 = (1.0 - al * A) / a0;
+        a1 = -2.0 * (c / a0); a2 = (1.0 - al / A) / a0;
     }
     double l(double x)
     {
-        const double y = b0 * x + b1 * xl1 + b2 * xl2 - a1 * yl1 - a2 * yl2;
+        const double y = b0 * x + b1 * xl1 + (b2 * xl2 - a1 * yl1 - a2 * yl2);
         xl2 = xl1; xl1 = x; yl2 = yl1; yl1 = y;
         return y;
     }
     double r(double x)
     {
-        const double y = b0 * x + b1 * xr1 + b2 * xr2 - a1 * yr1 - a2 * yr2;
+        const double y = b0 * x + b1 * xr1 + (b2 * xr2 - a1 * yr1 - a2 * yr2);
         xr2 = xr1; xr1 = x; yr2 = yr1; yr1 = y;
         return y;
     }
@@ -51,7 +51,7 @@ struct Bell {
     // magnitude at f Hz (for the display)
     double mag(double f, double sr) const
     {
-        const std::complex<double> z1 = std::polar(1.0, -2.0 * M_PI * f / sr), z2 = z1 * z1;
+        const std::complex<double> z1 = std::polar(1.0, -2.0 * M_PI * (f / sr)), z2 = z1 * z1;
         return std::abs((b0 + b1 * z1 + b2 * z2) / (1.0 + a1 * z1 + a2 * z2));
     }
 };
@@ -62,7 +62,7 @@ inline double tailDb(const Params& p, double t)
 {
     const double ds = p.decayMs / 1000.0;
     double tail = t < 0.02 ? 1.0 : std::exp(-(t - 0.02) / ds);
-    tail = tail + (1.0 - tail) * (ds - 0.05) / 0.45 * 0.9;
+    tail = tail + (1.0 - tail) * ((ds - 0.05) / 0.45) * 0.9;
     return 20.0 * std::log10(std::max(tail, 1e-7)) + p.attackDb * std::max(0.0, 1.0 - t / 0.015);
 }
 
@@ -104,7 +104,7 @@ public:
             fSlow = lev > fSlow ? fSa * fSlow + (1.0 - fSa) * lev : fSr_ * fSlow + (1.0 - fSr_) * lev;
 
             const double trans = fFast > 0.000001 ? std::max(0.0, std::min(1.0, (fFast - fSlow) / fFast)) : 0.0;
-            const double g = std::pow(10.0, fP.attackDb * trans / 20.0);
+            const double g = std::pow(10.0, fP.attackDb * (trans / 20.0));
 
             if (fArmed && trans > 0.5 && fFast > 0.01)
             {
@@ -115,7 +115,7 @@ public:
                 fArmed = true;
             fT += 1.0 / fSr;
             double tail = fT < 0.02 ? 1.0 : std::exp(-(fT - 0.02) / fDecay);
-            tail = tail + (1.0 - tail) * (fDecay - 0.05) / 0.45 * 0.9;
+            tail = tail + (1.0 - tail) * ((fDecay - 0.05) / 0.45) * 0.9;
 
             outL[i] = static_cast<T>(l * g * tail * fOut);
             outR[i] = static_cast<T>(r * g * tail * fOut);

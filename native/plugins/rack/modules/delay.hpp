@@ -20,7 +20,7 @@ public:
     DelayModule()
     {
         for (uint32_t i = 0; i < nulldelay::kNumSliders; ++i)
-            fV[i] = nulldelay::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulldelay::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nulldelay::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulldelay::kSliders[index], v);
         update();
     }
 
@@ -54,7 +54,7 @@ private:
     }
 
     nulldelay::DelayProcessor fDsp;
-    float fV[nulldelay::kNumSliders];
+    double fV[nulldelay::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new DelayModule(); }

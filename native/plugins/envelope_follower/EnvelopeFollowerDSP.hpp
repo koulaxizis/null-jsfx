@@ -49,7 +49,7 @@ public:
     {
         const double lev = std::max(std::fabs(l), std::fabs(r)) * fSens;
         fEnv = lev > fEnv ? fAtt * fEnv + (1.0 - fAtt) * lev : fRel * fEnv + (1.0 - fRel) * lev;
-        double e = fEnv > 0.004 ? std::min(1.0, 1.0 + std::log10(fEnv) * 20.0 / 48.0) : 0.0;
+        double e = fEnv > 0.004 ? std::min(1.0, 1.0 + std::log10(fEnv) * (20.0 / 48.0)) : 0.0;
         e = std::max(0.0, e);
         if (fDown)
             e = 1.0 - e;
@@ -64,7 +64,7 @@ public:
         else
         {
             fFc = std::min(fLo * std::pow(fHi / fLo, e), fSr * 0.45);
-            const double g = std::tan(3.141592653589793 * fFc / fSr);
+            const double g = std::tan(3.141592653589793 * (fFc / fSr));
             fA1 = 1.0 / (1.0 + g * (g + fK));
             fA2 = g * fA1;
             fA3 = g * fA2;

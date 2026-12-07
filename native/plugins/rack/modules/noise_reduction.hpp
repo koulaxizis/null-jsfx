@@ -27,7 +27,7 @@ public:
     NoiseReductionModule()
     {
         for (uint32_t i = 0; i < nullnr::kNumModuleSliders; ++i)
-            fV[i] = nullnr::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullnr::kSliders[i].def);
         fDsp.setSnapshot(&fSnap);
     }
 
@@ -55,7 +55,7 @@ public:
     {
         if (index >= nullnr::kNumModuleSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullnr::kSliders[index], v);
         update();
     }
 
@@ -86,7 +86,7 @@ private:
     nullnr::ProfileSnapshot fSnap;
     nulljsfx::Mailbox<nullnr::Profiles> fMail;
     nullnr::Profiles fMsg; // what was last posted (loadData, off the audio thread)
-    float fV[nullnr::kNumModuleSliders];
+    double fV[nullnr::kNumModuleSliders];
 };
 
 inline nulljsfx::Module* create() { return new NoiseReductionModule(); }

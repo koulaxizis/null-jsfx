@@ -42,13 +42,13 @@ struct Derived {
     void compute(const Params& p, double sr)
     {
         lat = int(std::ceil(sr * 0.01)) + 1;
-        d = p.delayMs * sr / 1000.0 + p.fine;
+        d = p.delayMs * (sr / 1000.0) + p.fine;
         il = p.invL ? -1.0 : 1.0;
         ir = p.invR ? -1.0 : 1.0;
         rot = p.rotation > 0.0 && p.rotation < 360.0;
         if (rot)
         {
-            t = std::tan(kPi * std::min(p.focus, sr * 0.45) / sr) / std::tan(p.rotation * kPi / 720.0);
+            t = std::tan(kPi * (std::min(p.focus, sr * 0.45) / sr)) / std::tan(p.rotation * (kPi / 720.0));
             a = (t - 1.0) / (t + 1.0);
         }
         dl = std::max(0.0, -d);
@@ -60,11 +60,11 @@ struct Derived {
 // the phase of the moved signal against its reference at f Hz in degrees, -180..180 (display)
 inline double phaseDeg(const Params& p, const Derived& v, double sr, double f)
 {
-    double ph = -360.0 * f * v.d / sr;
+    double ph = -360.0 * f * (v.d / sr);
     if (v.rot)
     {
-        const double t = std::tan(kPi * std::min(f, sr * 0.4999) / sr);
-        ph -= 4.0 * std::atan(t / v.t) * 180.0 / kPi;
+        const double t = std::tan(kPi * (std::min(f, sr * 0.4999) / sr));
+        ph -= 4.0 * std::atan(t / v.t) * (180.0 / kPi);
     }
     if (p.sidechain ? v.il < 0.0 : v.il != v.ir)
         ph += 180.0;
@@ -159,7 +159,7 @@ private:
         double x1 = 0.0, y1 = 0.0;
         double run(double x, double a)
         {
-            const double y = a * x + x1 - a * y1;
+            const double y = a * x + (x1 - a * y1);
             x1 = x;
             y1 = y;
             return y;
@@ -179,7 +179,7 @@ private:
         const double y1 = buf[(fWp - n + 16383) & 16383];
         const double y2 = buf[(fWp - n + 16382) & 16383];
         const double c1 = 0.5 * (y1 - ym1);
-        const double c2 = ym1 - 2.5 * y0 + 2.0 * y1 - 0.5 * y2;
+        const double c2 = ym1 - 2.5 * y0 + (2.0 * y1 - 0.5 * y2);
         const double c3 = 0.5 * (y2 - ym1) + 1.5 * (y0 - y1);
         return ((c3 * f + c2) * f + c1) * f + y0;
     }
@@ -198,7 +198,7 @@ struct Correlation {
     void setup(double sr)
     {
         k = 1.0 - std::exp(-1.0 / (0.3 * sr));
-        lk = 1.0 - std::exp(-2.0 * kPi * 150.0 / sr);
+        lk = 1.0 - std::exp(-2.0 * kPi * (150.0 / sr));
         la = lb = ab = aa = bb = lab = laa = lbb = 0.0;
     }
     void push(double a, double b)

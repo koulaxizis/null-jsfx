@@ -20,7 +20,7 @@ public:
     HitLayerModule()
     {
         for (uint32_t i = 0; i < nullhitlayer::kNumSliders; ++i)
-            fV[i] = nullhitlayer::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullhitlayer::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullhitlayer::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullhitlayer::kSliders[index], v);
         update();
     }
 
@@ -62,7 +62,7 @@ private:
     }
 
     nullhitlayer::HitLayerProcessor fDsp;
-    float fV[nullhitlayer::kNumSliders];
+    double fV[nullhitlayer::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new HitLayerModule(); }

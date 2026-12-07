@@ -3,7 +3,8 @@
 #   1. web/fx is up to date with DATA/ (node web/tools/build.js --check)
 #   2. runtime checks (node --test web/test/*.test.js)
 #   3. null test: every translated effect against the JSFX in ysfx, sample by sample
-# Builds ysfx (through tests/run.sh's settings) and web/test/render_ref.cpp once.
+# Builds ysfx (through tests/run.sh's settings), web/test/render_ref.cpp and
+# web/test/decode_audio.cpp once.
 # Usage: web/test/run.sh [plugin.jsfx ...]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -28,6 +29,10 @@ if [ ! -f "$build/ysfx/build/libysfx.a" ] || ! cmp -s "$patch" "$build/ysfx/.nul
 fi
 if [ ! -x "$build/render_ref" ] || [ "$here/render_ref.cpp" -nt "$build/render_ref" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/render_ref" ]; then
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/render_ref.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/render_ref"
+fi
+
+if [ ! -x "$build/decode_audio" ] || [ "$here/decode_audio.cpp" -nt "$build/decode_audio" ] || [ "$root/native/plugins/sampler/SamplerRead.hpp" -nt "$build/decode_audio" ]; then
+  g++ -O2 -std=c++17 "$here/decode_audio.cpp" -o "$build/decode_audio"
 fi
 
 node "$root/web/tools/build.js" --check

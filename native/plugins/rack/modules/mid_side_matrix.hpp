@@ -20,7 +20,7 @@ public:
     MidSideMatrixModule()
     {
         for (uint32_t i = 0; i < nullmidside::kNumSliders; ++i)
-            fV[i] = nullmidside::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullmidside::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullmidside::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullmidside::kSliders[index], v);
         update();
     }
 
@@ -50,7 +50,7 @@ private:
     }
 
     nullmidside::MidSideProcessor fDsp;
-    float fV[nullmidside::kNumSliders];
+    double fV[nullmidside::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new MidSideMatrixModule(); }

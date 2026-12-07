@@ -33,18 +33,18 @@ public:
         fSr = sr;
         fDec = std::max(1.0, std::ceil(sr / 12000));
         fFsd = sr / fDec;
-        double w = 2 * M_PI * std::min(0.4 * fFsd, 0.45 * sr) / sr;
+        double w = 2 * M_PI * (std::min(0.4 * fFsd, 0.45 * sr) / sr);
         double al = std::sin(w) / (2 * 0.7071067811865476), cs = std::cos(w);
         fDb0 = (1 - cs) / 2 / (1 + al); fDb1 = (1 - cs) / (1 + al); fDb2 = fDb0;
-        fDa1 = -2 * cs / (1 + al); fDa2 = (1 - al) / (1 + al);
-        w = 2 * M_PI * std::min(200.0, 0.45 * sr) / sr;
+        fDa1 = -2 * (cs / (1 + al)); fDa2 = (1 - al) / (1 + al);
+        w = 2 * M_PI * (std::min(200.0, 0.45 * sr) / sr);
         al = std::sin(w) / (2 * 0.7071067811865476); cs = std::cos(w);
         fLb0 = (1 - cs) / 2 / (1 + al); fLb1 = (1 - cs) / (1 + al); fLb2 = fLb0;
-        fLa1 = -2 * cs / (1 + al); fLa2 = (1 - al) / (1 + al);
-        w = 2 * M_PI * std::min(5000.0, 0.45 * sr) / sr;
+        fLa1 = -2 * (cs / (1 + al)); fLa2 = (1 - al) / (1 + al);
+        w = 2 * M_PI * (std::min(5000.0, 0.45 * sr) / sr);
         al = std::sin(w) / (2 * 0.7071067811865476); cs = std::cos(w);
         fHb0 = (1 + cs) / 2 / (1 + al); fHb1 = -(1 + cs) / (1 + al); fHb2 = fHb0;
-        fHa1 = -2 * cs / (1 + al); fHa2 = (1 - al) / (1 + al);
+        fHa1 = -2 * (cs / (1 + al)); fHa2 = (1 - al) / (1 + al);
         fEf = 1 - std::exp(-1 / (0.005 * sr));
         fEs = 1 - std::exp(-1 / (0.1 * sr));
     }
@@ -136,7 +136,7 @@ public:
                 if (fF0[i] > 0)
                 {
                     v += 1;
-                    fHist[std::max(0, std::min(799, int(std::floor(120 * std::log(fF0[i] / 30) / std::log(2.0)))))] += 1;
+                    fHist[std::max(0, std::min(799, int(std::floor(120 * (std::log(fF0[i] / 30) / std::log(2.0))))))] += 1;
                 }
                 else if (fHi[i] >= kLearnConsHigh)
                     cons += 1;
@@ -211,7 +211,7 @@ private:
                     s += d * d;
                 }
                 sum += s;
-                fDif[t] = sum > 0 ? s * t / sum : 1;
+                fDif[t] = sum > 0 ? s * (t / sum) : 1;
             }
             int found = 0;
             int t = int(tmin);
@@ -230,7 +230,7 @@ private:
         {
             const double a = fDif[best - 1], b = fDif[best], c = fDif[best + 1];
             const double den = a - 2 * b + c;
-            const double off = den > 0 ? 0.5 * (a - c) / den : 0;
+            const double off = den > 0 ? 0.5 * ((a - c) / den) : 0;
             return fFsd / (best + off);
         }
         return 0;

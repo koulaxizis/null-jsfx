@@ -20,7 +20,7 @@ public:
     TransientShaperModule()
     {
         for (uint32_t i = 0; i < nulltransient::kNumSliders; ++i)
-            fV[i] = nulltransient::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulltransient::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nulltransient::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulltransient::kSliders[index], v);
         update();
     }
 
@@ -56,7 +56,7 @@ private:
     }
 
     nulltransient::TransientProcessor fDsp;
-    float fV[nulltransient::kNumSliders];
+    double fV[nulltransient::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new TransientShaperModule(); }

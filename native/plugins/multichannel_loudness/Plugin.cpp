@@ -36,7 +36,7 @@ protected:
     }
 
     // Bed sets the weights; any change of Reset clears the measurement (in run, on the audio thread)
-    void valueChanged(uint32_t index, float v) override
+    void valueChanged(uint32_t index, double v) override
     {
         if (index == 0)
             fDsp.setBed(int(std::lround(v)));

@@ -36,12 +36,12 @@ struct TiltGains {
 inline TiltGains gainsForAmount(double amount) noexcept
 {
     const double t = amount / 100.0;
-    return { std::pow(10.0, -t * kMaxDb / 20.0), std::pow(10.0, t * kMaxDb / 20.0) };
+    return { std::pow(10.0, -t * (kMaxDb / 20.0)), std::pow(10.0, t * (kMaxDb / 20.0)) };
 }
 
 inline double lowpassCoeff(double sampleRate) noexcept
 {
-    return std::exp(-2.0 * kPi * kPivotHz / sampleRate);
+    return std::exp(-2.0 * kPi * (kPivotHz / sampleRate));
 }
 
 // Magnitude (dB) of the tilt filter at frequency f for the given amount/sample rate.
@@ -50,14 +50,14 @@ inline double magnitudeDb(double f, double amount, double sampleRate) noexcept
 {
     const TiltGains g = gainsForAmount(amount);
     const double c = lowpassCoeff(sampleRate);
-    const double w = 2.0 * kPi * f / sampleRate;
+    const double w = 2.0 * kPi * (f / sampleRate);
     // denominator d = 1 - c e^{-jw}
     const double dr = 1.0 - c * std::cos(w);
     const double di = c * std::sin(w);
     const double dd = dr * dr + di * di;
     // LP = (1-c)/d = (1-c) * conj(d)/|d|^2
-    const double lr = (1.0 - c) * dr / dd;
-    const double li = -(1.0 - c) * di / dd;
+    const double lr = (1.0 - c) * (dr / dd);
+    const double li = -(1.0 - c) * (di / dd);
     const double hr = g.low * lr + g.high * (1.0 - lr);
     const double hi = g.low * li - g.high * li;
     return 10.0 * std::log10(hr * hr + hi * hi + 1e-300);

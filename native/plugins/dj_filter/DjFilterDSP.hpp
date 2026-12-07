@@ -35,7 +35,7 @@ inline double cutoff(double p, double sr) noexcept
 inline double responseDb(double f, double p, double sr) noexcept
 {
     const double d = std::fabs(p);
-    const double o = std::tan(kPi * std::min(f, sr * 0.4999) / sr) / std::tan(kPi * cutoff(p, sr) / sr);
+    const double o = std::tan(kPi * (std::min(f, sr * 0.4999) / sr)) / std::tan(kPi * (cutoff(p, sr) / sr));
     const double k1 = 1.0 / 0.5412;
     const double k2 = 1.0 / (1.3066 + 2.5 * d);
     const double dr = 1.0 - o * o;
@@ -43,8 +43,8 @@ inline double responseDb(double f, double p, double sr) noexcept
     const double pq = o * dr * (k1 + k2);
     const double nr = p < 0.0 ? 1.0 : o * o * o * o;
     const double den = std::max(pr * pr + pq * pq, 1e-20);
-    const double wr = nr * pr / den;
-    const double wi = 0.0 - nr * pq / den;
+    const double wr = nr * (pr / den);
+    const double wi = 0.0 - nr * (pq / den);
     const double m = std::min(1.0, d * 20.0);
     const double hr = 1.0 + (wr - 1.0) * m;
     const double hi = wi * m;
@@ -141,11 +141,11 @@ private:
     void coefs() noexcept
     {
         double d = std::max(0.0, -fPos);
-        double g = std::tan(kPi * std::min(20000.0 * std::pow(60.0 / 20000.0, d), fSr * 0.45) / fSr);
+        double g = std::tan(kPi * (std::min(20000.0 * std::pow(60.0 / 20000.0, d), fSr * 0.45) / fSr));
         fLp1.set(g, 0.5412);
         fLp2.set(g, 1.3066 + 2.5 * d);
         d = std::max(0.0, fPos);
-        g = std::tan(kPi * std::min(20.0 * std::pow(10000.0 / 20.0, d), fSr * 0.45) / fSr);
+        g = std::tan(kPi * (std::min(20.0 * std::pow(10000.0 / 20.0, d), fSr * 0.45) / fSr));
         fHp1.set(g, 0.5412);
         fHp2.set(g, 1.3066 + 2.5 * d);
         fMix = std::min(1.0, std::fabs(fPos) * 20.0);

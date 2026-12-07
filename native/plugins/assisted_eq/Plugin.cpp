@@ -44,7 +44,7 @@ protected:
         NullMultiPlugin::initAudioPort(input, index, port);
     }
 
-    void valueChanged(uint32_t index, float v) override
+    void valueChanged(uint32_t index, double v) override
     {
         fDsp.s[index] = nullassistedeq::sliderValue(index, v);
         fDsp.update();

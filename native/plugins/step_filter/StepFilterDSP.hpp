@@ -86,7 +86,7 @@ public:
     {
         // @block
         const double bpm = tempo > 0.0 ? tempo : 120.0;
-        fStepInc = bpm / 60.0 * fStepsPerBeat / fSr;
+        fStepInc = bpm / 60.0 * (fStepsPerBeat / fSr);
         if (playing)
             fStepPos = beatPos * fStepsPerBeat;
         const double n = double(fN);
@@ -109,7 +109,7 @@ public:
                 }
             }
             const double fc = std::fmin(fP.lowHz * std::pow(fP.highHz / fP.lowHz, v), 0.45 * fSr);
-            const double g = std::tan(3.141592653589793 * fc / fSr);
+            const double g = std::tan(3.141592653589793 * (fc / fSr));
             const double a1 = 1.0 / (1.0 + g * (g + fK));
             const double a2 = g * a1;
             const double a3 = g * a2;

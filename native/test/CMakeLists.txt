@@ -27,6 +27,17 @@ if(APPLE)
   set_target_properties(state_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 
+# params_dump: params_<name> writes what the CLAP stores for its parameters (DPF symbols from its
+# own saved state, ranges, options, state keys) to params/<name>.json; param_symbols then checks
+# native/param_symbols.json against them (native/scripts/param_symbols.py, --write updates it)
+add_executable(params_dump params_dump.cpp)
+target_include_directories(params_dump PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
+target_link_libraries(params_dump PRIVATE ${CMAKE_DL_LIBS})
+if(APPLE)
+  set_target_properties(params_dump PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+endif()
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/params")
+
 # module_compare: compare.cpp with the Rack's modules linked in; module_<id> checks each module
 # against its JSFX like compare_<id> checks the plugin
 if(NULL_RACK_MODULES)
@@ -88,11 +99,45 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   # the saved state comes back exactly, whatever size the host's stream reads and writes are
   if(TARGET null_jsfx_${_p}-clap)
     add_test(NAME state_${_p} COMMAND state_test "${_bin}")
+    add_test(NAME params_${_p} COMMAND params_dump "${_bin}" "${CMAKE_BINARY_DIR}/params/${_p}.json")
+    set_tests_properties(params_${_p} PROPERTIES FIXTURES_SETUP param_dumps)
   endif()
   if(EXISTS "${_jsfx_dir}/gfx/${_p}_gfx.jsfx")
     add_test(NAME gfx_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_jsfx_dir}/gfx/${_p}_gfx.jsfx" --tol 0)
   endif()
 endforeach()
+
+# Drum Kit and Sample Keys read their sets from a null_jsfx_kits or null_jsfx_keys folder: the
+# JSFX from the Data folder next to Effects (DATA/Data, filled by tools/fetch_sounds.sh), the
+# CLAP from REAPER's Data folder or the home folder. The CLAP's tests get a home and config folder
+# of their own that point to DATA/Data. Without the sounds (no fetch) both are silent and the
+# tests still compare.
+set(_sounds_home "${CMAKE_CURRENT_BINARY_DIR}/kits_home")
+foreach(_sp drum_kit:kits sample_keys:keys)
+  string(REPLACE ":" ";" _sp "${_sp}")
+  list(GET _sp 0 _p)
+  list(GET _sp 1 _kind)
+  if(TARGET null_jsfx_${_p}-clap AND EXISTS "${_jsfx_dir}/${_p}.jsfx")
+    get_filename_component(_sets "${_jsfx_dir}/../../Data/null_jsfx_${_kind}" ABSOLUTE)
+    file(MAKE_DIRECTORY "${_sounds_home}/REAPER/Data" "${_sounds_home}/Library/Application Support/REAPER/Data")
+    foreach(_l "${_sounds_home}/null_jsfx_${_kind}" "${_sounds_home}/REAPER/Data/null_jsfx_${_kind}"
+               "${_sounds_home}/Library/Application Support/REAPER/Data/null_jsfx_${_kind}")
+      if(NOT EXISTS "${_l}" AND NOT IS_SYMLINK "${_l}")
+        file(CREATE_LINK "${_sets}" "${_l}" SYMBOLIC)
+      endif()
+    endforeach()
+    set_tests_properties(compare_${_p} presets_${_p} PROPERTIES
+      ENVIRONMENT "HOME=${_sounds_home};XDG_CONFIG_HOME=${_sounds_home}")
+  endif()
+endforeach()
+
+# every dumped plugin must match native/param_symbols.json (symbols, order, ranges, options)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME param_symbols COMMAND Python3::Interpreter
+    "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/param_symbols.py" --check "${CMAKE_BINARY_DIR}/params")
+  set_tests_properties(param_symbols PROPERTIES FIXTURES_REQUIRED param_dumps)
+endif()
 
 # rt_test: realtime-safety checks of the DSP cores (plugins/*/<Name>DSP.hpp, no host): the lazy
 # buffer clear of Slicer and Half Speed against a full clear, and Convolution's staged IR build

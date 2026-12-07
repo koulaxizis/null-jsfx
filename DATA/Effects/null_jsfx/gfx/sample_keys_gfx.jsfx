@@ -1,0 +1,680 @@
+desc:NULL Sample Keys GFX
+author: Christos Koulaxizis
+tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba recorded velocity layers round robin sustain pedal polyphonic midi gui
+//category: Instruments
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,31,1{Concert Grand,Salamander Grand,Upright Piano,Scary Piano,Green Guitar,Pizz Bass,Vibraphone,Marimba,Keys 9,Keys 10,Keys 11,Keys 12,Keys 13,Keys 14,Keys 15,Keys 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>-Instrument
+slider2:-6<-24,12,0.1>-Volume (dB)
+slider3:70<0,100,1>-Velocity (%)
+slider4:0<-24,24,1>-Transpose (st)
+slider5:0<-100,100,1>-Fine (cents)
+slider6:0<0,500,1>-Attack (ms)
+slider7:300<10,5000,1:log>-Release (ms)
+slider8:0<0,1,1{On,Off}>-Sustain Pedal
+slider9:100<0,150,1>-Width (%)
+
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+options:maxmem=33554432
+
+filename:0,null_jsfx_keys/concert-grand.flac
+filename:1,null_jsfx_keys/salamander-grand.flac
+filename:2,null_jsfx_keys/upright-piano.flac
+filename:3,null_jsfx_keys/scary-piano.flac
+filename:4,null_jsfx_keys/green-guitar.flac
+filename:5,null_jsfx_keys/pizz-bass.flac
+filename:6,null_jsfx_keys/vibraphone.flac
+filename:7,null_jsfx_keys/marimba.flac
+filename:8,null_jsfx_keys/keys-09.flac
+filename:9,null_jsfx_keys/keys-10.flac
+filename:10,null_jsfx_keys/keys-11.flac
+filename:11,null_jsfx_keys/keys-12.flac
+filename:12,null_jsfx_keys/keys-13.flac
+filename:13,null_jsfx_keys/keys-14.flac
+filename:14,null_jsfx_keys/keys-15.flac
+filename:15,null_jsfx_keys/keys-16.flac
+filename:16,null_jsfx_keys/user-01.flac
+filename:17,null_jsfx_keys/user-02.flac
+filename:18,null_jsfx_keys/user-03.flac
+filename:19,null_jsfx_keys/user-04.flac
+filename:20,null_jsfx_keys/user-05.flac
+filename:21,null_jsfx_keys/user-06.flac
+filename:22,null_jsfx_keys/user-07.flac
+filename:23,null_jsfx_keys/user-08.flac
+filename:24,null_jsfx_keys/user-09.flac
+filename:25,null_jsfx_keys/user-10.flac
+filename:26,null_jsfx_keys/user-11.flac
+filename:27,null_jsfx_keys/user-12.flac
+filename:28,null_jsfx_keys/user-13.flac
+filename:29,null_jsfx_keys/user-14.flac
+filename:30,null_jsfx_keys/user-15.flac
+filename:31,null_jsfx_keys/user-16.flac
+filename:32,null_jsfx_keys/concert-grand.txt
+filename:33,null_jsfx_keys/salamander-grand.txt
+filename:34,null_jsfx_keys/upright-piano.txt
+filename:35,null_jsfx_keys/scary-piano.txt
+filename:36,null_jsfx_keys/green-guitar.txt
+filename:37,null_jsfx_keys/pizz-bass.txt
+filename:38,null_jsfx_keys/vibraphone.txt
+filename:39,null_jsfx_keys/marimba.txt
+filename:40,null_jsfx_keys/keys-09.txt
+filename:41,null_jsfx_keys/keys-10.txt
+filename:42,null_jsfx_keys/keys-11.txt
+filename:43,null_jsfx_keys/keys-12.txt
+filename:44,null_jsfx_keys/keys-13.txt
+filename:45,null_jsfx_keys/keys-14.txt
+filename:46,null_jsfx_keys/keys-15.txt
+filename:47,null_jsfx_keys/keys-16.txt
+filename:48,null_jsfx_keys/user-01.txt
+filename:49,null_jsfx_keys/user-02.txt
+filename:50,null_jsfx_keys/user-03.txt
+filename:51,null_jsfx_keys/user-04.txt
+filename:52,null_jsfx_keys/user-05.txt
+filename:53,null_jsfx_keys/user-06.txt
+filename:54,null_jsfx_keys/user-07.txt
+filename:55,null_jsfx_keys/user-08.txt
+filename:56,null_jsfx_keys/user-09.txt
+filename:57,null_jsfx_keys/user-10.txt
+filename:58,null_jsfx_keys/user-11.txt
+filename:59,null_jsfx_keys/user-12.txt
+filename:60,null_jsfx_keys/user-13.txt
+filename:61,null_jsfx_keys/user-14.txt
+filename:62,null_jsfx_keys/user-15.txt
+filename:63,null_jsfx_keys/user-16.txt
+
+
+@init
+  // NULL Sample Keys (../sample_keys.jsfx) with its own interface: same audio code, plus @gfx.
+  gfx_ext_retina = 1;
+  // A multisampled instrument: recorded notes over the keyboard. The instruments are the NULL
+  // JSFX Sounds (github.com/koulaxizis/null-jsfx-sounds, CC0, CC-BY and MIT), installed in
+  // REAPER's Data/null_jsfx_keys folder; the User slots read user-01.flac/.txt .. user-16.flac/
+  // .txt there (made with that repository's tools/curate.py, format in its FORMAT.md). Each is
+  // one stereo FLAC with every note and a text map of its zones: keys, root key, velocities,
+  // round robin, where the note lies in the FLAC and its loop. Without the instrument's files
+  // it stays silent and the GFX version says so.
+  //   - a key plays the zone of its key and velocity, pitched from the zone's root; the notes of
+  //     a layer take turns (round robin)
+  //   - Velocity sets how much the velocity changes the level (it always picks the layer)
+  //   - Transpose moves the keys (the zone of the moved key plays, at its pitch), Fine the pitch
+  //   - Attack fades a note in, Release fades it out after the key is let go (to -60 dB)
+  //   - Sustain Pedal On: CC 64 holds the notes let go until the pedal lifts
+  //   - a zone with a loop repeats it while the key or the pedal holds the note
+  //   - Width narrows (0 % mono) or widens the stereo image (mid/side)
+  //   - a key struck again lets its sounding note go (Release); all notes off (CC 123) lets
+  //     every note go, all sound off (CC 120) stops them; every MIDI message goes on to the
+  //     next plugin
+  // The notes are read with 4-point Hermite interpolation at the set's rate times the pitch.
+  // When all 64 voices sound, a new note takes the oldest voice; what it still played fades
+  // out over 2 ms.
+  //
+  // Memory: 4000.. the MIDI of the block, 6000.. the voices (16 values each), 8000.. the zone
+  // table (11 values each, up to 1024 zones), 20000.. the round robin counters, 65536.. the
+  // notes (interleaved).
+  ext_noinit = 1;
+  ext_tail_size = -1;
+  NV = 64;
+  MQ = 4000;
+  VOX = 6000;
+  ZT = 8000;
+  ZMAX = 1024;
+  RRC = 20000;
+  SBUF = 65536;
+  SMAX = 33554432 - 65536 - 16;
+  // voice values: on, key, zone start, zone end, position, rate, gain L, gain R, envelope,
+  // age, state (1 held, 2 held by the pedal, 3 let go), loop start, loop end, last output
+  // (L, R), attack level
+  V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
+  V_ENV = 8; V_AGE = 9; V_ST = 10; V_LS = 11; V_LE = 12; V_LL = 13; V_LR = 14; V_ATT = 15;
+
+  // read instrument k (0..31): its map (file k + 32) and its notes (file k)
+  function load_set(k) local(h, v, i, ch, rt, n, nzf)
+  (
+    set_ok = 0;
+    nz = 0;
+    nfr = 0;
+    nch = 2;
+    fsr = 44100;
+    h = file_open(k + 32);
+    h >= 0 ? (
+      v = 0; file_var(h, v);
+      v == 1 ? (
+        file_var(h, fsr); file_var(h, nch); file_var(h, nfr); file_var(h, nzf);
+        nzf = max(0, min(ZMAX, floor(nzf)));
+        i = 0;
+        loop(nzf * 11, file_var(h, ZT[i]); i += 1;);
+        nz = nzf;
+      );
+      file_close(h);
+    );
+    nz > 0 ? (
+      h = file_open(k);
+      h >= 0 ? (
+        ch = rt = 0;
+        file_riff(h, ch, rt);
+        ch > 0 && rt > 0 ? (
+          n = min(file_avail(h), SMAX - SMAX % ch);
+          n -= n % ch;
+          n >= ch ? (
+            file_mem(h, SBUF, n);
+            nch = ch;
+            fsr = rt;
+            nfr = n / ch;
+            set_ok = 1;
+          );
+        );
+        file_close(h);
+      );
+    );
+    !set_ok ? nz = 0;
+    memset(RRC, 0, ZMAX);
+    set_id += 1;
+  );
+
+  // sample value at frame i of channel c, held inside the zone zs..ze
+  function smp(i, c, zs, ze)
+  (
+    i = max(zs, min(ze - 1, i));
+    SBUF[i * nch + min(c, nch - 1)];
+  );
+  // 4-point Hermite at frame q (zs..ze-1) of channel c
+  function herm(q, c, zs, ze) local(i, f, xm, x0, x1, x2, c1, c2, c3)
+  (
+    i = floor(q);
+    f = q - i;
+    xm = smp(i - 1, c, zs, ze); x0 = smp(i, c, zs, ze); x1 = smp(i + 1, c, zs, ze); x2 = smp(i + 2, c, zs, ze);
+    c1 = 0.5 * (x1 - xm);
+    c2 = xm - 2.5 * x0 + 2 * x1 - 0.5 * x2;
+    c3 = 0.5 * (x2 - xm) + 1.5 * (x0 - x1);
+    ((c3 * f + c2) * f + c1) * f + x0;
+  );
+
+  // a voice stops at once: what it played last fades out (the steal tail)
+  function v_kill(vb)
+  (
+    vb[V_ON] ? ( tl += vb[V_LL]; tr += vb[V_LR]; );
+    vb[V_ON] = 0;
+  );
+  function kill_all() local(i) ( i = 0; loop(NV, v_kill(VOX + i * 16); i += 1;); );
+  // every note let go (all notes off), the pedal too
+  function release_all() local(i, vb)
+  (
+    i = 0;
+    loop(NV, vb = VOX + i * 16; vb[V_ON] ? vb[V_ST] = 3; i += 1;);
+    sus = 0;
+  );
+
+  function note_off(n) local(i, vb)
+  (
+    i = 0;
+    loop(NV,
+      vb = VOX + i * 16;
+      vb[V_ON] && vb[V_KEY] == n && vb[V_ST] == 1 ? vb[V_ST] = sus ? 2 : 3;
+      i += 1;
+    );
+  );
+  function pedal_up() local(i, vb)
+  (
+    sus = 0;
+    i = 0;
+    loop(NV, vb = VOX + i * 16; vb[V_ON] && vb[V_ST] == 2 ? vb[V_ST] = 3; i += 1;);
+  );
+
+  function note_on(n, v) local(t, i, z, zb, c, cnt, first, pick, b, ba, vb, g)
+  (
+    // the key played, moved by Transpose, picks the zone
+    t = max(0, min(127, n + transp));
+    cnt = 0; first = -1;
+    i = 0;
+    loop(nz,
+      zb = ZT + i * 11;
+      t >= zb[0] && t <= zb[1] && v >= zb[3] && v <= zb[4] ? (
+        first < 0 ? first = i;
+        cnt += 1;
+      );
+      i += 1;
+    );
+    cnt > 0 ? (
+      pick = RRC[first] % cnt;
+      RRC[first] += 1;
+      c = 0; z = -1; i = first;
+      while (z < 0 && i < nz) (
+        zb = ZT + i * 11;
+        t >= zb[0] && t <= zb[1] && v >= zb[3] && v <= zb[4] ? (
+          c == pick ? z = i;
+          c += 1;
+        );
+        i += 1;
+      );
+      zb = ZT + z * 11;
+      // the key struck again: its sounding note is let go
+      i = 0;
+      loop(NV, vb = VOX + i * 16; vb[V_ON] && vb[V_KEY] == n ? vb[V_ST] = 3; i += 1;);
+      // a free voice, else the oldest
+      b = -1; i = 0;
+      loop(NV, b < 0 && !VOX[i * 16] ? b = i; i += 1;);
+      b < 0 ? (
+        ba = -1; i = 0;
+        loop(NV, vb = VOX + i * 16; ba < 0 || vb[V_AGE] < ba ? ( ba = vb[V_AGE]; b = i; ); i += 1;);
+      );
+      vb = VOX + b * 16;
+      v_kill(vb);
+      age += 1;
+      g = v / 127;
+      g *= vsens;
+      g += 1 - vsens;
+      vb[V_ON] = 1; vb[V_KEY] = n;
+      vb[V_ZS] = zb[6]; vb[V_ZE] = zb[6] + zb[7];
+      vb[V_POS] = zb[6];
+      vb[V_RATE] = 2 ^ ((t - zb[2]) / 12 + fine / 1200) * base_r;
+      vb[V_GL] = g; vb[V_GR] = g;
+      vb[V_ENV] = 1; vb[V_AGE] = age;
+      vb[V_ST] = 1;
+      zb[9] > 0 ? (
+        vb[V_LS] = zb[6] + zb[8];
+        vb[V_LE] = zb[6] + zb[8] + zb[9];
+      ) : vb[V_LS] = vb[V_LE] = 0;
+      vb[V_LL] = vb[V_LR] = 0;
+      vb[V_ATT] = att_inc >= 1 ? 1 : 0;
+    );
+  );
+
+  memset(VOX, 0, NV * 16);
+  last_set = -1;
+  age = 0;
+  tl = tr = 0;
+  sus = 0;
+  set_id = 0;
+  sk_preview = 0;
+  sk_preview_off = 0;
+  m_ofs = m_1 = m_2 = m_3 = 0;
+
+  function update()
+  (
+    // a new instrument (or the first @slider after @init): read it, the voices stop
+    k = floor(slider1 + 0.5);
+    k = max(0, min(31, k));
+    k != last_set ? (
+      kill_all();
+      load_set(k);
+      last_set = k;
+    );
+    vol = 10 ^ (slider2 / 20);
+    vsens = slider3 / 100;
+    transp = floor(slider4 + 0.5);
+    fine = slider5;
+    base_r = fsr / srate;
+    att_inc = slider6 > 0 ? 1 / (slider6 * 0.001 * srate) : 1;
+    rel_c = exp(log(0.001) / (max(10, slider7) * 0.001 * srate));
+    use_sus = slider8 < 0.5;
+    !use_sus ? pedal_up();
+    wid = slider9 / 100;
+    kt = exp(-1 / (0.002 * srate));
+  );
+
+  // ---- interface (GFX only, no audio effect) ----
+  sk_down = -1;
+  // the name of instrument k (0..31)
+  function sk_set(k)
+  (
+    k == 0 ? "CONCERT GRAND" :
+    k == 1 ? "SALAMANDER GRAND" :
+    k == 2 ? "UPRIGHT PIANO" :
+    k == 3 ? "SCARY PIANO" :
+    k == 4 ? "GREEN GUITAR" :
+    k == 5 ? "PIZZ BASS" :
+    k == 6 ? "VIBRAPHONE" :
+    k == 7 ? "MARIMBA" :
+    k == 8 ? "KEYS 9" :
+    k == 9 ? "KEYS 10" :
+    k == 10 ? "KEYS 11" :
+    k == 11 ? "KEYS 12" :
+    k == 12 ? "KEYS 13" :
+    k == 13 ? "KEYS 14" :
+    k == 14 ? "KEYS 15" :
+    k == 15 ? "KEYS 16" :
+    k == 16 ? "USER 1" :
+    k == 17 ? "USER 2" :
+    k == 18 ? "USER 3" :
+    k == 19 ? "USER 4" :
+    k == 20 ? "USER 5" :
+    k == 21 ? "USER 6" :
+    k == 22 ? "USER 7" :
+    k == 23 ? "USER 8" :
+    k == 24 ? "USER 9" :
+    k == 25 ? "USER 10" :
+    k == 26 ? "USER 11" :
+    k == 27 ? "USER 12" :
+    k == 28 ? "USER 13" :
+    k == 29 ? "USER 14" :
+    k == 30 ? "USER 15" :
+    "USER 16";
+  );
+  function sk_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 17;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9);
+  ng_hist_init();
+  ng_dice_add(1, 0, 31, 1, 0); ng_dice_add(3, 0, 100, 1, 0); ng_dice_add(4, -24, 24, 1, 0); ng_dice_add(5, -100, 100, 1, 0); ng_dice_add(6, 0, 500, 1, 0); ng_dice_add(7, 10, 5000, 1, 1); ng_dice_add(8, 0, 1, 1, 0); ng_dice_add(9, 0, 150, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 2 ? ( ng_slider_set(1, 1); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 3 ? ( ng_slider_set(1, 2); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 4 ? ( ng_slider_set(1, 3); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 5 ? ( ng_slider_set(1, 4); ng_slider_set(2, -3); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 6 ? ( ng_slider_set(1, 5); ng_slider_set(2, -3); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 7 ? ( ng_slider_set(1, 6); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 8 ? ( ng_slider_set(1, 7); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, -6); ng_slider_set(3, 40); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 12); ng_slider_set(7, 900); ng_slider_set(8, 0); ng_slider_set(9, 80); );
+    p == 10 ? ( ng_slider_set(1, 1); ng_slider_set(2, -6); ng_slider_set(3, 85); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 120); );
+    p == 11 ? ( ng_slider_set(1, 0); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 250); ng_slider_set(7, 4000); ng_slider_set(8, 0); ng_slider_set(9, 140); );
+    p == 12 ? ( ng_slider_set(1, 2); ng_slider_set(2, -3); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 0); );
+    p == 13 ? ( ng_slider_set(1, 2); ng_slider_set(2, -6); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, -12); ng_slider_set(6, 0); ng_slider_set(7, 150); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 14 ? ( ng_slider_set(1, 5); ng_slider_set(2, -3); ng_slider_set(3, 70); ng_slider_set(4, -12); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 300); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 15 ? ( ng_slider_set(1, 6); ng_slider_set(2, 2); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 180); ng_slider_set(7, 2500); ng_slider_set(8, 0); ng_slider_set(9, 100); );
+    p == 16 ? ( ng_slider_set(1, 4); ng_slider_set(2, -3); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 80); ng_slider_set(8, 1); ng_slider_set(9, 100); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 4) && ng_pre_eq(slider2, -3) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 5) && ng_pre_eq(slider2, -3) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 6) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 7) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 40) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 12) && ng_pre_eq(slider7, 900) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 80) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 85) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 120) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 250) && ng_pre_eq(slider7, 4000) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 140) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, -3) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, -6) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, -12) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 150) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 5) && ng_pre_eq(slider2, -3) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, -12) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 300) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 6) && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 180) && ng_pre_eq(slider7, 2500) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 4) && ng_pre_eq(slider2, -3) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 80) && ng_pre_eq(slider8, 1) && ng_pre_eq(slider9, 100) ? m = 16;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Concert Grand";
+    p == 2 ? s = "Salamander Grand";
+    p == 3 ? s = "Upright Piano";
+    p == 4 ? s = "Scary Piano";
+    p == 5 ? s = "Green Guitar";
+    p == 6 ? s = "Pizz Bass";
+    p == 7 ? s = "Vibraphone";
+    p == 8 ? s = "Marimba";
+    p == 9 ? s = "Gentle Grand";
+    p == 10 ? s = "Bright Stage Grand";
+    p == 11 ? s = "Ambient Keys";
+    p == 12 ? s = "Mono Upright";
+    p == 13 ? s = "Saloon Upright";
+    p == 14 ? s = "Pizz Bass Octave Down";
+    p == 15 ? s = "Mallet Swell";
+    p == 16 ? s = "Guitar Plucks";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "The instrument: 8 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand";
+    i == 2 ? s = "The output level (-24 to +12 dB)";
+    i == 3 ? s = "How much the key velocity changes the level (0% plays every note the same";
+    i == 4 ? s = "Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch";
+    i == 5 ? s = "Fine tuning of every note (-100 to +100 cents)";
+    i == 6 ? s = "Fades every note in (0 to 500 ms)";
+    i == 7 ? s = "How long a note takes to fade out (to -60 dB) after the key is let go (10 ms to 5 s)";
+    i == 8 ? s = "On: the sustain pedal (CC 64) holds the notes let go until it lifts. Off: the pedal is ignored";
+    i == 9 ? s = "The stereo width (0% mono, 100% as recorded, up to 150% wider)";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too, so instruments can be layered
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+  // a key played from the interface (GFX version): sk_preview is its note + 1, sk_preview_off
+  // the note let go + 1
+  sk_preview_off > 0 ? ( note_off(sk_preview_off - 1); sk_preview_off = 0; );
+  sk_preview > 0 ? ( note_on(sk_preview - 1, 100); sk_preview = 0; );
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    m_s = MQ[mq_i * 4 + 1] & 0xF0;
+    m_n = MQ[mq_i * 4 + 2];
+    m_v = MQ[mq_i * 4 + 3];
+    m_s == 0x90 && m_v > 0 ? note_on(m_n, m_v) :
+    m_s == 0x80 || m_s == 0x90 ? note_off(m_n) :
+    m_s == 0xB0 ? (
+      m_n == 64 ? ( use_sus ? ( m_v >= 64 ? sus = 1 : sus ? pedal_up(); ); ) :
+      m_n == 120 ? kill_all() :
+      m_n == 123 ? release_all();
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  o0 = o1 = 0;
+  i = 0;
+  loop(NV,
+    vb = VOX + i * 16;
+    vb[V_ON] ? (
+      p = vb[V_POS];
+      zs = vb[V_ZS];
+      ze = vb[V_ZE];
+      e = vb[V_ENV];
+      e *= vb[V_ATT];
+      xl = herm(p, 0, zs, ze);
+      xr = herm(p, 1, zs, ze);
+      xl *= e; xr *= e;
+      xl *= vb[V_GL]; xr *= vb[V_GR];
+      vb[V_LL] = xl; vb[V_LR] = xr;
+      o0 += xl; o1 += xr;
+      a = vb[V_ATT];
+      a < 1 ? vb[V_ATT] = min(1, a + att_inc);
+      vb[V_ST] == 3 ? vb[V_ENV] *= rel_c;
+      p += vb[V_RATE];
+      // the loop, while the key or the pedal holds the note
+      vb[V_LE] > 0 && vb[V_ST] < 3 && p >= vb[V_LE] ? p -= vb[V_LE] - vb[V_LS];
+      vb[V_POS] = p;
+      p >= ze - 1 || vb[V_ENV] < 0.0001 ? vb[V_ON] = 0;
+    );
+    i += 1;
+  );
+
+  // the steal tail
+  o0 += tl; o1 += tr;
+  tl *= kt; tr *= kt;
+  // width: the side times Width
+  m = o0 + o1;
+  m *= 0.5;
+  s = o0 - o1;
+  s *= 0.5 * wid;
+  spl0 = (m + s) * vol;
+  spl1 = (m - s) * vol;
+
+@gfx 640 420
+  ng_knobs_begin("SAMPLE KEYS", "INSTRUMENTS", 640, 160, 2, 0);
+
+  // display: the instrument, and a keyboard from A0 to C8 with the sampled notes marked under
+  // their keys and the keys sounding lit (as loud as their strongest voice); a click plays a
+  // key for as long as the mouse button is held
+  set_ok ? (
+    sprintf(#sk_h, "%s: %d SAMPLES, %.1f KHZ, %.1f S", sk_set(last_set), nz, fsr / 1000, nfr / fsr);
+  ) : (
+    strcpy(#sk_h, "INSTRUMENT NOT INSTALLED: GET NULL JSFX SOUNDS FROM NULLJSFX.TECH");
+  );
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 0.6);
+  ng_txt(#sk_h, 28, 71, 0, 1);
+  sprintf(#sk_t, "TRANSPOSE %+d, FINE %+d CT", transp, fine);
+  ng_txt(transp != 0 || fine != 0 ? #sk_t : "", 612, 71, 2, 1);
+
+  // the sampled roots (22000..) and how loud each key sounds now (22128..)
+  memset(22000, 0, 256);
+  sk_i = 0;
+  loop(nz, 22000[max(0, min(127, ZT[sk_i * 11 + 2]))] = 1; sk_i += 1;);
+  sk_nv = 0;
+  sk_i = 0;
+  loop(NV,
+    sk_vb = VOX + sk_i * 16;
+    sk_vb[V_ON] ? (
+      sk_nv += 1;
+      sk_k = max(0, min(127, sk_vb[V_KEY]));
+      22128[sk_k] = max(22128[sk_k], sk_vb[V_ENV] * sk_vb[V_ATT]);
+    );
+    sk_i += 1;
+  );
+
+  sk_x0 = 28; sk_y0 = 82; sk_kh = 104;
+  sk_ww = 584 / 52; sk_bw = sk_ww * 0.62; sk_bh = sk_kh * 0.6;
+  // the key under the mouse: a black key first, as it lies on top
+  sk_hk = -1;
+  sk_i = 0; sk_n = 21;
+  loop(88,
+    sk_pc = sk_n % 12;
+    sk_white(sk_pc) ? (
+      sk_x = sk_x0 + sk_i * sk_ww;
+      sk_hk < 0 && mouse_x >= X(sk_x) && mouse_x < X(sk_x + sk_ww) && mouse_y >= Y(sk_y0) && mouse_y < Y(sk_y0 + sk_kh) ? sk_hk = sk_n;
+      sk_i += 1;
+    );
+    sk_n += 1;
+  );
+  sk_i = 0; sk_n = 21;
+  loop(88,
+    sk_pc = sk_n % 12;
+    sk_white(sk_pc) ? sk_i += 1 : (
+      sk_x = sk_x0 + sk_i * sk_ww - sk_bw / 2;
+      mouse_x >= X(sk_x) && mouse_x < X(sk_x + sk_bw) && mouse_y >= Y(sk_y0) && mouse_y < Y(sk_y0 + sk_bh) ? sk_hk = sk_n;
+    );
+    sk_n += 1;
+  );
+  ng_click && sk_hk >= 0 ? ( sk_down = sk_hk; sk_preview = sk_hk + 1; );
+  sk_down >= 0 && !(mouse_cap & 1) ? ( sk_preview_off = sk_down + 1; sk_down = -1; );
+
+  sk_i = 0; sk_n = 21;
+  loop(88,
+    sk_pc = sk_n % 12;
+    sk_white(sk_pc) ? (
+      sk_x = sk_x0 + sk_i * sk_ww;
+      sk_l = 22128[sk_n];
+      ng_col(sk_n == sk_hk ? 0x45433f : 0x2d2b28, 1);
+      gfx_rect(X(sk_x + 0.5), Y(sk_y0), (sk_ww - 1) * ng_s, sk_kh * ng_s);
+      sk_l > 0 ? (
+        ng_col(NG_ACCENT, 0.25 + 0.75 * min(1, sk_l));
+        gfx_rect(X(sk_x + 0.5), Y(sk_y0), (sk_ww - 1) * ng_s, sk_kh * ng_s);
+      );
+      22000[sk_n] ? (
+        ng_col(sk_l > 0 ? NG_BG : NG_MUTED, 1);
+        gfx_rect(X(sk_x + sk_ww / 2 - 1.5), Y(sk_y0 + sk_kh - 16), 3 * ng_s, 3 * ng_s);
+      );
+      sk_pc == 0 ? (
+        ng_font(1, 6, 1);
+        ng_col(sk_l > 0 ? NG_BG : NG_MUTED, 1);
+        sprintf(#sk_c, "C%d", floor(sk_n / 12) - 1);
+        ng_txt(#sk_c, sk_x + sk_ww / 2, sk_y0 + sk_kh - 5, 1, 0);
+      );
+      sk_i += 1;
+    );
+    sk_n += 1;
+  );
+  sk_i = 0; sk_n = 21;
+  loop(88,
+    sk_pc = sk_n % 12;
+    sk_white(sk_pc) ? sk_i += 1 : (
+      sk_x = sk_x0 + sk_i * sk_ww - sk_bw / 2;
+      sk_l = 22128[sk_n];
+      ng_col(NG_CARD, 1);
+      gfx_rect(X(sk_x - 1), Y(sk_y0), (sk_bw + 2) * ng_s, (sk_bh + 1) * ng_s);
+      ng_col(sk_n == sk_hk ? 0x3a3835 : 0x131211, 1);
+      gfx_rect(X(sk_x), Y(sk_y0), sk_bw * ng_s, sk_bh * ng_s);
+      sk_l > 0 ? (
+        ng_col(NG_ACCENT, 0.25 + 0.75 * min(1, sk_l));
+        gfx_rect(X(sk_x), Y(sk_y0), sk_bw * ng_s, sk_bh * ng_s);
+      );
+      22000[sk_n] ? (
+        ng_col(sk_l > 0 ? NG_BG : NG_MUTED, 1);
+        gfx_rect(X(sk_x + sk_bw / 2 - 1.5), Y(sk_y0 + sk_bh - 8), 3 * ng_s, 3 * ng_s);
+      );
+    );
+    sk_n += 1;
+  );
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 0.6);
+  sprintf(#sk_v, "%d / 64 VOICES%s", sk_nv, sus ? ", SUSTAIN" : "");
+  ng_txt(#sk_v, 28, 206, 0, 1);
+  ng_txt("CLICK A KEY TO HEAR IT; THE MARKS ARE THE SAMPLED NOTES", 612, 206, 2, 1);
+
+  // controls
+  ng_row(5);
+  ng_select_ctl(1, "INSTRUMENT", "CONCERT GRAND|SALAMANDER GRAND|UPRIGHT PIANO|SCARY PIANO|GREEN GUITAR|PIZZ BASS|VIBRAPHONE|MARIMBA|KEYS 9|KEYS 10|KEYS 11|KEYS 12|KEYS 13|KEYS 14|KEYS 15|KEYS 16|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8|USER 9|USER 10|USER 11|USER 12|USER 13|USER 14|USER 15|USER 16", 0) ? update();
+  sprintf(#v2, "%+.1f dB", slider2);
+  ng_knob_ctl(2, "VOLUME", #v2, -24, 12, -6, 0.1, 0) ? update();
+  sprintf(#v3, "%d%%", slider3);
+  ng_knob_ctl(3, "VELOCITY", #v3, 0, 100, 70, 1, 0) ? update();
+  sprintf(#v4, "%+d st", slider4);
+  ng_knob_ctl(4, "TRANSPOSE", #v4, -24, 24, 0, 1, 1) ? update();
+  sprintf(#v5, "%+d ct", slider5);
+  ng_knob_ctl(5, "FINE", #v5, -100, 100, 0, 1, 1) ? update();
+  ng_row(4);
+  sprintf(#v6, "%d ms", slider6);
+  ng_knob_ctl(6, "ATTACK", #v6, 0, 500, 0, 1, 0) ? update();
+  slider7 >= 1000 ? sprintf(#v7, "%.2f s", slider7 / 1000) : sprintf(#v7, "%d ms", slider7);
+  ng_knob_ctl_log(7, "RELEASE", #v7, 10, 5000, 300, 1) ? update();
+  ng_select_ctl(8, "SUSTAIN PEDAL", "ON|OFF", 0) ? update();
+  sprintf(#v9, "%d%%", slider9);
+  ng_knob_ctl(9, "WIDTH", #v9, 0, 150, 100, 1, 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

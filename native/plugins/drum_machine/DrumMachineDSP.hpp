@@ -34,7 +34,7 @@ struct Svf {
 
     void set(double fc, double q, double sr)
     {
-        g = std::tan(kPi * std::min(fc, 0.45 * sr) / sr);
+        g = std::tan(kPi * (std::min(fc, 0.45 * sr) / sr));
         k = 1 / q;
         a1 = 1 / (1 + g * (g + k));
         a2 = g * a1;
@@ -58,7 +58,7 @@ inline double blep(double t, double dt)
     if (t < dt)
     {
         t /= dt;
-        return t + t - t * t - 1;
+        return t + (t - t * t - 1);
     }
     if (t > 1 - dt)
     {
@@ -73,7 +73,7 @@ inline double square(double p, double dt)
 {
     double q = p + 0.5;
     q -= std::floor(q);
-    return (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
+    return (p < 0.5 ? 1 : -1) + (blep(p, dt) - blep(q, dt));
 }
 
 // the TR-808 metal: six squares
@@ -83,8 +83,8 @@ struct Metal {
 
     void set(double r, double sr)
     {
-        d1 = 205.3 * r / sr; d2 = 304.4 * r / sr; d3 = 369.6 * r / sr;
-        d4 = 522.7 * r / sr; d5 = 540 * r / sr; d6 = 800 * r / sr;
+        d1 = 205.3 * (r / sr); d2 = 304.4 * (r / sr); d3 = 369.6 * (r / sr);
+        d4 = 522.7 * (r / sr); d5 = 540 * (r / sr); d6 = 800 * (r / sr);
     }
     void reset() { p1 = 0; p2 = 0.13; p3 = 0.29; p4 = 0.41; p5 = 0.57; p6 = 0.73; }
     double run()
@@ -112,7 +112,7 @@ struct Tom {
         double y = 0;
         if (on)
         {
-            ph += f0 * (1 + sw * pe) / sr;
+            ph += f0 * ((1 + sw * pe) / sr);
             ph -= std::floor(ph);
             y = std::sin(2 * kPi * ph) * env + n * 0.08 * ne;
             pe *= pc;
@@ -178,7 +178,7 @@ public:
         fDrv = s[4] / 100;
         fDrvG = 1 + 3 * fDrv;
         fGrit = s[5] / 100;
-        grStep = 48000 * std::pow(1.0 / 6, fGrit) / sr;
+        grStep = 48000 * (std::pow(1.0 / 6, fGrit) / sr);
         grQ = std::pow(2.0, 15 - 11 * fGrit);
         fVol = std::pow(10.0, s[6] / 20);
 
@@ -234,7 +234,7 @@ public:
         panSet(3, kp(22, 3, 0, -40, 6), s[26]);
         r = std::pow(2.0, kp(23, 3, 1, -12, 12) / 12);
         d = kp(24, 3, 2, 0, 100) / 100; o = kp(25, 3, 3, 0, 100) / 100;
-        rD1 = 480 * r / sr; rD2 = 1650 * r / sr; rD3 = 2500 * r / sr;
+        rD1 = 480 * (r / sr); rD2 = 1650 * (r / sr); rD3 = 2500 * (r / sr);
         rC = dcy(0.006 + 0.06 * d);
         rM = o;
 
@@ -265,7 +265,7 @@ public:
         panSet(8, kp(47, 8, 0, -40, 6), s[51]);
         r = std::pow(2.0, kp(48, 8, 1, -12, 12) / 12);
         d = kp(49, 8, 2, 0, 100) / 100; o = kp(50, 8, 3, 0, 100) / 100;
-        bD1 = 540 * r / sr; bD2 = 800 * r / sr;
+        bD1 = 540 * (r / sr); bD2 = 800 * (r / sr);
         bBp.set((600 + 1800 * o) * r, 2.5, sr);
         bC1 = dcy(0.012);
         bC2 = dcy(0.04 + 0.4 * d);
@@ -404,7 +404,7 @@ public:
 
             if (kOn)
             {
-                kPh += kF0 * (1 + kSw * kPe) / sr;
+                kPh += kF0 * ((1 + kSw * kPe) / sr);
                 kPh -= std::floor(kPh);
                 y = std::sin(2 * kPi * kPh) * kEnv + nz * kCe * kCl;
                 kPe *= kPc; kEnv *= kAc; kCe *= kCc;
@@ -415,8 +415,8 @@ public:
 
             if (sOn)
             {
-                sPh1 += sF1 * (1 + 0.6 * sPe) / sr; sPh1 -= std::floor(sPh1);
-                sPh2 += sF2 * (1 + 0.6 * sPe) / sr; sPh2 -= std::floor(sPh2);
+                sPh1 += sF1 * ((1 + 0.6 * sPe) / sr); sPh1 -= std::floor(sPh1);
+                sPh2 += sF2 * ((1 + 0.6 * sPe) / sr); sPh2 -= std::floor(sPh2);
                 sHp.run(nz);
                 y = (std::sin(2 * kPi * sPh1) + 0.6 * std::sin(2 * kPi * sPh2)) * 0.6 * sBe * sBg + sHp.hp * sNe * sNg;
                 sPe *= sPc; sBe *= sBc; sNe *= sNc;
@@ -520,7 +520,7 @@ public:
                     if (fDrv > 0)
                     {
                         u = std::max(-3.0, std::min(3.0, u * fDrvG));
-                        u = u * (27 + u * u) / (27 + 9 * u * u) / (1 + fDrv);
+                        u = u * ((27 + u * u) / (27 + 9 * u * u) / (1 + fDrv));
                     }
                     if (fGrit > 0)
                     {
@@ -537,9 +537,9 @@ public:
             if (fDrv > 0)
             {
                 double u = std::max(-3.0, std::min(3.0, outl * fDrvG));
-                outl = u * (27 + u * u) / (27 + 9 * u * u) / (1 + fDrv);
+                outl = u * ((27 + u * u) / (27 + 9 * u * u) / (1 + fDrv));
                 u = std::max(-3.0, std::min(3.0, outr * fDrvG));
-                outr = u * (27 + u * u) / (27 + 9 * u * u) / (1 + fDrv);
+                outr = u * ((27 + u * u) / (27 + 9 * u * u) / (1 + fDrv));
             }
 
             // Grit: sample-and-hold at a lower rate and fewer bits
@@ -572,8 +572,8 @@ private:
     void panSet(int t, double lev, double p)
     {
         fVl[t] = std::pow(10.0, lev / 20);
-        fVpl[t] = std::sqrt(2.0) * std::cos((p / 100 + 1) * kPi / 4);
-        fVpr[t] = std::sqrt(2.0) * std::sin((p / 100 + 1) * kPi / 4);
+        fVpl[t] = std::sqrt(2.0) * std::cos((p / 100 + 1) * (kPi / 4));
+        fVpr[t] = std::sqrt(2.0) * std::sin((p / 100 + 1) * (kPi / 4));
     }
 
     void tomSet(Tom& tm, double f, double d, double o)

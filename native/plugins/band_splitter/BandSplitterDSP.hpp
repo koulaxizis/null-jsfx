@@ -25,7 +25,7 @@ struct Coefs {
     double a1 = 0.0, a2 = 0.0, a3 = 0.0;
     void set(double f, double sr) noexcept
     {
-        const double g = std::tan(kPi * std::min(f, 0.45 * sr) / sr);
+        const double g = std::tan(kPi * (std::min(f, 0.45 * sr) / sr));
         a1 = 1.0 / (1.0 + g * (g + std::sqrt(2.0)));
         a2 = g * a1;
         a3 = g * a2;
@@ -119,11 +119,11 @@ inline void effectiveXovers(const double* in, double sr, double* xo) noexcept
 // highpass r^4/(1+r^4), r the prewarped frequency ratio (the allpasses have no magnitude)
 inline double bandMag(int b, int nb, double f, const double* xo, double sr) noexcept
 {
-    const double w = std::tan(kPi * std::fmin(f, 0.49 * sr) / sr);
+    const double w = std::tan(kPi * (std::fmin(f, 0.49 * sr) / sr));
     double m = 1.0;
     for (int k = 0; k < nb - 1; ++k)
     {
-        const double r = w / std::tan(kPi * xo[k] / sr);
+        const double r = w / std::tan(kPi * (xo[k] / sr));
         const double r4 = r * r * r * r;
         if (k == b)
             m *= 1.0 / (1.0 + r4);      // the band below crossover k

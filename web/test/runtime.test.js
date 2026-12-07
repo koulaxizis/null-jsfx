@@ -140,6 +140,52 @@ function fakeCanvas() {
   };
 }
 
+test("Drum Kit plays a tiny kit handed over with setFiles, silent before it", function () {
+  var sr = 44100, FX = fx("drum_kit");
+  assert.strictEqual(FX.filenames["0"], "null_jsfx_kits/unruly-sticks.flac");
+  assert.strictEqual(FX.filenames["32"], "null_jsfx_kits/unruly-sticks.txt");
+  // a kick zone on key 36 (all velocities): 100 frames of a constant 0.5 on both channels
+  var map = HOST.parseNumbers("1\n44100\n2\n100\n1\n36,36,36,1,127,1,0,100,0,0,0\n");
+  assert.deepStrictEqual(Array.from(map.subarray(0, 6)), [1, 44100, 2, 100, 1, 36]);
+  var hits = new Float64Array(200).fill(0.5);
+  var e = new HOST.Effect(FX, R, { srate: sr, blockSize: 64, playing: true, sliders: { 3: 0 } });
+  function hit() {
+    var outs = [];
+    for (var c = 0; c < 8; c++) outs.push(new Float64Array(64));
+    e.process([], outs, 64, 0, [[0, 0x90, 36, 100]]);
+    return outs[0][10];
+  }
+  assert.strictEqual(hit(), 0, "no kit yet: silent");
+  e.setFiles({ 0: { channels: 2, srate: 44100, data: hits }, 32: { channels: 0, srate: 0, data: map } });
+  // centre pan: 0.5 * sqrt(2) * cos(pi / 4), Velocity 0%: full level
+  assert.ok(Math.abs(hit() - 0.5) < 1e-12, "the kit plays after setFiles");
+});
+
+test("Sample Keys plays a tiny instrument a fifth up from its root, and the pedal holds it", function () {
+  var sr = 44100, FX = fx("sample_keys");
+  assert.strictEqual(FX.filenames["0"], "null_jsfx_keys/concert-grand.flac");
+  assert.strictEqual(FX.filenames["32"], "null_jsfx_keys/concert-grand.txt");
+  // one zone over every key, root 60: 20000 frames of a constant 0.5 on both channels
+  var map = HOST.parseNumbers("1\n44100\n2\n20000\n1\n0,127,60,1,127,1,0,20000,0,0,0\n");
+  var notes = new Float64Array(40000).fill(0.5);
+  // Velocity 0 %, Volume 0 dB, Release 10 ms
+  var e = new HOST.Effect(FX, R, { srate: sr, blockSize: 64, playing: true, sliders: { 2: 0, 3: 0, 7: 10 } });
+  function block(midi) {
+    var outs = [new Float64Array(64), new Float64Array(64)];
+    e.process([], outs, 64, 0, midi || []);
+    return outs[0][63];
+  }
+  assert.strictEqual(block([[0, 0x90, 67, 100]]), 0, "no instrument yet: silent");
+  e.setFiles({ 0: { channels: 2, srate: 44100, data: notes }, 32: { channels: 0, srate: 0, data: map } });
+  assert.ok(Math.abs(block([[0, 0x90, 67, 100]]) - 0.5) < 1e-12, "the instrument plays after setFiles");
+  // the pedal down, the key let go: the note holds
+  block([[0, 0xB0, 64, 127], [1, 0x80, 67, 0]]);
+  assert.ok(Math.abs(block() - 0.5) < 1e-12, "held by the pedal");
+  // the pedal up: the note fades out over the 10 ms release
+  for (var i = 0; i < 20; i++) block(i ? [] : [[0, 0xB0, 64, 0]]);
+  assert.ok(Math.abs(block()) < 1e-3, "released after the pedal lifts");
+});
+
 test("dragging the slider in a GFX interface moves slider1 and tells the page", function () {
   globalThis.NULLRT = R; globalThis.NULLFXHost = HOST;
   var FX = fx("tilt"), cv = fakeCanvas(), got = [];

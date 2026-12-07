@@ -31,7 +31,7 @@ struct Coefs {
 
     void compute(double cutoff, double resonance, double gainDb, int m, double sr) noexcept
     {
-        g = std::tan(M_PI * cutoff / sr);
+        g = std::tan(M_PI * (cutoff / sr));
         R = 1.0 / (2.0 * resonance);
         const double g2 = g * g, Rg = R * g;
         denom = 1.0 / (1.0 + Rg + g2);
@@ -43,7 +43,7 @@ struct Coefs {
     // H(s) = {1, s^2, R s, s^2 + 1}[mode] / (s^2 + R s + 1) with s = j tan(pi f / sr) / g
     double magnitudeDb(double f, double sr) const noexcept
     {
-        const double o = std::tan(M_PI * std::min(f, sr * 0.4999) / sr) / g;
+        const double o = std::tan(M_PI * (std::min(f, sr * 0.4999) / sr)) / g;
         double db = stageDb(o, R) + 20.0 * std::log10(gainLin);
         if (slope24)
             db += stageDb(o, R2);
@@ -174,7 +174,7 @@ public:
                     fEnv += (ex > fEnv ? fEnvA : fEnvR) * (ex - fEnv);
                 }
                 fFm = std::max(20.0, std::min(fFmax, fP.cutoff * std::pow(2.0, fP.lfoDepth * lv + fP.envDepth * std::min(1.0, std::sqrt(fEnv)))));
-                fGm = std::tan(M_PI * fFm / fSr);
+                fGm = std::tan(M_PI * (fFm / fSr));
                 fDm = 1.0 / (1.0 + k.R * fGm + fGm * fGm);
                 fDm2 = 1.0 / (1.0 + Coefs::R2 * fGm + fGm * fGm);
                 if (fMoMod)
@@ -199,7 +199,7 @@ private:
     static double sat(double x) noexcept
     {
         x = std::max(-3.0, std::min(3.0, x));
-        return x * (27.0 + x * x) / (27.0 + 9.0 * x * x);
+        return x * ((27.0 + x * x) / (27.0 + 9.0 * x * x));
     }
 
     double tick(double x, double& ic1, double& ic2, double& ic3, double& ic4) const noexcept

@@ -20,7 +20,7 @@ public:
     EnvelopeFollowerModule()
     {
         for (uint32_t i = 0; i < nullenvfollower::kNumSliders; ++i)
-            fV[i] = nullenvfollower::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullenvfollower::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullenvfollower::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullenvfollower::kSliders[index], v);
         update();
     }
 
@@ -56,7 +56,7 @@ private:
     }
 
     nullenvfollower::EnvelopeFollowerProcessor fDsp;
-    float fV[nullenvfollower::kNumSliders];
+    double fV[nullenvfollower::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new EnvelopeFollowerModule(); }

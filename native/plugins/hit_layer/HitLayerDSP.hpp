@@ -44,7 +44,7 @@ inline Params paramsFor(const double* s, double sr) noexcept
     p.drop = s[4];
     p.nl = s[5] / 100.0;
     p.nc = std::exp(-6.907755 / (s[6] / 1000.0 * sr));
-    p.g = std::tan(kPi * std::min(s[7], 0.45 * sr) / sr);
+    p.g = std::tan(kPi * (std::min(s[7], 0.45 * sr) / sr));
     p.k = 1.0 / 1.2;
     p.a1 = 1.0 / (1.0 + p.g * (p.g + p.k));
     p.a2 = p.g * p.a1;
@@ -111,7 +111,7 @@ public:
         {
             fArmed = false;
             fHold = std::floor(0.03 * fSr);
-            const double st = std::max(0.0, std::min(1.0, 20.0 * std::log10(fFast / p.thr) / 24.0));
+            const double st = std::max(0.0, std::min(1.0, 20.0 * (std::log10(fFast / p.thr) / 24.0)));
             fLv = (1.0 - p.fol) + p.fol * (0.25 + 0.75 * st);
             fTe = 1.0; fNe = 1.0; fPe = 1.0;
             fPh = 0.0;
@@ -119,7 +119,7 @@ public:
         }
 
         // the tone: a sine falling from Pitch Drop above Tone to Tone
-        const double f = p.tone * std::pow(2.0, p.drop * fPe / 12.0);
+        const double f = p.tone * std::pow(2.0, p.drop * (fPe / 12.0));
         fPh += f / fSr;
         if (fPh >= 1.0) fPh -= 1.0;
         const double t = std::sin(2.0 * kPi * fPh) * fTe * p.tl;

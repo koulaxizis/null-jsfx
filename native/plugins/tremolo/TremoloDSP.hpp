@@ -25,7 +25,7 @@ static constexpr double kTwoPi = 6.28318530717958; // the JSFX's literal, not 2 
 // the output level (dry and wet together) at LFO value lfo (-1..1)
 inline double levelAt(double depthPct, double mixPct, double lfo) noexcept
 {
-    return 1.0 - mixPct / 100.0 * depthPct / 100.0 * (0.5 - 0.5 * lfo);
+    return 1.0 - mixPct / 100.0 * (depthPct / 100.0) * (0.5 - 0.5 * lfo);
 }
 
 // beats per LFO cycle of a Tempo Sync option (1 = 1/1 ... 11 = 1/8D)
@@ -76,7 +76,7 @@ inline double lfoValue(int shape, double ph, const Edges& e) noexcept
     double u = ph / kTwoPi + 0.5;
     u -= std::floor(u);
     const double sw = e.sawW;
-    u = u < 1.0 - sw ? -1.0 + 2.0 * u / (1.0 - sw) : 1.0 - 2.0 * (u - (1.0 - sw)) / sw;
+    u = u < 1.0 - sw ? -1.0 + 2.0 * (u / (1.0 - sw)) : 1.0 - 2.0 * ((u - (1.0 - sw)) / sw);
     return shape == 4 ? -u : u;
 }
 
@@ -96,19 +96,19 @@ public:
     {
         fDepth = depthPct / 100.0;
         fMix = mixPct / 100.0;
-        fPhaseInc = kTwoPi * rateHz / fSr;
+        fPhaseInc = kTwoPi * (rateHz / fSr);
         fShape = shape;
         fSync = sync;
         fBeats = syncBeats(sync);
         fStOn = stereoDeg > 0.0;
         fStOff = stereoDeg / 360.0 * kTwoPi;
         fHarm = harmonic;
-        fXoA = 1.0 - std::exp(-kTwoPi * 800.0 / fSr);
-        fE = edgesFor(fPhaseInc * fSr / kTwoPi);
+        fXoA = 1.0 - std::exp(-kTwoPi * (800.0 / fSr));
+        fE = edgesFor(fPhaseInc * (fSr / kTwoPi));
     }
 
     double phase() const noexcept { return fPhase / kTwoPi; } // 0..1 of the cycle
-    double rateHz() const noexcept { return fPhaseInc * fSr / kTwoPi; } // the rate in use
+    double rateHz() const noexcept { return fPhaseInc * (fSr / kTwoPi); } // the rate in use
 
     template <typename T>
     void process(const T* inL, const T* inR, T* outL, T* outR, uint32_t frames, double tempo = 120.0,
@@ -118,13 +118,13 @@ public:
         if (fSync)
         {
             const double bpm = tempo > 0.0 ? tempo : 120.0;
-            fPhaseInc = kTwoPi * (bpm / 60.0 / fBeats) / fSr;
+            fPhaseInc = kTwoPi * ((bpm / 60.0 / fBeats) / fSr);
             if (playing)
             {
                 const double b = beatPos / fBeats;
                 fPhase = kTwoPi * (b - std::floor(b));
             }
-            fE = edgesFor(fPhaseInc * fSr / kTwoPi);
+            fE = edgesFor(fPhaseInc * (fSr / kTwoPi));
         }
         for (uint32_t i = 0; i < frames; ++i)
         {

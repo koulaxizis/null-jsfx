@@ -20,7 +20,7 @@ public:
     ReverbModule()
     {
         for (uint32_t i = 0; i < nullreverb::kNumSliders; ++i)
-            fV[i] = nullreverb::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullreverb::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullreverb::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullreverb::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     }
 
     nullreverb::ReverbProcessor fDsp;
-    float fV[nullreverb::kNumSliders];
+    double fV[nullreverb::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ReverbModule(); }

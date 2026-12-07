@@ -1,0 +1,53 @@
+/*
+ * NULL JSFX - Sample Keys: the JSFX sliders, shared by the plugin and the interface
+ * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
+ * SPDX-License-Identifier: MIT
+ *
+ * slider1..slider9 of sample_keys.jsfx, in order: Instrument (an enum of 32 fixed slots, so a
+ * preset can choose an instrument), Volume, Velocity, Transpose, Fine, Attack, Release,
+ * Sustain Pedal, Width.
+ */
+
+#pragma once
+
+#include "NullSliders.hpp"
+
+namespace nullsk {
+
+static const char* const kSetOptions[] = {
+    "Concert Grand", "Salamander Grand", "Upright Piano", "Scary Piano", "Green Guitar", "Pizz Bass", "Vibraphone", "Marimba",
+    "Keys 9", "Keys 10", "Keys 11", "Keys 12", "Keys 13", "Keys 14", "Keys 15", "Keys 16",
+    "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8",
+    "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16" };
+static const char* const kSetShort[] = {
+    "CONCERT GRAND", "SALAMANDER GRAND", "UPRIGHT PIANO", "SCARY PIANO", "GREEN GUITAR", "PIZZ BASS", "VIBRAPHONE", "MARIMBA",
+    "KEYS 9", "KEYS 10", "KEYS 11", "KEYS 12", "KEYS 13", "KEYS 14", "KEYS 15", "KEYS 16",
+    "USER 1", "USER 2", "USER 3", "USER 4", "USER 5", "USER 6", "USER 7", "USER 8",
+    "USER 9", "USER 10", "USER 11", "USER 12", "USER 13", "USER 14", "USER 15", "USER 16" };
+// the instrument files in the null_jsfx_keys folder: <name>.flac (the notes) and <name>.txt (the
+// map), the same names as the JSFX's filename: lines
+static const char* const kSetFiles[] = {
+    "concert-grand", "salamander-grand", "upright-piano", "scary-piano", "green-guitar", "pizz-bass", "vibraphone", "marimba",
+    "keys-09", "keys-10", "keys-11", "keys-12", "keys-13", "keys-14", "keys-15", "keys-16",
+    "user-01", "user-02", "user-03", "user-04", "user-05", "user-06", "user-07", "user-08",
+    "user-09", "user-10", "user-11", "user-12", "user-13", "user-14", "user-15", "user-16" };
+static constexpr int kSets = 32;
+
+static const char* const kPedalOptions[] = { "On", "Off" };
+static const char* const kPedalShort[] = { "ON", "OFF" };
+
+static const DISTRHO::SliderInfo kSliders[] = {
+    { "Instrument", "instrument", 0.0f, 31.0f, 0.0f, "", 1.0f, kSetOptions },
+    { "Volume", "volume", -24.0f, 12.0f, -6.0f, "dB", 0.1f },
+    { "Velocity", "velocity", 0.0f, 100.0f, 70.0f, "%", 1.0f },
+    { "Transpose", "transpose", -24.0f, 24.0f, 0.0f, "st", 1.0f },
+    { "Fine", "fine", -100.0f, 100.0f, 0.0f, "cents", 1.0f },
+    { "Attack", "attack", 0.0f, 500.0f, 0.0f, "ms", 1.0f },
+    { "Release", "release", 10.0f, 5000.0f, 300.0f, "ms", 1.0f },
+    { "Sustain Pedal", "sustain_pedal", 0.0f, 1.0f, 0.0f, "", 1.0f, kPedalOptions },
+    { "Width", "width", 0.0f, 150.0f, 100.0f, "%", 1.0f },
+};
+static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
+static_assert(kNumParams == 9, "slider1..slider9");
+
+} // namespace nullsk

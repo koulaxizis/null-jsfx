@@ -10,8 +10,10 @@ the web version always follows the JSFX in `DATA/`. The first user is the Studio
 | Path | What it is |
 | --- | --- |
 | `tools/eel2js.js` | EEL2 → JavaScript translator (JSFX header, sliders, `@init`/`@slider`/`@block`/`@sample`/`@gfx`, functions, namespaces, `local`/`instance`, pass-by-reference) |
-| `tools/build.js` | Translates every effect into `fx/<id>.js` and writes `fx/index.json`. `--check` fails when `fx/` is out of date |
+| `tools/build.js` | Translates every effect into `fx/<id>.js` and writes `fx/index.json` and `fx/params.json`. `--check` fails when `fx/` is out of date |
 | `fx/` | Generated effects (do not edit). Each registers `globalThis.NULLFX[id]` |
+| `fx/params.json` | Generated parameter map of every plugin across its forms: JSFX slider numbers, the DPF symbols CLAP/VST3 store, ranges, options, ids (`tools/params.js`) |
+| `STATE_FORMATS.md` | How REAPER and other hosts store each form of a plugin, and how to read `params.json` |
 | `runtime/eel-rt.js` | EEL2 runtime: maths with EEL2's rounding rules, the 8M-slot memory, strings, FFT in WDL's order |
 | `runtime/null-fx.js` | Runs one effect the way REAPER does (`@init` on load and at transport start unless `ext_noinit` is set, `@slider` on change, latency) |
 | `runtime/null-worklet.js` | AudioWorklet processor `null-fx-chain`: a chain of effects with bypass, sliders, tempo/transport and IR files |
@@ -74,6 +76,18 @@ what an effect in the worklet saves now (4.2: the noise profile Noise Reduction 
 played, or read from its Noise File), for the page to store with its project. A GFX view that edits state (the drum pattern) hands changes over with
 `view.takeState()`; values the page sends to the audio (`pokes`) and short flags the audio
 sends back (`flash`) are listed per effect in `tools/build.js`.
+
+Files of `filename:N,path` lines (Drum Kit's kits, 4.3) are handed over by the page:
+`FX.filenames` lists them (`{ N: "null_jsfx_kits/swirly.flac", ... }`),
+`NULLFXNode.fetchFiles(FX, base, [N, ...])` fetches and decodes them from `base` + path, or
+`base(path)` when it is a function (the kits and Sample Keys' instruments: `"https://raw.githubusercontent.com/koulaxizis/null-jsfx-sounds/<commit>/" + path.replace("null_jsfx_kits/", "sets/kits/").replace("null_jsfx_keys/", "sets/keys/")`, the commit of `sounds.lock`) (audio
+at the file's own rate through an `OfflineAudioContext` at that rate, so the browser does not
+resample it; a `.txt` as its numbers, read like `file_var`), and `chain.setFiles(uid, files)`
+gives them to the effect, which runs `@init` again and reads them. Drum Kit reads kit `k` from
+files `k` (the FLAC) and `k + 32` (its map): fetch those two when its Kit slider changes (Sample
+Keys likewise, when its Instrument slider changes). The worklet has two outputs, so Drum Kit's Groups outputs 3-8 are not heard on the web yet. The null
+test reads the same files from `DATA/Data` (`tools/fetch_sounds.sh`), decoded by
+`test/decode_audio.cpp` with the native plugins' reader.
 
 Not supported yet: keyboard input in `@gfx` (`gfx_getchar`), `gfx_showmenu` and images
 (`gfx_blit` and friends).

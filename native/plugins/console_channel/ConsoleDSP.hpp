@@ -36,7 +36,7 @@ inline Coeffs coeffsFor(bool buss, int ch, double drive, double output, double s
     const double sgDb = buss ? (ch == 2 ? 3.0 : 4.0) : (ch == 2 ? 4.0 : 6.0);
     const double sg = std::pow(10.0, sgDb / 20.0);
     const double f = buss ? (ch == 1 ? 150.0 : ch == 2 ? 60.0 : 5000.0) : (ch == 1 ? 200.0 : ch == 2 ? 80.0 : 3000.0);
-    c.sc = std::exp(-2.0 * kPi * std::fmin(f, 0.45 * sr) / sr);
+    c.sc = std::exp(-2.0 * kPi * (std::fmin(f, 0.45 * sr) / sr));
     if (ch == 3)
     {
         c.b0 = 1.0 + c.sc * (sg - 1.0);
@@ -54,7 +54,7 @@ inline Coeffs coeffsFor(bool buss, int ch, double drive, double output, double s
         c.driveDb = drive / 100.0 * rng;
         c.k = std::pow(10.0, c.driveDb / 20.0) / 2.5;
         c.ct = drive / 100.0 * 0.0316;
-        c.hc = std::exp(-2.0 * kPi * std::fmin(1000.0, 0.45 * sr) / sr);
+        c.hc = std::exp(-2.0 * kPi * (std::fmin(1000.0, 0.45 * sr) / sr));
     }
     else
     {
@@ -65,7 +65,7 @@ inline Coeffs coeffsFor(bool buss, int ch, double drive, double output, double s
     }
     c.ik = 1.0 / c.k;
     c.go = std::pow(10.0, output / 20.0);
-    c.dc = 1.0 - 2.0 * kPi * 5.0 / sr;
+    c.dc = 1.0 - 2.0 * kPi * (5.0 / sr);
     return c;
 }
 
@@ -74,7 +74,7 @@ inline double saturate(const Coeffs& c, double e) noexcept
 {
     double u = e * c.k;
     u = u > 3.0 ? 3.0 : u < -3.0 ? -3.0 : u;
-    const double v = u * (27.0 + u * u) / (27.0 + 9.0 * u * u);
+    const double v = u * ((27.0 + u * u) / (27.0 + 9.0 * u * u));
     return (v + c.asym * v * v) * c.ik;
 }
 

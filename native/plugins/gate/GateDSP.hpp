@@ -53,20 +53,20 @@ public:
                    bool flip = false, double toneRelease = 0.0)
     {
         fTrOn = toneRelease > 0.0;
-        fTrC = 1.0 - std::exp(-2.0 * 3.141592653589793 * std::fmin(20000.0 * std::pow(0.025, toneRelease / 100.0), 0.45 * fSr) / fSr);
-        fHoldS = std::floor(holdMs * fSr / 1000.0 + 0.5);
-        fLaN = int(std::floor(lookaheadMs * fSr / 1000.0 + 0.5));
+        fTrC = 1.0 - std::exp(-2.0 * 3.141592653589793 * (std::fmin(20000.0 * std::pow(0.025, toneRelease / 100.0), 0.45 * fSr) / fSr));
+        fHoldS = std::floor(holdMs * (fSr / 1000.0) + 0.5);
+        fLaN = int(std::floor(lookaheadMs * (fSr / 1000.0) + 0.5));
         fExt = external;
         fLpOn = scLpf < 20000.0;
         if (fLpOn)
-            fLpCoef = 1.0 - std::exp(-2.0 * 3.141592653589793 * scLpf / fSr);
+            fLpCoef = 1.0 - std::exp(-2.0 * 3.141592653589793 * (scLpf / fSr));
         fFlip = flip;
         fScHpf = scHpf;
         fRangeLin = rangeDb <= -80.0 ? 0.0 : std::pow(10.0, rangeDb / 20.0);
         fThresholdLin = std::pow(10.0, thresholdDb / 20.0);
         coefs(attackMs, releaseMs);
         if (fScHpf > 0.0)
-            fLpfCoef = 1.0 - std::exp(-2.0 * 3.14159265358979 * fScHpf / fSr);
+            fLpfCoef = 1.0 - std::exp(-2.0 * 3.14159265358979 * (fScHpf / fSr));
     }
 
     // @sample
@@ -158,7 +158,7 @@ public:
 private:
     void coefs(double attackMs, double releaseMs)
     {
-        const double at = fSr * attackMs / 1000.0, rt = fSr * releaseMs / 1000.0;
+        const double at = fSr * (attackMs / 1000.0), rt = fSr * (releaseMs / 1000.0);
         fAttackCoef = 1.0 - std::exp(-1.0 / (at > 1.0 ? at : 1.0));
         fReleaseCoef = 1.0 - std::exp(-1.0 / (rt > 1.0 ? rt : 1.0));
     }

@@ -211,7 +211,7 @@ public:
         // @block
         double bpm = tempo > 0.0 ? tempo : 120.0;
         bpm = std::fmin(300.0, std::fmax(40.0, bpm));
-        const double spb = fSr * 60.0 / bpm;
+        const double spb = fSr * (60.0 / bpm);
         fBl = 4.0 * spb;
         const double sl = fBl / fPat.ns;
         if (playing)
@@ -276,7 +276,7 @@ public:
             if (fPat.bs[j] != 0.0)
             {
                 // backspin: rewind from the slice start, speeding up from 1x to 3x
-                p = jd * sl - (o + o * o / sl);
+                p = jd * sl - (o + o * (o / sl));
                 env = std::fmin(std::fmin(1.0, o / fFd), (ae - o) / fFd);
             }
             else if (fPat.rp[j] != 0.0)
@@ -294,13 +294,13 @@ public:
                     oo = o - h;
                     env = std::fmin((o - h) / fFd, (ae - o) / fFd);
                 }
-                p = fPat.rv[j] != 0.0 ? fPat.src[j] * sl + sl - 1.0 - oo : fPat.src[j] * sl + oo;
+                p = fPat.rv[j] != 0.0 ? fPat.src[j] * sl + (sl - 1.0 - oo) : fPat.src[j] * sl + oo;
             }
             else if (fPat.spd[j] != 0.0)
             {
                 // Speed: half speed plays the slice's first half, double speed two slices
                 const double oo = fPat.spd[j] == 1.0 ? o * 0.5 : o * 2.0;
-                p = fPat.rv[j] != 0.0 ? fPat.src[j] * sl + sl - 1.0 - oo : fPat.src[j] * sl + oo;
+                p = fPat.rv[j] != 0.0 ? fPat.src[j] * sl + (sl - 1.0 - oo) : fPat.src[j] * sl + oo;
                 if (p >= fBl)
                     p -= fBl;
                 if (p < 0.0)
@@ -309,7 +309,7 @@ public:
             }
             else
             {
-                p = fPat.rv[j] != 0.0 ? fPat.src[j] * sl + sl - 1.0 - o : fPat.src[j] * sl + o;
+                p = fPat.rv[j] != 0.0 ? fPat.src[j] * sl + (sl - 1.0 - o) : fPat.src[j] * sl + o;
                 env = std::fmin(fPat.fi[j] != 0.0 ? o / fFd : 1.0,
                                 fPat.fo[j] != 0.0 || fGate < 1.0 ? (ae - o) / fFd : 1.0);
             }

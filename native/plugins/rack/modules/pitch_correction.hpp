@@ -20,7 +20,7 @@ public:
     PitchCorrectionModule()
     {
         for (uint32_t i = 0; i < nullpitchcorrection::kNumSliders; ++i)
-            fV[i] = nullpitchcorrection::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullpitchcorrection::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullpitchcorrection::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullpitchcorrection::kSliders[index], v);
         update();
     }
 
@@ -62,7 +62,7 @@ private:
     }
 
     nullpitchcorrection::PitchCorrectionProcessor fDsp;
-    float fV[nullpitchcorrection::kNumSliders];
+    double fV[nullpitchcorrection::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new PitchCorrectionModule(); }

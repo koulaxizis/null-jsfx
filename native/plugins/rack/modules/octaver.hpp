@@ -18,7 +18,7 @@ public:
     OctaverModule()
     {
         for (uint32_t i = 0; i < nulloctaver::kNumSliders; ++i)
-            fV[i] = nulloctaver::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulloctaver::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nulloctaver::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulloctaver::kSliders[index], v);
         update();
     }
 
@@ -49,7 +49,7 @@ private:
     }
 
     nulloctaver::OctaverProcessor fDsp;
-    float fV[nulloctaver::kNumSliders];
+    double fV[nulloctaver::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new OctaverModule(); }

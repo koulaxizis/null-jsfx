@@ -113,7 +113,7 @@ public:
             {
                 const int r = i >= 4 && i <= 7 ? 0 : i >= 9 && i <= 13 ? 1 : i >= 15 && i <= 18 ? 2
                             : i >= 19 && i <= 23 ? 3 : i >= 25 ? 4 : -1;
-                const double db = -4.5 * std::log(fF[i] / 1000) / std::log(2.0) + (lr && r >= 0 ? fMreg[r] : 0.0);
+                const double db = -4.5 * (std::log(fF[i] / 1000) / std::log(2.0)) + (lr && r >= 0 ? fMreg[r] : 0.0);
                 const double w = std::pow(10.0, db / 10);
                 sw += w;
                 sh += w * mag2(fF[i]);
@@ -243,7 +243,7 @@ public:
     // |H|^2 of the whole EQ at frequency f
     double mag2(double f) const
     {
-        const double w = 2 * M_PI * f / fSr;
+        const double w = 2 * M_PI * (f / fSr);
         const double c1 = std::cos(w), c2 = std::cos(2 * w);
         double m = 1;
         for (int st = 0; st < kStages; ++st)
@@ -272,21 +272,21 @@ public:
 private:
     void band(int i)
     {
-        const double w = 2 * M_PI * fF[i] / fSr;
-        const double x = std::log(2.0) / 6 * w / std::sin(w);
-        const double al = std::sin(w) * (std::exp(x) - std::exp(-x)) / 2;
+        const double w = 2 * M_PI * (fF[i] / fSr);
+        const double x = std::log(2.0) / 6 * (w / std::sin(w));
+        const double al = std::sin(w) * ((std::exp(x) - std::exp(-x)) / 2);
         fC0[i] = al / (1 + al);
-        fC1[i] = -2 * std::cos(w) / (1 + al);
+        fC1[i] = -2 * (std::cos(w) / (1 + al));
         fC2[i] = (1 - al) / (1 + al);
     }
 
     void band6(int i)
     {
-        const double w = 2 * M_PI * fF6[i] / fSr;
-        const double x = std::log(2.0) / 12 * w / std::sin(w);
-        const double al = std::sin(w) * (std::exp(x) - std::exp(-x)) / 2;
+        const double w = 2 * M_PI * (fF6[i] / fSr);
+        const double x = std::log(2.0) / 12 * (w / std::sin(w));
+        const double al = std::sin(w) * ((std::exp(x) - std::exp(-x)) / 2);
         fD0[i] = al / (1 + al);
-        fD1[i] = -2 * std::cos(w) / (1 + al);
+        fD1[i] = -2 * (std::cos(w) / (1 + al));
         fD2[i] = (1 - al) / (1 + al);
     }
 
@@ -425,7 +425,7 @@ private:
             if (fDev[i] > mx - 30)
                 lo = i;
         for (int i = 0; i < fNv; ++i)
-            fDev[i] += 4.5 * std::log(fF[i] / 1000) / std::log(2.0);
+            fDev[i] += 4.5 * (std::log(fF[i] / 1000) / std::log(2.0));
         double sum = 0, n = 0;
         for (int i = 13; i < 23; ++i)
         {
@@ -511,7 +511,7 @@ private:
             return;
         }
         const double a = std::pow(10.0, g / 40);
-        const double w = 2 * M_PI * std::min(f, 0.45 * fSr) / fSr;
+        const double w = 2 * M_PI * (std::min(f, 0.45 * fSr) / fSr);
         const double cs = std::cos(w);
         const double al = std::sin(w) / (2 * q);
         const double sa = 2 * std::sqrt(a) * al;
@@ -528,13 +528,13 @@ private:
             b2 = a * ((a + 1) - (a - 1) * cs - sa);
             a0 = (a + 1) + (a - 1) * cs + sa;
             a1 = -2 * ((a - 1) + (a + 1) * cs);
-            a2 = (a + 1) + (a - 1) * cs - sa;
+            a2 = (a + 1) + ((a - 1) * cs - sa);
         }
         else if (type == 3)
         {
             b0 = a * ((a + 1) + (a - 1) * cs + sa);
             b1 = -2 * a * ((a - 1) + (a + 1) * cs);
-            b2 = a * ((a + 1) + (a - 1) * cs - sa);
+            b2 = a * ((a + 1) + ((a - 1) * cs - sa));
             a0 = (a + 1) - (a - 1) * cs + sa;
             a1 = 2 * ((a - 1) - (a + 1) * cs);
             a2 = (a + 1) - (a - 1) * cs - sa;

@@ -20,7 +20,7 @@ public:
     AutoPanModule()
     {
         for (uint32_t i = 0; i < nullautopan::kNumSliders; ++i)
-            fV[i] = nullautopan::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullautopan::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullautopan::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullautopan::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nullautopan::AutoPanProcessor fDsp;
-    float fV[nullautopan::kNumSliders];
+    double fV[nullautopan::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new AutoPanModule(); }

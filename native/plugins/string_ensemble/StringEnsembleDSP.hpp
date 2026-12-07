@@ -35,14 +35,14 @@ struct Peak {
     void set(double f, double gdb, double q, double srate)
     {
         const double A = std::pow(10.0, gdb / 40.0);
-        const double w = 2.0 * M_PI * std::min(f, 0.45 * srate) / srate;
+        const double w = 2.0 * M_PI * (std::min(f, 0.45 * srate) / srate);
         const double cw = std::cos(w);
         const double al = std::sin(w) / (2.0 * q);
         const double a0 = 1.0 + al / A;
         b0 = (1.0 + al * A) / a0;
-        b1 = -2.0 * cw / a0;
+        b1 = -2.0 * (cw / a0);
         b2 = (1.0 - al * A) / a0;
-        a1 = -2.0 * cw / a0;
+        a1 = -2.0 * (cw / a0);
         a2 = (1.0 - al / A) / a0;
     }
 
@@ -66,7 +66,7 @@ struct View {
     {
         srate = sr;
         const double fc = 600.0 * std::pow(16000.0 / 600.0, v[5] / 100.0);
-        sg = std::tan(M_PI * std::min(fc, 0.45 * sr) / sr);
+        sg = std::tan(M_PI * (std::min(fc, 0.45 * sr) / sr));
         const int mode = int(std::max(0.0, std::min(2.0, std::floor(v[7] + 0.5))));
         static const double kFs[3] = { 0.6, 0.5, 0.4 }, kFf[3] = { 6.0, 6.5, 5.5 }, kDs[3] = { 2.0, 2.4, 3.5 },
                             kDf[3] = { 0.25, 0.25, 0.4 };
@@ -93,7 +93,7 @@ public:
         std::fill(fKph, fKph + 128, 0.0);
         std::fill(fDB.begin(), fDB.end(), 0.0);
         for (int k = 0; k < 128; ++k)
-            fKdt[k] = 440.0 * std::pow(2.0, (k - 69) / 12.0) / 2.0 / sr;
+            fKdt[k] = 440.0 * (std::pow(2.0, (k - 69) / 12.0) / 2.0 / sr);
         fSus = false;
         fBend = 1.0;
         fMod = 0.0;
@@ -118,7 +118,7 @@ public:
         fKa = 1.0 - std::exp(-2.302585 / (v[3] * 0.001 * fSr));
         fKr = std::exp(-6.907755 / (v[4] * 0.001 * fSr));
         const double fc = 600.0 * std::pow(16000.0 / 600.0, v[5] / 100.0);
-        fSg = std::tan(M_PI * std::min(fc, 0.45 * fSr) / fSr);
+        fSg = std::tan(M_PI * (std::min(fc, 0.45 * fSr) / fSr));
         fSk = 1.4142135623730951;
         fSa1 = 1.0 / (1.0 + fSg * (fSg + fSk));
         fEns = v[6] / 100.0;
@@ -239,7 +239,7 @@ private:
         else if (t == 0x80 || t == 0x90)
             noteOff(n);
         else if (t == 0xE0)
-            fBend = std::pow(2.0, ((d2 * 128.0 + d1) - 8192.0) / 8192.0 * 2.0 / 12.0);
+            fBend = std::pow(2.0, ((d2 * 128.0 + d1) - 8192.0) / 8192.0 * (2.0 / 12.0));
         else if (t == 0xB0)
         {
             if (d1 == 64.0)
@@ -332,12 +332,12 @@ private:
         fLp1 = fSg * hp + bp;
         const double lw = fSg * bp + fLp2;
         fLp2 = fSg * bp + lw;
-        const double y = fPk1.b0 * lw + fPk1.b1 * f1x1 + fPk1.b2 * f1x2 - fPk1.a1 * f1y1 - fPk1.a2 * f1y2;
+        const double y = fPk1.b0 * lw + fPk1.b1 * f1x1 + (fPk1.b2 * f1x2 - fPk1.a1 * f1y1 - fPk1.a2 * f1y2);
         f1x2 = f1x1;
         f1x1 = lw;
         f1y2 = f1y1;
         f1y1 = y;
-        const double z = fPk2.b0 * y + fPk2.b1 * f2x1 + fPk2.b2 * f2x2 - fPk2.a1 * f2y1 - fPk2.a2 * f2y2;
+        const double z = fPk2.b0 * y + fPk2.b1 * f2x1 + (fPk2.b2 * f2x2 - fPk2.a1 * f2y1 - fPk2.a2 * f2y2);
         f2x2 = f2x1;
         f2x1 = y;
         f2y2 = f2y1;

@@ -49,7 +49,7 @@ inline Params paramsFor(double sizePct, double decayPct, double dampingPct, doub
     p.dampFc = std::min(16000.0 * std::pow(1200.0 / 16000.0, dampingPct / 100.0), 0.45 * srate);
     if (chr == 1)
         p.dampFc = std::min(p.dampFc * 2.0, 0.45 * srate);
-    p.damp = std::exp(-2.0 * 3.14159265358979 * p.dampFc / srate);
+    p.damp = std::exp(-2.0 * 3.14159265358979 * (p.dampFc / srate));
     p.dampA = 1.0 - p.damp;
     if (freeze)
     {
@@ -105,7 +105,7 @@ public:
         fDkRel = 1.0 - std::exp(-1.0 / (0.25 * fSr));
         fGtOn = gateDb > -80.0;
         fGtThr = std::pow(10.0, gateDb / 20.0);
-        fGtLen = std::floor(gateHoldMs * fSr / 1000.0);
+        fGtLen = std::floor(gateHoldMs * (fSr / 1000.0));
         fGtEr = std::exp(-1.0 / (0.02 * fSr));
         fGtGa = 1.0 - std::exp(-1.0 / (0.001 * fSr));
         fGtGr = 1.0 - std::exp(-1.0 / (0.01 * fSr));
@@ -127,14 +127,14 @@ public:
         fBypass = bypass;
         fFreeze = freeze;
         fPdOn = preDelayMs > 0.0;
-        fPdLen = int(std::max(1.0, std::min(double(fPdSize - 1), std::floor(preDelayMs * fSr / 1000.0 + 0.5))));
+        fPdLen = int(std::max(1.0, std::min(double(fPdSize - 1), std::floor(preDelayMs * (fSr / 1000.0) + 0.5))));
         fWdOn = std::fabs(widthPct - 100.0) >= 0.00001; // EEL2's fuzzy !=
         fWd = widthPct / 100.0;
         fModOn = modPct > 0.0;
         fModC = modPct / 100.0 * 24.0 * fSc;
         fModP = modPct / 100.0 * 12.0 * fSc;
-        fModIa = 2.0 * kPi * 0.73 / fSr;
-        fModIb = 2.0 * kPi * 1.13 / fSr;
+        fModIa = 2.0 * kPi * (0.73 / fSr);
+        fModIb = 2.0 * kPi * (1.13 / fSr);
         fLcOn = lowCut > 20.0;
         fLcK.set(lowCut, fSr, true);
         fHcOn = highCut < 20000.0;
@@ -346,7 +346,7 @@ private:
         double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
         void set(double fc, double sr, bool highpass) noexcept
         {
-            const double w = 2.0 * kPi * std::min(fc, 0.45 * sr) / sr;
+            const double w = 2.0 * kPi * (std::min(fc, 0.45 * sr) / sr);
             const double al = std::sin(w) / (2.0 * 0.7071067811865476);
             const double c = std::cos(w);
             const double a0 = 1.0 + al;
@@ -361,7 +361,7 @@ private:
                 b1 = (1.0 - c) / a0;
             }
             b2 = b0;
-            a1 = -2.0 * c / a0;
+            a1 = -2.0 * (c / a0);
             a2 = (1.0 - al) / a0;
         }
     };
@@ -370,7 +370,7 @@ private:
         void clear() noexcept { x1 = x2 = y1 = y2 = 0.0; }
         double tick(double x, const BqCoef& k) noexcept
         {
-            const double y = k.b0 * x + k.b1 * x1 + k.b2 * x2 - k.a1 * y1 - k.a2 * y2;
+            const double y = k.b0 * x + k.b1 * x1 + (k.b2 * x2 - k.a1 * y1 - k.a2 * y2);
             x2 = x1;
             x1 = x;
             y2 = y1;

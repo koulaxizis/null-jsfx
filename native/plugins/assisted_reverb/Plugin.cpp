@@ -46,7 +46,7 @@ protected:
         NullMultiPlugin::initAudioPort(input, index, port);
     }
 
-    void valueChanged(uint32_t index, float v) override
+    void valueChanged(uint32_t index, double v) override
     {
         fDsp.s[index] = nullassistedreverb::sliderValue(index, v);
         // (4.3) the update runs once before the next block, as the JSFX's @slider does after all the

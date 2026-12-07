@@ -18,7 +18,7 @@ public:
     DeesserModule()
     {
         for (uint32_t i = 0; i < nulldeesser::kNumSliders; ++i)
-            fV[i] = nulldeesser::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulldeesser::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nulldeesser::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulldeesser::kSliders[index], v);
         update();
     }
 
@@ -52,7 +52,7 @@ private:
                                   std::round(double(fV[8]) * 10.0) / 10.0, fV[9] >= 0.5f); }
 
     nulldeesser::DeEsserProcessor fDsp;
-    float fV[nulldeesser::kNumSliders];
+    double fV[nulldeesser::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new DeesserModule(); }

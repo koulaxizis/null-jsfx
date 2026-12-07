@@ -4,10 +4,11 @@ name: Release
 # (Bible VI.1) and the release notes (release-notes/<version>.md) are on main; Christos publishes:
 #   draft    creates the draft release <version> on the commit this run builds (a draft that
 #            already exists is moved to it and its assets are rebuilt)
-#   native   native.yml: the JSFX zip, the 5 VST3/CLAP/LV2 zips (2 of them ARM64) and the 6 installers
+#   native   native.yml: the JSFX zip, the Sounds zip (Drum Kit's kits), the 5 VST3/CLAP/LV2 zips
+#            (2 of them ARM64) and the 6 installers
 #   hub      hub.yml: the 4 Hub bundles and NULL-JSFX-Catalog.json
 #   android  android.yml: the signed APKs of the Android remotes, when the signing secrets are set
-#   check    all 17 assets are attached and the JSFX zip carries the new footer
+#   check    all 18 assets are attached and the JSFX zip carries the new footer
 # A draft is not public: releases/latest, and so the site's Download links, keep pointing to the
 # previous release until Christos clicks Publish (Claude's sessions cannot publish releases), so no link is ever missing a file. On publish,
 # hub.yml builds the catalog again (final release notes and date) and downloads.yml counts.
@@ -110,7 +111,7 @@ jobs:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
-      - name: All 17 assets (the APKs come on top), and the new footer
+      - name: All 18 assets (the APKs come on top), and the new footer
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -118,6 +119,7 @@ jobs:
         run: |
           set -euo pipefail
           want="NULL-JSFX-JSFX.zip
+          NULL-JSFX-Sounds.zip
           NULL-JSFX-VST3-CLAP-Windows.zip
           NULL-JSFX-VST3-CLAP-macOS.zip
           NULL-JSFX-VST3-CLAP-Linux.zip
