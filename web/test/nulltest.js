@@ -126,9 +126,38 @@ function midiText(e) {
   return e[0] + " " + e[1] + " " + e[2] + (two ? "" : " " + e[3]);
 }
 
-function runJs(FX, sr, ins, frames, sliders, midi) {
+// the files of filename:N lines (Drum Kit's kits), as the page hands them over: looked for where
+// ysfx finds them (next to the effect, then the Data folder next to Effects), read when the
+// effect opens one; the last file read is kept
+var decodeBin = path.join(root, "tests/.build/decode_audio"), lastFile = { path: null, f: null };
+function readFile(p) {
+  if (lastFile.path === p) return lastFile.f;
+  var f = null;
+  if (/\.txt$/i.test(p)) f = { channels: 0, srate: 0, data: HOST.parseNumbers(fs.readFileSync(p, "utf8")) };
+  else {
+    var out = path.join(os.tmpdir(), "nulltest-decode-" + process.pid + ".f32");
+    var r = cp.execFileSync(decodeBin, [p, out]).toString().trim().split(" ");
+    var raw = fs.readFileSync(out), n = +r[2], data = new Float64Array(n);
+    for (var i = 0; i < n; i++) data[i] = raw.readFloatLE(i * 4);
+    fs.unlinkSync(out);
+    f = { channels: +r[0], srate: +r[1], data: data };
+  }
+  lastFile = { path: p, f: f };
+  return f;
+}
+function filesOf(FX, file) {
+  var files = {};
+  Object.keys(FX.filenames || {}).forEach(function (n) {
+    var rel = FX.filenames[n];
+    var where = [path.join(path.dirname(file), rel), path.join(root, "DATA/Data", rel)].filter(function (p) { return fs.existsSync(p); })[0];
+    if (where) Object.defineProperty(files, n, { enumerable: true, get: function () { return readFile(where); } });
+  });
+  return files;
+}
+
+function runJs(FX, sr, ins, frames, sliders, midi, file) {
   R.random = MT();
-  var fx = new HOST.Effect(FX, R, { srate: sr, blockSize: BLOCK, sliders: sliders, playing: true /* ysfx starts with play_state 1 */ });
+  var fx = new HOST.Effect(FX, R, { srate: sr, blockSize: BLOCK, sliders: sliders, playing: true /* ysfx starts with play_state 1 */, files: file ? filesOf(FX, file) : {} });
   var nout = FX.outPins.length;
   var outs = [], sent = [];
   for (var c = 0; c < nout; c++) outs.push(new Float64Array(frames));
@@ -190,7 +219,7 @@ function main() {
         var ins = signal(sr, frames, nin);
         var midi = !FX.usesMidi ? null : FX.category === "MIDI" ? midiFxEvents(sr, frames) : midiEvents(sr, frames);
         presets(FX).forEach(function (p) {
-          var js = runJs(FX, sr, ins, frames, p.v, midi), ref = runRef(file, sr, ins, frames, p.v, tmp, midi);
+          var js = runJs(FX, sr, ins, frames, p.v, midi, file), ref = runRef(file, sr, ins, frames, p.v, tmp, midi);
           if (Math.abs(js.pdc - ref.pdc) > 1e-9) { err = err || ("pdc " + js.pdc + " vs " + ref.pdc + " (" + p.name + " @" + sr + ")"); }
           // the MIDI sent: the same messages at the same frames
           for (var mi = 0; mi < Math.max(js.midi.length, ref.midi.length); mi++) {

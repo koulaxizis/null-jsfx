@@ -43,10 +43,13 @@ static bool is_midi_effect(const char *path)
     return yes;
 }
 
-static ysfx_t *load(const char *path, double sr)
+// roots: the plugin whose folders count (the 32M copy in the temp folder reads the files of the
+// plugin it copies, e.g. Drum Kit's kits in the Data folder next to Effects)
+static ysfx_t *load(const char *path, double sr, const char *roots = nullptr)
 {
     ysfx_config_t *cfg = ysfx_config_new();
-    ysfx_guess_file_roots(cfg, path);
+    ysfx_guess_file_roots(cfg, roots ? roots : path);
+    ysfx_register_builtin_audio_formats(cfg);
     ysfx_set_log_reporter(cfg, &reporter);
     ysfx_t *fx = ysfx_new(cfg);
     ysfx_config_free(cfg);
@@ -208,10 +211,10 @@ static std::string copy_with_32m(const char *path)
     return p;
 }
 
-static std::vector<double> render_memory(const char *path, double sr, int p)
+static std::vector<double> render_memory(const char *path, double sr, int p, const char *roots = nullptr)
 {
     std::vector<double> out;
-    ysfx_t *fx = load(path, sr);
+    ysfx_t *fx = load(path, sr, roots);
     if (!fx) return out;
     std::mt19937 rng(3);
     apply_preset(fx, p, rng);
@@ -255,7 +258,7 @@ static void check_memory(const char *path, std::vector<std::string> &errors)
     const std::string big = copy_with_32m(path);
     const double sr = 384000;
     for (int p : {DEFAULTS, MAXS}) {
-        const std::vector<double> a = render_memory(path, sr, p), b = render_memory(big.c_str(), sr, p);
+        const std::vector<double> a = render_memory(path, sr, p), b = render_memory(big.c_str(), sr, p, path);
         double d = a.size() == b.size() ? 0.0 : 1e9;
         for (size_t i = 0; i < a.size() && i < b.size(); ++i) {
             const bool fa = std::isfinite(a[i]), fb = std::isfinite(b[i]);

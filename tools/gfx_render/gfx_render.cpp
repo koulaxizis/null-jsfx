@@ -25,6 +25,10 @@ int main(int argc, char **argv)
     }
     ysfx_config_t *cfg = ysfx_config_new();
     ysfx_set_log_reporter(cfg, &reporter);
+    // the Data folder next to Effects (Drum Kit's kits, when tools/fetch_sounds.sh put them there)
+    // and the WAV/FLAC readers, so a plugin with filename: lines draws what it loaded
+    ysfx_guess_file_roots(cfg, argv[1]);
+    ysfx_register_builtin_audio_formats(cfg);
     ysfx_t *fx = ysfx_new(cfg);
     ysfx_config_free(cfg);
     if (!ysfx_load_file(fx, argv[1], 0) || !ysfx_compile(fx, 0)) {
