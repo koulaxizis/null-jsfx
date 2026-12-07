@@ -56,14 +56,14 @@ inline void halfbandDesign(double* e, double* d, int taps, double beta) noexcept
         const double dd = 2.0 * i - c;
         const double a = std::fabs(dd);
         const double sg = (int((a - 1.0) / 2.0) % 2) ? -1.0 : 1.0;
-        const double r = 2.0 * dd / (taps - 1);
+        const double r = 2.0 * (dd / (taps - 1));
         const double w = besselI0(beta * std::sqrt(std::max(0.0, 1.0 - r * r))) / besselI0(beta);
         d[i] = sg / (kPi * a) * w;
         s += d[i];
     }
     for (int i = 0; i < n; ++i)
     {
-        d[i] = 0.5 * d[i] / s;
+        d[i] = 0.5 * (d[i] / s);
         e[i] = 2.0 * d[i];
     }
 }

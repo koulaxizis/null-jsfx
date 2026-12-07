@@ -156,7 +156,7 @@ public:
             fR[size_t(fW)] = s1;
 
             const double bpm = tempo > 0.0 ? tempo : 120.0;
-            const double sliceLen = std::max(16.0, std::min(fSize / 2.0, std::floor(fSr * 240.0 / bpm / fP.lengthDiv)));
+            const double sliceLen = std::max(16.0, std::min(fSize / 2.0, std::floor(fSr * (240.0 / bpm / fP.lengthDiv))));
             const double loopLen = swGran ? std::min(fGrainLen, sliceLen) : sliceLen;
 
             fEvCnt += 1.0;
@@ -194,12 +194,12 @@ public:
                 fRead += fSpeed;
                 if (fRead >= loopLen)
                     fRead -= loopLen;
-                const double pos = fDir > 0.0 ? fSliceStart + fRead : fSliceStart + loopLen - 1.0 - fRead;
+                const double pos = fDir > 0.0 ? fSliceStart + fRead : fSliceStart + (loopLen - 1.0 - fRead);
                 wl = rd(fL, pos);
                 wr = rd(fR, pos);
                 const double ph = fRead / loopLen;
                 const double win = swGran ? 0.5 - 0.5 * std::cos(2.0 * M_PI * ph)
-                                               : std::min(1.0, std::min(ph, 1.0 - ph) * loopLen / (0.003 * fSr));
+                                               : std::min(1.0, std::min(ph, 1.0 - ph) * (loopLen / (0.003 * fSr)));
                 wl *= win;
                 wr *= win;
             }
@@ -234,11 +234,11 @@ public:
                     fRRead -= sliceLen;
                     fSliceStart = fW - sliceLen;
                 }
-                const double pos = fSliceStart + sliceLen - 1.0 - fRRead;
+                const double pos = fSliceStart + (sliceLen - 1.0 - fRRead);
                 wl = rd(fL, pos);
                 wr = rd(fR, pos);
                 const double ph = fRRead / sliceLen;
-                const double win = std::min(1.0, std::min(ph, 1.0 - ph) * sliceLen / (0.003 * fSr));
+                const double win = std::min(1.0, std::min(ph, 1.0 - ph) * (sliceLen / (0.003 * fSr)));
                 wl *= win;
                 wr *= win;
             }
@@ -279,8 +279,8 @@ private:
         fPitch = fP.pitch ? std::pow(2.0, fP.pitchSt / 12.0) : 1.0;
         fGateDepth = fP.gateDepth / 100.0;
         fRevChance = fP.revChance;
-        fTapeLen = std::max(1.0, fSr * fP.tapeMs / 1000.0);
-        fGrainLen = std::max(16.0, std::floor(fSr * fP.grainMs / 1000.0));
+        fTapeLen = std::max(1.0, fSr * (fP.tapeMs / 1000.0));
+        fGrainLen = std::max(16.0, std::floor(fSr * (fP.grainMs / 1000.0)));
         fMix = fP.mixPct / 100.0;
         fPitchM = std::pow(2.0, fP.pitchSt / 12.0);
     }

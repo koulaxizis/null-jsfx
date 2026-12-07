@@ -194,7 +194,7 @@ public:
             fStepInc = fP.freeRate / fSr;
         else
         {
-            fStepInc = bpm / 60.0 * fStepsPerBeat / fSr;
+            fStepInc = bpm / 60.0 * (fStepsPerBeat / fSr);
             if (playing)
             {
                 fStepPos = beatPos * fStepsPerBeat;

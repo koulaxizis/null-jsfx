@@ -140,9 +140,9 @@ public:
     {
         // @block
         const double bpm = tempo > 0.0 ? tempo : 120.0;
-        const double stepInc = bpm / 60.0 * fSpb / fSr;
-        const double stepN = fSr * 60.0 / bpm / fSpb;
-        const double sliceN = std::fmax(16.0, std::floor(fSr * 60.0 / bpm * fRepBeats));
+        const double stepInc = bpm / 60.0 * (fSpb / fSr);
+        const double stepN = fSr * (60.0 / bpm / fSpb);
+        const double sliceN = std::fmax(16.0, std::floor(fSr * (60.0 / bpm) * fRepBeats));
         if (playing)
             fStepPos = beatPos * fSpb;
         uint32_t mi = 0;
@@ -247,7 +247,7 @@ public:
             if (fFG > 0.0)
             {
                 fFLf += ((fCurE == kFilter ? fFLc : std::log(fFTop)) - fFLf) * fFA;
-                const double g = std::tan(kPi * std::exp(fFLf) / fSr);
+                const double g = std::tan(kPi * (std::exp(fFLf) / fSr));
                 fA1 = 1.0 / (1.0 + g * (g + 0.3));
                 fA2 = g * fA1;
                 fA3 = g * fA2;
