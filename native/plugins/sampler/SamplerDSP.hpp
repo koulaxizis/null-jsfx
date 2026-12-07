@@ -278,7 +278,7 @@ private:
         const double f = q - i;
         const double xm = smp(i - 1, c), x0 = smp(i, c), x1 = smp(i + 1, c), x2 = smp(i + 2, c);
         const double c1 = 0.5 * (x1 - xm);
-        const double c2 = xm - 2.5 * x0 + 2 * x1 - 0.5 * x2;
+        const double c2 = xm - 2.5 * x0 + (2 * x1 - 0.5 * x2);
         const double c3 = 0.5 * (x2 - xm) + 1.5 * (x0 - x1);
         return ((c3 * f + c2) * f + c1) * f + x0;
     }
@@ -438,7 +438,7 @@ private:
         else if (s == 0xE0)
         {
             fBend = vel * 128;
-            fBend = (fBend + n - 8192) / 8192;
+            fBend = (fBend + (n - 8192)) / 8192;
             const double x = fS[3] / 100;
             const double y = fBend * fS[18];
             fGSt = fS[2] + x + y;

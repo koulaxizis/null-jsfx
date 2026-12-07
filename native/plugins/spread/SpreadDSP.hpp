@@ -50,7 +50,7 @@ public:
         for (uint32_t i = 0; i < frames; ++i) {
             double x0 = inL[i], x1 = inR[i];
             const double mid = (x0 + x1) * 0.5;
-            fHpY = fHpC * (fHpY + mid - fHpX);
+            fHpY = fHpC * (fHpY + (mid - fHpX));
             fHpX = mid;
             fBuf[size_t(fWpos)] = fHpY;
             const double d = tap(11.3) * 0.6 + tap(17.9) * 0.4;
@@ -69,13 +69,13 @@ private:
     void update() noexcept
     {
         const double amount = fValue / 100.0;
-        fHpC = std::exp(-2.0 * kPi * 250.0 / fSr);
+        fHpC = std::exp(-2.0 * kPi * (250.0 / fSr));
         fWidth = amount * 0.7;
     }
 
     double tap(double ms) const noexcept
     {
-        double rp = fWpos - std::floor(ms * fSr / 1000.0);
+        double rp = fWpos - std::floor(ms * (fSr / 1000.0));
         if (rp < 0.0)
             rp += fBufSize;
         return fBuf[size_t(rp)];

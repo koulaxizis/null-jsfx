@@ -46,7 +46,7 @@ inline double eelTanh(double x) noexcept
 inline Biquad biquad(int kind, double f, double sq, double g, double sr) noexcept
 {
     Biquad q;
-    const double w0 = 2.0 * kPi * std::fmin(f, 0.45 * sr) / sr;
+    const double w0 = 2.0 * kPi * (std::fmin(f, 0.45 * sr) / sr);
     const double cw = std::cos(w0), sw = std::sin(w0);
     const double A = std::pow(10.0, g / 40.0);
     if (kind == 2)
@@ -54,7 +54,7 @@ inline Biquad biquad(int kind, double f, double sq, double g, double sr) noexcep
         const double al = sw / (2.0 * sq);
         const double a0 = 1.0 + al / A;
         q.b0 = (1.0 + al * A) / a0;
-        q.b1 = -2.0 * cw / a0;
+        q.b1 = -2.0 * (cw / a0);
         q.b2 = (1.0 - al * A) / a0;
         q.a1 = q.b1;
         q.a2 = (1.0 - al / A) / a0;
@@ -65,19 +65,19 @@ inline Biquad biquad(int kind, double f, double sq, double g, double sr) noexcep
     if (kind == 0)
     {
         const double a0 = (A + 1.0) + (A - 1.0) * cw + b2a;
-        q.b0 = A * ((A + 1.0) - (A - 1.0) * cw + b2a) / a0;
-        q.b1 = 2.0 * A * ((A - 1.0) - (A + 1.0) * cw) / a0;
-        q.b2 = A * ((A + 1.0) - (A - 1.0) * cw - b2a) / a0;
-        q.a1 = -2.0 * ((A - 1.0) + (A + 1.0) * cw) / a0;
-        q.a2 = ((A + 1.0) + (A - 1.0) * cw - b2a) / a0;
+        q.b0 = A * (((A + 1.0) - (A - 1.0) * cw + b2a) / a0);
+        q.b1 = 2.0 * A * (((A - 1.0) - (A + 1.0) * cw) / a0);
+        q.b2 = A * (((A + 1.0) - (A - 1.0) * cw - b2a) / a0);
+        q.a1 = -2.0 * (((A - 1.0) + (A + 1.0) * cw) / a0);
+        q.a2 = ((A + 1.0) + ((A - 1.0) * cw - b2a)) / a0;
     }
     else
     {
         const double a0 = (A + 1.0) - (A - 1.0) * cw + b2a;
-        q.b0 = A * ((A + 1.0) + (A - 1.0) * cw + b2a) / a0;
-        q.b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cw) / a0;
-        q.b2 = A * ((A + 1.0) + (A - 1.0) * cw - b2a) / a0;
-        q.a1 = 2.0 * ((A - 1.0) - (A + 1.0) * cw) / a0;
+        q.b0 = A * (((A + 1.0) + (A - 1.0) * cw + b2a) / a0);
+        q.b1 = -2.0 * A * (((A - 1.0) + (A + 1.0) * cw) / a0);
+        q.b2 = A * (((A + 1.0) + ((A - 1.0) * cw - b2a)) / a0);
+        q.a1 = 2.0 * (((A - 1.0) - (A + 1.0) * cw) / a0);
         q.a2 = ((A + 1.0) - (A - 1.0) * cw - b2a) / a0;
     }
     return q;
@@ -123,7 +123,7 @@ inline Coeffs coeffsFor(const Params& p, double sr) noexcept
     c.tk = 1.0 + 3.0 * c.tube;
     c.tb = 0.2 * c.tube;
     c.tz = eelTanh(c.tb);
-    c.dca = std::exp(-2.0 * kPi * 10.0 / sr);
+    c.dca = std::exp(-2.0 * kPi * (10.0 / sr));
     c.og = std::pow(10.0, p.output / 20.0);
     c.dyLo = p.lowDyn / 100.0;
     c.dyHi = p.highDyn / 100.0;
@@ -136,7 +136,7 @@ inline Coeffs coeffsFor(const Params& p, double sr) noexcept
 // the EQ's response in dB at f (Output included, Tube left out), for the display
 inline double magnitudeDb(const Coeffs& c, double f, double sr) noexcept
 {
-    const double w = 2.0 * kPi * std::fmin(f, sr * 0.499) / sr;
+    const double w = 2.0 * kPi * (std::fmin(f, sr * 0.499) / sr);
     double p = c.og * c.og;
     if (c.lbOn) p *= biquadPower(c.lb, w);
     if (c.laOn) p *= biquadPower(c.la, w);

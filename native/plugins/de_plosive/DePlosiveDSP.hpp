@@ -72,7 +72,7 @@ public:
     // @slider
     void setParams(const Params& p) noexcept
     {
-        const double sg = std::tan(kPi * p.frequency / fSr);
+        const double sg = std::tan(kPi * (p.frequency / fSr));
         fA1 = 1.0 / (1.0 + sg * (sg + kSqrt2));
         fA2 = sg * fA1;
         fA3 = sg * fA2;

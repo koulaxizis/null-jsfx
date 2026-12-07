@@ -25,15 +25,15 @@ struct Biquad {
 
     void lowpass(double f, double q, double sr) noexcept
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2.0 * q);
         b0 = (1.0 - std::cos(w)) / 2.0 / (1.0 + al); b1 = (1.0 - std::cos(w)) / (1.0 + al); b2 = b0;
-        a1 = -2.0 * std::cos(w) / (1.0 + al); a2 = (1.0 - al) / (1.0 + al);
+        a1 = -2.0 * (std::cos(w) / (1.0 + al)); a2 = (1.0 - al) / (1.0 + al);
     }
     void highpass(double f, double q, double sr) noexcept
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2.0 * q);
         b0 = (1.0 + std::cos(w)) / 2.0 / (1.0 + al); b1 = -(1.0 + std::cos(w)) / (1.0 + al); b2 = b0;
-        a1 = -2.0 * std::cos(w) / (1.0 + al); a2 = (1.0 - al) / (1.0 + al);
+        a1 = -2.0 * (std::cos(w) / (1.0 + al)); a2 = (1.0 - al) / (1.0 + al);
     }
     double tick(double x) noexcept
     {
@@ -64,7 +64,7 @@ inline Params paramsFor(double slider) noexcept
 inline double curve(const Params& p, double x) noexcept
 {
     const double v = p.k * x;
-    return (0.6 * v / std::sqrt(1.0 + v * v) + 0.8 * (std::sqrt(1.0 + v * v) - 1.0)) / p.k;
+    return (0.6 * (v / std::sqrt(1.0 + v * v)) + 0.8 * (std::sqrt(1.0 + v * v) - 1.0)) / p.k;
 }
 
 class BassPresenceProcessor {

@@ -24,20 +24,20 @@ public:
     void setSampleRate(double sr)
     {
         const double pi = M_PI;
-        double k = std::tan(pi * 1681.974450955533 / sr);
+        double k = std::tan(pi * (1681.974450955533 / sr));
         const double vh = std::pow(10.0, 3.999843853973347 / 20);
         const double vb = std::pow(vh, 0.4996667741545416);
         double q = 0.7071752369554196;
         const double a0 = 1 + k / q + k * k;
-        fB0 = (vh + vb * k / q + k * k) / a0;
-        fB1 = 2 * (k * k - vh) / a0;
-        fB2 = (vh - vb * k / q + k * k) / a0;
-        fA1 = 2 * (k * k - 1) / a0;
+        fB0 = (vh + vb * (k / q) + k * k) / a0;
+        fB1 = 2 * ((k * k - vh) / a0);
+        fB2 = (vh - vb * (k / q) + k * k) / a0;
+        fA1 = 2 * ((k * k - 1) / a0);
         fA2 = (1 - k / q + k * k) / a0;
-        k = std::tan(pi * 38.13547087602444 / sr);
+        k = std::tan(pi * (38.13547087602444 / sr));
         q = 0.5003270373238773;
         const double c0 = 1 + k / q + k * k;
-        fC1 = 2 * (k * k - 1) / c0;
+        fC1 = 2 * ((k * k - 1) / c0);
         fC2 = (1 - k / q + k * k) / c0;
         std::memset(fZ, 0, sizeof(fZ));
         std::memset(fET, 0, sizeof(fET));

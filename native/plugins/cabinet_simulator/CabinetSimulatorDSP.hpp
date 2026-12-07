@@ -26,7 +26,7 @@ struct Biquad {
     // the JSFX's biquad(): type 0 high-pass, 1 low-pass, else peaking
     void design(int type, double freq, double q, double gain, double sr) noexcept
     {
-        const double w = 2.0 * M_PI * std::min(freq, sr * 0.45) / sr;
+        const double w = 2.0 * M_PI * (std::min(freq, sr * 0.45) / sr);
         const double c = std::cos(w), s = std::sin(w);
         const double al = s / (2.0 * q), A = std::pow(10.0, gain / 40.0);
         double a0;
@@ -100,7 +100,7 @@ struct Setup {
     // the whole plugin at f Hz in dB (the GFX's cb_db)
     double responseDb(double f, double sr) const noexcept
     {
-        const double w = 2.0 * M_PI * std::min(f, sr * 0.4999) / sr;
+        const double w = 2.0 * M_PI * (std::min(f, sr * 0.4999) / sr);
         std::complex<double> h = 1.0, h1 = 1.0, h2 = 1.0;
         for (int i = 0; i < 4; ++i)
             h *= st[i].response(w);
@@ -151,7 +151,7 @@ private:
     static double run(const Biquad& k, double* s, double y) noexcept
     {
         // s: x1 x2 y1 y2
-        const double o = k.b0 * y + k.b1 * s[0] + k.b2 * s[1] - k.a1 * s[2] - k.a2 * s[3];
+        const double o = k.b0 * y + k.b1 * s[0] + (k.b2 * s[1] - k.a1 * s[2] - k.a2 * s[3]);
         s[1] = s[0]; s[0] = y; s[3] = s[2]; s[2] = o;
         return o;
     }

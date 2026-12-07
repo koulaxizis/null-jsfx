@@ -34,7 +34,7 @@ struct LowPass {
     double b0 = 0, b1 = 0, a1 = 0, a2 = 0, s1 = 0, s2 = 0;
     void set(double freq, double sr) noexcept
     {
-        const double k = std::tan(M_PI * freq / sr);
+        const double k = std::tan(M_PI * (freq / sr));
         const double n = 1.0 / (1.0 + std::sqrt(2.0) * k + k * k);
         b0 = k * k * n;
         b1 = 2.0 * b0;
@@ -79,7 +79,7 @@ public:
         fBand[0] = std::pow(10.0, lowDb / 20.0);
         fBand[1] = std::pow(10.0, midDb / 20.0);
         fBand[2] = std::pow(10.0, highDb / 20.0);
-        fMakeup = std::pow(10.0, 12.0 * fDown / 20.0);
+        fMakeup = std::pow(10.0, 12.0 * (fDown / 20.0));
         fOut = std::pow(10.0, outDb / 20.0);
     }
 

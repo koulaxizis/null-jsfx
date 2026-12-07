@@ -80,7 +80,7 @@ public:
 private:
     double tap(double delayMs) const noexcept
     {
-        double rp = fWpos - delayMs * fSr / 1000.0;
+        double rp = fWpos - delayMs * (fSr / 1000.0);
         if (rp < 0.0)
             rp += fBufSize;
         const double ii = std::floor(rp);

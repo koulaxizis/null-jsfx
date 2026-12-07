@@ -70,20 +70,20 @@ struct Coeffs {
         const double gd = std::pow(10.0, 0.0 - p.depth / 20.0);
         for (int h = 0; h < kMaxNotches; ++h)
         {
-            const double w = 2.0 * kPi * std::min(f0 * (h + 1), sr * 0.45) / sr;
+            const double w = 2.0 * kPi * (std::min(f0 * (h + 1), sr * 0.45) / sr);
             const double al = std::sin(w) / (2.0 * p.q);
             const double cw = std::cos(w);
             const double a0 = 1.0 + al;
             co[h][0] = (1.0 + al * gd) / a0;
-            co[h][1] = -2.0 * cw / a0;
+            co[h][1] = -2.0 * (cw / a0);
             co[h][2] = (1.0 - al * gd) / a0;
-            co[h][3] = -2.0 * cw / a0;
+            co[h][3] = -2.0 * (cw / a0);
             co[h][4] = (1.0 - al) / a0;
         }
         lc = p.lowCut;
         if (lc > 0)
         {
-            const double g = std::tan(kPi * (10.0 + 10.0 * lc) / sr);
+            const double g = std::tan(kPi * ((10.0 + 10.0 * lc) / sr));
             lc1.set(g, 0.5412);
             lc2.set(g, 1.3066);
         }
@@ -94,7 +94,7 @@ struct Coeffs {
     // display: magnitude (dB) of the whole chain at f (dh_db in the GFX JSFX)
     double responseDb(double f, double sr) const noexcept
     {
-        const double w = 2.0 * kPi * std::min(f, sr * 0.4999) / sr;
+        const double w = 2.0 * kPi * (std::min(f, sr * 0.4999) / sr);
         const double cr = std::cos(w), ci = 0.0 - std::sin(w);
         const double c2r = std::cos(2.0 * w), c2i = 0.0 - std::sin(2.0 * w);
         double m = 0.0;
@@ -109,10 +109,10 @@ struct Coeffs {
         }
         if (lc > 0)
         {
-            double o = std::tan(kPi * std::min(f, sr * 0.4999) / sr) / std::tan(kPi * (10.0 + 10.0 * lc) / sr);
+            double o = std::tan(kPi * (std::min(f, sr * 0.4999) / sr)) / std::tan(kPi * ((10.0 + 10.0 * lc) / sr));
             o *= o;
-            m += 10.0 * std::log10(std::max(o * o / ((1.0 - o) * (1.0 - o) + o / (0.5412 * 0.5412)), 1e-30));
-            m += 10.0 * std::log10(std::max(o * o / ((1.0 - o) * (1.0 - o) + o / (1.3066 * 1.3066)), 1e-30));
+            m += 10.0 * std::log10(std::max(o * (o / ((1.0 - o) * (1.0 - o) + o / (0.5412 * 0.5412))), 1e-30));
+            m += 10.0 * std::log10(std::max(o * (o / ((1.0 - o) * (1.0 - o) + o / (1.3066 * 1.3066))), 1e-30));
         }
         return m;
     }

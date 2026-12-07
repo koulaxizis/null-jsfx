@@ -128,8 +128,8 @@ public:
                 fDamp[i] = std::fabs(o) < kTiny ? 0.0 : o;
                 o8[i] = fDamp[i] * fG[i];
             }
-            const double wl = o8[0] - o8[2] + o8[4] - o8[6];
-            const double wr = o8[1] - o8[3] + o8[5] - o8[7];
+            const double wl = o8[0] - o8[2] + (o8[4] - o8[6]);
+            const double wr = o8[1] - o8[3] + (o8[5] - o8[7]);
 
             for (int h = 1; h < 8; h *= 2)
                 for (int j = 0; j < 8; ++j)
@@ -156,11 +156,11 @@ public:
     double rt() const noexcept { return fRt; }
     double rt8() const noexcept
     {
-        const double w = 2.0 * kPi * std::fmin(8000.0, 0.45 * fSr) / fSr;
+        const double w = 2.0 * kPi * (std::fmin(8000.0, 0.45 * fSr) / fSr);
         const double q = 1.0 - fDa;
-        const double lp = -10.0 * std::log10(fDa * fDa / (1.0 - 2.0 * q * std::cos(w) + q * q));
+        const double lp = -10.0 * std::log10(fDa * (fDa / (1.0 - 2.0 * q * std::cos(w) + q * q)));
         const double ml = (fTgt[0] + fTgt[1] + fTgt[2] + fTgt[3] + fTgt[4] + fTgt[5] + fTgt[6] + fTgt[7]) / 8.0;
-        return 60.0 / (60.0 / fRt + lp * fSr / ml);
+        return 60.0 / (60.0 / fRt + lp * (fSr / ml));
     }
 
 private:
@@ -193,19 +193,19 @@ private:
         const double tm = typ == 0 ? 1.0 : typ == 1 ? 1.7 : typ == 2 ? 3.0 : 5.0;
         const double sz = 0.5 * std::pow(2.0, fP.size / 50.0);
         fRt = decayTime(typ, fP.decay);
-        fDa = 1.0 - std::exp(-2.0 * kPi * std::fmin(20000.0 * std::pow(0.075, fP.damping / 100.0), 0.45 * sr) / sr);
-        fMd = fP.detune / 100.0 * (typ == 3 ? 1.5 : 0.5) * sr / 1000.0;
+        fDa = 1.0 - std::exp(-2.0 * kPi * (std::fmin(20000.0 * std::pow(0.075, fP.damping / 100.0), 0.45 * sr) / sr));
+        fMd = fP.detune / 100.0 * (typ == 3 ? 1.5 : 0.5) * (sr / 1000.0);
         fPd = int(std::floor(fP.preDelay / 1000.0 * sr + 0.5));
         fMx = fP.mix / 100.0;
         fApg = typ == 3 ? 0.7 : 0.6;
         for (int i = 0; i < 8; ++i)
         {
-            fTgt[i] = kLineMs[i] * tm * sz * sr / 1000.0;
-            fG[i] = std::pow(10.0, -3.0 * fTgt[i] / (fRt * sr));
-            fStep[i] = (0.13 + 0.05 * i) * 2.0 * kPi / sr;
+            fTgt[i] = kLineMs[i] * tm * sz * (sr / 1000.0);
+            fG[i] = std::pow(10.0, -3.0 * (fTgt[i] / (fRt * sr)));
+            fStep[i] = (0.13 + 0.05 * i) * 2.0 * (kPi / sr);
         }
         for (int i = 0; i < 4; ++i)
-            fApTgt[i] = kApMs[i] * tm * sz * sr / 1000.0;
+            fApTgt[i] = kApMs[i] * tm * sz * (sr / 1000.0);
         if (fSnap)
         {
             for (int i = 0; i < 8; ++i)

@@ -53,17 +53,17 @@ public:
         fDepth = depthMs;
         fFb = feedbackPct / 100.0 * 0.7;
         fMix = mixPct / 100.0;
-        fPhaseInc = kTwoPi * rateHz / fSr;
+        fPhaseInc = kTwoPi * (rateHz / fSr);
         fManual = manualMs;
         fSync = sync;
         fCyc = cycleBeats;
-        fStOff = phaseDeg * kPi / 180.0;
+        fStOff = phaseDeg * (kPi / 180.0);
         fTz = thruZero;
-        fTzDelay = int(std::floor((manualMs + depthMs * 0.5) * fSr / 1000.0 + 0.5));
+        fTzDelay = int(std::floor((manualMs + depthMs * 0.5) * (fSr / 1000.0) + 0.5));
     }
 
     double phase() const noexcept { return fPhase / kTwoPi; } // 0..1 of the cycle
-    double rateHz() const noexcept { return fPhaseInc * fSr / kTwoPi; }
+    double rateHz() const noexcept { return fPhaseInc * (fSr / kTwoPi); }
     int thruZeroDelay() const noexcept { return fTzDelay; }   // the dry path's delay in samples
     int latency() const noexcept { return fTz ? fTzDelay : 0; } // the JSFX's pdc_delay
 
@@ -75,7 +75,7 @@ public:
         if (fSync > 0)
         {
             const double bpm = tempo > 0.0 ? tempo : 120.0;
-            fPhaseInc = kTwoPi * bpm / 60.0 / fCyc / fSr;
+            fPhaseInc = kTwoPi * (bpm / 60.0 / fCyc / fSr);
             if (playing)
                 fPhase = kTwoPi * (beatPos / fCyc - std::floor(beatPos / fCyc));
         }
@@ -102,7 +102,7 @@ public:
             }
             else
             {
-            const double ds = (fManual + fDepth * 0.5 * (1.0 + lfo)) * fSr / 1000.0;
+            const double ds = (fManual + fDepth * 0.5 * (1.0 + lfo)) * (fSr / 1000.0);
             double r = double(fW) - ds;
             r = r < 0.0 ? r + double(fSize) : r;
             double ri = std::floor(r), rf = r - ri;
@@ -113,7 +113,7 @@ public:
             {
                 // the right channel's own sweep
                 const double md = fManual + fDepth * 0.5 * (1.0 + std::sin(ph + fStOff));
-                r = double(fW) - md * fSr / 1000.0;
+                r = double(fW) - md * (fSr / 1000.0);
                 r = r < 0.0 ? r + double(fSize) : r;
                 ri = std::floor(r);
                 rf = r - ri;
@@ -152,7 +152,7 @@ public:
 private:
     double tap(const std::vector<double>& b, double ms) const noexcept
     {
-        double r = double(fW) - ms * fSr / 1000.0;
+        double r = double(fW) - ms * (fSr / 1000.0);
         r = r < 0.0 ? r + double(fSize) : r;
         const double ri = std::floor(r), rf = r - ri;
         const size_t i1 = size_t(ri), i2 = ri >= double(fSize - 1) ? 0 : size_t(ri) + 1;

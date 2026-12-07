@@ -79,8 +79,8 @@ inline Params computeParams(double sr, const double* s, const int* notes = nullp
     p.mix = s[6] / 100.0;
     p.lpA0 = 0.25 * (1.0 - bright) * (1.0 - bright);
     p.lpA1 = 1.0 - 2.0 * p.lpA0;
-    p.hpC = std::exp(-2.0 * kPi * 20.0 / sr);
-    p.dcC = std::exp(-2.0 * kPi * 8.0 / sr);
+    p.hpC = std::exp(-2.0 * kPi * (20.0 / sr));
+    p.dcC = std::exp(-2.0 * kPi * (8.0 / sr));
     p.nv = 0;
     if (s[7] >= 0.5 && nNotes > 0)
     {
@@ -101,14 +101,14 @@ inline Params computeParams(double sr, const double* s, const int* notes = nullp
 // low-pass, power-summed over voices and both channels), as res_db in the GFX
 inline double responseDb(const Params& p, double f, double sr) noexcept
 {
-    const double w = 2.0 * kPi * f / sr;
+    const double w = 2.0 * kPi * (f / sr);
     const double h = p.lpA1 + 2.0 * p.lpA0 * std::cos(w);
     double sum = 0.0;
     for (int i = 0; i < p.nv * 2; ++i)
     {
         const Loop& l = p.loops[i];
         const double gg = l.g * h;
-        sum += l.k * l.k / (1.0 - 2.0 * gg * std::cos(w * l.len) + gg * gg);
+        sum += l.k * (l.k / (1.0 - 2.0 * gg * std::cos(w * l.len) + gg * gg));
     }
     return 10.0 * std::log10(std::max(sum * p.wetGain * p.wetGain * 0.5, 1e-10));
 }
@@ -117,9 +117,9 @@ inline double responseDb(const Params& p, double f, double sr) noexcept
 inline double peakDb(const Params& p, int i, int n) noexcept
 {
     const Loop& l = p.loops[i];
-    const double w = 2.0 * kPi * n / l.len;
+    const double w = 2.0 * kPi * (n / l.len);
     const double gg = l.g * (p.lpA1 + 2.0 * p.lpA0 * std::cos(w));
-    return 10.0 * std::log10(std::max(l.k * l.k / ((1.0 - gg) * (1.0 - gg)) * p.wetGain * p.wetGain * 0.5, 1e-10));
+    return 10.0 * std::log10(std::max(l.k * (l.k / ((1.0 - gg) * (1.0 - gg))) * p.wetGain * p.wetGain * 0.5, 1e-10));
 }
 
 class ResonatorProcessor {
@@ -188,8 +188,8 @@ public:
         const double mix = fP.mix;
         {
             const double xl = outL, xr = outR;
-            fHpYL = fP.hpC * (fHpYL + xl - fHpXL); fHpXL = xl;
-            fHpYR = fP.hpC * (fHpYR + xr - fHpXR); fHpXR = xr;
+            fHpYL = fP.hpC * (fHpYL + (xl - fHpXL)); fHpXL = xl;
+            fHpYR = fP.hpC * (fHpYR + (xr - fHpXR)); fHpXR = xr;
             if (std::fabs(fHpYL) < kTiny) fHpYL = 0.0;
             if (std::fabs(fHpYR) < kTiny) fHpYR = 0.0;
 
@@ -204,8 +204,8 @@ public:
             wl *= fP.wetGain;
             wr *= fP.wetGain;
 
-            fDcYL = fP.dcC * (fDcYL + wl - fDcXL); fDcXL = wl;
-            fDcYR = fP.dcC * (fDcYR + wr - fDcXR); fDcXR = wr;
+            fDcYL = fP.dcC * (fDcYL + (wl - fDcXL)); fDcXL = wl;
+            fDcYR = fP.dcC * (fDcYR + (wr - fDcXR)); fDcXR = wr;
             if (std::fabs(fDcYL) < kTiny) fDcYL = 0.0;
             if (std::fabs(fDcYR) < kTiny) fDcYR = 0.0;
 
@@ -256,7 +256,7 @@ private:
         if (a > 0.7)
         {
             const double u = (a - 0.7) / 0.3;
-            return (x > 0.0 ? 1.0 : -1.0) * (0.7 + 0.3 * u / (1.0 + u));
+            return (x > 0.0 ? 1.0 : -1.0) * (0.7 + 0.3 * (u / (1.0 + u)));
         }
         return x;
     }

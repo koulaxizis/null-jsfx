@@ -45,15 +45,15 @@ struct Biquad {
     double b0 = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
     void bp(double f, double q, double sr)
     {
-        const double w = 2 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2 * q);
+        const double w = 2 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2 * q);
         b0 = al / (1 + al); b1 = 0; b2 = -b0;
-        a1 = -2 * std::cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
+        a1 = -2 * (std::cos(w) / (1 + al)); a2 = (1 - al) / (1 + al);
     }
     void hp(double f, double q, double sr)
     {
-        const double w = 2 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2 * q);
+        const double w = 2 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2 * q);
         b0 = (1 + std::cos(w)) / 2 / (1 + al); b1 = -(1 + std::cos(w)) / (1 + al); b2 = b0;
-        a1 = -2 * std::cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
+        a1 = -2 * (std::cos(w) / (1 + al)); a2 = (1 - al) / (1 + al);
     }
     double tick(double x)
     {
@@ -222,7 +222,7 @@ private:
                 double t = kDecay[k] * dsc * std::pow(0.62, oc);
                 t = std::min(t, 30.0);
                 const double rr = std::exp(-6.907755 / (t * sr));
-                const double w = tpi * fr / sr;
+                const double w = tpi * (fr / sr);
                 const double a = kLevel[k] * std::pow(bri, double(k)) * g * (1 + 0.15 * k * vn);
                 pCf[b] = 2 * rr * std::cos(w);
                 pDf[b] = rr * rr;
@@ -349,7 +349,7 @@ private:
             }
             if (vBuzz[v] > 0.0001)
             {
-                vBph[v] += 2 * vF[v] / sr;
+                vBph[v] += 2 * (vF[v] / sr);
                 vBph[v] -= std::floor(vBph[v]);
                 y += vBuzz[v] * 0.25 * (vBph[v] < 0.5 ? 1 : -1) * std::fabs(pS1[v * NM]);
                 vBuzz[v] *= bzC;
@@ -375,7 +375,7 @@ private:
         ck *= ckC;
         if (ck < 0.0000001) ck = 0;
         whG = whC * whG + (1 - whC) * (stIdle < 1.5 * sr ? 1 : 0);
-        gov += tpi * 23 * (1 - 0.5 * std::min(1.0, wdD / (3 * sr))) / sr;
+        gov += tpi * 23 * ((1 - 0.5 * std::min(1.0, wdD / (3 * sr))) / sr);
         if (gov >= tpi) gov -= tpi;
         const double wh = hw.tick(seedW / 1073741824 - 1) * 0.004 * mech * (0.6 + 0.4 * std::sin(gov)) * whG;
 

@@ -32,7 +32,7 @@ struct Coefs5 {
 // the suppress filter of the JSFX's @slider (freq 0 = Target)
 inline Coefs5 suppressFilter(double freq, double target, double q, bool shelf, double sr) noexcept
 {
-    const double w0 = 2.0 * 3.141592653589793 * std::min(freq > 0.0 ? freq : target, sr * 0.45) / sr;
+    const double w0 = 2.0 * 3.141592653589793 * (std::min(freq > 0.0 ? freq : target, sr * 0.45) / sr);
     const double alpha = std::sin(w0) / (2.0 * q);
     const double a0 = 1.0 + alpha;
     Coefs5 c;
@@ -48,7 +48,7 @@ inline Coefs5 suppressFilter(double freq, double target, double q, bool shelf, d
         c.b1 = 0.0;
         c.b2 = -alpha / a0;
     }
-    c.a1 = -2.0 * std::cos(w0) / a0;
+    c.a1 = -2.0 * (std::cos(w0) / a0);
     c.a2 = (1.0 - alpha) / a0;
     return c;
 }
@@ -62,7 +62,7 @@ inline bool suppressOwn(double freq, double q, bool shelf) noexcept
 // response in dB at f of x - cut * filter(x) for the suppress filter (display)
 inline double responseDb5(const Coefs5& c, double f, double sr, double cut) noexcept
 {
-    const double w = 2.0 * 3.141592653589793 * f / sr;
+    const double w = 2.0 * 3.141592653589793 * (f / sr);
     const double nr = c.b0 + c.b1 * std::cos(w) + c.b2 * std::cos(2.0 * w);
     const double ni = -(c.b1 * std::sin(w) + c.b2 * std::sin(2.0 * w));
     const double dr = 1.0 + c.a1 * std::cos(w) + c.a2 * std::cos(2.0 * w);
@@ -76,17 +76,17 @@ inline double responseDb5(const Coefs5& c, double f, double sr, double cut) noex
 // the band-pass of the JSFX's @slider
 inline Coefs bandpass(double freq, double sr) noexcept
 {
-    const double w0 = 2.0 * 3.141592653589793 * std::min(freq, sr * 0.45) / sr;
+    const double w0 = 2.0 * 3.141592653589793 * (std::min(freq, sr * 0.45) / sr);
     const double q = 2.0;
     const double alpha = std::sin(w0) / (2.0 * q);
     const double a0 = 1.0 + alpha;
-    return { alpha / a0, -alpha / a0, -2.0 * std::cos(w0) / a0, (1.0 - alpha) / a0 };
+    return { alpha / a0, -alpha / a0, -2.0 * (std::cos(w0) / a0), (1.0 - alpha) / a0 };
 }
 
 // response in dB at f of x - cut * bandpass(x) (for the display)
 inline double responseDb(const Coefs& c, double f, double sr, double cut) noexcept
 {
-    const double w = 2.0 * 3.141592653589793 * f / sr;
+    const double w = 2.0 * 3.141592653589793 * (f / sr);
     const double nr = c.b0 + c.b2 * std::cos(2.0 * w), ni = -c.b2 * std::sin(2.0 * w);
     const double dr = 1.0 + c.a1 * std::cos(w) + c.a2 * std::cos(2.0 * w);
     const double di = -(c.a1 * std::sin(w) + c.a2 * std::sin(2.0 * w));
@@ -139,16 +139,16 @@ public:
     // @sample
     void processSample(double& l, double& r) noexcept
     {
-        const double bl = fC.b0 * l + fC.b2 * fX2l - fC.a1 * fY1l - fC.a2 * fY2l;
+        const double bl = fC.b0 * l + (fC.b2 * fX2l - fC.a1 * fY1l - fC.a2 * fY2l);
         fX2l = fX1l; fX1l = l; fY2l = fY1l; fY1l = bl;
-        const double br = fC.b0 * r + fC.b2 * fX2r - fC.a1 * fY1r - fC.a2 * fY2r;
+        const double br = fC.b0 * r + (fC.b2 * fX2r - fC.a1 * fY1r - fC.a2 * fY2r);
         fX2r = fX1r; fX1r = r; fY2r = fY1r; fY1r = br;
         double sl = 0.0, sr = 0.0;
         if (fOwn)
         {
-            sl = fS.b0 * l + fS.b1 * fSx1l + fS.b2 * fSx2l - fS.a1 * fSy1l - fS.a2 * fSy2l;
+            sl = fS.b0 * l + fS.b1 * fSx1l + (fS.b2 * fSx2l - fS.a1 * fSy1l - fS.a2 * fSy2l);
             fSx2l = fSx1l; fSx1l = l; fSy2l = fSy1l; fSy1l = sl;
-            sr = fS.b0 * r + fS.b1 * fSx1r + fS.b2 * fSx2r - fS.a1 * fSy1r - fS.a2 * fSy2r;
+            sr = fS.b0 * r + fS.b1 * fSx1r + (fS.b2 * fSx2r - fS.a1 * fSy1r - fS.a2 * fSy2r);
             fSx2r = fSx1r; fSx1r = r; fSy2r = fSy1r; fSy1r = sr;
         }
 

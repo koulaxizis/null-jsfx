@@ -58,7 +58,7 @@ inline double eelTanh(double x) noexcept
 inline Biquad biquad(int kind, double f, double q, double g, double sr) noexcept
 {
     Biquad b;
-    const double w0 = 2.0 * kPi * std::fmin(f, 0.45 * sr) / sr;
+    const double w0 = 2.0 * kPi * (std::fmin(f, 0.45 * sr) / sr);
     const double cw = std::cos(w0);
     const double al = std::sin(w0) / (2.0 * q);
     if (kind == 2)
@@ -66,7 +66,7 @@ inline Biquad biquad(int kind, double f, double q, double g, double sr) noexcept
         const double A = std::pow(10.0, g / 40.0);
         const double a0 = 1.0 + al / A;
         b.b0 = (1.0 + al * A) / a0;
-        b.b1 = -2.0 * cw / a0;
+        b.b1 = -2.0 * (cw / a0);
         b.b2 = (1.0 - al * A) / a0;
         b.a1 = b.b1;
         b.a2 = (1.0 - al / A) / a0;
@@ -77,7 +77,7 @@ inline Biquad biquad(int kind, double f, double q, double g, double sr) noexcept
         b.b0 = (kind ? (1.0 - cw) / 2.0 : (1.0 + cw) / 2.0) / a0;
         b.b1 = (kind ? 1.0 - cw : -(1.0 + cw)) / a0;
         b.b2 = b.b0;
-        b.a1 = -2.0 * cw / a0;
+        b.a1 = -2.0 * (cw / a0);
         b.a2 = (1.0 - al) / a0;
     }
     return b;
@@ -119,7 +119,7 @@ inline Coeffs coeffsFor(const Params& p, double sr) noexcept
 // the device's filters in dB at f (clip, Mix and Output left out), for the display
 inline double magnitudeDb(const Coeffs& c, double f, double sr) noexcept
 {
-    const double w = 2.0 * kPi * std::fmin(f, sr * 0.499) / sr;
+    const double w = 2.0 * kPi * (std::fmin(f, sr * 0.499) / sr);
     double p = 1.0;
     for (const Biquad& b : c.f)
         p *= biquadPower(b, w);

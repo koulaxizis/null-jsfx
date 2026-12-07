@@ -30,7 +30,7 @@ struct Params {
 inline double softClip(double x, double drive) noexcept
 {
     x = std::max(-3.0, std::min(3.0, x));
-    return x * (27.0 + x * x) / (27.0 + 9.0 * x * x) / std::sqrt(drive);
+    return x * ((27.0 + x * x) / (27.0 + 9.0 * x * x) / std::sqrt(drive));
 }
 
 class RotaryProcessor {
@@ -73,7 +73,7 @@ public:
             const double s0 = inL[i], s1 = inR[i];
             double x = (s0 + s1) * 0.5 * fDrive;
             x = std::max(-3.0, std::min(3.0, x));
-            x = x * (27.0 + x * x) / (27.0 + 9.0 * x * x) / std::sqrt(fDrive);
+            x = x * ((27.0 + x * x) / (27.0 + 9.0 * x * x) / std::sqrt(fDrive));
 
             fLp1 = (1.0 - fXc) * x + fXc * fLp1;
             fLp2 = (1.0 - fXc) * fLp1 + fXc * fLp2;
@@ -142,7 +142,7 @@ private:
         fFollow = fP.followPct / 100.0;
         fEnvA = std::exp(-1.0 / (0.01 * fSr));
         fEnvR = std::exp(-1.0 / (0.3 * fSr));
-        fXc = std::exp(-2.0 * M_PI * 800.0 / fSr);
+        fXc = std::exp(-2.0 * M_PI * (800.0 / fSr));
     }
 
     // the JSFX's tap(): read d samples back with linear interpolation

@@ -46,15 +46,15 @@ inline double q1For(int model, double res) noexcept
 inline double responseDb(double f, double sr, int model, double res, double ps, double mix, double outDb) noexcept
 {
     const double q1 = q1For(model, res), k1 = 1.0 / q1, k2 = 1.0 / (q1 * 1.3), pk = 1.5 + 1.5 * res;
-    const double t = std::tan(kPi * std::min(f, 0.49 * sr) / sr);
+    const double t = std::tan(kPi * (std::min(f, 0.49 * sr) / sr));
     double re = 0.0, im = 0.0;
     for (int b = 0; b < (model == 1 ? 2 : 1); ++b)
     {
         const double fc = b == 0 ? centre1(model, ps) : centre2(ps), k = b == 0 ? k1 : k2;
-        const double w = t / std::tan(kPi * fc / sr), a = 1.0 - w * w, d = a * a + k * k * w * w;
+        const double w = t / std::tan(kPi * (fc / sr)), a = 1.0 - w * w, d = a * a + k * k * w * w;
         const double c = b == 0 ? 1.0 : 0.7;
-        re += c * k * k * w * w / d;
-        im += c * k * w * a / d;
+        re += c * k * k * w * (w / d);
+        im += c * k * w * (a / d);
     }
     re = (1.0 - mix) + mix * pk * re;
     im = mix * pk * im;
@@ -159,7 +159,7 @@ public:
             }
 
             const double f1 = centre1(fModel, fPs);
-            double g = std::tan(kPi * std::min(f1, 0.45 * fSr) / fSr);
+            double g = std::tan(kPi * (std::min(f1, 0.45 * fSr) / fSr));
             double c1 = 1.0 / (1.0 + g * (g + fK1));
             double c2 = g * c1;
             double c3 = g * c2;
@@ -168,7 +168,7 @@ public:
             if (fModel == 1)
             {
                 const double f2 = centre2(fPs);
-                g = std::tan(kPi * std::min(f2, 0.45 * fSr) / fSr);
+                g = std::tan(kPi * (std::min(f2, 0.45 * fSr) / fSr));
                 c1 = 1.0 / (1.0 + g * (g + fK2));
                 c2 = g * c1;
                 c3 = g * c2;
@@ -178,8 +178,8 @@ public:
             // the level match (fLmD keeps the powers clear of denormals in silence)
             wl *= fPk;
             wr *= fPk;
-            fLmI += fLmC * (xl * xl + xr * xr + fLmD - fLmI);
-            fLmW += fLmC * (wl * wl + wr * wr + fLmD - fLmW);
+            fLmI += fLmC * (xl * xl + xr * xr + (fLmD - fLmI));
+            fLmW += fLmC * (wl * wl + wr * wr + (fLmD - fLmW));
             const double lmG = std::min(16.0, std::max(0.25, std::sqrt((fLmI + fLmE) / (fLmW + fLmE))));
             outL[i] = static_cast<T>((xl * (1.0 - fMix) + wl * lmG * fMix) * fOutG);
             outR[i] = static_cast<T>((xr * (1.0 - fMix) + wr * lmG * fMix) * fOutG);

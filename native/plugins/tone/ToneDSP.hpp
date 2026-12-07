@@ -32,22 +32,22 @@ inline Coeffs coeffsFor(const Params& p, double sr) noexcept
     c.gb = std::pow(10.0, p.bass / 20.0);
     c.gt = std::pow(10.0, p.treble / 20.0);
     c.go = std::pow(10.0, p.output / 20.0);
-    c.cb = std::exp(-2.0 * kPi * std::fmin(p.bassFreq, 0.45 * sr) / sr);
-    c.ct = std::exp(-2.0 * kPi * std::fmin(p.trebleFreq, 0.45 * sr) / sr);
+    c.cb = std::exp(-2.0 * kPi * (std::fmin(p.bassFreq, 0.45 * sr) / sr));
+    c.ct = std::exp(-2.0 * kPi * (std::fmin(p.trebleFreq, 0.45 * sr) / sr));
     return c;
 }
 
 // the response in dB at frequency f (tn_db in tone_gfx.jsfx)
 inline double magnitudeDb(const Coeffs& c, double f, double sr) noexcept
 {
-    const double w = 2.0 * kPi * std::fmin(f, sr * 0.499) / sr;
+    const double w = 2.0 * kPi * (std::fmin(f, sr * 0.499) / sr);
     const double cw = std::cos(w), sw = std::sin(w);
     double d = 1.0 - 2.0 * c.cb * cw + c.cb * c.cb;
-    const double lbr = (1.0 - c.cb) * (1.0 - c.cb * cw) / d;
-    const double lbi = -(1.0 - c.cb) * c.cb * sw / d;
+    const double lbr = (1.0 - c.cb) * ((1.0 - c.cb * cw) / d);
+    const double lbi = -(1.0 - c.cb) * c.cb * (sw / d);
     d = 1.0 - 2.0 * c.ct * cw + c.ct * c.ct;
-    const double ltr = (1.0 - c.ct) * (1.0 - c.ct * cw) / d;
-    const double lti = -(1.0 - c.ct) * c.ct * sw / d;
+    const double ltr = (1.0 - c.ct) * ((1.0 - c.ct * cw) / d);
+    const double lti = -(1.0 - c.ct) * c.ct * (sw / d);
     const double hr = 1.0 + (c.gb - 1.0) * lbr + (c.gt - 1.0) * (1.0 - ltr);
     const double hi = (c.gb - 1.0) * lbi - (c.gt - 1.0) * lti;
     return 10.0 * std::log10(std::fmax((hr * hr + hi * hi) * c.go * c.go, 0.0000000001));

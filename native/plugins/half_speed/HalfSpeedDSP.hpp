@@ -93,7 +93,7 @@ public:
         // @block
         double bpm = tempo > 0.0 ? tempo : 120.0;
         bpm = std::fmin(300.0, std::fmax(40.0, bpm));
-        const double spb = fSr * 60.0 / bpm;
+        const double spb = fSr * (60.0 / bpm);
         fLs = fLenBeats * spb;
         fClen = fCycBeats * spb;
         const double wlim = std::fmin(fBsize - 1.0, std::floor(fLs) + fMargin);
@@ -130,8 +130,8 @@ public:
                     fS1 = fSpeed * fN;
                 if (fG2 == 0.0)
                     fS2 = fSpeed * fN;
-                const double w1 = 0.5 - 0.5 * std::cos(2.0 * kPi * fG1 / fGl);
-                const double w2 = 0.5 - 0.5 * std::cos(2.0 * kPi * fG2 / fGl);
+                const double w1 = 0.5 - 0.5 * std::cos(2.0 * kPi * (fG1 / fGl));
+                const double w2 = 0.5 - 0.5 * std::cos(2.0 * kPi * (fG2 / fGl));
                 wl = rd(fL, fS1 + fG1) * w1 + rd(fL, fS2 + fG2) * w2;
                 wr = rd(fR, fS1 + fG1) * w1 + rd(fR, fS2 + fG2) * w2;
                 fG1 += 1.0;
@@ -175,7 +175,7 @@ public:
             const double i = fN - 1.0;
             if (i < fLs)
             {
-                const int b = int(std::floor(i * kBins / fLs));
+                const int b = int(std::floor(i * (kBins / fLs)));
                 if (b != int(fLb))
                 {
                     fOv[b] = 0.0;
@@ -214,7 +214,7 @@ private:
         fCycBeats = fLenBeats / fSpeed;
         fKeep = fP.keep;
         fHcOn = fP.toneHz < 20000.0;
-        fHcA = 1.0 - std::exp(-2.0 * kPi * fP.toneHz / fSr);
+        fHcA = 1.0 - std::exp(-2.0 * kPi * (fP.toneHz / fSr));
         fMix = fP.mixPct / 100.0;
         fOffset = fP.offset;
     }

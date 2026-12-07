@@ -39,7 +39,7 @@ inline Params paramsFor(double slider, double sr) noexcept
     p.wet = a * 0.5;
     p.dry = 1.0 - a * 0.25;
     p.pp = std::min(1.0, std::max(0.0, (a - 0.25) * 2.0));
-    p.lpc = 1.0 - std::exp(-2.0 * M_PI * std::min(7000.0 - a * 4000.0, 0.45 * sr) / sr);
+    p.lpc = 1.0 - std::exp(-2.0 * M_PI * (std::min(7000.0 - a * 4000.0, 0.45 * sr) / sr));
     return p;
 }
 
@@ -55,7 +55,7 @@ public:
         fWp = 0;
         fDt = -1.0;
         fGlide = 1.0 - std::exp(-1.0 / (0.08 * sr));
-        fHpc = 1.0 - std::exp(-2.0 * M_PI * 150.0 / sr);
+        fHpc = 1.0 - std::exp(-2.0 * M_PI * (150.0 / sr));
         fLpl = fLpr = fHpl = fHpr = 0.0;
         fP = paramsFor(fAmount, sr);
     }
@@ -74,7 +74,7 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double in0 = inL[i], in1 = inR[i];
-            const double t = std::min(n - 3.0, p.note * 60.0 / (tempo > 0.0 ? tempo : 120.0) * fSr);
+            const double t = std::min(n - 3.0, p.note * (60.0 / (tempo > 0.0 ? tempo : 120.0)) * fSr);
             if (fDt < 0.0)
                 fDt = t;
             else

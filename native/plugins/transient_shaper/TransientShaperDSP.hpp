@@ -57,20 +57,20 @@ public:
         fFocus = fLo || fHi;
         if (fLo)
         {
-            const double w = 2.0 * 3.141592653589793 * std::fmin(focusLow, fSr * 0.45) / fSr;
+            const double w = 2.0 * 3.141592653589793 * (std::fmin(focusLow, fSr * 0.45) / fSr);
             const double cs = std::cos(w), al = std::sin(w) / (2.0 * std::sqrt(0.5)), a0 = 1.0 + al;
             fHb0 = (1.0 + cs) / 2.0 / a0;
             fHb1 = -(1.0 + cs) / a0;
-            fHa1 = -2.0 * cs / a0;
+            fHa1 = -2.0 * (cs / a0);
             fHa2 = (1.0 - al) / a0;
         }
         if (fHi)
         {
-            const double w = 2.0 * 3.141592653589793 * std::fmin(focusHigh, fSr * 0.45) / fSr;
+            const double w = 2.0 * 3.141592653589793 * (std::fmin(focusHigh, fSr * 0.45) / fSr);
             const double cs = std::cos(w), al = std::sin(w) / (2.0 * std::sqrt(0.5)), a0 = 1.0 + al;
             fLb0 = (1.0 - cs) / 2.0 / a0;
             fLb1 = (1.0 - cs) / a0;
-            fLa1 = -2.0 * cs / a0;
+            fLa1 = -2.0 * (cs / a0);
             fLa2 = (1.0 - al) / a0;
         }
         fOutOn = std::fabs(outDb) >= 0.00001; // EEL2's fuzzy !=
@@ -156,7 +156,7 @@ public:
         if (!(a > 0.7))
             return x;
         const double u = (a - 0.7) * (1.0 / 0.3);
-        return (x > 0.0 ? 1.0 : -1.0) * (0.7 + 0.3 * u / (1.0 + u));
+        return (x > 0.0 ? 1.0 : -1.0) * (0.7 + 0.3 * (u / (1.0 + u)));
     }
 
     double input() const noexcept { return fIn; }

@@ -30,7 +30,7 @@ inline Params paramsFor(double slider) noexcept
     p.a = slider / 100.0;
     p.thr = -30.0 * p.a;
     p.ratio = 1.0 + 5.0 * p.a;
-    p.makeup = std::pow(10.0, -p.thr * (1.0 - 1.0 / p.ratio) * 0.5 / 20.0);
+    p.makeup = std::pow(10.0, -p.thr * (1.0 - 1.0 / p.ratio) * (0.5 / 20.0));
     return p;
 }
 
@@ -62,7 +62,7 @@ public:
         fEnv = fDet * fEnv + (1.0 - fDet) * lev;
         const double db = 10.0 * std::log10(fEnv + 0.0000000001);
         fDb = db;
-        const double target = db > p.thr ? std::pow(10.0, -(db - p.thr) * (1.0 - 1.0 / p.ratio) / 20.0) : 1.0;
+        const double target = db > p.thr ? std::pow(10.0, -(db - p.thr) * ((1.0 - 1.0 / p.ratio) / 20.0)) : 1.0;
         fGr = target < fGr ? fAtt * fGr + (1.0 - fAtt) * target : fRel * fGr + (1.0 - fRel) * target;
         l *= fGr * p.makeup;
         r *= fGr * p.makeup;

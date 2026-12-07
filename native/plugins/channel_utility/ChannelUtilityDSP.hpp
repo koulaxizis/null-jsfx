@@ -47,7 +47,7 @@ public:
         fPad = std::exp(padDb * kDb2Lin);
         fIn = std::exp(p.inGainDb * kDb2Lin);
         fDcMix = p.dcMixPct / 100.0;
-        fDcAlpha = 1.0 / (1.0 + 3.14159265358979 * p.dcFreq / fSr);
+        fDcAlpha = 1.0 / (1.0 + 3.14159265358979 * (p.dcFreq / fSr));
         fBalL = std::exp(p.balLDb * kDb2Lin);
         fBalR = std::exp(p.balRDb * kDb2Lin);
         fOut = std::exp(p.outGainDb * kDb2Lin);
@@ -64,8 +64,8 @@ public:
                 l = -l;
             if (fP.invR)
                 r = -r;
-            const double bl = fDcAlpha * (fYl + l - fXl);
-            const double br = fDcAlpha * (fYr + r - fXr);
+            const double bl = fDcAlpha * (fYl + (l - fXl));
+            const double br = fDcAlpha * (fYr + (r - fXr));
             fXl = l; fXr = r;
             fYl = bl; fYr = br;
             l = (1.0 - fDcMix) * l + fDcMix * bl;

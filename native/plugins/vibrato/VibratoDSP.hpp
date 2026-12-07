@@ -22,7 +22,7 @@ static constexpr double kTwoPi = 6.28318530717958; // the JSFX's literal, not 2 
 inline double delayMsAt(double depthMs, double lfo) noexcept { return 0.1 + depthMs * 0.5 * (1.0 + lfo); }
 
 // the largest speed of the read point relative to the write point (pitch ratio 1 +- this)
-inline double pitchSwing(double rateHz, double depthMs) noexcept { return depthMs * M_PI * rateHz / 1000.0; }
+inline double pitchSwing(double rateHz, double depthMs) noexcept { return depthMs * M_PI * (rateHz / 1000.0); }
 
 class VibratoProcessor {
 public:
@@ -42,7 +42,7 @@ public:
     {
         fDepth = depthMs;
         fMix = mixPct / 100.0;
-        fPhaseInc = kTwoPi * rateHz / fSr;
+        fPhaseInc = kTwoPi * (rateHz / fSr);
     }
 
     double phase() const noexcept { return fPhase / kTwoPi; } // 0..1 of the cycle
@@ -58,7 +58,7 @@ public:
             const double lfo = std::sin(fPhase);
             fPhase = fPhase + fPhaseInc;
 
-            const double ds = (0.1 + fDepth * 0.5 * (1.0 + lfo)) * fSr / 1000.0;
+            const double ds = (0.1 + fDepth * 0.5 * (1.0 + lfo)) * (fSr / 1000.0);
             double r = double(fW) - ds;
             r = r < 0.0 ? r + double(fSize) : r;
             const double ri = std::floor(r), rf = r - ri;

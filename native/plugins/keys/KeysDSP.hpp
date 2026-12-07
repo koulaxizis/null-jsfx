@@ -127,7 +127,7 @@ public:
         aInc = 1 / (mAtt * 0.001 * sr);
         sInc = 1 / (0.002 * sr);
         nzc = std::exp(-6.907755 / (mNd * sr));
-        nzk = std::exp(-2 * kPi * std::min(0.45 * sr, mLp * toneK) / sr);
+        nzk = std::exp(-2 * kPi * (std::min(0.45 * sr, mLp * toneK) / sr));
     }
 
     void beginBlock(const MidiEv* ev, uint32_t count)
@@ -330,7 +330,7 @@ private:
         {
             // MPE: a member channel's bend and pressure belong to its note
             if (t == 0xE0)
-                CHB[int(curCh)] = (d2 * 128 + d1 - 8192) / 8192;
+                CHB[int(curCh)] = (d2 * 128 + (d1 - 8192)) / 8192;
             else
                 CHP[int(curCh)] = d1 / 127;
         }
@@ -376,7 +376,7 @@ private:
             if (mpe)
             {
                 const int ch = int(vCh[v]);
-                br = std::pow(2.0, mpeR * CHB[ch] / 12);
+                br = std::pow(2.0, mpeR * (CHB[ch] / 12));
                 if (br != vBw[v])
                 {
                     vBw[v] = br;

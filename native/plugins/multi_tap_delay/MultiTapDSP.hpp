@@ -35,14 +35,14 @@ struct Biquad {
 inline Biquad biquad(int kind, double f, double sr) noexcept
 {
     Biquad b;
-    const double w0 = 2.0 * kPi * std::fmin(f, 0.45 * sr) / sr;
+    const double w0 = 2.0 * kPi * (std::fmin(f, 0.45 * sr) / sr);
     const double cw = std::cos(w0);
     const double al = std::sin(w0) / (2.0 * 0.7071067811865476);
     const double a0 = 1.0 + al;
     b.b0 = (kind ? (1.0 - cw) / 2.0 : (1.0 + cw) / 2.0) / a0;
     b.b1 = (kind ? 1.0 - cw : -(1.0 + cw)) / a0;
     b.b2 = b.b0;
-    b.a1 = -2.0 * cw / a0;
+    b.a1 = -2.0 * (cw / a0);
     b.a2 = (1.0 - al) / a0;
     return b;
 }
@@ -54,7 +54,7 @@ inline double tapSteps(int pattern, int k) noexcept
     {
     case 0: return k;
     case 1: return 1.5 * k;
-    case 2: return 2.0 * k / 3.0;
+    case 2: return 2.0 * (k / 3.0);
     case 3: return k + (k % 2 == 1 ? 1.0 / 3.0 : 0.0);
     case 4: return (1.0 - std::pow(0.8, double(k))) / 0.2;
     case 5: return (std::pow(1.25, double(k)) - 1.0) / 0.25;
@@ -71,7 +71,7 @@ inline int tapLayout(const Params& p, double sr, double tempo, int n, int* pos, 
     double step = p.sync && tempo > 0.0
         ? 60000.0 / tempo * (s == 0 ? 1.0 : s == 1 ? 0.5 : s == 2 ? 0.25 : s == 3 ? 0.125 : 2.0)
         : p.time;
-    step = step * sr / 1000.0;
+    step = step * (sr / 1000.0);
     double g = 1.0;
     const double sp = p.spread / 100.0;
     for (int k = 1; k <= 8; ++k)

@@ -108,16 +108,16 @@ public:
         fR4 = std::pow(2.0, (s[14] - s[4] / 200.0) / 12.0);
         fG3 = std::pow(10.0, s[15] / 20.0);
         fG4 = std::pow(10.0, s[16] / 20.0);
-        fBase3 = s[5] * 1.71 * fSr / 1000.0;
-        fBase4 = s[5] * 2.09 * fSr / 1000.0;
+        fBase3 = s[5] * 1.71 * (fSr / 1000.0);
+        fBase4 = s[5] * 2.09 * (fSr / 1000.0);
         fFb3 = int(std::floor(fBase3 + 0.5));
         fFb4 = int(std::floor(fBase4 + 0.5));
         fS14 = s[13]; fS15 = s[14];
-        fBase1 = s[5] * fSr / 1000.0;
-        fBase2 = s[5] * 1.37 * fSr / 1000.0;
+        fBase1 = s[5] * (fSr / 1000.0);
+        fBase2 = s[5] * 1.37 * (fSr / 1000.0);
         fSp = s[6] / 100.0;
-        fDry = std::cos(s[7] / 100.0 * M_PI / 2.0);
-        fWet = std::sin(s[7] / 100.0 * M_PI / 2.0);
+        fDry = std::cos(s[7] / 100.0 * (M_PI / 2.0));
+        fWet = std::sin(s[7] / 100.0 * (M_PI / 2.0));
 
         fS1 = s[0]; fS2 = s[1]; fS5 = s[4];
         fMode = int(std::lround(s[8]));

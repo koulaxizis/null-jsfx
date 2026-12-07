@@ -62,12 +62,12 @@ public:
         fLearn.setup(sr);
         fDka = 1 - std::exp(-1 / (0.01 * sr));
         fDkr = 1 - std::exp(-1 / (0.25 * sr));
-        const double w = 2 * M_PI * std::min(4000.0, 0.45 * sr) / sr;
+        const double w = 2 * M_PI * (std::min(4000.0, 0.45 * sr) / sr);
         const double a = std::sin(w) / (2 * 0.7071067811865476);
         const double cs = std::cos(w);
         fH0 = (1 + cs) / 2 / (1 + a);
         fH1 = -(1 + cs) / (1 + a);
-        fH3 = -2 * cs / (1 + a);
+        fH3 = -2 * (cs / (1 + a));
         fH4 = (1 - a) / (1 + a);
         update();
     }
@@ -82,19 +82,19 @@ public:
         const double amt = s[3] / 100;
         fDec = kRvDecay[fTgt] * kRvDecayMul[fSrc];
         if (lr && s[11] > 0)
-            fDec = std::min(fDec, std::max(kRvDecayMin, kRvDecayOnsets * s[11] / 1000));
+            fDec = std::min(fDec, std::max(kRvDecayMin, kRvDecayOnsets * (s[11] / 1000)));
         fDec = std::max(0.2, std::min(10.0, fDec * std::pow(2.0, s[4])));
         fPdms = lr && s[11] > 0 ? std::max(kRvPredelayMin, std::min(kRvPredelayMax, s[11] * kRvPredelayShare * kRvPredelayMul[fTgt]))
                                 : kRvPredelayNone * kRvPredelayMul[fTgt];
         fPdms = std::max(0.0, std::min(60.0, fPdms));
-        fPdl = int(std::floor(fPdms * fSr / 1000 + 0.5));
+        fPdl = int(std::floor(fPdms * (fSr / 1000) + 0.5));
         fLcf = std::max(kRvLowCut[fSrc], kRvLowCutTarget[fTgt]);
         fHcf = kRvHighCut[fTgt] * (lr ? std::pow(2.0, (s[12] - kRvBrightRef) / kRvBrightDb) : 1.0);
         fHcf = std::max(kRvHighCutMin, std::min(kRvHighCutMax, fHcf)) * std::pow(2.0, s[5]);
         fHcf = std::max(500.0, std::min(20000.0, fHcf));
         bq(fLo, fLcf, true);
         bq(fHi, fHcf, false);
-        fDamp = std::exp(-2 * M_PI * std::min(fHcf, 0.45 * fSr) / fSr);
+        fDamp = std::exp(-2 * M_PI * (std::min(fHcf, 0.45 * fSr) / fSr));
         fDampa = 1 - fDamp;
         static const double kCl[8] = { 1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617 };
         static const double kAl[4] = { 556, 441, 341, 225 };
@@ -106,7 +106,7 @@ public:
             fClen[i] = len;
             if (fCi[i] >= len)
                 fCi[i] = 0;
-            fCfb[i] = std::pow(10.0, -3 * len / (fDec * fSr));
+            fCfb[i] = std::pow(10.0, -3 * (len / (fDec * fSr)));
         }
         for (int i = 0; i < 8; ++i)
         {
@@ -158,7 +158,7 @@ public:
             if (fDuck > 0)
             {
                 const double dt = std::max(0.0, std::min(1.0, (20 * std::log10(std::max(fEnv, 0.000001)) - fDlo) / fDrng));
-                fDuckg = std::pow(10.0, -fDuck * dt / 20);
+                fDuckg = std::pow(10.0, -fDuck * (dt / 20));
             }
             else
                 fDuckg = 1;
@@ -248,7 +248,7 @@ private:
 
     void bq(Bq& q, double f, bool hp) const
     {
-        const double w = 2 * M_PI * std::min(f, 0.45 * fSr) / fSr;
+        const double w = 2 * M_PI * (std::min(f, 0.45 * fSr) / fSr);
         const double a = std::sin(w) / (2 * 0.7071067811865476);
         const double c = std::cos(w);
         const double a0 = 1 + a;
@@ -263,7 +263,7 @@ private:
             q.b1 = (1 - c) / a0;
         }
         q.b2 = q.b0;
-        q.a1 = -2 * c / a0;
+        q.a1 = -2 * (c / a0);
         q.a2 = (1 - a) / a0;
     }
 
@@ -368,7 +368,7 @@ private:
             }
         }
         s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, k))));
-        s[11] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * 1000 / fSr + 0.5))) : 0.0;
+        s[11] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * (1000 / fSr) + 0.5))) : 0.0;
         s[12] = round1(std::max(-60.0, std::min(0.0, ps > 0 ? 10 * std::log10(hs / ps + 0.000000000001) : -60.0)));
         // the shared analysis (since 4.3): the source it suggests, voicing and pitch
         fLearn.finish();

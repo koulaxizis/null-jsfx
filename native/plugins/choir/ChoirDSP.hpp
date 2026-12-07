@@ -78,11 +78,11 @@ inline double makeCoefs(double* co, double v, double wd, double srate)
             const double f = ftv(s, k, v0, v1, vf);
             const double db = ftv(s, 5 + k, v0, v1, vf);
             const double bw = ftv(s, 10 + k, v0, v1, vf);
-            const double r = std::exp(-M_PI * bw / srate);
+            const double r = std::exp(-M_PI * (bw / srate));
             const double g = std::pow(10.0, db / 20.0) * (1.0 + k * 0.5);
             for (int c = 0; c < 2; ++c)
             {
-                const double w = 2.0 * M_PI * std::min(f * (c ? 1.0 + 0.006 * wd : 1.0), 0.45 * srate) / srate;
+                const double w = 2.0 * M_PI * (std::min(f * (c ? 1.0 + 0.006 * wd : 1.0), 0.45 * srate) / srate);
                 double* i = co + ((s * 5 + k) * 2 + c) * 4;
                 i[0] = (1.0 - r * r) * 0.5;
                 i[1] = 2.0 * r * std::cos(w);
@@ -103,8 +103,8 @@ inline double bankMag(const double* co, int s, double w)
         const double nr = c[0] * (1.0 - std::cos(2.0 * w)), ni = c[0] * std::sin(2.0 * w);
         const double dr = 1.0 - c[1] * std::cos(w) + c[2] * std::cos(2.0 * w), di = c[1] * std::sin(w) - c[2] * std::sin(2.0 * w);
         const double d2 = dr * dr + di * di;
-        hr += c[3] * (nr * dr + ni * di) / d2;
-        hi += c[3] * (ni * dr - nr * di) / d2;
+        hr += c[3] * ((nr * dr + ni * di) / d2);
+        hi += c[3] * ((ni * dr - nr * di) / d2);
     }
     return std::sqrt(hr * hr + hi * hi);
 }
@@ -127,7 +127,7 @@ public:
         std::memset(fCHB, 0, sizeof(fCHB)); std::memset(fCHP, 0, sizeof(fCHP)); std::memset(fCHT, 0, sizeof(fCHT));
         std::memset(fPanL, 0, sizeof(fPanL)); std::memset(fPanR, 0, sizeof(fPanR));
         for (int k = 0; k < 128; ++k)
-            fKdt[k] = 440.0 * std::pow(2.0, (k - 69) / 12.0) / sr;
+            fKdt[k] = 440.0 * (std::pow(2.0, (k - 69) / 12.0) / sr);
         fSus = false;
         fBendv = 0.0; fMwheel = 0.0; fVw = 0.0; fCurCh = 0; fMpeWas = false;
         fKlo = 128; fKhi = -1;
@@ -294,7 +294,7 @@ private:
         if (fMpe && fCurCh > 0 && (t == 0xE0 || t == 0xD0 || (t == 0xB0 && d1 == 74.0)))
         {
             if (t == 0xE0)
-                fCHB[fCurCh] = (d2 * 128.0 + d1 - 8192.0) / 8192.0;
+                fCHB[fCurCh] = (d2 * 128.0 + (d1 - 8192.0)) / 8192.0;
             else if (t == 0xD0)
                 fCHP[fCurCh] = d1 / 127.0;
             else
@@ -305,7 +305,7 @@ private:
         else if (t == 0x80 || t == 0x90)
             noteOff(n, fCurCh);
         else if (t == 0xE0)
-            fBendv = (d2 * 128.0 + d1 - 8192.0) / 8192.0;
+            fBendv = (d2 * 128.0 + (d1 - 8192.0)) / 8192.0;
         else if (t == 0xB0)
         {
             if (d1 == 64.0)
@@ -349,13 +349,13 @@ private:
             {
                 const int j = k * 8 + i;
                 fSdr[j] += 0.0064 * ((2.0 * rnd() - 1.0) * 3.0 - fSdr[j]);
-                fSvp[j] += fSvr[j] * fVrate * 16.0 / fSr;
+                fSvp[j] += fSvr[j] * fVrate * (16.0 / fSr);
                 fSvp[j] -= std::floor(fSvp[j]);
-                const double sem = (fNv > 1 ? fSdet[j] * fDetune / 100.0 : 0.0) + fSdr[j] * 0.06 + vd * std::sin(2.0 * M_PI * fSvp[j]) + bs;
+                const double sem = (fNv > 1 ? fSdet[j] * (fDetune / 100.0) : 0.0) + fSdr[j] * 0.06 + vd * std::sin(2.0 * M_PI * fSvp[j]) + bs;
                 fSinc[j] = std::min(0.45, fKdt[k] * std::pow(2.0, sem / 12.0));
             }
             const double fc = (1500.0 + 3500.0 * fKv[k]) * fBright * (fMpe ? std::pow(2.0, 2.0 * fKtt[k]) : 1.0);
-            fKta[k] = std::exp(-2.0 * M_PI * std::min(fc, 0.45 * fSr) / fSr);
+            fKta[k] = std::exp(-2.0 * M_PI * (std::min(fc, 0.45 * fSr) / fSr));
         }
     }
 
@@ -406,7 +406,7 @@ private:
                     if (p < dt)
                     {
                         const double q = p / dt;
-                        x -= q + q - q * q - 1.0;
+                        x -= q + (q - q * q - 1.0);
                     }
                     else if (p > 1.0 - dt)
                     {
@@ -457,7 +457,7 @@ private:
                     const double* c = fCO + (s * 10 + k) * 4;
                     double* z = fST + (s * 10 + k) * 4;
                     const double x = fBus[s * 2 + (k & 1)];
-                    const double y = c[0] * (x - z[1]) + c[1] * z[2] - c[2] * z[3];
+                    const double y = c[0] * (x - z[1]) + (c[1] * z[2] - c[2] * z[3]);
                     z[1] = z[0]; z[0] = x; z[3] = z[2]; z[2] = y;
                     if (k & 1)
                         orr += c[3] * y;

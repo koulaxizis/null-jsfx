@@ -66,7 +66,7 @@ inline double liftDb(const Params& p, double inputDb) noexcept
     if (x > 0.0)
     {
         if (p.knee > 0.0 && x < p.knee)
-            t = p.slope * x * x / (2.0 * p.knee);
+            t = p.slope * x * (x / (2.0 * p.knee));
         else
             t = p.slope * (x - p.knee / 2.0);
         t = std::min(t, 24.0);
@@ -86,7 +86,7 @@ inline double grDb(const Params& p, double inputDb) noexcept
         return 0.0;
     // quadratic soft knee: the slope rises smoothly from 1 to 1/ratio
     if (p.knee > 0.0 && x < p.knee)
-        return p.slope * x * x / (2.0 * p.knee);
+        return p.slope * x * (x / (2.0 * p.knee));
     return p.slope * (x - p.knee / 2.0);
 }
 
@@ -129,26 +129,26 @@ public:
         fMixOn = mixPct < 100.0;
         fMix = mixPct / 100.0;
         fExternal = external;
-        fAttack = attackMs > 0.0 ? 1.0 - std::exp(-1.0 / (attackMs * fSr / 1000.0)) : 1.0;
-        fRelease = releaseMs > 0.0 ? 1.0 - std::exp(-1.0 / (releaseMs * fSr / 1000.0)) : 1.0;
+        fAttack = attackMs > 0.0 ? 1.0 - std::exp(-1.0 / (attackMs * (fSr / 1000.0))) : 1.0;
+        fRelease = releaseMs > 0.0 ? 1.0 - std::exp(-1.0 / (releaseMs * (fSr / 1000.0))) : 1.0;
         computeStyle(fP);
         fFetAtt = std::min(1.0, fAttack * 4.0);
         fOptoAtt = fAttack * 0.5;
-        fRmsTc = 1.0 - std::exp(-1.0 / ((style == kOpto || style == kUpward ? 10.0 : 5.0) * fSr / 1000.0));
-        fBusSatt = 1.0 - std::exp(-1.0 / (250.0 * fSr / 1000.0));
-        fBusSrel = 1.0 - std::exp(-1.0 / ((200.0 + 4.0 * releaseMs) * fSr / 1000.0));
+        fRmsTc = 1.0 - std::exp(-1.0 / ((style == kOpto || style == kUpward ? 10.0 : 5.0) * (fSr / 1000.0)));
+        fBusSatt = 1.0 - std::exp(-1.0 / (250.0 * (fSr / 1000.0)));
+        fBusSrel = 1.0 - std::exp(-1.0 / ((200.0 + 4.0 * releaseMs) * (fSr / 1000.0)));
         fOptoSrel = fRelease * 0.1;
         fMemTc = 1.0 - std::exp(-1.0 / fSr);
         if (fHpfOn)
         {
             // detector high-pass: 12 dB/oct (RBJ biquad, Q = 0.7071)
-            const double w = 2.0 * kPi * hpfHz / fSr;
+            const double w = 2.0 * kPi * (hpfHz / fSr);
             const double cs = std::cos(w);
             const double al = std::sin(w) / (2.0 * std::sqrt(0.5));
             const double a0 = 1.0 + al;
             fB0 = (1.0 + cs) / 2.0 / a0;
             fB1 = -(1.0 + cs) / a0;
-            fA1 = -2.0 * cs / a0;
+            fA1 = -2.0 * (cs / a0);
             fA2 = (1.0 - al) / a0;
         }
     }
@@ -235,7 +235,7 @@ public:
                 if (t > fGrO2)
                     fGrO2 = fGrO2 + (t - fGrO2) * std::min(1.0, fOptoAtt * (1.0 + (t - fGrO2) / 6.0));
                 else
-                    fGrO2 = fGrO2 + (t - fGrO2) * fOptoSrel / (1.0 + fGrMem / 6.0);
+                    fGrO2 = fGrO2 + (t - fGrO2) * (fOptoSrel / (1.0 + fGrMem / 6.0));
                 fGr = 0.5 * (fGrO1 + fGrO2);
                 fGrMem = fGrMem + (fGr - fGrMem) * fMemTc;
             }
@@ -295,7 +295,7 @@ private:
     static double fet(double x, double amt) noexcept
     {
         if (std::fabs(x) < 1.0)
-            return x - amt * x * x * x / 3.0;
+            return x - amt * x * x * (x / 3.0);
         const double s = x > 0.0 ? 1.0 : -1.0; // EEL2 sign(); |x| >= 1 here
         return s * (1.0 - amt / 3.0) + (x - s) * (1.0 - amt);
     }

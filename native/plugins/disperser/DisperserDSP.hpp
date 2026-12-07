@@ -43,11 +43,11 @@ struct Targets {
     // the GFX JSFX): 2 k (1 + o^2) / ((1 - o^2)^2 + k^2 o^2) times d o / d w = (1 + t^2) / (2 g)
     double delayMs(double f, double lf, double sr) const noexcept
     {
-        const double t = std::tan(kPi * std::min(f, sr * 0.4999) / sr);
-        const double g = std::tan(kPi * std::exp(lf) / sr);
-        const double o2 = t * t / (g * g);
+        const double t = std::tan(kPi * (std::min(f, sr * 0.4999) / sr));
+        const double g = std::tan(kPi * (std::exp(lf) / sr));
+        const double o2 = t * (t / (g * g));
         const double kk = 1.0 / std::exp(tq);
-        return n * 2.0 * kk * (1.0 + o2) / ((1.0 - o2) * (1.0 - o2) + kk * kk * o2) * (1.0 + t * t) / (2.0 * g)
+        return n * 2.0 * kk * ((1.0 + o2) / ((1.0 - o2) * (1.0 - o2) + kk * kk * o2)) * ((1.0 + t * t) / (2.0 * g))
                / sr * 1000.0;
     }
 };
@@ -118,11 +118,11 @@ private:
     void coefs() noexcept
     {
         fK = 1.0 / std::exp(fLq);
-        double g = std::tan(kPi * std::exp(fLfl) / fSr);
+        double g = std::tan(kPi * (std::exp(fLfl) / fSr));
         fAl1 = 1.0 / (1.0 + g * (g + fK));
         fAl2 = g * fAl1;
         fAl3 = g * fAl2;
-        g = std::tan(kPi * std::exp(fLfr) / fSr);
+        g = std::tan(kPi * (std::exp(fLfr) / fSr));
         fAr1 = 1.0 / (1.0 + g * (g + fK));
         fAr2 = g * fAr1;
         fAr3 = g * fAr2;

@@ -31,12 +31,12 @@ inline double syncBeats(int s) noexcept
 // is (c - z^-1) / (1 - c z^-1), the chain sits in a loop with feedback over one sample
 inline double responseDb(double f, double sr, double c, int stages, double feedback, double mixW) noexcept
 {
-    const double w = 2.0 * M_PI * f / sr;
+    const double w = 2.0 * M_PI * (f / sr);
     const double th = stages * (std::atan2(std::sin(w), c - std::cos(w)) - std::atan2(c * std::sin(w), 1.0 - c * std::cos(w)));
     const double dr = 1.0 - feedback * std::cos(th - w), di = -feedback * std::sin(th - w);
     const double mg = dr * dr + di * di;
-    const double cr = 1.0 + mixW * (std::cos(th) * dr + std::sin(th) * di) / mg;
-    const double ci = mixW * (std::sin(th) * dr - std::cos(th) * di) / mg;
+    const double cr = 1.0 + mixW * ((std::cos(th) * dr + std::sin(th) * di) / mg);
+    const double ci = mixW * ((std::sin(th) * dr - std::cos(th) * di) / mg);
     return 10.0 * std::log10(std::fmax(cr * cr + ci * ci, 1e-12));
 }
 
@@ -78,17 +78,17 @@ public:
         fStDeg = stereoDeg;
         fStages = int(std::floor(stages));
         fMix = mixPct / 100.0;
-        fInc = 2.0 * M_PI * rateHz / fSr;
+        fInc = 2.0 * M_PI * (rateHz / fSr);
         // the sweep: Center +- a half-width that grows with Depth (580 Hz at the defaults)
         const double hw = 580.0 * (centerHz / 1020.0) * (depthPct / 57.0);
-        double dMin = (centerHz - hw) * 2.0 / fSr;
-        const double dMax = (centerHz + hw) * 2.0 / fSr;
+        double dMin = (centerHz - hw) * (2.0 / fSr);
+        const double dMax = (centerHz + hw) * (2.0 / fSr);
         fDSc = std::fabs(dMax - dMin) * 0.5;
         dMin = dMin < dMax ? dMin : dMax;
         fDMin = dMin;
         fFeedback = feedbackPct / 100.0;
         // above 30% the wet level is pulled down so the feedback peaks stay near the 30% level
-        fMixW = std::fabs(fFeedback) > 0.3 ? fMix * (1.0 - std::fabs(fFeedback)) / 0.7 : fMix;
+        fMixW = std::fabs(fFeedback) > 0.3 ? fMix * ((1.0 - std::fabs(fFeedback)) / 0.7) : fMix;
         fStOn = stereoDeg > 0.0;
         fStOff = stereoDeg / 180.0 * M_PI;
         fSync = sync;
@@ -124,8 +124,8 @@ public:
         const double d = fDMin + 2.0 * fDSc * p;
         return (1.0 - d) / (1.0 + d);
     }
-    double sweepLoHz() const noexcept { return fDMin * fSr / 2.0; }
-    double sweepHiHz() const noexcept { return (fDMin + 2.0 * fDSc) * fSr / 2.0; }
+    double sweepLoHz() const noexcept { return fDMin * (fSr / 2.0); }
+    double sweepHiHz() const noexcept { return (fDMin + 2.0 * fDSc) * (fSr / 2.0); }
     double feedback() const noexcept { return fFeedback; }
     double mixW() const noexcept { return fMixW; }
     int stages() const noexcept { return fStages; }
@@ -137,7 +137,7 @@ public:
     {
         if (fSync > 0)
         {
-            fInc = 2.0 * M_PI * (tempo > 0.0 ? tempo : 120.0) / 60.0 / fSyncBeats / fSr;
+            fInc = 2.0 * M_PI * ((tempo > 0.0 ? tempo : 120.0) / 60.0 / fSyncBeats / fSr);
             if (playing)
             {
                 const double ph = beatPos / fSyncBeats;

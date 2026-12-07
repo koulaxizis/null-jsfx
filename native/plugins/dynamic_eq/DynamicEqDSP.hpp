@@ -27,10 +27,10 @@ struct Band {
     // the JSFX's setup(): constant-peak band-pass (RBJ)
     void setup(double freq, double q, double g, double th, double sr) noexcept
     {
-        const double w = 2.0 * M_PI * std::min(freq, sr * 0.45) / sr;
+        const double w = 2.0 * M_PI * (std::min(freq, sr * 0.45) / sr);
         const double al = std::sin(w) / (2.0 * q);
         b0 = al / (1.0 + al);
-        a1 = -2.0 * std::cos(w) / (1.0 + al);
+        a1 = -2.0 * (std::cos(w) / (1.0 + al));
         a2 = (1.0 - al) / (1.0 + al);
         gain = g;
         thresh = th;
@@ -46,13 +46,13 @@ struct Band {
     // magnitude in dB of x + (A - 1) x band-pass at w, A from over (the GFX's de_db)
     double magnitudeDb(double w, double ov) const noexcept
     {
-        const double A = std::pow(10.0, gain * ov / 20.0);
+        const double A = std::pow(10.0, gain * (ov / 20.0));
         const double c1 = std::cos(w), s1 = std::sin(w), c2 = std::cos(2 * w), s2 = std::sin(2 * w);
         const double nr = b0 * (1 - c2), ni = b0 * s2;
         const double dr = 1 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
         const double d2 = std::max(dr * dr + di * di, 1e-20);
-        const double hr = 1 + (A - 1) * (nr * dr + ni * di) / d2;
-        const double hi = (A - 1) * (ni * dr - nr * di) / d2;
+        const double hr = 1 + (A - 1) * ((nr * dr + ni * di) / d2);
+        const double hi = (A - 1) * ((ni * dr - nr * di) / d2);
         return 10.0 * std::log10(std::max(hr * hr + hi * hi, 1e-20));
     }
 };
@@ -122,7 +122,7 @@ public:
                 s.xr2 = s.xr1; s.xr1 = r; s.yr2 = s.yr1; s.yr1 = br;
                 const double lev = std::max(std::fabs(bl), std::fabs(br));
                 s.env = lev > s.env ? fAtt * s.env + (1 - fAtt) * lev : fRel * s.env + (1 - fRel) * lev;
-                const double A = std::pow(10.0, b.gain * b.over(s.env) / 20.0);
+                const double A = std::pow(10.0, b.gain * (b.over(s.env) / 20.0));
                 l += (A - 1) * bl;
                 r += (A - 1) * br;
             }
@@ -166,8 +166,8 @@ private:
     void apply()
     {
         setupBands(fP, fSr, fB);
-        fAtt = std::exp(-1.0 / (fP.attackMs * fSr / 1000.0));
-        fRel = std::exp(-1.0 / (fP.releaseMs * fSr / 1000.0));
+        fAtt = std::exp(-1.0 / (fP.attackMs * (fSr / 1000.0)));
+        fRel = std::exp(-1.0 / (fP.releaseMs * (fSr / 1000.0)));
         fMakeup = std::pow(10.0, fP.makeupDb / 20.0);
     }
 

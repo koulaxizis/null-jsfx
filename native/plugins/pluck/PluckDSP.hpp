@@ -210,7 +210,7 @@ public:
 private:
     void bpSet(double f, double q)
     {
-        const double g = std::tan(kPi * std::min(0.45 * fSr, f) / fSr);
+        const double g = std::tan(kPi * (std::min(0.45 * fSr, f) / fSr));
         bpK = 1 / q;
         bpA1 = 1 / (1 + g * (g + bpK));
         bpA2 = g * bpA1;
@@ -410,7 +410,7 @@ private:
         {
             // MPE: a member channel's bend and pressure belong to its note
             if (t == 0xE0)
-                CHB[int(curCh)] = (d2 * 128 + d1 - 8192) / 8192;
+                CHB[int(curCh)] = (d2 * 128 + (d1 - 8192)) / 8192;
             else
                 CHP[int(curCh)] = d1 / 127;
         }
@@ -523,7 +523,7 @@ private:
             {
                 const int ch = int(vCh[v]);
                 vMp[v] += (CHP[ch] - vMp[v]) * mpeSm;
-                d /= std::pow(2.0, mpeR * CHB[ch] / 12);
+                d /= std::pow(2.0, mpeR * (CHB[ch] / 12));
                 d = std::max(2.0, std::min(double(lb - 2), d));
             }
             vTw[v] = tw * twc;

@@ -49,22 +49,22 @@ struct Setup {
 
     static void peak(double* c, double f, double q, double db, double fs) noexcept
     {
-        const double A = std::pow(10.0, db / 40.0), w = 2 * M_PI * std::min(f, 0.45 * fs) / fs;
+        const double A = std::pow(10.0, db / 40.0), w = 2 * M_PI * (std::min(f, 0.45 * fs) / fs);
         const double cs = std::cos(w), al = std::sin(w) / (2 * q);
         const double a0 = 1 + al / A;
-        c[0] = (1 + al * A) / a0; c[1] = -2 * cs / a0; c[2] = (1 - al * A) / a0;
-        c[3] = -2 * cs / a0; c[4] = (1 - al / A) / a0;
+        c[0] = (1 + al * A) / a0; c[1] = -2 * (cs / a0); c[2] = (1 - al * A) / a0;
+        c[3] = -2 * (cs / a0); c[4] = (1 - al / A) / a0;
     }
 
     static void highShelf(double* c, double f, double db, double fs) noexcept
     {
-        const double A = std::pow(10.0, db / 40.0), w = 2 * M_PI * std::min(f, 0.45 * fs) / fs;
+        const double A = std::pow(10.0, db / 40.0), w = 2 * M_PI * (std::min(f, 0.45 * fs) / fs);
         const double cs = std::cos(w), al = std::sin(w) / 2 * std::sqrt(2.0), sa = 2 * std::sqrt(A) * al;
         const double a0 = (A + 1) - (A - 1) * cs + sa;
-        c[0] = A * ((A + 1) + (A - 1) * cs + sa) / a0;
-        c[1] = -2 * A * ((A - 1) + (A + 1) * cs) / a0;
-        c[2] = A * ((A + 1) + (A - 1) * cs - sa) / a0;
-        c[3] = 2 * ((A - 1) - (A + 1) * cs) / a0;
+        c[0] = A * (((A + 1) + (A - 1) * cs + sa) / a0);
+        c[1] = -2 * A * (((A - 1) + (A + 1) * cs) / a0);
+        c[2] = A * (((A + 1) + ((A - 1) * cs - sa)) / a0);
+        c[3] = 2 * (((A - 1) - (A + 1) * cs) / a0);
         c[4] = ((A + 1) - (A - 1) * cs - sa) / a0;
     }
 
@@ -144,13 +144,13 @@ struct Setup {
             C1 = 0.47; C2 = 47; C3 = 47; R1 = 100; R2 = 1000; R3 = 10; R4 = 22;
             mk = 8; resF = 70; resG = 3; paBase = 0.9; trim = -3;
         }
-        preDb = gmin + (gmax - gmin) * gain / 10;
+        preDb = gmin + (gmax - gmin) * (gain / 10);
         g[0] = std::pow(10.0, preDb / 20);
         for (int k = 0; k < 4; ++k)
         {
             t0[k] = tri(b[k]);
-            ha[k] = std::exp(-2 * M_PI * hp[k] / fsOs);
-            lc[k] = 1 - std::exp(-2 * M_PI * lp[k] / fsOs);
+            ha[k] = std::exp(-2 * M_PI * (hp[k] / fsOs));
+            lc[k] = 1 - std::exp(-2 * M_PI * (lp[k] / fsOs));
         }
 
         // tone stack (Yeh): treble linear, bass audio taper, mid linear
@@ -174,24 +174,24 @@ struct Setup {
             + m * (C1 * C2 * C3 * R3 * R3 * R4 + C1 * C2 * C3 * R1 * R3 * R3 - C1 * C2 * C3 * R1 * R3 * R4)
             + l * C1 * C2 * C3 * R1 * R2 * R4 + C1 * C2 * C3 * R1 * R3 * R4;
         // bilinear transform, s = c (1 - 1/z) / (1 + 1/z), in units of nF x kOhm = 1 us
-        const double c = 2 * fsOs / 1000000, c2 = c * c, c3 = c2 * c;
+        const double c = 2 * (fsOs / 1000000), c2 = c * c, c3 = c2 * c;
         const double A0 = 1 + a1 * c + a2 * c2 + a3 * c3;
         tb0 = (b1 * c + b2 * c2 + b3 * c3) / A0;
         tb1 = (b1 * c - b2 * c2 - 3 * b3 * c3) / A0;
         tb2 = (-b1 * c - b2 * c2 + 3 * b3 * c3) / A0;
-        tb3 = (-b1 * c + b2 * c2 - b3 * c3) / A0;
-        ta1 = (3 + a1 * c - a2 * c2 - 3 * a3 * c3) / A0;
+        tb3 = (-b1 * c + (b2 * c2 - b3 * c3)) / A0;
+        ta1 = (3 + (a1 * c - a2 * c2 - 3 * a3 * c3)) / A0;
         ta2 = (3 - a1 * c - a2 * c2 + 3 * a3 * c3) / A0;
-        ta3 = (1 - a1 * c + a2 * c2 - a3 * c3) / A0;
+        ta3 = (1 - a1 * c + (a2 * c2 - a3 * c3)) / A0;
         tsMk = std::pow(10.0, mk / 20);
 
         peak(rc, resF, 0.8, resG, fsOs);
         highShelf(pc, 3000, (presence - 5) * 1.6, fsOs);
-        tiA = std::exp(-2 * M_PI * tight / sr);
-        brA = std::exp(-2 * M_PI * 1800 / sr);
-        brG = bright ? std::pow(10.0, 8 * (1 - 0.085 * gain) / 20) - 1 : 0;
-        dcA = std::exp(-2 * M_PI * 10 / sr);
-        paD = paBase * std::pow(10.0, (master - 5) * 2.4 / 20);
+        tiA = std::exp(-2 * M_PI * (tight / sr));
+        brA = std::exp(-2 * M_PI * (1800 / sr));
+        brG = bright ? std::pow(10.0, 8 * ((1 - 0.085 * gain) / 20)) - 1 : 0;
+        dcA = std::exp(-2 * M_PI * (10 / sr));
+        paD = paBase * std::pow(10.0, (master - 5) * (2.4 / 20));
         sag = sagPct / 100 * 1.5;
         sgA = 1 - std::exp(-1 / (0.003 * fsOs));
         sgR = 1 - std::exp(-1 / (0.12 * fsOs));
@@ -201,13 +201,13 @@ struct Setup {
     // display: the tone shaping (Bright, tone stack with makeup, resonance, presence) at f Hz, dB
     double responseDb(double f, double sr) const noexcept
     {
-        const double w = 2 * M_PI * std::min(f, sr * 0.4999) / fsOs;
+        const double w = 2 * M_PI * (std::min(f, sr * 0.4999) / fsOs);
         const std::complex<double> z1 = std::polar(1.0, -w), z2 = z1 * z1, z3 = z2 * z1;
         std::complex<double> h = (tb0 + tb1 * z1 + tb2 * z2 + tb3 * z3) / (1.0 + ta1 * z1 + ta2 * z2 + ta3 * z3) * tsMk;
         h *= (rc[0] + rc[1] * z1 + rc[2] * z2) / (1.0 + rc[3] * z1 + rc[4] * z2);
         h *= (pc[0] + pc[1] * z1 + pc[2] * z2) / (1.0 + pc[3] * z1 + pc[4] * z2);
-        const std::complex<double> b1 = std::polar(1.0, -2 * M_PI * std::min(f, sr * 0.4999) / sr);
-        h *= 1.0 + brG * brA * (1.0 - b1) / (1.0 - brA * b1);
+        const std::complex<double> b1 = std::polar(1.0, -2 * M_PI * (std::min(f, sr * 0.4999) / sr));
+        h *= 1.0 + brG * brA * ((1.0 - b1) / (1.0 - brA * b1));
         return 10 * std::log10(std::max(std::norm(h), 1e-20));
     }
 
@@ -317,7 +317,7 @@ private:
     static double stage(double x, double* s, double g, double b, double t0, double ha, double lc) noexcept
     {
         const double v = t0 - tri(g * x + b);
-        const double y = ha * (s[1] + v - s[0]);
+        const double y = ha * (s[1] + (v - s[0]));
         s[0] = v;
         s[1] = y;
         s[2] += lc * (y - s[2]);
@@ -326,7 +326,7 @@ private:
 
     static double bq(double x, double* s, const double* c) noexcept
     {
-        const double y = c[0] * x + c[1] * s[0] + c[2] * s[1] - c[3] * s[2] - c[4] * s[3];
+        const double y = c[0] * x + c[1] * s[0] + (c[2] * s[1] - c[3] * s[2] - c[4] * s[3]);
         s[1] = s[0]; s[0] = x; s[3] = s[2]; s[2] = y;
         return y;
     }
@@ -340,7 +340,7 @@ private:
         if (p.ns > 2) v = stage(v, s + kStage + 8, p.g[2], p.b[2], p.t0[2], p.ha[2], p.lc[2]);
         if (p.ns > 3) v = stage(v, s + kStage + 12, p.g[3], p.b[3], p.t0[3], p.ha[3], p.lc[3]);
         double* ts = s + kStack; // x1 x2 x3 y1 y2 y3
-        const double y = p.tb0 * v + p.tb1 * ts[0] + p.tb2 * ts[1] + p.tb3 * ts[2] - p.ta1 * ts[3] - p.ta2 * ts[4] - p.ta3 * ts[5];
+        const double y = p.tb0 * v + p.tb1 * ts[0] + p.tb2 * ts[1] + (p.tb3 * ts[2] - p.ta1 * ts[3] - p.ta2 * ts[4] - p.ta3 * ts[5]);
         ts[2] = ts[1]; ts[1] = ts[0]; ts[0] = v;
         ts[5] = ts[4]; ts[4] = ts[3]; ts[3] = y;
         v = y * p.tsMk;
@@ -348,7 +348,7 @@ private:
         v = bq(v, s + kPres, p.pc);
         v *= p.paD / (1 + p.sag * s[kEnv]);
         // push-pull power stage (Pade tanh, flat beyond +-3)
-        v = v > 3 ? 1 : v < -3 ? -1 : v * (27 + v * v) / (27 + 9 * v * v);
+        v = v > 3 ? 1 : v < -3 ? -1 : v * ((27 + v * v) / (27 + 9 * v * v));
         const double a = std::fabs(v);
         s[kEnv] += (a > s[kEnv] ? p.sgA : p.sgR) * (a - s[kEnv]);
         return v;
@@ -358,9 +358,9 @@ private:
     {
         const Setup& p = fS;
         // tight high-pass, then the Bright shelf
-        double v = p.tiA * (s[kTight + 1] + x - s[kTight]);
+        double v = p.tiA * (s[kTight + 1] + (x - s[kTight]));
         s[kTight] = x; s[kTight + 1] = v;
-        s[kBright + 1] = p.brA * (s[kBright + 1] + v - s[kBright]);
+        s[kBright + 1] = p.brA * (s[kBright + 1] + (v - s[kBright]));
         s[kBright] = v;
         v += p.brG * s[kBright + 1];
         if (p.os == 2)
@@ -387,7 +387,7 @@ private:
             v = 0.5 * (fE + fO);
         }
         // DC blocker and output
-        const double y = p.dcA * (s[kDc + 1] + v - s[kDc]);
+        const double y = p.dcA * (s[kDc + 1] + (v - s[kDc]));
         s[kDc] = v; s[kDc + 1] = y;
         return y * p.outG;
     }

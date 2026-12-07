@@ -63,10 +63,10 @@ struct Coefs {
         {
             g = gain; b0 = a0hi; b1 = a1hi; a1 = -b1hi;
         }
-        const double w = 2.0 * M_PI * std::fmin(f, sr * 0.499) / sr;
+        const double w = 2.0 * M_PI * (std::fmin(f, sr * 0.499) / sr);
         const double nr = b0 + b1 * std::cos(w), ni = -b1 * std::sin(w);
         const double dr = 1.0 + a1 * std::cos(w), di = -a1 * std::sin(w);
-        return 10.0 * std::log10(std::fmax(g * g * (nr * nr + ni * ni) / (dr * dr + di * di), 0.0000000001));
+        return 10.0 * std::log10(std::fmax(g * g * ((nr * nr + ni * ni) / (dr * dr + di * di)), 0.0000000001));
     }
 };
 
@@ -74,7 +74,7 @@ inline double alphaAt(double phi) { return 1.05 + 0.95 * std::cos(phi / 150.0 * 
 
 inline First headShadow(double al, double sr)
 {
-    const double be = 2.0 * 343.0 / 0.0875, k = 2.0 * sr;
+    const double be = 2.0 * (343.0 / 0.0875), k = 2.0 * sr;
     First h;
     h.b0 = (al * k + be) / (k + be);
     h.b1 = (be - al * k) / (k + be);
@@ -86,20 +86,20 @@ inline Coefs coefs(const Params& p, double sr)
 {
     Coefs c;
     c.speakers = p.speakers;
-    const double gblo = p.feed * -5.0 / 6.0 - 3.0, gbhi = p.feed / 6.0 - 3.0;
+    const double gblo = p.feed * (-5.0 / 6.0) - 3.0, gbhi = p.feed / 6.0 - 3.0;
     const double glo = std::pow(10.0, gblo / 20.0), ghi = 1.0 - std::pow(10.0, gbhi / 20.0);
     const double fchi = p.cutoff * std::pow(2.0, (gblo - 20.0 * std::log10(ghi)) / 12.0);
-    double x = std::exp(-2.0 * M_PI * p.cutoff / sr);
+    double x = std::exp(-2.0 * M_PI * (p.cutoff / sr));
     c.b1lo = x;
     c.a0lo = glo * (1.0 - x);
-    x = std::exp(-2.0 * M_PI * fchi / sr);
+    x = std::exp(-2.0 * M_PI * (fchi / sr));
     c.b1hi = x;
     c.a0hi = 1.0 - ghi * (1.0 - x);
     c.a1hi = -x;
     c.gain = 1.0 / (1.0 - ghi + glo);
     const double an = alphaAt(90.0 - p.angle), af = alphaAt(90.0 + p.angle);
-    c.nearEar = headShadow(2.0 * an / (an + af), sr);
-    c.farEar = headShadow(2.0 * af / (an + af), sr);
+    c.nearEar = headShadow(2.0 * (an / (an + af)), sr);
+    c.farEar = headShadow(2.0 * (af / (an + af)), sr);
     const double th = p.angle / 180.0 * M_PI;
     c.itd = 0.0875 / 343.0 * (th + std::sin(th)) * sr;
     c.room = p.room / 100.0 * 0.5;
@@ -125,11 +125,11 @@ public:
         fNl1 = fNr1 = fYnl = fYnr = 0.0;
         fFl1 = fFr1 = fYfl = fYfr = 0.0;
         fRlpL = fRlpR = 0.0;
-        fRlpA = std::exp(-2.0 * M_PI * std::fmin(5000.0, sr * 0.45) / sr);
+        fRlpA = std::exp(-2.0 * M_PI * (std::fmin(5000.0, sr * 0.45) / sr));
         for (int i = 0; i < 6; ++i)
         {
-            fTapL[i] = int(std::floor(kTaps[i][0] * sr / 1000.0 + 0.5));
-            fTapR[i] = int(std::floor(kTaps[i][1] * sr / 1000.0 + 0.5));
+            fTapL[i] = int(std::floor(kTaps[i][0] * (sr / 1000.0) + 0.5));
+            fTapR[i] = int(std::floor(kTaps[i][1] * (sr / 1000.0) + 0.5));
         }
     }
 
@@ -152,18 +152,18 @@ public:
         {
             const First& n = fC.nearEar;
             const First& f = fC.farEar;
-            fYnl = n.b0 * inl + n.b1 * fNl1 - n.a1 * fYnl;
-            fYnr = n.b0 * inr + n.b1 * fNr1 - n.a1 * fYnr;
+            fYnl = n.b0 * inl + (n.b1 * fNl1 - n.a1 * fYnl);
+            fYnr = n.b0 * inr + (n.b1 * fNr1 - n.a1 * fYnr);
             fNl1 = inl;
             fNr1 = inr;
             fDL[fW] = inl;
             fDR[fW] = inr;
-            const int a = (fW - fItdI + kDelay) % kDelay, b = (a + kDelay - 1) % kDelay;
+            const int a = (fW - fItdI + kDelay) % kDelay, b = (a + (kDelay - 1)) % kDelay;
             const double dl = fDL[a] + (fDL[b] - fDL[a]) * fItdF;
             const double dr = fDR[a] + (fDR[b] - fDR[a]) * fItdF;
             fW = (fW + 1) % kDelay;
-            fYfl = f.b0 * dl + f.b1 * fFl1 - f.a1 * fYfl;
-            fYfr = f.b0 * dr + f.b1 * fFr1 - f.a1 * fYfr;
+            fYfl = f.b0 * dl + (f.b1 * fFl1 - f.a1 * fYfl);
+            fYfr = f.b0 * dr + (f.b1 * fFr1 - f.a1 * fYfr);
             fFl1 = dl;
             fFr1 = dr;
             wl = (fYnl + fYfr) * 0.5;
