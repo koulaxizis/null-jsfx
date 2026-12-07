@@ -1,0 +1,92 @@
+name: Site check
+
+# Model-free weekly health check of the live site nulljsfx.tech (Christos 2026-12-07, token
+# savings proposal 6): HTTPS of the key pages, the 404 page, TLS expiry (>= 21 days), llms.txt
+# version = FOOTER, every internal link of the sitemap pages, and the latest GitHub Pages build.
+# Read only. On failure it opens an issue labelled site-check (or comments on the open one);
+# when the site is healthy again it closes that issue. The keys+site and release routines read
+# its latest run instead of repeating these checks (Bible V.2).
+
+on:
+  schedule:
+    - cron: "41 5 * * 3" # Wednesdays 05:41 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/site-check.yml
+      - tools/site_check.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check the live site
+        id: site
+        run: |
+          set +e
+          python3 -I tools/site_check.py --report site-check.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Check the latest Pages build
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set +e
+          build=$(gh api "repos/$REPO/pages/builds/latest" --jq '.status + " " + (.created_at // "")')
+          echo "- pages build: ${build:-unknown}" >> site-check.md
+          case "$build" in
+            built*) echo "status=0" >> "$GITHUB_OUTPUT" ;;
+            *) echo "1. latest Pages build is not built: ${build:-unknown}" >> site-check.md
+               echo "status=1" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Summary
+        run: cat site-check.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the site-check issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SITE: ${{ steps.site.outputs.status }}
+          PAGES: ${{ steps.pages.outputs.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh api "repos/$REPO/issues?state=open&labels=site-check&per_page=1" --jq '.[0].number // empty')
+          printf '\n[Run](%s)\n' "$RUN_URL" >> site-check.md
+          if [ "$SITE" = "0" ] && [ "$PAGES" = "0" ]; then
+            if [ -n "$open" ]; then
+              gh api "repos/$REPO/issues/$open/comments" -F body=@site-check.md > /dev/null
+              gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed > /dev/null
+            fi
+            exit 0
+          fi
+          if [ -n "$open" ]; then
+            gh api "repos/$REPO/issues/$open/comments" -F body=@site-check.md > /dev/null
+          else
+            gh api "repos/$REPO/labels" -f name=site-check -f color=c4c4c4 -f description="Weekly site check failed" > /dev/null 2>&1 || true
+            gh api "repos/$REPO/issues" -f title="Site check failed" -F body=@site-check.md -f "labels[]=site-check" > /dev/null
+          fi
+          exit 1
+
+      - name: Fail on a pull request when a check failed
+        if: github.event_name == 'pull_request' && (steps.site.outputs.status != '0' || steps.pages.outputs.status != '0')
+        run: exit 1
