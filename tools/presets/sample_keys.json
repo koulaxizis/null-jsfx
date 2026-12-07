@@ -7,6 +7,14 @@
   ["Pizz Bass", {"Instrument": "Pizz Bass", "Volume (dB)": -3}],
   ["Vibraphone", {"Instrument": "Vibraphone"}],
   ["Marimba", {"Instrument": "Marimba"}],
+  ["Strings", {"Instrument": "Strings", "Attack": 40, "Release": 700, "Mod Wheel": "Dynamics"}],
+  ["French Horn", {"Instrument": "French Horn", "Attack": 20, "Release": 450, "Mod Wheel": "Dynamics"}],
+  ["Flute", {"Instrument": "Flute", "Volume (dB)": -2, "Attack": 15, "Release": 300}],
+  ["Sax", {"Instrument": "Sax", "Release": 220}],
+  ["Electric Bass", {"Instrument": "Electric Bass", "Volume (dB)": -3, "Release": 120}],
+  ["Electric Guitar", {"Instrument": "Electric Guitar", "Volume (dB)": 0}],
+  ["Organ", {"Instrument": "Organ", "Release": 180}],
+  ["Voice Ah", {"Instrument": "Voice Ah", "Attack": 60, "Release": 800}],
   ["Gentle Grand", {"Instrument": "Concert Grand", "Velocity": 40, "Attack": 12, "Release": 900, "Width": 80}],
   ["Bright Stage Grand", {"Instrument": "Salamander Grand", "Velocity": 85, "Width": 120}],
   ["Ambient Keys", {"Instrument": "Concert Grand", "Attack": 250, "Release": 4000, "Width": 140}],
@@ -14,5 +22,7 @@
   ["Saloon Upright", {"Instrument": "Upright Piano", "Fine": -12, "Release": 150}],
   ["Pizz Bass Octave Down", {"Instrument": "Pizz Bass", "Transpose": -12, "Volume (dB)": -3}],
   ["Mallet Swell", {"Instrument": "Vibraphone", "Attack": 180, "Release": 2500, "Volume (dB)": 2}],
-  ["Guitar Plucks", {"Instrument": "Green Guitar", "Release": 80, "Sustain Pedal": "Off", "Volume (dB)": -3}]
+  ["Guitar Plucks", {"Instrument": "Green Guitar", "Release": 80, "Sustain Pedal": "Off", "Volume (dB)": -3}],
+  ["Slow Strings", {"Instrument": "Strings", "Attack": 400, "Release": 2200, "Width": 120, "Mod Wheel": "Dynamics"}],
+  ["Organ Chorale", {"Instrument": "Organ", "Attack": 30, "Release": 900, "Width": 130}]
 ]

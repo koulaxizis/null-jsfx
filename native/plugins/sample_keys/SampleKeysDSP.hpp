@@ -6,7 +6,8 @@
  * A port of DATA/Effects/null_jsfx/sample_keys.jsfx, computed in double like EEL2 and in the
  * same order: 64 voices that read an instrument's notes with 4-point Hermite interpolation,
  * zones over the keyboard pitched from their root, velocity layers, round robin, loops, Attack,
- * Release, the sustain pedal, Transpose, Fine and Width. Comments name the JSFX variables.
+ * Release, the sustain pedal, Transpose, Fine, Width, CC 11 expression and the mod wheel's
+ * dynamics. Comments name the JSFX variables.
  *
  * An instrument is a nulldk::Kit (the same set format as the Drum Kit's; SampleKeysFiles.hpp
  * reads it off the audio thread). Call setSampleRate (the JSFX @init), setSet (a new
@@ -54,6 +55,8 @@ public:
         fTl = fTr = 0;
         fSus = false;
         std::fill(fRrc, fRrc + kZoneMax, 0.0);
+        fCc1 = fCc11 = 127;
+        fExG = 1;
     }
 
     // a new instrument (or none: k.ok false): the voices stop (with their tail), the round
@@ -83,7 +86,7 @@ public:
         fSet.zones = 0;
     }
 
-    // slider1..slider9 (the JSFX @slider after the instrument)
+    // slider1..slider11 (the JSFX @slider after the instrument)
     void setParams(const double* s)
     {
         fVol = std::pow(10.0, s[1] / 20);
@@ -98,6 +101,10 @@ public:
             pedalUp();
         fWid = s[8] / 100;
         fKt = std::exp(-1 / (0.002 * fSr));
+        fUseX11 = s[9] >= 0.5;
+        fUseDyn = s[10] >= 0.5;
+        fExK = 1 - std::exp(-1 / (0.005 * fSr));
+        exSet();
     }
 
     // @block: this block's MIDI (in time order), and a key let go and a key played from the
@@ -139,6 +146,21 @@ public:
                                 pedalUp();
                         }
                     }
+                    else if (e.d1 == 11)
+                    {
+                        fCc11 = double(e.d2);
+                        exSet();
+                    }
+                    else if (e.d1 == 1)
+                    {
+                        fCc1 = double(e.d2);
+                        exSet();
+                    }
+                    else if (e.d1 == 121)
+                    {
+                        fCc1 = fCc11 = 127;
+                        exSet();
+                    }
                     else if (e.d1 == 120)
                         killAll();
                     else if (e.d1 == 123)
@@ -173,8 +195,8 @@ public:
                 if (v.st == 3)
                     v.env *= fRelC;
                 p += v.rate;
-                // the loop, while the key or the pedal holds the note
-                if (v.le > 0 && v.st < 3 && p >= v.le)
+                // the loop, for as long as the note sounds
+                if (v.le > 0 && p >= v.le)
                     p -= v.le - v.ls;
                 v.pos = p;
                 if (p >= ze - 1 || v.env < 0.0001)
@@ -190,8 +212,11 @@ public:
             m *= 0.5;
             double sd = o0 - o1;
             sd *= 0.5 * fWid;
-            out[0][s] = float((m + sd) * fVol);
-            out[1][s] = float((m - sd) * fVol);
+            // the expression gain glides to its target
+            fExG += (fExT - fExG) * fExK;
+            const double ex = fVol * fExG;
+            out[0][s] = float((m + sd) * ex);
+            out[1][s] = float((m - sd) * ex);
         }
     }
 
@@ -224,6 +249,16 @@ private:
         const double c2 = xm - 2.5 * x0 + (2 * x1 - 0.5 * x2);
         const double c3 = 0.5 * (x2 - xm) + 1.5 * (x0 - x1);
         return ((c3 * f + c2) * f + c1) * f + x0;
+    }
+
+    // ex_set(): the expression gain's target from CC 11 and the mod wheel
+    void exSet()
+    {
+        fExT = 1;
+        if (fUseX11)
+            fExT = std::pow(fCc11 / 127, 2.0);
+        if (fUseDyn)
+            fExT *= std::pow(10.0, -1.5 * (1 - fCc1 / 127));
     }
 
     void vKill(Voice& v)
@@ -273,11 +308,13 @@ private:
 
     void noteOn(double n, double v)
     {
-        // the key played, moved by Transpose, picks the zone
+        // the key played, moved by Transpose, picks the zone; its layer is the velocity's, or
+        // with Mod Wheel on Dynamics the mod wheel's
         const double t = std::max(0.0, std::min(127.0, n + fTransp));
+        const double vl = fUseDyn ? std::max(1.0, fCc1) : v;
         int cnt = 0, first = -1;
         for (int i = 0; i < fSet.zones; ++i)
-            if (match(fSet.zt + i * kZoneValues, t, v))
+            if (match(fSet.zt + i * kZoneValues, t, vl))
             {
                 if (first < 0)
                     first = i;
@@ -289,7 +326,7 @@ private:
         fRrc[first] += 1;
         int c = 0, z = -1;
         for (int i = first; z < 0 && i < fSet.zones; ++i)
-            if (match(fSet.zt + i * kZoneValues, t, v))
+            if (match(fSet.zt + i * kZoneValues, t, vl))
             {
                 if (c == pick)
                     z = i;
@@ -350,6 +387,8 @@ private:
     double fAge = 0, fTl = 0, fTr = 0;
     double fVol = 1, fVsens = 0.7, fTransp = 0, fFine = 0, fBaseR = 1, fAttInc = 1, fRelC = 1, fWid = 1, fKt = 0;
     bool fUseSus = true, fSus = false;
+    double fCc1 = 127, fCc11 = 127, fExT = 1, fExG = 1, fExK = 1; // cc1, cc11, ex_t, ex_g, ex_k
+    bool fUseX11 = true, fUseDyn = false;
     const MidiEv* fEv = nullptr;
     uint32_t fNumEv = 0, fEvI = 0;
     double fSi = 0;

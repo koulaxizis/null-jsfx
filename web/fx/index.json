@@ -2205,15 +2205,15 @@
    "id": "sample_keys",
    "name": "Sample Keys",
    "category": "Instruments",
-   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba recorded velocity layers round robin sustain pedal polyphonic midi gui",
+   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi gui",
    "gfx": [
     640,
     420
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 9,
-   "bytes": 89545
+   "sliders": 11,
+   "bytes": 104181
   },
   {
    "id": "sampler",

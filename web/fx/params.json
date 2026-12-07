@@ -1529,7 +1529,7 @@
    {"slider":7,"name":"Speed Follow","label":"Speed Follow (%)","symbol":"speed_follow","param":6,"unit":"%","min":0,"max":100,"def":0,"step":1}
   ]},
   "sample_keys": {"name":"Sample Keys","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Sample Keys","path":"null_jsfx/sample_keys.jsfx","gfx":"null_jsfx/gfx/sample_keys_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.sample_keys","reaper":"CLAPi: Sample Keys (NULL JSFX)"},"vst3":{"file":"null_jsfx_sample_keys.vst3","reaper":"VST3i: Sample Keys (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/sample_keys","states":[], "sliders": [
-   {"slider":1,"name":"Instrument","label":"Instrument","symbol":"instrument","param":0,"unit":"","min":0,"max":31,"def":0,"step":1,"enums":["Concert Grand","Salamander Grand","Upright Piano","Scary Piano","Green Guitar","Pizz Bass","Vibraphone","Marimba","Keys 9","Keys 10","Keys 11","Keys 12","Keys 13","Keys 14","Keys 15","Keys 16","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8","User 9","User 10","User 11","User 12","User 13","User 14","User 15","User 16"]},
+   {"slider":1,"name":"Instrument","label":"Instrument","symbol":"instrument","param":0,"unit":"","min":0,"max":31,"def":0,"step":1,"enums":["Concert Grand","Salamander Grand","Upright Piano","Scary Piano","Green Guitar","Pizz Bass","Vibraphone","Marimba","Strings","French Horn","Flute","Sax","Electric Bass","Electric Guitar","Organ","Voice Ah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8","User 9","User 10","User 11","User 12","User 13","User 14","User 15","User 16"]},
    {"slider":2,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":1,"unit":"dB","min":-24,"max":12,"def":-6,"step":0.1},
    {"slider":3,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":2,"unit":"%","min":0,"max":100,"def":70,"step":1},
    {"slider":4,"name":"Transpose","label":"Transpose (st)","symbol":"transpose","param":3,"unit":"st","min":-24,"max":24,"def":0,"step":1},
@@ -1537,7 +1537,9 @@
    {"slider":6,"name":"Attack","label":"Attack (ms)","symbol":"attack","param":5,"unit":"ms","min":0,"max":500,"def":0,"step":1},
    {"slider":7,"name":"Release","label":"Release (ms)","symbol":"release","param":6,"unit":"ms","min":10,"max":5000,"def":300,"step":1,"shape":"log"},
    {"slider":8,"name":"Sustain Pedal","label":"Sustain Pedal","symbol":"sustain_pedal","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["On","Off"]},
-   {"slider":9,"name":"Width","label":"Width (%)","symbol":"width","param":8,"unit":"%","min":0,"max":150,"def":100,"step":1}
+   {"slider":9,"name":"Width","label":"Width (%)","symbol":"width","param":8,"unit":"%","min":0,"max":150,"def":100,"step":1},
+   {"slider":10,"name":"Expression","label":"Expression","symbol":"expression","param":9,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Off","CC 11"]},
+   {"slider":11,"name":"Mod Wheel","label":"Mod Wheel","symbol":"mod_wheel","param":10,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Dynamics"]}
   ]},
   "sampler": {"name":"Sampler","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Sampler","path":"null_jsfx/sampler.jsfx","gfx":"null_jsfx/gfx/sampler_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.sampler","reaper":"CLAPi: Sampler (NULL JSFX)"},"vst3":{"file":"null_jsfx_sampler.vst3","reaper":"VST3i: Sampler (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/sampler","states":["sample"], "sliders": [
    {"slider":1,"name":"Sample File","label":"Sample File","file":"/null_jsfx_samples","symbol":null,"param":null,"unit":"","min":0,"max":0,"def":0,"step":1},
@@ -2153,5 +2155,5 @@
    {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":11,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]}
  },
- "migrations": []
+ "migrations": [{"plugin":"sample_keys","version":"4.3","symbol":"instrument","change":"options","note":"The reserved slots Keys 9 to Keys 16 (values 8 to 15) took the names of the instruments that fill them (Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ, Voice Ah) before Sample Keys' first release; no value moves."}]
 }
