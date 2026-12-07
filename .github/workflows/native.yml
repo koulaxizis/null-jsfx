@@ -473,6 +473,9 @@ jobs:
           # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
           - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: true }
           - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: true }
+          # macOS (universal) VST3/CLAP: all three validators, beside auval in job build
+          - { os: macos-15, name: macOS, exe: "", python: python3, pluginval: true, report_only: true,
+              pluginval_sha256: d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3 }
     runs-on: ${{ matrix.os }}
     # report-only while the first ARM64 results are reviewed (B6); then false
     continue-on-error: ${{ matrix.report_only }}
@@ -484,7 +487,7 @@ jobs:
       # tag and checked by SHA-256. There is no v2.0.0 tag yet; v2.0.0-beta3 reports 2.0.0.
       PLUGINVAL_TAG: v2.0.0-beta3
       # clap-validator (free-audio, MIT): no release binaries, built from this commit
-      CLAP_VALIDATOR_REV: b2f1d9b79b1d264a5747f46707d72b1aa40a02ef
+      CLAP_VALIDATOR_REV: 1ca4c22f3214089d8c422a8df096d977adfe7ce7
       # Steinberg's validator (VST3 SDK, MIT since 3.8.0): no release binaries, built from the
       # commit of tag v3.8.1_build_84. NULL JSFX's VST3 comes from DPF, which does not use the SDK;
       # the SDK is fetched here only for the validator, never linked or shipped.
@@ -512,12 +515,19 @@ jobs:
         run: |
           curl -sSfL -o pluginval.zip \
             "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL_TAG/pluginval_${{ matrix.name }}.zip"
-          echo "${{ matrix.pluginval_sha256 }}  pluginval.zip" | sha256sum -c -
+          echo "${{ matrix.pluginval_sha256 }}  pluginval.zip" | shasum -a 256 -c -
           mkdir -p validators
-          ${{ matrix.python }} -m zipfile -e pluginval.zip validators/
-          chmod +x validators/pluginval${{ matrix.exe }}
-          validators/pluginval${{ matrix.exe }} --version
-          echo "PLUGINVAL=$PWD/validators/pluginval${{ matrix.exe }}" >> "$GITHUB_ENV"
+          if [ "$RUNNER_OS" = macOS ]; then
+            # an app bundle: ditto keeps its links and modes, which Python's zipfile drops
+            ditto -x -k pluginval.zip validators/
+            pv="$PWD/validators/pluginval.app/Contents/MacOS/pluginval"
+          else
+            ${{ matrix.python }} -m zipfile -e pluginval.zip validators/
+            chmod +x validators/pluginval${{ matrix.exe }}
+            pv="$PWD/validators/pluginval${{ matrix.exe }}"
+          fi
+          "$pv" --version
+          echo "PLUGINVAL=$pv" >> "$GITHUB_ENV"
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         if: ${{ !cancelled() }}
@@ -570,6 +580,15 @@ jobs:
 
       - name: Validate the VST3 plugins (pluginval)
         if: ${{ !cancelled() && matrix.pluginval }}
+        run: native/scripts/validate.sh pluginval pkg reports
+
+      - name: Validate the VST3 plugins (pluginval, strictness 10)
+        if: ${{ !cancelled() && matrix.pluginval }}
+        # report-only: the stricter level runs beside the required level 5 until its first
+        # results are reviewed (B6)
+        continue-on-error: true
+        env:
+          PLUGINVAL_STRICTNESS: 10
         run: native/scripts/validate.sh pluginval pkg reports
 
       - name: Validate the VST3 plugins (Steinberg's validator)

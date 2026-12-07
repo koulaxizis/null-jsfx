@@ -10,8 +10,9 @@
 # $CLAP_VALIDATOR and $VST3_VALIDATOR (default: on PATH).
 #
 #   pluginval       pluginval validate --strictness-level 5 --skip-gui-tests per .vst3,
-#                   a JUnit report and a log per plugin in <reports>/pluginval/. Each plugin gets
-#                   its own random seed (or $PLUGINVAL_SEED, hex 0x.. or decimal, for all of
+#                   a JUnit report and a log per plugin in <reports>/pluginval/ ($PLUGINVAL_STRICTNESS
+#                   sets another level, 1-10; its reports go to <reports>/pluginval-<level>/).
+#                   Each plugin gets its own random seed (or $PLUGINVAL_SEED, hex 0x.. or decimal, for all of
 #                   them), printed in the job log with the failed checks, so a failure seen once
 #                   can be replayed with --random-seed
 #   clap            clap-validator validate --only-failed --json per .clap (out of process),
@@ -33,7 +34,10 @@ pkg="$2"
 reports="$3"
 
 case "$kind" in
-  pluginval) dir="$pkg/VST3/NULL JSFX"; ext=vst3; out="$reports/pluginval"; tool="${PLUGINVAL:-pluginval}" ;;
+  pluginval)
+    level="${PLUGINVAL_STRICTNESS:-5}"
+    dir="$pkg/VST3/NULL JSFX"; ext=vst3; out="$reports/pluginval"; tool="${PLUGINVAL:-pluginval}"
+    if [ "$level" != 5 ]; then out="$reports/pluginval-$level"; kind="pluginval-$level"; fi ;;
   clap)      dir="$pkg/CLAP/NULL JSFX"; ext=clap; out="$reports/clap-validator"; tool="${CLAP_VALIDATOR:-clap-validator}" ;;
   vst3)      dir="$pkg/VST3/NULL JSFX"; ext=vst3; out="$reports/vst3-validator"; tool="${VST3_VALIDATOR:-validator}" ;;
   *) echo "unknown validator: $kind" >&2; exit 2 ;;
@@ -52,17 +56,17 @@ for p in "${plugins[@]}"; do
   name="$(basename "$p" ."$ext")"
   echo "::group::$name.$ext"
   start=$SECONDS
-  if [ "$kind" = pluginval ]; then
+  if [ "${kind%%-*}" = pluginval ]; then
     seed="${PLUGINVAL_SEED:-$(printf '0x%x' $(( (RANDOM << 15 | RANDOM) + 1 )))}"
     echo "seed $seed"
-    "$tool" validate --strictness-level 5 --skip-gui-tests --random-seed "$seed" \
+    "$tool" validate --strictness-level "$level" --skip-gui-tests --random-seed "$seed" \
       --junit-xml "$out/$name.xml" "$p" > "$out/$name.log" 2>&1
     rc=$?
     tail -n 5 "$out/$name.log"
     if [ $rc -ne 0 ]; then
       # the failed checks with the test they belong to (the tail shows only the last test)
       grep -E '^(Starting tests in|!!! )' "$out/$name.log" | grep -B1 '^!!! ' | grep -v '^--$'
-      echo "replay: pluginval validate --strictness-level 5 --skip-gui-tests --random-seed $seed $name.$ext"
+      echo "replay: pluginval validate --strictness-level $level --skip-gui-tests --random-seed $seed $name.$ext"
     fi
   elif [ "$kind" = vst3 ]; then
     # The validator feeds edge cases on purpose (no output parameter changes, unknown parameter
