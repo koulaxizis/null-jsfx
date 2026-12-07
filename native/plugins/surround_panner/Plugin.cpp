@@ -39,7 +39,7 @@ protected:
         port.symbol = String("out_") + String(nullpan::kPinNames[index]).toLower();
     }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     void onActivate() override
     {

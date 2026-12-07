@@ -18,7 +18,7 @@ public:
     RobotizerModule()
     {
         for (uint32_t i = 0; i < nullrobotizer::kNumSliders; ++i)
-            fV[i] = nullrobotizer::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullrobotizer::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullrobotizer::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullrobotizer::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     }
 
     nullrobotizer::RobotizerProcessor fDsp;
-    float fV[nullrobotizer::kNumSliders];
+    double fV[nullrobotizer::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new RobotizerModule(); }

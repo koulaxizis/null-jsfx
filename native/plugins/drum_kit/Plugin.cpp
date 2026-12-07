@@ -81,7 +81,7 @@ protected:
         group.symbol = kSymbols[groupId & 3];
     }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     // the JSFX's @init and first @slider: the voices stop, the chosen kit is read now when it
     // is not in the DSP yet (activate is not the audio thread)

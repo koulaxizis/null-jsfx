@@ -26,7 +26,7 @@ protected:
     int64_t getUniqueId() const override { return d_cconst('N', '0', 'L', 'm'); }
 
     // Reset: any change of the Reset parameter clears the measurement (in run, on the audio thread)
-    void valueChanged(uint32_t index, float v) override
+    void valueChanged(uint32_t index, double v) override
     {
         if (index == 4 && v != fResetLast)
         {

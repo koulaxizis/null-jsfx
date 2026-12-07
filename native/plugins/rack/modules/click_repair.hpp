@@ -18,7 +18,7 @@ public:
     ClickRepairModule()
     {
         for (uint32_t i = 0; i < nullclick::kNumSliders; ++i)
-            fV[i] = nullclick::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullclick::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullclick::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullclick::kSliders[index], v);
         update();
     }
 
@@ -50,7 +50,7 @@ private:
     void update() { fDsp.setParams(fV[0], fV[1], fV[2]); }
 
     nullclick::ClickRepairProcessor fDsp;
-    float fV[nullclick::kNumSliders];
+    double fV[nullclick::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ClickRepairModule(); }

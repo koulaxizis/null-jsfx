@@ -18,7 +18,7 @@ public:
     ChorusModule()
     {
         for (uint32_t i = 0; i < nullchorus::kNumSliders; ++i)
-            fV[i] = nullchorus::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullchorus::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullchorus::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullchorus::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nullchorus::ChorusProcessor fDsp;
-    float fV[nullchorus::kNumSliders];
+    double fV[nullchorus::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new ChorusModule(); }

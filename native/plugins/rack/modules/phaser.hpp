@@ -18,7 +18,7 @@ public:
     PhaserModule()
     {
         for (uint32_t i = 0; i < nullphaser::kNumSliders; ++i)
-            fV[i] = nullphaser::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullphaser::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullphaser::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullphaser::kSliders[index], v);
         update();
     }
 
@@ -50,7 +50,7 @@ private:
     }
 
     nullphaser::PhaserProcessor fDsp;
-    float fV[nullphaser::kNumSliders];
+    double fV[nullphaser::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new PhaserModule(); }

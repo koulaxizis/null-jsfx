@@ -18,7 +18,7 @@ public:
     AutoLevelerModule()
     {
         for (uint32_t i = 0; i < nullautoleveler::kNumSliders; ++i)
-            fV[i] = nullautoleveler::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullautoleveler::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullautoleveler::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullautoleveler::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     void update() { fDsp.setParams(fV[0], fV[1], fV[2], fV[3], fV[4]); }
 
     nullautoleveler::AutoLevelerProcessor fDsp;
-    float fV[nullautoleveler::kNumSliders];
+    double fV[nullautoleveler::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new AutoLevelerModule(); }

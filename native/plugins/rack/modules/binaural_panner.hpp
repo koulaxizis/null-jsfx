@@ -18,7 +18,7 @@ public:
     BinauralPannerModule()
     {
         for (uint32_t i = 0; i < nullbp::kNumSliders; ++i)
-            fV[i] = nullbp::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullbp::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullbp::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullbp::kSliders[index], v);
         nullbp::apply(fDsp, fV);
     }
 
@@ -43,7 +43,7 @@ public:
 
 private:
     nullbp::BinauralPanner fDsp;
-    float fV[nullbp::kNumSliders];
+    double fV[nullbp::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new BinauralPannerModule(); }

@@ -47,7 +47,7 @@ protected:
         port.symbol = index == 0 ? "out_left" : "out_right";
     }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     // 4.0: the Wavetable File (slider48 of the JSFX) is the "wavetable" state, a file path the
     // host saves with the project

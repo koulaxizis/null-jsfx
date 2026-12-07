@@ -29,8 +29,8 @@ public:
     {
         if (index != 0)
             return;
-        fAmount = v;
-        fDsp.setAmount(v);
+        fAmount = DISTRHO::jsfxValue(kSliders[0], v);
+        fDsp.setAmount(fAmount);
     }
 
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
@@ -41,7 +41,7 @@ public:
 
 private:
     nullexciter::ExciterProcessor fDsp;
-    float fAmount = 30.0f;
+    double fAmount = 30.0f;
 };
 
 inline nulljsfx::Module* create() { return new ExciterModule(); }

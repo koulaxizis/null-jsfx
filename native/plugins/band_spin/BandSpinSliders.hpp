@@ -28,7 +28,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // the values as the JSFX holds them (Speed in 0.01 steps)
-inline void readSliders(const float* v, double* s) noexcept
+inline void readSliders(const double* v, double* s) noexcept
 {
     for (uint32_t i = 0; i < kNumSliders; ++i)
         s[i] = v[i];

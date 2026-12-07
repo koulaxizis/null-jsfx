@@ -24,7 +24,7 @@ public:
     SidechainDuckerModule()
     {
         for (uint32_t i = 0; i < nullducker::kNumSliders; ++i)
-            fV[i] = nullducker::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullducker::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -37,7 +37,7 @@ public:
     {
         if (index >= nullducker::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullducker::kSliders[index], v);
         update();
     }
 
@@ -62,7 +62,7 @@ private:
     }
 
     nullducker::DuckerProcessor fDsp;
-    float fV[nullducker::kNumSliders];
+    double fV[nullducker::kNumSliders];
     const float* fKeyL = nullptr;
     const float* fKeyR = nullptr;
 };

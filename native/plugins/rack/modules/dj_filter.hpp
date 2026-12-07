@@ -29,8 +29,8 @@ public:
     {
         if (index != 0)
             return;
-        fFilter = v;
-        fDsp.setFilter(v);
+        fFilter = DISTRHO::jsfxValue(kSliders[0], v);
+        fDsp.setFilter(fFilter);
     }
 
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
@@ -41,7 +41,7 @@ public:
 
 private:
     nulldjfilter::DjFilterProcessor fDsp;
-    float fFilter = kSliders[0].def;
+    double fFilter = DISTRHO::sliderDecimal(kSliders[0].def);
 };
 
 inline nulljsfx::Module* create() { return new DjFilterModule(); }

@@ -18,7 +18,7 @@ public:
     VibratoModule()
     {
         for (uint32_t i = 0; i < nullvibrato::kNumSliders; ++i)
-            fV[i] = nullvibrato::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullvibrato::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullvibrato::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullvibrato::kSliders[index], v);
         update();
     }
 
@@ -49,7 +49,7 @@ private:
     }
 
     nullvibrato::VibratoProcessor fDsp;
-    float fV[nullvibrato::kNumSliders];
+    double fV[nullvibrato::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new VibratoModule(); }

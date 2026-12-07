@@ -190,12 +190,17 @@ public:
     explicit NullOneSliderPlugin(const SliderInfo& info)
         : NullPluginBase(1), fInfo(info), fValue(info.def) {}
 
-    float value() const noexcept { return fValue.load(std::memory_order_relaxed); }
+    // the slider's value as the JSFX holds it: the host's float back on the slider's decimal
+    // grid in double (jsfxValue, NullSliders.hpp), so 6.2 is 6.2 and not 6.19999980926513671875
+    double value() const noexcept { return jsfxValue(fInfo, rawValue()); }
+    // the host's float as it was set
+    float rawValue() const noexcept { return fValue.load(std::memory_order_relaxed); }
 
 protected:
     // called on the audio thread when the parameter has changed (also once from the constructor
-    // of the derived class if it wants the default applied; call valueChanged(value()) there)
-    virtual void valueChanged(float v) = 0;
+    // of the derived class if it wants the default applied; call valueChanged(value()) there);
+    // v is value()
+    virtual void valueChanged(double v) = 0;
 
     void initParameter(uint32_t index, Parameter& p) override
     {
@@ -203,7 +208,7 @@ protected:
             fillParameter(p, fInfo);
     }
 
-    float getParameterValue(uint32_t index) const override { return index == 0 ? value() : 0.0f; }
+    float getParameterValue(uint32_t index) const override { return index == 0 ? rawValue() : 0.0f; }
 
     // any thread
     void setParameterValue(uint32_t index, float v) override
@@ -240,15 +245,23 @@ public:
     static constexpr uint32_t kMaxParams = 64;
     static_assert(kMaxParams <= kMaxChangeBits, "one change bit per parameter");
 
-    float value(uint32_t index) const noexcept
+    // slider index's value as the JSFX holds it: the host's float back on the slider's decimal
+    // grid in double (jsfxValue, NullSliders.hpp), so 6.2 is 6.2 and not 6.19999980926513671875.
+    // Every plugin hands its DSP this, never the float (R9).
+    double value(uint32_t index) const noexcept
+    {
+        return index < fCount ? jsfxValue(fInfos[index], rawValue(index)) : 0.0;
+    }
+    // the host's float as it was set
+    float rawValue(uint32_t index) const noexcept
     {
         return index < fCount ? fValues[index].load(std::memory_order_relaxed) : 0.0f;
     }
 
 protected:
     // called on the audio thread when a parameter has changed; derived classes apply the
-    // defaults in their constructor (e.g. by calling their own update code)
-    virtual void valueChanged(uint32_t index, float v) = 0;
+    // defaults in their constructor (e.g. by calling their own update code); v is value(index)
+    virtual void valueChanged(uint32_t index, double v) = 0;
 
     void initParameter(uint32_t index, Parameter& p) override
     {
@@ -256,7 +269,7 @@ protected:
             fillParameter(p, fInfos[index]);
     }
 
-    float getParameterValue(uint32_t index) const override { return value(index); }
+    float getParameterValue(uint32_t index) const override { return rawValue(index); }
 
     // any thread
     void setParameterValue(uint32_t index, float v) override

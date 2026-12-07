@@ -18,7 +18,7 @@ public:
     BandSpinModule()
     {
         for (uint32_t i = 0; i < nullbandspin::kNumSliders; ++i)
-            fV[i] = nullbandspin::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullbandspin::kSliders[i].def);
     }
 
     // the delay lines are allocated here (the Rack calls it outside process())
@@ -32,7 +32,7 @@ public:
     {
         if (index >= nullbandspin::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullbandspin::kSliders[index], v);
         update();
     }
 
@@ -56,7 +56,7 @@ private:
     }
 
     nullbandspin::BandSpinProcessor fDsp;
-    float fV[nullbandspin::kNumSliders];
+    double fV[nullbandspin::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new BandSpinModule(); }

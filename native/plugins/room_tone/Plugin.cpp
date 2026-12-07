@@ -25,7 +25,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'R', 't', 'n'); }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     // like the JSFX's @init: the learnt profile survives unless the sample rate changes
     void onActivate() override { init(getSampleRate()); }
@@ -46,7 +46,7 @@ private:
 
     void update()
     {
-        float v[nullrt::kNumSliders];
+        double v[nullrt::kNumSliders];
         for (uint32_t i = 0; i < nullrt::kNumSliders; ++i)
             v[i] = value(i);
         nullrt::apply(fDsp, v);

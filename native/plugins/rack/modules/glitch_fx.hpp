@@ -18,7 +18,7 @@ public:
     GlitchFxModule()
     {
         for (uint32_t i = 0; i < nullglitch::kNumSliders; ++i)
-            fV[i] = nullglitch::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullglitch::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -31,7 +31,7 @@ public:
     {
         if (index >= nullglitch::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullglitch::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     }
 
     nullglitch::GlitchProcessor fDsp;
-    float fV[nullglitch::kNumSliders];
+    double fV[nullglitch::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new GlitchFxModule(); }

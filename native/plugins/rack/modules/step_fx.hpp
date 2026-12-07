@@ -22,7 +22,7 @@ public:
     StepFxModule()
     {
         for (uint32_t i = 0; i < nullstepfx::kNumSliders; ++i)
-            fV[i] = nullstepfx::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullstepfx::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -35,7 +35,7 @@ public:
     {
         if (index >= nullstepfx::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullstepfx::kSliders[index], v);
         update();
     }
 
@@ -55,7 +55,7 @@ private:
     }
 
     nullstepfx::StepFxProcessor fDsp;
-    float fV[nullstepfx::kNumSliders];
+    double fV[nullstepfx::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new StepFxModule(); }

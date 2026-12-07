@@ -20,7 +20,7 @@ public:
     NoiseGeneratorModule()
     {
         for (uint32_t i = 0; i < nullnoise::kNumSliders; ++i)
-            fV[i] = nullnoise::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullnoise::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -33,7 +33,7 @@ public:
     {
         if (index >= nullnoise::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullnoise::kSliders[index], v);
         update();
     }
 
@@ -51,7 +51,7 @@ private:
     }
 
     nullnoise::NoiseProcessor fDsp;
-    float fV[nullnoise::kNumSliders];
+    double fV[nullnoise::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new NoiseGeneratorModule(); }

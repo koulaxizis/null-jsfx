@@ -28,7 +28,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // the values as the JSFX sliders hold them (Fill Level: min + k * 0.5 in double)
-inline void apply(RoomTone& dsp, const float* v)
+inline void apply(RoomTone& dsp, const double* v)
 {
     const double fill = -20.0 + std::round((double(v[2]) + 20.0) / 0.5) * 0.5;
     dsp.setParams(v[0] >= 0.5f, std::round(v[1]), fill, std::round(v[3]), std::round(v[4]), v[5] >= 0.5f,

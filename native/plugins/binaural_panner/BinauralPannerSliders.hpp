@@ -27,11 +27,9 @@ static const DISTRHO::SliderInfo kSliders[] = {
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // the values as the JSFX sliders hold them
-inline void apply(BinauralPanner& dsp, const float* v)
+// v: the sliders as the JSFX holds them (jsfxValue)
+inline void apply(BinauralPanner& dsp, const double* d)
 {
-    double d[kNumSliders];
-    for (uint32_t i = 0; i < kNumSliders; ++i)
-        d[i] = DISTRHO::jsfxValue(kSliders[i], v[i]);
     dsp.setParams(d[0], d[1], d[2], d[3], d[4], d[5] >= 0.5, d[6], d[7]);
 }
 

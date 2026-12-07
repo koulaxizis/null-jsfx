@@ -18,7 +18,7 @@ public:
     StereoWidthModule()
     {
         for (uint32_t i = 0; i < nullstereowidth::kNumSliders; ++i)
-            fV[i] = nullstereowidth::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nullstereowidth::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -32,7 +32,7 @@ public:
     {
         if (index >= nullstereowidth::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nullstereowidth::kSliders[index], v);
         update();
     }
 
@@ -49,7 +49,7 @@ private:
     }
 
     nullstereowidth::StereoWidthProcessor fDsp;
-    float fV[nullstereowidth::kNumSliders];
+    double fV[nullstereowidth::kNumSliders];
     double fSr = 44100.0;
 };
 

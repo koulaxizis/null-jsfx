@@ -18,7 +18,7 @@ public:
     DynamicEqModule()
     {
         for (uint32_t i = 0; i < nulldeq::kNumSliders; ++i)
-            fV[i] = nulldeq::kSliders[i].def;
+            fV[i] = DISTRHO::sliderDecimal(nulldeq::kSliders[i].def);
     }
 
     void setSampleRate(double sr) override
@@ -32,7 +32,7 @@ public:
     {
         if (index >= nulldeq::kNumSliders)
             return;
-        fV[index] = v;
+        fV[index] = DISTRHO::jsfxValue(nulldeq::kSliders[index], v);
         update();
     }
 
@@ -49,7 +49,7 @@ private:
     }
 
     nulldeq::DynamicEqProcessor fDsp;
-    float fV[nulldeq::kNumSliders];
+    double fV[nulldeq::kNumSliders];
 };
 
 inline nulljsfx::Module* create() { return new DynamicEqModule(); }
