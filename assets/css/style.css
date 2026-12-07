@@ -1684,6 +1684,23 @@ a.download-option:hover {
     margin-top: 0;
 }
 
+/* Companion: the orOS Studio theme for REAPER (a separate project, linked only) */
+.companion-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px auto 0;
+    text-align: center;
+}
+
+.companion-note a {
+    color: var(--muted);
+    text-decoration: underline;
+}
+
+.companion-note a:hover {
+    color: var(--text);
+}
+
 [data-theme="light"] .try-studio {
     border-color: #bbbbbb;
 }
