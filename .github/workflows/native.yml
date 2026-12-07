@@ -523,7 +523,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           path: clap-validator
-          key: clap-validator-${{ runner.os }}-${{ env.CLAP_VALIDATOR_REV }}
+          key: clap-validator-${{ runner.os }}-${{ runner.arch }}-${{ env.CLAP_VALIDATOR_REV }}
 
       # the ARM64 images may come without Rust
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
@@ -546,11 +546,15 @@ jobs:
 
       - name: Steinberg's VST3 validator
         if: ${{ !cancelled() }}
+        # report-only until the first results are reviewed (B6); then remove this line
+        continue-on-error: true
         run: |
           v="vst3-validator/validator${{ matrix.exe }}"
           if [ ! -x "$v" ]; then
             git init -q vst3sdk
-            git -C vst3sdk fetch -q --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$VST3_SDK_REV"
+            # an origin remote: the submodule URLs are relative to it
+            git -C vst3sdk remote add origin https://github.com/steinbergmedia/vst3sdk.git
+            git -C vst3sdk fetch -q --depth 1 origin "$VST3_SDK_REV"
             git -C vst3sdk checkout -q FETCH_HEAD
             git -C vst3sdk submodule update -q --init --depth 1 base pluginterfaces public.sdk cmake
             # only the validator: the other hosting samples need GTK and audio libraries
