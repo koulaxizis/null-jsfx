@@ -14,8 +14,9 @@ name: VST3 and CLAP
 # release, or a run by hand for a release that already exists) they are attached to that release,
 # the packages as zips with these names (the site's Download links use
 # releases/latest/download/<name>; each upload is retried, since the upload endpoint can answer
-# HTTP 500 for a while). Job validate runs the official validators (pluginval, clap-validator)
-# on every plugin on Windows and Linux; a failure fails the run.
+# HTTP 500 for a while). Job validate runs the official validators (pluginval, clap-validator,
+# Steinberg's VST3 validator) on every plugin on Windows and Linux (x64 and ARM64); a failure
+# fails the run, and in a release run nothing is attached until every plugin passes.
 
 on:
   push:
@@ -420,7 +421,8 @@ jobs:
   # The only job that may write: it attaches what the build jobs made to the release. The
   # build jobs run the repository's code with a read-only token (pull requests too).
   attach:
-    needs: [build, jsfx, installer-windows, installer-unix]
+    # validate too: a release draft never gets packages that a validator rejects (Bible B6)
+    needs: [build, jsfx, installer-windows, installer-unix, validate]
     if: ${{ !cancelled() && inputs.release_tag != '' }}
     permissions:
       contents: write
@@ -450,10 +452,12 @@ jobs:
           done
 
   validate:
-    # The official validators on every built plugin: pluginval on each VST3 and clap-validator on
-    # each CLAP, on Windows and Linux. A failure fails the run (required since 2026-11-01, when
-    # every plugin passed both on both OS); failures also show in the job summary, and the
-    # reports are uploaded as artifacts.
+    # The official validators on every built plugin: pluginval and Steinberg's validator on each
+    # VST3 and clap-validator on each CLAP, on Windows and Linux. A failure fails the run
+    # (required since 2026-11-01, when every plugin passed pluginval and clap-validator on both
+    # OS) and holds back job attach; failures also show in the job summary, and the reports are
+    # uploaded as artifacts. ARM64 (no pluginval build exists for it) and Steinberg's validator
+    # were added on 2026-12-07 as report-only until their first results are reviewed (B6).
     name: validate (${{ matrix.name }})
     needs: build
     timeout-minutes: 120
@@ -462,11 +466,16 @@ jobs:
       matrix:
         include:
           # 24.04: pluginval 2 needs glibc 2.38; the plugins built on 22.04 load there too
-          - { os: ubuntu-24.04, name: Linux, exe: "", python: python3,
+          - { os: ubuntu-24.04, name: Linux, exe: "", python: python3, pluginval: true, report_only: false,
               pluginval_sha256: 2e23d311c8c2664457b11be8f6cf4ed29cfdc08765c71c43934a1ed3360f118f }
-          - { os: windows-2022, name: Windows, exe: ".exe", python: python,
+          - { os: windows-2022, name: Windows, exe: ".exe", python: python, pluginval: true, report_only: false,
               pluginval_sha256: da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523 }
+          # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
+          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: true }
+          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: true }
     runs-on: ${{ matrix.os }}
+    # report-only while the first ARM64 results are reviewed (B6); then false
+    continue-on-error: ${{ matrix.report_only }}
     defaults:
       run:
         shell: bash
@@ -476,6 +485,10 @@ jobs:
       PLUGINVAL_TAG: v2.0.0-beta3
       # clap-validator (free-audio, MIT): no release binaries, built from this commit
       CLAP_VALIDATOR_REV: b2f1d9b79b1d264a5747f46707d72b1aa40a02ef
+      # Steinberg's validator (VST3 SDK, MIT since 3.8.0): no release binaries, built from the
+      # commit of tag v3.8.1_build_84. NULL JSFX's VST3 comes from DPF, which does not use the SDK;
+      # the SDK is fetched here only for the validator, never linked or shipped.
+      VST3_SDK_REV: 3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96
       PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -495,7 +508,7 @@ jobs:
             libgl1 libx11-6 libxcursor1 libxext6 libxrandr2 libdbus-1-3
 
       - name: pluginval
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.pluginval }}
         run: |
           curl -sSfL -o pluginval.zip \
             "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL_TAG/pluginval_${{ matrix.name }}.zip"
@@ -512,6 +525,10 @@ jobs:
           path: clap-validator
           key: clap-validator-${{ runner.os }}-${{ env.CLAP_VALIDATOR_REV }}
 
+      # the ARM64 images may come without Rust
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        if: ${{ !cancelled() && runner.arch == 'ARM64' }}
+
       - name: clap-validator
         if: ${{ !cancelled() }}
         run: |
@@ -521,9 +538,41 @@ jobs:
           fi
           echo "CLAP_VALIDATOR=$PWD/clap-validator/bin/clap-validator${{ matrix.exe }}" >> "$GITHUB_ENV"
 
-      - name: Validate the VST3 plugins (pluginval)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         if: ${{ !cancelled() }}
+        with:
+          path: vst3-validator
+          key: vst3-validator-${{ runner.os }}-${{ runner.arch }}-${{ env.VST3_SDK_REV }}
+
+      - name: Steinberg's VST3 validator
+        if: ${{ !cancelled() }}
+        run: |
+          v="vst3-validator/validator${{ matrix.exe }}"
+          if [ ! -x "$v" ]; then
+            git init -q vst3sdk
+            git -C vst3sdk fetch -q --depth 1 https://github.com/steinbergmedia/vst3sdk.git "$VST3_SDK_REV"
+            git -C vst3sdk checkout -q FETCH_HEAD
+            git -C vst3sdk submodule update -q --init --depth 1 base pluginterfaces public.sdk cmake
+            # only the validator: the other hosting samples need GTK and audio libraries
+            find vst3sdk/public.sdk/samples/vst-hosting -mindepth 1 -maxdepth 1 -type d ! -name validator -exec rm -rf {} +
+            cmake -S vst3sdk -B vst3sdk/build -DCMAKE_BUILD_TYPE=Release \
+              -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF \
+              -DSMTG_RUN_VST_VALIDATOR=OFF -DSMTG_CREATE_PLUGIN_LINK=OFF
+            cmake --build vst3sdk/build --config Release --target validator --parallel
+            mkdir -p vst3-validator
+            cp "$(find vst3sdk/build -type f -name "validator${{ matrix.exe }}" | head -n 1)" "$v"
+          fi
+          echo "VST3_VALIDATOR=$PWD/$v" >> "$GITHUB_ENV"
+
+      - name: Validate the VST3 plugins (pluginval)
+        if: ${{ !cancelled() && matrix.pluginval }}
         run: native/scripts/validate.sh pluginval pkg reports
+
+      - name: Validate the VST3 plugins (Steinberg's validator)
+        if: ${{ !cancelled() }}
+        # report-only until the first results are reviewed (B6); then remove this line
+        continue-on-error: true
+        run: native/scripts/validate.sh vst3 pkg reports
 
       - name: Validate the CLAP plugins (clap-validator)
         if: ${{ !cancelled() }}
