@@ -36,9 +36,9 @@ inline double wtShape(int tb, double k, double t)
         const double s = k * 3;
         const double i = std::min(2.0, std::floor(s));
         const double a = s - i;
-        const double saw = 2 * (t + 0.5 - std::floor(t + 0.5)) - 1;
+        const double saw = 2 * (t + (0.5 - std::floor(t + 0.5))) - 1;
         const double x = i == 0 ? std::sin(2 * kPi * t) : i == 1 ? wtTri(t) : saw;
-        const double y = i == 0 ? wtTri(t) : i == 1 ? 2 * (t + 0.5 - std::floor(t + 0.5)) - 1 : (t < 0.5 ? 1 : -1);
+        const double y = i == 0 ? wtTri(t) : i == 1 ? 2 * (t + (0.5 - std::floor(t + 0.5))) - 1 : (t < 0.5 ? 1 : -1);
         return x + (y - x) * a;
     }
     if (tb == 1)
@@ -65,7 +65,7 @@ inline double wtHarm(int tb, double k, int h)
     if (tb == 2)
     {
         const int j = h == 1 ? 0 : h == 2 ? 1 : h == 3 ? 2 : h == 4 ? 3 : h == 6 ? 4 : h == 8 ? 5 : h == 10 ? 6 : h == 12 ? 7 : h == 16 ? 8 : -1;
-        return j < 0 ? 0 : std::max(0.0, std::min(1.0, k * 7 + 2 - j)) / (1 + 0.3 * j);
+        return j < 0 ? 0 : std::max(0.0, std::min(1.0, k * 7 + (2 - j))) / (1 + 0.3 * j);
     }
     if (tb == 3)
     {
@@ -81,7 +81,7 @@ inline double wtHarm(int tb, double k, int h)
     while (j < 24 && c < h)
     {
         j += 1;
-        c = j * (j + 1) / 2;
+        c = j * ((j + 1) / 2);
     }
     return j <= 1 && h == 1 ? 1 : c == h ? std::exp(-sqrd((j - 1 - 10 * k) / (2 + 2 * k))) * 0.8 : 0;
 }
@@ -151,7 +151,7 @@ inline bool userTable(const float* data, size_t n, int ch, std::vector<double>& 
         const int M = N > 0 ? N : 1024;
         if (N > 0)
         {
-            const int j = F > 1 ? int(std::floor(fr * (F - 1) / 7.0 + 0.5)) : 0;
+            const int j = F > 1 ? int(std::floor(fr * ((F - 1) / 7.0) + 0.5)) : 0;
             for (int i = 0; i < N; ++i)
             {
                 uft[size_t(2 * i)] = mono[size_t(j) * size_t(N) + size_t(i)];
@@ -161,7 +161,7 @@ inline bool userTable(const float* data, size_t n, int ch, std::vector<double>& 
         else
             for (int i = 0; i < 1024; ++i)
             {
-                const double x = double(i) * nf / 1024;
+                const double x = double(i) * (double(nf) / 1024);
                 const int i0 = int(std::floor(x));
                 const double fi = x - i0;
                 uft[size_t(2 * i)] = mono[size_t(i0)] + (mono[size_t((i0 + 1) % nf)] - mono[size_t(i0)]) * fi;

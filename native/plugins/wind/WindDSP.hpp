@@ -69,7 +69,7 @@ public:
         fSrc = int(std::max(0.0, std::min(4.0, std::floor(v[1] + 0.5))));
         fAmt = v[2] / 100.0;
         fNf = v[3] / 50.0;
-        fToneA = std::exp(-2.0 * M_PI * std::min(500.0 * std::pow(40.0, v[4] / 100.0), 0.45 * fSr) / fSr);
+        fToneA = std::exp(-2.0 * M_PI * (std::min(500.0 * std::pow(40.0, v[4] / 100.0), 0.45 * fSr) / fSr));
         fVib = v[5] / 40.0;
         fVrate = v[6];
         fVdel = v[7] * 0.001 * fSr;
@@ -90,9 +90,9 @@ public:
             }
         }
         fModelWas = fModel;
-        fLipR = std::exp(-M_PI * 45.9 / fSr);
+        fLipR = std::exp(-M_PI * (45.9 / fSr));
         fBofs = 0.0000625 * fSr;
-        fDcR = std::exp(-2.0 * M_PI * 38.3 / fSr);
+        fDcR = std::exp(-2.0 * M_PI * (38.3 / fSr));
     }
 
     void beginBlock(const MidiEv* ev, uint32_t count)
@@ -210,7 +210,7 @@ private:
         else if (t == 0x80 || t == 0x90)
             keyOff(n);
         else if (t == 0xE0)
-            fBendv = (d2 * 128.0 + d1 - 8192.0) / 8192.0;
+            fBendv = (d2 * 128.0 + (d1 - 8192.0)) / 8192.0;
         else if (t == 0xD0)
             fAt = d1 / 127.0;
         else if (t == 0xA0)
@@ -285,7 +285,7 @@ private:
 
             if (fModel == 0)
             {
-                const double d = std::max(2.0, 2.0 * fSr / f - 0.6);
+                const double d = std::max(2.0, 2.0 * (fSr / f) - 0.6);
                 const double gt = std::min(1.0, br * 60.0);
                 const double p = gt * (1.0 + 0.3 * br);
                 const double rp = 0.06 * (nz - nz1) * p + p * 0.08 * vb;
@@ -294,7 +294,7 @@ private:
                 t = fLp - fDcX + fDcR * fDcY;
                 fDcX = fLp;
                 fDcY = t;
-                double pd = p + rp - 0.5 * t;
+                double pd = p + (rp - 0.5 * t);
                 fB[size_t(fWb)] = pd;
                 if (++fWb >= fDL)
                     fWb = 0;
@@ -307,7 +307,7 @@ private:
             }
             else if (fModel == 1)
             {
-                const double d = std::max(1.0, 0.5 * fSr / f - 0.5);
+                const double d = std::max(1.0, 0.5 * (fSr / f) - 0.5);
                 double p = (0.55 + 0.42 * br) * ge;
                 p += p * (0.12 * nz + 0.05 * vb);
                 const double o = rd(fA, fWa, d);
@@ -345,8 +345,8 @@ private:
                 const double bi = std::max(0.0, std::min(11.999, (np - 40.0) / 4.0));
                 const double bk = std::floor(bi);
                 const int k = int(bk);
-                const double d = (2.15 * fSr / f + fBofs) * std::pow(2.0, (kBT[k] + (kBT[k + 1] - kBT[k]) * (bi - bk)) / 1200.0);
-                const double w = 2.0 * M_PI * std::min(f, 0.45 * fSr) / fSr;
+                const double d = (2.15 * (fSr / f) + fBofs) * std::pow(2.0, (kBT[k] + (kBT[k + 1] - kBT[k]) * (bi - bk)) / 1200.0);
+                const double w = 2.0 * M_PI * (std::min(f, 0.45 * fSr) / fSr);
                 const double lc = 2.0 * fLipR * std::cos(w);
                 const double lg = 3.0 * (1.0 - lc + fLipR * fLipR);
                 const double gt = ge;
@@ -354,7 +354,7 @@ private:
                 const double mp = 0.3 * (bb + 0.02 * vb + 0.01 * nz * bb);
                 const double bp = 0.85 * rd(fA, fWa, d);
                 const double dp = mp - bp;
-                const double lpy = lg * dp + lc * fLy1 - fLipR * fLipR * fLy2;
+                const double lpy = lg * dp + (lc * fLy1 - fLipR * fLipR * fLy2);
                 fLy2 = fLy1;
                 fLy1 = lpy;
                 const double q = std::min(1.0, lpy * lpy);

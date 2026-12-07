@@ -57,20 +57,20 @@ struct Biquad {
 
     void lp(double sr, double f, double q)
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2.0 * q);
         b0 = (1.0 - std::cos(w)) / 2.0 / (1.0 + al); b1 = (1.0 - std::cos(w)) / (1.0 + al); b2 = b0;
-        a1 = -2.0 * std::cos(w) / (1.0 + al); a2 = (1.0 - al) / (1.0 + al);
+        a1 = -2.0 * (std::cos(w) / (1.0 + al)); a2 = (1.0 - al) / (1.0 + al);
     }
     void hp(double sr, double f, double q)
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2.0 * q);
         b0 = (1.0 + std::cos(w)) / 2.0 / (1.0 + al); b1 = -(1.0 + std::cos(w)) / (1.0 + al); b2 = b0;
-        a1 = -2.0 * std::cos(w) / (1.0 + al); a2 = (1.0 - al) / (1.0 + al);
+        a1 = -2.0 * (std::cos(w) / (1.0 + al)); a2 = (1.0 - al) / (1.0 + al);
     }
     void peak(double sr, double f, double q, double db)
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2.0 * q), A = std::pow(10.0, db / 40.0);
-        b0 = (1.0 + al * A) / (1.0 + al / A); b1 = -2.0 * std::cos(w) / (1.0 + al / A); b2 = (1.0 - al * A) / (1.0 + al / A);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2.0 * q), A = std::pow(10.0, db / 40.0);
+        b0 = (1.0 + al * A) / (1.0 + al / A); b1 = -2.0 * (std::cos(w) / (1.0 + al / A)); b2 = (1.0 - al * A) / (1.0 + al / A);
         a1 = b1; a2 = (1.0 - al / A) / (1.0 + al / A);
     }
     double tick(double x)
@@ -107,7 +107,7 @@ struct Playback {
     }
     double db(double f, double sr) const
     {
-        const double w = 2.0 * kPi * f / sr;
+        const double w = 2.0 * kPi * (f / sr);
         return hp.db(w) + pk.db(w) + lp.db(w);
     }
 };
@@ -173,7 +173,7 @@ public:
         fMix = s[7] / 100.0;
 
         const double fc = std::min(speed == 0 ? 2500.0 : speed == 1 ? 3500.0 : 5000.0, 0.45 * fSr);
-        const double g = tt.emG, wc = 2.0 * kPi * fc, k = wc / std::tan(kPi * fc / fSr);
+        const double g = tt.emG, wc = 2.0 * kPi * fc, k = wc / std::tan(kPi * (fc / fSr));
         fEmB0 = (g * k + wc) / (k + wc);
         fEmB1 = (wc - g * k) / (k + wc);
         fEmA1 = (wc - k) / (k + wc);
@@ -181,15 +181,15 @@ public:
         setPlayback(fPbR, speed, s[2], fType);
 
         fSatComp = satComp(fDrive, fSatB);
-        fWowDepth = wow * 0.002 * fSr / 1.31;
+        fWowDepth = wow * 0.002 * (fSr / 1.31);
         fAzD = s[11] / 100.0 * 0.00025 * fSr;
         fDoAmt = s[12] / 100.0;
         fDoK = 1.0 - std::exp(-1.0 / (0.003 * fSr));
-        fDoLc = 1.0 - std::exp(-2.0 * kPi * 2500.0 / fSr);
-        fFltDepth = flutter * 0.0001 * fSr / 1.4;
+        fDoLc = 1.0 - std::exp(-2.0 * kPi * (2500.0 / fSr));
+        fFltDepth = flutter * 0.0001 * (fSr / 1.4);
 
-        fNcA = 1.0 - std::exp(-2.0 * kPi * 3000.0 / fSr);
-        fNrA = std::exp(-2.0 * kPi * 1500.0 / fSr);
+        fNcA = 1.0 - std::exp(-2.0 * kPi * (3000.0 / fSr));
+        fNrA = std::exp(-2.0 * kPi * (1500.0 / fSr));
         fNrAt = 1.0 - std::exp(-1.0 / (0.002 * fSr));
         fNrRt = 1.0 - std::exp(-1.0 / (0.06 * fSr));
         fNrMax = std::pow(10.0, 10.0 / 20.0) - 1.0;
@@ -289,9 +289,9 @@ public:
                     if (fDoN <= 0 && fSeedD / 2147483647.0 < fDoAmt * fDoAmt * 0.004)
                     {
                         fSeedD *= 16807.0; fSeedD -= std::floor(fSeedD / 2147483647.0) * 2147483647.0;
-                        fDoN = int(std::floor((0.02 + 0.06 * fSeedD / 2147483647.0) * sr));
+                        fDoN = int(std::floor((0.02 + 0.06 * (fSeedD / 2147483647.0)) * sr));
                         fSeedD *= 16807.0; fSeedD -= std::floor(fSeedD / 2147483647.0) * 2147483647.0;
-                        fDoT = fDoAmt * (0.3 + 0.6 * fSeedD / 2147483647.0);
+                        fDoT = fDoAmt * (0.3 + 0.6 * (fSeedD / 2147483647.0));
                     }
                 }
                 if (fDoN > 0)
@@ -349,7 +349,7 @@ private:
     double encode(Compander& c, double x) const
     {
         const double g = fNrMax / (1.0 + c.env * 50.0);
-        const double h = fNrA * (c.h1 + x - c.x1);
+        const double h = fNrA * (c.h1 + (x - c.x1));
         c.x1 = x; c.h1 = h;
         x += g * h;
         c.env += (std::fabs(h) > c.env ? fNrAt : fNrRt) * (std::fabs(h) - c.env);
@@ -360,7 +360,7 @@ private:
     {
         const double g = fNrMax / (1.0 + c.env * 50.0);
         const double x = (y - g * fNrA * (c.h1 - c.x1)) / (1.0 + g * fNrA);
-        const double h = fNrA * (c.h1 + x - c.x1);
+        const double h = fNrA * (c.h1 + (x - c.x1));
         c.x1 = x; c.h1 = h;
         c.env += (std::fabs(h) > c.env ? fNrAt : fNrRt) * (std::fabs(h) - c.env);
         return x;
@@ -379,14 +379,14 @@ private:
 
     double pre(OnePole& s, double x) const
     {
-        const double y = fEmB0 * x + fEmB1 * s.x1 - fEmA1 * s.y1;
+        const double y = fEmB0 * x + (fEmB1 * s.x1 - fEmA1 * s.y1);
         s.x1 = x; s.y1 = y;
         if (std::fabs(s.y1) < kTiny) s.y1 = 0.0;
         return y;
     }
     double de(OnePole& s, double x) const
     {
-        const double y = (x + fEmA1 * s.x1 - fEmB1 * s.y1) / fEmB0;
+        const double y = (x + (fEmA1 * s.x1 - fEmB1 * s.y1)) / fEmB0;
         s.x1 = x; s.y1 = y;
         if (std::fabs(s.y1) < kTiny) s.y1 = 0.0;
         return y;
@@ -404,7 +404,7 @@ private:
         const double xm1 = b[size_t((i - 1) & fMask)], x0 = b[size_t(i)];
         const double x1 = b[size_t((i + 1) & fMask)], x2 = b[size_t((i + 2) & fMask)];
         const double c1 = 0.5 * (x1 - xm1);
-        const double c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2;
+        const double c2 = xm1 - 2.5 * x0 + (2.0 * x1 - 0.5 * x2);
         const double c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);
         return ((c3 * fr + c2) * fr + c1) * fr + x0;
     }

@@ -31,7 +31,7 @@ inline Coeffs coeffsFor(double slider, double srate) noexcept
 {
     Coeffs k;
     const double amount = slider / 100.0;
-    const double w = 2.0 * kPi * 3000.0 / srate;
+    const double w = 2.0 * kPi * (3000.0 / srate);
     const double c = std::cos(w);
     const double al = std::sin(w) / (2.0 * 0.707);
     const double n = 1.0 / (1.0 + al);
@@ -40,7 +40,7 @@ inline Coeffs coeffsFor(double slider, double srate) noexcept
     k.ha1 = -2.0 * c * n;
     k.ha2 = (1.0 - al) * n;
     k.drive = 1.0 + amount * 9.0;
-    k.blend = amount * 0.6 / std::sqrt(k.drive);
+    k.blend = amount * (0.6 / std::sqrt(k.drive));
     return k;
 }
 
@@ -49,7 +49,7 @@ inline double shape(double h) noexcept
 {
     double d = h + 0.3 * h * h;
     d = std::fmax(-3.0, std::fmin(3.0, d));
-    return d * (27.0 + d * d) / (27.0 + 9.0 * d * d);
+    return d * ((27.0 + d * d) / (27.0 + 9.0 * d * d));
 }
 
 struct HighPass {
@@ -57,7 +57,7 @@ struct HighPass {
 
     double run(const Coeffs& k, double x) noexcept
     {
-        const double y = k.hb0 * x + k.hb1 * x1 + k.hb0 * x2 - k.ha1 * y1 - k.ha2 * y2;
+        const double y = k.hb0 * x + k.hb1 * x1 + (k.hb0 * x2 - k.ha1 * y1 - k.ha2 * y2);
         x2 = x1; x1 = x; y2 = y1; y1 = y;
         return y;
     }

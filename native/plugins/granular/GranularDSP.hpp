@@ -38,8 +38,8 @@ inline void makeOverview(const double* buf, int nch, double nfr, float* ov)
     const int n = int(nfr);
     for (int j = 0; j < kOverview; ++j)
     {
-        const int a = int(std::floor(double(j) * nfr / kOverview));
-        const int b = std::max(a + 1, int(std::floor(double(j + 1) * nfr / kOverview)));
+        const int a = int(std::floor(double(j) * (nfr / kOverview)));
+        const int b = std::max(a + 1, int(std::floor(double(j + 1) * (nfr / kOverview))));
         double m = 0;
         for (int i = a; i < std::min(b, n); ++i)
             for (int c = 0; c < std::min(nch, 2); ++c)
@@ -175,7 +175,7 @@ public:
                 if (g.on == 0)
                     continue;
                 const Voice& vb = fV[g.voice];
-                const double w = 0.5 - 0.5 * std::cos(2.0 * kPi * g.t / g.len);
+                const double w = 0.5 - 0.5 * std::cos(2.0 * kPi * (g.t / g.len));
                 double a = w * vb.env;
                 a *= vb.gain;
                 outl += rd(g.pos, 0) * g.gl * a;
@@ -216,7 +216,7 @@ private:
         fAttInc = 1.0 / std::max(1.0, fS[9] / 1000.0 * fSr);
         fRelC = std::exp(-6.907755278982137 / std::max(1.0, fS[10] / 1000.0 * fSr));
         fVs = fS[11] / 100.0;
-        fNorm = 1.0 / std::sqrt(std::max(1.0, fS[4] * fS[3] / 1000.0));
+        fNorm = 1.0 / std::sqrt(std::max(1.0, fS[4] * (fS[3] / 1000.0)));
         fOg = std::pow(10.0, fS[12] / 20.0);
     }
 

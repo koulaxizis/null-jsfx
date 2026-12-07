@@ -43,10 +43,10 @@ public:
         for (int k = 0; k < kBands; ++k)
         {
             const double f = 30 * std::pow(600.0, k / 31.0);
-            const double w = 2 * M_PI * std::min(f, fSr * 0.49) / fSr;
+            const double w = 2 * M_PI * (std::min(f, fSr * 0.49) / fSr);
             const double al = std::sin(w) / (2 * 4.84);
             fKC[k][0] = al / (1 + al);
-            fKC[k][1] = -2 * std::cos(w) / (1 + al);
+            fKC[k][1] = -2 * (std::cos(w) / (1 + al));
             fKC[k][2] = (1 - al) / (1 + al);
             fCW[k] = std::cos(w);
             fAL[k] = std::sin(w) / (2 * 3);
@@ -129,11 +129,11 @@ private:
         }
         for (int k = 0; k < kBands; ++k)
         {
-            const double aa = std::pow(10.0, -fGr[k] * 0.43 / 40);
+            const double aa = std::pow(10.0, -fGr[k] * (0.43 / 40));
             const double a0 = 1 + fAL[k] / aa;
             double* c = fMC[k];
             c[0] = (1 + fAL[k] * aa) / a0;
-            c[1] = -2 * fCW[k] / a0;
+            c[1] = -2 * (fCW[k] / a0);
             c[2] = (1 - fAL[k] * aa) / a0;
             c[3] = c[1];
             c[4] = (1 - fAL[k] / aa) / a0;
@@ -147,7 +147,7 @@ private:
         {
             const double* c = fMC[k];
             double* s = fMS[k] + ch;
-            const double y = c[0] * x + c[1] * s[0] + c[2] * s[1] - c[3] * s[2] - c[4] * s[3];
+            const double y = c[0] * x + c[1] * s[0] + (c[2] * s[1] - c[3] * s[2] - c[4] * s[3]);
             s[1] = s[0]; s[0] = x; s[3] = s[2]; s[2] = y;
             x = y;
         }

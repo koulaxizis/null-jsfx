@@ -86,7 +86,7 @@ public:
             b.gl = std::sqrt(2.0) * std::cos(th);
             b.gr = std::sqrt(2.0) * std::sin(th);
         }
-        fSibC = std::exp(-2.0 * M_PI * 6000.0 / fSr);
+        fSibC = std::exp(-2.0 * M_PI * (6000.0 / fSr));
         fTalk = mode;
         fTout = std::pow(10.0, outDb / 20.0) * kTalkLevel;
     }
@@ -162,7 +162,7 @@ public:
             accL *= fOut;
             accR *= fOut;
             }
-            fSibY = fSibC * (fSibY + mod - fSibX);
+            fSibY = fSibC * (fSibY + (mod - fSibX));
             fSibX = mod;
             const double wetL = accL + fSibY * fSib;
             const double wetR = accR + fSibY * fSib;
@@ -226,7 +226,7 @@ private:
         for (int i = 0; i < kBands; ++i)
         {
             const double f = bandFreq(i);
-            const double w = 2.0 * M_PI * std::min(f, fSr * 0.45) / fSr;
+            const double w = 2.0 * M_PI * (std::min(f, fSr * 0.45) / fSr);
             double re = 1.0, im = 0.0;
             for (int j = 1; j <= fP; ++j)
             {
@@ -234,7 +234,7 @@ private:
                 im -= fA[j] * std::sin(w * double(j));
             }
             fTbE[i] = 0.8 * fGt / std::sqrt(std::max(re * re + im * im, fE10)) / std::sqrt(1.0 - 1.94 * std::cos(w) + 0.9409) *
-                      std::sqrt(2.0 * f / 9.0 / fSr);
+                      std::sqrt(2.0 * (f / 9.0 / fSr));
         }
     }
 
@@ -247,7 +247,7 @@ private:
     // set_bp
     void setBp(double* b, double f) const noexcept
     {
-        const double w = 2.0 * M_PI * std::min(f, fSr * 0.45) / fSr;
+        const double w = 2.0 * M_PI * (std::min(f, fSr * 0.45) / fSr);
         const double al = std::sin(w) / (2.0 * 6.0);
         const double n = 1.0 / (1.0 + al);
         b[0] = al * n;

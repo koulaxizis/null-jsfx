@@ -51,7 +51,7 @@ inline Coeffs coeffsFor(double slider, double srate) noexcept
 
     const double q = 2.5;
     for (int i = 0; i < 3; ++i) {
-        const double w0 = 2.0 * kPi * c.cf[i] / srate;
+        const double w0 = 2.0 * kPi * (c.cf[i] / srate);
         const double alpha = std::sin(w0) / (2.0 * q);
         const double a0inv = 1.0 / (1.0 + alpha);
         c.f[i].b0 = a0inv * alpha;
@@ -68,7 +68,7 @@ inline double magnitudeDb(double f, double slider, double srate) noexcept
 {
     static constexpr double gain[3] = { 1.5, 1.2, 0.8 };
     const Coeffs c = coeffsFor(slider, srate);
-    const double w = 2.0 * kPi * std::fmin(f, srate * 0.499) / srate;
+    const double w = 2.0 * kPi * (std::fmin(f, srate * 0.499) / srate);
     const double c1 = std::cos(w), s1 = std::sin(w), c2 = std::cos(2.0 * w), s2 = std::sin(2.0 * w);
     double hr = c.dry, hi = 0.0;
     for (int i = 0; i < 3; ++i) {
@@ -77,8 +77,8 @@ inline double magnitudeDb(double f, double slider, double srate) noexcept
         const double nr = b.b0 + b.b1 * c1 + b.b2 * c2, ni = -b.b1 * s1 - b.b2 * s2;
         const double dr = 1.0 + b.a1 * c1 + b.a2 * c2, di = -b.a1 * s1 - b.a2 * s2;
         const double dd = dr * dr + di * di;
-        hr += c.wet * gain[i] * (nr * dr + ni * di) / dd;
-        hi += c.wet * gain[i] * (ni * dr - nr * di) / dd;
+        hr += c.wet * gain[i] * ((nr * dr + ni * di) / dd);
+        hi += c.wet * gain[i] * ((ni * dr - nr * di) / dd);
     }
     return 10.0 * std::log10(std::fmax(hr * hr + hi * hi, 1e-10));
 }
@@ -88,7 +88,7 @@ struct State {
 
     double run(const Biquad& b, double x) noexcept
     {
-        const double y = b.b0 * x + b.b1 * x1 + b.b2 * x2 - b.a1 * y1 - b.a2 * y2;
+        const double y = b.b0 * x + b.b1 * x1 + (b.b2 * x2 - b.a1 * y1 - b.a2 * y2);
         x2 = x1; x1 = x; y2 = y1; y1 = y;
         return y;
     }

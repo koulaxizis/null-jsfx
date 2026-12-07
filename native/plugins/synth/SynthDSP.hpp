@@ -35,7 +35,7 @@ inline double blep(double t, double dt)
     if (t < dt)
     {
         t /= dt;
-        return t + t - t * t - 1;
+        return t + (t - t * t - 1);
     }
     if (t > 1 - dt)
     {
@@ -53,7 +53,7 @@ inline double osc(int w, double p, double dt)
     {
         double q = p + 0.5;
         q -= std::floor(q);
-        return (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
+        return (p < 0.5 ? 1 : -1) + (blep(p, dt) - blep(q, dt));
     }
     if (w == 2)
         return p < 0.5 ? 4 * p - 1 : 3 - 4 * p;
@@ -63,7 +63,7 @@ inline double osc(int w, double p, double dt)
 inline double sat(double x)
 {
     const double u = std::max(-3.0, std::min(3.0, x));
-    return u * (27 + u * u) / (27 + 9 * u * u);
+    return u * ((27 + u * u) / (27 + 9 * u * u));
 }
 
 inline double svfTick(double x, double* s, double a1, double a2, double a3, double k, int mode)
@@ -115,7 +115,7 @@ public:
         rvB.assign(size_t(8 * RVN), 0.0);
         static const double ms[8] = { 31.3, 37.9, 41.1, 43.7, 47.9, 53.3, 59.1, 67.7 };
         for (int k = 0; k < 8; ++k)
-            RVL[k] = std::floor(ms[k] * srate / 1000);
+            RVL[k] = std::floor(ms[k] * (srate / 1000));
         reset();
     }
 
@@ -168,13 +168,13 @@ public:
         fenv_o = s[14] / 100 * 6;
         kt = s[15] / 100;
         f_inc = 1000 / (s[16] * srate);
-        f_dc = std::exp(-4.6 * 1000 / (s[17] * srate));
+        f_dc = std::exp(-4.6 * (1000 / (s[17] * srate)));
         f_sus = s[18] / 100;
-        f_rc = std::exp(-4.6 * 1000 / (s[19] * srate));
+        f_rc = std::exp(-4.6 * (1000 / (s[19] * srate)));
         a_inc = 1000 / (s[20] * srate);
-        a_dc = std::exp(-4.6 * 1000 / (s[21] * srate));
+        a_dc = std::exp(-4.6 * (1000 / (s[21] * srate)));
         a_sus = s[22] / 100;
-        a_rc = std::exp(-4.6 * 1000 / (s[23] * srate));
+        a_rc = std::exp(-4.6 * (1000 / (s[23] * srate)));
         lfo_shape = int(std::floor(s[24] + 0.5));
         lfo_rate = s[25];
         lfo_sync = int(std::floor(s[26] + 0.5));
@@ -184,17 +184,17 @@ public:
         lfo_f = s[28];
         lfo_w = s[29] / 100;
         glide_on = s[30] > 0;
-        gl_c = glide_on ? 1 - std::exp(-2.3 * 1000 / (s[30] * srate)) : 1;
+        gl_c = glide_on ? 1 - std::exp(-2.3 * (1000 / (s[30] * srate))) : 1;
         vmode = int(std::floor(s[31] + 0.5));
         nuni = std::max(1, std::min(4, int(std::floor(s[32] + 0.5))));
         const double spread = s[33] / 100;
         ug = 1 / std::sqrt(double(nuni));
         for (int k = 0; k < 4; ++k)
         {
-            const double u = nuni > 1 ? 2.0 * k / (nuni - 1) - 1 : 0;
-            UD[k] = std::pow(2.0, (25 * spread + 10 * char_a) * u / 1200);
-            UPL[k] = std::sqrt(2.0) * std::cos((spread * u + 1) * kPi / 4);
-            UPR[k] = std::sqrt(2.0) * std::sin((spread * u + 1) * kPi / 4);
+            const double u = nuni > 1 ? 2.0 * (double(k) / (nuni - 1)) - 1 : 0;
+            UD[k] = std::pow(2.0, (25 * spread + 10 * char_a) * (u / 1200));
+            UPL[k] = std::sqrt(2.0) * std::cos((spread * u + 1) * (kPi / 4));
+            UPR[k] = std::sqrt(2.0) * std::sin((spread * u + 1) * (kPi / 4));
         }
         ch_mix = s[35] / 100;
         dl_mix = s[36] / 100;
@@ -205,9 +205,9 @@ public:
         rv_mix = s[39] / 100;
         const double rv_size = s[40] / 100;
         const double rv_t60 = 0.3 + 7.7 * rv_size * rv_size;
-        rv_dc = 1 - std::exp(-2 * kPi * (10000 - 6000 * rv_size) / srate);
+        rv_dc = 1 - std::exp(-2 * kPi * ((10000 - 6000 * rv_size) / srate));
         for (int k = 0; k < 8; ++k)
-            RVG[k] = std::pow(10.0, -3 * RVL[k] / (srate * rv_t60));
+            RVG[k] = std::pow(10.0, -3 * (RVL[k] / (srate * rv_t60)));
         vs = s[41] / 100;
         bend_r = s[42];
         oct = 12 * std::floor(s[43] + 0.5);
@@ -263,7 +263,7 @@ public:
         else
             lfo_inc = lfo_rate / srate;
         lfo_sm = 1 - std::exp(-1000 / (2 * srate));
-        dl_len = std::max(1.0, std::min(double(DLN - 2), std::floor(dl_beats * 60 / bpm * srate)));
+        dl_len = std::max(1.0, std::min(double(DLN - 2), std::floor(dl_beats * (60 / bpm) * srate)));
         ch_inc = 0.45 / srate;
     }
 
@@ -366,7 +366,7 @@ private:
 
     double wtLevel(double f) const
     {
-        const double r = f * 512 / (0.45 * srate);
+        const double r = f * (512 / (0.45 * srate));
         return r <= 1 ? 0 : std::min(7.0, std::ceil(std::log(r) * 1.4426950408889634));
     }
 
@@ -426,7 +426,7 @@ private:
             f1 = 440 * std::pow(2.0, ((v.pc + (pmod + mpe_r * chb[v.ch])) - 69) / 12);
         }
         else
-            f1 = 440 * std::pow(2.0, (v.pc + pmod - 69) / 12);
+            f1 = 440 * std::pow(2.0, (v.pc + (pmod - 69)) / 12);
         const double f2 = f1 * o2r;
         double l1 = 0, l2 = 0;
         if (engine)
@@ -439,8 +439,8 @@ private:
         for (int k = 0; k < nuni; ++k)
         {
             const double d = UD[k];
-            const double dt1 = std::min(0.45, f1 * d / srate);
-            const double dt2 = std::min(0.45, f2 * d / srate);
+            const double dt1 = std::min(0.45, f1 * (d / srate));
+            const double dt2 = std::min(0.45, f2 * (d / srate));
             double p = m[k], q = m[4 + k];
             const double s = engine ? m1 * wtRead(p, l1) + m2 * wtRead(q, l2) : m1 * osc(w1, p, dt1) + m2 * osc(w2, q, dt2);
             p += dt1; m[k] = p - std::floor(p);
@@ -448,7 +448,7 @@ private:
             sl += s * UPL[k]; sr += s * UPR[k];
         }
         const double x = sub_a * std::sin(2 * kPi * m[8]) + noise_a * nz;
-        m[8] += std::min(0.45, f1 * 0.5 / srate);
+        m[8] += std::min(0.45, f1 * (0.5 / srate));
         m[8] -= std::floor(m[8]);
         sl = sl * ug + x;
         sr = sr * ug + x;
@@ -458,11 +458,11 @@ private:
             sl += char_a * (sat(sl * char_g) - sl);
             sr += char_a * (sat(sr * char_g) - sr);
         }
-        double fc = cutoff * std::pow(2.0, fenv_o * v.fe * v.vg + kt * (v.pt - 60) / 12 + lfo_f * lfo_v + char_a);
+        double fc = cutoff * std::pow(2.0, fenv_o * v.fe * v.vg + kt * ((v.pt - 60) / 12) + lfo_f * lfo_v + char_a);
         if (mpe)
             fc *= std::pow(2.0, 2 * v.tt);
         fc = std::max(20.0, std::min(0.45 * srate, fc));
-        const double g = std::tan(kPi * fc / srate);
+        const double g = std::tan(kPi * (fc / srate));
         const double kk = 1 / q_main;
         const double a1 = 1 / (1 + g * (g + kk)), a2 = g * a1, a3 = g * a2;
         if (slope)
@@ -581,7 +581,7 @@ private:
         {
             // MPE: a member channel's bend, pressure and timbre belong to its note
             if (c == 0xE0)
-                chb[cur_ch] = (d2 * 128 + d1 - 8192) / 8192.0;
+                chb[cur_ch] = (d2 * 128 + (d1 - 8192)) / 8192.0;
             else if (c == 0xD0)
                 chp[cur_ch] = d1 / 127.0;
             else
@@ -607,7 +607,7 @@ private:
                 allOff();
         }
         else if (c == 0xE0)
-            bend = (d2 * 128 + d1 - 8192) / 8192.0;
+            bend = (d2 * 128 + (d1 - 8192)) / 8192.0;
     }
 
     // ---- one sample ---------------------------------------------------------------------------

@@ -32,30 +32,30 @@ public:
     // the coefficients for azimuth az and elevation el (degrees)
     void setup(double az, double el, double dist, double hrad, double beta, double srate)
     {
-        const double t = az * M_PI / 180.0, p = el * M_PI / 180.0;
+        const double t = az * (M_PI / 180.0), p = el * (M_PI / 180.0);
         double f = std::min(0.45 * srate, 20000.0 * std::pow(10.0, -dist / 40.0));
-        ac = 1.0 - std::exp(-2.0 * M_PI * f / srate);
+        ac = 1.0 - std::exp(-2.0 * M_PI * (f / srate));
         gd = 1.0 / dist;
         const double rear = std::max(0.0, -std::cos(t) * std::cos(p));
-        double A = std::pow(10.0, -10.0 * rear / 40.0);
-        double w = 2.0 * M_PI * std::min(4000.0, 0.45 * srate) / srate;
+        double A = std::pow(10.0, -10.0 * (rear / 40.0));
+        double w = 2.0 * M_PI * (std::min(4000.0, 0.45 * srate) / srate);
         double cw = std::cos(w);
         double al = std::sin(w) / 2.0 * std::sqrt(2.0);
         double a0 = (A + 1.0) - (A - 1.0) * cw + 2.0 * std::sqrt(A) * al;
-        sb0 = A * ((A + 1.0) + (A - 1.0) * cw + 2.0 * std::sqrt(A) * al) / a0;
-        sb1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cw) / a0;
-        sb2 = A * ((A + 1.0) + (A - 1.0) * cw - 2.0 * std::sqrt(A) * al) / a0;
-        sa1 = 2.0 * ((A - 1.0) - (A + 1.0) * cw) / a0;
+        sb0 = A * (((A + 1.0) + (A - 1.0) * cw + 2.0 * std::sqrt(A) * al) / a0);
+        sb1 = -2.0 * A * (((A - 1.0) + (A + 1.0) * cw) / a0);
+        sb2 = A * (((A + 1.0) + ((A - 1.0) * cw - 2.0 * std::sqrt(A) * al)) / a0);
+        sa1 = 2.0 * (((A - 1.0) - (A + 1.0) * cw) / a0);
         sa2 = ((A + 1.0) - (A - 1.0) * cw - 2.0 * std::sqrt(A) * al) / a0;
         A = std::pow(10.0, -10.0 / 40.0);
-        w = 2.0 * M_PI * std::min(6000.0 + 4000.0 * (el + 40.0) / 130.0, 0.45 * srate) / srate;
+        w = 2.0 * M_PI * (std::min(6000.0 + 4000.0 * ((el + 40.0) / 130.0), 0.45 * srate) / srate);
         cw = std::cos(w);
         al = std::sin(w) / (2.0 * 2.0);
         a0 = 1.0 + al / A;
         nb0 = (1.0 + al * A) / a0;
-        nb1 = -2.0 * cw / a0;
+        nb1 = -2.0 * (cw / a0);
         nb2 = (1.0 - al * A) / a0;
-        na1 = -2.0 * cw / a0;
+        na1 = -2.0 * (cw / a0);
         na2 = (1.0 - al / A) / a0;
         const double se = std::sin(t) * std::cos(p);
         const double lat = std::asin(std::max(-1.0, std::min(1.0, se)));
@@ -63,9 +63,9 @@ public:
         dlt = lat > 0.0 ? tau : 0.0;
         drt = lat < 0.0 ? tau : 0.0;
         const double k = 2.0 * srate;
-        double th = std::acos(std::max(-1.0, std::min(1.0, -se))) * 180.0 / M_PI;
+        double th = std::acos(std::max(-1.0, std::min(1.0, -se))) * (180.0 / M_PI);
         const double alL = 1.05 + 0.95 * std::cos(th / 150.0 * M_PI);
-        th = std::acos(std::max(-1.0, std::min(1.0, se))) * 180.0 / M_PI;
+        th = std::acos(std::max(-1.0, std::min(1.0, se))) * (180.0 / M_PI);
         const double alR = 1.05 + 0.95 * std::cos(th / 150.0 * M_PI);
         lb0 = (alL * k + beta) / (k + beta);
         lb1 = (beta - alL * k) / (k + beta);
@@ -81,12 +81,12 @@ public:
     double run(double* buf, int pos, double x, double sk)
     {
         lp += ac * (x - lp);
-        const double y = sb0 * lp + sb1 * x1 + sb2 * x2 - sa1 * y1 - sa2 * y2;
+        const double y = sb0 * lp + sb1 * x1 + (sb2 * x2 - sa1 * y1 - sa2 * y2);
         x2 = x1;
         x1 = lp;
         y2 = y1;
         y1 = y;
-        const double z = nb0 * y + nb1 * n1 + nb2 * n2 - na1 * m1 - na2 * m2;
+        const double z = nb0 * y + nb1 * n1 + (nb2 * n2 - na1 * m1 - na2 * m2);
         n2 = n1;
         n1 = y;
         m2 = m1;
@@ -95,10 +95,10 @@ public:
         dlc += sk * (dlt - dlc);
         drc += sk * (drt - drc);
         const double xl = rd(buf, pos, dlc), xr = rd(buf, pos, drc);
-        yl = lb0 * xl + lb1 * hl1 - la1 * hly;
+        yl = lb0 * xl + (lb1 * hl1 - la1 * hly);
         hl1 = xl;
         hly = yl;
-        yr = rb0 * xr + rb1 * hr1 - ra1 * hry;
+        yr = rb0 * xr + (rb1 * hr1 - ra1 * hry);
         hr1 = xr;
         hry = yr;
         return z;
@@ -144,7 +144,7 @@ public:
         static const double kT[6] = { 2.9, 5.3, 8.1, 11.6, 15.2, 19.7 };
         for (int i = 0; i < 6; ++i)
             fRd[i] = int(std::floor(kT[i] / 1000.0 * sr));
-        fRlpC = 1.0 - std::exp(-2.0 * M_PI * std::min(5000.0, 0.45 * sr) / sr);
+        fRlpC = 1.0 - std::exp(-2.0 * M_PI * (std::min(5000.0, 0.45 * sr) / sr));
         fRlpL = fRlpR = 0.0;
         fA.clear();
         fB.clear();
@@ -157,7 +157,7 @@ public:
     {
         fRoom = roomPct / 100.0;
         const double hrad = headCm / 200.0;
-        const double beta = 2.0 * 343.0 / hrad;
+        const double beta = 2.0 * (343.0 / hrad);
         fStereo = stereo;
         fOut = std::pow(10.0, outDb / 20.0);
         if (stereo)

@@ -38,7 +38,7 @@ public:
     void setSampleRate(double sr)
     {
         fSr = sr;
-        fPmax = int(std::ceil(3.0 * sr / kB));
+        fPmax = int(std::ceil(3.0 * (sr / kB)));
         fIrLenMax = fPmax * kB;
         for (std::vector<double>* v : { &fSetA[0], &fSetA[1], &fSetB[0], &fSetB[1], &fXl, &fXr })
             v->assign(size_t(fPmax) * kFS, 0.0);
@@ -112,8 +112,8 @@ public:
         }
         else if (fBst == 0 && wanted())
             buildStart();
-        fLc = std::exp(-2.0 * M_PI * fLowCut / fSr);
-        fHc = std::exp(-2.0 * M_PI * std::min(fHighCut, fSr * 0.45) / fSr);
+        fLc = std::exp(-2.0 * M_PI * (fLowCut / fSr));
+        fHc = std::exp(-2.0 * M_PI * (std::min(fHighCut, fSr * 0.45) / fSr));
         fMix = fMixPct / 100.0;
         fOut = std::pow(10.0, fOutDb / 20.0);
     }
@@ -165,12 +165,12 @@ public:
                 buildStep();
             }
 
-            fLc1 = fLc * (fLc1 + wl - fLc2);
+            fLc1 = fLc * (fLc1 + (wl - fLc2));
             fLc2 = wl;
             wl = fLc1;
             fHc1 = (1.0 - fHc) * wl + fHc * fHc1;
             wl = fHc1;
-            fLcr1 = fLc * (fLcr1 + wr - fLcr2);
+            fLcr1 = fLc * (fLcr1 + (wr - fLcr2));
             fLcr2 = wr;
             wr = fLcr1;
             fHcr1 = (1.0 - fHc) * wr + fHc * fHcr1;
@@ -222,7 +222,7 @@ private:
         fBfile = fFileId;
         fBlen = fLength;
         fBpd = fPreDelay;
-        fBd = int(std::floor(fBpd * fSr / 1000.0));
+        fBd = int(std::floor(fBpd * (fSr / 1000.0)));
         fSeed = 12345.0;
         fBc = fBi = 0;
         fBlp = 0.0;
@@ -257,8 +257,8 @@ private:
             for (; fBi < end; ++fBi)
             {
                 const double t = fBi / fSr;
-                const double env = std::exp(-6.9 * t / fBt60);
-                const double c = std::exp(-2.0 * M_PI * (300.0 + fBbr * std::exp(-t / (fBt60 * 0.35))) / fSr);
+                const double env = std::exp(-6.9 * (t / fBt60));
+                const double c = std::exp(-2.0 * M_PI * ((300.0 + fBbr * std::exp(-t / (fBt60 * 0.35))) / fSr));
                 const double x = rnd() * 2.0 - 1.0;
                 fBlp = (1.0 - c) * x + c * fBlp;
                 dst[fBi] = fBlp * env * std::min(1.0, t / (fBer / 1000.0));
@@ -267,7 +267,7 @@ private:
             {
                 for (int k = 0; k < 8; ++k)
                 {
-                    const double q = std::floor((2.0 + rnd() * fBer) * fSr / 1000.0);
+                    const double q = std::floor((2.0 + rnd() * fBer) * (fSr / 1000.0));
                     if (q < fBn)
                         dst[size_t(q)] += (rnd() * 2.0 - 1.0) * 0.6 * std::exp(-k * 0.25);
                 }
@@ -310,7 +310,7 @@ private:
         }
         case kTrim:
             // Length trims the IR; Pre-Delay shifts it later in time
-            fBn = int(std::floor(fBn * fBlen / 100.0));
+            fBn = int(std::floor(fBn * (fBlen / 100.0)));
             if (fBd > 0 && fBn > 0)
             {
                 fBn = std::min(fBn, fIrLenMax - fBd);
@@ -442,8 +442,8 @@ private:
         while (fEnvJ < kEnvBins && (last || done < 8192))
         {
             const int j = fEnvJ++;
-            const int a = int(std::floor(j * 3.0 * fSr / kEnvBins));
-            const int b = std::min(fBn, int(std::floor((j + 1) * 3.0 * fSr / kEnvBins)));
+            const int a = int(std::floor(j * 3.0 * (fSr / kEnvBins)));
+            const int b = std::min(fBn, int(std::floor((j + 1) * 3.0 * (fSr / kEnvBins))));
             double m = 0.0;
             for (int i = a; i < b; ++i)
                 m = std::max(m, std::max(std::fabs(irL[i]), std::fabs(irR[i])));

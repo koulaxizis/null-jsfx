@@ -24,15 +24,15 @@ struct Coeffs {
 inline Coeffs coeffsFor(double sr) noexcept
 {
     const double f = std::min(3500.0, 0.45 * sr);
-    const double w = 2.0 * M_PI * f / sr;
+    const double w = 2.0 * M_PI * (f / sr);
     const double al = std::sin(w) / (2.0 * 0.9);
     const double a0 = 1.0 + al;
     Coeffs c;
     c.b0 = al / a0;
     c.b2 = -al / a0;
-    c.a1 = -2.0 * std::cos(w) / a0;
+    c.a1 = -2.0 * (std::cos(w) / a0);
     c.a2 = (1.0 - al) / a0;
-    c.lc = 1.0 - std::exp(-2.0 * M_PI * std::min(180.0, 0.45 * sr) / sr);
+    c.lc = 1.0 - std::exp(-2.0 * M_PI * (std::min(180.0, 0.45 * sr) / sr));
     return c;
 }
 
@@ -46,16 +46,16 @@ inline Params paramsFor(double slider) noexcept
     Params p;
     p.a = slider / 100.0;
     p.ratio = 1.0 + 2.0 * p.a;
-    p.kp = std::pow(10.0, p.a * 5.0 / 20.0) - 1.0;
-    p.kl = std::pow(10.0, p.a * 2.5 / 20.0) - 1.0;
-    p.mu = std::pow(10.0, p.a * 3.0 / 20.0);
+    p.kp = std::pow(10.0, p.a * (5.0 / 20.0)) - 1.0;
+    p.kl = std::pow(10.0, p.a * (2.5 / 20.0)) - 1.0;
+    p.mu = std::pow(10.0, p.a * (3.0 / 20.0));
     return p;
 }
 
 // the display: |1 + k * band-pass + proximity * low-pass| in dB at f
 inline double responseDb(const Coeffs& c, const Params& p, double k, double f, double sr) noexcept
 {
-    const double w = 2.0 * M_PI * std::min(f, sr * 0.499) / sr;
+    const double w = 2.0 * M_PI * (std::min(f, sr * 0.499) / sr);
     const double c1 = std::cos(w), s1 = std::sin(w), c2 = std::cos(2.0 * w), s2 = std::sin(2.0 * w);
     double nr = c.b0 + c.b2 * c2, ni = -(c.b2 * s2);
     double dr = 1.0 + c.a1 * c1 + c.a2 * c2, di = -(c.a1 * s1 + c.a2 * s2);
@@ -64,7 +64,7 @@ inline double responseDb(const Coeffs& c, const Params& p, double k, double f, d
     dr = 1.0 - (1.0 - c.lc) * c1;
     di = (1.0 - c.lc) * s1;
     d = std::max(dr * dr + di * di, 1e-10);
-    const double lr = c.lc * dr / d, li = -c.lc * di / d;
+    const double lr = c.lc * (dr / d), li = -c.lc * (di / d);
     nr = 1.0 + k * br + p.kl * lr;
     ni = k * bi + p.kl * li;
     return 10.0 * std::log10(std::max(nr * nr + ni * ni, 1e-10));
@@ -74,7 +74,7 @@ struct Band {
     double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
     double tick(const Coeffs& c, double x) noexcept
     {
-        const double y = c.b0 * x + c.b2 * x2 - c.a1 * y1 - c.a2 * y2;
+        const double y = c.b0 * x + (c.b2 * x2 - c.a1 * y1 - c.a2 * y2);
         x2 = x1;
         x1 = x;
         y2 = y1;

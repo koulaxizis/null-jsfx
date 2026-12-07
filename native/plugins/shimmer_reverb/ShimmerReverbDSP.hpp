@@ -48,11 +48,11 @@ public:
         fL3 = int(std::floor(fSr * 0.0997 * sz));
         fL4 = int(std::floor(fSr * 0.1129 * sz));
         const double avg = double(fL1 + fL2 + fL3 + fL4) / 4.0 / fSr;
-        fG = std::pow(10.0, -3.0 * avg / s[1]);
+        fG = std::pow(10.0, -3.0 * (avg / s[1]));
         fShimmer = s[2] / 100.0;
         const double ratio = std::pow(2.0, semitones(int(std::lround(s[3]))) / 12.0);
         fPhInc = (1.0 - ratio) / fWin;
-        fDamp = std::exp(-2.0 * M_PI * s[4] / fSr);
+        fDamp = std::exp(-2.0 * M_PI * (s[4] / fSr));
         fMix = s[5] / 100.0;
     }
 
@@ -87,8 +87,8 @@ public:
             if (++fP >= fPsSize)
                 fP = 0;
 
-            const double h1 = (fF1 + fF2 + fF3 + fF4) * 0.5, h2 = (fF1 - fF2 + fF3 - fF4) * 0.5;
-            const double h3 = (fF1 + fF2 - fF3 - fF4) * 0.5, h4 = (fF1 - fF2 - fF3 + fF4) * 0.5;
+            const double h1 = (fF1 + fF2 + fF3 + fF4) * 0.5, h2 = (fF1 - fF2 + (fF3 - fF4)) * 0.5;
+            const double h3 = (fF1 + (fF2 - fF3 - fF4)) * 0.5, h4 = (fF1 - fF2 - fF3 + fF4) * 0.5;
             const double s = shim * fShimmer;
             const double k = fG * (1.0 - fShimmer * 0.5);
             d1[fW] = xl + h1 * k + s * fG;

@@ -67,34 +67,34 @@ struct Biquad {
 
     void lowpass(double f, double q, double sr)
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), al = std::sin(w) / (2.0 * q);
         b0 = (1.0 - std::cos(w)) / 2.0 / (1.0 + al);
         b1 = (1.0 - std::cos(w)) / (1.0 + al);
         b2 = b0;
-        a1 = -2.0 * std::cos(w) / (1.0 + al);
+        a1 = -2.0 * (std::cos(w) / (1.0 + al));
         a2 = (1.0 - al) / (1.0 + al);
     }
     void shelf(double f, double db, bool high, double sr)
     {
-        const double w = 2.0 * kPi * std::min(f, 0.45 * sr) / sr, cs = std::cos(w), A = std::pow(10.0, db / 40.0);
-        const double sa = 2.0 * std::sqrt(A) * std::sin(w) / 2.0 * std::sqrt(2.0);
+        const double w = 2.0 * kPi * (std::min(f, 0.45 * sr) / sr), cs = std::cos(w), A = std::pow(10.0, db / 40.0);
+        const double sa = 2.0 * std::sqrt(A) * (std::sin(w) / 2.0) * std::sqrt(2.0);
         if (high)
         {
             const double a0 = (A + 1.0) - (A - 1.0) * cs + sa;
-            b0 = A * ((A + 1.0) + (A - 1.0) * cs + sa) / a0;
-            b1 = -2.0 * A * ((A - 1.0) + (A + 1.0) * cs) / a0;
-            b2 = A * ((A + 1.0) + (A - 1.0) * cs - sa) / a0;
-            a1 = 2.0 * ((A - 1.0) - (A + 1.0) * cs) / a0;
+            b0 = A * (((A + 1.0) + (A - 1.0) * cs + sa) / a0);
+            b1 = -2.0 * A * (((A - 1.0) + (A + 1.0) * cs) / a0);
+            b2 = A * (((A + 1.0) + ((A - 1.0) * cs - sa)) / a0);
+            a1 = 2.0 * (((A - 1.0) - (A + 1.0) * cs) / a0);
             a2 = ((A + 1.0) - (A - 1.0) * cs - sa) / a0;
         }
         else
         {
             const double a0 = (A + 1.0) + (A - 1.0) * cs + sa;
-            b0 = A * ((A + 1.0) - (A - 1.0) * cs + sa) / a0;
-            b1 = 2.0 * A * ((A - 1.0) - (A + 1.0) * cs) / a0;
-            b2 = A * ((A + 1.0) - (A - 1.0) * cs - sa) / a0;
-            a1 = -2.0 * ((A - 1.0) + (A + 1.0) * cs) / a0;
-            a2 = ((A + 1.0) + (A - 1.0) * cs - sa) / a0;
+            b0 = A * (((A + 1.0) - (A - 1.0) * cs + sa) / a0);
+            b1 = 2.0 * A * (((A - 1.0) - (A + 1.0) * cs) / a0);
+            b2 = A * (((A + 1.0) - (A - 1.0) * cs - sa) / a0);
+            a1 = -2.0 * (((A - 1.0) + (A + 1.0) * cs) / a0);
+            a2 = ((A + 1.0) + ((A - 1.0) * cs - sa)) / a0;
         }
     }
     double run(double x)
@@ -147,15 +147,15 @@ public:
         fI2 = 1.37 / sr;
         fI3 = 6.9 / sr;
         fI4 = 11.3 / sr;
-        fLcA = 1.0 - std::exp(-2.0 * kPi * 90.0 / sr);
+        fLcA = 1.0 - std::exp(-2.0 * kPi * (90.0 / sr));
         fLcL = fLcR = 0.0;
         fHcL = fHcR = fBsL = fBsR = fTrL = fTrR = Biquad();
         fLenL = int(std::floor(sr * 0.0437));
         fLenR = int(std::floor(sr * 0.0531));
-        fSpGl = std::min(0.97, std::pow(10.0, -3.0 * (fLenL / sr + kStages * 0.0001) / 2.2));
-        fSpGr = std::min(0.97, std::pow(10.0, -3.0 * (fLenR / sr + kStages * 0.0001) / 2.2));
-        fSpTc = std::exp(-2.0 * kPi * 3500.0 / sr);
-        fSpHc = std::exp(-2.0 * kPi * 120.0 / sr);
+        fSpGl = std::min(0.97, std::pow(10.0, -3.0 * ((fLenL / sr + kStages * 0.0001) / 2.2)));
+        fSpGr = std::min(0.97, std::pow(10.0, -3.0 * ((fLenR / sr + kStages * 0.0001) / 2.2)));
+        fSpTc = std::exp(-2.0 * kPi * (3500.0 / sr));
+        fSpHc = std::exp(-2.0 * kPi * (120.0 / sr));
         fSpHx = fSpHy = fSpLpL = fSpLpR = 0.0;
         fRvWas = false;
         fHcL.lowpass(4500.0, 0.707, sr);
@@ -176,8 +176,8 @@ public:
         fBsR.shelf(250.0, p.bass, false, fSr);
         fTrL.shelf(2500.0, p.treble, true, fSr);
         fTrR.shelf(2500.0, p.treble, true, fSr);
-        fDw = p.wowFlutter / 100.0 * 0.0025 * fSr / 1.31;
-        fDf = p.wowFlutter / 100.0 * 0.00015 * fSr / 1.4;
+        fDw = p.wowFlutter / 100.0 * 0.0025 * (fSr / 1.31);
+        fDf = p.wowFlutter / 100.0 * 0.00015 * (fSr / 1.4);
         fSatG = 0.5 + p.saturation / 100.0 * 3.5;
         fSatB = p.saturation / 100.0 * 0.15;
         fSatComp = std::pow(1.0 + fSatB * fSatB, 1.5) / fSatG;
@@ -275,7 +275,7 @@ public:
             if (fRvOn)
             {
                 const double x = (xl + xr) * 0.5 + (wl + wr) * 0.5;
-                fSpHy = fSpHc * (fSpHy + x - fSpHx);
+                fSpHy = fSpHc * (fSpHy + (x - fSpHx));
                 fSpHx = x;
                 int rp = fSpW - fLenL;
                 if (rp < 0)
@@ -308,7 +308,7 @@ private:
     void updateTime()
     {
         fRtMs = repeatMs(fP.time, fP.sync, fTempo);
-        fDt = std::max(fDMin, std::min(fDMax, fRtMs * fSr / 1000.0));
+        fDt = std::max(fDMin, std::min(fDMax, fRtMs * (fSr / 1000.0)));
         fLoop = int(std::floor(fHMax * fDt + 0.5));
     }
 
@@ -323,7 +323,7 @@ private:
         const double xm1 = b[size_t((i - 1) & fMask)], x0 = b[size_t(i)];
         const double x1 = b[size_t((i + 1) & fMask)], x2 = b[size_t((i + 2) & fMask)];
         const double c1 = 0.5 * (x1 - xm1);
-        const double c2 = xm1 - 2.5 * x0 + 2.0 * x1 - 0.5 * x2;
+        const double c2 = xm1 - 2.5 * x0 + (2.0 * x1 - 0.5 * x2);
         const double c3 = 0.5 * (x2 - xm1) + 1.5 * (x0 - x1);
         return ((c3 * fr + c2) * fr + c1) * fr + x0;
     }

@@ -70,7 +70,7 @@ public:
         double xo[3];
         effectiveXovers(p.xover, fSr, xo);
         for (int k = 0; k < 3; ++k)
-            fAlpha[k] = 1.0 - std::exp(-2.0 * kPi * xo[k] / fSr);
+            fAlpha[k] = 1.0 - std::exp(-2.0 * kPi * (xo[k] / fSr));
         const double att = std::max(0.0, p.attackMs), rel = std::max(0.0, p.releaseMs);
         fAtt = att > 0.0 ? 1.0 - std::exp(-1000.0 / (att * fSr)) : 1.0;
         fRel = rel > 0.0 ? 1.0 - std::exp(-1000.0 / (rel * fSr)) : 1.0;

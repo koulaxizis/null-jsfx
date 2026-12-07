@@ -38,7 +38,7 @@ inline Params paramsFor(double slider, double sr) noexcept
     p.norm = 1.0 / (p.d * (1.0 - p.z * p.z));
     p.lo = 1.0 + 0.3 * p.a;
     p.hi = 1.0 - 0.2 * p.a;
-    p.tc = 1.0 - std::exp(-2.0 * M_PI * std::min(20000.0 - 11000.0 * p.a, 0.45 * sr) / sr);
+    p.tc = 1.0 - std::exp(-2.0 * M_PI * (std::min(20000.0 - 11000.0 * p.a, 0.45 * sr) / sr));
     p.tm = std::min(1.0, p.a * 2.0);
     p.trim = 1.0 - 0.08 * p.a;
     return p;
@@ -60,8 +60,8 @@ public:
     void setSampleRate(double sr)
     {
         fSr = sr;
-        fLpc = 1.0 - std::exp(-2.0 * M_PI * std::min(600.0, 0.45 * sr) / sr);
-        fDcr = std::exp(-2.0 * M_PI * 10.0 / sr);
+        fLpc = 1.0 - std::exp(-2.0 * M_PI * (std::min(600.0, 0.45 * sr) / sr));
+        fDcr = std::exp(-2.0 * M_PI * (10.0 / sr));
         fC[0] = fC[1] = Channel();
         fP = paramsFor(fAmount, sr);
     }

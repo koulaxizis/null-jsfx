@@ -29,7 +29,7 @@ inline Coeffs coeffs(int mode, double freq, double sr) noexcept
 {
     // below Nyquist at any sample rate, as the JSFX: freq = min(filt_freq, srate * 0.49)
     freq = std::min(freq, sr * 0.49);
-    const double omega = 2 * kPi * freq / sr;
+    const double omega = 2 * kPi * (freq / sr);
     const double cs = std::cos(omega), sn = std::sin(omega);
     const double q = 0.707;
     const double alpha = sn / (2 * q);
@@ -62,7 +62,7 @@ inline double responseDb(const Coeffs& c, double f, double sr) noexcept
 {
     if (c.mode <= 0)
         return 0.0;
-    const double w = 2 * kPi * std::min(f, sr * 0.499) / sr;
+    const double w = 2 * kPi * (std::min(f, sr * 0.499) / sr);
     const double c1 = std::cos(w), s1 = std::sin(w), c2 = std::cos(2 * w), s2 = std::sin(2 * w);
     const double nr = c.fb0 + c.fb1 * c1 + c.fb2 * c2, ni = -(c.fb1 * s1 + c.fb2 * s2);
     const double dr = 1 + c.fa0 * c.fa1 * c1 + c.fa0 * c.fa2 * c2, di = -(c.fa0 * c.fa1 * s1 + c.fa0 * c.fa2 * s2);
@@ -130,7 +130,7 @@ private:
 
     double filter(State& s, double x) const noexcept
     {
-        const double y = fC.fb0 * x + fC.fb1 * s.x1 + fC.fb2 * s.x2 - fC.fa0 * (fC.fa1 * s.y1 + fC.fa2 * s.y2);
+        const double y = fC.fb0 * x + fC.fb1 * s.x1 + (fC.fb2 * s.x2 - fC.fa0 * (fC.fa1 * s.y1 + fC.fa2 * s.y2));
         s.x2 = s.x1; s.x1 = x;
         s.y2 = s.y1; s.y1 = y;
         return y;

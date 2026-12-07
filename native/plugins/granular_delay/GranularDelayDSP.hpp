@@ -39,8 +39,8 @@ public:
     // @slider; s[0..8] = slider1..slider9
     void setParams(const double* s)
     {
-        fDtime = s[0] * fSr / 1000.0;
-        fGlen = std::max(32.0, std::floor(s[1] * fSr / 1000.0));
+        fDtime = s[0] * (fSr / 1000.0);
+        fGlen = std::max(32.0, std::floor(s[1] * (fSr / 1000.0)));
         fInterval = fSr / s[2];
         fRatio = std::pow(2.0, s[3] / 12.0);
         fSpray = s[4] / 100.0;
@@ -79,8 +79,8 @@ public:
                         g[2] = fRatio * dir;
                         g[0] = fGlen;
                         const double pan = 0.5 + (rnd() - 0.5) * fSpread;
-                        g[3] = std::cos(pan * M_PI / 2.0);
-                        g[4] = std::sin(pan * M_PI / 2.0);
+                        g[3] = std::cos(pan * (M_PI / 2.0));
+                        g[4] = std::sin(pan * (M_PI / 2.0));
                         if (dir < 0.0)
                             g[1] += fGlen * fRatio;
                         break;

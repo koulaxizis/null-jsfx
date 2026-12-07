@@ -69,7 +69,7 @@ public:
         fSr = sr;
         fPhase = 0.0;
         fRate = 2.0;
-        fPhaseInc = kTwoPi * fRate / fSr;
+        fPhaseInc = kTwoPi * (fRate / fSr);
         fSync = false;
         fMult = 0.5;
         fStep = 0.0;
@@ -99,7 +99,7 @@ public:
         if (!fSync)
         {
             fRate = rateHz;
-            fPhaseInc = kTwoPi * fRate / fSr;
+            fPhaseInc = kTwoPi * (fRate / fSr);
         }
     }
 
@@ -114,7 +114,7 @@ public:
         if (fSync) // @block
         {
             fRate = (tempo / 60.0) * fMult;
-            fPhaseInc = kTwoPi * fRate / fSr;
+            fPhaseInc = kTwoPi * (fRate / fSr);
         }
         for (uint32_t i = 0; i < frames; ++i)
         {

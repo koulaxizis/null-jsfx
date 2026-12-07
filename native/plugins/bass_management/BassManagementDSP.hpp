@@ -36,7 +36,7 @@ public:
         fSubG = std::pow(10.0, subDb / 20);
         fListen = int(listen);
         fOut = std::pow(10.0, outDb / 20);
-        const double k = std::tan(M_PI * std::fmin(crossover, 0.45 * fSr) / fSr);
+        const double k = std::tan(M_PI * (std::fmin(crossover, 0.45 * fSr) / fSr));
         const double n = 1 / (1 + std::sqrt(2.0) * k + k * k);
         fLb0 = k * k * n; fLb1 = 2 * fLb0; fLb2 = fLb0;
         fA1 = 2 * (k * k - 1) * n;

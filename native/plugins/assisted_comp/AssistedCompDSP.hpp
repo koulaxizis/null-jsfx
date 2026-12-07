@@ -43,20 +43,20 @@ public:
         fPrev = 0;
         fEnv = 1;
         fGr = 0;
-        double k = std::tan(M_PI * 1681.974450955533 / sr);
+        double k = std::tan(M_PI * (1681.974450955533 / sr));
         const double vh = std::pow(10.0, 3.999843853973347 / 20);
         const double vb = std::pow(vh, 0.4996667741545416);
         double q = 0.7071752369554196;
         const double a0 = 1 + k / q + k * k;
-        fB0 = (vh + vb * k / q + k * k) / a0;
-        fB1 = 2 * (k * k - vh) / a0;
-        fB2 = (vh - vb * k / q + k * k) / a0;
-        fA1 = 2 * (k * k - 1) / a0;
+        fB0 = (vh + vb * (k / q) + k * k) / a0;
+        fB1 = 2 * ((k * k - vh) / a0);
+        fB2 = (vh - vb * (k / q) + k * k) / a0;
+        fA1 = 2 * ((k * k - 1) / a0);
         fA2 = (1 - k / q + k * k) / a0;
-        k = std::tan(M_PI * 38.13547087602444 / sr);
+        k = std::tan(M_PI * (38.13547087602444 / sr));
         q = 0.5003270373238773;
         const double c0 = 1 + k / q + k * k;
-        fC1 = 2 * (k * k - 1) / c0;
+        fC1 = 2 * ((k * k - 1) / c0);
         fC2 = (1 - k / q + k * k) / c0;
         fEf = 1 - std::exp(-1 / (0.005 * sr));
         fEs = 1 - std::exp(-1 / (0.1 * sr));
@@ -82,11 +82,11 @@ public:
         fAtt = std::max(0.1, std::min(200.0, (kCompAttackLo + t * (kCompAttackHi - kCompAttackLo)) * kCompAttackMul[fTgt] * sp));
         const double rel = s[12] > 0 ? std::max(kCompReleaseMin, std::min(kCompReleaseMax, kCompRelease * s[12])) : kCompReleaseNone;
         fRel = std::max(10.0, std::min(2000.0, rel * sp));
-        fAtc = 1 - std::exp(-1 / (fAtt * fSr / 1000));
-        fRtc = 1 - std::exp(-1 / (fRel * fSr / 1000));
+        fAtc = 1 - std::exp(-1 / (fAtt * (fSr / 1000)));
+        fRtc = 1 - std::exp(-1 / (fRel * (fSr / 1000)));
         fMk = fActive ? (fRed + std::max(0.0, s[4]) * fSlope) * 0.5 : 0.0;
         fAuto = lr && kCompLoudness[fTgt] < 0
-                    ? std::max(-24.0, std::min(24.0, kCompLoudness[fTgt] - (s[13] + fMk - kCompLoudnessShare * 2 * fMk)))
+                    ? std::max(-24.0, std::min(24.0, kCompLoudness[fTgt] - (s[13] + (fMk - kCompLoudnessShare * 2 * fMk))))
                     : 0.0;
         fMkl = std::pow(10.0, fMk / 20);
         fMix = s[6] / 100;
@@ -127,7 +127,7 @@ public:
             {
                 const double x = std::max(std::max(std::fabs(l), std::fabs(r)), 0.000001);
                 const double ex = 20 * std::log10(x) - fThr;
-                const double tg = ex <= 0 ? 0.0 : ex < 6 ? fSlope * ex * ex / 12 : fSlope * (ex - 3);
+                const double tg = ex <= 0 ? 0.0 : ex < 6 ? fSlope * ex * (ex / 12) : fSlope * (ex - 3);
                 const double gt = std::pow(10.0, -tg / 20);
                 fEnv += (gt - fEnv) * (gt < fEnv ? fAtc : fRtc);
             }
@@ -146,7 +146,7 @@ public:
     double curve(double x) const
     {
         const double ex = x - fThr;
-        return fActive ? x - (ex <= 0 ? 0.0 : ex < 6 ? fSlope * ex * ex / 12 : fSlope * (ex - 3)) + fMk : x;
+        return fActive ? x - (ex <= 0 ? 0.0 : ex < 6 ? fSlope * ex * (ex / 12) : fSlope * (ex - 3)) + fMk : x;
     }
 
     // for the interface
@@ -302,7 +302,7 @@ private:
         }
         s[10] = round1(std::max(-80.0, std::min(0.0, pct(0.5, k))));
         s[11] = round1(std::max(0.0, std::min(30.0, k > 0 ? cs / k : 12.0)));
-        s[12] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * 1000 / fSr + 0.5))) : 0.0;
+        s[12] = fIn >= 2 ? std::max(0.0, std::min(2000.0, std::floor(fIs / fIn * (1000 / fSr) + 0.5))) : 0.0;
         // integrated loudness: the mean of the blocks over -70 LUFS, then of those over it - 10 LU
         double p = 0, c = 0;
         for (int i = 0; i < kLoudBins; ++i)
@@ -312,7 +312,7 @@ private:
         }
         if (c > 0)
         {
-            const double g = -0.691 + 10 * std::log10(p / c) - 10;
+            const double g = -0.691 + (10 * std::log10(p / c) - 10);
             const int lo = int(std::max(0.0, std::ceil((g + 70) * 10)));
             p = c = 0;
             for (int i = lo; i < kLoudBins; ++i)

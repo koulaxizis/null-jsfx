@@ -138,7 +138,7 @@ private:
             v.ae = 1.0;
             v.ce = 1.0;
             v.clp = 0.0;
-            v.velg = 1.0 - fVs + fVs * m3 / 127.0;
+            v.velg = 1.0 - fVs + fVs * (m3 / 127.0);
             v.f0 = fP.follow ? fP.pitch * std::pow(2.0, (m2 - 36.0) / 12.0) : fP.pitch;
             v.fade = 1.0;
             v.fadeRate = 0.0;
@@ -153,7 +153,7 @@ private:
         fAek = std::exp(-6.907755278982137 / (fP.decay / 1000.0 * fSr));
         fCek = std::exp(-6.907755278982137 / (0.02 * fSr));
         fClick = fP.click / 100.0 * 2.0;
-        fCk = 1.0 - std::exp(-2.0 * kPi * fP.clickTone / fSr);
+        fCk = 1.0 - std::exp(-2.0 * kPi * (fP.clickTone / fSr));
         fDr = fP.drive / 100.0;
         fDg = 1.0 + 9.0 * fDr;
         fDn = eelTanh(fDg);

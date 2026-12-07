@@ -65,7 +65,7 @@ inline double blep(double t, double dt)
     if (t < dt)
     {
         t /= dt;
-        return t + t - t * t - 1;
+        return t + (t - t * t - 1);
     }
     if (t > 1 - dt)
     {
@@ -79,7 +79,7 @@ inline double square(double p, double dt)
 {
     double q = p + 0.5;
     q -= std::floor(q);
-    return (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
+    return (p < 0.5 ? 1 : -1) + (blep(p, dt) - blep(q, dt));
 }
 
 struct MidiEv {
@@ -229,7 +229,7 @@ private:
             const double sr = fSr;
             vCur += (vTgt - vCur) * vGc;
             const double p = vCur + oct * 12 + bend + (osc == 3 ? drop * vPe : 0);
-            const double dt = std::min(0.45, 440 * std::pow(2.0, (p - 69) / 12) / sr);
+            const double dt = std::min(0.45, 440 * (std::pow(2.0, (p - 69) / 12) / sr));
             vPh += dt; vPh -= std::floor(vPh);
             double y = wave(vPh, dt);
             if (detOn)
@@ -242,7 +242,7 @@ private:
             y += subL * std::sin(2 * kPi * vPhs);
 
             const double fc = std::max(20.0, std::min(0.45 * sr, cut * std::pow(2.0, envOct * vFe * vVg)));
-            const double g = std::tan(kPi * fc / sr);
+            const double g = std::tan(kPi * (fc / sr));
             double a1 = 1 / (1 + g * (g + k1)), a2 = g * a1, a3 = g * a2;
             double v3 = y - f1s2, v1 = a1 * f1s1 + a2 * v3, v2 = f1s2 + a2 * f1s1 + a3 * v3;
             f1s1 = 2 * v1 - f1s1; f1s2 = 2 * v2 - f1s2;
@@ -254,7 +254,7 @@ private:
             if (drv > 0)
             {
                 const double u = std::max(-3.0, std::min(3.0, y * drvG));
-                y = u * (27 + u * u) / (27 + 9 * u * u) * drvN;
+                y = u * ((27 + u * u) / (27 + 9 * u * u)) * drvN;
             }
 
             vPk += (vPkt - vPk) * paC;
@@ -507,7 +507,7 @@ private:
             vRelease();
         }
         else if (t == 0xE0)
-            bend = (d2 * 128 + d1 - 8192) / 8192 * 2;
+            bend = (d2 * 128 + (d1 - 8192)) / 8192 * 2;
     }
 
     double fSr = 44100;

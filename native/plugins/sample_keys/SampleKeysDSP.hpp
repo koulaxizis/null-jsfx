@@ -221,7 +221,7 @@ private:
         const double f = q - i;
         const double xm = smp(i - 1, c, zs, ze), x0 = smp(i, c, zs, ze), x1 = smp(i + 1, c, zs, ze), x2 = smp(i + 2, c, zs, ze);
         const double c1 = 0.5 * (x1 - xm);
-        const double c2 = xm - 2.5 * x0 + 2 * x1 - 0.5 * x2;
+        const double c2 = xm - 2.5 * x0 + (2 * x1 - 0.5 * x2);
         const double c3 = 0.5 * (x2 - xm) + 1.5 * (x0 - x1);
         return ((c3 * f + c2) * f + c1) * f + x0;
     }

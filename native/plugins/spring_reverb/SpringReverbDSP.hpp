@@ -25,7 +25,7 @@ inline double coefficient(double tension) noexcept { return 0.35 + tension / 100
 // group delay (samples) of the 40-stage all-pass chain at angular frequency w (for the display)
 inline double groupDelay(double a, double w) noexcept
 {
-    return kStages * (1.0 - a * a) / (1.0 - 2.0 * a * std::cos(w) + a * a);
+    return kStages * ((1.0 - a * a) / (1.0 - 2.0 * a * std::cos(w) + a * a));
 }
 
 class SpringReverbProcessor {
@@ -52,15 +52,15 @@ public:
     void setParams(const double* s)
     {
         fA = coefficient(s[1]);
-        fGL = std::pow(10.0, -3.0 * (double(fLenL) / fSr + kStages * 0.0001) / s[0]);
-        fGR = std::pow(10.0, -3.0 * (double(fLenR) / fSr + kStages * 0.0001) / s[0]);
+        fGL = std::pow(10.0, -3.0 * ((double(fLenL) / fSr + kStages * 0.0001) / s[0]));
+        fGR = std::pow(10.0, -3.0 * ((double(fLenR) / fSr + kStages * 0.0001) / s[0]));
         fGL = std::min(fGL, 0.97);
         fGR = std::min(fGR, 0.97);
-        fTone = std::exp(-2.0 * M_PI * s[2] / fSr);
+        fTone = std::exp(-2.0 * M_PI * (s[2] / fSr));
         fDrip = s[3] / 100.0;
-        fPreD = int(std::max(1.0, std::floor(s[4] * fSr / 1000.0)));
+        fPreD = int(std::max(1.0, std::floor(s[4] * (fSr / 1000.0))));
         fMix = s[5] / 100.0;
-        fHpC = std::exp(-2.0 * M_PI * 120.0 / fSr);
+        fHpC = std::exp(-2.0 * M_PI * (120.0 / fSr));
     }
 
     template <typename T>
@@ -70,7 +70,7 @@ public:
         {
             const double l = inL[n], r = inR[n];
             const double x = (l + r) * 0.5;
-            fHpY = fHpC * (fHpY + x - fHpX);
+            fHpY = fHpC * (fHpY + (x - fHpX));
             fHpX = x;
             fPre[size_t(fP)] = fHpY;
             int pr = fP - fPreD;

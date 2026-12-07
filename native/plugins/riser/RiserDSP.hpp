@@ -32,7 +32,7 @@ struct Svf {
     double g = 0, k = 0, s1 = 0, s2 = 0;
     void set(double f, double q, double srate) noexcept
     {
-        g = std::tan(kPi * std::fmin(f, 0.45 * srate) / srate);
+        g = std::tan(kPi * (std::fmin(f, 0.45 * srate) / srate));
         k = 1.0 / q;
     }
     double tick(double x, double& v1) noexcept
@@ -55,7 +55,7 @@ struct Settings {
 inline Settings settingsFor(double amt) noexcept
 {
     const double a = amt * amt;
-    return { a, 20.0 * std::pow(125.0, amt), 0.707 + 2.3 * a, 0.35 * a, std::pow(10.0, 6.0 * amt / 20.0),
+    return { a, 20.0 * std::pow(125.0, amt), 0.707 + 2.3 * a, 0.35 * a, std::pow(10.0, 6.0 * (amt / 20.0)),
              0.35 * amt, 0.55 * amt };
 }
 

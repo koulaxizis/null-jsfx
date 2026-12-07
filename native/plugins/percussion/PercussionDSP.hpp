@@ -37,7 +37,7 @@ struct Svf {
 
     void set(double fc, double q, double sr)
     {
-        g = std::tan(kPi * std::min(fc, 0.45 * sr) / sr);
+        g = std::tan(kPi * (std::min(fc, 0.45 * sr) / sr));
         k = 1 / q;
         a1 = 1 / (1 + g * (g + k));
         a2 = g * a1;
@@ -61,7 +61,7 @@ inline double blep(double t, double dt)
     if (t < dt)
     {
         t /= dt;
-        return t + t - t * t - 1;
+        return t + (t - t * t - 1);
     }
     if (t > 1 - dt)
     {
@@ -75,7 +75,7 @@ inline double square(double p, double dt)
 {
     double q = p + 0.5;
     q -= std::floor(q);
-    return (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
+    return (p < 0.5 ? 1 : -1) + (blep(p, dt) - blep(q, dt));
 }
 
 // six squares at 205.3 .. 800 Hz times r (metal_set / metal)
@@ -85,8 +85,8 @@ struct Metal {
 
     void set(double r, double sr)
     {
-        d1 = 205.3 * r / sr; d2 = 304.4 * r / sr; d3 = 369.6 * r / sr;
-        d4 = 522.7 * r / sr; d5 = 540 * r / sr; d6 = 800 * r / sr;
+        d1 = 205.3 * (r / sr); d2 = 304.4 * (r / sr); d3 = 369.6 * (r / sr);
+        d4 = 522.7 * (r / sr); d5 = 540 * (r / sr); d6 = 800 * (r / sr);
     }
     double run()
     {
@@ -113,7 +113,7 @@ struct Membrane {
     void set(double f, double d, double ta, double tb, double sr)
     {
         auto dcy = [sr](double tau) { return std::exp(-1 / (tau * sr)); };
-        auto onep = [sr](double fc) { return 1 - std::exp(-2 * kPi * std::min(fc, 0.45 * sr) / sr); };
+        auto onep = [sr](double fc) { return 1 - std::exp(-2 * kPi * (std::min(fc, 0.45 * sr) / sr)); };
         f0 = f;
         double t = ta + tb * d * d;
         o1 = dcy(t); o2 = dcy(t * 0.5); o3 = dcy(t * 0.25);
@@ -270,7 +270,7 @@ public:
         panSet(6, s[33], s[36]);
         r = std::pow(2.0, s[34] / 12);
         d = s[35] / 100;
-        cbD1 = 587 * r / sr; cbD2 = 845 * r / sr;
+        cbD1 = 587 * (r / sr); cbD2 = 845 * (r / sr);
         cbBp.set(1000 * r, 2.2, sr);
         cbC1 = dcy(0.01);
         cbC2 = dcy(0.05 + 0.35 * d);
@@ -278,14 +278,14 @@ public:
         panSet(7, s[37], s[40]);
         r = std::pow(2.0, s[38] / 12);
         d = s[39] / 100;
-        clD = 2450 * r / sr;
+        clD = 2450 * (r / sr);
         clC = dcy(0.025 + 0.12 * d);
         clCc = dcy(0.0007);
 
         panSet(8, s[41], s[44]);
         r = std::pow(2.0, s[42] / 12);
         d = s[43] / 100;
-        guD = 60 * r / sr;
+        guD = 60 * (r / sr);
         x = 0.5 + d;
         x *= sr;
         guShort = std::floor(0.085 * x);
@@ -558,8 +558,8 @@ private:
     void panSet(int t, double lev, double p)
     {
         fVl[t] = std::pow(10.0, lev / 20);
-        fVpl[t] = std::sqrt(2.0) * std::cos((p / 100 + 1) * kPi / 4);
-        fVpr[t] = std::sqrt(2.0) * std::sin((p / 100 + 1) * kPi / 4);
+        fVpl[t] = std::sqrt(2.0) * std::cos((p / 100 + 1) * (kPi / 4));
+        fVpr[t] = std::sqrt(2.0) * std::sin((p / 100 + 1) * (kPi / 4));
     }
 
     static double pm(double x)

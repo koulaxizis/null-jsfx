@@ -78,13 +78,13 @@ struct Bands {
             c[2] = aa * ((aa + 1) - (aa - 1) * cs - 2 * sq * al);
             a0 = (aa + 1) + (aa - 1) * cs + 2 * sq * al;
             c[3] = -2 * ((aa - 1) + (aa + 1) * cs);
-            c[4] = (aa + 1) + (aa - 1) * cs - 2 * sq * al;
+            c[4] = (aa + 1) + ((aa - 1) * cs - 2 * sq * al);
         }
         else if (kind == 1)
         {
             c[0] = aa * ((aa + 1) + (aa - 1) * cs + 2 * sq * al);
             c[1] = -2 * aa * ((aa - 1) + (aa + 1) * cs);
-            c[2] = aa * ((aa + 1) + (aa - 1) * cs - 2 * sq * al);
+            c[2] = aa * ((aa + 1) + ((aa - 1) * cs - 2 * sq * al));
             a0 = (aa + 1) - (aa - 1) * cs + 2 * sq * al;
             c[3] = 2 * ((aa - 1) - (aa + 1) * cs);
             c[4] = (aa + 1) - (aa - 1) * cs - 2 * sq * al;
@@ -135,7 +135,7 @@ struct Bands {
             const double tp = p.type[b], g = p.gain[b], q = std::max(p.q[b], 0.1);
             const int n = slopeOrder(p.slope[b]);
             ch[b] = int(p.channels[b]);
-            const double w = 2 * M_PI * std::min(p.freq[b], sr * 0.49) / sr;
+            const double w = 2 * M_PI * (std::min(p.freq[b], sr * 0.49) / sr);
             int k = 0;
             if (tp == 1) { rbj(c[b][0], 2, w, g, q); k = 1; }
             else if (tp == 2) { rbj(c[b][0], 0, w, g, q); k = 1; }
@@ -145,7 +145,7 @@ struct Bands {
                 if (n & 1) { first(c[b][0], tp == 4, w); k = 1; }
                 for (int j = 1; j <= n / 2; ++j)
                 {
-                    double qk = (n & 1) ? 1 / (2 * std::cos(j * M_PI / n)) : 1 / (2 * std::cos((2 * j - 1) * M_PI / (2 * n)));
+                    double qk = (n & 1) ? 1 / (2 * std::cos(j * (M_PI / n))) : 1 / (2 * std::cos((2 * j - 1) * (M_PI / (2 * n))));
                     if (j == n / 2)
                         qk *= q / 0.71;
                     rbj(c[b][k], tp == 4 ? 4 : 3, w, 0, qk);
@@ -185,7 +185,7 @@ struct Bands {
                 for (int i = 0; i < 64; ++i)
                 {
                     const double f = std::min(20 * std::pow(1000.0, i / 63.0), sr * 0.49);
-                    sum += wt * 10 * std::log10(std::max(power(b, 2 * M_PI * f / sr), 1e-20)) / 64;
+                    sum += wt * 10 * (std::log10(std::max(power(b, 2 * M_PI * (f / sr)), 1e-20)) / 64);
                 }
         }
         return std::max(-24.0, std::min(24.0, -sum));
@@ -194,7 +194,7 @@ struct Bands {
     // the display: the bands' level change at f Hz, added as if every band were stereo
     double responseDb(double f, double sr) const
     {
-        const double w = 2 * M_PI * std::min(f, sr * 0.4999) / sr;
+        const double w = 2 * M_PI * (std::min(f, sr * 0.4999) / sr);
         double db = 0;
         for (int b = 0; b < kBands; ++b)
             if (ns[b] > 0)
@@ -303,7 +303,7 @@ private:
         {
             const double* c = fBands.c[b][k];
             double* s = fZ[b][k] + ch * 4;
-            const double y = c[0] * x + c[1] * s[0] + c[2] * s[1] - c[3] * s[2] - c[4] * s[3];
+            const double y = c[0] * x + c[1] * s[0] + (c[2] * s[1] - c[3] * s[2] - c[4] * s[3]);
             s[1] = s[0]; s[0] = x; s[3] = s[2]; s[2] = y;
             x = y;
         }
@@ -324,7 +324,7 @@ private:
         double* t = fT.data();
         std::fill(fT.begin(), fT.end(), 0.0);
         for (int n = 0; n < 8192; ++n)
-            t[2 * n] = d[2 * ((n + 4096) & 8191)] * (0.5 - 0.5 * std::cos(2 * M_PI * n / 8192)) / 134217728;
+            t[2 * n] = d[2 * ((n + 4096) & 8191)] * ((0.5 - 0.5 * std::cos(2 * M_PI * (double(n) / 8192))) / 134217728);
         eelfft::fft(t, 16384);
         std::memcpy(h, t, sizeof(double) * 32768);
     }
@@ -341,7 +341,7 @@ private:
             const int bc = fBands.ch[b];
             for (int k = 0; k < 4097; ++k)
             {
-                const double h = std::sqrt(fBands.power(b, 2 * M_PI * k / 8192));
+                const double h = std::sqrt(fBands.power(b, 2 * M_PI * (double(k) / 8192)));
                 if (bc == 0) { mll[k] *= h; mlr[k] *= h; mrl[k] *= h; mrr[k] *= h; }
                 else if (bc == 3) { mll[k] *= h; mlr[k] *= h; }
                 else if (bc == 4) { mrl[k] *= h; mrr[k] *= h; }

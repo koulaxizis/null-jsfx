@@ -28,9 +28,9 @@ inline Params paramsFor(double drive, double tone, double bias, double spread, d
 {
     Params p;
     p.depth = std::pow(drive / 100.0, 2.0) * 0.003 * sr;
-    p.tc = 1.0 - std::exp(-2.0 * M_PI * std::min(tone, 0.45 * sr) / sr);
+    p.tc = 1.0 - std::exp(-2.0 * M_PI * (std::min(tone, 0.45 * sr) / sr));
     p.bias = bias / 100.0;
-    p.sp = 1.0 - 2.0 * spread / 100.0;
+    p.sp = 1.0 - 2.0 * (spread / 100.0);
     p.key = source >= 0.5;
     p.mix = mix / 100.0;
     p.out = std::pow(10.0, output / 20.0);
@@ -41,7 +41,7 @@ inline Params paramsFor(double drive, double tone, double bias, double spread, d
 // Mix left out, and the centre delay, which the dry signal shares)
 inline double shape(const Params& p, double ph, double sr) noexcept
 {
-    return std::sin(ph - 2.0 * M_PI * 440.0 * p.depth * std::min(1.0, std::max(-1.0, 0.5 * std::sin(ph) + p.bias)) / sr);
+    return std::sin(ph - 2.0 * M_PI * 440.0 * p.depth * (std::min(1.0, std::max(-1.0, 0.5 * std::sin(ph) + p.bias)) / sr));
 }
 
 class PhaseDistortionProcessor {

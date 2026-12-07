@@ -30,10 +30,10 @@ inline Params paramsFor(double widthPct, double mixPct, double xoverHz, double s
     p.width = widthPct / 100.0;
     p.mix = mixPct / 100.0;
     p.xover = xoverHz;
-    p.coef = p.xover > 0.0 ? 1.0 - std::exp(-2.0 * 3.14159265358979 * p.xover / sr) : 0.0;
+    p.coef = p.xover > 0.0 ? 1.0 - std::exp(-2.0 * 3.14159265358979 * (p.xover / sr)) : 0.0;
     p.hxover = highXoverHz;
     p.hwidth = highWidthPct / 100.0;
-    p.hcoef = p.hxover > 0.0 ? 1.0 - std::exp(-2.0 * 3.14159265358979 * std::fmin(p.hxover, 0.45 * sr) / sr) : 0.0;
+    p.hcoef = p.hxover > 0.0 ? 1.0 - std::exp(-2.0 * 3.14159265358979 * (std::fmin(p.hxover, 0.45 * sr) / sr)) : 0.0;
     return p;
 }
 
@@ -44,12 +44,12 @@ inline void onePoleHp(double c, double f, double sr, double& hr, double& hi) noe
     hi = 0.0;
     if (c > 0.0)
     {
-        const double w = 2.0 * M_PI * std::fmin(f, sr * 0.499) / sr;
+        const double w = 2.0 * M_PI * (std::fmin(f, sr * 0.499) / sr);
         const double b = 1.0 - c;
         const double dr = 1.0 - b * std::cos(w), di = b * std::sin(w);
         const double dd = dr * dr + di * di;
-        hr = 1.0 - c * dr / dd;
-        hi = c * di / dd;
+        hr = 1.0 - c * (dr / dd);
+        hi = c * (di / dd);
     }
 }
 
