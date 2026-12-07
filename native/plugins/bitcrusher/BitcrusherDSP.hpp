@@ -31,14 +31,14 @@ struct Biquad {
 inline Biquad lowpass(double f, double sr) noexcept
 {
     Biquad b;
-    const double w0 = 2.0 * kPi * std::fmin(f, 0.45 * sr) / sr;
+    const double w0 = 2.0 * kPi * (std::fmin(f, 0.45 * sr) / sr); // EEL2: a * b / c = a * (b / c)
     const double cw = std::cos(w0);
     const double al = std::sin(w0) / (2.0 * 0.7071067811865476);
     const double a0 = 1.0 + al;
     b.b0 = (1.0 - cw) / 2.0 / a0;
     b.b1 = (1.0 - cw) / a0;
     b.b2 = b.b0;
-    b.a1 = -2.0 * cw / a0;
+    b.a1 = -2.0 * (cw / a0);
     b.a2 = (1.0 - al) / a0;
     return b;
 }

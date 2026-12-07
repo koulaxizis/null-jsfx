@@ -36,7 +36,7 @@ struct Biquad {
     // type 0 high-pass, 1 low-pass, 2 peaking; keeps the state
     void set(int type, double f, double q, double db, double sr) noexcept
     {
-        const double w = 2.0 * M_PI * std::min(f, sr * 0.45) / sr, cs = std::cos(w), al = std::sin(w) / (2.0 * q);
+        const double w = 2.0 * M_PI * (std::min(f, sr * 0.45) / sr), cs = std::cos(w), al = std::sin(w) / (2.0 * q);
         const double A = std::pow(10.0, db / 40.0);
         double a0;
         if (type == 0) { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = b0; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
@@ -46,7 +46,7 @@ struct Biquad {
     }
     double tick(double x) noexcept
     {
-        const double y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+        const double y = b0 * x + b1 * x1 + (b2 * x2 - a1 * y1 - a2 * y2); // EEL2: a + b - c = a + (b - c)
         x2 = x1; x1 = x; y2 = y1; y1 = y;
         return y;
     }
@@ -99,7 +99,7 @@ public:
         fNoise = s[3] / 100.0;
         fBits = s[4] < 4.0 ? 4.0 : s[4];
         fMix = s[7] / 100.0;
-        fLpCoef = 1.0 - std::exp(-2.0 * M_PI * s[6] / fSr);
+        fLpCoef = 1.0 - std::exp(-2.0 * M_PI * (s[6] / fSr));
         const double d = fSr / s[5];
         fSrDiv = d < 1.0 ? 1.0 : std::floor(d);
 
@@ -132,13 +132,13 @@ public:
             const double inl = inL[n], inr = inR[n];
 
             if (fRpm == 0)
-                fWowPh += 2.0 * M_PI * 0.5 / fSr;
+                fWowPh += 2.0 * M_PI * (0.5 / fSr);
             else
-                fWowPh += 2.0 * M_PI * fWowHz / fSr;
+                fWowPh += 2.0 * M_PI * (fWowHz / fSr);
             if (fWowPh > 2.0 * M_PI)
                 fWowPh -= 2.0 * M_PI;
             const double wowVal = std::sin(fWowPh) * fWow;
-            fFlutterPh += 2.0 * M_PI * 6.0 / fSr;
+            fFlutterPh += 2.0 * M_PI * (6.0 / fSr);
             if (fFlutterPh > 2.0 * M_PI)
                 fFlutterPh -= 2.0 * M_PI;
             const double flutterVal = std::sin(fFlutterPh) * fFlutter;
@@ -230,8 +230,8 @@ public:
                     const double r2 = fSeedS / 2147483648.0;
                     fSeedS = parkMiller(fSeedS);
                     const double r3 = fSeedS / 2147483648.0;
-                    fScNext = std::floor(fSr * (25.0 + 225.0 * r1) / (30.0 + fScratch));
-                    fScE1 = (0.4 + 0.6 * r2) * fScratch / 110.0;
+                    fScNext = std::floor(fSr * ((25.0 + 225.0 * r1) / (30.0 + fScratch)));
+                    fScE1 = (0.4 + 0.6 * r2) * (fScratch / 110.0);
                     if (r3 < 0.5)
                         fScE1 = -fScE1;
                     fScE2 = fScE1 * 0.3;

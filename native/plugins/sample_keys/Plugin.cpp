@@ -61,7 +61,7 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'S', 'K', 'y'); }
 
-    void valueChanged(uint32_t, float) override { update(); }
+    void valueChanged(uint32_t, double) override { update(); }
 
     // the JSFX's @init and first @slider: the voices stop, the chosen instrument is read now
     // when it is not in the DSP yet (activate is not the audio thread)
