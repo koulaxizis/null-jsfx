@@ -501,7 +501,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 - 176 plugins: 27 One Slider, 60 Essentials, 52 Advanced, 4 Assisted, 19 Instruments, 14 MIDI.
 - 123 Rack modules.
 - 107 FX chains in `NULL JSFX` and 107 in `NULL JSFX GFX`.
-- 2,026 factory presets, Default included.
+- 2,057 factory presets, Default included.
 - 131 Rack presets, Init included.
 
 **Exceptions:**
