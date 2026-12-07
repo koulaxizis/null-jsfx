@@ -38,6 +38,12 @@ jobs:
           path: tests/.build/ysfx
           key: ysfx-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
       - run: sudo apt-get install -y nasm
+      # the drum kits of NULL JSFX Sounds at the commit in sounds.lock (Drum Kit reads them)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .sounds
+          key: sounds-${{ hashFiles('sounds.lock') }}
+      - run: tools/fetch_sounds.sh
       - name: Plugins to test
         id: pick
         run: |

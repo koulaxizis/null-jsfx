@@ -77,6 +77,18 @@ played, or read from its Noise File), for the page to store with its project. A 
 `view.takeState()`; values the page sends to the audio (`pokes`) and short flags the audio
 sends back (`flash`) are listed per effect in `tools/build.js`.
 
+Files of `filename:N,path` lines (Drum Kit's kits, 4.3) are handed over by the page:
+`FX.filenames` lists them (`{ N: "null_jsfx_kits/swirly.flac", ... }`),
+`NULLFXNode.fetchFiles(FX, base, [N, ...])` fetches and decodes them from `base` + path, or
+`base(path)` when it is a function (the kits: `"https://raw.githubusercontent.com/koulaxizis/null-jsfx-sounds/<commit>/" + path.replace("null_jsfx_kits/", "sets/kits/")`, the commit of `sounds.lock`) (audio
+at the file's own rate through an `OfflineAudioContext` at that rate, so the browser does not
+resample it; a `.txt` as its numbers, read like `file_var`), and `chain.setFiles(uid, files)`
+gives them to the effect, which runs `@init` again and reads them. Drum Kit reads kit `k` from
+files `k` (the FLAC) and `k + 32` (its map): fetch those two when its Kit slider changes. The
+worklet has two outputs, so Drum Kit's Groups outputs 3-8 are not heard on the web yet. The null
+test reads the same files from `DATA/Data` (`tools/fetch_sounds.sh`), decoded by
+`test/decode_audio.cpp` with the native plugins' reader.
+
 Not supported yet: keyboard input in `@gfx` (`gfx_getchar`), `gfx_showmenu` and images
 (`gfx_blit` and friends).
 
