@@ -13,20 +13,24 @@ START_NAMESPACE_DISTRHO
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SOURCE", 0, -1, false },
+    { 19, NullKnobsUI::kSelect, "DETAIL", 0, -1, false },
     { 13, NullKnobsUI::kSelect, "AUTO", 0, -1, false },
     { 2, NullKnobsUI::kSelect, "TARGET", 0, -1, false },
-    { 3, NullKnobsUI::kKnob, "AMOUNT", 0, -1, false },
+    { 18, NullKnobsUI::kSelect, "EXTRA", 0, -1, false },
+    { 3, NullKnobsUI::kKnob, "AMOUNT", 1, -1, false },
     { 4, NullKnobsUI::kKnob, "REPEATS", 1, -1, true },
     { 5, NullKnobsUI::kKnob, "TONE", 1, -1, true },
     { 6, NullKnobsUI::kKnob, "LEVEL", 1, -1, true },
     { 7, NullKnobsUI::kKnob, "OUTPUT", 1, -1, true },
+    { 20, NullKnobsUI::kSelect, "LEARN REF", 2, -1, false },
+    { 21, NullKnobsUI::kSelect, "USE REF", 2, -1, false },
 };
 
 class UIAssistedDelay : public NullKnobsUI
 {
 public:
     UIAssistedDelay()
-        : NullKnobsUI({ "ASSISTED DELAY", "ASSISTED", 480, 140, nullptr, 2, nullassisteddelay::kSliders,
+        : NullKnobsUI({ "ASSISTED DELAY", "ASSISTED", 480, 140, nullptr, 3, nullassisteddelay::kSliders,
                         nullassisteddelay::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
 
 protected:

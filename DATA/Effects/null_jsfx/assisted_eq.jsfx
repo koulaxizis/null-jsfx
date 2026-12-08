@@ -32,9 +32,21 @@ slider25:0<0,20000,1>-Learned Resonance 2 (Hz)
 slider26:0<0,24,0.1>-Learned Resonance 2 Excess (dB)
 slider27:0<0,20000,1>-Learned Resonance 3 (Hz)
 slider28:0<0,24,0.1>-Learned Resonance 3 Excess (dB)
+slider29:0<0,7,1{Off,Airy,Vintage,Modern,Dark,Audiobook,Broadcast,Streaming}>Extra Target
+slider30:0<0,20,1{General,Male Vocal,Female Vocal,Rap,Backing Vocal,Speech,Acoustic Guitar,Electric Guitar,Piano/Keys,Synth Pad,Synth Lead,Strings,Brass/Wind,Kick,Snare,Overheads,Full Kit,Percussion,Electric Bass,Synth/808 Bass,Upright Bass}>Source Detail
+slider31:0<0,1,1{Off,On}>Learn Reference
+slider32:0<0,1,1{Off,On}>Use Reference
+slider33:0<0,1,1{No,Yes}>-Reference Learned
+slider34:0<-24,24,0.1>-Reference Low (dB)
+slider35:0<-24,24,0.1>-Reference Mud (dB)
+slider36:0<-24,24,0.1>-Reference Honk (dB)
+slider37:0<-24,24,0.1>-Reference Presence (dB)
+slider38:0<-24,24,0.1>-Reference Air (dB)
 
 in_pin:Left
 in_pin:Right
+in_pin:Sidechain Left
+in_pin:Sidechain Right
 out_pin:Left
 out_pin:Right
 
@@ -73,24 +85,58 @@ out_pin:Right
   // dB, times Amount, when it lies in the source's res_range (none on Mix). Old projects keep
   // their learned values (the new ones stay at their defaults, which change nothing).
   // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_flav = 0; as_thp = 40; as_tlp = 48; as_sref = 56; as_shpl = 88; as_shph = 96;
+  as_flav = 30000; as_thp = 30072; as_tlp = 30088; as_sref = 30104; as_shpl = 30232; as_shph = 30264; as_rlo = 30296; as_rhi = 30328;
+  as_par = 30360; as_nt = 7; as_ns = 5; as_end = 30392;
   as_flav[0] = 0; as_flav[1] = 0; as_flav[2] = 0; as_flav[3] = 0; as_flav[4] = 0; as_flav[5] = 1.5; as_flav[6] = 0; as_flav[7] = 0;
   as_flav[8] = -1.5; as_flav[9] = -1.5; as_flav[10] = -0.5; as_flav[11] = -1; as_flav[12] = 0; as_flav[13] = 1; as_flav[14] = 2.5; as_flav[15] = 1;
   as_flav[16] = -2; as_flav[17] = 0; as_flav[18] = 1.5; as_flav[19] = 0; as_flav[20] = -1; as_flav[21] = -1.5; as_flav[22] = 0; as_flav[23] = 2.5;
   as_flav[24] = -1; as_flav[25] = -1; as_flav[26] = -2; as_flav[27] = 0; as_flav[28] = 1.5; as_flav[29] = 0; as_flav[30] = 0; as_flav[31] = 0;
-  as_flav[32] = 2; as_flav[33] = 0; as_flav[34] = 0;
-  as_thp[0] = 0; as_thp[1] = 0; as_thp[2] = 0; as_thp[3] = 0; as_thp[4] = 100; as_thp[5] = 80; as_thp[6] = 300;
-  as_tlp[0] = 0; as_tlp[1] = 0; as_tlp[2] = 0; as_tlp[3] = 0; as_tlp[4] = 0; as_tlp[5] = 0; as_tlp[6] = 3400;
+  as_flav[32] = 2; as_flav[33] = 0; as_flav[34] = 0; as_flav[35] = 0; as_flav[36] = -0.5; as_flav[37] = 0; as_flav[38] = 0.5; as_flav[39] = 3;
+  as_flav[40] = 1; as_flav[41] = 0.5; as_flav[42] = 1; as_flav[43] = -0.5; as_flav[44] = -2.5; as_flav[45] = 1; as_flav[46] = -1.5; as_flav[47] = -0.5;
+  as_flav[48] = 1; as_flav[49] = 1.5; as_flav[50] = 1; as_flav[51] = 0.5; as_flav[52] = 0; as_flav[53] = -1.5; as_flav[54] = -3; as_flav[55] = -1;
+  as_flav[56] = -1.5; as_flav[57] = 0; as_flav[58] = 1; as_flav[59] = -0.5; as_flav[60] = 0; as_flav[61] = -0.5; as_flav[62] = 0; as_flav[63] = 0.5;
+  as_flav[64] = 0; as_flav[65] = 0.5; as_flav[66] = -0.5; as_flav[67] = 0; as_flav[68] = 0.5; as_flav[69] = 1;
+  as_thp[0] = 0; as_thp[1] = 0; as_thp[2] = 0; as_thp[3] = 0; as_thp[4] = 100; as_thp[5] = 80; as_thp[6] = 300; as_thp[7] = 0;
+  as_thp[8] = 40; as_thp[9] = 0; as_thp[10] = 0; as_thp[11] = 80; as_thp[12] = 60; as_thp[13] = 0;
+  as_tlp[0] = 0; as_tlp[1] = 0; as_tlp[2] = 0; as_tlp[3] = 0; as_tlp[4] = 0; as_tlp[5] = 0; as_tlp[6] = 3400; as_tlp[7] = 0;
+  as_tlp[8] = 12000; as_tlp[9] = 0; as_tlp[10] = 0; as_tlp[11] = 0; as_tlp[12] = 0; as_tlp[13] = 0;
   as_sref[0] = -6; as_sref[1] = 0; as_sref[2] = 0; as_sref[3] = 0; as_sref[4] = -2; as_sref[5] = 2; as_sref[6] = 0; as_sref[7] = -1;
   as_sref[8] = 0; as_sref[9] = 0; as_sref[10] = 8; as_sref[11] = 3; as_sref[12] = -2; as_sref[13] = -6; as_sref[14] = -12; as_sref[15] = 0;
   as_sref[16] = 0; as_sref[17] = 0; as_sref[18] = 0; as_sref[19] = -2; as_sref[20] = 0; as_sref[21] = 0; as_sref[22] = 0; as_sref[23] = 0;
-  as_sref[24] = 0;
-  as_shpl[0] = 60; as_shpl[1] = 20; as_shpl[2] = 20; as_shpl[3] = 40; as_shpl[4] = 20;
-  as_shph[0] = 120; as_shph[1] = 40; as_shph[2] = 35; as_shph[3] = 100; as_shph[4] = 30;
+  as_sref[24] = 0; as_sref[25] = -5; as_sref[26] = 0; as_sref[27] = 0; as_sref[28] = 0; as_sref[29] = -2; as_sref[30] = -8; as_sref[31] = -1;
+  as_sref[32] = 0; as_sref[33] = 0; as_sref[34] = -1; as_sref[35] = -5; as_sref[36] = 0; as_sref[37] = 0; as_sref[38] = 1; as_sref[39] = -2;
+  as_sref[40] = -9; as_sref[41] = -2; as_sref[42] = 0; as_sref[43] = 0; as_sref[44] = 0; as_sref[45] = -6; as_sref[46] = 0; as_sref[47] = 0;
+  as_sref[48] = 1; as_sref[49] = -4; as_sref[50] = -4; as_sref[51] = 0; as_sref[52] = 0; as_sref[53] = 0; as_sref[54] = -1; as_sref[55] = -3;
+  as_sref[56] = 1; as_sref[57] = 0; as_sref[58] = 0; as_sref[59] = -6; as_sref[60] = 0; as_sref[61] = 0; as_sref[62] = 0; as_sref[63] = 0;
+  as_sref[64] = -2; as_sref[65] = 0; as_sref[66] = 0; as_sref[67] = -1; as_sref[68] = -1; as_sref[69] = -2; as_sref[70] = -4; as_sref[71] = 0;
+  as_sref[72] = 0; as_sref[73] = 1; as_sref[74] = -1; as_sref[75] = -2; as_sref[76] = 0; as_sref[77] = -1; as_sref[78] = 0; as_sref[79] = -2;
+  as_sref[80] = -4; as_sref[81] = 0; as_sref[82] = 0; as_sref[83] = 1; as_sref[84] = -3; as_sref[85] = 6; as_sref[86] = 0; as_sref[87] = -4;
+  as_sref[88] = -2; as_sref[89] = -6; as_sref[90] = -2; as_sref[91] = 0; as_sref[92] = 0; as_sref[93] = 0; as_sref[94] = 0; as_sref[95] = -6;
+  as_sref[96] = -2; as_sref[97] = 0; as_sref[98] = 0; as_sref[99] = 2; as_sref[100] = 2; as_sref[101] = 0; as_sref[102] = -1; as_sref[103] = 0;
+  as_sref[104] = 0; as_sref[105] = -4; as_sref[106] = 0; as_sref[107] = 0; as_sref[108] = 0; as_sref[109] = 0; as_sref[110] = 8; as_sref[111] = 3;
+  as_sref[112] = -2; as_sref[113] = -4; as_sref[114] = -10; as_sref[115] = 10; as_sref[116] = 2; as_sref[117] = -4; as_sref[118] = -8; as_sref[119] = -14;
+  as_sref[120] = 7; as_sref[121] = 3; as_sref[122] = -1; as_sref[123] = -5; as_sref[124] = -12;
+  as_shpl[0] = 60; as_shpl[1] = 20; as_shpl[2] = 20; as_shpl[3] = 40; as_shpl[4] = 20; as_shpl[5] = 70; as_shpl[6] = 100; as_shpl[7] = 70;
+  as_shpl[8] = 120; as_shpl[9] = 70; as_shpl[10] = 70; as_shpl[11] = 70; as_shpl[12] = 30; as_shpl[13] = 40; as_shpl[14] = 80; as_shpl[15] = 50;
+  as_shpl[16] = 70; as_shpl[17] = 20; as_shpl[18] = 60; as_shpl[19] = 80; as_shpl[20] = 20; as_shpl[21] = 80; as_shpl[22] = 20; as_shpl[23] = 20;
+  as_shpl[24] = 30;
+  as_shph[0] = 120; as_shph[1] = 40; as_shph[2] = 35; as_shph[3] = 100; as_shph[4] = 30; as_shph[5] = 110; as_shph[6] = 150; as_shph[7] = 110;
+  as_shph[8] = 200; as_shph[9] = 120; as_shph[10] = 120; as_shph[11] = 110; as_shph[12] = 60; as_shph[13] = 100; as_shph[14] = 150; as_shph[15] = 90;
+  as_shph[16] = 120; as_shph[17] = 35; as_shph[18] = 100; as_shph[19] = 200; as_shph[20] = 40; as_shph[21] = 150; as_shph[22] = 35; as_shph[23] = 30;
+  as_shph[24] = 45;
+  as_rlo[0] = 150; as_rlo[1] = 60; as_rlo[2] = 40; as_rlo[3] = 80; as_rlo[4] = 0; as_rlo[5] = 150; as_rlo[6] = 200; as_rlo[7] = 150;
+  as_rlo[8] = 150; as_rlo[9] = 120; as_rlo[10] = 80; as_rlo[11] = 80; as_rlo[12] = 80; as_rlo[13] = 80; as_rlo[14] = 80; as_rlo[15] = 80;
+  as_rlo[16] = 80; as_rlo[17] = 40; as_rlo[18] = 150; as_rlo[19] = 300; as_rlo[20] = 60; as_rlo[21] = 60; as_rlo[22] = 40; as_rlo[23] = 30;
+  as_rlo[24] = 40;
+  as_rhi[0] = 6000; as_rhi[1] = 8000; as_rhi[2] = 1000; as_rhi[3] = 8000; as_rhi[4] = 0; as_rhi[5] = 6000; as_rhi[6] = 8000; as_rhi[7] = 6000;
+  as_rhi[8] = 6000; as_rhi[9] = 5000; as_rhi[10] = 8000; as_rhi[11] = 8000; as_rhi[12] = 8000; as_rhi[13] = 8000; as_rhi[14] = 8000; as_rhi[15] = 8000;
+  as_rhi[16] = 8000; as_rhi[17] = 500; as_rhi[18] = 8000; as_rhi[19] = 10000; as_rhi[20] = 8000; as_rhi[21] = 8000; as_rhi[22] = 1000; as_rhi[23] = 800;
+  as_rhi[24] = 1200;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
   as_k = 0.6; as_dead = 1.5; as_cut = -6; as_boost = 4;
-  as_rlo = 104; as_rhi = 112;
-  as_rlo[0] = 150; as_rlo[1] = 60; as_rlo[2] = 40; as_rlo[3] = 80; as_rlo[4] = 0;
-  as_rhi[0] = 6000; as_rhi[1] = 8000; as_rhi[2] = 1000; as_rhi[3] = 8000; as_rhi[4] = 0;
   as_rdb = 4; as_rdead = 2; as_rk = 0.7; as_rmax = 6; as_rq = 4.3;
   as_sib_thr = 9; as_sib_scale = 0.5;
   // END tables
@@ -355,7 +401,8 @@ out_pin:Right
   ae_nwmax = 320;
   al_base = 25000;
   al_setup();
-  freembuf(al_base + al_size);
+  ae_rref = as_end;
+  freembuf(max(al_base + al_size, as_end + 8));
   ae_f = 200; ae_c0 = 240; ae_c1 = 280; ae_c2 = 320; ae_z1 = 360; ae_z2 = 400;
   ae_wa = 440; ae_acc = 480; ae_dev = 520;
   ae_k = 0;
@@ -375,6 +422,8 @@ out_pin:Right
   memset(ae_st, 0, 4 * ae_ns);
   ae_on = 0;
   ae_prev = 0;
+  ae_ref = 0;
+  ae_rprev = 0;
 
   // a third-octave RBJ band-pass, its bandwidth set in the digital domain (no warping)
   function ae_band(i) local(w, x, al)
@@ -502,7 +551,7 @@ out_pin:Right
   // the correction of region r: measured deviation d against the source's reference
   function ae_corr(r, d) local(x, c)
   (
-    x = d - as_sref[ae_src * 5 + r];
+    x = d - (ae_uref ? ae_rref[r] : as_sref[ae_sx * 5 + r]);
     c = abs(x) > as_dead ? -as_k * (x - sign(x) * as_dead) : 0;
     c = max(as_cut, min(as_boost, c));
     r == 1 ? c = min(0, c);
@@ -514,21 +563,28 @@ out_pin:Right
   (
     f = ae_rf[j];
     x = ae_rx[j];
-    f > 0 && f >= as_rlo[ae_src] && f <= as_rhi[ae_src] ?
+    f > 0 && f >= as_rlo[ae_sx] && f <= as_rhi[ae_sx] ?
       -amt * max(0, min(as_rmax, as_rk * (x - as_rdead))) : 0;
   );
 
   function update() local(lr, amt, i, sw, sh, w, db, r, nb, g)
   (
-    ae_src = slider2;
-    ae_tgt = slider3;
+    // since 4.3 Extra Target and Source Detail, when set, stand in for Target and Source: ae_sx picks
+    // the table entries, ae_src stays the source it belongs to
+    ae_sx = slider30 >= 1 ? as_ns - 1 + slider30 : slider2;
+    ae_src = as_par[ae_sx];
+    ae_tgt = slider29 >= 1 ? as_nt - 1 + slider29 : slider3;
     lr = slider9 >= 0.5;
     amt = slider4 / 100;
     ae_mreg[0] = slider10; ae_mreg[1] = slider11; ae_mreg[2] = slider13;
     ae_mreg[3] = slider14; ae_mreg[4] = slider15;
+    // since 4.3 Use Reference: the learned reference's region levels are the target, in place of the
+    // source's and the target's own (the target's filters stay)
+    ae_uref = slider32 >= 0.5 && slider33 >= 0.5;
+    ae_rref[0] = slider34; ae_rref[1] = slider35; ae_rref[2] = slider36; ae_rref[3] = slider37; ae_rref[4] = slider38;
     i = 0;
     loop(5,
-      ae_g[i] = amt * max(as_cut, min(as_boost, as_flav[ae_tgt * 5 + i] + (lr ? ae_corr(i, ae_mreg[i]) : 0)));
+      ae_g[i] = amt * max(as_cut, min(as_boost, (ae_uref ? 0 : as_flav[ae_tgt * 5 + i]) + (lr ? ae_corr(i, ae_mreg[i]) : 0)));
       i += 1;
     );
     // a sibilant vocal: less presence and air boost
@@ -541,7 +597,7 @@ out_pin:Right
     ae_g[4] += slider7;
     // high-pass: the learned one (inside the source's range) and the target's, the higher wins;
     // with a clear pitch on Vocal, Bass or Instrument it follows the low pitch
-    ae_hp = lr ? max(as_shpl[ae_src], min(as_shph[ae_src],
+    ae_hp = lr ? max(as_shpl[ae_sx], min(as_shph[ae_sx],
       slider19 >= 30 && slider21 > 0 && (ae_src == 0 || ae_src == 2 || ae_src == 3) ? 0.75 * slider21 : 0.7 * slider16)) : 0;
     ae_hp <= 20 ? ae_hp = 0;
     ae_hp = max(ae_hp, as_thp[ae_tgt]);
@@ -674,39 +730,66 @@ out_pin:Right
       ae_dev[i] -= s;
       i += 1;
     );
-    slider10 = ae_round(max(-24, min(24, ae_region(4, 7))));
-    // mud: the loudest band of 200-500 Hz and its two neighbours (a resonance, not the average)
-    mx = 9;
-    i = 10;
-    loop(4,
-      i < ae_nv && ae_dev[i] > ae_dev[mx] ? mx = i;
-      i += 1;
+    // Learn Reference (since 4.3): only the region levels, kept as the reference; nothing else changes
+    ae_ref ? (
+      slider34 = ae_round(max(-24, min(24, ae_region(4, 7))));
+      mx = 9;
+      i = 10;
+      loop(4,
+        i < ae_nv && ae_dev[i] > ae_dev[mx] ? mx = i;
+        i += 1;
+      );
+      slider35 = ae_round(max(-24, min(24, ae_region(max(9, mx - 1), min(13, mx + 1)))));
+      slider36 = ae_round(max(-24, min(24, ae_region(15, 18))));
+      slider37 = ae_round(max(-24, min(24, ae_region(19, 23))));
+      slider38 = ae_round(max(-24, min(24, ae_region(25, 28))));
+      slider33 = 1;
+      slider32 = 1;
+      slider31 = 0;
+      ae_on = 0;
+      ae_ref = 0;
+      sliderchange(slider31); sliderchange(slider32); sliderchange(slider33); sliderchange(slider34);
+      sliderchange(slider35); sliderchange(slider36); sliderchange(slider37); sliderchange(slider38);
+      update();
+    ) : (
+      slider10 = ae_round(max(-24, min(24, ae_region(4, 7))));
+      // mud: the loudest band of 200-500 Hz and its two neighbours (a resonance, not the average)
+      mx = 9;
+      i = 10;
+      loop(4,
+        i < ae_nv && ae_dev[i] > ae_dev[mx] ? mx = i;
+        i += 1;
+      );
+      slider11 = ae_round(max(-24, min(24, ae_region(max(9, mx - 1), min(13, mx + 1)))));
+      slider12 = max(200, min(500, floor(ae_f[mx] + 0.5)));
+      slider13 = ae_round(max(-24, min(24, ae_region(15, 18))));
+      slider14 = ae_round(max(-24, min(24, ae_region(19, 23))));
+      slider15 = ae_round(max(-24, min(24, ae_region(25, 28))));
+      slider16 = max(20, min(500, floor(ae_f[lo] + 0.5)));
+      // the shared analysis
+      slider18 = al_src;
+      slider19 = floor(100 * al_voiced + 0.5);
+      slider20 = max(0, min(1000, floor(al_f0 + 0.5)));
+      slider21 = max(0, min(1000, floor(al_f0lo + 0.5)));
+      slider22 = ae_round(max(0, min(30, al_sib)));
+      ae_resonances();
+      // Auto Source; a Source Detail of another source goes back to General
+      slider17 >= 0.5 ? (
+        slider2 = al_src;
+        slider30 >= 1 && as_par[as_ns - 1 + slider30] != al_src ? slider30 = 0;
+      );
+      slider9 = 1;
+      slider1 = 0;
+      ae_on = 0;
+      ae_prev = 0;
+      sliderchange(slider1); sliderchange(slider2); sliderchange(slider30); sliderchange(slider9); sliderchange(slider10);
+      sliderchange(slider11); sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+      sliderchange(slider15); sliderchange(slider16); sliderchange(slider18); sliderchange(slider19);
+      sliderchange(slider20); sliderchange(slider21); sliderchange(slider22); sliderchange(slider23);
+      sliderchange(slider24); sliderchange(slider25); sliderchange(slider26); sliderchange(slider27);
+      sliderchange(slider28);
+      update();
     );
-    slider11 = ae_round(max(-24, min(24, ae_region(max(9, mx - 1), min(13, mx + 1)))));
-    slider12 = max(200, min(500, floor(ae_f[mx] + 0.5)));
-    slider13 = ae_round(max(-24, min(24, ae_region(15, 18))));
-    slider14 = ae_round(max(-24, min(24, ae_region(19, 23))));
-    slider15 = ae_round(max(-24, min(24, ae_region(25, 28))));
-    slider16 = max(20, min(500, floor(ae_f[lo] + 0.5)));
-    // the shared analysis
-    slider18 = al_src;
-    slider19 = floor(100 * al_voiced + 0.5);
-    slider20 = max(0, min(1000, floor(al_f0 + 0.5)));
-    slider21 = max(0, min(1000, floor(al_f0lo + 0.5)));
-    slider22 = ae_round(max(0, min(30, al_sib)));
-    ae_resonances();
-    slider17 >= 0.5 ? slider2 = al_src;
-    slider9 = 1;
-    slider1 = 0;
-    ae_on = 0;
-    ae_prev = 0;
-    sliderchange(slider1); sliderchange(slider2); sliderchange(slider9); sliderchange(slider10);
-    sliderchange(slider11); sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
-    sliderchange(slider15); sliderchange(slider16); sliderchange(slider18); sliderchange(slider19);
-    sliderchange(slider20); sliderchange(slider21); sliderchange(slider22); sliderchange(slider23);
-    sliderchange(slider24); sliderchange(slider25); sliderchange(slider26); sliderchange(slider27);
-    sliderchange(slider28);
-    update();
   );
 
   ae_mreg = 128; ae_g = 136; ae_used = 144; ae_rf = 188; ae_rx = 192; ae_rg = 196;
@@ -718,16 +801,28 @@ out_pin:Right
 @block
   // Learn turned on starts listening; turned off early, it finishes with what it heard
   // (0.5 s at least) or gives up. Checked per block, however the slider was set.
-  slider1 >= 0.5 && ae_prev < 0.5 ? ae_start();
-  slider1 < 0.5 && ae_on ? (
-    ae_n >= 0.5 * srate ? ae_finish() : ae_on = 0;
+  // Learn Reference (since 4.3) does the same with the reference on pins 3/4; Learn cancels it.
+  slider1 >= 0.5 && ae_prev < 0.5 ? (
+    ae_ref ? ( slider31 = 0; sliderchange(slider31); );
+    ae_ref = 0;
+    ae_start();
+  );
+  slider31 >= 0.5 && ae_rprev < 0.5 && !ae_on ? (
+    ae_ref = 1;
+    ae_start();
+  );
+  (ae_ref ? slider31 : slider1) < 0.5 && ae_on ? (
+    ae_n >= 0.5 * srate ? ae_finish() : ( ae_on = 0; ae_ref = 0; );
   );
   ae_prev = slider1 >= 0.5 ? 1 : 0;
+  ae_rprev = slider31 >= 0.5 ? 1 : 0;
 
 @sample
   ae_on ? (
-    al_sample(spl0, spl1);
-    ae_m = (spl0 + spl1) * 0.5;
+    // Learn listens to the track, Learn Reference to pins 3/4
+    ae_ref ? ( ae_a = spl2; ae_b = spl3; ) : ( ae_a = spl0; ae_b = spl1; );
+    al_sample(ae_a, ae_b);
+    ae_m = (ae_a + ae_b) * 0.5;
     ae_k = 0;
     loop(ae_nv,
       ae_y = ae_c0[ae_k] * ae_m + ae_z1[ae_k];

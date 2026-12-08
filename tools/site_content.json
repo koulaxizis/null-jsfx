@@ -101,7 +101,14 @@
       "Hidden: the source the last Learn suggested.",
       "Hidden: the share of the heard windows with a clear pitch, in % (-1 = learned before 4.3).",
       "Hidden: the median pitch Learn heard (0 = none).",
-      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)."
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook (loudness toward the ACX range, -20.5), Broadcast (-23 LUFS) or Streaming (-14 LUFS).",
+      "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's crest factor; with Use Reference the loud parts are compressed until the track's is the same (1-12 dB).",
+      "Hidden: the reference's integrated loudness; with Use Reference Output aims at it."
     ],
     "uses": [
       "A first compressor on a vocal without knowing the settings",
@@ -133,7 +140,13 @@
       "Hidden: the source the last Learn suggested.",
       "Hidden: the share of the heard windows with a clear pitch, in % (-1 = learned before 4.3).",
       "Hidden: the median pitch Learn heard (0 = none).",
-      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)."
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's brightness; with Use Reference the echoes are as bright as the reference."
     ],
     "uses": [
       "A tempo-synced vocal echo without knowing the settings",
@@ -175,7 +188,17 @@
       "Hidden: the second resonance (0 = none).",
       "Hidden: how far the second resonance stands over its neighbours, in dB.",
       "Hidden: the third resonance (0 = none).",
-      "Hidden: how far the third resonance stands over its neighbours, in dB."
+      "Hidden: how far the third resonance stands over its neighbours, in dB.",
+      "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's low region, in dB against the reference slope.",
+      "Hidden: the reference's mud region.",
+      "Hidden: the reference's honk region.",
+      "Hidden: the reference's presence region.",
+      "Hidden: the reference's air region."
     ],
     "uses": [
       "A first EQ on a vocal without knowing where to cut",
@@ -207,7 +230,13 @@
       "Hidden: the source the last Learn suggested.",
       "Hidden: the share of the heard windows with a clear pitch, in % (-1 = learned before 4.3).",
       "Hidden: the median pitch Learn heard (0 = none).",
-      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)."
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's brightness; with Use Reference the tail is as bright as the reference."
     ],
     "uses": [
       "A first reverb on a vocal without knowing the settings",
