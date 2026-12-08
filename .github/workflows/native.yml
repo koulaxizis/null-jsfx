@@ -515,7 +515,9 @@ jobs:
         run: |
           curl -sSfL -o pluginval.zip \
             "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL_TAG/pluginval_${{ matrix.name }}.zip"
-          echo "${{ matrix.pluginval_sha256 }}  pluginval.zip" | shasum -a 256 -c -
+          # sha256sum on Linux and Windows (Git Bash), shasum on macOS
+          if command -v sha256sum >/dev/null; then sum=(sha256sum); else sum=(shasum -a 256); fi
+          echo "${{ matrix.pluginval_sha256 }}  pluginval.zip" | "${sum[@]}" -c -
           mkdir -p validators
           if [ "$RUNNER_OS" = macOS ]; then
             # an app bundle: ditto keeps its links and modes, which Python's zipfile drops
