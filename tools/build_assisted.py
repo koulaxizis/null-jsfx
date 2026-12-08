@@ -35,7 +35,8 @@ JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
 PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay",
            "assisted_deesser": "deesser", "assisted_gate": "gate",
-           "assisted_limiter": "limiter"}
+           "assisted_limiter": "limiter", "assisted_width": "width",
+           "assisted_saturation": "saturation"}
 
 # Assisted Reverb and Delay: (EEL2 table, C++ array, JSON key, "t" per target / "s" per source),
 # one table every 8 slots from 0; then (EEL2 scalar, C++ constant, JSON key[, index])
@@ -62,6 +63,11 @@ FX_TABLES = {
     # ("L": per loudness target, in the loudness order: "@lufs" its loudness, "@tp" its ceiling)
     "limiter": [("as_lufs", "kLmLufs", "@lufs", "L"), ("as_tp", "kLmCeiling", "@tp", "L"),
                 ("as_rel", "kLmRelease", "release", "s")],
+    "width": [("as_mono", "kWdMono", "mono", "s"), ("as_boost", "kWdMaxBoost", "max_boost", "s"),
+              ("as_mid", "kWdMid", "mid", "t"), ("as_high", "kWdHigh", "high", "t")],
+    "saturation": [("as_drive", "kStDrive", "drive", "t"), ("as_bias", "kStBias", "bias", "t"),
+                   ("as_tilt", "kStTilt", "tilt", "t"), ("as_mixm", "kStMixMul", "mix_mul", "t"),
+                   ("as_drm", "kStDriveMul", "drive_mul", "s"), ("as_mix", "kStMix", "mix", "s")],
 }
 FX_SCALARS = {
     "reverb": [("as_dec_on", "kRvDecayOnsets", "decay_onsets"), ("as_dec_min", "kRvDecayMin", "decay_min"),
@@ -80,6 +86,14 @@ FX_SCALARS = {
              ("as_r_lo", "kGtReleaseMin", "rel_min")],
     "limiter": [("as_g_lo", "kLmGainMin", "gain_range", 0), ("as_g_hi", "kLmGainMax", "gain_range", 1),
                 ("as_look", "kLmLookaheadMs", "lookahead_ms")],
+    "width": [("as_split", "kWdHighSplit", "high_split"), ("as_cut", "kWdMaxCut", "max_cut"),
+              ("as_monosm", "kWdMonoSm", "mono_sm"), ("as_corr", "kWdMinCorr", "min_corr")],
+    "saturation": [("as_stage", "kStStageRef", "stage_ref"), ("as_stmax", "kStStageMax", "stage_max"),
+                   ("as_cref", "kStCrestRef", "crest_ref"), ("as_ck", "kStCrestK", "crest_k"),
+                   ("as_bref", "kStBrightRef", "bright_ref"), ("as_bk", "kStBrightK", "bright_k"),
+                   ("as_tmax", "kStTiltMax", "tilt_max"), ("as_thz", "kStTiltHz", "tilt_hz"),
+                   ("as_dchz", "kStDcHz", "dc_hz"), ("as_d_lo", "kStDriveMin", "drive_range", 0),
+                   ("as_d_hi", "kStDriveMax", "drive_range", 1)],
 }
 # plugins whose Target lists the loudness targets, without Extra Target (since 4.3)
 LOUDNESS_TARGETS = {"limiter"}
@@ -169,7 +183,8 @@ def cpp_fx(d, kind):
     for s in FX_SCALARS[kind]:
         out.append(f"inline constexpr double {s[1]} = {num(fx_scalar(d, kind, s))};")
     return out
-NAMES = {"deesser": "De-Esser", "gate": "Gate", "limiter": "Limiter"}
+NAMES = {"deesser": "De-Esser", "gate": "Gate", "limiter": "Limiter", "width": "Width",
+         "saturation": "Saturation"}
 # Assisted EQ keeps its tables from here (its own memory below 1000 is full)
 EQ_BASE = 30000
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"

@@ -269,6 +269,63 @@
     {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18}
    ]
   },
+  "assisted_saturation": {
+   "clap": "tech.nulljsfx.assisted_saturation", "name": "Assisted Saturation",
+   "states": [],
+   "params": [
+    {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 4, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
+    {"symbol": "target", "name": "Target", "min": 0, "max": 6, "def": 0, "int": true, "enums": ["Natural", "Warm", "Bright", "Punchy", "Radio", "Podcast", "Lo-Fi"]},
+    {"symbol": "amount", "name": "Amount", "min": 0, "max": 150, "def": 100, "int": true},
+    {"symbol": "drive_trim", "name": "Drive Trim", "min": -12, "max": 12, "def": 0},
+    {"symbol": "tone_trim", "name": "Tone Trim", "min": -6, "max": 6, "def": 0},
+    {"symbol": "mix_trim", "name": "Mix Trim", "min": -50, "max": 50, "def": 0, "int": true},
+    {"symbol": "listen", "name": "Listen", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Output", "Harmonics"]},
+    {"symbol": "output", "name": "Output", "min": -12, "max": 12, "def": 0},
+    {"symbol": "learned", "name": "Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "learned_level", "name": "Learned Level", "min": -60, "max": 0, "def": -18},
+    {"symbol": "learned_crest", "name": "Learned Crest", "min": 0, "max": 30, "def": 12},
+    {"symbol": "learned_brightness", "name": "Learned Brightness", "min": -60, "max": 0, "def": -20},
+    {"symbol": "auto_source", "name": "Auto Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "learned_source", "name": "Learned Source", "min": 0, "max": 4, "def": 4, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
+    {"symbol": "learned_voiced", "name": "Learned Voiced", "min": -1, "max": 100, "def": -1, "int": true},
+    {"symbol": "learned_pitch", "name": "Learned Pitch", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]}
+   ]
+  },
+  "assisted_width": {
+   "clap": "tech.nulljsfx.assisted_width", "name": "Assisted Width",
+   "states": [],
+   "params": [
+    {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 4, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
+    {"symbol": "target", "name": "Target", "min": 0, "max": 6, "def": 0, "int": true, "enums": ["Natural", "Warm", "Bright", "Punchy", "Radio", "Podcast", "Lo-Fi"]},
+    {"symbol": "amount", "name": "Amount", "min": 0, "max": 150, "def": 100, "int": true},
+    {"symbol": "width_trim", "name": "Width Trim", "min": -6, "max": 6, "def": 0},
+    {"symbol": "mono_trim", "name": "Mono Trim", "min": -2, "max": 2, "def": 0},
+    {"symbol": "listen", "name": "Listen", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "Side"]},
+    {"symbol": "output", "name": "Output", "min": -12, "max": 12, "def": 0},
+    {"symbol": "learned", "name": "Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "learned_low", "name": "Learned Low", "min": -60, "max": 12, "def": -20},
+    {"symbol": "learned_mid", "name": "Learned Mid", "min": -60, "max": 12, "def": -12},
+    {"symbol": "learned_high", "name": "Learned High", "min": -60, "max": 12, "def": -9},
+    {"symbol": "learned_correlation", "name": "Learned Correlation", "min": -1, "max": 1, "def": 0.7},
+    {"symbol": "auto_source", "name": "Auto Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "learned_source", "name": "Learned Source", "min": 0, "max": 4, "def": 4, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
+    {"symbol": "learned_voiced", "name": "Learned Voiced", "min": -1, "max": 100, "def": -1, "int": true},
+    {"symbol": "learned_pitch", "name": "Learned Pitch", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]},
+    {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "reference_mid", "name": "Reference Mid", "min": -60, "max": 12, "def": -9},
+    {"symbol": "reference_high", "name": "Reference High", "min": -60, "max": 12, "def": -6}
+   ]
+  },
   "auto_leveler": {
    "clap": "tech.nulljsfx.auto_leveler", "name": "Auto-Leveler",
    "states": [],

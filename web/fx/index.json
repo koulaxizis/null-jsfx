@@ -2029,7 +2029,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 21,
-   "bytes": 124742
+   "bytes": 127409
   },
   {
    "id": "assisted_reverb",
@@ -2044,6 +2044,34 @@
    "outs": 2,
    "sliders": 24,
    "bytes": 183229
+  },
+  {
+   "id": "assisted_saturation",
+   "name": "Assisted Saturation",
+   "category": "Assisted",
+   "tags": "saturation saturator drive warmth harmonics tape tube soft clip assisted learn assistant auto mix master gui",
+   "gfx": [
+    480,
+    400
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 20,
+   "bytes": 131752
+  },
+  {
+   "id": "assisted_width",
+   "name": "Assisted Width",
+   "category": "Assisted",
+   "tags": "stereo width imager widener mid side mono bass assisted learn assistant auto mix master reference gui",
+   "gfx": [
+    480,
+    480
+   ],
+   "ins": 4,
+   "outs": 2,
+   "sliders": 25,
+   "bytes": 142634
   }
  ],
  "instruments": [

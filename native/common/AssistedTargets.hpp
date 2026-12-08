@@ -169,6 +169,35 @@ inline constexpr double kLmGainMin = -24;
 inline constexpr double kLmGainMax = 12;
 inline constexpr double kLmLookaheadMs = 2;
 
+// Assisted Width
+inline constexpr double kWdMono[25] = { 150, 120, 200, 150, 120, 150, 150, 150, 150, 150, 120, 150, 150, 100, 150, 100, 150, 150, 120, 100, 120, 120, 250, 250, 250 };
+inline constexpr double kWdMaxBoost[25] = { 3, 6, 2, 6, 4, 3, 3, 3, 6, 1, 6, 6, 6, 8, 6, 6, 6, 0, 2, 6, 6, 6, 2, 2, 2 };
+inline constexpr double kWdMid[14] = { -9, -10, -9, -12, -20, -30, -14, -8, -12, -7, -11, -30, -16, -8 };
+inline constexpr double kWdHigh[14] = { -6, -9, -3, -8, -18, -30, -12, -2, -10, -4, -10, -30, -14, -5 };
+inline constexpr double kWdHighSplit = 4000;
+inline constexpr double kWdMaxCut = 12;
+inline constexpr double kWdMonoSm = -30;
+inline constexpr double kWdMinCorr = 0.2;
+
+// Assisted Saturation
+inline constexpr double kStDrive[14] = { 6, 9, 6, 8, 12, 3, 16, 4, 12, 7, 8, 2, 6, 4 };
+inline constexpr double kStBias[14] = { 0.05, 0.2, 0, 0.08, 0.1, 0.05, 0.3, 0, 0.25, 0.03, 0.15, 0.05, 0.05, 0.03 };
+inline constexpr double kStTilt[14] = { 0, -3, 3, 1, 2, 0, -5, 4, -3, 1.5, -4, -1, 1, 0.5 };
+inline constexpr double kStMixMul[14] = { 1, 1, 1, 1, 1.2, 0.6, 1.3, 0.8, 1.1, 0.9, 1, 0.5, 0.9, 0.8 };
+inline constexpr double kStDriveMul[25] = { 0.8, 1, 1.2, 1, 0.6, 0.8, 0.8, 0.9, 0.9, 0.5, 1, 1.2, 1, 1.1, 1, 1, 1, 1.2, 1.1, 0.7, 0.9, 1, 1.2, 1.3, 1.2 };
+inline constexpr double kStMix[25] = { 0.5, 0.6, 0.7, 0.7, 0.4, 0.5, 0.5, 0.5, 0.6, 0.4, 0.7, 0.8, 0.7, 0.7, 0.7, 0.7, 0.7, 0.6, 0.6, 0.4, 0.6, 0.6, 0.7, 0.8, 0.7 };
+inline constexpr double kStStageRef = -14;
+inline constexpr double kStStageMax = 24;
+inline constexpr double kStCrestRef = 10;
+inline constexpr double kStCrestK = 0.5;
+inline constexpr double kStBrightRef = -20;
+inline constexpr double kStBrightK = 0.3;
+inline constexpr double kStTiltMax = 6;
+inline constexpr double kStTiltHz = 800;
+inline constexpr double kStDcHz = 10;
+inline constexpr double kStDriveMin = -12;
+inline constexpr double kStDriveMax = 24;
+
 // shared loudness targets ("loudness"; the order is append-only): Streaming, Apple, Podcast, Broadcast, Club, CD
 inline constexpr int kLoudnessTargets = 6;
 inline constexpr double kLoudnessLufs[6] = { -14, -16, -16, -23, -9, -10 };

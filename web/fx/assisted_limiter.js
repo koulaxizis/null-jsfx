@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"assisted_limiter","name":"Assisted Limiter","desc":"NULL Assisted Limiter GFX","category":"Assisted","tags":"limiter loudness lufs true peak mastering streaming podcast broadcast acx assisted learn assistant auto gui","sliders":[{"i":1,"name":"Learn","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":2,"name":"Source","def":4,"min":0,"max":4,"inc":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},{"i":3,"name":"Target","def":0,"min":0,"max":6,"inc":1,"enums":["Streaming","Apple","Podcast","Broadcast","Club","CD","ACX"],"hidden":true},{"i":4,"name":"Amount (%)","def":100,"min":0,"max":100,"inc":1,"hidden":true},{"i":5,"name":"Loudness Trim (dB)","def":0,"min":-6,"max":6,"inc":0.1,"hidden":true},{"i":6,"name":"Ceiling Trim (dB)","def":0,"min":-6,"max":0,"inc":0.1,"hidden":true},{"i":7,"name":"Release Trim","def":0,"min":-2,"max":2,"inc":0.1,"hidden":true},{"i":8,"name":"Listen","def":0,"min":0,"max":1,"inc":1,"enums":["Output","Delta"],"hidden":true},{"i":9,"name":"Learned","def":0,"min":0,"max":1,"inc":1,"enums":["No","Yes"],"hidden":true},{"i":10,"name":"Learned Loudness (LUFS)","def":-23,"min":-70,"max":0,"inc":0.1,"hidden":true},{"i":11,"name":"Learned True Peak (dBTP)","def":-6,"min":-70,"max":12,"inc":0.1,"hidden":true},{"i":12,"name":"Auto Source","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":13,"name":"Learned Source","def":4,"min":0,"max":4,"inc":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},{"i":14,"name":"Learned Voiced (%)","def":-1,"min":-1,"max":100,"inc":1,"hidden":true},{"i":15,"name":"Learned Pitch (Hz)","def":0,"min":0,"max":1000,"inc":1,"hidden":true},{"i":16,"name":"Learned Pitch Low (Hz)","def":0,"min":0,"max":1000,"inc":1,"hidden":true},{"i":17,"name":"Source Detail","def":0,"min":0,"max":20,"inc":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"],"hidden":true},{"i":18,"name":"Learn Reference","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":19,"name":"Use Reference","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":20,"name":"Reference Learned","def":0,"min":0,"max":1,"inc":1,"enums":["No","Yes"],"hidden":true},{"i":21,"name":"Reference Loudness (LUFS)","def":-14,"min":-70,"max":0,"inc":0.1,"hidden":true}],"inPins":["Left","Right","Sidechain Left","Sidechain Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":480},"usesRand":true,"usesFile":false};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","ASSISTED LIMITER","ASSISTED","%d","IN","OUT","LISTENING TO THE REFERENCE","LISTENING","LEARNED","NOT LEARNED","HEARD %s","VOCAL","DRUMS","BASS","INSTR.","MIX","%d of 15 s","TARGET %.1f LUFS%s   CEILING %.1f dBTP"," (REF)","HEARD %.1f LUFS   PEAK %.1f dBTP","GAIN %+.1f dB   RELEASE %d ms","LEARN SETS THE GAIN","RELEASE %d ms","LIMIT","LEARN","OFF|ON","SOURCE","VOCAL|DRUMS|BASS|INSTR.|MIX","DETAIL","GENERAL|MALE VOX|FEMALE VOX|RAP|BACKING|SPEECH|AC. GUITAR|EL. GUITAR|PIANO/KEYS|PAD|LEAD|STRINGS|BRASS/WIND|KICK|SNARE|OVERHEADS|FULL KIT|PERC.|EL. BASS|808 BASS|UPRIGHT","AUTO","TARGET","STREAMING|APPLE|PODCAST|BROADCAST|CLUB|CD|ACX","%d%%","AMOUNT","%+.1f dB","LOUDNESS","CEILING","%+.1f","RELEASE","LISTEN","OUTPUT|DELTA","LEARN REF","USE REF","Default","Streaming Master","Apple Music Master","Club Master","CD Master","Broadcast Mix","Gentle Streaming","Loud Streaming","Safe Ceiling","Podcast Voice","Podcast Mix","Audiobook ACX","Broadcast Voice","Vocal Stem","Drum Bus","Bass Stem","Instrument Bus","Fast Release","Slow Release","Match a Reference","Learn and Set Source","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","ASSISTED LIMITER","ASSISTED","%d","IN","OUT","LISTENING TO THE REFERENCE","LISTENING","LEARNED","NOT LEARNED","HEARD %s","VOCAL","DRUMS","BASS","INSTR.","MIX","%d of 15 s","TARGET %.1f LUFS%s   CEILING %.1f dBTP"," (REF)","HEARD %.1f LUFS   PEAK %.1f dBTP","GAIN %+.1f dB   RELEASE %d ms","LEARN SETS THE GAIN","RELEASE %d ms","LIMIT","LEARN","OFF|ON","SOURCE","VOCAL|DRUMS|BASS|INSTR.|MIX","DETAIL","GENERAL|MALE VOX|FEMALE VOX|RAP|BACKING|SPEECH|AC. GUITAR|EL. GUITAR|PIANO/KEYS|PAD|LEAD|STRINGS|BRASS/WIND|KICK|SNARE|OVERHEADS|FULL KIT|PERC.|EL. BASS|808 BASS|UPRIGHT","AUTO","TARGET","STREAMING|APPLE|PODCAST|BROADCAST|CLUB|CD|ACX","%d%%","AMOUNT","%+.1f dB","LOUDNESS","CEILING","%+.1f","RELEASE","LISTEN","OUTPUT|DELTA","LEARN REF","USE REF","Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5","What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own release","The loudness target: Streaming (-14 LUFS), Apple (-16), Podcast (-16), Broadcast (-23), Club (-9), CD","How much of the gain toward the target it applies, 0-100%","A louder (+) or quieter (-) target, in dB","A lower ceiling than the target's, in dB","Longer (+) or shorter (-) release: +1 doubles it, -1 halves it","Delta: hear only what the limiter takes away","Hidden: whether Learn has run. Saved with the project. Before Learn the limiter only guards the ceiling","Hidden: the learned integrated loudness (BS.1770)","Hidden: the learned true peak","On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by","Hidden: the source the last Learn suggested","Hidden: the share of the heard windows with a clear pitch, in %","Hidden: the median pitch Learn heard (0 = none)","Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)","What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit","Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the","On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used","Hidden: whether Learn Reference has run. Saved with the project","Hidden: the reference's integrated loudness","Default","Streaming Master","Apple Music Master","Club Master","CD Master","Broadcast Mix","Gentle Streaming","Loud Streaming","Safe Ceiling","Podcast Voice","Podcast Mix","Audiobook ACX","Broadcast Voice","Vocal Stem","Drum Bus","Bass Stem","Instrument Bus","Fast Release","Slow Release","Match a Reference","Learn and Set Source","CUSTOM"];
 FX.live = ["gain","lm_on","lm_ref","slider10","slider11","slider13","slider14","slider17","slider19","slider2","slider20","slider21","slider9"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","as_lufs","as_tp","as_rel","as_par","as_nt","as_ns","as_end","as_g_lo","as_g_hi","as_look","al_rel","al_yth","al_cons_hi","al_dr_crest","al_dr_onr","al_dr_voiced","al_dr_spread","al_dr_hspread","al_dr_high","al_hs_floor","al_bs_low","al_bs_high","al_bs_voiced","al_vo_voiced","al_vo_cons","al_vo_low","al_mx_low","al_mx_high","al_mx_voiced","lm_kc","lm_kp","lm_nkh","lm_sub","al_base","__l1.w","__l1.al","__l1.cs","al_nwmax","al_lv","al_cr","al_lo","al_hi","al_f0s","al_hist","al_buf","al_dif","al_size","srate","al_dec","al_fsd","al_db0","al_db1","al_db2","al_da1","al_da2","al_lb0","al_lb1","al_lb2","al_la1","al_la2","al_hb0","al_hb1","al_hb2","al_ha1","al_ha2","al_ef","al_es","lm_on","lm_ref","lm_prev","lm_rprev","lm_k","lm_vh","lm_vb","lm_q","lm_a0","lm_b0","lm_b1","lm_b2","lm_a1","lm_a2","lm_c0","lm_c1","lm_c2","max_look","buf_l","buf_r","tp_c","tp_xl","tp_xr","wpos","hold_val","hold_cnt","gain","peak","pdc_bot_ch","pdc_top_ch","tp_i","tp_w","__l2.amt","__l2.lt","slider17","slider2","lm_src","slider3","lm_tgt","slider4","slider19","slider20","lm_uref","slider21","slider5","lm_lt","slider6","lm_cdb","slider9","slider10","lm_gain","lm_thr","slider7","lm_rel","ceiling","drive","look","slider8","delta","pdc_delay","rel","__l4.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","slider18","lm_sublen","lm_z4l","lm_z3l","lm_z2l","lm_z1l","lm_z4r","lm_z3r","lm_z2r","lm_z1r","lm_kacc","lm_kn","lm_ksubs","lm_kw","lm_tpm","al_win","al_nw","al_wh","al_wl","al_wm","al_wpk","al_wp","al_wn","al_bn","al_ph","al_z8","al_z7","al_z6","al_z5","al_z4","al_z3","al_z2","al_z1","al_fs","al_ff","al_t","al_last","al_ons","__l11.p","__l11.c","__l11.g","__l11.lo","__l11.i","__l11.l","slider11","__l13.g","__l13.i","__l13.k","__l13.v","__l13.sh","__l13.f","__l13.mean","__l13.lo","__l13.hi","__l14.i","__l15.c","__l15.i","__l15.r","al_cons","al_crest","al_high","al_low","al_voiced","al_onr","al_pspread","al_f0lo","al_f0","al_sib","al_hspread","al_src","slider13","slider14","slider15","slider16","slider12","spl2","lm_a","spl3","lm_b","spl0","spl1","__l16.m","__l16.y","__l16.x","__l17.r","__l18.n","__l18.tmax","__l18.tmin","__l18.w","__l18.t","__l18.j","__l18.s","__l18.d","__l18.sum","__l18.found","__l18.best","__l18.a","__l18.b","__l18.c","__l18.den","__l18.off","lm_y","lm_kl","lm_kr","lm_bp","lm_bl","lm_bi","in_l","in_r","__l20.pk","__l20.ph","__l20.al","__l20.ar","__l20.j","target","rpos","__l21.h","__l21.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l25.px","__l25.py","__l25.sz","__l25.k","__l25.n","__l25.th","__l25.i","__l29.w","__l29.h","gfx_texth","__l30.n","__l30.i","__l30.w","__l30.cw","__l30.chh","__l30.tr","gfx_x","gfx_y","__l31.r","__l32.hover","mouse_x","mouse_y","__l33.cx","__l34.y0","__l34.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","__l38.i","__l38.xx","__l38.yy","dg_i","__l39.w","__l39.h","dg_y0","dg_y","dg_yy","dg_xx","dg_tx","__l41.bx","__l41.bw","__l41.f","ng_cellx","__l43.cx","__l43.ry","__l43.n","__l43.i","__l43.p","__l43.q","__l43.cur","__l43.pw","__l43.hover","__l43.nv","__l43.tw","__l43.th","ng_drag","__l45.changed","__l47.i","__l48.cx","__l48.ry","__l48.v","__l48.hover","__l48.nv","ng_drag_val","__l49.kx","__l49.ky","__l49.kr","__l49.tr","__l49.amax","__l49.ang","__l49.a0","__l49.hover","__l49.i","__l49.n","__l49.px1","__l49.py1","__l49.px2","__l49.py2","__l49.k","__l49.dx","__l49.dy","__l50.k","__l50.n","__l51.sens","__l51.nv","__l51.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l53.i","__l55.s","__l57.ch","__l58.i","__l58.m","__l59.i","__l60.i","__l62.i","__l62.j","__l62.v","__l64.k","__l64.j","__l64.lo","__l64.hi","__l64.st","__l64.lg","__l64.t","__l64.v","__l66.m","__l68.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l69.x","__l69.y","__l69.hover","__l70.s","samplesblock","num_ch","tempo","play_state","play_position","beat_position","ts_num","ts_denom","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_retina","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -940,7 +940,7 @@ t247 = f70_ng_pre_menu_end();
 } else {
 t247 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f69_ng_preset_name(V[14]) : 10073));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f69_ng_preset_name(V[14]) : 10094));
 }
 function f53_ng_hint(p0_str) {
 var t200;
@@ -955,6 +955,27 @@ return t200;
 }
 function f54_ng_hint_text(p0_i) {
 (V[403] = 10001);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[403] = 10052) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[403] = 10053) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[403] = 10054) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[403] = 10055) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[403] = 10056) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[403] = 10057) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[403] = 10058) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[403] = 10059) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[403] = 10060) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[403] = 10061) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[403] = 10062) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[403] = 10063) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[403] = 10064) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[403] = 10065) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[403] = 10066) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[403] = 10067) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[403] = 10068) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[403] = 10069) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[403] = 10070) : 0);
+(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[403] = 10071) : 0);
+(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[403] = 10072) : 0);
 return V[403];
 }
 function f55_ng_preset_load(p0_p) {
@@ -1722,27 +1743,27 @@ return (R.t((R.t((R.t(V[427]) && R.t(V[298]) ? 1 : 0)) && R.t(V[297]) ? 1 : 0)) 
 }
 function f69_ng_preset_name(p0_p) {
 (V[428] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[428] = 10052) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[428] = 10053) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[428] = 10054) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[428] = 10055) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[428] = 10056) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[428] = 10057) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[428] = 10058) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[428] = 10059) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[428] = 10060) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[428] = 10061) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[428] = 10062) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[428] = 10063) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[428] = 10064) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[428] = 10065) : 0);
-(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[428] = 10066) : 0);
-(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[428] = 10067) : 0);
-(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[428] = 10068) : 0);
-(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[428] = 10069) : 0);
-(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[428] = 10070) : 0);
-(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[428] = 10071) : 0);
-(R.t((R.eq(p0_p, 20) ? 1 : 0)) ? (V[428] = 10072) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[428] = 10073) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[428] = 10074) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[428] = 10075) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[428] = 10076) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[428] = 10077) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[428] = 10078) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[428] = 10079) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[428] = 10080) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[428] = 10081) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[428] = 10082) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[428] = 10083) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[428] = 10084) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[428] = 10085) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[428] = 10086) : 0);
+(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[428] = 10087) : 0);
+(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[428] = 10088) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[428] = 10089) : 0);
+(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[428] = 10090) : 0);
+(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[428] = 10091) : 0);
+(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[428] = 10092) : 0);
+(R.t((R.eq(p0_p, 20) ? 1 : 0)) ? (V[428] = 10093) : 0);
 return V[428];
 }
 function f70_ng_pre_menu_end() {

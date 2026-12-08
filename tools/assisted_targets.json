@@ -186,6 +186,36 @@
     "gain_range": [-24, 12],
     "lookahead_ms": 2
   },
+  "width": {
+    "_doc": "Assisted Width (since 4.3). The side signal (L-R)/2 is split in three bands: low under mono (Hz, per source), mid, and high over high_split (Hz); the mid signal (L+R)/2 is never touched, so the mono sum stays as it is. Learn measures each band's side-to-mid ratio (S/M, dB) over the kept windows and the correlation of L and R. The low side goes down by Amount (100% and more: mono). The mid and high sides move toward the target's S/M (mid, high, dB per target) by Amount, at most max_boost (dB per source) up and max_cut down, plus Width Trim; a band under mono_sm dB (nearly mono) or a correlation under min_corr is never widened. Before Learn only the low band changes. With Use Reference the targets are the reference's S/M.",
+    "mono": {"Vocal": 150, "Drums": 120, "Bass": 200, "Instrument": 150, "Mix": 120, "Kick": 150, "Full Kit": 120, "Overheads": 100, "Electric Bass": 250, "Synth/808 Bass": 250, "Upright Bass": 250, "Synth Pad": 100, "Strings": 100, "Acoustic Guitar": 120},
+    "max_boost": {"Vocal": 3, "Drums": 6, "Bass": 2, "Instrument": 6, "Mix": 4, "Speech": 1, "Backing Vocal": 6, "Synth Pad": 8, "Overheads": 6, "Kick": 0, "Snare": 2},
+    "mid": {"Natural": -9, "Warm": -10, "Bright": -9, "Punchy": -12, "Radio": -20, "Podcast": -30, "Lo-Fi": -14, "Airy": -8, "Vintage": -12, "Modern": -7, "Dark": -11, "Audiobook": -30, "Broadcast": -16, "Streaming": -8},
+    "high": {"Natural": -6, "Warm": -9, "Bright": -3, "Punchy": -8, "Radio": -18, "Podcast": -30, "Lo-Fi": -12, "Airy": -2, "Vintage": -10, "Modern": -4, "Dark": -10, "Audiobook": -30, "Broadcast": -14, "Streaming": -5},
+    "high_split": 4000,
+    "max_cut": 12,
+    "mono_sm": -30,
+    "min_corr": 0.2
+  },
+  "saturation": {
+    "_doc": "Assisted Saturation (since 4.3). The input is staged first: the learned loud level (the power mean of the kept windows, dB) is brought to stage_ref (dBFS RMS), at most stage_max dB up or down. Then drive (dB per target) times drive_mul (per source), less crest_k dB for every dB the learned crest stands over crest_ref (peaky material keeps its transients), all times Amount, plus Drive Trim, within drive_range. The shaper is a soft clip (the Pade form of tanh) with an offset bias (per target: even harmonics, warmth); its small-signal gain is 1, so the level stays where it was until it saturates. A DC blocker at dc_hz follows, then a tilt around tilt_hz: tilt (dB per target), less bright_k dB for every dB the learned brightness (energy share above 5 kHz) stands over bright_ref, within tilt_max, plus Tone Trim. The wet signal is mixed in by mix (per source) times mix_mul (per target) times Amount (at most 100%), plus Mix Trim. Before Learn the default level, crest and brightness are used.",
+    "drive": {"Natural": 6, "Warm": 9, "Bright": 6, "Punchy": 8, "Radio": 12, "Podcast": 3, "Lo-Fi": 16, "Airy": 4, "Vintage": 12, "Modern": 7, "Dark": 8, "Audiobook": 2, "Broadcast": 6, "Streaming": 4},
+    "bias": {"Natural": 0.05, "Warm": 0.2, "Bright": 0, "Punchy": 0.08, "Radio": 0.1, "Podcast": 0.05, "Lo-Fi": 0.3, "Airy": 0, "Vintage": 0.25, "Modern": 0.03, "Dark": 0.15, "Audiobook": 0.05, "Broadcast": 0.05, "Streaming": 0.03},
+    "tilt": {"Natural": 0, "Warm": -3, "Bright": 3, "Punchy": 1, "Radio": 2, "Podcast": 0, "Lo-Fi": -5, "Airy": 4, "Vintage": -3, "Modern": 1.5, "Dark": -4, "Audiobook": -1, "Broadcast": 1, "Streaming": 0.5},
+    "mix_mul": {"Natural": 1, "Warm": 1, "Bright": 1, "Punchy": 1, "Radio": 1.2, "Podcast": 0.6, "Lo-Fi": 1.3, "Airy": 0.8, "Vintage": 1.1, "Modern": 0.9, "Dark": 1, "Audiobook": 0.5, "Broadcast": 0.9, "Streaming": 0.8},
+    "drive_mul": {"Vocal": 0.8, "Drums": 1, "Bass": 1.2, "Instrument": 1, "Mix": 0.6, "Speech": 0.5, "Rap": 0.9, "Backing Vocal": 0.9, "Electric Guitar": 1.2, "Synth Pad": 1.1, "Kick": 1.2, "Snare": 1.1, "Overheads": 0.7, "Full Kit": 0.9, "Synth/808 Bass": 1.3},
+    "mix": {"Vocal": 0.5, "Drums": 0.6, "Bass": 0.7, "Instrument": 0.7, "Mix": 0.4, "Speech": 0.4, "Backing Vocal": 0.6, "Electric Guitar": 0.8, "Kick": 0.6, "Overheads": 0.4, "Synth/808 Bass": 0.8},
+    "stage_ref": -14,
+    "stage_max": 24,
+    "crest_ref": 10,
+    "crest_k": 0.5,
+    "bright_ref": -20,
+    "bright_k": 0.3,
+    "tilt_max": 6,
+    "tilt_hz": 800,
+    "dc_hz": 10,
+    "drive_range": [-12, 24]
+  },
   "loudness": {
     "_doc": "Shared loudness targets (since 4.3): the Assisted plugins and the Rack's Master Assistant read them. lufs: integrated loudness (EBU R128 / ITU-R BS.1770); tp: the true-peak ceiling in dBTP. ACX (audiobooks): RMS between rms_min and rms_max dB, peaks under peak dB, noise floor under floor dB. A per-target value of \"@Name\" elsewhere in this file means this table's lufs for Name (for ACX the middle of its RMS range). order is append-only: a new target goes at its end, so indices never change.",
     "targets": {

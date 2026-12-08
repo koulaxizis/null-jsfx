@@ -3207,6 +3207,7 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_deesser.png',
     studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-deesser/'
   },
   'assisted-delay': {
@@ -3329,6 +3330,7 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_gate.png',
     studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-gate/'
   },
   'assisted-limiter': {
@@ -3363,6 +3365,7 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_limiter.png',
     studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-limiter/'
   },
   'assisted-reverb': {
@@ -3402,6 +3405,79 @@ const guides = {
     video: 'assets/video/assisted_reverb.mp4',
     studio: true,
     page: 'plugins/assisted-reverb/'
+  },
+  'assisted-saturation': {
+    title: 'ASSISTED SATURATION',
+    subtitle: 'Saturation that sets itself, level-safe',
+    category: 'Assisted',
+    sliders: [
+      { name: 'Learn', range: 'Off / On', desc: 'Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores how loud, peaky and bright it is and returns to Off.' },
+      { name: 'Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'What is playing: Vocal, Drums, Bass, Instrument or Mix. Each sets how hard it drives and how much of the saturated signal is mixed in.' },
+      { name: 'Target', range: 'Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi', desc: 'The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets the drive, the colour (even harmonics), the tone and the mix.' },
+      { name: 'Amount', range: '0 to 150%', desc: 'How far it goes, 0-150%: the drive scales with it; the mix grows with it up to 100%. At 0% the signal passes as it is.' },
+      { name: 'Drive Trim', range: '−12 to +12 dB', desc: 'More (+) or less (-) drive on top of the rules, in dB.' },
+      { name: 'Tone Trim', range: '−6 to +6 dB', desc: 'Brighter (+) or darker (-) saturated signal on top of the rules, a tilt around 800 Hz, in dB.' },
+      { name: 'Mix Trim', range: '−50 to +50%', desc: 'More (+) or less (-) of the saturated signal in the mix on top of the rules, in %.' },
+      { name: 'Listen', range: 'Output / Harmonics', desc: 'Harmonics: hear only what the saturation adds (the output less the input).' },
+      { name: 'Output', range: '−12 to +12 dB', desc: 'Level after the saturation.' },
+      { name: 'Learned', range: 'No / Yes', desc: 'Hidden: whether Learn has run. Saved with the project.' },
+      { name: 'Learned Level', range: '−60 to 0 dB', desc: 'Hidden: the learned level of the loud parts, in dB RMS.' },
+      { name: 'Learned Crest', range: '0 to 30 dB', desc: 'Hidden: the learned crest factor (peak over RMS), in dB.' },
+      { name: 'Learned Brightness', range: '−60 to 0 dB', desc: 'Hidden: the learned brightness (the energy share above 5 kHz), in dB.' },
+      { name: 'Auto Source', range: 'Off / On', desc: 'On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.' },
+      { name: 'Learned Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'Hidden: the source the last Learn suggested.' },
+      { name: 'Learned Voiced', range: '−1 to +100%', desc: 'Hidden: the share of the heard windows with a clear pitch, in %.' },
+      { name: 'Learned Pitch', range: '0 to 1000 Hz', desc: 'Hidden: the median pitch Learn heard (0 = none).' },
+      { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
+      { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
+      { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' }
+    ],
+    uses: ['Warmth on a vocal, a bass or a mix without guessing the drive', 'Grit on drums that keeps the transients', 'Lo-Fi and vintage colour in one step', 'Gentle glue on a mix bus or a master'],
+    properties: 'The input is staged first: its learned loud level is brought to -14 dBFS RMS, so the same settings drive a quiet and a loud track alike. The drive is the target\'s (2-16 dB) times the source\'s, less 0.5 dB for every dB of crest over 10 dB (peaky material keeps its transients), times Amount, plus Drive Trim. The shaper is a soft clip (the Pade form of tanh) with the target\'s bias for even harmonics, scaled so that its small-signal gain is 1: quiet parts keep their level and loud parts saturate. A DC blocker (10 Hz) and a tilt around 800 Hz follow (the target\'s tilt, darker for a bright source, plus Tone Trim); the saturated signal is mixed in by the source\'s and the target\'s share. Learn: the loud level, crest factor and brightness over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules in tools/assisted_targets.json, "saturation". No AI: fixed rules, the same result every time. No oversampling, zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/assisted_saturation.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/assisted-saturation/'
+  },
+  'assisted-width': {
+    title: 'ASSISTED WIDTH',
+    subtitle: 'Stereo width that sets itself, mono-safe',
+    category: 'Assisted',
+    sliders: [
+      { name: 'Learn', range: 'Off / On', desc: 'Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores how wide it is and returns to Off.' },
+      { name: 'Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'What is playing: Vocal, Drums, Bass, Instrument or Mix. Each sets the frequency under which the low end goes mono and how far the width may grow.' },
+      { name: 'Target', range: 'Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi', desc: 'The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets how wide the mids and the highs should be.' },
+      { name: 'Amount', range: '0 to 150%', desc: 'How far it goes, 0-150%: the low end goes mono at 100%, the mids and highs move that share of the way to the target.' },
+      { name: 'Width Trim', range: '−6 to +6 dB', desc: 'Wider (+) or narrower (-) mids and highs on top of the rules, in dB of side level.' },
+      { name: 'Mono Trim', range: '−2 to +2 oct', desc: 'Moves the mono frequency up (+) or down (-), in octaves.' },
+      { name: 'Listen', range: 'Off / Side', desc: 'Side: hear the side alone (what makes it wide).' },
+      { name: 'Output', range: '−12 to +12 dB', desc: 'Level after the width.' },
+      { name: 'Learned', range: 'No / Yes', desc: 'Hidden: whether Learn has run. Saved with the project.' },
+      { name: 'Learned Low', range: '−60 to +12 dB', desc: 'Hidden: the learned side-to-mid ratio of the lows, in dB.' },
+      { name: 'Learned Mid', range: '−60 to +12 dB', desc: 'Hidden: the learned side-to-mid ratio of the mids, in dB.' },
+      { name: 'Learned High', range: '−60 to +12 dB', desc: 'Hidden: the learned side-to-mid ratio of the highs (over 4 kHz), in dB.' },
+      { name: 'Learned Correlation', range: '−1 to +1', desc: 'Hidden: the learned correlation of left and right (1 = mono, 0 = unrelated, below 0 = out of phase).' },
+      { name: 'Auto Source', range: 'Off / On', desc: 'On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.' },
+      { name: 'Learned Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'Hidden: the source the last Learn suggested.' },
+      { name: 'Learned Voiced', range: '−1 to +100%', desc: 'Hidden: the share of the heard windows with a clear pitch, in %.' },
+      { name: 'Learned Pitch', range: '0 to 1000 Hz', desc: 'Hidden: the median pitch Learn heard (0 = none).' },
+      { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
+      { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
+      { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns how wide the reference\'s mids and highs are and turns Use Reference on.' },
+      { name: 'Use Reference', range: 'Off / On', desc: 'On: aim at the reference\'s width instead of the target\'s. Off: the reference is kept but not used.' },
+      { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
+      { name: 'Reference Mid', range: '−60 to +12 dB', desc: 'Hidden: the reference\'s side-to-mid ratio of the mids, in dB.' },
+      { name: 'Reference High', range: '−60 to +12 dB', desc: 'Hidden: the reference\'s side-to-mid ratio of the highs, in dB.' }
+    ],
+    uses: ['A mono low end on a mix or a bass without guessing the frequency', 'Opening up a narrow mix, safely for mono', 'Narrowing a mix for radio, podcast or speech', 'Matching the width of a reference song'],
+    properties: 'The side (L-R)/2 is split by two Butterworth low-passes into low (under the source\'s mono frequency, 100-250 Hz, times 2^Mono Trim), mid and high (over 4 kHz); each band is the rest of the one before, so they add up to the side exactly. The mid (L+R)/2 is never touched: the mono sum stays the same. Learn: each band\'s side-to-mid ratio and the L/R correlation over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules (tools/assisted_targets.json, "width"): the low side goes down by Amount (mono at 100%); the mid and high sides move toward the target\'s ratio by Amount, up to the source\'s max boost and 12 dB down, plus Width Trim; a nearly mono band (under -30 dB) or a correlation under 0.2 is never widened. No AI: fixed rules, the same result every time. Zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/assisted_width.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/assisted-width/'
   },
 
   // ─── INSTRUMENTS ───

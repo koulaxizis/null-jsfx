@@ -580,6 +580,27 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5";
+    i == 2 ? s = "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own release";
+    i == 3 ? s = "The loudness target: Streaming (-14 LUFS), Apple (-16), Podcast (-16), Broadcast (-23), Club (-9), CD";
+    i == 4 ? s = "How much of the gain toward the target it applies, 0-100%";
+    i == 5 ? s = "A louder (+) or quieter (-) target, in dB";
+    i == 6 ? s = "A lower ceiling than the target's, in dB";
+    i == 7 ? s = "Longer (+) or shorter (-) release: +1 doubles it, -1 halves it";
+    i == 8 ? s = "Delta: hear only what the limiter takes away";
+    i == 9 ? s = "Hidden: whether Learn has run. Saved with the project. Before Learn the limiter only guards the ceiling";
+    i == 10 ? s = "Hidden: the learned integrated loudness (BS.1770)";
+    i == 11 ? s = "Hidden: the learned true peak";
+    i == 12 ? s = "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by";
+    i == 13 ? s = "Hidden: the source the last Learn suggested";
+    i == 14 ? s = "Hidden: the share of the heard windows with a clear pitch, in %";
+    i == 15 ? s = "Hidden: the median pitch Learn heard (0 = none)";
+    i == 16 ? s = "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)";
+    i == 17 ? s = "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit";
+    i == 18 ? s = "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the";
+    i == 19 ? s = "On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used";
+    i == 20 ? s = "Hidden: whether Learn Reference has run. Saved with the project";
+    i == 21 ? s = "Hidden: the reference's integrated loudness";
     s;
   );
 

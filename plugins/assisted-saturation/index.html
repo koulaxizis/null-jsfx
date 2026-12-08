@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assisted Saturation: free audio plugin | NULL JSFX</title>
+    <meta name="description" content="Assisted Saturation: Saturation that sets itself, level-safe. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/assisted-saturation/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Assisted Saturation: Saturation that sets itself, level-safe">
+    <meta property="og:description" content="Assisted Saturation: Saturation that sets itself, level-safe. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/assisted-saturation/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Assisted Saturation: Saturation that sets itself, level-safe">
+    <meta name="twitter:description" content="Assisted Saturation: Saturation that sets itself, level-safe. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Assisted Saturation", "description": "Saturation that sets itself, level-safe", "url": "https://nulljsfx.tech/plugins/assisted-saturation/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.2.2", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Assisted", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Assisted Saturation", "item": "https://nulljsfx.tech/plugins/assisted-saturation/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Assisted Saturation</span>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Assisted</span>
+                <h1>ASSISTED SATURATION <span class="beta-badge">BETA</span></h1>
+                <p>Saturation that sets itself, level-safe</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/assisted_saturation.png" alt="Assisted Saturation interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.2.2: 181 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Listen</h2>
+                    <div class="live demo-big" data-live="assisted_saturation" data-presets="{&quot;d&quot;:{&quot;2&quot;:4,&quot;3&quot;:0,&quot;4&quot;:100,&quot;14&quot;:0,&quot;19&quot;:0,&quot;20&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Mix Glue&quot;,{}],[&quot;Mix Warmth&quot;,{&quot;3&quot;:1}],[&quot;Mix Vintage&quot;,{&quot;19&quot;:2}],[&quot;Mix Modern Edge&quot;,{&quot;19&quot;:3}],[&quot;Streaming Master&quot;,{&quot;19&quot;:7}],[&quot;Lead Vocal Warmth&quot;,{&quot;2&quot;:0,&quot;3&quot;:1}],[&quot;Lead Vocal Presence&quot;,{&quot;2&quot;:0,&quot;3&quot;:2}],[&quot;Vocal Air&quot;,{&quot;2&quot;:0,&quot;19&quot;:1}],[&quot;Rap Vocal Grit&quot;,{&quot;2&quot;:0,&quot;3&quot;:3,&quot;20&quot;:3}],[&quot;Radio Voice&quot;,{&quot;2&quot;:0,&quot;3&quot;:4}],[&quot;Podcast Voice&quot;,{&quot;2&quot;:0,&quot;3&quot;:5,&quot;20&quot;:5}],[&quot;Audiobook Voice&quot;,{&quot;2&quot;:0,&quot;19&quot;:5,&quot;20&quot;:5}],[&quot;Drum Bus Crunch&quot;,{&quot;2&quot;:1,&quot;3&quot;:3,&quot;20&quot;:16}],[&quot;Kick Weight&quot;,{&quot;2&quot;:1,&quot;3&quot;:1,&quot;20&quot;:13}],[&quot;Snare Bite&quot;,{&quot;2&quot;:1,&quot;3&quot;:2,&quot;20&quot;:14}],[&quot;Lo-Fi Drums&quot;,{&quot;2&quot;:1,&quot;3&quot;:6}],[&quot;Bass Growl&quot;,{&quot;2&quot;:2,&quot;3&quot;:3}],[&quot;Bass Warmth&quot;,{&quot;2&quot;:2,&quot;3&quot;:1}],[&quot;808 Drive&quot;,{&quot;2&quot;:2,&quot;3&quot;:3,&quot;4&quot;:130,&quot;20&quot;:19}],[&quot;Electric Guitar Edge&quot;,{&quot;2&quot;:3,&quot;3&quot;:3,&quot;20&quot;:7}],[&quot;Piano/Keys Tape&quot;,{&quot;2&quot;:3,&quot;19&quot;:2,&quot;20&quot;:8}],[&quot;Synth Pad Dark&quot;,{&quot;2&quot;:3,&quot;19&quot;:4,&quot;20&quot;:9}],[&quot;Lo-Fi Instrument&quot;,{&quot;2&quot;:3,&quot;3&quot;:6}],[&quot;Learn and Set Source&quot;,{&quot;14&quot;:1}]]}"><button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Switch between the plugin and the dry loop"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Loop <select class="live-loop"><option value="band">Band</option><option value="drums">Drums</option><option value="keys">Keys and bass</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Mix Glue</option><option value="2">Mix Warmth</option><option value="3">Mix Vintage</option><option value="4">Mix Modern Edge</option><option value="5">Streaming Master</option><option value="6">Lead Vocal Warmth</option><option value="7">Lead Vocal Presence</option><option value="8">Vocal Air</option><option value="9">Rap Vocal Grit</option><option value="10">Radio Voice</option><option value="11">Podcast Voice</option><option value="12">Audiobook Voice</option><option value="13">Drum Bus Crunch</option><option value="14">Kick Weight</option><option value="15">Snare Bite</option><option value="16">Lo-Fi Drums</option><option value="17">Bass Growl</option><option value="18">Bass Warmth</option><option value="19">808 Drive</option><option value="20">Electric Guitar Edge</option><option value="21">Piano/Keys Tape</option><option value="22">Synth Pad Dark</option><option value="23">Lo-Fi Instrument</option><option value="24">Learn and Set Source</option></select></label>
+                        <span class="demo-note">Live: the plugin itself runs in your browser on a loop of NULL JSFX instruments. Change the preset or bypass it while it plays.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores how loud, peaky and bright it is and returns to Off.</span></li><li><span class="slider-name">Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — What is playing: Vocal, Drums, Bass, Instrument or Mix. Each sets how hard it drives and how much of the saturated signal is mixed in.</span></li><li><span class="slider-name">Target</span><span class="slider-desc">Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi — The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets the drive, the colour (even harmonics), the tone and the mix.</span></li><li><span class="slider-name">Amount</span><span class="slider-desc">0 to 150% — How far it goes, 0-150%: the drive scales with it; the mix grows with it up to 100%. At 0% the signal passes as it is.</span></li><li><span class="slider-name">Drive Trim</span><span class="slider-desc">−12 to +12 dB — More (+) or less (-) drive on top of the rules, in dB.</span></li><li><span class="slider-name">Tone Trim</span><span class="slider-desc">−6 to +6 dB — Brighter (+) or darker (-) saturated signal on top of the rules, a tilt around 800 Hz, in dB.</span></li><li><span class="slider-name">Mix Trim</span><span class="slider-desc">−50 to +50% — More (+) or less (-) of the saturated signal in the mix on top of the rules, in %.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">Output / Harmonics — Harmonics: hear only what the saturation adds (the output less the input).</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−12 to +12 dB — Level after the saturation.</span></li><li><span class="slider-name">Learned</span><span class="slider-desc">No / Yes — Hidden: whether Learn has run. Saved with the project.</span></li><li><span class="slider-name">Learned Level</span><span class="slider-desc">−60 to 0 dB — Hidden: the learned level of the loud parts, in dB RMS.</span></li><li><span class="slider-name">Learned Crest</span><span class="slider-desc">0 to 30 dB — Hidden: the learned crest factor (peak over RMS), in dB.</span></li><li><span class="slider-name">Learned Brightness</span><span class="slider-desc">−60 to 0 dB — Hidden: the learned brightness (the energy share above 5 kHz), in dB.</span></li><li><span class="slider-name">Auto Source</span><span class="slider-desc">Off / On — On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.</span></li><li><span class="slider-name">Learned Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — Hidden: the source the last Learn suggested.</span></li><li><span class="slider-name">Learned Voiced</span><span class="slider-desc">−1 to +100% — Hidden: the share of the heard windows with a clear pitch, in %.</span></li><li><span class="slider-name">Learned Pitch</span><span class="slider-desc">0 to 1000 Hz — Hidden: the median pitch Learn heard (0 = none).</span></li><li><span class="slider-name">Learned Pitch Low</span><span class="slider-desc">0 to 1000 Hz — Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).</span></li><li><span class="slider-name">Extra Target</span><span class="slider-desc">Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming — A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.</span></li><li><span class="slider-name">Source Detail</span><span class="slider-desc">General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass — What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Warmth on a vocal, a bass or a mix without guessing the drive</li><li>Grit on drums that keeps the transients</li><li>Lo-Fi and vintage colour in one step</li><li>Gentle glue on a mix bus or a master</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">The input is staged first: its learned loud level is brought to -14 dBFS RMS, so the same settings drive a quiet and a loud track alike. The drive is the target&#x27;s (2-16 dB) times the source&#x27;s, less 0.5 dB for every dB of crest over 10 dB (peaky material keeps its transients), times Amount, plus Drive Trim. The shaper is a soft clip (the Pade form of tanh) with the target&#x27;s bias for even harmonics, scaled so that its small-signal gain is 1: quiet parts keep their level and loud parts saturate. A DC blocker (10 Hz) and a tilt around 800 Hz follow (the target&#x27;s tilt, darker for a bright source, plus Tone Trim); the saturated signal is mixed in by the source&#x27;s and the target&#x27;s share. Learn: the loud level, crest factor and brightness over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules in tools/assisted_targets.json, &quot;saturation&quot;. No AI: fixed rules, the same result every time. No oversampling, zero latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Mix Glue · Mix Warmth · Mix Vintage · Mix Modern Edge · Streaming Master · Lead Vocal Warmth · Lead Vocal Presence · Vocal Air · Rap Vocal Grit · Radio Voice · Podcast Voice · Audiobook Voice · Drum Bus Crunch · Kick Weight · Snare Bite · Lo-Fi Drums · Bass Growl · Bass Warmth · 808 Drive · Electric Guitar Edge · Piano/Keys Tape · Synth Pad Dark · Lo-Fi Instrument · Learn and Set Source</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ that sets itself from the track</small></a><a class="related-card" href="/plugins/passive-eq/"><b>Passive EQ</b><small>Passive-Style Program EQ</small></a><a class="related-card" href="/plugins/assisted-delay/"><b>Assisted Delay</b><small>Delay that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-reverb/"><b>Assisted Reverb</b><small>Reverb that sets itself from the track</small></a><a class="related-card" href="/plugins/clipper/"><b>Clipper</b><small>Oversampled Hard &amp; Soft Clipper</small></a></div>
+            <p class="page-more"><a href="/">All 181 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+</body>
+</html>
