@@ -1677,6 +1677,42 @@ static void testCompare()
     for (size_t i = sHalf + size_t(sr * 0.5); i < in.l.size(); ++i)
         same = same && toggled.l[i] == off.l[i] && toggled.r[i] == off.r[i];
     CHECK(same, "compare: off again, the chain bit for bit");
+    // Reference: the sidechain song at the chain's loudness (a quieter, different signal)
+    {
+        Stereo ref;
+        ref.l.resize(in.l.size());
+        ref.r.resize(in.l.size());
+        for (size_t i = 0; i < in.l.size(); ++i)
+        {
+            ref.l[i] = 0.1f * float(std::sin(2.0 * M_PI * 330.0 * double(i) / sr));
+            ref.r[i] = 0.1f * float(std::sin(2.0 * M_PI * 440.0 * double(i) / sr));
+        }
+        std::unique_ptr<RackEngine> r = make();
+        r->setParam(kCompare, 2.0f);
+        Stereo outR;
+        outR.l.assign(in.l.size(), 0.0f);
+        outR.r.assign(in.l.size(), 0.0f);
+        RackEngine::Time t;
+        for (size_t pos = 0; pos < in.l.size(); pos += 512)
+        {
+            const uint32_t k = uint32_t(std::min<size_t>(512, in.l.size() - pos));
+            r->setReference(ref.l.data() + pos, ref.r.data() + pos);
+            r->process(in.l.data() + pos, in.r.data() + pos, outR.l.data() + pos, outR.r.data() + pos, k, t);
+        }
+        const double lRef = integratedLufs(ref, sr, from), lOut = integratedLufs(outR, sr, from);
+        std::printf("  reference: song %.2f LUFS, played at %.2f (chain %.2f)\n", lRef, lOut, lOff);
+        CHECK(std::fabs(lOut - lOff) < 1.0, "reference: at the chain's loudness (%.2f vs %.2f LUFS)", lOut, lOff);
+        double rn = 0.0, rd = 0.0, e2 = 0.0;
+        for (size_t i = from; i < in.l.size(); ++i)
+        {
+            rn += double(outR.l[i]) * double(ref.l[i]);
+            rd += double(ref.l[i]) * double(ref.l[i]);
+        }
+        const double g2 = rd > 0.0 ? rn / rd : 0.0;
+        for (size_t i = from; i < in.l.size(); ++i)
+            e2 = std::max(e2, std::fabs(double(outR.l[i]) - g2 * double(ref.l[i])));
+        CHECK(e2 < 0.02, "reference: the song itself, not delayed, times a gain (error %g)", e2);
+    }
     (void)dry;
 }
 

@@ -246,11 +246,12 @@ def rack_page(plugins, chains, version):
          "tone, stereo image with mono bass and a true-peak maximizer with dither, with presets for each loudness "
          "target and genre. The loudness meter in the header shows short-term, integrated, LRA and true peak against "
          "the target. ASSIST listens to the song and sets the maximizer's gain to reach it, from fixed rules; COMPARE "
-         "plays the unmastered input at the same loudness, so you hear the difference and not the level. "
+         "plays the unmastered input and REF a reference song on the Rack's sidechain, both at the same loudness, "
+         "so you hear the difference and not the level. "
          "Beta: tuned on test mixes, not yet on released records.",
          ["Presets for -14, -16 and -18 LUFS, loud masters and CD, and 10 genres", "Macros for loudness, glue, tone, width and warmth",
           "BS.1770 loudness and true peak, the same as the Loudness Meter plugin",
-          "ASSIST to hit the target, COMPARE at matched loudness"],
+          "ASSIST to hit the target, COMPARE and REF at matched loudness"],
          picture("rack", "presets", "The Rack's preset list with the Mastering group", W, H)),
         ("Routing", "Bands, Mid/Side, left and right",
          "Put a slot on the lows, the mids or the highs at crossovers you choose, split into up to five bands, or work on mid, side, left or right alone.",

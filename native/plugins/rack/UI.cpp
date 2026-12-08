@@ -72,7 +72,8 @@ enum HitKind {
     kHitLufsTarget,  // the loudness target (left half steps down, right half up; 2026-12-05)
     kHitLufsReset,   // starts the integrated loudness, LRA and true peak again
     kHitAssist,      // the Master Assistant: listens, then sets the Maximizer's Input Gain (2026-12-08)
-    kHitCompare,     // Compare: the input at the chain's loudness (parameter kCompare)
+    kHitCompare,     // Compare: the input at the chain's loudness (parameter kCompare = Input)
+    kHitReference,   // Compare: the reference song on the sidechain at the chain's loudness (= Reference)
 };
 
 struct Hit {
@@ -900,7 +901,7 @@ protected:
     }
 
     // ---- the loudness meter (2026-12-05), in the header -----------------------------------------
-    // Short-term loudness as a bar (the momentary as a tick) against the target line, then
+    // Short-term loudness as a bar (unlabelled since 2026-12-08, to make room for the buttons) (the momentary as a tick) against the target line, then
     // short-term, integrated, loudness range, the highest true peak and the target; RESET starts
     // integrated, LRA and true peak again (the transport's start does too). It reads the plugin
     // (RackPlugin.hpp); the sound never changes.
@@ -928,10 +929,9 @@ protected:
         const float target = p->lufsTarget();
 
         // the bar: -36 .. -4 LUFS
-        const float bx = 236.0f, bw = 128.0f, by = 24.0f, bh = 6.0f, lo = -36.0f, hi = -4.0f;
+        const float bx = 236.0f, bw = 100.0f, by = 24.0f, bh = 6.0f, lo = -36.0f, hi = -4.0f;
         auto at = [&](float l) { return bx + bw * clampf((l - lo) / (hi - lo), 0.0f, 1.0f); };
         label(bx, 15.0f, ALIGN_LEFT, 7.0f, 1.5f, theme::kMuted, "LOUDNESS", true);
-        label(bx + bw, 15.0f, ALIGN_RIGHT, 6.5f, 1.0f, theme::kSlogan, "SHORT-TERM", true);
         beginPath();
         rect(bx, by, bw, bh);
         fillColor(col(theme::kBorder));
@@ -957,7 +957,7 @@ protected:
 
         // the readings
         char buf[24];
-        const float x0 = 380.0f, dx = 54.0f, ly = 15.0f, vy = 29.0f;
+        const float x0 = 352.0f, dx = 54.0f, ly = 15.0f, vy = 29.0f;
         const char* names[] = { "SHORT", "INTEGR.", "LRA", "TRUE PK" };
         for (int i = 0; i < 4; ++i)
             label(x0 + dx * float(i), ly, ALIGN_LEFT, 6.5f, 1.2f, theme::kMuted, names[i], true);
@@ -999,7 +999,9 @@ protected:
         else if (now < fAssistMsgUntil)
             atext = fAssistMsg;
         headerButton(rx + rw + 6.0f, ry, 42.0f, rh, atext, kHitAssist, fAssistPass > 0);
-        headerButton(rx + rw + 54.0f, ry, 48.0f, rh, "COMPARE", kHitCompare, fParam[kCompare] >= 0.5f);
+        const int cmp = int(std::lround(fParam[kCompare]));
+        headerButton(rx + rw + 54.0f, ry, 48.0f, rh, "COMPARE", kHitCompare, cmp == 1);
+        headerButton(rx + rw + 108.0f, ry, 28.0f, rh, "REF", kHitReference, cmp == 2);
     }
 
     void headerButton(float x, float y, float w, float h, const char* text, int kind, bool active)
@@ -2519,7 +2521,10 @@ protected:
             assistToggle();
             break;
         case kHitCompare:
-            setParamGesture(kCompare, fParam[kCompare] >= 0.5f ? 0.0f : 1.0f);
+            setParamGesture(kCompare, std::lround(fParam[kCompare]) == 1 ? 0.0f : 1.0f);
+            break;
+        case kHitReference:
+            setParamGesture(kCompare, std::lround(fParam[kCompare]) == 2 ? 0.0f : 2.0f);
             break;
         case kHitTab:
             fPage = h.a;
