@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"assisted_deesser","name":"Assisted De-Esser","desc":"NULL Assisted De-Esser GFX","category":"Assisted","tags":"deesser de-esser sibilance esses assisted learn assistant auto vocal podcast speech gui","sliders":[{"i":1,"name":"Learn","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":2,"name":"Source","def":0,"min":0,"max":4,"inc":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},{"i":3,"name":"Target","def":0,"min":0,"max":6,"inc":1,"enums":["Natural","Warm","Bright","Punchy","Radio","Podcast","Lo-Fi"],"hidden":true},{"i":4,"name":"Amount (%)","def":100,"min":0,"max":150,"inc":1,"hidden":true},{"i":5,"name":"Freq Trim (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":6,"name":"Sensitivity Trim (dB)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":7,"name":"Listen","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":8,"name":"Output (dB)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":9,"name":"Learned","def":0,"min":0,"max":1,"inc":1,"enums":["No","Yes"],"hidden":true},{"i":10,"name":"Learned Freq (Hz)","def":0,"min":0,"max":16000,"inc":1,"hidden":true},{"i":11,"name":"Learned Ess (dB)","def":-30,"min":-80,"max":0,"inc":0.1,"hidden":true},{"i":12,"name":"Learned Vowel (dB)","def":-42,"min":-80,"max":0,"inc":0.1,"hidden":true},{"i":13,"name":"Auto Source","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":14,"name":"Learned Source","def":0,"min":0,"max":4,"inc":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},{"i":15,"name":"Learned Voiced (%)","def":-1,"min":-1,"max":100,"inc":1,"hidden":true},{"i":16,"name":"Learned Pitch (Hz)","def":0,"min":0,"max":1000,"inc":1,"hidden":true},{"i":17,"name":"Learned Pitch Low (Hz)","def":0,"min":0,"max":1000,"inc":1,"hidden":true},{"i":18,"name":"Extra Target","def":0,"min":0,"max":7,"inc":1,"enums":["Off","Airy","Vintage","Modern","Dark","Audiobook","Broadcast","Streaming"],"hidden":true},{"i":19,"name":"Source Detail","def":0,"min":0,"max":20,"inc":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":400},"usesRand":true,"usesFile":false};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","ASSISTED DE-ESSER","ASSISTED","+%d","%d","100","1k","10k","LISTENING","LEARNED","NOT LEARNED","HEARD %s","VOCAL","DRUMS","BASS","INSTR.","MIX","%d of 15 s","FREQ %d Hz","THRESHOLD %.1f dB","RANGE %.1f dB   RATIO %.1f:1","NO DE-ESSING (AMOUNT 0)","CUT","LEARN","OFF|ON","SOURCE","VOCAL|DRUMS|BASS|INSTR.|MIX","DETAIL","GENERAL|MALE VOX|FEMALE VOX|RAP|BACKING|SPEECH|AC. GUITAR|EL. GUITAR|PIANO/KEYS|PAD|LEAD|STRINGS|BRASS/WIND|KICK|SNARE|OVERHEADS|FULL KIT|PERC.|EL. BASS|808 BASS|UPRIGHT","AUTO","TARGET","NATURAL|WARM|BRIGHT|PUNCHY|RADIO|PODCAST|LO-FI","EXTRA","OFF|AIRY|VINTAGE|MODERN|DARK|AUDIOBOOK|BROADCAST|STREAMING","%d%%","AMOUNT","%+.1f st","FREQ","%+.1f dB","SENS","LISTEN","OUTPUT","Default","Vocal Natural","Vocal Gentle","Vocal Smooth","Vocal Upfront","Radio Voice","Podcast Voice","Lo-Fi Voice","Male Vocal","Female Vocal","Female Vocal Airy","Rap Vocal","Backing Vocals","Speech","Audiobook ACX","Broadcast Voice","Vintage Vocal","Dark Vocal","Acoustic Guitar Squeak","Strings Bow Noise","Overheads Tame","Hi-Hat Tame","Full Kit Smooth","Bass String Noise","Mix Smooth","Mix Streaming","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","ASSISTED DE-ESSER","ASSISTED","+%d","%d","100","1k","10k","LISTENING","LEARNED","NOT LEARNED","HEARD %s","VOCAL","DRUMS","BASS","INSTR.","MIX","%d of 15 s","FREQ %d Hz","THRESHOLD %.1f dB","RANGE %.1f dB   RATIO %.1f:1","NO DE-ESSING (AMOUNT 0)","CUT","LEARN","OFF|ON","SOURCE","VOCAL|DRUMS|BASS|INSTR.|MIX","DETAIL","GENERAL|MALE VOX|FEMALE VOX|RAP|BACKING|SPEECH|AC. GUITAR|EL. GUITAR|PIANO/KEYS|PAD|LEAD|STRINGS|BRASS/WIND|KICK|SNARE|OVERHEADS|FULL KIT|PERC.|EL. BASS|808 BASS|UPRIGHT","AUTO","TARGET","NATURAL|WARM|BRIGHT|PUNCHY|RADIO|PODCAST|LO-FI","EXTRA","OFF|AIRY|VINTAGE|MODERN|DARK|AUDIOBOOK|BROADCAST|STREAMING","%d%%","AMOUNT","%+.1f st","FREQ","%+.1f dB","SENS","LISTEN","OUTPUT","Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5","What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own frequency, ratio and width","The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi","How much cut, 0-150% of the range the rules choose","Moves the de-essing frequency up (+) or down (-), in semitones","More (+) or less (-) de-essing: lowers or raises the threshold, in dB","On: hear only what is taken away, to check the frequency","Level after the de-esser","Hidden: whether Learn has run. Saved with the project","Hidden: the learned sibilance frequency (0 = the source's own)","Hidden: the learned level of the esses in that band (90th percentile)","Hidden: the learned level of the vowels in that band (median)","On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by","Hidden: the source the last Learn suggested","Hidden: the share of the heard windows with a clear pitch, in %","Hidden: the median pitch Learn heard (0 = none)","Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)","A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast","What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit","Default","Vocal Natural","Vocal Gentle","Vocal Smooth","Vocal Upfront","Radio Voice","Podcast Voice","Lo-Fi Voice","Male Vocal","Female Vocal","Female Vocal Airy","Rap Vocal","Backing Vocals","Speech","Audiobook ACX","Broadcast Voice","Vintage Vocal","Dark Vocal","Acoustic Guitar Squeak","Strings Bow Noise","Overheads Tame","Hi-Hat Tame","Full Kit Smooth","Bass String Noise","Mix Smooth","Mix Streaming","CUSTOM"];
 FX.live = ["ds_gr","ds_on","slider10","slider11","slider12","slider14","slider15","slider19","slider2","slider9"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","as_freq","as_share","as_range","as_ratio","as_q","as_band","as_par","as_nt","as_ns","as_end","as_att","as_rel","as_f_lo","as_f_hi","al_rel","al_yth","al_cons_hi","al_dr_crest","al_dr_onr","al_dr_voiced","al_dr_spread","al_dr_hspread","al_dr_high","al_hs_floor","al_bs_low","al_bs_high","al_bs_voiced","al_vo_voiced","al_vo_cons","al_vo_low","al_mx_low","al_mx_high","al_mx_voiced","ds_bd","al_base","__l1.w","__l1.al","__l1.cs","al_nwmax","al_lv","al_cr","al_lo","al_hi","al_f0s","al_hist","al_buf","al_dif","al_size","srate","al_dec","al_fsd","al_db0","al_db1","al_db2","al_da1","al_da2","al_lb0","al_lb1","al_lb2","al_la1","al_la2","al_hb0","al_hb1","al_hb2","al_ha1","al_ha2","al_ef","al_es","ds_on","ds_prev","ds_p","ds_gr","ds_dz2","ds_dz1","ds_cz2r","ds_cz1r","ds_cz2l","ds_cz1l","ds_fc","ds_fs","ds_fw","ds_i","__l2.w","__l2.al","ds_b0","ds_a1","ds_a2","__l3.amt","__l3.ex","slider19","slider2","ds_src","slider18","slider3","ds_tgt","slider4","slider10","slider5","ds_f","slider11","slider12","slider6","ds_thr","ds_range","ds_slope","ds_active","ds_c0","ds_c1","ds_c2","ds_atc","ds_rtc","slider8","ds_out","__l5.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","ds_need","ds_wn","al_win","al_nw","al_wh","al_wl","al_wm","al_wpk","al_wp","al_wn","al_bn","al_ph","al_z8","al_z7","al_z6","al_z5","al_z4","al_z3","al_z2","al_z1","al_fs","al_ff","al_t","al_last","al_ons","__l12.g","__l12.i","__l12.b","__l12.ns","__l12.nv","__l12.th","__l12.sh","__l12.best","__l12.bv","__l12.a","__l12.c","__l12.den","__l12.off","__l12.k","__l13.g","__l13.i","__l13.k","__l13.v","__l13.sh","__l13.f","__l13.mean","__l13.lo","__l13.hi","__l14.i","__l15.c","__l15.i","__l15.r","al_cons","al_crest","al_high","al_low","al_voiced","al_onr","al_pspread","al_f0lo","al_f0","al_sib","al_hspread","al_src","ds_ws","ds_sc","slider14","slider15","slider16","slider17","slider13","slider9","spl0","spl1","ds_m","ds_y","ds_k","__l18.m","__l18.y","__l18.x","__l19.r","__l20.n","__l20.tmax","__l20.tmin","__l20.w","__l20.t","__l20.j","__l20.s","__l20.d","__l20.sum","__l20.found","__l20.best","__l20.a","__l20.b","__l20.c","__l20.den","__l20.off","ds_x","ds_lvl","ds_g","ds_yl","ds_yr","slider7","__l21.h","__l21.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l25.px","__l25.py","__l25.sz","__l25.k","__l25.n","__l25.th","__l25.i","__l29.w","__l29.h","gfx_texth","__l30.n","__l30.i","__l30.w","__l30.cw","__l30.chh","__l30.tr","gfx_x","gfx_y","__l31.r","__l32.hover","mouse_x","mouse_y","__l33.cx","__l34.y0","__l34.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","__l38.d","__l38.m","__l38.f","__l38.xx","__l38.db","__l38.yy","ng_tw_","ng_th_","dg_xx","dg_yy","dg_pass","dg_i","dg_f","__l41.w","__l41.cw","__l41.c2","__l41.sw","__l41.s2","__l41.nr","__l41.ni","__l41.dr","__l41.di","__l41.den","__l41.hr","__l41.hi","__l41.k","__l41.yr","__l41.yi","dg_lx","dg_ly","ng_lx_","ng_ly_","dg_tx","__l44.bx","__l44.bw","__l44.f","ng_cellx","__l46.cx","__l46.ry","__l46.n","__l46.i","__l46.p","__l46.q","__l46.cur","__l46.pw","__l46.hover","__l46.nv","__l46.tw","__l46.th","ng_drag","__l48.changed","__l50.i","__l51.cx","__l51.ry","__l51.v","__l51.hover","__l51.nv","ng_drag_val","__l52.kx","__l52.ky","__l52.kr","__l52.tr","__l52.amax","__l52.ang","__l52.a0","__l52.hover","__l52.i","__l52.n","__l52.px1","__l52.py1","__l52.px2","__l52.py2","__l52.k","__l52.dx","__l52.dy","__l53.k","__l53.n","__l54.sens","__l54.nv","__l54.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l56.i","__l58.w","__l58.h","__l59.s","__l61.ch","__l62.i","__l62.m","__l63.i","__l64.i","__l66.i","__l66.j","__l66.v","__l68.k","__l68.j","__l68.lo","__l68.hi","__l68.st","__l68.lg","__l68.t","__l68.v","__l70.m","__l72.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l73.x","__l73.y","__l73.hover","__l74.s","samplesblock","num_ch","tempo","play_state","play_position","beat_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_retina","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -1054,7 +1054,7 @@ t351 = f74_ng_pre_menu_end();
 } else {
 t351 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f73_ng_preset_name(V[14]) : 10076));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f73_ng_preset_name(V[14]) : 10095));
 }
 function f56_ng_hint(p0_str) {
 var t299;
@@ -1075,6 +1075,25 @@ return G.drawstr(p0_str);
 }
 function f58_ng_hint_text(p0_i) {
 (V[399] = 10001);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[399] = 10050) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[399] = 10051) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[399] = 10052) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[399] = 10053) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[399] = 10054) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[399] = 10055) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[399] = 10056) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[399] = 10057) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[399] = 10058) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[399] = 10059) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[399] = 10060) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[399] = 10061) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[399] = 10062) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[399] = 10063) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[399] = 10064) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[399] = 10065) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[399] = 10066) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[399] = 10067) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[399] = 10068) : 0);
 return V[399];
 }
 function f59_ng_preset_load(p0_p) {
@@ -1920,32 +1939,32 @@ return (R.t((R.t((R.t(V[423]) && R.t(V[270]) ? 1 : 0)) && R.t(V[269]) ? 1 : 0)) 
 }
 function f73_ng_preset_name(p0_p) {
 (V[424] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[424] = 10050) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[424] = 10051) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[424] = 10052) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[424] = 10053) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[424] = 10054) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[424] = 10055) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[424] = 10056) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[424] = 10057) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[424] = 10058) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[424] = 10059) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[424] = 10060) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[424] = 10061) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[424] = 10062) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[424] = 10063) : 0);
-(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[424] = 10064) : 0);
-(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[424] = 10065) : 0);
-(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[424] = 10066) : 0);
-(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[424] = 10067) : 0);
-(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[424] = 10068) : 0);
-(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[424] = 10069) : 0);
-(R.t((R.eq(p0_p, 20) ? 1 : 0)) ? (V[424] = 10070) : 0);
-(R.t((R.eq(p0_p, 21) ? 1 : 0)) ? (V[424] = 10071) : 0);
-(R.t((R.eq(p0_p, 22) ? 1 : 0)) ? (V[424] = 10072) : 0);
-(R.t((R.eq(p0_p, 23) ? 1 : 0)) ? (V[424] = 10073) : 0);
-(R.t((R.eq(p0_p, 24) ? 1 : 0)) ? (V[424] = 10074) : 0);
-(R.t((R.eq(p0_p, 25) ? 1 : 0)) ? (V[424] = 10075) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[424] = 10069) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[424] = 10070) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[424] = 10071) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[424] = 10072) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[424] = 10073) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[424] = 10074) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[424] = 10075) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[424] = 10076) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[424] = 10077) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[424] = 10078) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[424] = 10079) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[424] = 10080) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[424] = 10081) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[424] = 10082) : 0);
+(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[424] = 10083) : 0);
+(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[424] = 10084) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[424] = 10085) : 0);
+(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[424] = 10086) : 0);
+(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[424] = 10087) : 0);
+(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[424] = 10088) : 0);
+(R.t((R.eq(p0_p, 20) ? 1 : 0)) ? (V[424] = 10089) : 0);
+(R.t((R.eq(p0_p, 21) ? 1 : 0)) ? (V[424] = 10090) : 0);
+(R.t((R.eq(p0_p, 22) ? 1 : 0)) ? (V[424] = 10091) : 0);
+(R.t((R.eq(p0_p, 23) ? 1 : 0)) ? (V[424] = 10092) : 0);
+(R.t((R.eq(p0_p, 24) ? 1 : 0)) ? (V[424] = 10093) : 0);
+(R.t((R.eq(p0_p, 25) ? 1 : 0)) ? (V[424] = 10094) : 0);
 return V[424];
 }
 function f74_ng_pre_menu_end() {

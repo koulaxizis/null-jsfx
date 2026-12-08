@@ -114,6 +114,8 @@ public:
     const double* highs() const { return fHi; }
     const double* pitches() const { return fF0; }
     double windowLength() const { return fWin; }
+    // (wave C) the onsets counted since start()
+    double onsets() const { return fOns; }
 
     // the relative gate of n window levels (dB): kLearnRel under their 90th percentile, -60 at least
     double relGate(const double* a, int n)

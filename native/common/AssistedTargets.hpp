@@ -145,6 +145,22 @@ inline constexpr double kDsReleaseMs = 60;
 inline constexpr double kDsFreqMin = 2000;
 inline constexpr double kDsFreqMax = 16000;
 
+// Assisted Gate
+inline constexpr double kGtShare[14] = { 0.3, 0.25, 0.3, 0.4, 0.35, 0.3, 0.2, 0.25, 0.2, 0.4, 0.25, 0.3, 0.3, 0.3 };
+inline constexpr double kGtRange[14] = { 20, 15, 20, 40, 30, 25, 12, 18, 12, 40, 15, 30, 25, 20 };
+inline constexpr double kGtReleaseMul[14] = { 1, 1.5, 0.8, 0.6, 0.8, 1, 1.3, 1.3, 1.5, 0.6, 1.4, 1, 1, 1 };
+inline constexpr double kGtAttack[25] = { 2, 0.5, 5, 3, 5, 2, 2, 2, 2, 2, 3, 3, 3, 10, 3, 8, 3, 0.3, 0.3, 1, 0.5, 0.5, 5, 5, 5 };
+inline constexpr double kGtRelease[25] = { 120, 60, 150, 200, 250, 120, 120, 120, 120, 100, 250, 200, 300, 400, 200, 350, 200, 50, 70, 150, 60, 60, 150, 150, 150 };
+inline constexpr double kGtHold[25] = { 40, 20, 50, 60, 80, 40, 40, 40, 40, 50, 60, 60, 60, 60, 60, 60, 60, 15, 15, 20, 20, 20, 50, 50, 50 };
+inline constexpr double kGtKeyHpf[25] = { 100, 60, 30, 80, 30, 100, 100, 100, 100, 100, 80, 80, 80, 80, 80, 80, 80, 30, 150, 300, 40, 60, 30, 30, 30 };
+inline constexpr double kGtHyst = 4;
+inline constexpr double kGtGapMin = 12;
+inline constexpr double kGtHoldShare = 0.15;
+inline constexpr double kGtHoldMin = 10;
+inline constexpr double kGtHoldMax = 150;
+inline constexpr double kGtReleaseShare = 0.6;
+inline constexpr double kGtReleaseMin = 20;
+
 // shared loudness targets ("loudness"; the order is append-only): Streaming, Apple, Podcast, Broadcast, Club, CD
 inline constexpr int kLoudnessTargets = 6;
 inline constexpr double kLoudnessLufs[6] = { -14, -16, -16, -23, -9, -10 };

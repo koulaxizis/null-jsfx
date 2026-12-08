@@ -242,6 +242,39 @@
     "properties": "Learn: 29 third-octave band-passes in 50 ms windows (only windows above -60 dBFS count), measured against a -4.5 dB/oct reference levelled at 500 Hz-4 kHz, grouped into low, mud, honk, presence and air. Rules (tools/assisted_targets.json): 60% of each deviation from the source's healthy balance beyond 1.5 dB is corrected (-6 to +4 dB, mud only cut), plus the target's flavour, times Amount. EQ: high-pass (learned and target), low shelf 100 Hz, mud bell, honk bell 1 kHz, presence bell 3 kHz, air shelf 10 kHz, target low-pass (RBJ biquads) → automatic level match → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. Up to three resonances (a sixth-octave band 4 dB over its neighbours, away from the first harmonics of a clear pitch) get narrow cuts; a sibilant vocal keeps only half of any presence and air boost; with a clear pitch the high-pass sits under the low pitch. No AI: fixed rules, the same result every time. Zero latency.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-aseq\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,36 C 14,36 16,26 22,26 C 28,26 28,44 34,44 C 40,44 42,30 50,30 L 58,30\" stroke=\"url(#icon-aseq)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-aseq)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-aseq)\"/></svg>"
   },
+  "assisted_gate": {
+    "card_desc": "Gate that learns the noise floor and the hits",
+    "keywords": "assisted gate noise gate expander bleed floor hum hiss learn auto automatic smart assistant drums kick snare toms vocal podcast",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s (or until you turn it Off, after at least 0.5 s of signal), then stores what it heard and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own attack, release, hold and key high-pass.",
+      "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets where the threshold sits between the floor and the hits, how far the gate closes and how slowly.",
+      "How far the gate closes, 0-150% of the range the rules choose.",
+      "Raises (+) or lowers (-) the threshold, in dB.",
+      "Faster (+) or slower (-): +1 halves attack, hold and release, -1 doubles them.",
+      "On: hear the key the gate listens to (the high-passed track), to check what opens it.",
+      "Level after the gate.",
+      "Hidden: whether Learn has run. Saved with the project.",
+      "Hidden: the learned noise floor (10th percentile of the 50 ms peaks).",
+      "Hidden: the learned level of the hits (90th percentile of the 50 ms peaks).",
+      "Hidden: the learned mean time between onsets (0 = none found); it sets the hold and caps the release.",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers."
+    ],
+    "uses": [
+      "Gating toms, kick and snare without setting the threshold by ear",
+      "Removing room noise and hum between spoken phrases",
+      "Cleaning amp hiss between guitar parts",
+      "A gentle downward expander on a noisy recording"
+    ],
+    "properties": "Learn: the peak of every 50 ms window, silent ones too (down to -100 dB), and the onsets of the shared analysis (YIN pitch, voicing, transients, low and high shares, which also suggest the source). The floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets. Rules (tools/assisted_targets.json): threshold a share (per target) of the way from the floor to the hits, plus Threshold Trim, closing 4 dB under it; range per target times Amount, less when the hits stand under 12 dB over the floor; attack, release, hold and key high-pass per source, the release times the target's factor; with a learned interval the hold is 15% of it (10-150 ms) and the release at most 60% of it. Gate: key (one-pole high-pass per channel) → peak envelope (4.5 ms fall) → open over the threshold, hold, then close → attack and release → Output. No AI: fixed rules, the same result every time. Zero latency.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-asgt\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,50 L 20,50 L 20,24 L 36,24 L 36,50 L 58,50\" stroke=\"url(#icon-asgt)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-asgt)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-asgt)\"/></svg>"
+  },
   "assisted_reverb": {
     "card_desc": "Reverb that sets itself from the track",
     "keywords": "assisted reverb room hall space ambience learn auto automatic smart assistant decay pre-delay ducking vocal drums bus podcast radio lo-fi",

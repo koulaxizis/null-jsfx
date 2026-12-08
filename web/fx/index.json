@@ -1973,7 +1973,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 141512
+   "bytes": 143932
   },
   {
    "id": "assisted_delay",
@@ -2002,6 +2002,20 @@
    "outs": 2,
    "sliders": 38,
    "bytes": 268102
+  },
+  {
+   "id": "assisted_gate",
+   "name": "Assisted Gate",
+   "category": "Assisted",
+   "tags": "gate noise gate expander floor bleed assisted learn assistant auto drums vocal podcast gui",
+   "gfx": [
+    480,
+    400
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 19,
+   "bytes": 136187
   },
   {
    "id": "assisted_reverb",

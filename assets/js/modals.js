@@ -3299,6 +3299,38 @@ const guides = {
     studio: true,
     page: 'plugins/assisted-eq/'
   },
+  'assisted-gate': {
+    title: 'ASSISTED GATE',
+    subtitle: 'Gate that learns the noise floor and the hits',
+    category: 'Assisted',
+    sliders: [
+      { name: 'Learn', range: 'Off / On', desc: 'Press On and play the track: it listens for 15 s (or until you turn it Off, after at least 0.5 s of signal), then stores what it heard and returns to Off.' },
+      { name: 'Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own attack, release, hold and key high-pass.' },
+      { name: 'Target', range: 'Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi', desc: 'The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets where the threshold sits between the floor and the hits, how far the gate closes and how slowly.' },
+      { name: 'Amount', range: '0 to 150%', desc: 'How far the gate closes, 0-150% of the range the rules choose.' },
+      { name: 'Threshold Trim', range: '−12 to +12 dB', desc: 'Raises (+) or lowers (-) the threshold, in dB.' },
+      { name: 'Speed Trim', range: '−2 to +2', desc: 'Faster (+) or slower (-): +1 halves attack, hold and release, -1 doubles them.' },
+      { name: 'Key Listen', range: 'Off / On', desc: 'On: hear the key the gate listens to (the high-passed track), to check what opens it.' },
+      { name: 'Output', range: '−12 to +12 dB', desc: 'Level after the gate.' },
+      { name: 'Learned', range: 'No / Yes', desc: 'Hidden: whether Learn has run. Saved with the project.' },
+      { name: 'Learned Floor', range: '−100 to 0 dB', desc: 'Hidden: the learned noise floor (10th percentile of the 50 ms peaks).' },
+      { name: 'Learned Hits', range: '−100 to 0 dB', desc: 'Hidden: the learned level of the hits (90th percentile of the 50 ms peaks).' },
+      { name: 'Learned Interval', range: '0 to 2000 ms', desc: 'Hidden: the learned mean time between onsets (0 = none found); it sets the hold and caps the release.' },
+      { name: 'Auto Source', range: 'Off / On', desc: 'On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.' },
+      { name: 'Learned Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'Hidden: the source the last Learn suggested.' },
+      { name: 'Learned Voiced', range: '−1 to +100%', desc: 'Hidden: the share of the heard windows with a clear pitch, in %.' },
+      { name: 'Learned Pitch', range: '0 to 1000 Hz', desc: 'Hidden: the median pitch Learn heard (0 = none).' },
+      { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
+      { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
+      { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' }
+    ],
+    uses: ['Gating toms, kick and snare without setting the threshold by ear', 'Removing room noise and hum between spoken phrases', 'Cleaning amp hiss between guitar parts', 'A gentle downward expander on a noisy recording'],
+    properties: 'Learn: the peak of every 50 ms window, silent ones too (down to -100 dB), and the onsets of the shared analysis (YIN pitch, voicing, transients, low and high shares, which also suggest the source). The floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets. Rules (tools/assisted_targets.json): threshold a share (per target) of the way from the floor to the hits, plus Threshold Trim, closing 4 dB under it; range per target times Amount, less when the hits stand under 12 dB over the floor; attack, release, hold and key high-pass per source, the release times the target\'s factor; with a learned interval the hold is 15% of it (10-150 ms) and the release at most 60% of it. Gate: key (one-pole high-pass per channel) → peak envelope (4.5 ms fall) → open over the threshold, hold, then close → attack and release → Output. No AI: fixed rules, the same result every time. Zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/assisted_gate.png',
+    studio: true,
+    page: 'plugins/assisted-gate/'
+  },
   'assisted-reverb': {
     title: 'ASSISTED REVERB',
     subtitle: 'Reverb that sets itself from the track',

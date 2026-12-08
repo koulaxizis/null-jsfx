@@ -164,6 +164,22 @@
     "release_ms": 60,
     "freq_range": [2000, 16000]
   },
+  "gate": {
+    "_doc": "Assisted Gate (since 4.3). Learn measures the peak level of every 50 ms window (silent ones too, down to -100 dB) and counts the onsets: the floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets (0 = fewer than two). share: where the threshold sits from the floor (0) up to the hits (1), per target; the gate closes again hyst dB under it. range: how far the closed gate turns the signal down (dB) per target, times Amount, and times the gap between hits and floor over gap_min when the gap is smaller. attack, release, hold (ms) and key_hpf (the detector's high-pass, Hz) per source; release times release_mul per target. With a learned interval the hold is hold_share of it (in hold_range) and the release at most rel_share of it (rel_min at least).",
+    "share": {"Natural": 0.3, "Warm": 0.25, "Bright": 0.3, "Punchy": 0.4, "Radio": 0.35, "Podcast": 0.3, "Lo-Fi": 0.2, "Airy": 0.25, "Vintage": 0.2, "Modern": 0.4, "Dark": 0.25, "Audiobook": 0.3, "Broadcast": 0.3, "Streaming": 0.3},
+    "range": {"Natural": 20, "Warm": 15, "Bright": 20, "Punchy": 40, "Radio": 30, "Podcast": 25, "Lo-Fi": 12, "Airy": 18, "Vintage": 12, "Modern": 40, "Dark": 15, "Audiobook": 30, "Broadcast": 25, "Streaming": 20},
+    "release_mul": {"Natural": 1, "Warm": 1.5, "Bright": 0.8, "Punchy": 0.6, "Radio": 0.8, "Podcast": 1, "Lo-Fi": 1.3, "Airy": 1.3, "Vintage": 1.5, "Modern": 0.6, "Dark": 1.4, "Audiobook": 1, "Broadcast": 1, "Streaming": 1},
+    "attack": {"Vocal": 2, "Drums": 0.5, "Bass": 5, "Instrument": 3, "Mix": 5, "Speech": 2, "Kick": 0.3, "Snare": 0.3, "Overheads": 1, "Synth Pad": 10, "Strings": 8},
+    "release": {"Vocal": 120, "Drums": 60, "Bass": 150, "Instrument": 200, "Mix": 250, "Speech": 100, "Acoustic Guitar": 250, "Piano/Keys": 300, "Synth Pad": 400, "Strings": 350, "Kick": 50, "Snare": 70, "Overheads": 150},
+    "hold": {"Vocal": 40, "Drums": 20, "Bass": 50, "Instrument": 60, "Mix": 80, "Speech": 50, "Kick": 15, "Snare": 15},
+    "key_hpf": {"Vocal": 100, "Drums": 60, "Bass": 30, "Instrument": 80, "Mix": 30, "Speech": 100, "Kick": 30, "Snare": 150, "Overheads": 300, "Full Kit": 40},
+    "hyst": 4,
+    "gap_min": 12,
+    "hold_share": 0.15,
+    "hold_range": [10, 150],
+    "rel_share": 0.6,
+    "rel_min": 20
+  },
   "loudness": {
     "_doc": "Shared loudness targets (since 4.3): the Assisted plugins and the Rack's Master Assistant read them. lufs: integrated loudness (EBU R128 / ITU-R BS.1770); tp: the true-peak ceiling in dBTP. ACX (audiobooks): RMS between rms_min and rms_max dB, peaks under peak dB, noise floor under floor dB. A per-target value of \"@Name\" elsewhere in this file means this table's lufs for Name (for ACX the middle of its RMS range). order is append-only: a new target goes at its end, so indices never change.",
     "targets": {

@@ -36,6 +36,7 @@
 
 #include "AssistedCompDSP.hpp"
 #include "AssistedDeesserDSP.hpp"
+#include "AssistedGateDSP.hpp"
 #include "AssistedDelayDSP.hpp"
 #include "AssistedEqDSP.hpp"
 #include "AssistedReverbDSP.hpp"
@@ -616,6 +617,69 @@ static void test_deesser(const std::string& path)
     }
 }
 
+// (4.3) a drum: a 200 Hz hit every 0.5 s (peak -6 dB, falling 20 dB in 0.12 s) over noise at
+// about -60 dB
+static Gen hits_over_noise(double sr)
+{
+    return [=](size_t n, double& l, double& r) {
+        const double t = double(n) / sr, ph = std::fmod(t, 0.5);
+        uint32_t h = uint32_t(n) * 2654435761u;
+        h ^= h >> 15;
+        h *= 2246822519u;
+        h ^= h >> 13;
+        const double noise = 0.001 * (double(h & 0xffff) / 32768.0 - 1);
+        l = r = 0.5 * std::sin(2 * M_PI * 200 * t) * std::exp(-ph / 0.05) + noise;
+    };
+}
+
+static double rms_db(const std::vector<double>& out, double sr, double t0, double t1)
+{
+    double s = 0, k = 0;
+    for (size_t i = 0; i + 1 < out.size(); i += 2)
+    {
+        const double ph = std::fmod(double(i / 2) / sr, 0.5);
+        if (double(i / 2) / sr >= 0.5 && ph >= t0 && ph < t1)
+        {
+            s += out[i] * out[i];
+            k += 1;
+        }
+    }
+    return 10 * std::log10(std::max(s / std::max(k, 1.0), 1e-20));
+}
+
+static void test_gate(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = hits_over_noise(sr);
+        ysfx_slider_set_value(fx, 1, 1); // Drums
+        ysfx_slider_set_value(fx, 3, 0);
+        std::vector<double> out = render(fx, sr, 3, g);
+        const double noiseBefore = rms_db(out, sr, 0.46, 0.5), hitBefore = rms_db(out, sr, 0.005, 0.05);
+        ysfx_slider_set_value(fx, 3, 100);
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 15.5, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        check(slider(fx, 9) < -54 && slider(fx, 9) > -66, name + ": the floor reads the noise (" + std::to_string(slider(fx, 9)) + " dB)");
+        check(slider(fx, 10) > -20, name + ": the hits read loud (" + std::to_string(slider(fx, 10)) + " dB)");
+        check(std::fabs(slider(fx, 11) - 500) < 30, name + ": the interval reads the hits (" + std::to_string(slider(fx, 11)) + " ms)");
+        out = render(fx, sr, 3, g);
+        const double noise = rms_db(out, sr, 0.46, 0.5), hit = rms_db(out, sr, 0.005, 0.05);
+        check(noise < noiseBefore - 12, name + ": between the hits the noise goes down (" + std::to_string(noiseBefore) + " -> " + std::to_string(noise) + " dB)");
+        check(std::fabs(hit - hitBefore) < 0.5, name + ": the hits keep their level (" + std::to_string(hitBefore) + " -> " + std::to_string(hit) + " dB)");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, [](size_t, double& l, double& r) { l = r = 0; });
+        check(slider(fx, 0) == 1 && slider(fx, 8) == 0, name + ": silence never finishes learning");
+        ysfx_free(fx);
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2)
@@ -753,6 +817,24 @@ int main(int argc, char** argv)
         ds = std::make_unique<nullassisteddeesser::AssistedDeesserProcessor>();
         test_native(dir + "/assisted_deesser.jsfx", *ds, nullassisteddeesser::kNumValues, { { 18, 2 }, { 17, 3 }, { 6, 1 }, { 0, 1 } },
                     voice_with_esses(48000, -18));
+    }
+    for (const char* f : { "/assisted_gate.jsfx", "/gfx/assisted_gate_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_gate(dir + f);
+        }
+    {
+        // (4.3) the native Gate learns and sounds as the JSFX, also with Extra Target, Detail and Key Listen
+        auto gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
+        test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 12, 1 }, { 0, 1 } },
+                    hits_over_noise(48000));
+        gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
+        test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 18, 14 }, { 17, 4 }, { 5, 1.5 }, { 0, 1 } },
+                    hits_over_noise(48000));
+        gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
+        test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 6, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -12));
     }
     for (const char* f : { "/assisted_reverb.jsfx", "/gfx/assisted_reverb_gfx.jsfx" })
         if (FILE* fp = std::fopen((dir + f).c_str(), "r"))

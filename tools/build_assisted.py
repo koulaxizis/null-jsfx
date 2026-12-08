@@ -34,7 +34,7 @@ LEARN = ROOT / "tools/assisted_learn.eel"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
 PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay",
-           "assisted_deesser": "deesser"}
+           "assisted_deesser": "deesser", "assisted_gate": "gate"}
 
 # Assisted Reverb and Delay: (EEL2 table, C++ array, JSON key, "t" per target / "s" per source),
 # one table every 8 slots from 0; then (EEL2 scalar, C++ constant, JSON key[, index])
@@ -54,6 +54,10 @@ FX_TABLES = {
     "deesser": [("as_freq", "kDsFreq", "freq", "s"), ("as_share", "kDsShare", "share", "t"),
                 ("as_range", "kDsRange", "range", "t"), ("as_ratio", "kDsRatio", "ratio", "s"),
                 ("as_q", "kDsQ", "q", "s"), ("as_band", "kDsBands", "bands", "l")],
+    "gate": [("as_share", "kGtShare", "share", "t"), ("as_range", "kGtRange", "range", "t"),
+             ("as_relm", "kGtReleaseMul", "release_mul", "t"), ("as_att", "kGtAttack", "attack", "s"),
+             ("as_rel", "kGtRelease", "release", "s"), ("as_hold", "kGtHold", "hold", "s"),
+             ("as_hpf", "kGtKeyHpf", "key_hpf", "s")],
 }
 FX_SCALARS = {
     "reverb": [("as_dec_on", "kRvDecayOnsets", "decay_onsets"), ("as_dec_min", "kRvDecayMin", "decay_min"),
@@ -66,6 +70,10 @@ FX_SCALARS = {
               ("as_hc_hi", "kDlHighCutMax", "highcut_range", 1)],
     "deesser": [("as_att", "kDsAttackMs", "attack_ms"), ("as_rel", "kDsReleaseMs", "release_ms"),
                 ("as_f_lo", "kDsFreqMin", "freq_range", 0), ("as_f_hi", "kDsFreqMax", "freq_range", 1)],
+    "gate": [("as_hyst", "kGtHyst", "hyst"), ("as_gap", "kGtGapMin", "gap_min"),
+             ("as_hsh", "kGtHoldShare", "hold_share"), ("as_h_lo", "kGtHoldMin", "hold_range", 0),
+             ("as_h_hi", "kGtHoldMax", "hold_range", 1), ("as_rsh", "kGtReleaseShare", "rel_share"),
+             ("as_r_lo", "kGtReleaseMin", "rel_min")],
 }
 
 
@@ -148,7 +156,7 @@ def cpp_fx(d, kind):
     for s in FX_SCALARS[kind]:
         out.append(f"inline constexpr double {s[1]} = {num(fx_scalar(d, kind, s))};")
     return out
-NAMES = {"deesser": "De-Esser"}
+NAMES = {"deesser": "De-Esser", "gate": "Gate"}
 # Assisted EQ keeps its tables from here (its own memory below 1000 is full)
 EQ_BASE = 30000
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"
