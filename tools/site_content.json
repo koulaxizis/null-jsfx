@@ -4356,5 +4356,44 @@
     "properties": "MIDI in → one voice (the latest key held; a key over another glides to it). Digital waveguides after STK: Flute (a bore of two periods, a jet a quarter of it, cubic jet, high-passed air noise), Clarinet (a bore of half a period, reed table), Saxophone (one period in two delays, the reed between, a narrow pressure range so it holds its register), Brass (a bore and a lip resonator, tuned per note); each bore length set exactly for its pitch (tools/tune_wind.js keeps it within 12 cents at 44.1, 48 and 96 kHz). Breath from velocity or a controller, with attack, release, vibrato after a delay and noise by an exact Park-Miller step; notes outside a model's range sound an octave in. No samples. Every MIDI message passes on.",
     "beta": true,
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-wind\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 46,18\" stroke=\"url(#icon-wind)\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"20\" cy=\"32\" r=\"1.8\" fill=\"#1a1a1a\"/><circle cx=\"28\" cy=\"27.6\" r=\"1.8\" fill=\"#1a1a1a\"/><circle cx=\"36\" cy=\"23.2\" r=\"1.8\" fill=\"#1a1a1a\"/><path d=\"M 44,36 C 50,34 52,40 58,38 M 40,44 C 47,42 50,48 58,46\" stroke=\"url(#icon-wind)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>"
+  },
+  "master_eq": {
+    "card_desc": "Four-Band Mastering EQ, Linear Phase and Mid/Side",
+    "keywords": "master eq mastering equalizer linear phase mid side m/s four band 4 band bell shelf low cut high cut notch band pass auto gain spectrum analyzer rack",
+    "slider_desc": [
+      "Band 1 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 1 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 1 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 1 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 1 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "Band 2 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 2 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 2 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 2 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 2 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "Band 3 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 3 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 3 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 3 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 3 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "Band 4 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 4 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 4 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 4 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 4 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "The slope of every Low Cut and High Cut band: 6, 12, 18, 24, 36, 48, 72 or 96 dB per octave.",
+      "Output level (-24 to +24 dB).",
+      "Auto Gain: offsets the level change of the bell and shelf bands, so you judge the tone and not the level.",
+      "Phase: Linear Phase (the default, 5120 samples of latency, reported to the host) or Zero Latency."
+    ],
+    "uses": [
+      "The tonal EQ of a mastering chain, in a Rack slot or on the master bus",
+      "Linear-phase low cut and air shelf without phase smear",
+      "Mid/side moves on a finished song: tighten the mono low end, open the side highs",
+      "Gentle tilts with Auto Gain, to hear the tone and not the level"
+    ],
+    "properties": "Studio EQ's DSP with four bands, sized to fit a Rack slot (24 sliders): each band a bell, shelf (RBJ), notch, band pass, or a low or high cut built as a Butterworth cascade (Cut Slope 6 to 96 dB/oct, shared by the cut bands; Q 0.71 is flat). Each band runs on stereo, mid, side, left or right. Linear Phase (default): the magnitude response as a 2x2 matrix per frequency bin, four 8192-tap FIRs (Hann window), 16384-point FFT convolution in 1024-sample blocks; latency 5120 samples, reported for delay compensation. Zero Latency: biquad cascades. Auto Gain: minus the mean level change of the bell and shelf bands over 64 log-spaced points from 20 Hz to 20 kHz, within ±24 dB. The same settings sound the same as in Studio EQ. The GFX and VST3/CLAP interfaces draw the response over a live spectrum.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-master-eq\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 58,40\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"1.5\" opacity=\"0.35\"/><path d=\"M 6,58 C 10,44 12,40 16,40 C 22,40 24,26 28,26 C 32,26 34,40 38,40 C 44,40 46,30 52,30 L 58,30\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"42\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"26\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"31\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><path d=\"M 8,12 L 8,20 M 14,8 L 14,20 M 20,14 L 20,20\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.5\"/></svg>",
+    "beta": true
   }
 }

@@ -1333,6 +1333,36 @@
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
    ]
   },
+  "master_eq": {
+   "clap": "tech.nulljsfx.master_eq", "name": "Master EQ",
+   "states": [],
+   "params": [
+    {"symbol": "band1_type", "name": "Band 1 Type", "min": 0, "max": 7, "def": 4, "int": true, "enums": ["OFF", "BELL", "LO SHELF", "HI SHELF", "LOW CUT", "HIGH CUT", "NOTCH", "BAND"]},
+    {"symbol": "band1_freq", "name": "Band 1 Freq", "min": 10, "max": 30000, "def": 25, "int": true},
+    {"symbol": "band1_gain", "name": "Band 1 Gain", "min": -30, "max": 30, "def": 0},
+    {"symbol": "band1_q", "name": "Band 1 Q", "min": 0.1, "max": 18, "def": 0.71},
+    {"symbol": "band1_channels", "name": "Band 1 Channels", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["STEREO", "MID", "SIDE", "LEFT", "RIGHT"]},
+    {"symbol": "band2_type", "name": "Band 2 Type", "min": 0, "max": 7, "def": 2, "int": true, "enums": ["OFF", "BELL", "LO SHELF", "HI SHELF", "LOW CUT", "HIGH CUT", "NOTCH", "BAND"]},
+    {"symbol": "band2_freq", "name": "Band 2 Freq", "min": 10, "max": 30000, "def": 100, "int": true},
+    {"symbol": "band2_gain", "name": "Band 2 Gain", "min": -30, "max": 30, "def": 0},
+    {"symbol": "band2_q", "name": "Band 2 Q", "min": 0.1, "max": 18, "def": 0.71},
+    {"symbol": "band2_channels", "name": "Band 2 Channels", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["STEREO", "MID", "SIDE", "LEFT", "RIGHT"]},
+    {"symbol": "band3_type", "name": "Band 3 Type", "min": 0, "max": 7, "def": 1, "int": true, "enums": ["OFF", "BELL", "LO SHELF", "HI SHELF", "LOW CUT", "HIGH CUT", "NOTCH", "BAND"]},
+    {"symbol": "band3_freq", "name": "Band 3 Freq", "min": 10, "max": 30000, "def": 2500, "int": true},
+    {"symbol": "band3_gain", "name": "Band 3 Gain", "min": -30, "max": 30, "def": 0},
+    {"symbol": "band3_q", "name": "Band 3 Q", "min": 0.1, "max": 18, "def": 0.71},
+    {"symbol": "band3_channels", "name": "Band 3 Channels", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["STEREO", "MID", "SIDE", "LEFT", "RIGHT"]},
+    {"symbol": "band4_type", "name": "Band 4 Type", "min": 0, "max": 7, "def": 3, "int": true, "enums": ["OFF", "BELL", "LO SHELF", "HI SHELF", "LOW CUT", "HIGH CUT", "NOTCH", "BAND"]},
+    {"symbol": "band4_freq", "name": "Band 4 Freq", "min": 10, "max": 30000, "def": 10000, "int": true},
+    {"symbol": "band4_gain", "name": "Band 4 Gain", "min": -30, "max": 30, "def": 0},
+    {"symbol": "band4_q", "name": "Band 4 Q", "min": 0.1, "max": 18, "def": 0.71},
+    {"symbol": "band4_channels", "name": "Band 4 Channels", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["STEREO", "MID", "SIDE", "LEFT", "RIGHT"]},
+    {"symbol": "cut_slope", "name": "Cut Slope", "min": 0, "max": 7, "def": 3, "int": true, "enums": ["6 dB", "12 dB", "18 dB", "24 dB", "36 dB", "48 dB", "72 dB", "96 dB"]},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 24, "def": 0},
+    {"symbol": "auto_gain", "name": "Auto Gain", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
+    {"symbol": "phase", "name": "Phase", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["ZERO LAT", "LINEAR"]}
+   ]
+  },
   "maximizer": {
    "clap": "tech.nulljsfx.maximizer", "name": "Maximizer",
    "states": [],
