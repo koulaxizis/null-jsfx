@@ -3177,6 +3177,38 @@ const guides = {
     studio: true,
     page: 'plugins/assisted-comp/'
   },
+  'assisted-deesser': {
+    title: 'ASSISTED DE-ESSER',
+    subtitle: 'De-esser that finds the S and sets itself',
+    category: 'Assisted',
+    sliders: [
+      { name: 'Learn', range: 'Off / On', desc: 'Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores what it heard and returns to Off.' },
+      { name: 'Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own frequency, ratio and width.' },
+      { name: 'Target', range: 'Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi', desc: 'The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets how deep the threshold sits between the vowels and the esses, and the largest cut.' },
+      { name: 'Amount', range: '0 to 150%', desc: 'How much cut, 0-150% of the range the rules choose.' },
+      { name: 'Freq Trim', range: '−12 to +12 st', desc: 'Moves the de-essing frequency up (+) or down (-), in semitones.' },
+      { name: 'Sensitivity Trim', range: '−12 to +12 dB', desc: 'More (+) or less (-) de-essing: lowers or raises the threshold, in dB.' },
+      { name: 'Listen', range: 'Off / On', desc: 'On: hear only what is taken away, to check the frequency.' },
+      { name: 'Output', range: '−12 to +12 dB', desc: 'Level after the de-esser.' },
+      { name: 'Learned', range: 'No / Yes', desc: 'Hidden: whether Learn has run. Saved with the project.' },
+      { name: 'Learned Freq', range: '0 to 16000 Hz', desc: 'Hidden: the learned sibilance frequency (0 = the source\'s own).' },
+      { name: 'Learned Ess', range: '−80 to 0 dB', desc: 'Hidden: the learned level of the esses in that band (90th percentile).' },
+      { name: 'Learned Vowel', range: '−80 to 0 dB', desc: 'Hidden: the learned level of the vowels in that band (median).' },
+      { name: 'Auto Source', range: 'Off / On', desc: 'On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.' },
+      { name: 'Learned Source', range: 'Vocal / Drums / Bass / Instrument / Mix', desc: 'Hidden: the source the last Learn suggested.' },
+      { name: 'Learned Voiced', range: '−1 to +100%', desc: 'Hidden: the share of the heard windows with a clear pitch, in %.' },
+      { name: 'Learned Pitch', range: '0 to 1000 Hz', desc: 'Hidden: the median pitch Learn heard (0 = none).' },
+      { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
+      { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
+      { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' }
+    ],
+    uses: ['Taming the esses of a vocal without hunting for the frequency', 'Softer S and T in podcasts, audiobooks and speech', 'Calming harsh cymbals on overheads', 'A gentle de-esser on a bus or a mix'],
+    properties: 'Learn: 50 ms windows above -60 dBFS, more than 20 dB under the loud parts left out, are split by a shared analysis (YIN pitch, voicing, high share) into sibilant windows (no clear pitch and bright) and voiced ones. Seven third-octave bands from 3.15 to 12.5 kHz: the band where the sibilant windows are loudest, refined between its neighbours, is the frequency (2-16 kHz); the 90th percentile of the sibilant windows there is the ess level, the median of the voiced windows the vowel level. Rules (tools/assisted_targets.json): threshold between vowel and ess level at the target\'s share, minus Sensitivity Trim; range per target times Amount; ratio and width per source. De-esser: a band-pass at the frequency feeds a power detector (0.5 ms attack, 60 ms release); the gain reduction cuts only that band (split-band) → Output. No AI: fixed rules, the same result every time. Zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/assisted_deesser.png',
+    studio: true,
+    page: 'plugins/assisted-deesser/'
+  },
   'assisted-delay': {
     title: 'ASSISTED DELAY',
     subtitle: 'Delay that sets itself from the track',

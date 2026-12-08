@@ -1962,6 +1962,20 @@
    "bytes": 163169
   },
   {
+   "id": "assisted_deesser",
+   "name": "Assisted De-Esser",
+   "category": "Assisted",
+   "tags": "deesser de-esser sibilance esses assisted learn assistant auto vocal podcast speech gui",
+   "gfx": [
+    480,
+    400
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 19,
+   "bytes": 141512
+  },
+  {
    "id": "assisted_delay",
    "name": "Assisted Delay",
    "category": "Assisted",

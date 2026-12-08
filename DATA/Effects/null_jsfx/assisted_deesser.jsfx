@@ -351,7 +351,7 @@ out_pin:Right
   );
 
   // the seven analysis bands: coefficients from 200, state from 220, window sums from 240
-  ds_fc = 200; ds_fs = 220; ds_fw = 240;
+  ds_fc = 200; ds_fs = 230; ds_fw = 250;
   ds_i = 0;
   loop(7,
     ds_bp(as_band[ds_i], 4.318473046963146);

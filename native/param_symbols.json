@@ -88,6 +88,31 @@
     {"symbol": "reference_loudness", "name": "Reference Loudness", "min": -70, "max": 0, "def": -23}
    ]
   },
+  "assisted_deesser": {
+   "clap": "tech.nulljsfx.assisted_deesser", "name": "Assisted De-Esser",
+   "states": [],
+   "params": [
+    {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
+    {"symbol": "target", "name": "Target", "min": 0, "max": 6, "def": 0, "int": true, "enums": ["Natural", "Warm", "Bright", "Punchy", "Radio", "Podcast", "Lo-Fi"]},
+    {"symbol": "amount", "name": "Amount", "min": 0, "max": 150, "def": 100, "int": true},
+    {"symbol": "freq_trim", "name": "Freq Trim", "min": -12, "max": 12, "def": 0},
+    {"symbol": "sensitivity_trim", "name": "Sensitivity Trim", "min": -12, "max": 12, "def": 0},
+    {"symbol": "listen", "name": "Listen", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "output", "name": "Output", "min": -12, "max": 12, "def": 0},
+    {"symbol": "learned", "name": "Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "learned_freq", "name": "Learned Freq", "min": 0, "max": 16000, "def": 0, "int": true},
+    {"symbol": "learned_ess", "name": "Learned Ess", "min": -80, "max": 0, "def": -30},
+    {"symbol": "learned_vowel", "name": "Learned Vowel", "min": -80, "max": 0, "def": -42},
+    {"symbol": "auto_source", "name": "Auto Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "learned_source", "name": "Learned Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
+    {"symbol": "learned_voiced", "name": "Learned Voiced", "min": -1, "max": 100, "def": -1, "int": true},
+    {"symbol": "learned_pitch", "name": "Learned Pitch", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]}
+   ]
+  },
   "assisted_delay": {
    "clap": "tech.nulljsfx.assisted_delay", "name": "Assisted Delay",
    "states": [],

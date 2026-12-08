@@ -74,6 +74,27 @@
    {"slider":25,"name":"Reference Crest","label":"Reference Crest (dB)","symbol":"reference_crest","param":24,"unit":"dB","min":0,"max":30,"def":12,"step":0.1,"hidden":true},
    {"slider":26,"name":"Reference Loudness","label":"Reference Loudness (LUFS)","symbol":"reference_loudness","param":25,"unit":"LUFS","min":-70,"max":0,"def":-23,"step":0.1,"hidden":true}
   ]},
+  "assisted_deesser": {"name":"Assisted De-Esser","category":"Assisted","kind":"effect","jsfx":{"desc":"NULL Assisted De-Esser","path":"null_jsfx/assisted_deesser.jsfx","gfx":"null_jsfx/gfx/assisted_deesser_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.assisted_deesser","reaper":"CLAP: Assisted De-Esser (NULL JSFX)"},"vst3":{"file":"null_jsfx_assisted_deesser.vst3","reaper":"VST3: Assisted De-Esser (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/assisted_deesser","states":[], "sliders": [
+   {"slider":1,"name":"Learn","label":"Learn","symbol":"learn","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":2,"name":"Source","label":"Source","symbol":"source","param":1,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"]},
+   {"slider":3,"name":"Target","label":"Target","symbol":"target","param":2,"unit":"","min":0,"max":6,"def":0,"step":1,"enums":["Natural","Warm","Bright","Punchy","Radio","Podcast","Lo-Fi"]},
+   {"slider":4,"name":"Amount","label":"Amount (%)","symbol":"amount","param":3,"unit":"%","min":0,"max":150,"def":100,"step":1},
+   {"slider":5,"name":"Freq Trim","label":"Freq Trim (st)","symbol":"freq_trim","param":4,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":6,"name":"Sensitivity Trim","label":"Sensitivity Trim (dB)","symbol":"sensitivity_trim","param":5,"unit":"dB","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":7,"name":"Listen","label":"Listen","symbol":"listen","param":6,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":8,"name":"Output","label":"Output (dB)","symbol":"output","param":7,"unit":"dB","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":9,"name":"Learned","label":"Learned","symbol":"learned","param":8,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["No","Yes"],"hidden":true},
+   {"slider":10,"name":"Learned Freq","label":"Learned Freq (Hz)","symbol":"learned_freq","param":9,"unit":"Hz","min":0,"max":16000,"def":0,"step":1,"hidden":true},
+   {"slider":11,"name":"Learned Ess","label":"Learned Ess (dB)","symbol":"learned_ess","param":10,"unit":"dB","min":-80,"max":0,"def":-30,"step":0.1,"hidden":true},
+   {"slider":12,"name":"Learned Vowel","label":"Learned Vowel (dB)","symbol":"learned_vowel","param":11,"unit":"dB","min":-80,"max":0,"def":-42,"step":0.1,"hidden":true},
+   {"slider":13,"name":"Auto Source","label":"Auto Source","symbol":"auto_source","param":12,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":14,"name":"Learned Source","label":"Learned Source","symbol":"learned_source","param":13,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},
+   {"slider":15,"name":"Learned Voiced","label":"Learned Voiced (%)","symbol":"learned_voiced","param":14,"unit":"%","min":-1,"max":100,"def":-1,"step":1,"hidden":true},
+   {"slider":16,"name":"Learned Pitch","label":"Learned Pitch (Hz)","symbol":"learned_pitch","param":15,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
+   {"slider":17,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":16,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
+   {"slider":18,"name":"Extra Target","label":"Extra Target","symbol":"extra_target","param":17,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Airy","Vintage","Modern","Dark","Audiobook","Broadcast","Streaming"]},
+   {"slider":19,"name":"Source Detail","label":"Source Detail","symbol":"source_detail","param":18,"unit":"","min":0,"max":20,"def":0,"step":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"]}
+  ]},
   "assisted_delay": {"name":"Assisted Delay","category":"Assisted","kind":"effect","jsfx":{"desc":"NULL Assisted Delay","path":"null_jsfx/assisted_delay.jsfx","gfx":"null_jsfx/gfx/assisted_delay_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.assisted_delay","reaper":"CLAP: Assisted Delay (NULL JSFX)"},"vst3":{"file":"null_jsfx_assisted_delay.vst3","reaper":"VST3: Assisted Delay (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/assisted_delay","states":[], "sliders": [
    {"slider":1,"name":"Learn","label":"Learn","symbol":"learn","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":2,"name":"Source","label":"Source","symbol":"source","param":1,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"]},

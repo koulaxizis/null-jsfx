@@ -353,7 +353,7 @@ out_pin:Right
   );
 
   // the seven analysis bands: coefficients from 200, state from 220, window sums from 240
-  ds_fc = 200; ds_fs = 220; ds_fw = 240;
+  ds_fc = 200; ds_fs = 230; ds_fw = 250;
   ds_i = 0;
   loop(7,
     ds_bp(as_band[ds_i], 4.318473046963146);
@@ -603,6 +603,25 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5";
+    i == 2 ? s = "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own frequency, ratio and width";
+    i == 3 ? s = "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi";
+    i == 4 ? s = "How much cut, 0-150% of the range the rules choose";
+    i == 5 ? s = "Moves the de-essing frequency up (+) or down (-), in semitones";
+    i == 6 ? s = "More (+) or less (-) de-essing: lowers or raises the threshold, in dB";
+    i == 7 ? s = "On: hear only what is taken away, to check the frequency";
+    i == 8 ? s = "Level after the de-esser";
+    i == 9 ? s = "Hidden: whether Learn has run. Saved with the project";
+    i == 10 ? s = "Hidden: the learned sibilance frequency (0 = the source's own)";
+    i == 11 ? s = "Hidden: the learned level of the esses in that band (90th percentile)";
+    i == 12 ? s = "Hidden: the learned level of the vowels in that band (median)";
+    i == 13 ? s = "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by";
+    i == 14 ? s = "Hidden: the source the last Learn suggested";
+    i == 15 ? s = "Hidden: the share of the heard windows with a clear pitch, in %";
+    i == 16 ? s = "Hidden: the median pitch Learn heard (0 = none)";
+    i == 17 ? s = "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)";
+    i == 18 ? s = "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast";
+    i == 19 ? s = "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit";
     s;
   );
 
