@@ -8,26 +8,43 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[18];
+    float values[24];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Vocal Natural", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Vocal Warm Hall", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Vocal Bright Plate", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Radio Voice Room", { 0.0f, 0.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Podcast Voice Touch", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Punchy Drum Room", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Natural Drum Space", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Bass Hint", { 0.0f, 2.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Instrument Ambience", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Instrument Lo-Fi Wash", { 0.0f, 3.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Mix Glue Space", { 0.0f, 4.0f, 0.0f, 70.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
-    { "Long Warm Tail", { 0.0f, 3.0f, 1.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f } },
+    { "Default", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Vocal Natural", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Vocal Warm Hall", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Vocal Bright Plate", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Radio Voice Room", { 0.0f, 0.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Podcast Voice Touch", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Punchy Drum Room", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Natural Drum Space", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Bass Hint", { 0.0f, 2.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Instrument Ambience", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Instrument Lo-Fi Wash", { 0.0f, 3.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Mix Glue Space", { 0.0f, 4.0f, 0.0f, 70.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Long Warm Tail", { 0.0f, 3.0f, 1.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Male Vocal Plate", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Female Vocal Airy Hall", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Rap Vocal Short Room", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 3.0f, 3.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Backing Vocals Wash", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Audiobook Touch", { 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Acoustic Guitar Room", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Electric Guitar Vintage", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 2.0f, 7.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Piano Hall", { 0.0f, 3.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Synth Pad Dark Hall", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 4.0f, 9.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Synth Lead Airy", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 1.0f, 10.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Strings Hall", { 0.0f, 3.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 11.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Brass Room", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Kick Tight Room", { 0.0f, 1.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 13.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Snare Plate", { 0.0f, 1.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 14.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Overheads Air", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 1.0f, 15.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Percussion Space", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 0.0f, 17.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
+    { "Mix Modern Space", { 0.0f, 4.0f, 0.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f, -24.0f, 0.0f, -18.0f, 0.0f, 3.0f, -1.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, -18.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 18;
+static constexpr uint32_t kNumValues = 24;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -50,6 +67,12 @@ static const char* const kHints[] = {
     "Hidden: the share of the heard windows with a clear pitch, in % (-1 = learned before 4.3)",
     "Hidden: the median pitch Learn heard (0 = none)",
     "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)",
+    "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark",
+    "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads",
+    "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it",
+    "Since 4.3, On: the learned reference is the target in place of Target's own numbers",
+    "Hidden: whether Learn Reference has run. Saved with the project",
+    "Hidden: the reference's brightness; with Use Reference the tail is as bright as the reference",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -74,6 +97,12 @@ static const DiceParam kDice[] = {
     { 15, -1.0f, 100.0f, 1.0f, false },
     { 16, 0.0f, 1000.0f, 1.0f, false },
     { 17, 0.0f, 1000.0f, 1.0f, false },
+    { 18, 0.0f, 7.0f, 1.0f, false },
+    { 19, 0.0f, 20.0f, 1.0f, false },
+    { 20, 0.0f, 1.0f, 1.0f, false },
+    { 21, 0.0f, 1.0f, 1.0f, false },
+    { 22, 0.0f, 1.0f, 1.0f, false },
+    { 23, -60.0f, 0.0f, 0.1f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

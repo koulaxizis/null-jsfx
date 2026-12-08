@@ -10,34 +10,68 @@ namespace nullassisted {
 
 inline constexpr int kTargets = 7;  // Natural, Warm, Bright, Punchy, Radio, Podcast, Lo-Fi
 inline constexpr int kSources = 5;  // Vocal, Drums, Bass, Instrument, Mix
+// since 4.3: every table lists the Extra Target choices after the targets and the Source Detail
+// choices after the sources (kAllTargets, kAllSources); kSourceParent: the source of each
+inline constexpr int kMoreTargets = 7;  // Airy, Vintage, Modern, Dark, Audiobook, Broadcast, Streaming
+inline constexpr int kDetails = 20;  // Male Vocal, Female Vocal, Rap, Backing Vocal, Speech, Acoustic Guitar, Electric Guitar, Piano/Keys, Synth Pad, Synth Lead, Strings, Brass/Wind, Kick, Snare, Overheads, Full Kit, Percussion, Electric Bass, Synth/808 Bass, Upright Bass
+inline constexpr int kAllTargets = kTargets + kMoreTargets;
+inline constexpr int kAllSources = kSources + kDetails;
+inline constexpr int kSourceParent[25] = { 0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 2, 2, 2 };
 
 // Assisted EQ: regions low, mud, honk, presence, air
-inline constexpr double kEqFlavor[7][5] = {
+inline constexpr double kEqFlavor[14][5] = {
     { 0, 0, 0, 0, 0 },
     { 1.5, 0, 0, -1.5, -1.5 },
     { -0.5, -1, 0, 1, 2.5 },
     { 1, -2, 0, 1.5, 0 },
     { -1, -1.5, 0, 2.5, -1 },
     { -1, -2, 0, 1.5, 0 },
-    { 0, 0, 2, 0, 0 }
+    { 0, 0, 2, 0, 0 },
+    { 0, -0.5, 0, 0.5, 3 },
+    { 1, 0.5, 1, -0.5, -2.5 },
+    { 1, -1.5, -0.5, 1, 1.5 },
+    { 1, 0.5, 0, -1.5, -3 },
+    { -1, -1.5, 0, 1, -0.5 },
+    { 0, -0.5, 0, 0.5, 0 },
+    { 0.5, -0.5, 0, 0.5, 1 }
 };
-inline constexpr double kEqTargetHpf[7] = { 0, 0, 0, 0, 100, 80, 300 };
-inline constexpr double kEqTargetLpf[7] = { 0, 0, 0, 0, 0, 0, 3400 };
-inline constexpr double kEqSourceRef[5][5] = {
+inline constexpr double kEqTargetHpf[14] = { 0, 0, 0, 0, 100, 80, 300, 0, 40, 0, 0, 80, 60, 0 };
+inline constexpr double kEqTargetLpf[14] = { 0, 0, 0, 0, 0, 0, 3400, 0, 12000, 0, 0, 0, 0, 0 };
+inline constexpr double kEqSourceRef[25][5] = {
     { -6, 0, 0, 0, -2 },
     { 2, 0, -1, 0, 0 },
     { 8, 3, -2, -6, -12 },
     { 0, 0, 0, 0, -2 },
-    { 0, 0, 0, 0, 0 }
+    { 0, 0, 0, 0, 0 },
+    { -5, 0, 0, 0, -2 },
+    { -8, -1, 0, 0, -1 },
+    { -5, 0, 0, 1, -2 },
+    { -9, -2, 0, 0, 0 },
+    { -6, 0, 0, 1, -4 },
+    { -4, 0, 0, 0, -1 },
+    { -3, 1, 0, 0, -6 },
+    { 0, 0, 0, 0, -2 },
+    { 0, 0, -1, -1, -2 },
+    { -4, 0, 0, 1, -1 },
+    { -2, 0, -1, 0, -2 },
+    { -4, 0, 0, 1, -3 },
+    { 6, 0, -4, -2, -6 },
+    { -2, 0, 0, 0, 0 },
+    { -6, -2, 0, 0, 2 },
+    { 2, 0, -1, 0, 0 },
+    { -4, 0, 0, 0, 0 },
+    { 8, 3, -2, -4, -10 },
+    { 10, 2, -4, -8, -14 },
+    { 7, 3, -1, -5, -12 }
 };
-inline constexpr double kEqSourceHpfLo[5] = { 60, 20, 20, 40, 20 };
-inline constexpr double kEqSourceHpfHi[5] = { 120, 40, 35, 100, 30 };
+inline constexpr double kEqSourceHpfLo[25] = { 60, 20, 20, 40, 20, 70, 100, 70, 120, 70, 70, 70, 30, 40, 80, 50, 70, 20, 60, 80, 20, 80, 20, 20, 30 };
+inline constexpr double kEqSourceHpfHi[25] = { 120, 40, 35, 100, 30, 110, 150, 110, 200, 120, 120, 110, 60, 100, 150, 90, 120, 35, 100, 200, 40, 150, 35, 30, 45 };
 inline constexpr double kEqCorrection = 0.6;
 inline constexpr double kEqDeadband = 1.5;
 inline constexpr double kEqMaxCut = -6;
 inline constexpr double kEqMaxBoost = 4;
-inline constexpr double kEqResLo[5] = { 150, 60, 40, 80, 0 };
-inline constexpr double kEqResHi[5] = { 6000, 8000, 1000, 8000, 0 };
+inline constexpr double kEqResLo[25] = { 150, 60, 40, 80, 0, 150, 200, 150, 150, 120, 80, 80, 80, 80, 80, 80, 80, 40, 150, 300, 60, 60, 40, 30, 40 };
+inline constexpr double kEqResHi[25] = { 6000, 8000, 1000, 8000, 0, 6000, 8000, 6000, 6000, 5000, 8000, 8000, 8000, 8000, 8000, 8000, 8000, 500, 8000, 10000, 8000, 8000, 1000, 800, 1200 };
 inline constexpr double kEqResDb = 4;
 inline constexpr double kEqResDead = 2;
 inline constexpr double kEqResK = 0.7;
@@ -47,11 +81,11 @@ inline constexpr double kEqSibThr = 9;
 inline constexpr double kEqSibScale = 0.5;
 
 // Assisted Comp
-inline constexpr double kCompReduction[7] = { 3, 4, 3, 6, 8, 5, 8 };
-inline constexpr double kCompRatio[5] = { 3, 4, 4, 3, 2 };
-inline constexpr double kCompRatioAdd[7] = { -0.5, 0, 0, 0, 2, 0, 3 };
-inline constexpr double kCompAttackMul[7] = { 1, 1.5, 0.7, 1.5, 0.5, 1, 0.3 };
-inline constexpr double kCompLoudness[7] = { 0, 0, 0, 0, 0, -16, 0 };
+inline constexpr double kCompReduction[14] = { 3, 4, 3, 6, 8, 5, 8, 3, 5, 6, 4, 4, 4, 5 };
+inline constexpr double kCompRatio[25] = { 3, 4, 4, 3, 2, 3, 3, 4, 4, 2.5, 3, 2.5, 2.5, 2, 3, 2, 2.5, 4, 4, 2.5, 3, 3, 4, 3, 3 };
+inline constexpr double kCompRatioAdd[14] = { -0.5, 0, 0, 0, 2, 0, 3, -0.5, 0, 1, 0, 0, 0, 0.5 };
+inline constexpr double kCompAttackMul[14] = { 1, 1.5, 0.7, 1.5, 0.5, 1, 0.3, 1.2, 1.3, 0.8, 1.2, 1.2, 1, 1 };
+inline constexpr double kCompLoudness[14] = { 0, 0, 0, 0, 0, -16, 0, 0, 0, 0, 0, -20.5, -23, -14 };
 inline constexpr double kCompAttackLo = 5;
 inline constexpr double kCompAttackHi = 25;
 inline constexpr double kCompRelease = 0.6;
@@ -61,17 +95,17 @@ inline constexpr double kCompReleaseNone = 150;
 inline constexpr double kCompLoudnessShare = 0.75;
 
 // Assisted Reverb
-inline constexpr double kRvDecay[7] = { 1.4, 1.8, 1.4, 0.9, 0.7, 0.5, 1.2 };
-inline constexpr double kRvDecayMul[5] = { 1, 0.6, 0.5, 1.1, 0.8 };
-inline constexpr double kRvSize[7] = { 1, 1.1, 0.95, 0.75, 0.6, 0.5, 0.8 };
-inline constexpr double kRvPredelayMul[7] = { 1, 0.7, 1, 1.6, 0.5, 0.3, 1 };
-inline constexpr double kRvLowCut[5] = { 250, 200, 400, 200, 300 };
-inline constexpr double kRvLowCutTarget[7] = { 0, 0, 0, 0, 400, 350, 400 };
-inline constexpr double kRvHighCut[7] = { 9000, 5500, 14000, 8000, 4500, 6000, 3400 };
-inline constexpr double kRvMix[5] = { 0.18, 0.12, 0.04, 0.2, 0.08 };
-inline constexpr double kRvMixMul[7] = { 1, 1.1, 1, 0.7, 0.5, 0.25, 1.2 };
-inline constexpr double kRvDuck[5] = { 6, 3, 0, 3, 2 };
-inline constexpr double kRvDuckMul[7] = { 1, 0.7, 1, 1.5, 1, 1.5, 0.5 };
+inline constexpr double kRvDecay[14] = { 1.4, 1.8, 1.4, 0.9, 0.7, 0.5, 1.2, 1.6, 1.6, 1.2, 1.8, 0.3, 1.4, 1.4 };
+inline constexpr double kRvDecayMul[25] = { 1, 0.6, 0.5, 1.1, 0.8, 1, 1, 0.7, 1, 0.5, 1.1, 1.1, 1.1, 1.3, 1.1, 1.2, 1.1, 0.4, 0.7, 0.8, 0.6, 0.6, 0.5, 0.4, 0.5 };
+inline constexpr double kRvSize[14] = { 1, 1.1, 0.95, 0.75, 0.6, 0.5, 0.8, 1, 0.9, 0.85, 1.05, 0.4, 1, 1 };
+inline constexpr double kRvPredelayMul[14] = { 1, 0.7, 1, 1.6, 0.5, 0.3, 1, 1.2, 0.8, 1.3, 1, 0.3, 1, 1 };
+inline constexpr double kRvLowCut[25] = { 250, 200, 400, 200, 300, 250, 250, 250, 250, 250, 200, 200, 200, 200, 200, 200, 200, 300, 200, 200, 200, 200, 400, 450, 400 };
+inline constexpr double kRvLowCutTarget[14] = { 0, 0, 0, 0, 400, 350, 400, 0, 200, 0, 0, 350, 0, 0 };
+inline constexpr double kRvHighCut[14] = { 9000, 5500, 14000, 8000, 4500, 6000, 3400, 15000, 5000, 10000, 4500, 5000, 9000, 9000 };
+inline constexpr double kRvMix[25] = { 0.18, 0.12, 0.04, 0.2, 0.08, 0.18, 0.18, 0.12, 0.25, 0.06, 0.2, 0.15, 0.2, 0.25, 0.18, 0.22, 0.2, 0.04, 0.18, 0.08, 0.12, 0.12, 0.04, 0.02, 0.04 };
+inline constexpr double kRvMixMul[14] = { 1, 1.1, 1, 0.7, 0.5, 0.25, 1.2, 1, 1.1, 0.8, 1, 0.1, 0.8, 1 };
+inline constexpr double kRvDuck[25] = { 6, 3, 0, 3, 2, 6, 6, 6, 4, 8, 3, 3, 3, 3, 3, 3, 3, 0, 4, 3, 3, 3, 0, 0, 0 };
+inline constexpr double kRvDuckMul[14] = { 1, 0.7, 1, 1.5, 1, 1.5, 0.5, 1, 0.7, 1.3, 0.8, 1.5, 1, 1 };
 inline constexpr double kRvDecayOnsets = 6;
 inline constexpr double kRvDecayMin = 0.3;
 inline constexpr double kRvPredelayShare = 0.1;
@@ -84,20 +118,29 @@ inline constexpr double kRvHighCutMin = 1500;
 inline constexpr double kRvHighCutMax = 16000;
 
 // Assisted Delay
-inline constexpr double kDlNote[7] = { 1, 1.5, 0.5, 0.75, 0, 0, 0.75 };
-inline constexpr double kDlPingPong[7] = { 0, 0, 1, 1, 0, 0, 0 };
-inline constexpr double kDlRepeats[7] = { 3, 4, 3, 2, 1, 1, 5 };
-inline constexpr double kDlLowCut[5] = { 300, 200, 120, 200, 250 };
-inline constexpr double kDlHighCut[7] = { 6000, 3500, 10000, 5000, 3000, 4000, 2500 };
-inline constexpr double kDlMix[5] = { 0.2, 0.12, 0.05, 0.22, 0.1 };
-inline constexpr double kDlMixMul[7] = { 1, 1, 1, 0.8, 0.6, 0.2, 1.2 };
-inline constexpr double kDlDuck[5] = { 8, 3, 0, 4, 3 };
-inline constexpr double kDlDuckMul[7] = { 1, 0.8, 1, 1.3, 1, 1.5, 0.5 };
+inline constexpr double kDlNote[14] = { 1, 1.5, 0.5, 0.75, 0, 0, 0.75, 1, 0.75, 0.5, 1, 0, 1, 1 };
+inline constexpr double kDlPingPong[14] = { 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0 };
+inline constexpr double kDlRepeats[14] = { 3, 4, 3, 2, 1, 1, 5, 3, 4, 2, 3, 1, 3, 3 };
+inline constexpr double kDlLowCut[25] = { 300, 200, 120, 200, 250, 300, 300, 300, 300, 300, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 120, 150, 120 };
+inline constexpr double kDlHighCut[14] = { 6000, 3500, 10000, 5000, 3000, 4000, 2500, 12000, 3000, 7000, 2800, 4000, 6000, 6000 };
+inline constexpr double kDlMix[25] = { 0.2, 0.12, 0.05, 0.22, 0.1, 0.2, 0.2, 0.15, 0.15, 0.05, 0.22, 0.22, 0.22, 0.22, 0.25, 0.22, 0.22, 0.02, 0.12, 0.06, 0.12, 0.12, 0.05, 0.02, 0.05 };
+inline constexpr double kDlMixMul[14] = { 1, 1, 1, 0.8, 0.6, 0.2, 1.2, 0.9, 1.1, 0.8, 1, 0.1, 0.8, 1 };
+inline constexpr double kDlDuck[25] = { 8, 3, 0, 4, 3, 8, 8, 8, 8, 10, 4, 4, 4, 4, 4, 4, 4, 0, 3, 3, 3, 3, 0, 0, 0 };
+inline constexpr double kDlDuckMul[14] = { 1, 0.8, 1, 1.3, 1, 1.5, 0.5, 1, 0.7, 1.3, 0.8, 1.5, 1, 1 };
 inline constexpr double kDlSlapMs = 90;
 inline constexpr double kDlBrightRef = -18;
 inline constexpr double kDlBrightDb = 12;
 inline constexpr double kDlHighCutMin = 1000;
 inline constexpr double kDlHighCutMax = 16000;
+
+// shared loudness targets ("loudness"; the order is append-only): Streaming, Apple, Podcast, Broadcast, Club, CD
+inline constexpr int kLoudnessTargets = 6;
+inline constexpr double kLoudnessLufs[6] = { -14, -16, -16, -23, -9, -10 };
+inline constexpr double kLoudnessTruePeak[6] = { -1, -1, -1, -1, -1, -0.3 };
+inline constexpr double kAcxRmsMin = -23;
+inline constexpr double kAcxRmsMax = -18;
+inline constexpr double kAcxPeak = -3;
+inline constexpr double kAcxFloor = -60;
 
 // the shared Learn analysis (AssistedLearn.hpp, "detect")
 inline constexpr double kLearnRel = 20;
