@@ -192,6 +192,9 @@ jobs:
   jsfx:
     timeout-minutes: 15
     runs-on: ubuntu-22.04
+    outputs:
+      # the installers check their download of the Sounds zip against it (empty when not a release)
+      sounds_sha256: ${{ steps.sounds.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -237,6 +240,7 @@ jobs:
       # Data/null_jsfx_kits and null_jsfx_keys, which the JSFX read and the VST3/CLAP read too (or
       # the same folders in the home folder for other hosts)
       - name: Sounds zip for the release
+        id: sounds
         if: inputs.release_tag != ''
         run: |
           tools/fetch_sounds.sh
@@ -245,6 +249,7 @@ jobs:
           cp -R DATA/Data/null_jsfx_kits DATA/Data/null_jsfx_keys "$out/Data/"
           cp tools/SOUNDS_INSTALL.txt "$out/INSTALL.txt"
           zip -qry NULL-JSFX-Sounds.zip "$out"
+          echo "sha256=$(sha256sum NULL-JSFX-Sounds.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: inputs.release_tag != ''
@@ -285,10 +290,12 @@ jobs:
       - name: Build
         env:
           TAG: ${{ inputs.release_tag }}
+          SOUNDS_SHA256: ${{ needs.jsfx.outputs.sounds_sha256 }}
         run: |
           version="${TAG:-dev}"
           python tools/build_installer.py --os Windows --arch ${{ matrix.arch }} --jsfx pkg/NULL-JSFX-JSFX \
-            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "$version" --out build-installer
+            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "$version" --out build-installer \
+            --sounds-sha256 "$SOUNDS_SHA256"
           iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           if [ ! -f "$iscc" ]; then
             choco install innosetup -y --no-progress
@@ -309,8 +316,15 @@ jobs:
           New-Item -ItemType Directory -Force "$reaper\Scripts" | Out-Null
           $userLua = [System.Text.Encoding]::UTF8.GetBytes("-- my startup: $([char]0x03B3)$([char]0x03B5)$([char]0x03B9)$([char]0x03AC)`nreaper.ShowConsoleMsg('hi')`n")
           [System.IO.File]::WriteAllBytes($startup, $userLua)
+          # the sounds of Drum Kit and Sample Keys: a stand-in NULL-JSFX-Sounds.zip next to the
+          # installer (the real one, about 300 MB, is downloaded from the release), and a kit of
+          # the user's own that must stay
+          python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1], 'w'); [z.writestr('NULL-JSFX-Sounds/' + n, n) for n in ('INSTALL.txt', 'Data/null_jsfx_kits/swirly.flac', 'Data/null_jsfx_kits/swirly.txt', 'Data/null_jsfx_kits/CREDITS.md', 'Data/null_jsfx_keys/organ.flac', 'Data/null_jsfx_keys/user-01.flac')]; z.close()" "build-installer\NULL-JSFX-Sounds.zip"
+          $kits = "$reaper\Data\null_jsfx_kits"
+          New-Item -ItemType Directory -Force $kits | Out-Null
+          Set-Content "$kits\user-02.flac" "mine"
           $p = Start-Process $setup -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
-            '/COMPONENTS="fmt\jsfx,fmt\gfx,fmt\vst3,extra\chains,extra\remote,*fx\oneslider,fx\essentials\delay"', "/REAPERDIR=`"$reaper`"", "/LOG=`"$env:RUNNER_TEMP\setup.log`""
+            '/COMPONENTS="fmt\jsfx,fmt\gfx,fmt\vst3,extra\chains,extra\remote,extra\sounds,*fx\oneslider,fx\essentials\delay"', "/REAPERDIR=`"$reaper`"", "/LOG=`"$env:RUNNER_TEMP\setup.log`""
           if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log"; throw "setup exit code $($p.ExitCode)" }
           $vst3 = "$env:CommonProgramFiles\VST3\NULL JSFX"
           $clap = "$env:CommonProgramFiles\CLAP\NULL JSFX"
@@ -340,11 +354,18 @@ jobs:
           $text = [System.Text.Encoding]::UTF8.GetString($after)
           if (([regex]::Matches($text, '-- BEGIN NULL JSFX Remote')).Count -ne 1 -or $text -notmatch 'null_jsfx_remote_bridge\.lua') { throw "the bridge is not started from __startup.lua" }
           "__startup.lua:"; $text
+          # the sounds, from the zip next to the installer, in REAPER's Data folder
+          $ours = @("$kits\swirly.flac", "$kits\swirly.txt", "$kits\CREDITS.md", "$reaper\Data\null_jsfx_keys\organ.flac")
+          foreach ($f in $ours) { if (-not (Test-Path $f)) { Get-Content "$env:RUNNER_TEMP\setup.log"; throw "sound file missing: $f" } }
+          if (Test-Path "$reaper\Data\null_jsfx_keys\user-01.flac") { throw "a user- file of the zip was installed" }
           $u = Start-Process "$env:ProgramFiles\NULL JSFX\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
           Start-Sleep -Seconds 3
           if ((Test-Path "$fx\tilt.jsfx") -or (Test-Path "$vst3\null_jsfx_tilt.vst3")) { throw "uninstall left plugins behind" }
           $left = [System.IO.File]::ReadAllBytes($startup)
           if (Compare-Object $left $userLua -SyncWindow 0) { throw "uninstall did not give back the user's __startup.lua as it was: $([System.Text.Encoding]::UTF8.GetString($left))" }
+          foreach ($f in $ours) { if (Test-Path $f) { throw "uninstall left a sound file: $f" } }
+          if (Test-Path "$reaper\Data\null_jsfx_keys") { throw "uninstall left the emptied null_jsfx_keys folder" }
+          if ((Get-Content "$kits\user-02.flac") -ne "mine") { throw "uninstall touched the user's own kit" }
           "installed and removed cleanly"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -390,10 +411,12 @@ jobs:
       - name: Build
         env:
           TAG: ${{ inputs.release_tag }}
+          SOUNDS_SHA256: ${{ needs.jsfx.outputs.sounds_sha256 }}
         run: |
           version="$TAG"
           python3 tools/build_installer.py --os ${{ matrix.os_name }} --arch ${{ matrix.arch }} --jsfx pkg/NULL-JSFX-JSFX \
-            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "${version:-dev}" --out build-installer
+            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "${version:-dev}" --out build-installer \
+            --sounds-sha256 "$SOUNDS_SHA256"
 
       - name: Install, check and uninstall
         # /bin/bash on macOS is bash 3.2, the one users have

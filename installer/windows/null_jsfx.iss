@@ -6,6 +6,12 @@
 ;     iscc /DAppVersion=<version> null_jsfx.iss
 ; makes NULL-JSFX-Installer-Windows.exe. Unattended install (used by CI), e.g.
 ;     NULL-JSFX-Installer-Windows.exe /VERYSILENT /COMPONENTS="fmt\vst3,*fx\oneslider" /REAPERDIR="D:\REAPER"
+;
+; The sounds of Drum Kit and Sample Keys (extra\sounds) are not inside: about 300 MB, so the
+; installer downloads NULL-JSFX-Sounds.zip of its own release (SoundsUrl, checked against
+; SoundsSha256 when the build knows it), or takes the one next to the installer when it is there.
+; They go to Data\null_jsfx_kits and Data\null_jsfx_keys in the REAPER resource folder, where the
+; JSFX and the VST3/CLAP read them; the uninstaller removes those files again (Sounds-installed.txt).
 
 #ifndef AppVersion
   #define AppVersion "dev"
@@ -13,6 +19,14 @@
 ; x64 or arm64: build_installer.py --arch writes the define at the top of the copy it makes
 #ifndef Arch
   #define Arch "x64"
+#endif
+; the release's NULL-JSFX-Sounds.zip and its SHA-256: build_installer.py writes them at the top of
+; the copy it makes (empty for a build that is not a release: then only a zip next to the installer)
+#ifndef SoundsUrl
+  #define SoundsUrl ""
+#endif
+#ifndef SoundsSha256
+  #define SoundsSha256 ""
 #endif
 
 [Setup]
@@ -66,6 +80,7 @@ Name: extra\chains; Description: "FX chains for REAPER (added when their plugins
 Name: extra\rack; Description: "Rack: up to 8 NULL JSFX effects in one VST3/CLAP"; Types: full daw
 Name: extra\remote; Description: "Tablet remote for REAPER (its bridge starts with REAPER; a few steps in REAPER after)"
 Name: extra\fonts; Description: "Noto Sans font, for the exact look of the GFX versions"; Types: full reaper
+Name: extra\sounds; Description: "Sounds for Drum Kit and Sample Keys (about 300 MB, downloaded while installing)"; Types: full reaper daw
 Name: fx; Description: "Plugins"; Types: full reaper daw
 
 #include "components.iss"
@@ -82,6 +97,8 @@ FinishedLabel=NULL JSFX is installed. REAPER: open the FX browser and press F5 (
 [Code]
 var
   ReaperPage: TInputDirWizardPage;
+  DownloadPage: TDownloadWizardPage;
+  SoundsZip: String;
   StudioLink: TNewStaticText;
   SupportText: TNewStaticText;
   SupportLink: TNewStaticText;
@@ -118,6 +135,7 @@ begin
     'The JSFX, FX chains and remote go into the REAPER resource folder (in REAPER: Options > ' +
     'Show REAPER resource path). Change it for a portable REAPER, then click Next.',
     False, '');
+  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), nil);
   ReaperPage.Add('');
   ReaperPage.Values[0] := ExpandConstant('{param:REAPERDIR|{userappdata}\REAPER}');
 
@@ -295,10 +313,148 @@ begin
   DeleteFile(StartupNote);
 end;
 
+{ The sounds of Drum Kit and Sample Keys. NextButtonClick (also called in a silent install, on
+  the Ready page) finds the zip: next to the installer, or downloaded from the release into
+  {tmp}. A failed download leaves SoundsZip empty: the plugins are installed all the same. }
+const
+  SoundsName = 'NULL-JSFX-Sounds.zip';
+
+function SoundsNote: String;
+begin
+  Result := ExpandConstant('{app}\Sounds-installed.txt');
+end;
+
+procedure FetchSounds;
+var
+  Local: String;
+begin
+  SoundsZip := '';
+  Local := ExpandConstant('{src}\') + SoundsName;
+  if FileExists(Local) then
+  begin
+    SoundsZip := Local;
+    exit;
+  end;
+  if '{#SoundsUrl}' = '' then
+  begin
+    Log('Sounds: no ' + SoundsName + ' next to the installer and no release to download it from');
+    exit;
+  end;
+  try
+    if WizardSilent then
+      DownloadTemporaryFile('{#SoundsUrl}', SoundsName, '{#SoundsSha256}', nil)
+    else
+    begin
+      DownloadPage.Clear;
+      DownloadPage.Add('{#SoundsUrl}', SoundsName, '{#SoundsSha256}');
+      DownloadPage.Show;
+      try
+        DownloadPage.Download;
+      finally
+        DownloadPage.Hide;
+      end;
+    end;
+    SoundsZip := ExpandConstant('{tmp}\') + SoundsName;
+  except
+    Log('Sounds: download failed: ' + GetExceptionMessage);
+    SuppressibleMsgBox('The sounds of Drum Kit and Sample Keys could not be downloaded (' +
+      GetExceptionMessage + '). The plugins are installed without them: download ' + SoundsName +
+      ' from nulljsfx.tech later and follow its INSTALL.txt, or turn on the sounds in the NULL JSFX Hub.',
+      mbError, MB_OK, IDOK);
+  end;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+begin
+  Result := True;
+  if (CurPageID = wpReady) and WizardIsComponentSelected('extra\sounds') then
+    FetchSounds;
+end;
+
+{ Takes away the sound files the last install put in (Sounds-installed.txt), and their folders
+  when nothing else is left in them. }
+procedure RemoveSounds;
+var
+  Note: TArrayOfString;
+  I: Integer;
+begin
+  if not LoadStringsFromFile(SoundsNote, Note) then
+    exit;
+  for I := 0 to GetArrayLength(Note) - 1 do
+    if Note[I] <> '' then
+      DeleteFile(Note[I]);
+  for I := 0 to GetArrayLength(Note) - 1 do
+    if Note[I] <> '' then
+      RemoveDir(ExtractFileDir(Note[I]));
+  DeleteFile(SoundsNote);
+end;
+
+{ Unpacks the zip (Windows' own tar.exe, else PowerShell) into {tmp} and copies the files of
+  Data\null_jsfx_kits and Data\null_jsfx_keys into REAPER's Data folder, noting each one for the
+  uninstaller. The files of the sounds installed before go first, so none is left over. The
+  user's own kits and instruments (user-01 to user-16) are never touched. }
+procedure InstallSounds;
+var
+  Tmp, Top, Dir, Dest, Kind: String;
+  Find: TFindRec;
+  List: TArrayOfString;
+  K, N, Code: Integer;
+begin
+  if SoundsZip = '' then
+    exit;
+  Tmp := ExpandConstant('{tmp}\sounds');
+  Top := Tmp + '\NULL-JSFX-Sounds\Data\';
+  ForceDirectories(Tmp);
+  if not Exec(ExpandConstant('{sys}\tar.exe'), '-xf "' + SoundsZip + '" -C "' + Tmp + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then
+    Exec('powershell.exe', '-NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath ' + #39 + SoundsZip + #39 +
+      ' -DestinationPath ' + #39 + Tmp + #39 + ' -Force"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if not DirExists(Top + 'null_jsfx_kits') and not DirExists(Top + 'null_jsfx_keys') then
+  begin
+    Log('Sounds: ' + SoundsZip + ' could not be unpacked');
+    SuppressibleMsgBox('The sounds of Drum Kit and Sample Keys could not be unpacked. The plugins are installed without them.', mbError, MB_OK, IDOK);
+    exit;
+  end;
+  RemoveSounds;
+  N := 0;
+  for K := 0 to 1 do
+  begin
+    if K = 0 then Kind := 'null_jsfx_kits' else Kind := 'null_jsfx_keys';
+    Dir := Top + Kind;
+    if FindFirst(Dir + '\*', Find) then
+    begin
+      try
+        repeat
+          if (Find.Attributes and FILE_ATTRIBUTE_DIRECTORY = 0) and (Pos('user-', Lowercase(Find.Name)) <> 1) then
+          begin
+            Dest := ReaperDir('') + '\Data\' + Kind + '\' + Find.Name;
+            ForceDirectories(ExtractFileDir(Dest));
+            if FileCopy(Dir + '\' + Find.Name, Dest, False) then
+            begin
+              SetArrayLength(List, N + 1);
+              List[N] := Dest;
+              N := N + 1;
+            end
+            else
+              Log('Sounds: could not copy ' + Find.Name + ' to ' + Dest);
+          end;
+        until not FindNext(Find);
+      finally
+        FindClose(Find);
+      end;
+    end;
+  end;
+  SaveStringsToUTF8File(SoundsNote, List, False);
+  DelTree(Tmp, True, True, True);
+  Log('Sounds: ' + IntToStr(N) + ' files in ' + ReaperDir('') + '\Data');
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
+  begin
     RemoveStartup;
+    RemoveSounds;
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -323,6 +479,9 @@ begin
   { the remote's bridge starts with REAPER }
   if (CurStep = ssPostInstall) and WizardIsComponentSelected('extra\remote') then
     AddStartup(ExpandConstant('{app}\Remote-startup.lua'), ReaperDir('') + '\Scripts\__startup.lua');
+  { the sounds of Drum Kit and Sample Keys, from the zip NextButtonClick found }
+  if (CurStep = ssPostInstall) and WizardIsComponentSelected('extra\sounds') then
+    InstallSounds;
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;

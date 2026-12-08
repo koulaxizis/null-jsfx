@@ -27,7 +27,7 @@ A='Library/Audio/Plug-Ins/Components'
 ALL='base jsfx.one-slider jsfx.essentials jsfx.advanced jsfx.assisted jsfx.instruments jsfx.midi
      gfx.one-slider gfx.essentials gfx.advanced gfx.assisted gfx.instruments gfx.midi vst3.one-slider
      vst3.essentials vst3.advanced vst3.assisted vst3.instruments vst3.midi vst3.rack clap.one-slider
-     clap.essentials clap.advanced clap.assisted clap.instruments clap.midi clap.rack remote fonts chains'
+     clap.essentials clap.advanced clap.assisted clap.instruments clap.midi clap.rack remote fonts sounds chains'
 # the Audio Unit parts (from 3.0.1 on; a package built without Audio Units has none): before the extras
 au_parts=$(cd "$parts/roots" && for d in au.*; do [ -d "$d" ] && echo "$d"; done | tr '\n' ' ')
 ALL="${ALL/ remote / $au_parts remote }"
@@ -146,4 +146,27 @@ for f in "$h/$R/FXChains/NULL JSFX/"*.RfxChain; do
 done
 echo "ok   some: $some FX chains, each with its plugins"
 uninstall "$h"
+
+# the sounds of Drum Kit and Sample Keys, from a stand-in zip (the real one is downloaded from the
+# release by postinstall): into REAPER's Data folder, and out again without the user's own kits
+if [ -z "$pkg" ] && command -v zip >/dev/null 2>&1; then
+  z="$work/zip/NULL-JSFX-Sounds"
+  mkdir -p "$z/Data/null_jsfx_kits" "$z/Data/null_jsfx_keys"
+  echo kit > "$z/Data/null_jsfx_kits/swirly.flac"; echo credits > "$z/Data/null_jsfx_kits/CREDITS.md"
+  echo organ > "$z/Data/null_jsfx_keys/organ.flac"; echo never > "$z/Data/null_jsfx_keys/user-01.flac"
+  (cd "$work/zip" && zip -qr "$work/NULL-JSFX-Sounds.zip" NULL-JSFX-Sounds)
+  mkdir -p "$h/$R/Data/null_jsfx_kits"
+  echo mine > "$h/$R/Data/null_jsfx_kits/user-02.flac"
+  export NULL_JSFX_SOUNDS_ZIP="$work/NULL-JSFX-Sounds.zip"
+  install "$h" sounds
+  install "$h" sounds
+  unset NULL_JSFX_SOUNDS_ZIP
+  expect "sounds: kits (with the user's)" "$(count "$h/$R/Data/null_jsfx_kits" '*.*')" 3
+  expect "sounds: keys" "$(count "$h/$R/Data/null_jsfx_keys" '*.*')" 1
+  expect "sounds: noted once" "$(grep -c . "$h/$N/receipts/sounds-files.txt")" 3
+  uninstall "$h"
+  [ "$(cat "$h/$R/Data/null_jsfx_kits/user-02.flac")" = mine ] || fail "sounds: the user's kit was touched"
+  [ ! -e "$h/$R/Data/null_jsfx_keys" ] && [ ! -e "$h/$R/Data/null_jsfx_kits/swirly.flac" ] || fail "sounds: left after uninstalling"
+  echo "ok   sounds: in and out, the user's own kit kept"
+fi
 echo "pkg test passed"
