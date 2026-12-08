@@ -536,6 +536,25 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "Press On and play the track: it listens for 15 s (or until you turn it Off, after at least 0.5 s of";
+    i == 2 ? s = "What is playing: Vocal, Drums, Bass, Instrument or Mix";
+    i == 3 ? s = "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi";
+    i == 4 ? s = "How far the gate closes, 0-150% of the range the rules choose";
+    i == 5 ? s = "Raises (+) or lowers (-) the threshold, in dB";
+    i == 6 ? s = "Faster (+) or slower (-): +1 halves attack, hold and release, -1 doubles them";
+    i == 7 ? s = "On: hear the key the gate listens to (the high-passed track), to check what opens it";
+    i == 8 ? s = "Level after the gate";
+    i == 9 ? s = "Hidden: whether Learn has run. Saved with the project";
+    i == 10 ? s = "Hidden: the learned noise floor (10th percentile of the 50 ms peaks)";
+    i == 11 ? s = "Hidden: the learned level of the hits (90th percentile of the 50 ms peaks)";
+    i == 12 ? s = "Hidden: the learned mean time between onsets (0 = none found); it sets the hold and caps the release";
+    i == 13 ? s = "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by";
+    i == 14 ? s = "Hidden: the source the last Learn suggested";
+    i == 15 ? s = "Hidden: the share of the heard windows with a clear pitch, in %";
+    i == 16 ? s = "Hidden: the median pitch Learn heard (0 = none)";
+    i == 17 ? s = "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)";
+    i == 18 ? s = "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast";
+    i == 19 ? s = "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit";
     s;
   );
 

@@ -180,6 +180,12 @@
     "rel_share": 0.6,
     "rel_min": 20
   },
+  "limiter": {
+    "_doc": "Assisted Limiter (since 4.3). Its Target lists the loudness targets in their order (\"loudness\"); the loudness and the ceiling of each come from there (ACX: the middle of its RMS range, and its peak). Learn measures the BS.1770 integrated loudness and the true peak of the track; the gain into the limiter is the target loudness minus the learned one, plus Loudness Trim, times Amount, kept in gain_range (dB); no gain before Learn. With Use Reference the target loudness is the reference's. The ceiling is the target's true peak plus Ceiling Trim (at most -0.1 dBTP). release (ms) per source, times 2^Release Trim; lookahead_ms: the limiter's look-ahead (brickwall, true peak).",
+    "release": {"Vocal": 80, "Drums": 30, "Bass": 150, "Instrument": 100, "Mix": 200, "Speech": 80, "Kick": 30, "Snare": 30, "Full Kit": 50, "Electric Bass": 150, "Synth/808 Bass": 200, "Synth Pad": 250, "Strings": 250},
+    "gain_range": [-24, 12],
+    "lookahead_ms": 2
+  },
   "loudness": {
     "_doc": "Shared loudness targets (since 4.3): the Assisted plugins and the Rack's Master Assistant read them. lufs: integrated loudness (EBU R128 / ITU-R BS.1770); tp: the true-peak ceiling in dBTP. ACX (audiobooks): RMS between rms_min and rms_max dB, peaks under peak dB, noise floor under floor dB. A per-target value of \"@Name\" elsewhere in this file means this table's lufs for Name (for ACX the middle of its RMS range). order is append-only: a new target goes at its end, so indices never change.",
     "targets": {

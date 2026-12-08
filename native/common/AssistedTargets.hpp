@@ -161,6 +161,14 @@ inline constexpr double kGtHoldMax = 150;
 inline constexpr double kGtReleaseShare = 0.6;
 inline constexpr double kGtReleaseMin = 20;
 
+// Assisted Limiter
+inline constexpr double kLmLufs[7] = { -14, -16, -16, -23, -9, -10, -20.5 };
+inline constexpr double kLmCeiling[7] = { -1, -1, -1, -1, -1, -0.3, -3 };
+inline constexpr double kLmRelease[25] = { 80, 30, 150, 100, 200, 80, 80, 80, 80, 80, 100, 100, 100, 250, 100, 250, 100, 30, 30, 30, 50, 30, 150, 200, 150 };
+inline constexpr double kLmGainMin = -24;
+inline constexpr double kLmGainMax = 12;
+inline constexpr double kLmLookaheadMs = 2;
+
 // shared loudness targets ("loudness"; the order is append-only): Streaming, Apple, Podcast, Broadcast, Club, CD
 inline constexpr int kLoudnessTargets = 6;
 inline constexpr double kLoudnessLufs[6] = { -14, -16, -16, -23, -9, -10 };

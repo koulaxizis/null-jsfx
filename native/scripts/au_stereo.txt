@@ -1,8 +1,10 @@
 # Plugins whose Audio Unit is built with two inputs (NULL_AU_STEREO=1, native/CMakeLists.txt).
 # Their VST3/CLAP have a reference input on 3/4 (Learn Reference, since 4.3) that auval -strict
 # rejects in DPF's AU (-50 in AudioUnitRender, like the plugins in au_skip.txt). Their AU shipped
-# before that input, so it stays, with Learn Reference hearing silence. One folder name per line.
+# before that input, so it stays, with Learn Reference hearing silence; Assisted Limiter (new in 4.3)
+# does the same so that its AU passes auval. One folder name per line.
 assisted_comp
 assisted_delay
 assisted_eq
 assisted_reverb
+assisted_limiter

@@ -37,6 +37,7 @@
 #include "AssistedCompDSP.hpp"
 #include "AssistedDeesserDSP.hpp"
 #include "AssistedGateDSP.hpp"
+#include "AssistedLimiterDSP.hpp"
 #include "AssistedDelayDSP.hpp"
 #include "AssistedEqDSP.hpp"
 #include "AssistedReverbDSP.hpp"
@@ -680,6 +681,53 @@ static void test_gate(const std::string& path)
     }
 }
 
+// (4.3) Learn on a steady mix at about -20 LUFS, Streaming (-14 LUFS, -1 dBTP): the gain brings it up
+// by the difference, and no sample passes the ceiling
+static void test_limiter(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = spectrum(sr, pink, -18);
+        std::vector<double> out = render(fx, sr, 2, g);
+        double before = 0;
+        for (size_t i = sr; i < out.size(); ++i)
+            before += out[i] * out[i];
+        before = 10 * std::log10(before / double(out.size() - size_t(sr)));
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        const double lufs = slider(fx, 9), tp = slider(fx, 10);
+        check(lufs < -15 && lufs > -40, name + ": the learned loudness is the track's (" + std::to_string(lufs) + " LUFS)");
+        check(tp > lufs + 3 && tp < 0, name + ": the true peak stands over the loudness (" + std::to_string(tp) + " dBTP)");
+        out = render(fx, sr, 3, g);
+        double after = 0, pk = 0;
+        for (size_t i = sr; i < out.size(); ++i)
+        {
+            after += out[i] * out[i];
+            pk = std::max(pk, std::fabs(out[i]));
+        }
+        after = 10 * std::log10(after / double(out.size() - size_t(sr)));
+        const double want = std::min(12.0, -14 - lufs);
+        check(std::fabs((after - before) - want) < 2.5, name + ": the level goes up by about the gain (" + std::to_string(after - before)
+              + " dB for " + std::to_string(want) + ")");
+        check(pk <= std::pow(10.0, -1.0 / 20) + 1e-9, name + ": no sample passes the -1 dB ceiling (" + std::to_string(20 * std::log10(pk)) + " dB)");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = spectrum(sr, pink, -18);
+        const std::vector<double> a = render(fx, sr, 2, g);
+        double d = 0;
+        for (size_t i = 0; i < 2000; ++i)
+            d = std::max(d, std::fabs(a[i + 20000]));
+        check(slider(fx, 8) == 0 && d > 0, name + ": before Learn it only guards the ceiling (no gain)");
+        ysfx_free(fx);
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2)
@@ -835,6 +883,29 @@ int main(int argc, char** argv)
         gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
         test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 6, 1 }, { 0, 1 } },
                     voice_with_esses(48000, -12));
+    }
+    for (const char* f : { "/assisted_limiter.jsfx", "/gfx/assisted_limiter_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_limiter(dir + f);
+        }
+    {
+        // (4.3) the native Limiter learns and sounds as the JSFX (Auto Source, Detail, Delta), and
+        // learns a reference on 3/4
+        auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+        auto lm = std::make_unique<nullassistedlimiter::AssistedLimiterProcessor>();
+        test_native(dir + "/assisted_limiter.jsfx", *lm, nullassistedlimiter::kNumValues, { { 11, 1 }, { 2, 4 }, { 0, 1 } },
+                    spectrum(48000, pink, -24));
+        lm = std::make_unique<nullassistedlimiter::AssistedLimiterProcessor>();
+        test_native(dir + "/assisted_limiter.jsfx", *lm, nullassistedlimiter::kNumValues, { { 16, 13 }, { 7, 1 }, { 6, 1 }, { 0, 1 } },
+                    spectrum(48000, pink, -18));
+        const Gen loud = spectrum(48000, pink, -16);
+        lm = std::make_unique<nullassistedlimiter::AssistedLimiterProcessor>();
+        test_native(dir + "/assisted_limiter.jsfx", *lm, nullassistedlimiter::kNumValues, { { 17, 1 } },
+                    spectrum(48000, pink, -30), 0, &loud, 19);
+        check(lm->s[18] == 1 && lm->s[17] == 0 && lm->s[20] > -20, "native Assisted Limiter: Learn Reference learns the reference's loudness ("
+              + std::to_string(lm->s[20]) + " LUFS) and turns Use Reference on");
     }
     for (const char* f : { "/assisted_reverb.jsfx", "/gfx/assisted_reverb_gfx.jsfx" })
         if (FILE* fp = std::fopen((dir + f).c_str(), "r"))

@@ -2015,7 +2015,21 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 136187
+   "bytes": 138633
+  },
+  {
+   "id": "assisted_limiter",
+   "name": "Assisted Limiter",
+   "category": "Assisted",
+   "tags": "limiter loudness lufs true peak mastering streaming podcast broadcast acx assisted learn assistant auto gui",
+   "gfx": [
+    480,
+    480
+   ],
+   "ins": 4,
+   "outs": 2,
+   "sliders": 21,
+   "bytes": 124742
   },
   {
    "id": "assisted_reverb",

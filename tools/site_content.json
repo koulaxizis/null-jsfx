@@ -275,6 +275,41 @@
     "properties": "Learn: the peak of every 50 ms window, silent ones too (down to -100 dB), and the onsets of the shared analysis (YIN pitch, voicing, transients, low and high shares, which also suggest the source). The floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets. Rules (tools/assisted_targets.json): threshold a share (per target) of the way from the floor to the hits, plus Threshold Trim, closing 4 dB under it; range per target times Amount, less when the hits stand under 12 dB over the floor; attack, release, hold and key high-pass per source, the release times the target's factor; with a learned interval the hold is 15% of it (10-150 ms) and the release at most 60% of it. Gate: key (one-pole high-pass per channel) → peak envelope (4.5 ms fall) → open over the threshold, hold, then close → attack and release → Output. No AI: fixed rules, the same result every time. Zero latency.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-asgt\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,50 L 20,50 L 20,24 L 36,24 L 36,50 L 58,50\" stroke=\"url(#icon-asgt)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-asgt)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-asgt)\"/></svg>"
   },
+  "assisted_limiter": {
+    "card_desc": "Limiter that reaches a loudness target by itself",
+    "keywords": "assisted limiter loudness lufs true peak dbtp mastering streaming spotify apple music podcast broadcast ebu r128 club cd acx audiobook learn auto automatic smart assistant reference",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores its loudness and true peak and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own release.",
+      "The loudness target: Streaming (-14 LUFS), Apple (-16), Podcast (-16), Broadcast (-23), Club (-9), CD (-10) or ACX (audiobooks, -20.5 RMS, peaks under -3 dB), each with its true-peak ceiling.",
+      "How much of the gain toward the target it applies, 0-100%.",
+      "A louder (+) or quieter (-) target, in dB.",
+      "A lower ceiling than the target's, in dB.",
+      "Longer (+) or shorter (-) release: +1 doubles it, -1 halves it.",
+      "Delta: hear only what the limiter takes away.",
+      "Hidden: whether Learn has run. Saved with the project. Before Learn the limiter only guards the ceiling.",
+      "Hidden: the learned integrated loudness (BS.1770).",
+      "Hidden: the learned true peak.",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference's loudness and turns Use Reference on.",
+      "On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's integrated loudness."
+    ],
+    "uses": [
+      "A master at -14 LUFS for streaming without reading meters",
+      "Podcast and audiobook (ACX) loudness in one step",
+      "Matching the loudness of a reference song",
+      "A safe true-peak ceiling on a bus or stem"
+    ],
+    "properties": "Learn: BS.1770 integrated loudness (K-weighting, 400 ms blocks every 100 ms, gates at -70 LUFS and -10 LU) and the true peak (BS.1770-4 4x interpolator), beside the shared analysis (YIN pitch, voicing, transients, low and high shares) that suggests the source. Rules (tools/assisted_targets.json, \"loudness\" and \"limiter\"): gain = the target's loudness (or the reference's) minus the learned one, plus Loudness Trim, times Amount (-24 to +12 dB; none before Learn); ceiling = the target's true peak plus Ceiling Trim (-0.1 dBTP at most); release per source times 2^Release Trim. Limiter: gain → true-peak detector → brickwall gain with 2 ms look-ahead and hold, release → clamp at the ceiling. No AI: fixed rules, the same result every time. Latency: 2 ms + 6 samples, reported to the host.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-aslm\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,26 L 40,26\" stroke=\"url(#icon-aslm)\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" fill=\"none\" opacity=\"0.6\"/><path d=\"M 6,52 L 14,38 L 20,46 L 26,28 L 32,40 L 38,28 L 44,44 L 50,34 L 58,46\" stroke=\"url(#icon-aslm)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-aslm)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-aslm)\"/></svg>"
+  },
   "assisted_reverb": {
     "card_desc": "Reverb that sets itself from the track",
     "keywords": "assisted reverb room hall space ambience learn auto automatic smart assistant decay pre-delay ducking vocal drums bus podcast radio lo-fi",

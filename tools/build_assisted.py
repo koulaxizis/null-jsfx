@@ -34,7 +34,8 @@ LEARN = ROOT / "tools/assisted_learn.eel"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
 PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay",
-           "assisted_deesser": "deesser", "assisted_gate": "gate"}
+           "assisted_deesser": "deesser", "assisted_gate": "gate",
+           "assisted_limiter": "limiter"}
 
 # Assisted Reverb and Delay: (EEL2 table, C++ array, JSON key, "t" per target / "s" per source),
 # one table every 8 slots from 0; then (EEL2 scalar, C++ constant, JSON key[, index])
@@ -58,6 +59,9 @@ FX_TABLES = {
              ("as_relm", "kGtReleaseMul", "release_mul", "t"), ("as_att", "kGtAttack", "attack", "s"),
              ("as_rel", "kGtRelease", "release", "s"), ("as_hold", "kGtHold", "hold", "s"),
              ("as_hpf", "kGtKeyHpf", "key_hpf", "s")],
+    # ("L": per loudness target, in the loudness order: "@lufs" its loudness, "@tp" its ceiling)
+    "limiter": [("as_lufs", "kLmLufs", "@lufs", "L"), ("as_tp", "kLmCeiling", "@tp", "L"),
+                ("as_rel", "kLmRelease", "release", "s")],
 }
 FX_SCALARS = {
     "reverb": [("as_dec_on", "kRvDecayOnsets", "decay_onsets"), ("as_dec_min", "kRvDecayMin", "decay_min"),
@@ -74,7 +78,11 @@ FX_SCALARS = {
              ("as_hsh", "kGtHoldShare", "hold_share"), ("as_h_lo", "kGtHoldMin", "hold_range", 0),
              ("as_h_hi", "kGtHoldMax", "hold_range", 1), ("as_rsh", "kGtReleaseShare", "rel_share"),
              ("as_r_lo", "kGtReleaseMin", "rel_min")],
+    "limiter": [("as_g_lo", "kLmGainMin", "gain_range", 0), ("as_g_hi", "kLmGainMax", "gain_range", 1),
+                ("as_look", "kLmLookaheadMs", "lookahead_ms")],
 }
+# plugins whose Target lists the loudness targets, without Extra Target (since 4.3)
+LOUDNESS_TARGETS = {"limiter"}
 
 
 def all_targets(d):
@@ -113,6 +121,11 @@ def per_s(d, table):
 def fx_values(d, kind, key, per):
     if per == "l":
         return d[kind][key]
+    if per == "L":
+        tg = d["loudness"]["targets"]
+        if key == "@lufs":
+            return [value(d, "@" + k) for k in d["loudness"]["order"]]
+        return [tg[k]["tp"] if "tp" in tg[k] else tg[k]["peak"] for k in d["loudness"]["order"]]
     return per_t(d, d[kind][key]) if per == "t" else per_s(d, d[kind][key])
 
 
@@ -156,7 +169,7 @@ def cpp_fx(d, kind):
     for s in FX_SCALARS[kind]:
         out.append(f"inline constexpr double {s[1]} = {num(fx_scalar(d, kind, s))};")
     return out
-NAMES = {"deesser": "De-Esser", "gate": "Gate"}
+NAMES = {"deesser": "De-Esser", "gate": "Gate", "limiter": "Limiter"}
 # Assisted EQ keeps its tables from here (its own memory below 1000 is full)
 EQ_BASE = 30000
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"
@@ -363,11 +376,12 @@ def main(argv):
             if not path.exists():
                 continue
             text = path.read_text(encoding="utf-8")
-            if options(text, "Target") != d["targets"]:
-                errors.append(f"{path.name}: the Target slider must list {', '.join(d['targets'])}")
+            targets = d["loudness"]["order"] if kind in LOUDNESS_TARGETS else d["targets"]
+            if options(text, "Target") != targets:
+                errors.append(f"{path.name}: the Target slider must list {', '.join(targets)}")
             if options(text, "Source") != d["sources"]:
                 errors.append(f"{path.name}: the Source slider must list {', '.join(d['sources'])}")
-            if options(text, "Extra Target") != ["Off"] + d["more_targets"]:
+            if kind not in LOUDNESS_TARGETS and options(text, "Extra Target") != ["Off"] + d["more_targets"]:
                 errors.append(f"{path.name}: the Extra Target slider must list Off, {', '.join(d['more_targets'])}")
             if options(text, "Source Detail") != ["General"] + list(d["details"]):
                 errors.append(f"{path.name}: the Source Detail slider must list General, {', '.join(d['details'])}")
