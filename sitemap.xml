@@ -1105,6 +1105,24 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/assisted-drum-bus/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/assisted-podcast/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/assisted-vocal/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/audiobook-acx/</loc>
         <lastmod>2026-11-30</lastmod>
         <changefreq>monthly</changefreq>
