@@ -1,0 +1,13 @@
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 7295c892..ec6dde05 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -1064,6 +1064,8 @@ public:
+ 
+                         fCurrentProgram = static_cast<uint32_t>(program);
+                         fPlugin.loadProgram(fCurrentProgram);
++                        // the "Current Program" parameter reports the program the state restored
++                        fCachedParameterValues[kVst3InternalParameterProgram] = fCurrentProgram;
+ 
+                        #if DISTRHO_PLUGIN_HAS_UI
+                         if (connectedToUI)
