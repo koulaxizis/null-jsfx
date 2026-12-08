@@ -268,7 +268,9 @@ short reads. `state-reject.patch`: the CLAP wrapper rejects a state that holds n
 sections it writes (random bytes, another plugin's data) instead of accepting it.
 `single-sample-blocks.patch`: a host block size of 1 sample is legal and no longer prints a DPF
 assertion. `surround-bus.patch`: a 12-channel VST3 bus (the surround beds) is a 7.1.4 speaker
-arrangement; DPF gave it none, which failed pluginval's bus layout test.
+arrangement; DPF gave it none, which failed pluginval's bus layout test. `program-state.patch`: after a VST3
+state load the Current Program parameter reports the program the state restored (DPF loaded it
+but kept reporting the old one, which failed pluginval's discrete state test at strictness 10).
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git

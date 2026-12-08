@@ -1064,7 +1064,7 @@ const guides = {
       { name: 'True Peak', range: 'Off / On', desc: 'True Peak: the limiter reacts to the peaks between the samples (4x, ITU-R BS.1770), so the output stays under Ceiling in dBTP as streaming services ask; adds 6 samples of latency. Limiter and Brickwall only.' },
       { name: 'Listen', range: 'Output / Delta', desc: 'Listen: Output plays the result; Delta plays only what the limiter or clipper takes away.' }
     ],
-    uses: ['Peak protection on the master bus', 'Transparent loudness gain in mastering', 'Soft clipping for drums and transient-heavy material', 'Catching stray peaks on individual tracks'],
+    uses: ['Peak protection on the master bus', 'Transparent loudness gain in mastering', 'Soft clipping for drums and transient-heavy material', 'Catching stray peaks on individual tracks', 'Delivering at a loudness target (LUFS): use NULL Maximizer, whose Target and Learn set the gain for you'],
     properties: 'Input → drive (Ceiling − Threshold) → Limiter/Brickwall: held peak detector + delayed signal + gain, followed by a safety clamp at Ceiling; Clipper: smooth knee from 70% of Ceiling → Output. Stereo-linked; latency equals Lookahead (0 in Clipper mode) and is reported for delay compensation.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/limiter.png',
@@ -1117,7 +1117,7 @@ const guides = {
       { name: 'Target', range: '−24 to −6 LUFS', desc: 'Target: the integrated loudness (LUFS) that Learn aims for, for example -14 for streaming or -9 for a loud club master.' },
       { name: 'Learn', range: 'Off / On', desc: 'Learn: play the loudest part of the song; the plugin measures 4 s at a time and moves Input Gain towards Target (up to 6 steps), then sets itself back to Off. Not in the Rack.' }
     ],
-    uses: ['Final loudness stage in mastering', 'Raising stems and bounces to a target level', 'Peak control on buses', 'Dithered 16-bit masters for CD'],
+    uses: ['Final loudness stage in mastering', 'Raising stems and bounces to a target level', 'Peak control on buses', 'Dithered 16-bit masters for CD', 'Delivering at a loudness target, for example -14 LUFS and -1.5 dBTP for a video or streaming: Ceiling -1.5, True Peak ON, Target -14, then Learn while the loudest part plays'],
     properties: 'Input Gain → held peak detector + look-ahead delay → gain reduction to Ceiling → clamp at Ceiling → Output Gain trim (≤ 0 dB) → optional TPDF dither and rounding to 16 or 24 bits, with optional first-order noise shaping → Output. Latency equals Lookahead (0–5 ms), reported to REAPER for delay compensation.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/maximizer.png',

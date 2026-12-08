@@ -1607,8 +1607,11 @@ private:
         // the buffers of lanes A (x itself), B, C and D
         float* bufL[kLanes] = { xl, fLaneL, fLaneCL, fLaneDL };
         float* bufR[kLanes] = { xr, fLaneR, fLaneCR, fLaneDR };
+        // every lane buffer gets the input, used or not: the feedback loop and the envelope
+        // follower may read an empty slot on a lane with no module, whose output is its input
+        // (an unused lane is not summed, so the output does not change where a lane is used)
         for (uint32_t k = 1; k < kLanes; ++k)
-            if (lanes && used[k])
+            if (lanes)
             {
                 std::memcpy(bufL[k], xl, n * sizeof(float));
                 std::memcpy(bufR[k], xr, n * sizeof(float));
