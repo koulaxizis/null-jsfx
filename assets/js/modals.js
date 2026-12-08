@@ -1129,6 +1129,7 @@ const guides = {
     properties: 'Studio EQ\'s DSP with four bands, sized to fit a Rack slot (24 sliders): each band a bell, shelf (RBJ), notch, band pass, or a low or high cut built as a Butterworth cascade (Cut Slope 6 to 96 dB/oct, shared by the cut bands; Q 0.71 is flat). Each band runs on stereo, mid, side, left or right. Linear Phase (default): the magnitude response as a 2x2 matrix per frequency bin, four 8192-tap FIRs (Hann window), 16384-point FFT convolution in 1024-sample blocks; latency 5120 samples, reported for delay compensation. Zero Latency: biquad cascades. Auto Gain: minus the mean level change of the bell and shelf bands over 64 log-spaced points from 20 Hz to 20 kHz, within ±24 dB. The same settings sound the same as in Studio EQ. The GFX and VST3/CLAP interfaces draw the response over a live spectrum.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/master_eq.png',
+    video: 'assets/video/master_eq.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/master-eq/'

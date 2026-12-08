@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"master_eq","name":"Master EQ","desc":"NULL Master EQ GFX","category":"Essentials","tags":"equalizer eq master mastering linear phase mid side parametric essentials gui","sliders":[{"i":1,"name":"Band 1 Type","def":4,"min":0,"max":7,"inc":1,"enums":["Off","Bell","Low Shelf","High Shelf","Low Cut","High Cut","Notch","Band Pass"],"hidden":true},{"i":2,"name":"Band 1 Freq (Hz)","def":25,"min":10,"max":30000,"inc":1,"shape":"log","hidden":true},{"i":3,"name":"Band 1 Gain (dB)","def":0,"min":-30,"max":30,"inc":0.1,"hidden":true},{"i":4,"name":"Band 1 Q","def":0.71,"min":0.1,"max":18,"inc":0.01,"shape":"log","hidden":true},{"i":5,"name":"Band 1 Channels","def":0,"min":0,"max":4,"inc":1,"enums":["Stereo","Mid","Side","Left","Right"],"hidden":true},{"i":6,"name":"Band 2 Type","def":2,"min":0,"max":7,"inc":1,"enums":["Off","Bell","Low Shelf","High Shelf","Low Cut","High Cut","Notch","Band Pass"],"hidden":true},{"i":7,"name":"Band 2 Freq (Hz)","def":100,"min":10,"max":30000,"inc":1,"shape":"log","hidden":true},{"i":8,"name":"Band 2 Gain (dB)","def":0,"min":-30,"max":30,"inc":0.1,"hidden":true},{"i":9,"name":"Band 2 Q","def":0.71,"min":0.1,"max":18,"inc":0.01,"shape":"log","hidden":true},{"i":10,"name":"Band 2 Channels","def":0,"min":0,"max":4,"inc":1,"enums":["Stereo","Mid","Side","Left","Right"],"hidden":true},{"i":11,"name":"Band 3 Type","def":1,"min":0,"max":7,"inc":1,"enums":["Off","Bell","Low Shelf","High Shelf","Low Cut","High Cut","Notch","Band Pass"],"hidden":true},{"i":12,"name":"Band 3 Freq (Hz)","def":2500,"min":10,"max":30000,"inc":1,"shape":"log","hidden":true},{"i":13,"name":"Band 3 Gain (dB)","def":0,"min":-30,"max":30,"inc":0.1,"hidden":true},{"i":14,"name":"Band 3 Q","def":0.71,"min":0.1,"max":18,"inc":0.01,"shape":"log","hidden":true},{"i":15,"name":"Band 3 Channels","def":0,"min":0,"max":4,"inc":1,"enums":["Stereo","Mid","Side","Left","Right"],"hidden":true},{"i":16,"name":"Band 4 Type","def":3,"min":0,"max":7,"inc":1,"enums":["Off","Bell","Low Shelf","High Shelf","Low Cut","High Cut","Notch","Band Pass"],"hidden":true},{"i":17,"name":"Band 4 Freq (Hz)","def":10000,"min":10,"max":30000,"inc":1,"shape":"log","hidden":true},{"i":18,"name":"Band 4 Gain (dB)","def":0,"min":-30,"max":30,"inc":0.1,"hidden":true},{"i":19,"name":"Band 4 Q","def":0.71,"min":0.1,"max":18,"inc":0.01,"shape":"log","hidden":true},{"i":20,"name":"Band 4 Channels","def":0,"min":0,"max":4,"inc":1,"enums":["Stereo","Mid","Side","Left","Right"],"hidden":true},{"i":21,"name":"Cut Slope","def":3,"min":0,"max":7,"inc":1,"enums":["6 dB/oct","12 dB/oct","18 dB/oct","24 dB/oct","36 dB/oct","48 dB/oct","72 dB/oct","96 dB/oct"],"hidden":true},{"i":22,"name":"Output (dB)","def":0,"min":-24,"max":24,"inc":0.1,"hidden":true},{"i":23,"name":"Auto Gain","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":24,"name":"Phase","def":1,"min":0,"max":1,"inc":1,"enums":["Zero Latency","Linear Phase"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":468},"usesRand":true,"usesFile":false};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","MASTER EQ","ESSENTIALS","+%d","%d","100","1k","10k","M","S","L","R","%s   AUTO %+.1f dB","LINEAR PHASE","ZERO LATENCY","FFT POST","FFT PRE","FFT OFF","BAND 1|BAND 2|BAND 3|BAND 4","TYPE","OFF|BELL|LO SHELF|HI SHELF|LOW CUT|HIGH CUT|NOTCH|BAND","FREQ","%.2f kHz","%d Hz","%+.1f dB","GAIN","%.2f","Q","CHANNELS","STEREO|MID|SIDE|LEFT|RIGHT","CUT SLOPE","6 dB|12 dB|18 dB|24 dB|36 dB|48 dB|72 dB|96 dB","OUTPUT","AUTO GAIN","OFF|ON","PHASE","ZERO LAT|LINEAR","Default","Gentle Master","Air And Weight","Mud Cut","Harshness Tamer","Mono Bass Tight","Side Air","Side Low Cut","Mid Presence","Vinyl Prep","Warm Tilt","Bright Tilt","Zero Latency Master","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","MASTER EQ","ESSENTIALS","+%d","%d","100","1k","10k","M","S","L","R","%s   AUTO %+.1f dB","LINEAR PHASE","ZERO LATENCY","FFT POST","FFT PRE","FFT OFF","BAND 1|BAND 2|BAND 3|BAND 4","TYPE","OFF|BELL|LO SHELF|HI SHELF|LOW CUT|HIGH CUT|NOTCH|BAND","FREQ","%.2f kHz","%d Hz","%+.1f dB","GAIN","%.2f","Q","CHANNELS","STEREO|MID|SIDE|LEFT|RIGHT","CUT SLOPE","6 dB|12 dB|18 dB|24 dB|36 dB|48 dB|72 dB|96 dB","OUTPUT","AUTO GAIN","OFF|ON","PHASE","ZERO LAT|LINEAR","Band 1 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass","Band 1 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display","Band 1 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down","Band 1 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf","What band 1 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right","Band 2 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass","Band 2 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display","Band 2 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down","Band 2 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf","What band 2 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right","Band 3 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass","Band 3 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display","Band 3 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down","Band 3 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf","What band 3 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right","Band 4 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass","Band 4 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display","Band 4 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down","Band 4 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf","What band 4 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right","The slope of every Low Cut and High Cut band: 6, 12, 18, 24, 36, 48, 72 or 96 dB per octave","Output level (-24 to +24 dB)","Auto Gain: offsets the level change of the bell and shelf bands, so you judge the tone and not the level","Phase: Linear Phase (the default, 5120 samples of latency, reported to the host) or Zero Latency","Default","Gentle Master","Air And Weight","Mud Cut","Harshness Tamer","Mono Bass Tight","Side Air","Side Low Cut","Mid Presence","Vinyl Prep","Warm Tilt","Bright Tilt","Zero Latency Master","CUSTOM"];
 FX.live = ["se_ab","se_pos","sq_wp"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","se_d","se_il","se_ir","se_ol","se_or","se_bq","se_ns","se_ch","se_t","se_hll","se_hlr","se_hrl","se_hrr","se_xl","se_xr","se_yl","se_yr","se_al","se_ar","se_mll","se_mlr","se_mrl","se_mrr","se_pos","se_ab","se_lin_last","pdc_bot_ch","pdc_top_ch","sq_pre","sq_post","sq_buf","sq_win","sq_sp","sq_i","sq_wp","sq_an","sq_an_last","sq_drag","gfx_ext_retina","__l2.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","__l7.i","slider24","se_lin","__l8.tp","__l8.f","__l8.g","__l8.q","__l8.n","__l8.w","__l8.c","__l8.k","__l8.ns","__l8.qk","slider21","srate","__l10.cs","__l10.sn","__l10.al","__l10.aa","__l10.sq","__l10.a0","__l11.k","slider23","__l12.b","__l12.i","__l12.tp","__l12.wt","__l12.sum","__l12.f","__l13.c1","__l13.c2","__l13.c","__l13.k","__l13.p","__l13.nm","__l13.dn","se_ag","slider22","se_gout","__l14.b","__l14.k","__l14.h","__l14.p","__l14.q","__l14.ll","__l14.lr","__l14.rl","__l14.rr","__l14.bc","__l15.k","__l15.n","pdc_delay","spl0","spl1","__l16.i","__l16.j","se_l","se_r","se_b","se_n","se_c","se_h","__l17.y","se_m","se_s","__l18.h","__l18.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l22.px","__l22.py","__l22.sz","__l22.k","__l22.n","__l22.th","__l22.i","__l26.w","__l26.h","gfx_texth","__l27.n","__l27.i","__l27.w","__l27.cw","__l27.chh","__l27.tr","gfx_x","gfx_y","__l28.r","__l29.hover","mouse_x","mouse_y","__l30.cx","__l31.y0","__l31.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","__l35.i","__l35.p","__l35.k","__l35.re","__l35.im","__l35.pw","__l35.s","__l35.dt","__l35.rc","__l36.c","__l36.f0","__l36.f1","__l36.k0","__l36.k1","__l36.a","__l36.b","__l36.p","__l36.kc","__l36.ci","__l36.db","__l36.y","__l36.xl","__l36.xr","__l36.lx","__l36.ly","__l38.d","__l38.m","__l38.f","__l38.xx","__l38.db","__l38.yy","ng_tw_","ng_th_","sq_tab","sq_x","sq_y","sq_zy","__l40.b","__l40.d","ng_lx_","ng_ly_","sq_bx","sq_by","sq_hov","sq_k","sq_best","__l44.tp","__l44.f","sq_d","__l45.changed","__l47.i","sq_ch","sq_tp","sq_on","sq_h","__l48.w","__l48.h","__l49.n","__l49.i","__l49.p","__l49.q","__l49.tw","__l49.tx","__l49.ty","__l49.hover","sq_b","ng_cellx","__l51.cx","__l51.ry","__l51.n","__l51.i","__l51.p","__l51.q","__l51.cur","__l51.pw","__l51.hover","__l51.nv","__l51.tw","__l51.th","ng_drag","__l53.cx","__l53.ry","__l53.lr","__l53.t","__l53.tcur","__l53.nt","__l53.hover","ng_drag_val","__l54.kx","__l54.ky","__l54.kr","__l54.tr","__l54.amax","__l54.ang","__l54.a0","__l54.hover","__l54.i","__l54.n","__l54.px1","__l54.py1","__l54.px2","__l54.py2","__l54.k","__l54.dx","__l54.dy","__l55.k","__l55.n","__l56.sens","__l56.nv","__l56.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l59.cx","__l59.ry","__l59.v","__l59.hover","__l59.nv","__l61.i","__l63.s","__l65.ch","__l66.i","__l66.m","__l67.i","__l68.i","__l70.i","__l70.j","__l70.v","__l72.k","__l72.j","__l72.lo","__l72.hi","__l72.st","__l72.lg","__l72.t","__l72.v","__l74.m","slider1","slider2","slider3","slider4","slider5","slider6","slider7","slider8","slider9","slider10","slider11","slider12","slider13","slider14","slider15","slider16","slider17","slider18","slider19","slider20","__l76.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l77.x","__l77.y","__l77.hover","__l78.s","samplesblock","num_ch","tempo","play_state","play_position","beat_position","ts_num","ts_denom","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -1165,7 +1165,7 @@ t294 = f78_ng_pre_menu_end();
 } else {
 t294 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f77_ng_preset_name(V[14]) : 10058));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f77_ng_preset_name(V[14]) : 10082));
 }
 function f61_ng_hint(p0_str) {
 var t255;
@@ -1180,6 +1180,30 @@ return t255;
 }
 function f62_ng_hint_text(p0_i) {
 (V[319] = 10001);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[319] = 10045) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[319] = 10046) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[319] = 10047) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[319] = 10048) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[319] = 10049) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[319] = 10050) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[319] = 10051) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[319] = 10052) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[319] = 10053) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[319] = 10054) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[319] = 10055) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[319] = 10056) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[319] = 10057) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[319] = 10058) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[319] = 10059) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[319] = 10060) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[319] = 10061) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[319] = 10062) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[319] = 10063) : 0);
+(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[319] = 10064) : 0);
+(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[319] = 10065) : 0);
+(R.t((R.eq(p0_i, 22) ? 1 : 0)) ? (V[319] = 10066) : 0);
+(R.t((R.eq(p0_i, 23) ? 1 : 0)) ? (V[319] = 10067) : 0);
+(R.t((R.eq(p0_i, 24) ? 1 : 0)) ? (V[319] = 10068) : 0);
 return V[319];
 }
 function f63_ng_preset_load(p0_p) {
@@ -1778,19 +1802,19 @@ return (R.t((R.t((R.t(V[363]) && R.t(V[157]) ? 1 : 0)) && R.t(V[156]) ? 1 : 0)) 
 }
 function f77_ng_preset_name(p0_p) {
 (V[364] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[364] = 10045) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[364] = 10046) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[364] = 10047) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[364] = 10048) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[364] = 10049) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[364] = 10050) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[364] = 10051) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[364] = 10052) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[364] = 10053) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[364] = 10054) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[364] = 10055) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[364] = 10056) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[364] = 10057) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[364] = 10069) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[364] = 10070) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[364] = 10071) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[364] = 10072) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[364] = 10073) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[364] = 10074) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[364] = 10075) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[364] = 10076) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[364] = 10077) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[364] = 10078) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[364] = 10079) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[364] = 10080) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[364] = 10081) : 0);
 return V[364];
 }
 function f78_ng_pre_menu_end() {
