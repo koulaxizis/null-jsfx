@@ -31,7 +31,10 @@ protected:
     }
     int64_t getUniqueId() const override { return d_cconst('N', 'S', 'E', 'q'); }
 
-    void valueChanged(uint32_t, double) override { update(); }
+    // Every slider change only marks the EQ dirty: process() redesigns once per block, after all
+    // of the block's changes (the JSFX runs @slider once for them too). update() reads every
+    // slider, so one call gives what the last of several calls gave, bit for bit.
+    void valueChanged(uint32_t, double) override { fDirty = true; }
 
     void onActivate() override
     {
@@ -49,6 +52,8 @@ protected:
 
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
+        if (fDirty)
+            update();
         for (uint32_t i = 0; i < frames; ++i)
         {
             double l = inputs[0][i], r = inputs[1][i];
@@ -63,11 +68,13 @@ protected:
 private:
     void update()
     {
+        fDirty = false;
         fDsp.setParams(nullseq::params([this](uint32_t i) { return nullseq::sliderValue(i, value(i)); }));
         setLatency(fDsp.latency()); // pdc_delay
     }
 
     nullseq::StudioEqProcessor fDsp;
+    bool fDirty = false;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginStudioEq)
 };

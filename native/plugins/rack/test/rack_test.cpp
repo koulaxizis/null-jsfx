@@ -1446,6 +1446,45 @@ static void testFeedback()
     }
 }
 
+// The feedback loop and the envelope follower read the slot they name even when it is an empty
+// slot on a lane with no module (found with pluginval at strictness 10, 2026-12-07): that lane's
+// buffer must hold the lane's input (the rack input), never what an earlier block left there.
+static void testFeedbackUnusedLane()
+{
+    auto mods = allModules(true);
+    const double sr = 48000.0;
+    std::unique_ptr<RackEngine> e(new RackEngine(mods.data(), uint32_t(mods.size())));
+    e->setSampleRate(sr);
+    // slot 1 on lane A, slot 2 on lane B, slot 3 on lane C: every lane gets loud audio
+    std::string ids[rack::kSlots] = { "identity", "identity", "identity" };
+    e->setSlots(ids);
+    e->setParam(rack::laneParam(1), 1.0f);
+    e->setParam(rack::laneXParam(2), 1.0f);
+    const Stereo loud = testSignal(sr, 0.1);
+    Stereo out;
+    render(*e, loud, out, 256);
+    // slot 2 empties, still set to lane B: lane B has no module now. The loop runs from slot 1
+    // (lane A) to slot 2 (the empty slot on lane B); the input is silence from here on.
+    e->setSlot(1, "");
+    e->setParam(rack::kFeedback, 90.0f);
+    e->setParam(rack::kFbFrom, 1.0f);
+    e->setParam(rack::kFbTo, 2.0f);
+    Stereo quiet, out2;
+    quiet.l.assign(8192, 0.0f);
+    quiet.r.assign(8192, 0.0f);
+    render(*e, quiet, out2, 256);
+    double pk = 0.0;
+    bool finite = true;
+    for (size_t i = 0; i < out2.l.size(); ++i)
+    {
+        finite = finite && std::isfinite(out2.l[i]) && std::isfinite(out2.r[i]);
+        pk = std::max(pk, double(std::max(std::fabs(out2.l[i]), std::fabs(out2.r[i]))));
+    }
+    CHECK(finite && pk < 1e-6, "feedback from an empty slot on an unused lane: peak %.3g%s on silence", pk,
+          finite ? "" : ", not finite");
+    std::printf("  feedback to an empty slot on a lane with no module, silent input: peak %.3g\n", pk);
+}
+
 // ---- step sequencer --------------------------------------------------------------------------
 
 static void testSequencer()
@@ -1582,6 +1621,7 @@ int main()
     testLanes4();
     std::printf("feedback\n");
     testFeedback();
+    testFeedbackUnusedLane();
     std::printf("sequencer\n");
     testSequencer();
     std::printf("keyed\n");
