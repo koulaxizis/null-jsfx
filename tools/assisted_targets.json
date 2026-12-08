@@ -152,6 +152,18 @@
       "Speech": 10, "Kick": 0},
     "duck_mul": {"Natural": 1, "Warm": 0.8, "Bright": 1, "Punchy": 1.3, "Radio": 1, "Podcast": 1.5, "Lo-Fi": 0.5, "Airy": 1, "Vintage": 0.7, "Modern": 1.3, "Dark": 0.8, "Audiobook": 1.5, "Broadcast": 1, "Streaming": 1}
   },
+  "deesser": {
+    "_doc": "Assisted De-Esser (since 4.3). freq: the de-essing frequency in Hz per source, used until Learn finds one (Learned Freq 0). Learn measures seven third-octave bands (bands, Hz) in every window, takes the band where the sibilant windows (no pitch and a high share of at least detect.cons_high; the brightest tenth when there are fewer than three) are loudest, refined between the bands, and stores there the level of the loud sibilants (90th percentile, dB) and of the voiced windows (median; the other kept windows when there are fewer than three). share: where the threshold sits from the voiced level (0) up to the sibilant level (1), per target; lower de-esses more. range: the most the band is cut (dB) per target, times Amount. ratio and q (the bandwidth of the detector and of the cut) per source. attack_ms, release_ms: the detector. freq_range: the frequency after Freq Trim stays in it.",
+    "freq": {"Vocal": 6500, "Drums": 9000, "Bass": 3500, "Instrument": 5500, "Mix": 7000, "Male Vocal": 5500, "Female Vocal": 7500, "Rap": 6000, "Backing Vocal": 7000, "Speech": 6000, "Acoustic Guitar": 5000, "Overheads": 9000, "Full Kit": 8500, "Percussion": 8000, "Electric Bass": 3000, "Synth/808 Bass": 4000},
+    "share": {"Natural": 0.45, "Warm": 0.35, "Bright": 0.6, "Punchy": 0.5, "Radio": 0.3, "Podcast": 0.35, "Lo-Fi": 0.3, "Airy": 0.65, "Vintage": 0.35, "Modern": 0.5, "Dark": 0.25, "Audiobook": 0.35, "Broadcast": 0.4, "Streaming": 0.45},
+    "range": {"Natural": 6, "Warm": 8, "Bright": 4, "Punchy": 6, "Radio": 9, "Podcast": 8, "Lo-Fi": 10, "Airy": 3, "Vintage": 8, "Modern": 6, "Dark": 10, "Audiobook": 8, "Broadcast": 8, "Streaming": 6},
+    "ratio": {"Vocal": 4, "Drums": 3, "Bass": 3, "Instrument": 3, "Mix": 2.5, "Rap": 5, "Speech": 4},
+    "q": {"Vocal": 1.4, "Drums": 1, "Bass": 1.4, "Instrument": 1.2, "Mix": 1},
+    "bands": [3150, 4000, 5000, 6300, 8000, 10000, 12500],
+    "attack_ms": 0.5,
+    "release_ms": 60,
+    "freq_range": [2000, 16000]
+  },
   "loudness": {
     "_doc": "Shared loudness targets (since 4.3): the Assisted plugins and the Rack's Master Assistant read them. lufs: integrated loudness (EBU R128 / ITU-R BS.1770); tp: the true-peak ceiling in dBTP. ACX (audiobooks): RMS between rms_min and rms_max dB, peaks under peak dB, noise floor under floor dB. A per-target value of \"@Name\" elsewhere in this file means this table's lufs for Name (for ACX the middle of its RMS range). order is append-only: a new target goes at its end, so indices never change.",
     "targets": {

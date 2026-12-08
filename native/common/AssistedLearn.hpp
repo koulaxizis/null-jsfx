@@ -109,6 +109,11 @@ public:
     int windows() const { return fNw; }
     const double* levels() const { return fLv; }
     const double* crests() const { return fCr; }
+    // (wave C) the share of each kept window's energy above 5 kHz, its pitch (Hz, 0 = none), and
+    // the window length in samples
+    const double* highs() const { return fHi; }
+    const double* pitches() const { return fF0; }
+    double windowLength() const { return fWin; }
 
     // the relative gate of n window levels (dB): kLearnRel under their 90th percentile, -60 at least
     double relGate(const double* a, int n)

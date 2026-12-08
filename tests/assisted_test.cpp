@@ -20,6 +20,9 @@
 //   Delay - at 100 bpm the Natural echo comes a quarter note (600 ms) after the dry signal;
 //         after Learn on clicks faster than the Warm echoes, the repeats halve: each echo of
 //         a burst is about 15 dB under the one before.
+//   De-Esser (4.3) - a voice (a 150 Hz harmonic tone) with hiss bursts around 7 kHz between its
+//         notes: the learned frequency is in the hiss, the esses read louder there than the
+//         vowels, and afterwards the bursts lose level while the tone keeps its own.
 //   Native - the VST3/CLAP DSP (native/plugins/assisted_*/Assisted*DSP.hpp) learns the same
 //         values as the JSFX from the same 16 s and then sounds the same (1e-5); the comparison
 //         test (native/test/compare) covers the rest but never plays 15 s with Learn On.
@@ -32,11 +35,13 @@
 #include <ysfx.h>
 
 #include "AssistedCompDSP.hpp"
+#include "AssistedDeesserDSP.hpp"
 #include "AssistedDelayDSP.hpp"
 #include "AssistedEqDSP.hpp"
 #include "AssistedReverbDSP.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -548,6 +553,69 @@ static void test_delay(const std::string& path)
     }
 }
 
+// (4.3) a voice: a 150 Hz harmonic tone for 0.4 s, then 0.1 s of hiss band-passed around 7 kHz
+static Gen voice_with_esses(double sr, double ess_db)
+{
+    auto st = std::make_shared<std::array<double, 4>>();
+    const double w = 2 * M_PI * 7000 / sr, al = std::sin(w) / (2 * 2.0), a0 = 1 + al;
+    const double b0 = al / a0, a1 = -2 * std::cos(w) / a0, a2 = (1 - al) / a0;
+    const double ess = std::pow(10.0, ess_db / 20);
+    return [=](size_t n, double& l, double& r) {
+        const double t = double(n) / sr, ph = std::fmod(t, 0.5);
+        uint32_t h = uint32_t(n) * 2654435761u;
+        h ^= h >> 15;
+        h *= 2246822519u;
+        h ^= h >> 13;
+        const double noise = double(h & 0xffff) / 32768.0 - 1;
+        const double y = b0 * noise + (*st)[0];
+        (*st)[0] = -a1 * y + (*st)[1];
+        (*st)[1] = -b0 * noise - a2 * y;
+        double v = 0;
+        if (ph < 0.4)
+        {
+            for (int k = 1; k <= 20; ++k)
+                v += std::sin(2 * M_PI * k * 150 * t) / k;
+            v *= 0.05;
+        }
+        else
+            v = ess * 4 * y;
+        l = r = v;
+    };
+}
+
+static void test_deesser(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        const Gen g = voice_with_esses(sr, -12);
+        // the bursts' level before Learn has set anything that cuts them hard (Amount 0)
+        ysfx_slider_set_value(fx, 3, 0);
+        std::vector<double> out = render(fx, sr, 2, g);
+        const double before = band_db(out, sr, 7000, 0.5), toneBefore = band_db(out, sr, 300, 0.5);
+        ysfx_slider_set_value(fx, 3, 100);
+        render(fx, sr, 15, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        check(slider(fx, 9) >= 5600 && slider(fx, 9) <= 9000, name + ": the learned frequency is in the hiss (" + std::to_string(slider(fx, 9)) + " Hz)");
+        check(slider(fx, 10) > slider(fx, 11) + 6, name + ": the esses read louder than the vowels there (" + std::to_string(slider(fx, 10)) + " / " + std::to_string(slider(fx, 11)) + " dB)");
+        out = render(fx, sr, 2, g);
+        const double after = band_db(out, sr, 7000, 0.5);
+        check(after < before - 2, name + ": after Learn the esses lose level (" + std::to_string(before) + " -> " + std::to_string(after) + " dB)");
+        const double tone = band_db(out, sr, 300, 0.5);
+        check(std::fabs(tone - toneBefore) < 0.5, name + ": the voice keeps its level (" + std::to_string(toneBefore) + " -> " + std::to_string(tone) + " dB at 300 Hz)");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, [](size_t, double& l, double& r) { l = r = 0; });
+        check(slider(fx, 0) == 1 && slider(fx, 8) == 0, name + ": silence never finishes learning");
+        ysfx_free(fx);
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2)
@@ -670,6 +738,21 @@ int main(int argc, char** argv)
                     { { 30, 0 }, { 31, 1 }, { 32, 1 }, { 33, eq->s[33] }, { 34, eq->s[34] }, { 35, eq->s[35] },
                       { 36, eq->s[36] }, { 37, eq->s[37] }, { 0, 1 } }, track);
         check(eq->s[8] == 1 && eq->s[31] == 1, "native Assisted EQ: Learn with Use Reference keeps the reference");
+    }
+    for (const char* f : { "/assisted_deesser.jsfx", "/gfx/assisted_deesser_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_deesser(dir + f);
+        }
+    {
+        // (4.3) the native De-Esser learns and sounds as the JSFX, also with Extra Target and Detail
+        auto ds = std::make_unique<nullassisteddeesser::AssistedDeesserProcessor>();
+        test_native(dir + "/assisted_deesser.jsfx", *ds, nullassisteddeesser::kNumValues, { { 12, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -12));
+        ds = std::make_unique<nullassisteddeesser::AssistedDeesserProcessor>();
+        test_native(dir + "/assisted_deesser.jsfx", *ds, nullassisteddeesser::kNumValues, { { 18, 2 }, { 17, 3 }, { 6, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -18));
     }
     for (const char* f : { "/assisted_reverb.jsfx", "/gfx/assisted_reverb_gfx.jsfx" })
         if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
