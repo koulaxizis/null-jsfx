@@ -22,7 +22,11 @@
 #define DISTRHO_PLUGIN_HAS_UI        1
 #endif
 #define DISTRHO_PLUGIN_IS_RT_SAFE    1
+#ifdef NULL_AU_STEREO // the Audio Unit keeps two inputs (scripts/au_stereo.txt): no REF there
+#define DISTRHO_PLUGIN_NUM_INPUTS    2
+#else
 #define DISTRHO_PLUGIN_NUM_INPUTS    4 // 2026-12-08: + Reference Left/Right, a sidechain
+#endif
 #define DISTRHO_PLUGIN_NUM_OUTPUTS   2
 #define DISTRHO_PLUGIN_WANT_LATENCY  1
 #define DISTRHO_PLUGIN_WANT_PROGRAMS 1

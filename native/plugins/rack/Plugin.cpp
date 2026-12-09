@@ -243,7 +243,9 @@ protected:
             else
                 t.beat = double(tp.frame) / getSampleRate() * t.tempo / 60.0;
         }
+#if DISTRHO_PLUGIN_NUM_INPUTS >= 4
         fEngine->setReference(inputs[2], inputs[3]); // the sidechain, for Compare's Reference
+#endif
         fEngine->process(inputs[0], inputs[1], outputs[0], outputs[1], frames, t);
         measureLoudness(outputs[0], outputs[1], frames, t.playing);
         const uint32_t lat = fEngine->latency();
