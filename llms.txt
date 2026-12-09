@@ -184,7 +184,7 @@ Synths, keys, bass and drums. Play them from MIDI, no samples needed.
 - [Organ](https://nulljsfx.tech/plugins/organ/): Tonewheel Organ with Rotary Speaker (also as GFX, VST3, CLAP, LV2)
 - [Percussion](https://nulljsfx.tech/plugins/percussion/): Hand Percussion with Groove Player (also as GFX, VST3, CLAP, LV2)
 - [Pluck](https://nulljsfx.tech/plugins/pluck/): Plucked Strings with Strummer (also as GFX, VST3, CLAP, LV2)
-- [Sample Keys](https://nulljsfx.tech/plugins/sample-keys/) (beta): Recorded Pianos, Guitar, Bass, Mallets (also as GFX, VST3, CLAP, LV2)
+- [Sample Keys](https://nulljsfx.tech/plugins/sample-keys/) (beta): Recorded Pianos, Strings, Winds, Guitars, Bass (also as GFX, VST3, CLAP, LV2)
 - [Sampler](https://nulljsfx.tech/plugins/sampler/): Sample Player for WAV & FLAC (also as GFX, VST3, CLAP, LV2)
 - [String Ensemble](https://nulljsfx.tech/plugins/string-ensemble/): 70s String Machine (also as GFX, VST3, CLAP, LV2)
 - [Synth](https://nulljsfx.tech/plugins/synth/): Polyphonic Analog & Wavetable Synth (also as GFX, VST3, CLAP, LV2)
