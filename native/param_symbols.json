@@ -2260,7 +2260,8 @@
     {"symbol": "scenes", "name": "Scenes", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "midi_channel", "name": "MIDI Channel", "min": 0, "max": 16, "def": 0, "int": true, "enums": ["Omni", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]},
     {"symbol": "midi_cc", "name": "MIDI CC", "min": 0, "max": 127, "def": 74, "int": true},
-    {"symbol": "adsr_trigger", "name": "ADSR Trigger", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Audio", "MIDI", "Both"]}
+    {"symbol": "adsr_trigger", "name": "ADSR Trigger", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Audio", "MIDI", "Both"]},
+    {"symbol": "compare", "name": "Compare", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]}
    ]
   },
   "reference": {

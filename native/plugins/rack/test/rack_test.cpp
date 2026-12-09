@@ -48,6 +48,7 @@
 #include "NullModules.hpp"
 #include "RackEngine.hpp"
 #include "RackEngineV1.hpp"
+#include "../../loudness_meter/LoudnessMeterDSP.hpp"
 
 #include <atomic>
 #include <cmath>
@@ -1091,7 +1092,7 @@ static void testState()
         CHECK(rack::kExtFirst == 254 && std::string(rack::paramInfo(253, nm, 32, sy, 32).symbol) == "s8_v25" &&
               std::string(rack::paramInfo(rack::kSeqStep1 + 15, nm, 32, sy, 32).symbol) == "seq_step16" &&
               std::string(rack::paramInfo(rack::laneParam(7), nm, 32, sy, 32).symbol) == "s8_lane" &&
-              rack::kSlotLaneX1 == 286 && rack::kSlotSplit1 == 310 && rack::kRandRate == 333 && rack::kSceneMorph == 346 && rack::kMidiChannel == 348 && rack::kAdsrTrigger == 350 && rack::kNumParams == 351, "parameter layout");
+              rack::kSlotLaneX1 == 286 && rack::kSlotSplit1 == 310 && rack::kRandRate == 333 && rack::kSceneMorph == 346 && rack::kMidiChannel == 348 && rack::kAdsrTrigger == 350 && rack::kCompare == 351 && rack::kNumParams == 352, "parameter layout");
         CHECK(std::string(rack::paramInfo(rack::laneXParam(7), nm, 32, sy, 32).symbol) == "s8_lanex" &&
               std::string(rack::paramInfo(rack::kLaneGain1, nm, 32, sy, 32).symbol) == "lanea_gain" &&
               std::string(rack::paramInfo(rack::kLaneSolo1 + 3, nm, 32, sy, 32).symbol) == "laned_solo" &&
@@ -1605,6 +1606,80 @@ static void testKeyed()
                 diffs ? "NO" : "bit-exact", moved);
 }
 
+// ---- Compare (2026-12-08): the input at the chain's loudness ---------------------------------
+
+static double integratedLufs(const Stereo& s, double sr, size_t from)
+{
+    std::unique_ptr<nullloud::LoudnessMeter> m(new nullloud::LoudnessMeter());
+    std::unique_ptr<nullloud::View> v(new nullloud::View());
+    m->setView(v.get());
+    m->setSampleRate(sr);
+    std::vector<float> ol(512), orr(512);
+    for (size_t p = from; p < s.l.size(); p += 512)
+    {
+        const uint32_t k = uint32_t(std::min<size_t>(512, s.l.size() - p));
+        m->process(s.l.data() + p, s.r.data() + p, ol.data(), orr.data(), k, false);
+    }
+    return v->integrated.load();
+}
+
+static void testCompare()
+{
+    using namespace rack;
+    const double sr = 48000.0;
+    const Stereo in = testSignal(sr, 12.0);
+    const std::vector<const nulljsfx::ModuleDesc*> mods = allModules(false);
+    const Preset* pr = nullptr;
+    for (uint32_t p = 0; p < kNumPresets; ++p)
+        if (std::strcmp(kPresets[p].name, "Master -14 LUFS") == 0)
+            pr = &kPresets[p];
+    CHECK(pr != nullptr, "compare: preset Master -14 LUFS");
+    if (!pr)
+        return;
+    auto make = [&]() {
+        std::unique_ptr<RackEngine> e(new RackEngine(mods.data(), uint32_t(mods.size())));
+        e->setSampleRate(sr);
+        e->loadPreset(*pr);
+        return e;
+    };
+    Stereo off, on, toggled, dry;
+    std::unique_ptr<RackEngine> a = make(), b = make(), c = make();
+    render(*a, in, off, 256);
+    b->setParam(kCompare, 1.0f);
+    render(*b, in, on, 256);
+    static size_t sHalf;
+    sHalf = in.l.size() / 3;
+    c->setParam(kCompare, 1.0f);
+    render(*c, in, toggled, 256, {}, [](RackEngine& e, size_t pos, size_t) {
+        if (pos >= sHalf)
+            e.setParam(kCompare, 0.0f);
+    });
+    const size_t from = size_t(sr * 6.0);
+    const double lOff = integratedLufs(off, sr, from), lOn = integratedLufs(on, sr, from);
+    const double lIn = integratedLufs(in, sr, from);
+    std::printf("  compare: input %.2f LUFS, chain %.2f, compare %.2f\n", lIn, lOff, lOn);
+    CHECK(std::fabs(lOn - lOff) < 1.0, "compare: the input at the chain's loudness (%.2f vs %.2f LUFS)", lOn, lOff);
+    CHECK(std::fabs(lOff - lIn) > 2.0, "compare: the chain changes the loudness (%.2f vs %.2f)", lOff, lIn);
+    // on, it is the input (delayed by the chain's latency) times one gain
+    const uint32_t lat = b->latency();
+    double num = 0.0, den = 0.0, err = 0.0;
+    for (size_t i = from; i < in.l.size(); ++i)
+    {
+        num += double(on.l[i]) * double(in.l[i - lat]);
+        den += double(in.l[i - lat]) * double(in.l[i - lat]);
+    }
+    const double g = den > 0.0 ? num / den : 0.0;
+    for (size_t i = from; i < in.l.size(); ++i)
+        err = std::max(err, std::fabs(double(on.l[i]) - g * double(in.l[i - lat])));
+    CHECK(err < 0.02, "compare: the delayed input times a gain (error %g)", err);
+    // off again, the chain bit for bit once the 20 ms fade is over
+    bool same = true;
+    for (size_t i = sHalf + size_t(sr * 0.5); i < in.l.size(); ++i)
+        same = same && toggled.l[i] == off.l[i] && toggled.r[i] == off.r[i];
+    CHECK(same, "compare: off again, the chain bit for bit");
+    (void)dry;
+}
+
 int main()
 {
     std::printf("Rack engine test, %u modules in this build\n", nullrack::kNumModules);
@@ -1643,6 +1718,8 @@ int main()
     testModuleData();
     std::printf("threads\n");
     testThreads();
+    std::printf("compare\n");
+    testCompare();
     testPresets();
     std::printf("%s (%d failure%s)\n", gFailures ? "FAIL" : "PASS", gFailures, gFailures == 1 ? "" : "s");
     return gFailures ? 1 : 0;
