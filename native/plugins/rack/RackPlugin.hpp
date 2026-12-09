@@ -44,6 +44,9 @@ public:
     const nullloud::View& loudness() const { return *fLoudView; }
     void resetLoudness() { fLoudReset.store(true, std::memory_order_release); }
     float lufsTarget() const { return fLufsTarget.load(std::memory_order_relaxed); }
+    // seconds of signal (momentary above -70 LUFS) measured since the last reset: the Master
+    // Assistant waits for enough of the song before it reads the integrated loudness
+    float loudSeconds() const { return fLoudSecs.load(std::memory_order_relaxed); }
 
     // the target a preset name gives ("Master -14 LUFS": -14), or 0 for none
     static float targetFromName(const char* name)
@@ -74,12 +77,23 @@ protected:
     void measureLoudness(float* l, float* r, uint32_t frames, bool playing)
     {
         if (fLoudReset.exchange(false, std::memory_order_acq_rel) || (playing && !fWasPlaying))
+        {
             fLoud->reset();
+            fLoudSecs.store(0.0f, std::memory_order_relaxed);
+        }
         fWasPlaying = playing;
         fLoud->process(l, r, l, r, frames, false);
+        if (fLoudView->m.load(std::memory_order_relaxed) > -70.0f && fLoudRate > 0.0)
+            fLoudSecs.store(fLoudSecs.load(std::memory_order_relaxed) + float(double(frames) / fLoudRate),
+                            std::memory_order_relaxed);
     }
 
-    void setLoudnessRate(double sr) { fLoud->setSampleRate(sr); }
+    void setLoudnessRate(double sr)
+    {
+        fLoud->setSampleRate(sr);
+        fLoudRate = sr;
+        fLoudSecs.store(0.0f, std::memory_order_relaxed);
+    }
 
     std::unique_ptr<rack::RackEngine> fEngine;
     std::atomic<uint32_t> fStateVersion { 1 };
@@ -88,6 +102,8 @@ protected:
     std::unique_ptr<nullloud::View> fLoudView;
     std::atomic<bool> fLoudReset { false };
     std::atomic<float> fLufsTarget { -14.0f };
+    std::atomic<float> fLoudSecs { 0.0f };
+    double fLoudRate = 0.0;
     bool fWasPlaying = false;
 };
 

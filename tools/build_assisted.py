@@ -62,8 +62,61 @@ FX_SCALARS = {
 }
 
 
+def all_targets(d):
+    """The seven Target choices, then the Extra Target choices (since 4.3)."""
+    return d["targets"] + d.get("more_targets", [])
+
+
+def all_sources(d):
+    """The five Source choices, then the Source Detail choices (since 4.3)."""
+    return d["sources"] + list(d.get("details", {}))
+
+
+def parents(d):
+    """For every entry of all_sources: the index of the Source it belongs to."""
+    return list(range(len(d["sources"]))) + [d["sources"].index(p) for p in d.get("details", {}).values()]
+
+
+def value(d, v):
+    """A number, or "@Name": the loudness section's lufs for Name (ACX: the middle of its RMS range)."""
+    if isinstance(v, str) and v.startswith("@"):
+        t = d["loudness"]["targets"][v[1:]]
+        return t["lufs"] if "lufs" in t else (t["rms_min"] + t["rms_max"]) / 2
+    return v
+
+
+def per_t(d, table):
+    return [value(d, table[k]) for k in all_targets(d)]
+
+
+def per_s(d, table):
+    """Per source; a Source Detail the table leaves out takes its source's value."""
+    det = d.get("details", {})
+    return [value(d, table[k] if k in table else table[det[k]]) for k in all_sources(d)]
+
+
 def fx_values(d, kind, key, per):
-    return [d[kind][key][k] for k in (d["targets"] if per == "t" else d["sources"])]
+    return per_t(d, d[kind][key]) if per == "t" else per_s(d, d[kind][key])
+
+
+def layout(base, tables):
+    """Offsets for (name, values) tables laid out from base, each on a multiple of 8."""
+    out, at = [], base
+    for name, vals in tables:
+        out.append((name, at, vals))
+        at += (len(vals) + 7) // 8 * 8
+    return out, at
+
+
+def emit(base, tables, d=None):
+    lay, end = layout(base, tables)
+    offs = [f"{n} = {o};" for n, o, _ in lay]
+    if d is not None:
+        offs += [f"as_nt = {len(d['targets'])};", f"as_ns = {len(d['sources'])};", f"as_end = {end};"]
+    lines = [" ".join(offs[i:i + 8]) for i in range(0, len(offs), 8)]
+    for n, _, vals in lay:
+        lines += table(n, vals)
+    return lines, end
 
 
 def fx_scalar(d, kind, spec):
@@ -72,10 +125,7 @@ def fx_scalar(d, kind, spec):
 
 
 def eel_fx(d, kind):
-    tabs = FX_TABLES[kind]
-    lines = [" ".join(f"{t[0]} = {8 * i};" for i, t in enumerate(tabs))]
-    for name, _, key, per in tabs:
-        lines += table(name, fx_values(d, kind, key, per))
+    lines, _ = emit(0, [(t[0], fx_values(d, kind, t[2], t[3])) for t in FX_TABLES[kind]] + [("as_par", parents(d))], d)
     sc = [f"{s[0]} = {num(fx_scalar(d, kind, s))};" for s in FX_SCALARS[kind]]
     for i in range(0, len(sc), 6):
         lines.append(" ".join(sc[i:i + 6]))
@@ -89,6 +139,8 @@ def cpp_fx(d, kind):
     for s in FX_SCALARS[kind]:
         out.append(f"inline constexpr double {s[1]} = {num(fx_scalar(d, kind, s))};")
     return out
+# Assisted EQ keeps its tables from here (its own memory below 1000 is full)
+EQ_BASE = 30000
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"
 END = "// END tables"
 LBEGIN = "// BEGIN learn (tools/build_assisted.py, do not edit)"
@@ -133,19 +185,17 @@ def table(name, values):
 
 
 def eel_eq(d):
-    t, s, e = d["targets"], d["sources"], d["eq"]
-    lines = ["as_flav = 0; as_thp = 40; as_tlp = 48; as_sref = 56; as_shpl = 88; as_shph = 96;"]
-    lines += table("as_flav", [v for k in t for v in e["flavor"][k]])
-    lines += table("as_thp", [e["hpf"][k] for k in t])
-    lines += table("as_tlp", [e["lpf"][k] for k in t])
-    lines += table("as_sref", [v for k in s for v in e["source_ref"][k]])
-    lines += table("as_shpl", [e["source_hpf"][k][0] for k in s])
-    lines += table("as_shph", [e["source_hpf"][k][1] for k in s])
+    e = d["eq"]
+    flat = lambda tab: [v for k in all_sources(d) for v in (tab[k] if k in tab else tab[d["details"][k]])]
+    lines, _ = emit(EQ_BASE, [
+        ("as_flav", [v for k in all_targets(d) for v in e["flavor"][k]]),
+        ("as_thp", per_t(d, e["hpf"])), ("as_tlp", per_t(d, e["lpf"])),
+        ("as_sref", flat(e["source_ref"])),
+        ("as_shpl", [r[0] for r in per_s(d, e["source_hpf"])]), ("as_shph", [r[1] for r in per_s(d, e["source_hpf"])]),
+        ("as_rlo", [r[0] for r in per_s(d, e["res_range"])]), ("as_rhi", [r[1] for r in per_s(d, e["res_range"])]),
+        ("as_par", parents(d))], d)
     lines.append(f"as_k = {num(e['correction'])}; as_dead = {num(e['deadband'])}; "
                  f"as_cut = {num(e['max_cut'])}; as_boost = {num(e['max_boost'])};")
-    lines.append("as_rlo = 104; as_rhi = 112;")
-    lines += table("as_rlo", [e["res_range"][k][0] for k in s])
-    lines += table("as_rhi", [e["res_range"][k][1] for k in s])
     lines.append(f"as_rdb = {num(e['res_db'])}; as_rdead = {num(e['res_dead'])}; as_rk = {num(e['res_k'])}; "
                  f"as_rmax = {num(e['res_max'])}; as_rq = {num(e['res_q'])};")
     lines.append(f"as_sib_thr = {num(e['sib_thr'])}; as_sib_scale = {num(e['sib_scale'])};")
@@ -153,13 +203,10 @@ def eel_eq(d):
 
 
 def eel_comp(d):
-    t, s, c = d["targets"], d["sources"], d["comp"]
-    lines = ["as_red = 0; as_ratio = 8; as_radd = 16; as_amul = 24; as_loud = 32;"]
-    lines += table("as_red", [c["reduction"][k] for k in t])
-    lines += table("as_ratio", [c["ratio"][k] for k in s])
-    lines += table("as_radd", [c["ratio_add"][k] for k in t])
-    lines += table("as_amul", [c["attack_mul"][k] for k in t])
-    lines += table("as_loud", [c["loudness"][k] for k in t])
+    c = d["comp"]
+    lines, _ = emit(0, [("as_red", per_t(d, c["reduction"])), ("as_ratio", per_s(d, c["ratio"])),
+                        ("as_radd", per_t(d, c["ratio_add"])), ("as_amul", per_t(d, c["attack_mul"])),
+                        ("as_loud", per_t(d, c["loudness"])), ("as_par", parents(d))], d)
     lines.append(f"as_att_lo = {num(c['attack'][0])}; as_att_hi = {num(c['attack'][1])}; "
                  f"as_rel = {num(c['release'])}; as_rel_min = {num(c['release_min'])}; "
                  f"as_rel_max = {num(c['release_max'])}; as_rel_none = {num(c['release_none'])}; "
@@ -190,20 +237,27 @@ def header(d):
         "",
         f"inline constexpr int kTargets = {len(t)};  // " + ", ".join(t),
         f"inline constexpr int kSources = {len(s)};  // " + ", ".join(s),
+        "// since 4.3: every table lists the Extra Target choices after the targets and the Source Detail",
+        "// choices after the sources (kAllTargets, kAllSources); kSourceParent: the source of each",
+        f"inline constexpr int kMoreTargets = {len(d.get('more_targets', []))};  // " + ", ".join(d.get("more_targets", [])),
+        f"inline constexpr int kDetails = {len(d.get('details', {}))};  // " + ", ".join(d.get("details", {})),
+        "inline constexpr int kAllTargets = kTargets + kMoreTargets;",
+        "inline constexpr int kAllSources = kSources + kDetails;",
+        f"inline constexpr int kSourceParent[{len(parents(d))}] = {{ " + ", ".join(str(x) for x in parents(d)) + " };",
         "",
         "// Assisted EQ: regions low, mud, honk, presence, air",
-        cpp_array("kEqFlavor", [v for k in t for v in e["flavor"][k]], 5),
-        cpp_array("kEqTargetHpf", [e["hpf"][k] for k in t]),
-        cpp_array("kEqTargetLpf", [e["lpf"][k] for k in t]),
-        cpp_array("kEqSourceRef", [v for k in s for v in e["source_ref"][k]], 5),
-        cpp_array("kEqSourceHpfLo", [e["source_hpf"][k][0] for k in s]),
-        cpp_array("kEqSourceHpfHi", [e["source_hpf"][k][1] for k in s]),
+        cpp_array("kEqFlavor", [v for k in all_targets(d) for v in e["flavor"][k]], 5),
+        cpp_array("kEqTargetHpf", per_t(d, e["hpf"])),
+        cpp_array("kEqTargetLpf", per_t(d, e["lpf"])),
+        cpp_array("kEqSourceRef", [v for r in per_s(d, e["source_ref"]) for v in r], 5),
+        cpp_array("kEqSourceHpfLo", [r[0] for r in per_s(d, e["source_hpf"])]),
+        cpp_array("kEqSourceHpfHi", [r[1] for r in per_s(d, e["source_hpf"])]),
         f"inline constexpr double kEqCorrection = {num(e['correction'])};",
         f"inline constexpr double kEqDeadband = {num(e['deadband'])};",
         f"inline constexpr double kEqMaxCut = {num(e['max_cut'])};",
         f"inline constexpr double kEqMaxBoost = {num(e['max_boost'])};",
-        cpp_array("kEqResLo", [e["res_range"][k][0] for k in s]),
-        cpp_array("kEqResHi", [e["res_range"][k][1] for k in s]),
+        cpp_array("kEqResLo", [r[0] for r in per_s(d, e["res_range"])]),
+        cpp_array("kEqResHi", [r[1] for r in per_s(d, e["res_range"])]),
         f"inline constexpr double kEqResDb = {num(e['res_db'])};",
         f"inline constexpr double kEqResDead = {num(e['res_dead'])};",
         f"inline constexpr double kEqResK = {num(e['res_k'])};",
@@ -213,11 +267,11 @@ def header(d):
         f"inline constexpr double kEqSibScale = {num(e['sib_scale'])};",
         "",
         "// Assisted Comp",
-        cpp_array("kCompReduction", [c["reduction"][k] for k in t]),
-        cpp_array("kCompRatio", [c["ratio"][k] for k in s]),
-        cpp_array("kCompRatioAdd", [c["ratio_add"][k] for k in t]),
-        cpp_array("kCompAttackMul", [c["attack_mul"][k] for k in t]),
-        cpp_array("kCompLoudness", [c["loudness"][k] for k in t]),
+        cpp_array("kCompReduction", per_t(d, c["reduction"])),
+        cpp_array("kCompRatio", per_s(d, c["ratio"])),
+        cpp_array("kCompRatioAdd", per_t(d, c["ratio_add"])),
+        cpp_array("kCompAttackMul", per_t(d, c["attack_mul"])),
+        cpp_array("kCompLoudness", per_t(d, c["loudness"])),
         f"inline constexpr double kCompAttackLo = {num(c['attack'][0])};",
         f"inline constexpr double kCompAttackHi = {num(c['attack'][1])};",
         f"inline constexpr double kCompRelease = {num(c['release'])};",
@@ -232,6 +286,7 @@ def header(d):
         "// Assisted Delay",
         *cpp_fx(d, "delay"),
         "",
+        *loudness_cpp(d),
         "// the shared Learn analysis (AssistedLearn.hpp, \"detect\")",
         *[f"inline constexpr double {c} = {num(d['detect'][k])};" for k, _, c in DETECT],
         "",
@@ -239,6 +294,29 @@ def header(d):
         "",
     ]
     return "\n".join(out)
+
+
+def loudness_cpp(d):
+    """The shared loudness targets (\"loudness\"), in their append-only order."""
+    lo = d.get("loudness")
+    if not lo:
+        return []
+    order = lo["order"]
+    tg = lo["targets"]
+    lufs = [tg[k]["lufs"] for k in order if "lufs" in tg[k]]
+    names = [k for k in order if "lufs" in tg[k]]
+    acx = tg["ACX"]
+    return [
+        "// shared loudness targets (\"loudness\"; the order is append-only): " + ", ".join(names),
+        f"inline constexpr int kLoudnessTargets = {len(names)};",
+        cpp_array("kLoudnessLufs", lufs),
+        cpp_array("kLoudnessTruePeak", [tg[k]["tp"] for k in names]),
+        f"inline constexpr double kAcxRmsMin = {num(acx['rms_min'])};",
+        f"inline constexpr double kAcxRmsMax = {num(acx['rms_max'])};",
+        f"inline constexpr double kAcxPeak = {num(acx['peak'])};",
+        f"inline constexpr double kAcxFloor = {num(acx['floor'])};",
+        "",
+    ]
 
 
 def options(text, label):
@@ -270,6 +348,10 @@ def main(argv):
                 errors.append(f"{path.name}: the Target slider must list {', '.join(d['targets'])}")
             if options(text, "Source") != d["sources"]:
                 errors.append(f"{path.name}: the Source slider must list {', '.join(d['sources'])}")
+            if options(text, "Extra Target") != ["Off"] + d["more_targets"]:
+                errors.append(f"{path.name}: the Extra Target slider must list Off, {', '.join(d['more_targets'])}")
+            if options(text, "Source Detail") != ["General"] + list(d["details"]):
+                errors.append(f"{path.name}: the Source Detail slider must list General, {', '.join(d['details'])}")
             text = splice(text, lines, path)
             files[path] = splice(text, eel_learn(d), path, LBEGIN, LEND)
     files[HEADER] = header(d)
