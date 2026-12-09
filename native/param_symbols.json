@@ -2413,7 +2413,7 @@
    "clap": "tech.nulljsfx.sample_keys", "name": "Sample Keys",
    "states": [],
    "params": [
-    {"symbol": "instrument", "name": "Instrument", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Concert Grand", "Salamander Grand", "Upright Piano", "Scary Piano", "Green Guitar", "Pizz Bass", "Vibraphone", "Marimba", "Keys 9", "Keys 10", "Keys 11", "Keys 12", "Keys 13", "Keys 14", "Keys 15", "Keys 16", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
+    {"symbol": "instrument", "name": "Instrument", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Concert Grand", "Salamander Grand", "Upright Piano", "Scary Piano", "Green Guitar", "Pizz Bass", "Vibraphone", "Marimba", "Strings", "French Horn", "Flute", "Sax", "Electric Bass", "Electric Guitar", "Organ", "Voice Ah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 70, "int": true},
     {"symbol": "transpose", "name": "Transpose", "min": -24, "max": 24, "def": 0, "int": true},
@@ -2421,7 +2421,9 @@
     {"symbol": "attack", "name": "Attack", "min": 0, "max": 500, "def": 0, "int": true},
     {"symbol": "release", "name": "Release", "min": 10, "max": 5000, "def": 300, "int": true},
     {"symbol": "sustain_pedal", "name": "Sustain Pedal", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["On", "Off"]},
-    {"symbol": "width", "name": "Width", "min": 0, "max": 150, "def": 100, "int": true}
+    {"symbol": "width", "name": "Width", "min": 0, "max": 150, "def": 100, "int": true},
+    {"symbol": "expression", "name": "Expression", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "CC 11"]},
+    {"symbol": "mod_wheel", "name": "Mod Wheel", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "Dynamics"]}
    ]
   },
   "sampler": {
