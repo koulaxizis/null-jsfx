@@ -346,6 +346,23 @@ static void test_comp(const std::string& path)
         check(std::fabs(l + 16) < 1.5, name + ": Target Podcast brings the output near -16 LUFS (" + std::to_string(l) + " LUFS)");
         ysfx_free(fx);
     }
+    // (4.3) Extra Target Broadcast and Streaming stand in for Target: -23 and -14 LUFS from the shared
+    // loudness targets
+    for (auto [extra, want] : { std::pair<int, double>{ 6, -23 }, std::pair<int, double>{ 7, -14 } })
+        if (ysfx_t* fx = load(path, sr))
+        {
+            ysfx_slider_set_value(fx, 2, 0);
+            ysfx_slider_set_value(fx, 19, extra);
+            ysfx_slider_set_value(fx, 0, 1);
+            auto ref = [](double f) { return -4.5 * std::log2(f / 1000); };
+            const Gen g = spectrum(sr, ref, -30);
+            render(fx, sr, 16, g);
+            const std::vector<double> out = render(fx, sr, 6, g);
+            const double l = lufs(out, sr, 1);
+            check(std::fabs(l - want) < 1.5, name + ": Extra Target " + (extra == 6 ? "Broadcast" : "Streaming") + " brings the output near "
+                  + std::to_string(int(want)) + " LUFS (" + std::to_string(l) + " LUFS)");
+            ysfx_free(fx);
+        }
 }
 
 // the native DSP against the JSFX: same input (rounded to float, as a host gives it), same
@@ -353,9 +370,10 @@ static void test_comp(const std::string& path)
 // output, during and after Learn, within 1e-5
 template <class Dsp>
 static void test_native(const std::string& path, Dsp& dsp, int numValues, const std::vector<std::pair<int, double>>& set,
-                        const Gen& gen, double tempo = 0)
+                        const Gen& gen, double tempo = 0, const Gen* ref = nullptr, uint32_t done = 8)
 {
-    const std::string name = path.substr(path.find_last_of('/') + 1) + " vs native";
+    // (4.3) ref: the reference on pins 3/4; done: the slider that says Learn (or Learn Reference) finished
+    const std::string name = path.substr(path.find_last_of('/') + 1) + " vs native" + (ref ? " (reference)" : "");
     const double sr = 48000;
     ysfx_t* fx = load(path, sr);
     if (!fx)
@@ -373,6 +391,8 @@ static void test_native(const std::string& path, Dsp& dsp, int numValues, const 
     dsp.update();
     std::vector<double> l(512), r(512), ol(512), orr(512);
     std::vector<float> fl(512), fr(512), nl(512), nr(512);
+    std::vector<double> l3(512, 0.0), r3(512, 0.0);
+    std::vector<float> f3(512, 0.0f), g3(512, 0.0f);
     double worst = 0;
     const size_t n = size_t(18 * sr);
     for (size_t pos = 0; pos < n; pos += 512)
@@ -383,15 +403,21 @@ static void test_native(const std::string& path, Dsp& dsp, int numValues, const 
             gen(pos + i, a, b);
             fl[i] = float(a); fr[i] = float(b);
             l[i] = fl[i]; r[i] = fr[i];
+            if (ref)
+            {
+                (*ref)(pos + i, a, b);
+                f3[i] = float(a); g3[i] = float(b);
+                l3[i] = f3[i]; r3[i] = g3[i];
+            }
         }
-        const double* ins[2] = { l.data(), r.data() };
+        const double* ins[4] = { l.data(), r.data(), l3.data(), r3.data() };
         double* outs[2] = { ol.data(), orr.data() };
-        ysfx_process_double(fx, ins, outs, 2, 2, 512);
+        ysfx_process_double(fx, ins, outs, ref ? 4 : 2, 2, 512);
         if constexpr (std::is_same_v<Dsp, nullassisteddelay::AssistedDelayProcessor>)
             dsp.block(tempo > 0 ? tempo : 120.0);
         else
             dsp.block();
-        dsp.process(fl.data(), fr.data(), nl.data(), nr.data(), 512);
+        dsp.process(fl.data(), fr.data(), nl.data(), nr.data(), 512, f3.data(), g3.data());
         for (uint32_t i = 0; i < 512; ++i)
             worst = std::max({ worst, std::fabs(ol[i] - nl[i]), std::fabs(orr[i] - nr[i]) });
     }
@@ -406,7 +432,7 @@ static void test_native(const std::string& path, Dsp& dsp, int numValues, const 
             vals += " slider" + std::to_string(i + 1) + " " + std::to_string(a) + "/" + std::to_string(dsp.s[i]);
         }
     }
-    check(ysfx_slider_get_value(fx, 8) == 1, name + ": Learn finished");
+    check(ysfx_slider_get_value(fx, done) == 1, name + ": Learn finished");
     check(same, name + ": the learned sliders match" + vals);
     char buf[64];
     std::snprintf(buf, sizeof(buf), " (max |diff| %.3g)", worst);
@@ -598,6 +624,52 @@ int main(int argc, char** argv)
         test_native(dir + "/assisted_reverb.jsfx", *rv, nullassistedreverb::kNumValues, { { 2, 1 }, { 13, 1 }, { 0, 1 } }, mixed);
         auto dl = std::make_unique<nullassisteddelay::AssistedDelayProcessor>();
         test_native(dir + "/assisted_delay.jsfx", *dl, nullassisteddelay::kNumValues, { { 2, 2 }, { 13, 1 }, { 0, 1 } }, mixed, 100);
+        // (4.3) Extra Target and Source Detail set: the tables beyond the seven targets and five sources
+        eq = std::make_unique<nullassistedeq::AssistedEqProcessor>();
+        test_native(dir + "/assisted_eq.jsfx", *eq, nullassistedeq::kNumValues, { { 1, 0 }, { 29, 2 }, { 28, 1 }, { 0, 1 } },
+                    spectrum(48000, bump, -20));
+        comp = std::make_unique<nullassistedcomp::AssistedCompProcessor>();
+        test_native(dir + "/assisted_comp.jsfx", *comp, nullassistedcomp::kNumValues, { { 20, 5 }, { 19, 6 }, { 0, 1 } },
+                    spectrum(48000, ref, -30));
+        rv = std::make_unique<nullassistedreverb::AssistedReverbProcessor>();
+        test_native(dir + "/assisted_reverb.jsfx", *rv, nullassistedreverb::kNumValues, { { 19, 14 }, { 18, 4 }, { 0, 1 } }, mixed);
+        dl = std::make_unique<nullassisteddelay::AssistedDelayProcessor>();
+        test_native(dir + "/assisted_delay.jsfx", *dl, nullassisteddelay::kNumValues, { { 19, 10 }, { 18, 2 }, { 0, 1 } }, mixed, 100);
+        // Auto Source on a Source Detail of another source sets it back to General
+        comp = std::make_unique<nullassistedcomp::AssistedCompProcessor>();
+        test_native(dir + "/assisted_comp.jsfx", *comp, nullassistedcomp::kNumValues, { { 20, 13 }, { 14, 1 }, { 0, 1 } },
+                    voiced);
+        check(comp->s[20] == 0 || nullassisted::kSourceParent[nullassisted::kSources - 1 + int(comp->s[20])] == int(comp->s[1]),
+              "native Assisted Comp: after Auto Source the Source Detail belongs to the Source (" + std::to_string(comp->s[1]) + ", "
+              + std::to_string(comp->s[20]) + ")");
+        // (4.3) Learn Reference: a bright, dynamic reference on pins 3/4 while a dull, steady track plays
+        auto dull = [](double f) { return -4.5 * std::log2(f / 1000) - (f > 3000 ? 9.0 : 0.0); };
+        auto bright = [](double f) { return -4.5 * std::log2(f / 1000) + (f > 3000 ? 6.0 : 0.0); };
+        const Gen track = spectrum(48000, dull, -26);
+        const Gen bsp = spectrum(48000, bright, -24);
+        const Gen reference = [bsp](size_t n, double& l, double& r) {
+            double a, b, c, d;
+            bsp(n, a, b);
+            clicks(48000, n, c, d);
+            l = a + c;
+            r = b + d;
+        };
+        eq = std::make_unique<nullassistedeq::AssistedEqProcessor>();
+        test_native(dir + "/assisted_eq.jsfx", *eq, nullassistedeq::kNumValues, { { 30, 1 } }, track, 0, &reference, 32);
+        check(eq->s[31] == 1 && eq->s[8] == 0 && eq->s[37] > 2,
+              "native Assisted EQ: Learn Reference keeps the reference's air (" + std::to_string(eq->s[37])
+              + " dB), turns Use Reference on and leaves Learn alone");
+        comp = std::make_unique<nullassistedcomp::AssistedCompProcessor>();
+        test_native(dir + "/assisted_comp.jsfx", *comp, nullassistedcomp::kNumValues, { { 21, 1 } }, track, 0, &reference, 23);
+        rv = std::make_unique<nullassistedreverb::AssistedReverbProcessor>();
+        test_native(dir + "/assisted_reverb.jsfx", *rv, nullassistedreverb::kNumValues, { { 20, 1 } }, track, 0, &reference, 22);
+        dl = std::make_unique<nullassisteddelay::AssistedDelayProcessor>();
+        test_native(dir + "/assisted_delay.jsfx", *dl, nullassisteddelay::kNumValues, { { 20, 1 } }, track, 100, &reference, 22);
+        // then Learn on the track with Use Reference: the EQ lifts the highs toward the reference
+        test_native(dir + "/assisted_eq.jsfx", *eq, nullassistedeq::kNumValues,
+                    { { 30, 0 }, { 31, 1 }, { 32, 1 }, { 33, eq->s[33] }, { 34, eq->s[34] }, { 35, eq->s[35] },
+                      { 36, eq->s[36] }, { 37, eq->s[37] }, { 0, 1 } }, track);
+        check(eq->s[8] == 1 && eq->s[31] == 1, "native Assisted EQ: Learn with Use Reference keeps the reference");
     }
     for (const char* f : { "/assisted_reverb.jsfx", "/gfx/assisted_reverb_gfx.jsfx" })
         if (FILE* fp = std::fopen((dir + f).c_str(), "r"))

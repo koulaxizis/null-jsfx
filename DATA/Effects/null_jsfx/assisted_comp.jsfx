@@ -23,9 +23,18 @@ slider16:3<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>-Learned Source
 slider17:-1<-1,100,1>-Learned Voiced (%)
 slider18:0<0,1000,1>-Learned Pitch (Hz)
 slider19:0<0,1000,1>-Learned Pitch Low (Hz)
+slider20:0<0,7,1{Off,Airy,Vintage,Modern,Dark,Audiobook,Broadcast,Streaming}>Extra Target
+slider21:0<0,20,1{General,Male Vocal,Female Vocal,Rap,Backing Vocal,Speech,Acoustic Guitar,Electric Guitar,Piano/Keys,Synth Pad,Synth Lead,Strings,Brass/Wind,Kick,Snare,Overheads,Full Kit,Percussion,Electric Bass,Synth/808 Bass,Upright Bass}>Source Detail
+slider22:0<0,1,1{Off,On}>Learn Reference
+slider23:0<0,1,1{Off,On}>Use Reference
+slider24:0<0,1,1{No,Yes}>-Reference Learned
+slider25:12<0,30,0.1>-Reference Crest (dB)
+slider26:-23<-70,0,0.1>-Reference Loudness (LUFS)
 
 in_pin:Left
 in_pin:Right
+in_pin:Sidechain Left
+in_pin:Sidechain Right
 out_pin:Left
 out_pin:Right
 
@@ -58,12 +67,24 @@ out_pin:Right
   // and its pitch in the hidden sliders after Auto Source. With Auto Source On, Learn also sets
   // Source to that suggestion.
   // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_red = 0; as_ratio = 8; as_radd = 16; as_amul = 24; as_loud = 32;
-  as_red[0] = 3; as_red[1] = 4; as_red[2] = 3; as_red[3] = 6; as_red[4] = 8; as_red[5] = 5; as_red[6] = 8;
-  as_ratio[0] = 3; as_ratio[1] = 4; as_ratio[2] = 4; as_ratio[3] = 3; as_ratio[4] = 2;
-  as_radd[0] = -0.5; as_radd[1] = 0; as_radd[2] = 0; as_radd[3] = 0; as_radd[4] = 2; as_radd[5] = 0; as_radd[6] = 3;
-  as_amul[0] = 1; as_amul[1] = 1.5; as_amul[2] = 0.7; as_amul[3] = 1.5; as_amul[4] = 0.5; as_amul[5] = 1; as_amul[6] = 0.3;
-  as_loud[0] = 0; as_loud[1] = 0; as_loud[2] = 0; as_loud[3] = 0; as_loud[4] = 0; as_loud[5] = -16; as_loud[6] = 0;
+  as_red = 0; as_ratio = 16; as_radd = 48; as_amul = 64; as_loud = 80; as_par = 96; as_nt = 7; as_ns = 5;
+  as_end = 128;
+  as_red[0] = 3; as_red[1] = 4; as_red[2] = 3; as_red[3] = 6; as_red[4] = 8; as_red[5] = 5; as_red[6] = 8; as_red[7] = 3;
+  as_red[8] = 5; as_red[9] = 6; as_red[10] = 4; as_red[11] = 4; as_red[12] = 4; as_red[13] = 5;
+  as_ratio[0] = 3; as_ratio[1] = 4; as_ratio[2] = 4; as_ratio[3] = 3; as_ratio[4] = 2; as_ratio[5] = 3; as_ratio[6] = 3; as_ratio[7] = 4;
+  as_ratio[8] = 4; as_ratio[9] = 2.5; as_ratio[10] = 3; as_ratio[11] = 2.5; as_ratio[12] = 2.5; as_ratio[13] = 2; as_ratio[14] = 3; as_ratio[15] = 2;
+  as_ratio[16] = 2.5; as_ratio[17] = 4; as_ratio[18] = 4; as_ratio[19] = 2.5; as_ratio[20] = 3; as_ratio[21] = 3; as_ratio[22] = 4; as_ratio[23] = 3;
+  as_ratio[24] = 3;
+  as_radd[0] = -0.5; as_radd[1] = 0; as_radd[2] = 0; as_radd[3] = 0; as_radd[4] = 2; as_radd[5] = 0; as_radd[6] = 3; as_radd[7] = -0.5;
+  as_radd[8] = 0; as_radd[9] = 1; as_radd[10] = 0; as_radd[11] = 0; as_radd[12] = 0; as_radd[13] = 0.5;
+  as_amul[0] = 1; as_amul[1] = 1.5; as_amul[2] = 0.7; as_amul[3] = 1.5; as_amul[4] = 0.5; as_amul[5] = 1; as_amul[6] = 0.3; as_amul[7] = 1.2;
+  as_amul[8] = 1.3; as_amul[9] = 0.8; as_amul[10] = 1.2; as_amul[11] = 1.2; as_amul[12] = 1; as_amul[13] = 1;
+  as_loud[0] = 0; as_loud[1] = 0; as_loud[2] = 0; as_loud[3] = 0; as_loud[4] = 0; as_loud[5] = -16; as_loud[6] = 0; as_loud[7] = 0;
+  as_loud[8] = 0; as_loud[9] = 0; as_loud[10] = 0; as_loud[11] = -20.5; as_loud[12] = -23; as_loud[13] = -14;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
   as_att_lo = 5; as_att_hi = 25; as_rel = 0.6; as_rel_min = 50; as_rel_max = 500; as_rel_none = 150; as_lshare = 0.75;
   // END tables
   // BEGIN learn (tools/build_assisted.py, do not edit)
@@ -324,9 +345,11 @@ out_pin:Right
   // the shared analysis after them
   al_base = 4000;
   al_setup();
-  freembuf(al_base + al_size);
+  freembuf(max(al_base + al_size, as_end));
   ac_on = 0;
   ac_prev = 0;
+  ac_ref = 0;
+  ac_rprev = 0;
   ac_env = 1;
   ac_gr = 0;
 
@@ -388,11 +411,17 @@ out_pin:Right
   // tools/assisted_targets.json and the Learned sliders -> the compressor's settings
   function update() local(lr, amt, sp, t, rel)
   (
-    ac_src = slider2;
-    ac_tgt = slider3;
+    // since 4.3 Extra Target and Source Detail, when set, stand in for Target and Source
+    ac_src = slider21 >= 1 ? as_ns - 1 + slider21 : slider2;
+    ac_tgt = slider20 >= 1 ? as_nt - 1 + slider20 : slider3;
     lr = slider9 >= 0.5;
     amt = slider4 / 100;
     ac_red = as_red[ac_tgt] * amt;
+    // since 4.3 Use Reference: compress the loud parts until the crest factor is the reference's
+    // (1-12 dB), and aim the loudness at the reference's
+    ac_uref = lr && slider23 >= 0.5 && slider24 >= 0.5;
+    ac_uref ? ac_red = max(1, min(12, slider12 - slider25)) * amt;
+    ac_lt = ac_uref ? slider26 : as_loud[ac_tgt];
     ac_ratio = max(1.5, min(10, as_ratio[ac_src] + as_radd[ac_tgt]));
     ac_slope = 1 - 1 / ac_ratio;
     ac_thr = max(-60, min(0, slider10 - ac_red / ac_slope - slider5));
@@ -407,7 +436,7 @@ out_pin:Right
     ac_mk = ac_active ? (ac_red + max(0, slider5) * ac_slope) * 0.5 : 0;
     // the loudness after compression: the learned one, minus the share of the reduction the
     // loudness loses, plus makeup
-    ac_auto = lr && as_loud[ac_tgt] < 0 ? max(-24, min(24, as_loud[ac_tgt] - (slider14 + ac_mk - as_lshare * 2 * ac_mk))) : 0;
+    ac_auto = lr && ac_lt < 0 ? max(-24, min(24, ac_lt - (slider14 + ac_mk - as_lshare * 2 * ac_mk))) : 0;
     ac_mkl = 10 ^ (ac_mk / 20);
     ac_mix = slider7 / 100;
     ac_out = 10 ^ ((slider8 + ac_auto) / 20);
@@ -416,6 +445,9 @@ out_pin:Right
   // the measurements, written to the hidden sliders; Learn goes back to Off
   function ac_finish() local(total, i, p, c, g, lo, k)
   (
+    // Learn Reference (since 4.3) measures as Learn does, keeps what the reference needs and puts
+    // the learned sliders back
+    ac_ref ? ( ac_o10 = slider10; ac_o11 = slider11; ac_o12 = slider12; ac_o13 = slider13; ac_o14 = slider14; );
     total = 0; i = 0;
     loop(ac_nlh, total += ac_lh[i]; i += 1;);
     slider10 = ac_round(max(-80, min(0, ac_pct(0.9, total))));
@@ -447,21 +479,37 @@ out_pin:Right
     ) : (
       slider14 = -70;
     );
-    // the shared analysis (since 4.3): the source it suggests, voicing and pitch
-    al_finish();
-    slider16 = al_src;
-    slider17 = floor(100 * al_voiced + 0.5);
-    slider18 = max(0, min(1000, floor(al_f0 + 0.5)));
-    slider19 = max(0, min(1000, floor(al_f0lo + 0.5)));
-    slider15 >= 0.5 ? slider2 = al_src;
-    slider9 = 1;
-    slider1 = 0;
-    ac_on = 0;
-    ac_prev = 0;
-    sliderchange(slider1); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
-    sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
-    sliderchange(slider2); sliderchange(slider16); sliderchange(slider17); sliderchange(slider18); sliderchange(slider19);
-    update();
+    ac_ref ? (
+      slider25 = slider12; slider26 = slider14;
+      slider10 = ac_o10; slider11 = ac_o11; slider12 = ac_o12; slider13 = ac_o13; slider14 = ac_o14;
+      slider24 = 1;
+      slider23 = 1;
+      slider22 = 0;
+      ac_on = 0;
+      ac_ref = 0;
+      sliderchange(slider22); sliderchange(slider23); sliderchange(slider24); sliderchange(slider25); sliderchange(slider26);
+      update();
+    ) : (
+      // the shared analysis (since 4.3): the source it suggests, voicing and pitch
+      al_finish();
+      slider16 = al_src;
+      slider17 = floor(100 * al_voiced + 0.5);
+      slider18 = max(0, min(1000, floor(al_f0 + 0.5)));
+      slider19 = max(0, min(1000, floor(al_f0lo + 0.5)));
+      // Auto Source; a Source Detail of another source goes back to General
+      slider15 >= 0.5 ? (
+        slider2 = al_src;
+        slider21 >= 1 && as_par[as_ns - 1 + slider21] != al_src ? slider21 = 0;
+      );
+      slider9 = 1;
+      slider1 = 0;
+      ac_on = 0;
+      ac_prev = 0;
+      sliderchange(slider1); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
+      sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+      sliderchange(slider2); sliderchange(slider21); sliderchange(slider16); sliderchange(slider17); sliderchange(slider18); sliderchange(slider19);
+      update();
+    );
   );
 
   update();
@@ -472,21 +520,33 @@ out_pin:Right
 @block
   // Learn turned on starts listening; turned off early, it finishes with what it heard
   // (0.5 s at least) or gives up. Checked per block, however the slider was set.
-  slider1 >= 0.5 && ac_prev < 0.5 ? ac_start();
-  slider1 < 0.5 && ac_on ? (
-    ac_n >= 0.5 * srate ? ac_finish() : ac_on = 0;
+  // Learn Reference (since 4.3) does the same with the reference on pins 3/4; Learn cancels it.
+  slider1 >= 0.5 && ac_prev < 0.5 ? (
+    ac_ref ? ( slider22 = 0; sliderchange(slider22); );
+    ac_ref = 0;
+    ac_start();
+  );
+  slider22 >= 0.5 && ac_rprev < 0.5 && !ac_on ? (
+    ac_ref = 1;
+    ac_start();
+  );
+  (ac_ref ? slider22 : slider1) < 0.5 && ac_on ? (
+    ac_n >= 0.5 * srate ? ac_finish() : ( ac_on = 0; ac_ref = 0; );
   );
   ac_prev = slider1 >= 0.5 ? 1 : 0;
+  ac_rprev = slider22 >= 0.5 ? 1 : 0;
 
 @sample
   ac_on ? (
-    al_sample(spl0, spl1);
+    // Learn listens to the track, Learn Reference to pins 3/4
+    ac_ref ? ( ac_a = spl2; ac_b = spl3; ) : ( ac_a = spl0; ac_b = spl1; );
+    al_sample(ac_a, ac_b);
     // 50 ms windows: level (the crest factor comes from the shared analysis)
-    ac_pw = (spl0 * spl0 + spl1 * spl1) * 0.5;
+    ac_pw = (ac_a * ac_a + ac_b * ac_b) * 0.5;
     ac_wp += ac_pw;
     ac_wn += 1;
     // onsets: a fast envelope jumping 6 dB over a slow one, 50 ms apart at least
-    ac_x = max(abs(spl0), abs(spl1));
+    ac_x = max(abs(ac_a), abs(ac_b));
     ac_ff += (ac_x - ac_ff) * ac_ef;
     ac_fs += (ac_x - ac_fs) * ac_es;
     ac_ff > 0.003 && ac_ff > 2 * ac_fs && (ac_last < 0 || ac_t - ac_last >= 0.05 * srate) ? (
@@ -495,15 +555,15 @@ out_pin:Right
     );
     ac_t += 1;
     // loudness: K-weighted power in 100 ms sums, a 400 ms block every 100 ms
-    ac_y = ac_b0 * spl0 + ac_z1l;
-    ac_z1l = ac_b1 * spl0 - ac_a1 * ac_y + ac_z2l;
-    ac_z2l = ac_b2 * spl0 - ac_a2 * ac_y;
+    ac_y = ac_b0 * ac_a + ac_z1l;
+    ac_z1l = ac_b1 * ac_a - ac_a1 * ac_y + ac_z2l;
+    ac_z2l = ac_b2 * ac_a - ac_a2 * ac_y;
     ac_kl = ac_y + ac_z3l;
     ac_z3l = -2 * ac_y - ac_c1 * ac_kl + ac_z4l;
     ac_z4l = ac_y - ac_c2 * ac_kl;
-    ac_y = ac_b0 * spl1 + ac_z1r;
-    ac_z1r = ac_b1 * spl1 - ac_a1 * ac_y + ac_z2r;
-    ac_z2r = ac_b2 * spl1 - ac_a2 * ac_y;
+    ac_y = ac_b0 * ac_b + ac_z1r;
+    ac_z1r = ac_b1 * ac_b - ac_a1 * ac_y + ac_z2r;
+    ac_z2r = ac_b2 * ac_b - ac_a2 * ac_y;
     ac_kr = ac_y + ac_z3r;
     ac_z3r = -2 * ac_y - ac_c1 * ac_kr + ac_z4r;
     ac_z4r = ac_y - ac_c2 * ac_kr;

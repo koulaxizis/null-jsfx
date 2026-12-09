@@ -78,7 +78,14 @@
     {"symbol": "learned_source", "name": "Learned Source", "min": 0, "max": 4, "def": 3, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
     {"symbol": "learned_voiced", "name": "Learned Voiced", "min": -1, "max": 100, "def": -1, "int": true},
     {"symbol": "learned_pitch", "name": "Learned Pitch", "min": 0, "max": 1000, "def": 0, "int": true},
-    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true}
+    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]},
+    {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "reference_crest", "name": "Reference Crest", "min": 0, "max": 30, "def": 12},
+    {"symbol": "reference_loudness", "name": "Reference Loudness", "min": -70, "max": 0, "def": -23}
    ]
   },
   "assisted_delay": {
@@ -102,7 +109,13 @@
     {"symbol": "learned_source", "name": "Learned Source", "min": 0, "max": 4, "def": 3, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
     {"symbol": "learned_voiced", "name": "Learned Voiced", "min": -1, "max": 100, "def": -1, "int": true},
     {"symbol": "learned_pitch", "name": "Learned Pitch", "min": 0, "max": 1000, "def": 0, "int": true},
-    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true}
+    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]},
+    {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18}
    ]
   },
   "assisted_eq": {
@@ -136,7 +149,17 @@
     {"symbol": "learned_resonance_2", "name": "Learned Resonance 2", "min": 0, "max": 20000, "def": 0, "int": true},
     {"symbol": "learned_resonance_2_excess", "name": "Learned Resonance 2 Excess", "min": 0, "max": 24, "def": 0},
     {"symbol": "learned_resonance_3", "name": "Learned Resonance 3", "min": 0, "max": 20000, "def": 0, "int": true},
-    {"symbol": "learned_resonance_3_excess", "name": "Learned Resonance 3 Excess", "min": 0, "max": 24, "def": 0}
+    {"symbol": "learned_resonance_3_excess", "name": "Learned Resonance 3 Excess", "min": 0, "max": 24, "def": 0},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]},
+    {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "reference_low", "name": "Reference Low", "min": -24, "max": 24, "def": 0},
+    {"symbol": "reference_mud", "name": "Reference Mud", "min": -24, "max": 24, "def": 0},
+    {"symbol": "reference_honk", "name": "Reference Honk", "min": -24, "max": 24, "def": 0},
+    {"symbol": "reference_presence", "name": "Reference Presence", "min": -24, "max": 24, "def": 0},
+    {"symbol": "reference_air", "name": "Reference Air", "min": -24, "max": 24, "def": 0}
    ]
   },
   "assisted_reverb": {
@@ -160,7 +183,13 @@
     {"symbol": "learned_source", "name": "Learned Source", "min": 0, "max": 4, "def": 3, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
     {"symbol": "learned_voiced", "name": "Learned Voiced", "min": -1, "max": 100, "def": -1, "int": true},
     {"symbol": "learned_pitch", "name": "Learned Pitch", "min": 0, "max": 1000, "def": 0, "int": true},
-    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true}
+    {"symbol": "learned_pitch_low", "name": "Learned Pitch Low", "min": 0, "max": 1000, "def": 0, "int": true},
+    {"symbol": "extra_target", "name": "Extra Target", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming"]},
+    {"symbol": "source_detail", "name": "Source Detail", "min": 0, "max": 20, "def": 0, "int": true, "enums": ["General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass"]},
+    {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
+    {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18}
    ]
   },
   "auto_leveler": {
@@ -2385,7 +2414,7 @@
    "clap": "tech.nulljsfx.sample_keys", "name": "Sample Keys",
    "states": [],
    "params": [
-    {"symbol": "instrument", "name": "Instrument", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Concert Grand", "Salamander Grand", "Upright Piano", "Scary Piano", "Green Guitar", "Pizz Bass", "Vibraphone", "Marimba", "Keys 9", "Keys 10", "Keys 11", "Keys 12", "Keys 13", "Keys 14", "Keys 15", "Keys 16", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
+    {"symbol": "instrument", "name": "Instrument", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Concert Grand", "Salamander Grand", "Upright Piano", "Scary Piano", "Green Guitar", "Pizz Bass", "Vibraphone", "Marimba", "Strings", "French Horn", "Flute", "Sax", "Electric Bass", "Electric Guitar", "Organ", "Voice Ah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 70, "int": true},
     {"symbol": "transpose", "name": "Transpose", "min": -24, "max": 24, "def": 0, "int": true},
@@ -2393,7 +2422,9 @@
     {"symbol": "attack", "name": "Attack", "min": 0, "max": 500, "def": 0, "int": true},
     {"symbol": "release", "name": "Release", "min": 10, "max": 5000, "def": 300, "int": true},
     {"symbol": "sustain_pedal", "name": "Sustain Pedal", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["On", "Off"]},
-    {"symbol": "width", "name": "Width", "min": 0, "max": 150, "def": 100, "int": true}
+    {"symbol": "width", "name": "Width", "min": 0, "max": 150, "def": 100, "int": true},
+    {"symbol": "expression", "name": "Expression", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "CC 11"]},
+    {"symbol": "mod_wheel", "name": "Mod Wheel", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "Dynamics"]}
    ]
   },
   "sampler": {

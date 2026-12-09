@@ -1,10 +1,10 @@
 desc:NULL Sample Keys
 author: Christos Koulaxizis
-tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba recorded velocity layers round robin sustain pedal polyphonic midi
+tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi
 //category: Instruments
 //NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
 
-slider1:0<0,31,1{Concert Grand,Salamander Grand,Upright Piano,Scary Piano,Green Guitar,Pizz Bass,Vibraphone,Marimba,Keys 9,Keys 10,Keys 11,Keys 12,Keys 13,Keys 14,Keys 15,Keys 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Instrument
+slider1:0<0,31,1{Concert Grand,Salamander Grand,Upright Piano,Scary Piano,Green Guitar,Pizz Bass,Vibraphone,Marimba,Strings,French Horn,Flute,Sax,Electric Bass,Electric Guitar,Organ,Voice Ah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Instrument
 slider2:-6<-24,12,0.1>Volume (dB)
 slider3:70<0,100,1>Velocity (%)
 slider4:0<-24,24,1>Transpose (st)
@@ -13,6 +13,8 @@ slider6:0<0,500,1>Attack (ms)
 slider7:300<10,5000,1:log>Release (ms)
 slider8:0<0,1,1{On,Off}>Sustain Pedal
 slider9:100<0,150,1>Width (%)
+slider10:1<0,1,1{Off,CC 11}>Expression
+slider11:0<0,1,1{Off,Dynamics}>Mod Wheel
 
 in_pin:none
 out_pin:Left
@@ -28,14 +30,14 @@ filename:4,null_jsfx_keys/green-guitar.flac
 filename:5,null_jsfx_keys/pizz-bass.flac
 filename:6,null_jsfx_keys/vibraphone.flac
 filename:7,null_jsfx_keys/marimba.flac
-filename:8,null_jsfx_keys/keys-09.flac
-filename:9,null_jsfx_keys/keys-10.flac
-filename:10,null_jsfx_keys/keys-11.flac
-filename:11,null_jsfx_keys/keys-12.flac
-filename:12,null_jsfx_keys/keys-13.flac
-filename:13,null_jsfx_keys/keys-14.flac
-filename:14,null_jsfx_keys/keys-15.flac
-filename:15,null_jsfx_keys/keys-16.flac
+filename:8,null_jsfx_keys/strings.flac
+filename:9,null_jsfx_keys/french-horn.flac
+filename:10,null_jsfx_keys/flute.flac
+filename:11,null_jsfx_keys/sax.flac
+filename:12,null_jsfx_keys/electric-bass.flac
+filename:13,null_jsfx_keys/electric-guitar.flac
+filename:14,null_jsfx_keys/organ.flac
+filename:15,null_jsfx_keys/voice-ah.flac
 filename:16,null_jsfx_keys/user-01.flac
 filename:17,null_jsfx_keys/user-02.flac
 filename:18,null_jsfx_keys/user-03.flac
@@ -60,14 +62,14 @@ filename:36,null_jsfx_keys/green-guitar.txt
 filename:37,null_jsfx_keys/pizz-bass.txt
 filename:38,null_jsfx_keys/vibraphone.txt
 filename:39,null_jsfx_keys/marimba.txt
-filename:40,null_jsfx_keys/keys-09.txt
-filename:41,null_jsfx_keys/keys-10.txt
-filename:42,null_jsfx_keys/keys-11.txt
-filename:43,null_jsfx_keys/keys-12.txt
-filename:44,null_jsfx_keys/keys-13.txt
-filename:45,null_jsfx_keys/keys-14.txt
-filename:46,null_jsfx_keys/keys-15.txt
-filename:47,null_jsfx_keys/keys-16.txt
+filename:40,null_jsfx_keys/strings.txt
+filename:41,null_jsfx_keys/french-horn.txt
+filename:42,null_jsfx_keys/flute.txt
+filename:43,null_jsfx_keys/sax.txt
+filename:44,null_jsfx_keys/electric-bass.txt
+filename:45,null_jsfx_keys/electric-guitar.txt
+filename:46,null_jsfx_keys/organ.txt
+filename:47,null_jsfx_keys/voice-ah.txt
 filename:48,null_jsfx_keys/user-01.txt
 filename:49,null_jsfx_keys/user-02.txt
 filename:50,null_jsfx_keys/user-03.txt
@@ -99,7 +101,12 @@ filename:63,null_jsfx_keys/user-16.txt
   //   - Transpose moves the keys (the zone of the moved key plays, at its pitch), Fine the pitch
   //   - Attack fades a note in, Release fades it out after the key is let go (to -60 dB)
   //   - Sustain Pedal On: CC 64 holds the notes let go until the pedal lifts
-  //   - a zone with a loop repeats it while the key or the pedal holds the note
+  //   - a zone with a loop (the sustained instruments) repeats it for as long as the note
+  //     sounds, also while Release fades it
+  //   - Expression CC 11: the level of every note follows CC 11 ((value / 127)^2, 0 silent)
+  //   - Mod Wheel Dynamics: a new note picks its layer by the mod wheel (CC 1) instead of its
+  //     velocity, and the level follows the mod wheel from -30 dB (0) to 0 dB (127); CC 121
+  //     (reset all controllers) sets both back to 127. Both levels glide over 5 ms
   //   - Width narrows (0 % mono) or widens the stereo image (mid/side)
   //   - a key struck again lets its sounding note go (Release); all notes off (CC 123) lets
   //     every note go, all sound off (CC 120) stops them; every MIDI message goes on to the
@@ -220,15 +227,17 @@ filename:63,null_jsfx_keys/user-16.txt
     loop(NV, vb = VOX + i * 16; vb[V_ON] && vb[V_ST] == 2 ? vb[V_ST] = 3; i += 1;);
   );
 
-  function note_on(n, v) local(t, i, z, zb, c, cnt, first, pick, b, ba, vb, g)
+  function note_on(n, v) local(t, i, z, zb, c, cnt, first, pick, b, ba, vb, g, vl)
   (
-    // the key played, moved by Transpose, picks the zone
+    // the key played, moved by Transpose, picks the zone; its layer is the velocity's, or with
+    // Mod Wheel on Dynamics the mod wheel's
     t = max(0, min(127, n + transp));
+    vl = use_dyn ? max(1, cc1) : v;
     cnt = 0; first = -1;
     i = 0;
     loop(nz,
       zb = ZT + i * 11;
-      t >= zb[0] && t <= zb[1] && v >= zb[3] && v <= zb[4] ? (
+      t >= zb[0] && t <= zb[1] && vl >= zb[3] && vl <= zb[4] ? (
         first < 0 ? first = i;
         cnt += 1;
       );
@@ -240,7 +249,7 @@ filename:63,null_jsfx_keys/user-16.txt
       c = 0; z = -1; i = first;
       while (z < 0 && i < nz) (
         zb = ZT + i * 11;
-        t >= zb[0] && t <= zb[1] && v >= zb[3] && v <= zb[4] ? (
+        t >= zb[0] && t <= zb[1] && vl >= zb[3] && vl <= zb[4] ? (
           c == pick ? z = i;
           c += 1;
         );
@@ -279,7 +288,17 @@ filename:63,null_jsfx_keys/user-16.txt
     );
   );
 
+  // the expression gain: the target from CC 11 and the mod wheel, and the gliding gain
+  function ex_set()
+  (
+    ex_t = 1;
+    use_x11 ? ex_t = (cc11 / 127) ^ 2;
+    use_dyn ? ex_t *= 10 ^ (-1.5 * (1 - cc1 / 127));
+  );
+
   memset(VOX, 0, NV * 16);
+  cc1 = cc11 = 127;
+  ex_g = 1;
   last_set = -1;
   age = 0;
   tl = tr = 0;
@@ -309,6 +328,10 @@ filename:63,null_jsfx_keys/user-16.txt
   !use_sus ? pedal_up();
   wid = slider9 / 100;
   kt = exp(-1 / (0.002 * srate));
+  use_x11 = slider10 >= 0.5;
+  use_dyn = slider11 >= 0.5;
+  ex_k = 1 - exp(-1 / (0.005 * srate));
+  ex_set();
 
 @block
   // MIDI of this block, played at its offsets in @sample
@@ -340,6 +363,9 @@ filename:63,null_jsfx_keys/user-16.txt
     m_s == 0x80 || m_s == 0x90 ? note_off(m_n) :
     m_s == 0xB0 ? (
       m_n == 64 ? ( use_sus ? ( m_v >= 64 ? sus = 1 : sus ? pedal_up(); ); ) :
+      m_n == 11 ? ( cc11 = m_v; ex_set(); ) :
+      m_n == 1 ? ( cc1 = m_v; ex_set(); ) :
+      m_n == 121 ? ( cc1 = cc11 = 127; ex_set(); ) :
       m_n == 120 ? kill_all() :
       m_n == 123 ? release_all();
     );
@@ -367,8 +393,8 @@ filename:63,null_jsfx_keys/user-16.txt
       a < 1 ? vb[V_ATT] = min(1, a + att_inc);
       vb[V_ST] == 3 ? vb[V_ENV] *= rel_c;
       p += vb[V_RATE];
-      // the loop, while the key or the pedal holds the note
-      vb[V_LE] > 0 && vb[V_ST] < 3 && p >= vb[V_LE] ? p -= vb[V_LE] - vb[V_LS];
+      // the loop, for as long as the note sounds
+      vb[V_LE] > 0 && p >= vb[V_LE] ? p -= vb[V_LE] - vb[V_LS];
       vb[V_POS] = p;
       p >= ze - 1 || vb[V_ENV] < 0.0001 ? vb[V_ON] = 0;
     );
@@ -383,5 +409,8 @@ filename:63,null_jsfx_keys/user-16.txt
   m *= 0.5;
   s = o0 - o1;
   s *= 0.5 * wid;
-  spl0 = (m + s) * vol;
-  spl1 = (m - s) * vol;
+  // the expression gain glides to its target
+  ex_g += (ex_t - ex_g) * ex_k;
+  ex = vol * ex_g;
+  spl0 = (m + s) * ex;
+  spl1 = (m - s) * ex;

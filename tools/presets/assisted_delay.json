@@ -9,5 +9,22 @@
   ["Instrument Quarter", {"Source": "Instrument", "Target": "Natural"}],
   ["Instrument Lo-Fi Echoes", {"Source": "Instrument", "Target": "Lo-Fi"}],
   ["Mix Throw", {"Source": "Mix", "Target": "Warm", "Amount (%)": 70}],
-  ["Long Dark Repeats", {"Source": "Instrument", "Target": "Warm", "Repeats Trim": 1, "Tone Trim": -1}]
+  ["Long Dark Repeats", {"Source": "Instrument", "Target": "Warm", "Repeats Trim": 1, "Tone Trim": -1}],
+  ["Male Vocal Quarter", {"Source": "Vocal", "Source Detail": "Male Vocal", "Target": "Natural"}],
+  ["Female Vocal Airy", {"Source": "Vocal", "Source Detail": "Female Vocal", "Target": "Natural", "Extra Target": "Airy"}],
+  ["Rap Vocal Eighths", {"Source": "Vocal", "Source Detail": "Rap", "Target": "Natural", "Extra Target": "Modern"}],
+  ["Backing Vocals Dotted", {"Source": "Vocal", "Source Detail": "Backing Vocal", "Target": "Warm"}],
+  ["Audiobook Clean", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Natural", "Extra Target": "Audiobook"}],
+  ["Acoustic Guitar Echo", {"Source": "Instrument", "Source Detail": "Acoustic Guitar", "Target": "Natural"}],
+  ["Electric Guitar Tape", {"Source": "Instrument", "Source Detail": "Electric Guitar", "Target": "Natural", "Extra Target": "Vintage"}],
+  ["Piano Dark Echo", {"Source": "Instrument", "Source Detail": "Piano/Keys", "Target": "Natural", "Extra Target": "Dark"}],
+  ["Synth Pad Wide", {"Source": "Instrument", "Source Detail": "Synth Pad", "Target": "Bright"}],
+  ["Synth Lead Ping-Pong", {"Source": "Instrument", "Source Detail": "Synth Lead", "Target": "Natural", "Extra Target": "Airy"}],
+  ["Strings Soft Echo", {"Source": "Instrument", "Source Detail": "Strings", "Target": "Natural", "Extra Target": "Dark"}],
+  ["Brass Slapback", {"Source": "Instrument", "Source Detail": "Brass/Wind", "Target": "Radio"}],
+  ["Snare Throw", {"Source": "Drums", "Source Detail": "Snare", "Target": "Punchy"}],
+  ["Percussion Ping-Pong", {"Source": "Drums", "Source Detail": "Percussion", "Target": "Bright"}],
+  ["Overheads Dub", {"Source": "Drums", "Source Detail": "Overheads", "Target": "Natural", "Extra Target": "Vintage"}],
+  ["808 Bass Hint", {"Source": "Bass", "Source Detail": "Synth/808 Bass", "Target": "Natural"}],
+  ["Mix Modern Throw", {"Source": "Mix", "Target": "Natural", "Extra Target": "Modern", "Amount (%)": 60}]
 ]

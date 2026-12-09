@@ -13,20 +13,24 @@ START_NAMESPACE_DISTRHO
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SOURCE", 0, -1, false },
+    { 29, NullKnobsUI::kSelect, "DETAIL", 0, -1, false },
     { 16, NullKnobsUI::kSelect, "AUTO", 0, -1, false },
     { 2, NullKnobsUI::kSelect, "TARGET", 0, -1, false },
-    { 3, NullKnobsUI::kKnob, "AMOUNT", 0, -1, false },
+    { 28, NullKnobsUI::kSelect, "EXTRA", 0, -1, false },
+    { 3, NullKnobsUI::kKnob, "AMOUNT", 1, -1, false },
     { 4, NullKnobsUI::kKnob, "LOW TRIM", 1, -1, true },
     { 5, NullKnobsUI::kKnob, "MID TRIM", 1, -1, true },
     { 6, NullKnobsUI::kKnob, "HIGH TRIM", 1, -1, true },
     { 7, NullKnobsUI::kKnob, "OUTPUT", 1, -1, true },
+    { 30, NullKnobsUI::kSelect, "LEARN REF", 2, -1, false },
+    { 31, NullKnobsUI::kSelect, "USE REF", 2, -1, false },
 };
 
 class UIAssistedEq : public NullKnobsUI
 {
 public:
     UIAssistedEq()
-        : NullKnobsUI({ "ASSISTED EQ", "ASSISTED", 480, 140, nullptr, 2, nullassistedeq::kSliders,
+        : NullKnobsUI({ "ASSISTED EQ", "ASSISTED", 480, 140, nullptr, 3, nullassistedeq::kSliders,
                         nullassistedeq::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
 
 protected:

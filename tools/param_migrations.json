@@ -1,4 +1,12 @@
 {
  "about": "Changes to a released parameter of a NULL JSFX plugin: what an old project's saved value becomes. Source for web/fx/params.json and tests/param_stability.py (Bible R27, web/STATE_FORMATS.md). Fields: plugin (folder name), version (the first release with the change), symbol (as released), change (rename, remove, range, options, order), to (the new symbol, for rename), map (old value -> new value, where values move), note (why).",
- "migrations": []
+ "migrations": [
+  {
+   "plugin": "sample_keys",
+   "version": "4.3",
+   "symbol": "instrument",
+   "change": "options",
+   "note": "The reserved slots Keys 9 to Keys 16 (values 8 to 15) took the names of the instruments that fill them (Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ, Voice Ah) before Sample Keys' first release; no value moves."
+  }
+ ]
 }

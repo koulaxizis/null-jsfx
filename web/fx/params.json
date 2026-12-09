@@ -65,7 +65,14 @@
    {"slider":16,"name":"Learned Source","label":"Learned Source","symbol":"learned_source","param":15,"unit":"","min":0,"max":4,"def":3,"step":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},
    {"slider":17,"name":"Learned Voiced","label":"Learned Voiced (%)","symbol":"learned_voiced","param":16,"unit":"%","min":-1,"max":100,"def":-1,"step":1,"hidden":true},
    {"slider":18,"name":"Learned Pitch","label":"Learned Pitch (Hz)","symbol":"learned_pitch","param":17,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
-   {"slider":19,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":18,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true}
+   {"slider":19,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":18,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
+   {"slider":20,"name":"Extra Target","label":"Extra Target","symbol":"extra_target","param":19,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Airy","Vintage","Modern","Dark","Audiobook","Broadcast","Streaming"]},
+   {"slider":21,"name":"Source Detail","label":"Source Detail","symbol":"source_detail","param":20,"unit":"","min":0,"max":20,"def":0,"step":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"]},
+   {"slider":22,"name":"Learn Reference","label":"Learn Reference","symbol":"learn_reference","param":21,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":23,"name":"Use Reference","label":"Use Reference","symbol":"use_reference","param":22,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":24,"name":"Reference Learned","label":"Reference Learned","symbol":"reference_learned","param":23,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["No","Yes"],"hidden":true},
+   {"slider":25,"name":"Reference Crest","label":"Reference Crest (dB)","symbol":"reference_crest","param":24,"unit":"dB","min":0,"max":30,"def":12,"step":0.1,"hidden":true},
+   {"slider":26,"name":"Reference Loudness","label":"Reference Loudness (LUFS)","symbol":"reference_loudness","param":25,"unit":"LUFS","min":-70,"max":0,"def":-23,"step":0.1,"hidden":true}
   ]},
   "assisted_delay": {"name":"Assisted Delay","category":"Assisted","kind":"effect","jsfx":{"desc":"NULL Assisted Delay","path":"null_jsfx/assisted_delay.jsfx","gfx":"null_jsfx/gfx/assisted_delay_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.assisted_delay","reaper":"CLAP: Assisted Delay (NULL JSFX)"},"vst3":{"file":"null_jsfx_assisted_delay.vst3","reaper":"VST3: Assisted Delay (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/assisted_delay","states":[], "sliders": [
    {"slider":1,"name":"Learn","label":"Learn","symbol":"learn","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
@@ -85,7 +92,13 @@
    {"slider":15,"name":"Learned Source","label":"Learned Source","symbol":"learned_source","param":14,"unit":"","min":0,"max":4,"def":3,"step":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},
    {"slider":16,"name":"Learned Voiced","label":"Learned Voiced (%)","symbol":"learned_voiced","param":15,"unit":"%","min":-1,"max":100,"def":-1,"step":1,"hidden":true},
    {"slider":17,"name":"Learned Pitch","label":"Learned Pitch (Hz)","symbol":"learned_pitch","param":16,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
-   {"slider":18,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":17,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true}
+   {"slider":18,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":17,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
+   {"slider":19,"name":"Extra Target","label":"Extra Target","symbol":"extra_target","param":18,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Airy","Vintage","Modern","Dark","Audiobook","Broadcast","Streaming"]},
+   {"slider":20,"name":"Source Detail","label":"Source Detail","symbol":"source_detail","param":19,"unit":"","min":0,"max":20,"def":0,"step":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"]},
+   {"slider":21,"name":"Learn Reference","label":"Learn Reference","symbol":"learn_reference","param":20,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":22,"name":"Use Reference","label":"Use Reference","symbol":"use_reference","param":21,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":23,"name":"Reference Learned","label":"Reference Learned","symbol":"reference_learned","param":22,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["No","Yes"],"hidden":true},
+   {"slider":24,"name":"Reference Bright","label":"Reference Bright (dB)","symbol":"reference_bright","param":23,"unit":"dB","min":-60,"max":0,"def":-18,"step":0.1,"hidden":true}
   ]},
   "assisted_eq": {"name":"Assisted EQ","category":"Assisted","kind":"effect","jsfx":{"desc":"NULL Assisted EQ","path":"null_jsfx/assisted_eq.jsfx","gfx":"null_jsfx/gfx/assisted_eq_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.assisted_eq","reaper":"CLAP: Assisted EQ (NULL JSFX)"},"vst3":{"file":"null_jsfx_assisted_eq.vst3","reaper":"VST3: Assisted EQ (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/assisted_eq","states":[], "sliders": [
    {"slider":1,"name":"Learn","label":"Learn","symbol":"learn","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
@@ -115,7 +128,17 @@
    {"slider":25,"name":"Learned Resonance 2","label":"Learned Resonance 2 (Hz)","symbol":"learned_resonance_2","param":24,"unit":"Hz","min":0,"max":20000,"def":0,"step":1,"hidden":true},
    {"slider":26,"name":"Learned Resonance 2 Excess","label":"Learned Resonance 2 Excess (dB)","symbol":"learned_resonance_2_excess","param":25,"unit":"dB","min":0,"max":24,"def":0,"step":0.1,"hidden":true},
    {"slider":27,"name":"Learned Resonance 3","label":"Learned Resonance 3 (Hz)","symbol":"learned_resonance_3","param":26,"unit":"Hz","min":0,"max":20000,"def":0,"step":1,"hidden":true},
-   {"slider":28,"name":"Learned Resonance 3 Excess","label":"Learned Resonance 3 Excess (dB)","symbol":"learned_resonance_3_excess","param":27,"unit":"dB","min":0,"max":24,"def":0,"step":0.1,"hidden":true}
+   {"slider":28,"name":"Learned Resonance 3 Excess","label":"Learned Resonance 3 Excess (dB)","symbol":"learned_resonance_3_excess","param":27,"unit":"dB","min":0,"max":24,"def":0,"step":0.1,"hidden":true},
+   {"slider":29,"name":"Extra Target","label":"Extra Target","symbol":"extra_target","param":28,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Airy","Vintage","Modern","Dark","Audiobook","Broadcast","Streaming"]},
+   {"slider":30,"name":"Source Detail","label":"Source Detail","symbol":"source_detail","param":29,"unit":"","min":0,"max":20,"def":0,"step":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"]},
+   {"slider":31,"name":"Learn Reference","label":"Learn Reference","symbol":"learn_reference","param":30,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":32,"name":"Use Reference","label":"Use Reference","symbol":"use_reference","param":31,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":33,"name":"Reference Learned","label":"Reference Learned","symbol":"reference_learned","param":32,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["No","Yes"],"hidden":true},
+   {"slider":34,"name":"Reference Low","label":"Reference Low (dB)","symbol":"reference_low","param":33,"unit":"dB","min":-24,"max":24,"def":0,"step":0.1,"hidden":true},
+   {"slider":35,"name":"Reference Mud","label":"Reference Mud (dB)","symbol":"reference_mud","param":34,"unit":"dB","min":-24,"max":24,"def":0,"step":0.1,"hidden":true},
+   {"slider":36,"name":"Reference Honk","label":"Reference Honk (dB)","symbol":"reference_honk","param":35,"unit":"dB","min":-24,"max":24,"def":0,"step":0.1,"hidden":true},
+   {"slider":37,"name":"Reference Presence","label":"Reference Presence (dB)","symbol":"reference_presence","param":36,"unit":"dB","min":-24,"max":24,"def":0,"step":0.1,"hidden":true},
+   {"slider":38,"name":"Reference Air","label":"Reference Air (dB)","symbol":"reference_air","param":37,"unit":"dB","min":-24,"max":24,"def":0,"step":0.1,"hidden":true}
   ]},
   "assisted_reverb": {"name":"Assisted Reverb","category":"Assisted","kind":"effect","jsfx":{"desc":"NULL Assisted Reverb","path":"null_jsfx/assisted_reverb.jsfx","gfx":"null_jsfx/gfx/assisted_reverb_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.assisted_reverb","reaper":"CLAP: Assisted Reverb (NULL JSFX)"},"vst3":{"file":"null_jsfx_assisted_reverb.vst3","reaper":"VST3: Assisted Reverb (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/assisted_reverb","states":[], "sliders": [
    {"slider":1,"name":"Learn","label":"Learn","symbol":"learn","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
@@ -135,7 +158,13 @@
    {"slider":15,"name":"Learned Source","label":"Learned Source","symbol":"learned_source","param":14,"unit":"","min":0,"max":4,"def":3,"step":1,"enums":["Vocal","Drums","Bass","Instrument","Mix"],"hidden":true},
    {"slider":16,"name":"Learned Voiced","label":"Learned Voiced (%)","symbol":"learned_voiced","param":15,"unit":"%","min":-1,"max":100,"def":-1,"step":1,"hidden":true},
    {"slider":17,"name":"Learned Pitch","label":"Learned Pitch (Hz)","symbol":"learned_pitch","param":16,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
-   {"slider":18,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":17,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true}
+   {"slider":18,"name":"Learned Pitch Low","label":"Learned Pitch Low (Hz)","symbol":"learned_pitch_low","param":17,"unit":"Hz","min":0,"max":1000,"def":0,"step":1,"hidden":true},
+   {"slider":19,"name":"Extra Target","label":"Extra Target","symbol":"extra_target","param":18,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Airy","Vintage","Modern","Dark","Audiobook","Broadcast","Streaming"]},
+   {"slider":20,"name":"Source Detail","label":"Source Detail","symbol":"source_detail","param":19,"unit":"","min":0,"max":20,"def":0,"step":1,"enums":["General","Male Vocal","Female Vocal","Rap","Backing Vocal","Speech","Acoustic Guitar","Electric Guitar","Piano/Keys","Synth Pad","Synth Lead","Strings","Brass/Wind","Kick","Snare","Overheads","Full Kit","Percussion","Electric Bass","Synth/808 Bass","Upright Bass"]},
+   {"slider":21,"name":"Learn Reference","label":"Learn Reference","symbol":"learn_reference","param":20,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":22,"name":"Use Reference","label":"Use Reference","symbol":"use_reference","param":21,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":23,"name":"Reference Learned","label":"Reference Learned","symbol":"reference_learned","param":22,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["No","Yes"],"hidden":true},
+   {"slider":24,"name":"Reference Bright","label":"Reference Bright (dB)","symbol":"reference_bright","param":23,"unit":"dB","min":-60,"max":0,"def":-18,"step":0.1,"hidden":true}
   ]},
   "auto_leveler": {"name":"Auto-Leveler","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Auto-Leveler","path":"null_jsfx/auto_leveler.jsfx","gfx":"null_jsfx/gfx/auto_leveler_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.auto_leveler","reaper":"CLAP: Auto-Leveler (NULL JSFX)"},"vst3":{"file":"null_jsfx_auto_leveler.vst3","reaper":"VST3: Auto-Leveler (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/auto_leveler","states":[], "sliders": [
    {"slider":1,"name":"Target","label":"Target (dB)","symbol":"target","param":0,"unit":"dB","min":-36,"max":-6,"def":-18,"step":0.5},
@@ -1529,7 +1558,7 @@
    {"slider":7,"name":"Speed Follow","label":"Speed Follow (%)","symbol":"speed_follow","param":6,"unit":"%","min":0,"max":100,"def":0,"step":1}
   ]},
   "sample_keys": {"name":"Sample Keys","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Sample Keys","path":"null_jsfx/sample_keys.jsfx","gfx":"null_jsfx/gfx/sample_keys_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.sample_keys","reaper":"CLAPi: Sample Keys (NULL JSFX)"},"vst3":{"file":"null_jsfx_sample_keys.vst3","reaper":"VST3i: Sample Keys (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/sample_keys","states":[], "sliders": [
-   {"slider":1,"name":"Instrument","label":"Instrument","symbol":"instrument","param":0,"unit":"","min":0,"max":31,"def":0,"step":1,"enums":["Concert Grand","Salamander Grand","Upright Piano","Scary Piano","Green Guitar","Pizz Bass","Vibraphone","Marimba","Keys 9","Keys 10","Keys 11","Keys 12","Keys 13","Keys 14","Keys 15","Keys 16","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8","User 9","User 10","User 11","User 12","User 13","User 14","User 15","User 16"]},
+   {"slider":1,"name":"Instrument","label":"Instrument","symbol":"instrument","param":0,"unit":"","min":0,"max":31,"def":0,"step":1,"enums":["Concert Grand","Salamander Grand","Upright Piano","Scary Piano","Green Guitar","Pizz Bass","Vibraphone","Marimba","Strings","French Horn","Flute","Sax","Electric Bass","Electric Guitar","Organ","Voice Ah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8","User 9","User 10","User 11","User 12","User 13","User 14","User 15","User 16"]},
    {"slider":2,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":1,"unit":"dB","min":-24,"max":12,"def":-6,"step":0.1},
    {"slider":3,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":2,"unit":"%","min":0,"max":100,"def":70,"step":1},
    {"slider":4,"name":"Transpose","label":"Transpose (st)","symbol":"transpose","param":3,"unit":"st","min":-24,"max":24,"def":0,"step":1},
@@ -1537,7 +1566,9 @@
    {"slider":6,"name":"Attack","label":"Attack (ms)","symbol":"attack","param":5,"unit":"ms","min":0,"max":500,"def":0,"step":1},
    {"slider":7,"name":"Release","label":"Release (ms)","symbol":"release","param":6,"unit":"ms","min":10,"max":5000,"def":300,"step":1,"shape":"log"},
    {"slider":8,"name":"Sustain Pedal","label":"Sustain Pedal","symbol":"sustain_pedal","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["On","Off"]},
-   {"slider":9,"name":"Width","label":"Width (%)","symbol":"width","param":8,"unit":"%","min":0,"max":150,"def":100,"step":1}
+   {"slider":9,"name":"Width","label":"Width (%)","symbol":"width","param":8,"unit":"%","min":0,"max":150,"def":100,"step":1},
+   {"slider":10,"name":"Expression","label":"Expression","symbol":"expression","param":9,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Off","CC 11"]},
+   {"slider":11,"name":"Mod Wheel","label":"Mod Wheel","symbol":"mod_wheel","param":10,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Dynamics"]}
   ]},
   "sampler": {"name":"Sampler","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Sampler","path":"null_jsfx/sampler.jsfx","gfx":"null_jsfx/gfx/sampler_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.sampler","reaper":"CLAPi: Sampler (NULL JSFX)"},"vst3":{"file":"null_jsfx_sampler.vst3","reaper":"VST3i: Sampler (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/sampler","states":["sample"], "sliders": [
    {"slider":1,"name":"Sample File","label":"Sample File","file":"/null_jsfx_samples","symbol":null,"param":null,"unit":"","min":0,"max":0,"def":0,"step":1},
@@ -2153,5 +2184,5 @@
    {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":11,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]}
  },
- "migrations": []
+ "migrations": [{"plugin":"sample_keys","version":"4.3","symbol":"instrument","change":"options","note":"The reserved slots Keys 9 to Keys 16 (values 8 to 15) took the names of the instruments that fill them (Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ, Voice Ah) before Sample Keys' first release; no value moves."}]
 }
