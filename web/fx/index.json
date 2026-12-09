@@ -772,6 +772,20 @@
    "bytes": 52702
   },
   {
+   "id": "master_eq",
+   "name": "Master EQ",
+   "category": "Essentials",
+   "tags": "equalizer eq master mastering linear phase mid side parametric essentials gui",
+   "gfx": [
+    480,
+    468
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 24,
+   "bytes": 122527
+  },
+  {
    "id": "maximizer",
    "name": "Maximizer",
    "category": "Essentials",
