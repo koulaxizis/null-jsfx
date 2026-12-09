@@ -1,0 +1,14 @@
+[
+  ["Gentle Master", {"Band 2 Gain": 0.8, "Band 3 Gain": -0.5, "Band 3 Q": 0.6, "Band 4 Gain": 1}],
+  ["Air And Weight", {"Band 2 Freq": 80, "Band 2 Gain": 1.5, "Band 4 Freq": 12000, "Band 4 Gain": 2}],
+  ["Mud Cut", {"Band 2 Type": "Bell", "Band 2 Freq": 250, "Band 2 Gain": -2, "Band 2 Q": 1.0}],
+  ["Harshness Tamer", {"Band 3 Freq": 3500, "Band 3 Gain": -1.5, "Band 3 Q": 1.4}],
+  ["Mono Bass Tight", {"Band 2 Type": "Bell", "Band 2 Freq": 60, "Band 2 Gain": 1, "Band 2 Q": 0.8, "Band 2 Channels": "Mid"}],
+  ["Side Air", {"Band 4 Freq": 8000, "Band 4 Gain": 2, "Band 4 Channels": "Side"}],
+  ["Side Low Cut", {"Band 2 Type": "Low Cut", "Band 2 Freq": 150, "Band 2 Channels": "Side"}],
+  ["Mid Presence", {"Band 3 Freq": 2000, "Band 3 Gain": 1.5, "Band 3 Q": 0.8, "Band 3 Channels": "Mid"}],
+  ["Vinyl Prep", {"Band 1 Freq": 30, "Cut Slope": "48 dB/oct", "Band 2 Type": "Low Cut", "Band 2 Freq": 120, "Band 2 Channels": "Side", "Band 4 Type": "High Cut", "Band 4 Freq": 16000}],
+  ["Warm Tilt", {"Band 2 Freq": 150, "Band 2 Gain": 1.5, "Band 4 Freq": 6000, "Band 4 Gain": -1.5, "Auto Gain": "On"}],
+  ["Bright Tilt", {"Band 2 Freq": 150, "Band 2 Gain": -1.5, "Band 4 Freq": 6000, "Band 4 Gain": 1.5, "Auto Gain": "On"}],
+  ["Zero Latency Master", {"Band 2 Gain": 0.8, "Band 4 Gain": 1, "Phase": "Zero Latency"}]
+]

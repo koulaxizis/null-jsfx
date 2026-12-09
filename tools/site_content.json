@@ -3123,10 +3123,10 @@
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-rotary-speaker\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"24\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.4\"/><path d=\"M32,12 A20,20 0 0 1 52,32 M52,32 L48,25 M52,32 L57,26\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M32,52 A20,20 0 0 1 12,32 M12,32 L16,39 M12,32 L7,38\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5\" stroke=\"url(#icon-rotary-speaker)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
   },
   "sample_keys": {
-    "card_desc": "Recorded Pianos, Guitar, Bass, Mallets",
-    "keywords": "sampler multisample sample keys piano grand piano upright piano acoustic guitar double bass pizzicato vibraphone marimba recorded velocity layers round robin sustain pedal free cc0 cc-by sfz midi instrument",
+    "card_desc": "Recorded Pianos, Strings, Winds, Guitars, Bass",
+    "keywords": "sampler multisample sample keys piano grand piano upright piano strings string ensemble french horn brass flute woodwind saxophone sax electric bass electric guitar acoustic guitar double bass pizzicato pipe organ voice vocal choir vibraphone marimba recorded velocity layers round robin sustain pedal expression cc11 mod wheel dynamics free cc0 cc-by sfz midi instrument",
     "slider_desc": [
-      "The instrument: 8 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone and Marimba; 8 slots for later instruments and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys).",
+      "The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys).",
       "The output level (-24 to +12 dB).",
       "How much the key velocity changes the level (0% plays every note the same; the velocity always picks the recorded layer).",
       "Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch.",
@@ -3134,16 +3134,18 @@
       "Fades every note in (0 to 500 ms).",
       "How long a note takes to fade out (to -60 dB) after the key is let go (10 ms to 5 s).",
       "On: the sustain pedal (CC 64) holds the notes let go until it lifts. Off: the pedal is ignored.",
-      "The stereo width (0% mono, 100% as recorded, up to 150% wider)."
+      "The stereo width (0% mono, 100% as recorded, up to 150% wider).",
+      "CC 11: the level of every note follows the expression controller (CC 11; 0 is silent). Off: CC 11 is ignored.",
+      "Dynamics: the mod wheel (CC 1) picks the recorded layer of each new note instead of its velocity and sets the level, from -30 dB (0) to full (127), as orchestral libraries do for strings and winds. Off: the mod wheel is ignored."
     ],
     "uses": [
       "A real recorded grand or upright piano for any song, free to use",
-      "Plucked double bass and acoustic guitar for demos and sketches",
+      "String ensemble, French horn, flute, sax and organ pads and lines, shaped with the mod wheel and CC 11",
+      "Electric bass and electric guitar, plucked double bass and acoustic guitar for demos and sketches",
       "Vibraphone and marimba parts from Chords, Arpeggiator or a MIDI clip",
-      "Soft, slow-attack pads from a piano with Attack, Release and Width",
       "Your own multisampled instruments in the 16 User slots"
     ],
-    "properties": "An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), all notes off (CC 123) and all sound off (CC 120). The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument's files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin.",
+    "properties": "An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), expression (CC 11), the mod wheel (CC 1, with Mod Wheel on Dynamics), reset all controllers (CC 121), all notes off (CC 123) and all sound off (CC 120). The sustained instruments (Strings, French Horn, Flute, Sax, Organ, Voice Ah) repeat a seamless loop for as long as a note sounds. The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument's files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-sample_keys\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"22\" width=\"48\" height=\"30\" rx=\"2\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M20,22 L20,52 M32,22 L32,52 M44,22 L44,52\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M14,22 L14,38 L18,38 L18,22 M26,22 L26,38 L30,38 L30,22 M38,22 L38,38 L42,38 L42,22 M50,22 L50,38\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M12,14 Q18,6 24,14 T36,14 T48,14\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.7\"/></svg>",
     "beta": true
   },
@@ -4385,5 +4387,44 @@
     "properties": "MIDI in → one voice (the latest key held; a key over another glides to it). Digital waveguides after STK: Flute (a bore of two periods, a jet a quarter of it, cubic jet, high-passed air noise), Clarinet (a bore of half a period, reed table), Saxophone (one period in two delays, the reed between, a narrow pressure range so it holds its register), Brass (a bore and a lip resonator, tuned per note); each bore length set exactly for its pitch (tools/tune_wind.js keeps it within 12 cents at 44.1, 48 and 96 kHz). Breath from velocity or a controller, with attack, release, vibrato after a delay and noise by an exact Park-Miller step; notes outside a model's range sound an octave in. No samples. Every MIDI message passes on.",
     "beta": true,
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-wind\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 46,18\" stroke=\"url(#icon-wind)\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"20\" cy=\"32\" r=\"1.8\" fill=\"#1a1a1a\"/><circle cx=\"28\" cy=\"27.6\" r=\"1.8\" fill=\"#1a1a1a\"/><circle cx=\"36\" cy=\"23.2\" r=\"1.8\" fill=\"#1a1a1a\"/><path d=\"M 44,36 C 50,34 52,40 58,38 M 40,44 C 47,42 50,48 58,46\" stroke=\"url(#icon-wind)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>"
+  },
+  "master_eq": {
+    "card_desc": "Four-Band Mastering EQ, Linear Phase and Mid/Side",
+    "keywords": "master eq mastering equalizer linear phase mid side m/s four band 4 band bell shelf low cut high cut notch band pass auto gain spectrum analyzer rack",
+    "slider_desc": [
+      "Band 1 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 1 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 1 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 1 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 1 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "Band 2 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 2 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 2 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 2 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 2 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "Band 3 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 3 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 3 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 3 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 3 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "Band 4 shape: Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch or Band Pass.",
+      "Band 4 frequency (10 Hz to 30 kHz, log scale); drag the band's node across the display.",
+      "Band 4 gain (-30 to +30 dB) for a bell or shelf; drag the node up or down.",
+      "Band 4 Q (0.1 to 18): the width of a bell, notch or band pass, the steepness of a shelf; on a cut, the resonance at the corner (0.71 = flat Butterworth).",
+      "What band 4 works on: both channels (Stereo), the Mid, the Side, only the Left or only the Right.",
+      "The slope of every Low Cut and High Cut band: 6, 12, 18, 24, 36, 48, 72 or 96 dB per octave.",
+      "Output level (-24 to +24 dB).",
+      "Auto Gain: offsets the level change of the bell and shelf bands, so you judge the tone and not the level.",
+      "Phase: Linear Phase (the default, 5120 samples of latency, reported to the host) or Zero Latency."
+    ],
+    "uses": [
+      "The tonal EQ of a mastering chain, in a Rack slot or on the master bus",
+      "Linear-phase low cut and air shelf without phase smear",
+      "Mid/side moves on a finished song: tighten the mono low end, open the side highs",
+      "Gentle tilts with Auto Gain, to hear the tone and not the level"
+    ],
+    "properties": "Studio EQ's DSP with four bands, sized to fit a Rack slot (24 sliders): each band a bell, shelf (RBJ), notch, band pass, or a low or high cut built as a Butterworth cascade (Cut Slope 6 to 96 dB/oct, shared by the cut bands; Q 0.71 is flat). Each band runs on stereo, mid, side, left or right. Linear Phase (default): the magnitude response as a 2x2 matrix per frequency bin, four 8192-tap FIRs (Hann window), 16384-point FFT convolution in 1024-sample blocks; latency 5120 samples, reported for delay compensation. Zero Latency: biquad cascades. Auto Gain: minus the mean level change of the bell and shelf bands over 64 log-spaced points from 20 Hz to 20 kHz, within ±24 dB. The same settings sound the same as in Studio EQ. The GFX and VST3/CLAP interfaces draw the response over a live spectrum.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-master-eq\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 58,40\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"1.5\" opacity=\"0.35\"/><path d=\"M 6,58 C 10,44 12,40 16,40 C 22,40 24,26 28,26 C 32,26 34,40 38,40 C 44,40 46,30 52,30 L 58,30\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"42\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"26\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"31\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><path d=\"M 8,12 L 8,20 M 14,8 L 14,20 M 20,14 L 20,20\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.5\"/></svg>",
+    "beta": true
   }
 }
