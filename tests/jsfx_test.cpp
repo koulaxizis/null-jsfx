@@ -233,6 +233,14 @@ static Result test_plugin(const char *path)
             char where[96];
             snprintf(where, sizeof where, "%s @ %.6g Hz", pname[preset], sr);
             Render r = render(fx, sr, 2.0, 0, midifx);
+            if (preset == DEFAULTS && r.rms[0] < 1e-6 && r.rms[1] < 1e-6 && ysfx_get_pdc_delay(fx) > 0) {
+                // a reported latency longer than the 2 s render (linear phase at a very low test
+                // rate) keeps the output silent: render again past the latency
+                const double pdc = (double)ysfx_get_pdc_delay(fx); // init clears it until @slider runs
+                ysfx_init(fx);
+                apply_preset(fx, preset, rng);
+                r = render(fx, sr, 2.0 + pdc / sr, 0, midifx);
+            }
             if (r.diff > 1e-4) changes_sound = true;
             if (midifx) {
                 // a MIDI effect: the audio passes through, MIDI goes out, every note started is ended

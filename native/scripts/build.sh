@@ -83,6 +83,12 @@ if compgen -G "$build/bin/*.component" >/dev/null; then
   for c in "$build"/bin/*.component; do
     n="$(basename "$c" .component)"
     n="${n#null_jsfx_}"
+    # a two-input AU (au_stereo.txt, CMakeLists.txt) takes the plugin's own bundle name
+    if [ "${n%_austereo}" != "$n" ]; then
+      n="${n%_austereo}"
+      cp -R "$c" "$dist/AU/NULL JSFX/null_jsfx_$n.component"
+      continue
+    fi
     grep -qx "$n" <(sed 's/[[:space:]]*#.*//' "$here/scripts/au_skip.txt") || cp -R "$c" "$dist/AU/NULL JSFX/"
   done
 fi

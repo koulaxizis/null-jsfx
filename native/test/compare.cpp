@@ -19,6 +19,7 @@
  * level against the input's. Every setting runs at 44.1 and 96 kHz.
  * With --changes 1, the sliders also change while it plays: each setting is followed by the next
  * one at 1 s and the one after it at 2 s (at a block start, between blocks in both renders).
+ * --cc 1 gives an instrument CC 11 and CC 1 (mod wheel) changes and a CC 121 besides its notes.
  * --sets "a,b,...;c,d,..." adds settings of every slider, in order, after the generated ones (a
  * plugin whose sound depends on a sequence, such as Room Tone's Learn On then Off, with --changes).
  * Exit code 0 when every max diff <= tolerance.
@@ -264,6 +265,7 @@ static bool g_instrument = false; // the reference JSFX has no input pins
 // triggers): it gets the MIDI test input too, and its MIDI out is compared (pass-through)
 static bool g_midiin = false;
 static bool g_noMidi = false; // set while rendering against a Rack module, which has no MIDI
+static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
 
 // the MIDI a plugin gets, in time order: a MIDI effect the stream above, an instrument its notes
 // and that stream (at the same sample, the note first)
@@ -277,6 +279,17 @@ static std::vector<MidiMsg> testInput(double sr, uint32_t frames)
             out.push_back({ n.at, 0x99, n.note, n.vel, 3 });
         const std::vector<MidiMsg> more = testMidi(sr, frames);
         out.insert(out.end(), more.begin(), more.end());
+        if (g_cc) {
+            // CC 11 (expression) and CC 1 (mod wheel) by turns, a value change every ~0.1 s, and
+            // reset all controllers (CC 121) at two thirds, from a generator of their own
+            uint32_t seed = 77;
+            auto rnd = [&seed](uint32_t n) { seed = seed * 1664525u + 1013904223u; return (seed >> 8) % n; };
+            const uint32_t step = uint32_t(sr / 10);
+            int k = 0;
+            for (uint32_t at = uint32_t(sr * 0.05); at < frames; at += step / 2 + rnd(step), ++k)
+                out.push_back({ at, 0xB0, uint8_t(k % 2 ? 1 : 11), uint8_t(rnd(128)), 3 });
+            out.push_back({ frames * 2 / 3, 0xB0, 121, 0, 3 });
+        }
         std::stable_sort(out.begin(), out.end(), [](const MidiMsg& a, const MidiMsg& b) { return a.at < b.at; });
     }
     return out;
@@ -773,6 +786,8 @@ int main(int argc, char** argv)
             else
                 g_states.push_back({ v.substr(0, eq), v.substr(eq + 1) });
         }
+        else if (!std::strcmp(argv[i], "--cc"))
+            g_cc = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--changes"))
             withChanges = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--sets")) {

@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  *
- * The parameters are slider1..slider9 of the JSFX. The instruments are read from the
+ * The parameters are slider1..slider11 of the JSFX. The instruments are read from the
  * null_jsfx_keys folder (SampleKeysFiles.hpp), never on the audio thread:
  *   - on activate (a host restoring a project, the start of a render), the chosen instrument
  *     is read there and then, as the JSFX reads it in its first @slider;
