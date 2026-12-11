@@ -196,6 +196,10 @@ class MainActivity : Activity(), Shell.Ui {
         }
     }
 
+    // Only Android 12 and older reach this: on 13+ the OnBackInvokedCallback above takes Back
+    // (lint's GestureBackNavigation asks for AndroidX's OnBackPressedDispatcher, which does the
+    // same on top of a library we do not otherwise need).
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Android 12 and older: Android 13+ uses the OnBackInvokedCallback above")
     override fun onBackPressed() = back()
 
