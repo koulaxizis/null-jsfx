@@ -57,15 +57,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, name: Linux, test: "--test" }
-          - { os: macos-15, name: macOS, test: "--test" }
-          - { os: windows-2022, name: Windows, test: "" }
+          - { os: ubuntu-22.04, name: Linux, test: "--test", arch: x64 }
+          - { os: macos-15, name: macOS, test: "--test", arch: universal }
+          - { os: windows-2022, name: Windows, test: "", arch: x64 }
           # ARM64 (Bible B17): Windows on Arm and Linux arm64, each on its own runner, built without
           # the comparison tests: ysfx on Linux arm64 rounds a few results by one float ulp, so the
           # exact (tolerance 0) checks fail there; the sound is checked on an ARM CPU by macOS
           # (Apple Silicon), which runs every test
-          - { os: ubuntu-22.04-arm, name: Linux-ARM64, test: "" }
-          - { os: windows-11-arm, name: Windows-ARM64, test: "" }
+          # arch: the CPU the package is for, passed to build.sh on Windows (Git Bash runs emulated as
+          # x64 on windows-11-arm, 2026-12-08) and checked in every binary after the build
+          - { os: ubuntu-22.04-arm, name: Linux-ARM64, test: "", arch: arm64 }
+          - { os: windows-11-arm, name: Windows-ARM64, test: "", arch: arm64 }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -121,8 +123,14 @@ jobs:
           CCACHE_COMPILERCHECK: content
         run: |
           if command -v ccache >/dev/null 2>&1; then ccache --zero-stats; fi
-          native/scripts/build.sh ${{ matrix.test }}
+          native/scripts/build.sh ${{ matrix.test }} ${{ runner.os == 'Windows' && format('--arch {0}', matrix.arch) || '' }}
           if command -v ccache >/dev/null 2>&1; then ccache --show-stats; fi
+
+      # every VST3, CLAP and LV2 binary is for the package's CPU, each VST3 in the right Contents
+      # folder (macOS is universal; Bible VI, 2026-12-08)
+      - name: Check the CPU of the binaries
+        if: runner.os != 'macOS'
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} native/scripts/check_arch.py native/dist --os "$RUNNER_OS" --arch ${{ matrix.arch }}
 
       - name: Check the LV2 plugins against the JSFX (lilv)
         # needs the ysfx of the comparison tests (not built on Linux-ARM64, Bible B17)
@@ -326,6 +334,9 @@ jobs:
           if ($jsfx -ne $want -or $gfx -ne $want -or $v -ne $want) { throw "expected $want plugins (One Slider + Delay) in each format" }
           if (-not (Test-Path "$fx\gfx\null_gfx.jsfx-inc")) { throw "null_gfx.jsfx-inc missing" }
           if (-not (Test-Path "$vst3\null_jsfx_delay.vst3\Contents")) { throw "VST3 bundle not copied whole" }
+          # the installer for this CPU installs the bundles of this CPU (2026-12-08)
+          $cpuDir = if ('${{ matrix.arch }}' -eq 'arm64') { 'arm64-win' } else { 'x86_64-win' }
+          if (-not (Test-Path "$vst3\null_jsfx_delay.vst3\Contents\$cpuDir\null_jsfx_delay.vst3")) { throw "VST3 binary not in Contents\$cpuDir" }
           if (Test-Path $clap) { throw "CLAP was not selected" }
           $ini = (Get-ChildItem "$reaper\presets\js-null_jsfx_*.ini").Count
           if ($ini -ne 2 * $want) { throw "expected $(2 * $want) preset files ($want JSFX + $want GFX), got $ini" }
@@ -457,7 +468,8 @@ jobs:
     # (required since 2026-11-01, when every plugin passed pluginval and clap-validator on both
     # OS) and holds back job attach; failures also show in the job summary, and the reports are
     # uploaded as artifacts. ARM64 (no pluginval build exists for it) and Steinberg's validator
-    # were added on 2026-12-07 as report-only until their first results are reviewed (B6).
+    # were added on 2026-12-07 as report-only until their first results are reviewed (B6); the
+    # ARM64 legs are required since 2026-12-09.
     name: validate (${{ matrix.name }})
     needs: build
     timeout-minutes: 120
@@ -471,13 +483,14 @@ jobs:
           - { os: windows-2022, name: Windows, exe: ".exe", python: python, pluginval: true, report_only: false,
               pluginval_sha256: da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523 }
           # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
-          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: true }
-          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: true }
+          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: false }
+          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: false }
           # macOS (universal) VST3/CLAP: all three validators, beside auval in job build
           - { os: macos-15, name: macOS, exe: "", python: python3, pluginval: true, report_only: true,
               pluginval_sha256: d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3 }
     runs-on: ${{ matrix.os }}
-    # report-only while the first ARM64 results are reviewed (B6); then false
+    # report-only while a leg's first results are reviewed (B6); then false (ARM64: required since
+    # 2026-12-09, Christos, once both passed 178/178 with real ARM64 Windows builds)
     continue-on-error: ${{ matrix.report_only }}
     defaults:
       run:
