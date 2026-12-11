@@ -182,6 +182,24 @@ if(NULL_RACK_MODULES AND "room_tone" IN_LIST NULL_RACK_MODULES)
   add_test(NAME changes_module_room_tone COMMAND module_compare "${_jsfx_dir}/room_tone.jsfx" "module:room_tone" --changes 1 --sets "${_rt_sets}")
 endif()
 
+# 4.3: Spectral Edit acts only while the transport plays, on the edits of its state (the JSFX's
+# @serialize, the CLAP's "edits"). compare_args.txt plays the transport, gives both the same two
+# edits and adds settings that move the item (anchor sliders), solo an edit and turn Edits Off;
+# the GFX JSFX gets the same, and --changes moves the sliders mid-play (a restart of the frames).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/spectral_edit/compare_args.txt" _se_a)
+string(STRIP "${_se_a}" _se_a)
+separate_arguments(_se_args UNIX_COMMAND "${_se_a}")
+if(TARGET null_jsfx_spectral_edit-clap)
+  if(APPLE)
+    set(_se_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_spectral_edit.clap/Contents/MacOS/null_jsfx_spectral_edit")
+  else()
+    set(_se_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_spectral_edit.clap")
+  endif()
+  add_test(NAME changes_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --changes 1)
+endif()
+add_test(NAME edits_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args})
+add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args} --changes 1)
+
 # 4.2: Noise Reduction learns its profile from a Noise File. The fixed noise files of
 # tests/make_noise_wavs.py (a: 44.1 kHz stereo 16-bit, b: 48 kHz mono float, c: 65 s at
 # 22.05 kHz) go to the JSFX as slider10 (Data folder --data-root) and to the CLAP as its

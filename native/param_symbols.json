@@ -2649,6 +2649,19 @@
     {"symbol": "listen", "name": "Listen", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OUTPUT", "DELTA"]}
    ]
   },
+  "spectral_edit": {
+   "clap": "tech.nulljsfx.spectral_edit", "name": "Spectral Edit",
+   "states": ["edits"],
+   "params": [
+    {"symbol": "amount", "name": "Amount", "min": 0, "max": 200, "def": 100, "int": true},
+    {"symbol": "edits", "name": "Edits", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["OFF", "ON"]},
+    {"symbol": "time_base", "name": "Time Base", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["ITEM", "PROJECT"]},
+    {"symbol": "item_position", "name": "Item Position", "min": -86400, "max": 86400, "def": 0},
+    {"symbol": "start_offset", "name": "Start Offset", "min": 0, "max": 86400, "def": 0},
+    {"symbol": "playrate", "name": "Playrate", "min": 0.01, "max": 100, "def": 1},
+    {"symbol": "solo_edit", "name": "Solo Edit", "min": 0, "max": 256, "def": 0, "int": true}
+   ]
+  },
   "spectral_freeze": {
    "clap": "tech.nulljsfx.spectral_freeze", "name": "Spectral Freeze",
    "states": [],
