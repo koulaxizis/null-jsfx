@@ -92,7 +92,7 @@ jobs:
           curl -sSfL -o al.tgz "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           echo "$ACTIONLINT_SHA256  al.tgz" | sha256sum -c -
           tar -xzf al.tgz actionlint
-          zizmor --offline --format plain .github/workflows > report/zizmor.txt 2>&1 || true
+          zizmor --offline --color=never --format plain .github/workflows > report/zizmor.txt 2> report/zizmor.log || true
           ./actionlint -no-color > report/actionlint.txt 2>&1 || true
           {
             echo "### zizmor"; echo '```'; tail -n 60 report/zizmor.txt; echo '```'
