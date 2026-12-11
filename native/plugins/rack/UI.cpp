@@ -19,6 +19,7 @@
 #include "NullUI.hpp"
 #include "RackPlugin.hpp"
 
+#include <chrono>
 #include <string>
 #include <vector>
 
@@ -70,6 +71,9 @@ enum HitKind {
     kHitSceneClear,  // a: scene
     kHitLufsTarget,  // the loudness target (left half steps down, right half up; 2026-12-05)
     kHitLufsReset,   // starts the integrated loudness, LRA and true peak again
+    kHitAssist,      // the Master Assistant: listens, then sets the Maximizer's Input Gain (2026-12-08)
+    kHitCompare,     // Compare: the input at the chain's loudness (parameter kCompare = Input)
+    kHitReference,   // Compare: the reference song on the sidechain at the chain's loudness (= Reference)
 };
 
 struct Hit {
@@ -153,6 +157,7 @@ protected:
     {
         ++fFrame;
         syncFromPlugin(false);
+        assistIdle();
         repaint();
     }
 
@@ -896,7 +901,7 @@ protected:
     }
 
     // ---- the loudness meter (2026-12-05), in the header -----------------------------------------
-    // Short-term loudness as a bar (the momentary as a tick) against the target line, then
+    // Short-term loudness as a bar (unlabelled since 2026-12-08, to make room for the buttons) (the momentary as a tick) against the target line, then
     // short-term, integrated, loudness range, the highest true peak and the target; RESET starts
     // integrated, LRA and true peak again (the transport's start does too). It reads the plugin
     // (RackPlugin.hpp); the sound never changes.
@@ -924,10 +929,9 @@ protected:
         const float target = p->lufsTarget();
 
         // the bar: -36 .. -4 LUFS
-        const float bx = 236.0f, bw = 184.0f, by = 24.0f, bh = 6.0f, lo = -36.0f, hi = -4.0f;
+        const float bx = 236.0f, bw = 100.0f, by = 24.0f, bh = 6.0f, lo = -36.0f, hi = -4.0f;
         auto at = [&](float l) { return bx + bw * clampf((l - lo) / (hi - lo), 0.0f, 1.0f); };
         label(bx, 15.0f, ALIGN_LEFT, 7.0f, 1.5f, theme::kMuted, "LOUDNESS", true);
-        label(bx + bw, 15.0f, ALIGN_RIGHT, 6.5f, 1.0f, theme::kSlogan, "SHORT-TERM", true);
         beginPath();
         rect(bx, by, bw, bh);
         fillColor(col(theme::kBorder));
@@ -953,7 +957,7 @@ protected:
 
         // the readings
         char buf[24];
-        const float x0 = 436.0f, dx = 54.0f, ly = 15.0f, vy = 29.0f;
+        const float x0 = 352.0f, dx = 54.0f, ly = 15.0f, vy = 29.0f;
         const char* names[] = { "SHORT", "INTEGR.", "LRA", "TRUE PK" };
         for (int i = 0; i < 4; ++i)
             label(x0 + dx * float(i), ly, ALIGN_LEFT, 6.5f, 1.2f, theme::kMuted, names[i], true);
@@ -981,11 +985,140 @@ protected:
         std::snprintf(buf, sizeof(buf), "%g", double(target));
         label(tx + tw * 0.5f, vy, ALIGN_CENTER, 9.5f, 0.0f, theme::kText, buf);
 
-        const float rx = tx + tw + 8.0f, rw = 44.0f, ry = 13.0f, rh = 18.0f;
-        const bool lit = hovered(kHitLufsReset, 0);
-        panel(rx, ry, rw, rh, theme::kBackground, lit ? theme::kTrackHover : theme::kBorder, 4.0f);
-        label(rx + rw * 0.5f, ry + rh * 0.5f, ALIGN_CENTER, 6.5f, 1.2f, lit ? theme::kText : theme::kMuted, "RESET", true);
-        addHit(rx, ry, rw, rh, kHitLufsReset);
+        const float rx = tx + tw + 8.0f, rw = 40.0f, ry = 13.0f, rh = 18.0f;
+        headerButton(rx, ry, rw, rh, "RESET", kHitLufsReset, false);
+
+        // the Master Assistant: LISTEN while it measures, then what it did for a few seconds
+        const double now = nowSeconds();
+        const char* atext = "ASSIST";
+        if (fAssistPass > 0)
+        {
+            std::snprintf(buf, sizeof(buf), "LISTEN %d", fAssistPass);
+            atext = buf;
+        }
+        else if (now < fAssistMsgUntil)
+            atext = fAssistMsg;
+        headerButton(rx + rw + 6.0f, ry, 42.0f, rh, atext, kHitAssist, fAssistPass > 0);
+        const int cmp = int(std::lround(fParam[kCompare]));
+        headerButton(rx + rw + 54.0f, ry, 48.0f, rh, "COMPARE", kHitCompare, cmp == 1);
+        headerButton(rx + rw + 108.0f, ry, 28.0f, rh, "REF", kHitReference, cmp == 2);
+    }
+
+    void headerButton(float x, float y, float w, float h, const char* text, int kind, bool active)
+    {
+        const bool lit = hovered(kind, 0);
+        panel(x, y, w, h, active ? kSelFill : theme::kBackground, active || lit ? theme::kTrackHover : theme::kBorder, 4.0f);
+        fitLabel(x + w * 0.5f, y + h * 0.5f, ALIGN_CENTER, 6.5f, 1.2f, active || lit ? theme::kText : theme::kMuted, text,
+                 w - 4.0f, true);
+        addHit(x, y, w, h, kind);
+    }
+
+    // ---- the Master Assistant (2026-12-08) --------------------------------------------------------
+    // Fixed rules, no AI. Play the song (its loudest part at least) and press ASSIST: it starts
+    // the loudness meter again, waits for 8 s of signal, reads the integrated loudness and moves
+    // the Input Gain of the chain's last Maximizer by the difference to the target (within its
+    // -12..+12 dB). The Maximizer's ceiling holds the true peak, so a limited song rises less than
+    // the gain: it listens again and corrects by the slope it saw, up to 3 times, until it is
+    // within 0.3 LU (GAIN AT MAX: a quiet mix needs the Loudness macro or more level). The
+    // gain moves like a knob (one host edit), so undo and automation see it. Compare goes off
+    // first, so it measures the chain. Pressing ASSIST again stops it.
+
+    static double nowSeconds()
+    {
+        using namespace std::chrono;
+        return duration<double>(steady_clock::now().time_since_epoch()).count();
+    }
+
+    int assistSlot() const
+    {
+        RackEngine* e = engine();
+        if (!e)
+            return -1;
+        for (int s = int(kSlots) - 1; s >= 0; --s)
+            if (std::strcmp(e->slotId(uint32_t(s)), "maximizer") == 0 && fParam[slotParam(uint32_t(s), kSlotOn)] >= 0.5f)
+                return s;
+        return -1;
+    }
+
+    void assistMessage(const char* text)
+    {
+        std::snprintf(fAssistMsg, sizeof(fAssistMsg), "%s", text);
+        fAssistMsgUntil = nowSeconds() + 8.0;
+    }
+
+    void assistToggle()
+    {
+        RackPluginBase* p = plugin();
+        if (!p)
+            return;
+        if (fAssistPass > 0)
+        {
+            fAssistPass = 0;
+            assistMessage("STOPPED");
+            return;
+        }
+        if (assistSlot() < 0)
+        {
+            assistMessage("NO MAXIMIZER");
+            return;
+        }
+        if (fParam[kCompare] >= 0.5f)
+            setParamGesture(kCompare, 0.0f);
+        fAssistTotal = 0.0f;
+        fAssistPass = 1;
+        p->resetLoudness();
+    }
+
+    void assistIdle()
+    {
+        if (fAssistPass <= 0)
+            return;
+        RackPluginBase* p = plugin();
+        RackEngine* e = engine();
+        const int slot = assistSlot();
+        if (!p || !e || slot < 0)
+        {
+            fAssistPass = 0;
+            return;
+        }
+        const float in = p->loudness().integrated.load(std::memory_order_relaxed);
+        if (p->loudSeconds() < 8.0f || !(in > -70.0f))
+            return;
+        const float target = p->lufsTarget(), delta = target - in;
+        const uint32_t prm = valueParam(uint32_t(slot), 0);
+        const nulljsfx::ModuleDesc* d = e->slotModule(uint32_t(slot));
+        const float cur = e->plainValue(uint32_t(slot), 0, fParam[prm]);
+        // the first correction assumes 1 dB of gain gives 1 LU; then the slope the last one showed,
+        // kept within 0.4..1 (the limiter gives less than 1 LU per dB once it works)
+        float slope = 1.0f;
+        if (fAssistPass > 1 && std::fabs(cur - fAssistPrevGain) > 0.05f)
+            slope = std::max(0.4f, std::min(1.0f, (in - fAssistPrevLufs) / (cur - fAssistPrevGain)));
+        fAssistPrevGain = cur;
+        fAssistPrevLufs = in;
+        const float want = std::max(d->sliders[0].min, std::min(d->sliders[0].max, cur + delta / slope));
+        char buf[16];
+        if (std::fabs(delta) <= 0.3f || std::fabs(want - cur) < 0.05f)
+        {
+            fAssistPass = 0;
+            if (std::fabs(delta) <= 0.3f)
+                std::snprintf(buf, sizeof(buf), "%+.1f dB", double(fAssistTotal));
+            else
+                std::snprintf(buf, sizeof(buf), "%s", delta > 0.0f ? "GAIN AT MAX" : "GAIN AT MIN");
+            assistMessage(buf);
+            return;
+        }
+        // to a tenth of a dB, as the knob steps
+        const float step = std::round(want * 10.0f) / 10.0f;
+        setParamGesture(prm, plainToValue(d->sliders[0], isLogSlider(d->id, 0), step));
+        fAssistTotal += step - cur;
+        if (++fAssistPass > 3)
+        {
+            fAssistPass = 0;
+            std::snprintf(buf, sizeof(buf), "%+.1f dB", double(fAssistTotal));
+            assistMessage(buf);
+            return;
+        }
+        p->resetLoudness();
     }
 
     void stepLufsTarget(int dir)
@@ -2384,6 +2517,15 @@ protected:
             if (RackPluginBase* p = plugin())
                 p->resetLoudness();
             break;
+        case kHitAssist:
+            assistToggle();
+            break;
+        case kHitCompare:
+            setParamGesture(kCompare, std::lround(fParam[kCompare]) == 1 ? 0.0f : 1.0f);
+            break;
+        case kHitReference:
+            setParamGesture(kCompare, std::lround(fParam[kCompare]) == 2 ? 0.0f : 2.0f);
+            break;
         case kHitTab:
             fPage = h.a;
             break;
@@ -2596,6 +2738,11 @@ private:
     enum Popup { kPopupNone, kPopupModules, kPopupPresets, kPopupLanes, kPopupBands, kPopupMods, kPopupScenes };
 
     float fParam[kNumParams] = {};
+    int fAssistPass = 0;          // 0: idle, 1..3: listening before that correction
+    float fAssistTotal = 0.0f;    // the dB it moved the Input Gain this run
+    float fAssistPrevGain = 0.0f, fAssistPrevLufs = 0.0f; // the last correction's gain and reading
+    double fAssistMsgUntil = 0.0; // shows fAssistMsg on the button until then
+    char fAssistMsg[16] = {};
     uint32_t fEditFrame[kNumParams] = {};
     uint32_t fFrame = 1000;
     uint32_t fSeenVersion = 0;
