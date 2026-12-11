@@ -320,7 +320,7 @@ end;
 
 { The sounds of Drum Kit and Sample Keys. NextButtonClick (also called in a silent install, on
   the Ready page) finds the zip: next to the installer, or downloaded from the release into
-  {tmp}. A failed download leaves SoundsZip empty: the plugins are installed all the same. }
+  the temporary folder. A failed download leaves SoundsZip empty: the plugins are installed all the same. }
 const
   SoundsName = 'NULL-JSFX-Sounds.zip';
 
@@ -420,7 +420,7 @@ begin
   DeleteFile(SoundsNote);
 end;
 
-{ Unpacks the zip (Windows' own tar.exe, else PowerShell) into {tmp} and copies the files of
+{ Unpacks the zip (Windows' own tar.exe, else PowerShell) into the temporary folder and copies the files of
   Data\null_jsfx_kits and Data\null_jsfx_keys into REAPER's Data folder, noting each one for the
   uninstaller. The files of the sounds installed before go first, so none is left over. The
   user's own kits and instruments (user-01 to user-16) are never touched. }
