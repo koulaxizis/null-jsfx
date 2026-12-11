@@ -12,6 +12,8 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -172,15 +174,30 @@ class MainActivity : Activity(), Shell.Ui {
 
     // --- lifecycle ----------------------------------------------------------------------------
 
-    @Deprecated("Back goes to the page first; on its first screen it leaves the app")
-    override fun onBackPressed() {
+    // Back goes to the page first; on its first screen it leaves the app. Android 13+ sends Back
+    // to an OnBackInvokedCallback (the manifest opts in; with targetSdk 36 Android 16 no longer
+    // calls onBackPressed at all), older Android to onBackPressed. Whether the page used it is
+    // only known after the JavaScript answers, so the callback stays registered and leaving is
+    // done here: to the background, as Android 12+ does for the first screen of an app.
+    private var backCallback: Any? = null
+
+    private fun back() {
         web.evaluateJavascript("window.NullRemote?NullRemote.back():false") { handled ->
-            if (handled != "true") {
-                @Suppress("DEPRECATION")
-                super.onBackPressed()
-            }
+            if (handled != "true") moveTaskToBack(true)
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        if (android.os.Build.VERSION.SDK_INT >= 33 && backCallback == null) {
+            val cb = OnBackInvokedCallback { back() }
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+            backCallback = cb
+        }
+    }
+
+    @Deprecated("Android 12 and older: Android 13+ uses the OnBackInvokedCallback above")
+    override fun onBackPressed() = back()
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
@@ -188,6 +205,9 @@ class MainActivity : Activity(), Shell.Ui {
     }
 
     override fun onDestroy() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            (backCallback as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        }
         shell.closeAll()
         port?.close()
         web.destroy()
