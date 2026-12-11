@@ -164,3 +164,26 @@ never by position). A state saved before `version` gets every migration of its p
 later or equal `version`, oldest first. CI fails when a released parameter changes without an
 entry (`tests/param_stability.py`, against `native/param_symbols.json` of the newest release that
 has it).
+
+## 6. What a project must carry beyond the parameters
+
+Most of what a plugin learns ends up in its parameters, so `params.json` and section 3 or 4
+carry it with no extra work. Everything else is listed here (checked against the code of
+`main`, 2026-12-11). An importer or exporter that keeps the parameters and these items keeps
+the sound.
+
+| Plugin | What it keeps | Where it lives | Web runtime |
+|---|---|---|---|
+| Maximizer | Learn (slider16) moves Input Gain (slider1) towards Target (slider15), then switches itself off | parameters only | the worklet writes slider1 and slider16 back like any slider |
+| Assisted Comp, EQ, Delay, Reverb | what Learn and Learn Reference measured | hidden `-Learned …` and `-Reference …` sliders, so parameters only | as above |
+| Noise Reduction | the profile in use, learnt or read from the Noise File | JSFX `@serialize`; native state `noiseprofile`, and `noisefile` for the file's path | `chain.getState(uid)` / `setState` |
+| Drum Machine | the user pattern and the song | JSFX `@serialize`; native state `pattern`, `song` | `chain.getState(uid)` / `setState` |
+| Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
+| Drum Kit, Sample Keys | the chosen kit or instrument | a parameter (slider1); the sound is a file `null_jsfx_kits/…` or `null_jsfx_keys/…` in the host's Data folder, never in the project | factory slots: `NULLFXNode.fetchFiles` from NULL JSFX Sounds (`web/README.md`). `User 1`..`User 16` are the user's own files (`user-01.flac` + `.txt` …) on the computer that made the project: copy both with the project, or the slot is silent |
+| Reference | nothing | the reference arrives live on input pins 3/4 (a send or a second item), so the routing must travel, not a file | sidechain input |
+| Room Tone | the learnt room-tone profile | **nowhere**: kept in memory only and lost when the project is closed, in every form (Bible B27) | not covered by `getState` |
+
+`chain.getState(uid)` returns the `@serialize` data and nothing else, so it covers exactly
+Noise Reduction and Drum Machine (`jsfx.serialize` true in the map). Files are the page's job
+in every form, and the parameters carry the rest.
+
