@@ -1565,7 +1565,7 @@
    {"slider":3,"name":"Ring","label":"Ring (%)","symbol":"ring","param":2,"unit":"%","min":0,"max":100,"def":0,"step":1},
    {"slider":4,"name":"Mix","label":"Mix (%)","symbol":"mix","param":3,"unit":"%","min":0,"max":100,"def":100,"step":1}
   ]},
-  "room_tone": {"name":"Room Tone","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Room Tone","path":"null_jsfx/room_tone.jsfx","gfx":"null_jsfx/gfx/room_tone_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.room_tone","reaper":"CLAP: Room Tone (NULL JSFX)"},"vst3":{"file":"null_jsfx_room_tone.vst3","reaper":"VST3: Room Tone (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/room_tone","states":[], "sliders": [
+  "room_tone": {"name":"Room Tone","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Room Tone","path":"null_jsfx/room_tone.jsfx","gfx":"null_jsfx/gfx/room_tone_gfx.jsfx","serialize":true},"clap":{"id":"tech.nulljsfx.room_tone","reaper":"CLAP: Room Tone (NULL JSFX)"},"vst3":{"file":"null_jsfx_room_tone.vst3","reaper":"VST3: Room Tone (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/room_tone","states":["roomtoneprofile"], "sliders": [
    {"slider":1,"name":"Learn","label":"Learn","symbol":"learn","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":2,"name":"Threshold","label":"Threshold (dB)","symbol":"threshold","param":1,"unit":"dB","min":-80,"max":-20,"def":-50,"step":1},
    {"slider":3,"name":"Fill Level","label":"Fill Level (dB)","symbol":"fill_level","param":2,"unit":"dB","min":-20,"max":6,"def":0,"step":0.5},
