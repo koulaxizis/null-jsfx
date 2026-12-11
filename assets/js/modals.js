@@ -1988,6 +1988,44 @@ const guides = {
   },
 
   // ─── ADVANCED ───
+  'ambi-binaural': {
+    title: 'AMBI BINAURAL',
+    subtitle: 'First-Order Ambisonics on Headphones',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Decoder', range: 'Basic / max-rE', desc: 'Basic gives the full first-order sound field; max-rE gives a sharper image with smaller side lobes' },
+      { name: 'Head Size', range: '14 to 20 cm', desc: 'Diameter of the listener\'s head: sets the time difference between the ears' },
+      { name: 'Room', range: '0 to 100%', desc: 'Early reflections that place the sound outside the head' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level' }
+    ],
+    uses: ['Listen to an Ambisonics mix or a 360 video soundtrack on headphones', 'Check a scene made with Ambi Encoder without a speaker array', 'Play AmbiX recordings from first-order microphones on headphones', 'Monitor the sound field while you rotate or move sources'],
+    properties: 'Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Signal chain: Sampling Decoder to Eight Virtual Speakers on the Corners of a Cube (Basic or max-rE; the feeds of a plane wave sum to W, so the low end is as loud as a source at 1 m in Binaural Panner) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data: front and back are less certain than with a measured HRTF. No latency. In REAPER put it on a 4-channel track; it writes Left and Right on pins 1 and 2.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_binaural.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-binaural/'
+  },
+  'ambi-encoder': {
+    title: 'AMBI ENCODER',
+    subtitle: 'Mono or Stereo into First-Order Ambisonics',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Input', range: 'Mono / Stereo', desc: 'Mono sums the two inputs into one source; Stereo places the left and right inputs as two sources' },
+      { name: 'Azimuth', range: '−180 to +180 deg', desc: 'Direction of the source around the listener: 0 in front, 90 right, 180 behind, -90 left' },
+      { name: 'Elevation', range: '−90 to +90 deg', desc: 'Height of the source: -90 straight below, 0 at ear level, 90 straight overhead' },
+      { name: 'Width', range: '0 to 180 deg', desc: 'In Stereo, the angle between the left and right inputs (60 is the front pair)' },
+      { name: 'Spread', range: '0 to 100%', desc: 'Makes the source less directional, up to an all-around sound, at the same loudness' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level' }
+    ],
+    uses: ['Place mono and stereo sources in a 360 video or VR mix', 'Build a first-order Ambisonics scene to play on headphones with Ambi Binaural', 'Turn a stereo ambience into a soft sound field all around the listener', 'Feed AmbiX tools and players that read ACN/SN3D'],
+    properties: 'Output: first-order Ambisonics in AmbiX, ACN channel order (W Y Z X on pins 1 to 4) with SN3D normalisation, as YouTube 360, the IEM Plug-in Suite and SPARTA read it. A source at azimuth a (negative to the left) and elevation e is the plane wave W = 1, Y = sin(-a) cos(e), Z = sin(e), X = cos(-a) cos(e). Spread scales Y, Z and X and raises the whole signal so the N3D energy of the plane wave stays the same. The gains glide over about 20 ms. No latency. Four output pins: in REAPER set the track to 4 channels. The player on this site plays pins 1 and 2 only (W and Y).',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_encoder.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-encoder/'
+  },
   'amp-simulator': {
     title: 'AMP SIMULATOR',
     subtitle: 'Guitar & Bass Amp, No Cabinet',

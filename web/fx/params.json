@@ -6,6 +6,20 @@
   "air": {"name":"Air","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Air","path":"null_jsfx/air.jsfx","gfx":"null_jsfx/gfx/air_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.air","reaper":"CLAP: Air (NULL JSFX)"},"vst3":{"file":"null_jsfx_air.vst3","reaper":"VST3: Air (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/air","states":[], "sliders": [
    {"slider":1,"name":"Amount","label":"Amount","symbol":"amount","param":0,"unit":"","min":0,"max":100,"def":0,"step":1}
   ]},
+  "ambi_binaural": {"name":"Ambi Binaural","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Binaural","path":"null_jsfx/ambi_binaural.jsfx","gfx":"null_jsfx/gfx/ambi_binaural_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_binaural","reaper":"CLAP: Ambi Binaural (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_binaural.vst3","reaper":"VST3: Ambi Binaural (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_binaural","states":[], "sliders": [
+   {"slider":1,"name":"Decoder","label":"Decoder","symbol":"decoder","param":0,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Basic","max-rE"]},
+   {"slider":2,"name":"Head Size","label":"Head Size (cm)","symbol":"head_size","param":1,"unit":"cm","min":14,"max":20,"def":17.5,"step":0.1},
+   {"slider":3,"name":"Room","label":"Room (%)","symbol":"room","param":2,"unit":"%","min":0,"max":100,"def":20,"step":1},
+   {"slider":4,"name":"Output","label":"Output (dB)","symbol":"output","param":3,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
+  "ambi_encoder": {"name":"Ambi Encoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Encoder","path":"null_jsfx/ambi_encoder.jsfx","gfx":"null_jsfx/gfx/ambi_encoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_encoder","reaper":"CLAP: Ambi Encoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_encoder.vst3","reaper":"VST3: Ambi Encoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_encoder","states":[], "sliders": [
+   {"slider":1,"name":"Input","label":"Input","symbol":"input","param":0,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Mono","Stereo"]},
+   {"slider":2,"name":"Azimuth","label":"Azimuth (deg)","symbol":"azimuth","param":1,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
+   {"slider":3,"name":"Elevation","label":"Elevation (deg)","symbol":"elevation","param":2,"unit":"deg","min":-90,"max":90,"def":0,"step":1},
+   {"slider":4,"name":"Width","label":"Width (deg)","symbol":"width","param":3,"unit":"deg","min":0,"max":180,"def":60,"step":1},
+   {"slider":5,"name":"Spread","label":"Spread (%)","symbol":"spread","param":4,"unit":"%","min":0,"max":100,"def":0,"step":1},
+   {"slider":6,"name":"Output","label":"Output (dB)","symbol":"output","param":5,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
   "amp_simulator": {"name":"Amp Simulator","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Amp Simulator","path":"null_jsfx/amp_simulator.jsfx","gfx":"null_jsfx/gfx/amp_simulator_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.amp_simulator","reaper":"CLAP: Amp Simulator (NULL JSFX)"},"vst3":{"file":"null_jsfx_amp_simulator.vst3","reaper":"VST3: Amp Simulator (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/amp_simulator","states":[], "sliders": [
    {"slider":1,"name":"Model","label":"Model","symbol":"model","param":0,"unit":"","min":0,"max":7,"def":1,"step":1,"enums":["Clean","Crunch","Lead","Bass","Jazz Clean","British","Modern High Gain","Fuzz"]},
    {"slider":2,"name":"Gain","label":"Gain","symbol":"gain","param":1,"unit":"","min":0,"max":10,"def":5,"step":0.1},

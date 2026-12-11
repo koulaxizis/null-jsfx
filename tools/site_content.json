@@ -4426,5 +4426,45 @@
     "properties": "Studio EQ's DSP with four bands, sized to fit a Rack slot (24 sliders): each band a bell, shelf (RBJ), notch, band pass, or a low or high cut built as a Butterworth cascade (Cut Slope 6 to 96 dB/oct, shared by the cut bands; Q 0.71 is flat). Each band runs on stereo, mid, side, left or right. Linear Phase (default): the magnitude response as a 2x2 matrix per frequency bin, four 8192-tap FIRs (Hann window), 16384-point FFT convolution in 1024-sample blocks; latency 5120 samples, reported for delay compensation. Zero Latency: biquad cascades. Auto Gain: minus the mean level change of the bell and shelf bands over 64 log-spaced points from 20 Hz to 20 kHz, within ±24 dB. The same settings sound the same as in Studio EQ. The GFX and VST3/CLAP interfaces draw the response over a live spectrum.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-master-eq\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 58,40\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"1.5\" opacity=\"0.35\"/><path d=\"M 6,58 C 10,44 12,40 16,40 C 22,40 24,26 28,26 C 32,26 34,40 38,40 C 44,40 46,30 52,30 L 58,30\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"42\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"26\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"31\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><path d=\"M 8,12 L 8,20 M 14,8 L 14,20 M 20,14 L 20,20\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.5\"/></svg>",
     "beta": true
+  },
+  "ambi_encoder": {
+    "card_desc": "Mono or Stereo into First-Order Ambisonics",
+    "keywords": "ambisonics ambix foa first order encoder b-format 360 vr youtube immersive spatial panner azimuth elevation acn sn3d",
+    "slider_desc": [
+      "Mono sums the two inputs into one source; Stereo places the left and right inputs as two sources",
+      "Direction of the source around the listener: 0 in front, 90 right, 180 behind, -90 left",
+      "Height of the source: -90 straight below, 0 at ear level, 90 straight overhead",
+      "In Stereo, the angle between the left and right inputs (60 is the front pair)",
+      "Makes the source less directional, up to an all-around sound, at the same loudness",
+      "Output level"
+    ],
+    "uses": [
+      "Place mono and stereo sources in a 360 video or VR mix",
+      "Build a first-order Ambisonics scene to play on headphones with Ambi Binaural",
+      "Turn a stereo ambience into a soft sound field all around the listener",
+      "Feed AmbiX tools and players that read ACN/SN3D"
+    ],
+    "properties": "Output: first-order Ambisonics in AmbiX, ACN channel order (W Y Z X on pins 1 to 4) with SN3D normalisation, as YouTube 360, the IEM Plug-in Suite and SPARTA read it. A source at azimuth a (negative to the left) and elevation e is the plane wave W = 1, Y = sin(-a) cos(e), Z = sin(e), X = cos(-a) cos(e). Spread scales Y, Z and X and raises the whole signal so the N3D energy of the plane wave stays the same. The gains glide over about 20 ms. No latency. Four output pins: in REAPER set the track to 4 channels. The player on this site plays pins 1 and 2 only (W and Y).",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-encoder\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"2\" opacity=\"0.5\"/><ellipse cx=\"32\" cy=\"32\" rx=\"22\" ry=\"8\" fill=\"none\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-encoder)\"/><circle cx=\"46\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-encoder)\"/><path d=\"M36,28 L43,21\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>",
+    "beta": true
+  },
+  "ambi_binaural": {
+    "card_desc": "First-Order Ambisonics on Headphones",
+    "keywords": "ambisonics ambix foa first order decoder binaural headphones 360 vr youtube immersive spatial virtual speakers max-re head shadow",
+    "slider_desc": [
+      "Basic gives the full first-order sound field; max-rE gives a sharper image with smaller side lobes",
+      "Diameter of the listener's head: sets the time difference between the ears",
+      "Early reflections that place the sound outside the head",
+      "Output level"
+    ],
+    "uses": [
+      "Listen to an Ambisonics mix or a 360 video soundtrack on headphones",
+      "Check a scene made with Ambi Encoder without a speaker array",
+      "Play AmbiX recordings from first-order microphones on headphones",
+      "Monitor the sound field while you rotate or move sources"
+    ],
+    "properties": "Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Signal chain: Sampling Decoder to Eight Virtual Speakers on the Corners of a Cube (Basic or max-rE; the feeds of a plane wave sum to W, so the low end is as loud as a source at 1 m in Binaural Panner) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data: front and back are less certain than with a measured HRTF. No latency. In REAPER put it on a 4-channel track; it writes Left and Right on pins 1 and 2.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-binaural\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"34\" r=\"8\" fill=\"url(#icon-ambi-binaural)\"/><path d=\"M32,26 L32,22\" stroke=\"url(#icon-ambi-binaural)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"48\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"16\" cy=\"50\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"48\" cy=\"50\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"32\" cy=\"34\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-binaural)\" stroke-width=\"1.5\" opacity=\"0.4\"/></svg>",
+    "beta": true
   }
 }

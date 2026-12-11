@@ -8,6 +8,28 @@
     {"symbol": "amount", "name": "Amount", "min": 0, "max": 100, "def": 0}
    ]
   },
+  "ambi_binaural": {
+   "clap": "tech.nulljsfx.ambi_binaural", "name": "Ambi Binaural",
+   "states": [],
+   "params": [
+    {"symbol": "decoder", "name": "Decoder", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["BASIC", "MAX-RE"]},
+    {"symbol": "head_size", "name": "Head Size", "min": 14, "max": 20, "def": 17.5},
+    {"symbol": "room", "name": "Room", "min": 0, "max": 100, "def": 20, "int": true},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "ambi_encoder": {
+   "clap": "tech.nulljsfx.ambi_encoder", "name": "Ambi Encoder",
+   "states": [],
+   "params": [
+    {"symbol": "input", "name": "Input", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["MONO", "STEREO"]},
+    {"symbol": "azimuth", "name": "Azimuth", "min": -180, "max": 180, "def": 0, "int": true},
+    {"symbol": "elevation", "name": "Elevation", "min": -90, "max": 90, "def": 0, "int": true},
+    {"symbol": "width", "name": "Width", "min": 0, "max": 180, "def": 60, "int": true},
+    {"symbol": "spread", "name": "Spread", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
   "amp_simulator": {
    "clap": "tech.nulljsfx.amp_simulator", "name": "Amp Simulator",
    "states": [],

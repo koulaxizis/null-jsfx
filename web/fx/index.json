@@ -1234,6 +1234,34 @@
    "bytes": 63672
   },
   {
+   "id": "ambi_binaural",
+   "name": "Ambi Binaural",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order decoder binaural headphones 360 vr immersive spatial head shadow gui",
+   "gfx": [
+    480,
+    344
+   ],
+   "ins": 4,
+   "outs": 2,
+   "sliders": 4,
+   "bytes": 91426
+  },
+  {
+   "id": "ambi_encoder",
+   "name": "Ambi Encoder",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order encoder panner 360 vr immersive spatial azimuth elevation b-format gui",
+   "gfx": [
+    480,
+    344
+   ],
+   "ins": 2,
+   "outs": 4,
+   "sliders": 6,
+   "bytes": 55771
+  },
+  {
    "id": "amp_simulator",
    "name": "Amp Simulator",
    "category": "Advanced",
