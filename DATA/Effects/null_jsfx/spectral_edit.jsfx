@@ -1,0 +1,237 @@
+desc:NULL Spectral Edit
+author: Christos Koulaxizis
+tags: spectral edit spectrogram repair fft remove noise cough squeak take fx item rectangle oros studio
+//category: Advanced
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+slider1:100<0,200,1>Amount (%)
+slider2:1<0,1,1{Off,On}>Edits
+slider3:0<0,1,1{Source (Item),Project}>Time Base
+slider4:0<-86400,86400,0.000001>-Item Position (s)
+slider5:0<0,86400,0.000001>-Start Offset (s)
+slider6:1<0.01,100,0.000001>-Playrate
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // play and seek keep the state, as in the VST3/CLAP
+  // Spectral editing as in orOS Studio (studio/spectral.js 1.0.0): a list of edits, each a
+  // rectangle of time and frequency {a..b s, lo..hi Hz, g dB} with soft edges (10 ms in time,
+  // a sixth of an octave each way in frequency, smoothstep), turns that part of the sound up or
+  // down. The list comes from the GFX, the VST3/CLAP window or orOS Studio and is saved in
+  // @serialize; the plain plugin plays it.
+  // Time: an edit's times are seconds of the source file. As a take FX the plugin maps REAPER's
+  // play position to them with the item's anchor (the three hidden sliders: item position,
+  // start offset, playrate), which orOS Studio and the "Follow items" action write; with Time
+  // Base = Project they are project seconds. Frames (Hann 2048, hop 512, 4x overlap-add divided
+  // by 1.5) start where the item's sample index is a multiple of 512, so the result never
+  // depends on where playback started. A frame is computed only near an edit; every output
+  // sample covered by four computed frames is the edited sound, every other sample is the input
+  // itself, 2047 samples late (bit for bit). After a seek or a loop jump the first 2047 samples
+  // pass unedited. The delay is reported to REAPER.
+  N = 2048; H = N / 4; NB = N / 2 + 1; MAXE = 256;
+  EDGE_T = 0.01; LNE = log(2) / 6;
+  se_fft = 0;                        // 2N slots, aligned so it never crosses 65536
+  se_win = 2 * N;
+  se_il = se_win + N; se_ir = se_il + N;
+  se_ol = se_ir + N; se_or = se_ol + N;
+  se_db = se_or + N;                 // gain per bin (dB) of the frame being computed
+  se_lnf = se_db + NB;               // ln of each bin's frequency (at least 1 Hz)
+  se_ed = se_lnf + NB;               // the edits, 5 values each: a, b, lo, hi, g
+  freembuf(se_ed + 5 * MAXE);
+  // the edits arrive in @serialize after the first @init and stay when @init runs again
+  !se_ready ? (
+    se_ne = 0;
+    memset(se_ed, 0, 5 * MAXE);
+    se_ready = 1;
+  );
+  memset(se_win, 0, se_ed - se_win);
+  se_i = 0;
+  loop(N, se_win[se_i] = 0.5 - 0.5 * cos(2 * $pi * se_i / N); se_i += 1);
+  se_i = 0;
+  loop(NB, se_lnf[se_i] = log(max(1, se_i * srate / N)); se_i += 1);
+  se_ip = 0; se_op = 0;
+  se_trk = 0; se_v = 0; se_rs = 0;
+  se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
+  pdc_bot_ch = 0;
+  pdc_top_ch = 2;
+  pdc_delay = N - 1;
+
+  function se_smooth(x)
+  (
+    x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  );
+
+  // whether any edit reaches the frame centred at tc (s): its time span with the soft edge and
+  // one frame of margin each way
+  function se_near(tc) local(i, e, pad, on)
+  (
+    on = 0; i = 0;
+    pad = EDGE_T + N * se_rate / srate;
+    loop(se_ne,
+      e = se_ed + 5 * i;
+      e[3] > e[2] && e[1] > e[0] && e[4] != 0 && tc > e[0] - pad && tc < e[1] + pad ? on = 1;
+      i += 1;
+    );
+    on;
+  );
+
+  // the gain of every bin (dB) at the frame centre tc: the edits add, each weighted by its soft
+  // edges in time and in log frequency
+  function se_gains(tc) local(i, e, wt, lo, hi, la, lb, k0, k1, k, wf)
+  (
+    memset(se_db, 0, NB);
+    i = 0;
+    loop(se_ne,
+      e = se_ed + 5 * i;
+      e[3] > e[2] && e[1] > e[0] && e[4] != 0 ? (
+        wt = se_smooth((tc - (e[0] - EDGE_T)) / EDGE_T) * se_smooth(((e[1] + EDGE_T) - tc) / EDGE_T);
+        wt > 0 ? (
+          lo = max(1, e[2]); hi = max(lo, e[3]);
+          la = log(lo) - LNE; lb = log(hi) + LNE;
+          k0 = max(0, floor(exp(la) * N / srate));
+          k1 = min(NB - 1, ceil(exp(lb) * N / srate));
+          k = k0;
+          loop(k1 - k0 + 1,
+            wf = se_smooth((se_lnf[k] - la) / LNE) * se_smooth((lb - se_lnf[k]) / LNE);
+            se_db[k] += e[4] * se_amt * wt * wf;
+            k += 1;
+          );
+        );
+      );
+      i += 1;
+    );
+  );
+
+  // one frame of one channel: the last N samples, windowed, through the gains, overlap-added
+  function se_chan(inb, outb) local(i, g)
+  (
+    i = 0;
+    loop(N,
+      se_fft[2 * i] = inb[(se_ip + i) % N] * se_win[i];
+      se_fft[2 * i + 1] = 0;
+      i += 1;
+    );
+    fft(se_fft, N);
+    fft_permute(se_fft, N);
+    i = 0;
+    loop(NB,
+      se_db[i] != 0 ? (
+        g = 10 ^ (se_db[i] / 20);
+        se_fft[2 * i] *= g; se_fft[2 * i + 1] *= g;
+        i > 0 && i < N / 2 ? (
+          se_fft[2 * (N - i)] *= g; se_fft[2 * (N - i) + 1] *= g;
+        );
+      );
+      i += 1;
+    );
+    fft_ipermute(se_fft, N);
+    ifft(se_fft, N);
+    i = 0;
+    loop(N,
+      // synthesis window: Hann squared overlap-adds to 1.5 at 4x
+      outb[(se_op + i) % N] += se_fft[2 * i] * se_win[i] / (N * 1.5);
+      i += 1;
+    );
+  );
+
+  // a new start: forget the frames, keep the input (the dry delay goes on without a gap)
+  function se_restart(v)
+  (
+    memset(se_ol, 0, 2 * N);
+    se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
+    se_v = v; se_rs = v; se_trk = 1;
+  );
+
+@slider
+  se_amt = slider1 / 100;
+  se_on = slider2 >= 0.5;
+  se_tb = slider3 >= 0.5;
+  se_rate = se_tb ? 1 : max(0.01, slider6);
+
+@block
+  // the item's sample index of the next sample, from the play position
+  se_play = play_state == 1 || play_state == 5;
+  se_play ? (
+    se_t = se_tb ? play_position : (play_position - slider4) * se_rate + slider5;
+    se_vx = floor(se_t * srate / se_rate + 0.5);
+    !se_trk || abs(se_vx - se_v) > 1 ? se_restart(se_vx);
+  ) : (
+    se_trk = 0;
+  );
+
+@sample
+  se_il[se_ip] = spl0;
+  se_ir[se_ip] = spl1;
+  se_ip += 1; se_ip >= N ? se_ip = 0;
+  se_dl = se_il[se_ip];
+  se_dr = se_ir[se_ip];
+  se_trk ? (
+    se_v += 1;
+    se_v - floor(se_v / H) * H == 0 ? (
+      // the frame of samples se_v - N .. se_v - 1 is complete
+      se_st = se_v - N;
+      se_f3 = se_f2; se_f2 = se_f1; se_f1 = se_f0;
+      se_f0 = se_st >= se_rs && se_on && se_amt > 0 && se_ne > 0 && se_near((se_st + N / 2) * se_rate / srate);
+      se_f0 ? (
+        se_gains((se_st + N / 2) * se_rate / srate);
+        se_chan(se_il, se_ol);
+        se_chan(se_ir, se_or);
+      );
+      se_full = se_f0 && se_f1 && se_f2 && se_f3;
+    );
+  ) : (
+    se_full = 0;
+  );
+  se_wl = se_ol[se_op]; se_ol[se_op] = 0;
+  se_wr = se_or[se_op]; se_or[se_op] = 0;
+  se_op += 1; se_op >= N ? se_op = 0;
+  se_full ? (
+    spl0 = se_wl;
+    spl1 = se_wr;
+  ) : (
+    spl0 = se_dl;
+    spl1 = se_dr;
+  );
+
+@serialize
+  // the edits, single precision as REAPER stores it: a mark (1313), the version (1), the count,
+  // then per edit a and b as whole seconds plus the fraction (exact to the sample past six
+  // minutes), lo (Hz), hi (Hz), g (dB). An older state (no mark) changes nothing.
+  file_avail(0) >= 0 ? (
+    s_mark = s_ver = s_n = 0;
+    file_var(0, s_mark);
+    s_mark == 1313 ? (
+      file_var(0, s_ver); file_var(0, s_n);
+      s_ver == 1 ? (
+        s_n = max(0, min(MAXE, floor(s_n + 0.5)));
+        s_i = 0;
+        loop(s_n,
+          s_e = se_ed + 5 * s_i;
+          file_var(0, s_w); file_var(0, s_f); s_e[0] = s_w + s_f;
+          file_var(0, s_w); file_var(0, s_f); s_e[1] = s_w + s_f;
+          file_var(0, s_w); s_e[2] = s_w;
+          file_var(0, s_w); s_e[3] = s_w;
+          file_var(0, s_w); s_e[4] = s_w;
+          s_i += 1;
+        );
+        se_ne = s_n; se_ready = 1;
+      );
+    );
+  ) : (
+    s_mark = 1313; s_ver = 1; s_n = se_ne;
+    file_var(0, s_mark); file_var(0, s_ver); file_var(0, s_n);
+    s_i = 0;
+    loop(s_n,
+      s_e = se_ed + 5 * s_i;
+      s_w = floor(s_e[0]); s_f = s_e[0] - s_w; file_var(0, s_w); file_var(0, s_f);
+      s_w = floor(s_e[1]); s_f = s_e[1] - s_w; file_var(0, s_w); file_var(0, s_f);
+      s_w = s_e[2]; file_var(0, s_w);
+      s_w = s_e[3]; file_var(0, s_w);
+      s_w = s_e[4]; file_var(0, s_w);
+      s_i += 1;
+    );
+  );
