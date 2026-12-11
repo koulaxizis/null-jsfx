@@ -17,7 +17,7 @@
       sliderAutomate: function (mask) { owner.changed |= mask; if (owner.onAutomate) owner.onAutomate(mask); return 0; },
       sliderShow: function (mask) { return mask; },
       // files: owner.files[handle] = { channels, srate, data: Float64Array (interleaved), pos }
-      fileOpen: function (h) { return owner.openFile(h); },
+      fileOpen: function (h, sl) { return owner.openFile(h, sl); },
       fileClose: function (h) { if (owner.open[h]) delete owner.open[h]; return 0; },
       fileAvail: function (h) {
         if (h === 0 && owner.ser) return owner.ser.write ? -1 : owner.ser.data.length - owner.ser.pos; // as in REAPER's @serialize
@@ -115,12 +115,18 @@
     for (var k in files) this.files[k] = files[k];
     this.mustInit = true;
   };
-  // file sliders: the value is an index into the folder's file list; the host resolves it
-  Effect.prototype.openFile = function (h) {
+  // file sliders: the value is an index into the folder's file list; the host resolves it and
+  // hands the file over as files["slider" + N]. file_open(sliderN) passes N (sl) and opens that
+  // file; file_open("path") or file_open(#str) opens files[path] (a path the host knows, e.g.
+  // Sample Keys' "null_jsfx_keys/studio/audio/x.wav", byte for byte as the string holds it);
+  // file_open(N) the filename:N line's files[N]
+  Effect.prototype.openFile = function (h, sl) {
     var key = this.inst.str ? this.inst.str.get(h) : "";
-    var src = this.files[key] || this.files[h];
-    if (!src) {
-      // a slider number (file_open(sliderN)) picks the file chosen on that slider
+    var src = sl ? this.files["slider" + sl] : null;
+    if (!src && !sl) src = this.files[key] || this.files[h];
+    if (!src && !sl && !key && !(this.FX.filenames && this.FX.filenames[h] != null)) {
+      // a slider's value passed on (h = slider1; file_open(h)) picks the file chosen on the
+      // first file slider; never a missing filename:N file or a path
       var s = this.FX.sliders.filter(function (x) { return x.path; })[0];
       src = s ? this.files["slider" + s.i] : null;
     }

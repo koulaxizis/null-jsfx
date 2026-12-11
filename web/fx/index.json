@@ -1357,7 +1357,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 69429
+   "bytes": 69432
   },
   {
    "id": "downmix_check",
@@ -1539,7 +1539,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 86663
+   "bytes": 86667
   },
   {
    "id": "null_test",
@@ -2101,7 +2101,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 84431
+   "bytes": 84434
   },
   {
    "id": "keys",
@@ -2219,15 +2219,15 @@
    "id": "sample_keys",
    "name": "Sample Keys",
    "category": "Instruments",
-   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi gui",
+   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz gui",
    "gfx": [
     640,
     420
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 104181
+   "sliders": 13,
+   "bytes": 141455
   },
   {
    "id": "sampler",
@@ -2241,7 +2241,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 118056
+   "bytes": 118059
   },
   {
    "id": "string_ensemble",
@@ -2269,7 +2269,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 48,
-   "bytes": 263067
+   "bytes": 263071
   },
   {
    "id": "wind",

@@ -134,7 +134,7 @@ return (t7 >= 0 && t7 < 65536 ? (M0[t7] = 0) : MEM.w(t7, 0));
 function f9_load_sample() {
 var t8, t9, t10;
 (V[87] = 0);
-(V[83] = R.d(H.fileOpen(V[81])));
+(V[83] = R.d(H.fileOpen(V[81], 1)));
 if (R.t(((V[83] >= 0) ? 1 : 0))) {
 (V[84] = (V[85] = 0));
 (H.fileRiff(V[83]), V[84] = H.riffCh, V[85] = H.riffSr, 1);
