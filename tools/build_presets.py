@@ -88,14 +88,23 @@ def file_sliders(stem):
     return {int(m.group(1)) - 1 for m in re.finditer(r"^slider(\d+):/", text, re.M)}
 
 
+# sliders that belong to the project rather than to a sound (4.3): Spectral Edit's time base, the
+# item anchor that orOS Studio and the "Follow items" action write, and its listening aid
+KEPT_NAMES = {
+    "spectral_edit": ("Time Base", "Item Position (s)", "Start Offset (s)", "Playrate", "Solo Edit"),
+}
+
+
 def kept_sliders(stem):
     """The file sliders plus their switches: indices (from 0) of the sliders named
-    "Use <name of a file slider>" (4.2). Presets, A/B, undo and the dice leave all of them alone."""
+    "Use <name of a file slider>" (4.2), and the sliders KEPT_NAMES lists (4.3). Presets, A/B,
+    undo and the dice leave all of them alone."""
     text = (PLUGINS / f"{stem}.jsfx").read_text(encoding="utf-8")
     names = {m.group(1).strip() for m in re.finditer(r"^slider\d+:/[^:\n]*:[^:\n]*:-?(.+)$", text, re.M)}
     keep = set(file_sliders(stem))
     for m in re.finditer(r"^slider(\d+):[^>\n]*>-?(.+)$", text, re.M):
-        if any(m.group(2).strip() == f"Use {n}" for n in names):
+        name = m.group(2).strip()
+        if any(name == f"Use {n}" for n in names) or name in KEPT_NAMES.get(stem, ()):
             keep.add(int(m.group(1)) - 1)
     return keep
 

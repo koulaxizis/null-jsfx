@@ -1737,6 +1737,15 @@
    {"slider":9,"name":"Output","label":"Output (dB)","symbol":"output","param":8,"unit":"dB","min":-12,"max":12,"def":0,"step":0.1},
    {"slider":10,"name":"Listen","label":"Listen","symbol":"listen","param":9,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Output","Delta"]}
   ]},
+  "spectral_edit": {"name":"Spectral Edit","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Spectral Edit","path":"null_jsfx/spectral_edit.jsfx","gfx":"null_jsfx/gfx/spectral_edit_gfx.jsfx","serialize":true},"clap":{"id":"tech.nulljsfx.spectral_edit","reaper":"CLAP: Spectral Edit (NULL JSFX)"},"vst3":{"file":"null_jsfx_spectral_edit.vst3","reaper":"VST3: Spectral Edit (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/spectral_edit","states":["edits"], "sliders": [
+   {"slider":1,"name":"Amount","label":"Amount (%)","symbol":"amount","param":0,"unit":"%","min":0,"max":200,"def":100,"step":1},
+   {"slider":2,"name":"Edits","label":"Edits","symbol":"edits","param":1,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Off","On"]},
+   {"slider":3,"name":"Time Base","label":"Time Base","symbol":"time_base","param":2,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Source (Item)","Project"]},
+   {"slider":4,"name":"Item Position","label":"Item Position (s)","symbol":"item_position","param":3,"unit":"s","min":-86400,"max":86400,"def":0,"step":0.000001,"hidden":true},
+   {"slider":5,"name":"Start Offset","label":"Start Offset (s)","symbol":"start_offset","param":4,"unit":"s","min":0,"max":86400,"def":0,"step":0.000001,"hidden":true},
+   {"slider":6,"name":"Playrate","label":"Playrate","symbol":"playrate","param":5,"unit":"","min":0.01,"max":100,"def":1,"step":0.000001,"hidden":true},
+   {"slider":7,"name":"Solo Edit","label":"Solo Edit","symbol":"solo_edit","param":6,"unit":"","min":0,"max":256,"def":0,"step":1}
+  ]},
   "spectral_freeze": {"name":"Spectral Freeze","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Spectral Freeze","path":"null_jsfx/spectral_freeze.jsfx","gfx":"null_jsfx/gfx/spectral_freeze_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.spectral_freeze","reaper":"CLAP: Spectral Freeze (NULL JSFX)"},"vst3":{"file":"null_jsfx_spectral_freeze.vst3","reaper":"VST3: Spectral Freeze (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/spectral_freeze","states":[], "sliders": [
    {"slider":1,"name":"Freeze","label":"Freeze","symbol":"freeze","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Frozen"]},
    {"slider":2,"name":"Fade","label":"Fade (ms)","symbol":"fade","param":1,"unit":"ms","min":10,"max":3000,"def":300,"step":1},

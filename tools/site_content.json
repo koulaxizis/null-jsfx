@@ -3456,6 +3456,29 @@
     "properties": "The key (track channels 3/4, summed to mono) runs through 32 fourth-order band passes, a third of an octave apart from 30 Hz to 18 kHz; each band's level follows with Attack and Release. Every 16 samples, where a band is above Threshold, its excess (up to Amount × 24 dB) sets the cut of a Q 3 bell on the same band of the track; the bells overlap, so each cuts 0.43 of its band's amount and together they cut about the amount. Bells at 0 dB pass the signal unchanged. Stereo, mid or side; Mix and Output; Listen Delta plays dry minus ducked. Zero latency. In the Rack, the key is the Rack's dry input.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-spectral-ducker\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,52 L 58,52\" fill=\"none\" stroke=\"url(#icon-spectral-ducker)\" stroke-width=\"1.5\" opacity=\"0.35\"/><path d=\"M 10,52 L 10,30 M 16,52 L 16,22 M 22,52 L 22,34 M 28,52 L 28,44 M 34,52 L 34,46 M 40,52 L 40,28 M 46,52 L 46,24 M 52,52 L 52,36\" fill=\"none\" stroke=\"url(#icon-spectral-ducker)\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M 6,14 L 24,14 C 28,14 28,26 32,26 C 36,26 36,14 40,14 L 58,14\" fill=\"none\" stroke=\"url(#icon-spectral-ducker)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
   },
+  "spectral_edit": {
+    "card_desc": "Draw on the Spectrogram to Fix a Sound",
+    "keywords": "spectral edit spectrogram repair spectral editor remove cough squeak click chair creak phone ring noise fft rectangle take fx item audio restoration dialogue cleanup oros studio",
+    "slider_desc": [
+      "How much of every edit's gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB.",
+      "On plays the edits; Off plays the input itself (delayed by the latency), to compare.",
+      "Item: an edit's times are seconds of the item's source file, so it stays on the sound when the item moves (as a take FX, with the Follow items action or orOS Studio). Project: they are project seconds (on a track).",
+      "Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio.",
+      "Hidden: the item's start offset into its source, in seconds.",
+      "Hidden: the item's playrate.",
+      "Off, or one edit's number: only what that edit covers plays (a soft-edged mask, whatever its gain), the rest is silent. A listening aid."
+    ],
+    "uses": [
+      "Take out a cough, a chair creak, a phone ring or a squeak from a dialogue or a vocal take",
+      "Tame one harsh note, a string squeak or a hum burst without touching the rest",
+      "Lift a buried detail: a few dB more in one place of the spectrum, for a moment",
+      "Hear exactly what a rectangle covers with Solo Edit before you cut it",
+      "The same edits in orOS Studio and in REAPER: they are kept with the plugin"
+    ],
+    "properties": "Edits are rectangles of time and frequency, each with a gain in dB (-60 to +24), up to 256, kept in the plugin's saved state. Input → 2048-point FFT, Hann window, 4x overlap (frames start where the item's sample index is a multiple of 512, so the result never depends on where playback started) → each bin's gain is the sum of the edits that cover it, each with a soft 10 ms edge in time and a sixth-of-an-octave edge in frequency, times Amount → inverse FFT and overlap-add. Frames are computed only near an edit; everywhere else the output is the input itself, 2047 samples late, bit for bit. The edits play only while the transport plays. Latency 2047 samples, reported to the host. The same algorithm as orOS Studio's spectral editor. The GFX and VST3/CLAP versions draw the spectrogram as it plays: drag to draw an edit, drag it to move or stretch it, the wheel changes its gain, right-click deletes it.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-spectral_edit\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 8,12 L 8,52 M 16,18 L 16,52 M 24,10 L 24,52 M 32,22 L 32,52 M 40,14 L 40,52 M 48,20 L 48,52 M 56,16 L 56,52\" stroke=\"url(#icon-spectral_edit)\" stroke-width=\"2.5\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/><rect x=\"20\" y=\"24\" width=\"24\" height=\"16\" rx=\"2\" stroke=\"url(#icon-spectral_edit)\" stroke-width=\"2.5\" fill=\"none\"/></svg>"
+  },
   "spectral_freeze": {
     "card_desc": "FFT Spectrum Freeze",
     "keywords": "spectral freeze fft sustain drone infinite hold pad ambient snapshot",

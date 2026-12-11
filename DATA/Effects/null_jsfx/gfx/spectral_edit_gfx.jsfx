@@ -1,0 +1,559 @@
+desc:NULL Spectral Edit GFX
+author: Christos Koulaxizis
+tags: spectral edit spectrogram repair fft remove noise cough squeak take fx item rectangle oros studio gui
+//category: Advanced
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:100<0,200,1>-Amount (%)
+slider2:1<0,1,1{Off,On}>-Edits
+slider3:0<0,1,1{Source (Item),Project}>-Time Base
+slider4:0<-86400,86400,0.000001>-Item Position (s)
+slider5:0<0,86400,0.000001>-Start Offset (s)
+slider6:1<0.01,100,0.000001>-Playrate
+slider7:0<0,256,1>-Solo Edit
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // play and seek keep the state, as in the VST3/CLAP
+  // NULL Spectral Edit (../spectral_edit.jsfx) with its own interface: same audio code, plus @gfx
+  // and a spectrogram meter that only reads the input.
+  // Spectral editing as in orOS Studio (studio/spectral.js 1.0.0): a list of edits, each a
+  // rectangle of time and frequency {a..b s, lo..hi Hz, g dB} with soft edges (10 ms in time,
+  // a sixth of an octave each way in frequency, smoothstep), turns that part of the sound up or
+  // down. The list comes from the GFX, the VST3/CLAP window or orOS Studio and is saved in
+  // @serialize; the plain plugin plays it.
+  // Time: an edit's times are seconds of the source file. As a take FX the plugin maps REAPER's
+  // play position to them with the item's anchor (the three hidden sliders: item position,
+  // start offset, playrate), which orOS Studio and the "Follow items" action write; with Time
+  // Base = Project they are project seconds. Frames (Hann 2048, hop 512, 4x overlap-add divided
+  // by 1.5) start where the item's sample index is a multiple of 512, so the result never
+  // depends on where playback started. A frame is computed only near an edit; every output
+  // sample covered by four computed frames is the edited sound, every other sample is the input
+  // itself, 2047 samples late (bit for bit). After a seek or a loop jump the first 2047 samples
+  // pass unedited. The delay is reported to REAPER. Solo Edit n plays only what edit n covers
+  // (its soft-edged rectangle as a mask, whatever its gain): a listening aid, silent elsewhere.
+  N = 2048; H = N / 4; NB = N / 2 + 1; MAXE = 256;
+  EDGE_T = 0.01; LNE = log(2) / 6;
+  se_fft = 0;                        // 2N slots, aligned so it never crosses 65536
+  se_win = 2 * N;
+  se_il = se_win + N; se_ir = se_il + N;
+  se_ol = se_ir + N; se_or = se_ol + N;
+  se_db = se_or + N;                 // gain per bin (dB) of the frame being computed
+  se_lnf = se_db + NB;               // ln of each bin's frequency (at least 1 Hz)
+  se_ed = se_lnf + NB;               // the edits, 5 values each: a, b, lo, hi, g
+  freembuf(se_ed + 5 * MAXE);
+  // the edits arrive in @serialize after the first @init and stay when @init runs again
+  !se_ready ? (
+    se_ne = 0;
+    memset(se_ed, 0, 5 * MAXE);
+    se_ready = 1;
+  );
+  memset(se_win, 0, se_ed - se_win);
+  se_i = 0;
+  loop(N, se_win[se_i] = 0.5 - 0.5 * cos(2 * $pi * se_i / N); se_i += 1);
+  se_i = 0;
+  loop(NB, se_lnf[se_i] = log(max(1, se_i * srate / N)); se_i += 1);
+  se_ip = 0; se_op = 0;
+  se_trk = 0; se_v = 0; se_rs = 0;
+  se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
+  pdc_bot_ch = 0;
+  pdc_top_ch = 2;
+  pdc_delay = N - 1;
+
+  function se_smooth(x)
+  (
+    x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  );
+
+  // whether any edit reaches the frame centred at tc (s): its time span with the soft edge and
+  // one frame of margin each way
+  function se_near(tc) local(i, e, pad, on)
+  (
+    on = 0; i = 0;
+    pad = EDGE_T + N * se_rate / srate;
+    loop(se_ne,
+      e = se_ed + 5 * i;
+      (se_solo ? i == se_solo - 1 : e[4] != 0 && se_amt > 0) &&
+        e[3] > e[2] && e[1] > e[0] && tc > e[0] - pad && tc < e[1] + pad ? on = 1;
+      i += 1;
+    );
+    on;
+  );
+
+  // the gain of every bin (dB) at the frame centre tc: the edits add, each weighted by its soft
+  // edges in time and in log frequency; with Solo Edit, the soloed edit's weight itself (0..1)
+  function se_gains(tc) local(i, e, wt, lo, hi, la, lb, k0, k1, k, wf)
+  (
+    memset(se_db, 0, NB);
+    i = 0;
+    loop(se_ne,
+      e = se_ed + 5 * i;
+      (se_solo ? i == se_solo - 1 : e[4] != 0) && e[3] > e[2] && e[1] > e[0] ? (
+        wt = se_smooth((tc - (e[0] - EDGE_T)) / EDGE_T) * se_smooth(((e[1] + EDGE_T) - tc) / EDGE_T);
+        wt > 0 ? (
+          lo = max(1, e[2]); hi = max(lo, e[3]);
+          la = log(lo) - LNE; lb = log(hi) + LNE;
+          k0 = max(0, floor(exp(la) * N / srate));
+          k1 = min(NB - 1, ceil(exp(lb) * N / srate));
+          k = k0;
+          loop(k1 - k0 + 1,
+            wf = se_smooth((se_lnf[k] - la) / LNE) * se_smooth((lb - se_lnf[k]) / LNE);
+            se_solo ? se_db[k] = wt * wf : se_db[k] += e[4] * se_amt * wt * wf;
+            k += 1;
+          );
+        );
+      );
+      i += 1;
+    );
+  );
+
+  // one frame of one channel: the last N samples, windowed, through the gains, overlap-added
+  function se_chan(inb, outb) local(i, g)
+  (
+    i = 0;
+    loop(N,
+      se_fft[2 * i] = inb[(se_ip + i) % N] * se_win[i];
+      se_fft[2 * i + 1] = 0;
+      i += 1;
+    );
+    fft(se_fft, N);
+    fft_permute(se_fft, N);
+    i = 0;
+    loop(NB,
+      se_solo || se_db[i] != 0 ? (
+        g = se_solo ? se_db[i] : 10 ^ (se_db[i] / 20);
+        se_fft[2 * i] *= g; se_fft[2 * i + 1] *= g;
+        i > 0 && i < N / 2 ? (
+          se_fft[2 * (N - i)] *= g; se_fft[2 * (N - i) + 1] *= g;
+        );
+      );
+      i += 1;
+    );
+    fft_ipermute(se_fft, N);
+    ifft(se_fft, N);
+    i = 0;
+    loop(N,
+      // synthesis window: Hann squared overlap-adds to 1.5 at 4x
+      outb[(se_op + i) % N] += se_fft[2 * i] * se_win[i] / (N * 1.5);
+      i += 1;
+    );
+  );
+
+  // a new start: forget the frames, keep the input (the dry delay goes on without a gap)
+  function se_restart(v)
+  (
+    memset(se_ol, 0, 2 * N);
+    se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
+    se_v = v; se_rs = v; se_trk = 1;
+  );
+
+  // ---- interface (GFX only) ----
+  // the spectrogram meter: the mono input by the item's sample index, read by @gfx (1024-point
+  // frames on the same 512-sample grid), 64 log-frequency rows per column, 2048 columns kept
+  GMN = 16384; GROWS = 64; GSC = 2048;
+  gs_m = 65536 * 2;                  // meter ring (own memory, never read by the audio code)
+  gs_fft = gs_m + GMN;               // 2 * 1024 slots, inside one 65536 block
+  gs_win = gs_fft + 2048;
+  gs_col = gs_win + 1024;            // GSC columns of GROWS dB values
+  gs_tag = gs_col + GSC * GROWS;     // the frame index each column holds
+  gs_rb = gs_tag + GSC;              // first bin of each row (GROWS + 1)
+  freembuf(gs_rb + GROWS + 1);
+  memset(gs_m, 0, gs_rb + GROWS + 1 - gs_m);
+  memset(gs_tag, -1, GSC);
+  gs_i = 0;
+  loop(1024, gs_win[gs_i] = 0.5 - 0.5 * cos(2 * $pi * gs_i / 1024); gs_i += 1);
+  gs_fhi = min(20000, srate / 2);
+  gs_i = 0;
+  loop(GROWS + 1,
+    gs_rb[gs_i] = min(512, floor(30 * (gs_fhi / 30) ^ (gs_i / GROWS) * 1024 / srate + 0.5));
+    gs_i += 1;
+  );
+  gs_last = 0; gs_next = -1;
+  gs_span < 1 ? ( gs_span = 8; gs_v0 = 0; );
+  gs_sel = -1; gs_drag = 0;
+
+  function update()
+  (
+    se_amt = slider1 / 100;
+    se_on = slider2 >= 0.5;
+    se_tb = slider3 >= 0.5;
+    se_rate = se_tb ? 1 : max(0.01, slider6);
+    se_solo = floor(slider7 + 0.5);
+  );
+
+  // the view's mapping between the item's time (s), frequency (Hz) and the plot's pixels
+  function gs_tx(t) ( gs_x0 + gs_w * (t - gs_v0) / gs_span; );
+  function gs_xt(x) ( gs_v0 + gs_span * (x - gs_x0) / gs_w; );
+  function gs_fy(f) ( gs_y0 + gs_h * (1 - log(max(30, min(gs_fhi, f)) / 30) / log(gs_fhi / 30)); );
+  function gs_yf(y) ( 30 * (gs_fhi / 30) ^ (1 - max(0, min(1, (y - gs_y0) / gs_h))); );
+
+  // a changed edit list marks the project changed; deleting an edit moves Solo with it
+  function gs_changed() ( sliderchange(slider1); );
+  function gs_delete(k) local(j)
+  (
+    j = k;
+    loop(se_ne - k - 1, memcpy(se_ed + 5 * j, se_ed + 5 * (j + 1), 5); j += 1);
+    se_ne -= 1;
+    se_solo == k + 1 ? ( ng_slider_set(7, 0); update(); ) : se_solo > k + 1 ? ( ng_slider_set(7, se_solo - 1); update(); );
+    gs_sel = -1;
+    gs_changed();
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 1;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2);
+  ng_hist_init();
+  ng_dice_add(1, 0, 200, 1, 0); ng_dice_add(2, 0, 1, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 100); ng_slider_set(2, 1); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 1) ? m = 0;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "How much of every edit's gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB";
+    i == 2 ? s = "On plays the edits; Off plays the input itself (delayed by the latency), to compare";
+    i == 3 ? s = "Item: an edit's times are seconds of the item's source file, so it stays on the sound when the item moves";
+    i == 4 ? s = "Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio";
+    i == 5 ? s = "Hidden: the item's start offset into its source, in seconds";
+    i == 6 ? s = "Hidden: the item's playrate";
+    i == 7 ? s = "Off, or one edit's number: only what that edit covers plays (a soft-edged mask, whatever its gain), the";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // the item's sample index of the next sample, from the play position
+  se_play = play_state == 1 || play_state == 5;
+  se_play ? (
+    se_t = se_tb ? play_position : (play_position - slider4) * se_rate + slider5;
+    se_vx = floor(se_t * srate / se_rate + 0.5);
+    !se_trk || abs(se_vx - se_v) > 1 ? se_restart(se_vx);
+  ) : (
+    se_trk = 0;
+  );
+
+@sample
+  se_il[se_ip] = spl0;
+  se_ir[se_ip] = spl1;
+  se_ip += 1; se_ip >= N ? se_ip = 0;
+  se_dl = se_il[se_ip];
+  se_dr = se_ir[se_ip];
+  se_trk ? (
+    se_v += 1;
+    se_v - floor(se_v / H) * H == 0 ? (
+      // the frame of samples se_v - N .. se_v - 1 is complete
+      se_st = se_v - N;
+      se_f3 = se_f2; se_f2 = se_f1; se_f1 = se_f0;
+      se_f0 = se_st >= se_rs && se_on && se_ne > 0 && se_near((se_st + N / 2) * se_rate / srate);
+      se_f0 ? (
+        se_gains((se_st + N / 2) * se_rate / srate);
+        se_chan(se_il, se_ol);
+        se_chan(se_ir, se_or);
+      );
+      se_full = se_f0 && se_f1 && se_f2 && se_f3;
+    );
+  ) : (
+    se_full = 0;
+  );
+  se_wl = se_ol[se_op]; se_ol[se_op] = 0;
+  se_wr = se_or[se_op]; se_or[se_op] = 0;
+  se_op += 1; se_op >= N ? se_op = 0;
+  se_full ? (
+    spl0 = se_wl;
+    spl1 = se_wr;
+  ) : se_solo && se_on ? (
+    spl0 = 0;
+    spl1 = 0;
+  ) : (
+    spl0 = se_dl;
+    spl1 = se_dr;
+  );
+  // spectrogram meter (GFX only): the input, mono, at the item's sample index
+  se_trk ? (
+    gs_m[(se_v - 1) % GMN] = (se_il[(se_ip + N - 1) % N] + se_ir[(se_ip + N - 1) % N]) * 0.5;
+    gs_last = se_v;
+  );
+
+@serialize
+  // the edits, single precision as REAPER stores it: a mark (1313), the version (1), the count,
+  // then per edit a and b as whole seconds plus the fraction (exact to the sample past six
+  // minutes), lo (Hz), hi (Hz), g (dB). An older state (no mark) changes nothing.
+  file_avail(0) >= 0 ? (
+    s_mark = s_ver = s_n = 0;
+    file_var(0, s_mark);
+    s_mark == 1313 ? (
+      file_var(0, s_ver); file_var(0, s_n);
+      s_ver == 1 ? (
+        s_n = max(0, min(MAXE, floor(s_n + 0.5)));
+        s_i = 0;
+        loop(s_n,
+          s_e = se_ed + 5 * s_i;
+          file_var(0, s_w); file_var(0, s_f); s_e[0] = s_w + s_f;
+          file_var(0, s_w); file_var(0, s_f); s_e[1] = s_w + s_f;
+          file_var(0, s_w); s_e[2] = s_w;
+          file_var(0, s_w); s_e[3] = s_w;
+          file_var(0, s_w); s_e[4] = s_w;
+          s_i += 1;
+        );
+        se_ne = s_n; se_ready = 1;
+      );
+    );
+  ) : (
+    s_mark = 1313; s_ver = 1; s_n = se_ne;
+    file_var(0, s_mark); file_var(0, s_ver); file_var(0, s_n);
+    s_i = 0;
+    loop(s_n,
+      s_e = se_ed + 5 * s_i;
+      s_w = floor(s_e[0]); s_f = s_e[0] - s_w; file_var(0, s_w); file_var(0, s_f);
+      s_w = floor(s_e[1]); s_f = s_e[1] - s_w; file_var(0, s_w); file_var(0, s_f);
+      s_w = s_e[2]; file_var(0, s_w);
+      s_w = s_e[3]; file_var(0, s_w);
+      s_w = s_e[4]; file_var(0, s_w);
+      s_i += 1;
+    );
+  );
+
+@gfx 480 394
+  ng_knobs_begin("SPECTRAL EDIT", "ADVANCED", 480, 220, 1, 0);
+
+  // ---- spectrogram columns: every new 1024-point frame of the meter ring, at most 48 a redraw
+  gs_rate = se_rate;
+  gs_next < 0 || gs_next * 512 > gs_last || gs_next * 512 + GMN < gs_last ?
+    gs_next = max(ceil(se_rs / 512), floor((gs_last - 1024) / 512) - 64);
+  gs_k = 0;
+  while (gs_k < 48 && gs_next * 512 + 1024 <= gs_last) (
+    gs_next * 512 >= se_rs && gs_next * 512 + GMN > gs_last ? (
+      gs_i = 0;
+      loop(1024,
+        gs_fft[2 * gs_i] = gs_m[(gs_next * 512 + gs_i) % GMN] * gs_win[gs_i];
+        gs_fft[2 * gs_i + 1] = 0;
+        gs_i += 1;
+      );
+      fft(gs_fft, 1024);
+      fft_permute(gs_fft, 1024);
+      gs_c = gs_col + (gs_next % GSC) * GROWS;
+      gs_r = 0;
+      loop(GROWS,
+        gs_mx = 0;
+        gs_b = gs_rb[gs_r];
+        loop(max(1, gs_rb[gs_r + 1] - gs_rb[gs_r]),
+          gs_mx = max(gs_mx, gs_fft[2 * gs_b] * gs_fft[2 * gs_b] + gs_fft[2 * gs_b + 1] * gs_fft[2 * gs_b + 1]);
+          gs_b += 1;
+        );
+        gs_c[gs_r] = 10 * log10(max(gs_mx, 0.0000000001)) - 20 * log10(256);
+        gs_r += 1;
+      );
+      gs_tag[gs_next % GSC] = gs_next;
+    );
+    gs_next += 1;
+    gs_k += 1;
+  );
+
+  // ---- the view: a window of the item's time (s) that follows what is heard while playing
+  ng_plot(ng_vx + 30, ng_vy + 16, ng_vw - 32, ng_vh - 30);
+  gs_x0 = ng_px; gs_y0 = ng_py; gs_w = ng_pw; gs_h = ng_ph;
+  gs_play = se_trk ? (se_v - N) * gs_rate / srate : -1;
+  se_trk && (gs_play < gs_v0 || gs_play > gs_v0 + 0.9 * gs_span) ? gs_v0 = gs_play - 0.1 * gs_span;
+
+  // spectrogram: 134 columns, the frame nearest each column's time, -96..-12 dB from the
+  // background to silver; quiet cells are not drawn
+  gs_nc = 134; gs_cw = gs_w / gs_nc; gs_rh = gs_h / GROWS;
+  gs_j = 0;
+  loop(gs_nc,
+    gs_f = floor((gs_v0 + (gs_j + 0.5) * gs_span / gs_nc) * srate / gs_rate / 512 - 1 + 0.5);
+    gs_f >= 0 && gs_tag[gs_f % GSC] == gs_f ? (
+      gs_c = gs_col + (gs_f % GSC) * GROWS;
+      gs_r = 0;
+      loop(GROWS,
+        gs_l = (gs_c[gs_r] + 96) / 84;
+        gs_l > 0.06 ? (
+          gfx_r = gfx_g = gfx_b = 0.11 + 0.66 * min(1, gs_l) ^ 1.6;
+          gfx_a = 1;
+          gfx_rect(gs_x0 + gs_j * gs_cw, gs_y0 + gs_h - (gs_r + 1) * gs_rh, ceil(gs_cw), ceil(gs_rh));
+        );
+        gs_r += 1;
+      );
+    );
+    gs_j += 1;
+  );
+
+  // axes: frequencies on the left, seconds of the item below
+  ng_font(4, 8, 0);
+  ng_col(NG_MUTED, 1);
+  gs_ft = 100; gfx_x = 0;
+  loop(3,
+    gs_yy = gs_fy(gs_ft);
+    ng_col(NG_BORDER, 1); gfx_line(gs_x0, gs_yy, gs_x0 + gs_w, gs_yy);
+    ng_col(NG_MUTED, 1);
+    ng_ptxt(gs_ft == 100 ? "100" : gs_ft == 1000 ? "1k" : "10k", gs_x0 - 6 * ng_s, gs_yy, 2);
+    gs_ft *= 10;
+  );
+  gs_st = gs_span <= 3 ? 0.5 : gs_span <= 8 ? 1 : gs_span <= 20 ? 2 : 5;
+  gs_t = ceil(gs_v0 / gs_st) * gs_st;
+  while (gs_t <= gs_v0 + gs_span) (
+    gs_xx = gs_tx(gs_t);
+    ng_col(NG_BORDER, 1); gfx_line(gs_xx, gs_y0, gs_xx, gs_y0 + gs_h);
+    ng_col(NG_MUTED, 1);
+    sprintf(#gs_lab, gs_st < 1 ? "%.1f" : "%d", gs_t);
+    ng_ptxt(#gs_lab, gs_xx, gs_y0 + gs_h + 8 * ng_s, 1);
+    gs_t += gs_st;
+  );
+
+  // the edits: a dark veil where they cut, a light one where they boost, a silver outline
+  gs_hov = -1; gs_edge = 0;
+  gs_in = mouse_x >= gs_x0 && mouse_x < gs_x0 + gs_w && mouse_y >= gs_y0 && mouse_y < gs_y0 + gs_h;
+  gs_i = 0;
+  loop(se_ne,
+    gs_e = se_ed + 5 * gs_i;
+    gs_ax = max(gs_x0, gs_tx(gs_e[0])); gs_bx = min(gs_x0 + gs_w, gs_tx(gs_e[1]));
+    gs_hy = gs_fy(gs_e[3]); gs_ly = gs_fy(gs_e[2]);
+    gs_bx > gs_ax ? (
+      gs_e[4] < 0 ? ( gfx_set(0, 0, 0, min(0.75, -gs_e[4] / 60)); ) : ( gfx_set(1, 1, 1, min(0.35, gs_e[4] / 40)); );
+      gfx_rect(gs_ax, gs_hy, gs_bx - gs_ax, gs_ly - gs_hy);
+      ng_col(gs_i == gs_sel || gs_i == se_solo - 1 ? NG_ACCENT : NG_MUTED, 1);
+      gfx_rect(gs_ax, gs_hy, gs_bx - gs_ax, gs_ly - gs_hy, 0);
+      gs_i == gs_sel ? gfx_rect(gs_ax + 1, gs_hy + 1, gs_bx - gs_ax - 2, gs_ly - gs_hy - 2, 0);
+      ng_font(4, 7, 0);
+      sprintf(#gs_lab, "%d", gs_i + 1);
+      gfx_x = gs_ax + 3; gfx_y = gs_hy + 2; gfx_drawstr(#gs_lab);
+      gs_in && mouse_x >= gs_ax - 4 && mouse_x <= gs_bx + 4 && mouse_y >= gs_hy - 4 && mouse_y <= gs_ly + 4 ? (
+        gs_hov = gs_i;
+        gs_edge = (abs(mouse_x - gs_ax) <= 4 ? 1 : 0) + (abs(mouse_x - gs_bx) <= 4 ? 2 : 0) +
+                  (abs(mouse_y - gs_hy) <= 4 ? 4 : 0) + (abs(mouse_y - gs_ly) <= 4 ? 8 : 0);
+      );
+    );
+    gs_i += 1;
+  );
+  // what is heard now
+  gs_play >= gs_v0 && gs_play <= gs_v0 + gs_span ? (
+    ng_col(NG_ACCENT, 0.9);
+    gfx_line(gs_tx(gs_play), gs_y0, gs_tx(gs_play), gs_y0 + gs_h);
+  );
+
+  // ---- the mouse: draw a new edit on empty ground, move or stretch one, wheel = its gain,
+  // right-click = delete it; the wheel elsewhere zooms the time, a drag on the seconds scrolls
+  gs_rmb = mouse_cap & 2;
+  gs_rclick = gs_rmb && !gs_prmb;
+  gs_prmb = gs_rmb;
+  gs_strip = mouse_x >= gs_x0 && mouse_x < gs_x0 + gs_w && mouse_y >= gs_y0 + gs_h && mouse_y < gs_y0 + gs_h + 16 * ng_s;
+  ng_click && gs_in ? (
+    gs_hov >= 0 ? (
+      gs_sel = gs_hov; gs_drag = gs_edge ? 2 : 3;
+      gs_dedge = gs_edge; gs_mt = gs_xt(mouse_x); gs_mf = gs_yf(mouse_y);
+      gs_e = se_ed + 5 * gs_sel; gs_oa = gs_e[0]; gs_ob = gs_e[1]; gs_olo = gs_e[2]; gs_ohi = gs_e[3];
+    ) : se_ne < MAXE ? (
+      gs_sel = se_ne; gs_e = se_ed + 5 * gs_sel;
+      gs_mt = gs_xt(mouse_x); gs_mf = gs_yf(mouse_y);
+      gs_e[0] = gs_e[1] = gs_mt; gs_e[2] = gs_e[3] = gs_mf; gs_e[4] = -20;
+      se_ne += 1; gs_drag = 1;
+    );
+  ) : ng_click && gs_strip ? (
+    gs_drag = 4; gs_mx0 = mouse_x; gs_ov0 = gs_v0;
+  );
+  gs_drag && ng_lmb ? (
+    gs_e = se_ed + 5 * gs_sel;
+    gs_t = gs_xt(mouse_x); gs_f = gs_yf(mouse_y);
+    gs_drag == 1 ? (
+      gs_e[0] = min(gs_mt, gs_t); gs_e[1] = max(gs_mt, gs_t);
+      gs_e[2] = min(gs_mf, gs_f); gs_e[3] = max(gs_mf, gs_f);
+    ) : gs_drag == 2 ? (
+      gs_dedge & 1 ? gs_e[0] = min(gs_t, gs_e[1] - 0.01);
+      gs_dedge & 2 ? gs_e[1] = max(gs_t, gs_e[0] + 0.01);
+      gs_dedge & 4 ? gs_e[3] = max(gs_f, gs_e[2] * 1.06);
+      gs_dedge & 8 ? gs_e[2] = min(gs_f, gs_e[3] / 1.06);
+    ) : gs_drag == 3 ? (
+      gs_d = gs_t - gs_mt; gs_q = gs_f / gs_mf;
+      gs_e[0] = gs_oa + gs_d; gs_e[1] = gs_ob + gs_d;
+      gs_q = max(30 / gs_olo, min(gs_fhi / gs_ohi, gs_q));
+      gs_e[2] = gs_olo * gs_q; gs_e[3] = gs_ohi * gs_q;
+    ) : gs_drag == 4 ? (
+      gs_v0 = gs_ov0 - gs_span * (mouse_x - gs_mx0) / gs_w;
+    );
+  );
+  gs_drag && !ng_lmb ? (
+    gs_drag == 1 ? (
+      gs_e = se_ed + 5 * gs_sel;
+      gs_e[1] - gs_e[0] < 0.02 || gs_e[3] < gs_e[2] * 1.06 ? ( se_ne -= 1; gs_sel = -1; ) : gs_changed();
+    ) : gs_drag <= 3 ? gs_changed();
+    gs_drag = 0;
+  );
+  gs_rclick && gs_hov >= 0 && !gs_drag ? gs_delete(gs_hov);
+  mouse_wheel != 0 && gs_in && !gs_drag ? (
+    gs_hov >= 0 ? (
+      gs_e = se_ed + 5 * gs_hov;
+      gs_e[4] = max(-60, min(24, floor(gs_e[4] + (mouse_wheel > 0 ? 1 : -1) + 0.5)));
+      gs_sel = gs_hov;
+      gs_changed();
+    ) : (
+      gs_t = gs_xt(mouse_x);
+      gs_span = max(1, min(60, gs_span * (mouse_wheel > 0 ? 0.8 : 1.25)));
+      gs_v0 = gs_t - gs_span * (mouse_x - gs_x0) / gs_w;
+    );
+  );
+
+  // the selected edit, in numbers, above the plot
+  ng_font(4, 8, 0);
+  ng_col(NG_MUTED, 1);
+  gs_sel >= 0 && gs_sel < se_ne ? (
+    gs_e = se_ed + 5 * gs_sel;
+    sprintf(#gs_lab, "EDIT %d   %.3f - %.3f s   %d - %d Hz   %+.0f dB", gs_sel + 1, gs_e[0], gs_e[1], gs_e[2], gs_e[3], gs_e[4]);
+  ) : (
+    sprintf(#gs_lab, "%d EDITS   DRAG TO DRAW, WHEEL = GAIN, RIGHT-CLICK = DELETE", se_ne);
+  );
+  ng_ptxt(#gs_lab, gs_x0, gs_y0 - 8 * ng_s, 0);
+
+  ng_row(4);
+  sprintf(#v1, "%d%%", slider1);
+  ng_knob_ctl(1, "AMOUNT", #v1, 0, 200, 100, 1, 0) ? update();
+  ng_select_ctl(2, "EDITS", "OFF|ON", 0) ? update();
+  ng_select_ctl(3, "TIME BASE", "ITEM|PROJECT", 0) ? update();
+  slider7 < 0.5 ? strcpy(#v7, "OFF") : sprintf(#v7, "EDIT %d", slider7);
+  ng_knob_ctl(7, "SOLO", #v7, 0, max(1, se_ne), 0, 1, 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

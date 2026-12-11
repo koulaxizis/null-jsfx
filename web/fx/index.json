@@ -1752,6 +1752,20 @@
    "bytes": 67248
   },
   {
+   "id": "spectral_edit",
+   "name": "Spectral Edit",
+   "category": "Advanced",
+   "tags": "spectral edit spectrogram repair fft remove noise cough squeak take fx item rectangle oros studio gui",
+   "gfx": [
+    480,
+    394
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 7,
+   "bytes": 75451
+  },
+  {
    "id": "spectral_freeze",
    "name": "Spectral Freeze",
    "category": "Advanced",

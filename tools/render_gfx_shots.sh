@@ -17,6 +17,14 @@ for f in "$root"/DATA/Effects/null_jsfx/gfx/*_gfx.jsfx; do
     echo "$name (defaults, with a sidechain)"
     continue
   fi
+  if [ "$name" = spectral_edit ]; then
+    # three edits in its @serialize state (a cut, a deep cut, a boost), the transport playing
+    # 5 s from 0 so the spectrogram fills
+    NULL_GFX_STATE="1313 1 3  1 0 1 0.5 150 900 -18  2 0.25 3 0 3000 9000 -30  3 0.5 4 0.25 400 2500 6" \
+      NULL_GFX_PLAY="0 940" "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) >/dev/null
+    echo "$name (three edits, playing)"
+    continue
+  fi
   if [ "$(grep -c '^slider[0-9]*:' "$f")" -gt 1 ]; then
     "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) >/dev/null
     echo "$name (defaults)"

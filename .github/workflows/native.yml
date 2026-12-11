@@ -216,6 +216,8 @@ jobs:
           find "$out/null_jsfx" -name '*.rpl' -delete
           python3 tools/build_presets.py --ini "$out/presets"
           cp -R DATA/FXChains "$out/FXChains"
+          # REAPER actions that go with plugins (Spectral Edit's "Follow items"), for Scripts/
+          cp -R DATA/Scripts "$out/Scripts"
           mkdir -p "$out/fonts"
           cp native/common/fonts/* "$out/fonts/"
           cp native/INSTALL.txt "$out/"

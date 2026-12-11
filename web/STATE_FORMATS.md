@@ -117,6 +117,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Synth | `wavetable` | path of the Wavetable File |
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |
+| Spectral Edit | `edits` | (4.3) the edits, each `a b lo hi g;` (start and end in seconds of the source, or of the project with Time Base = Project; low and high in Hz; gain in dB), numbers as `%.17g`, at most 256 (`native/plugins/spectral_edit/SpectralEditPlugin.hpp`) |
 
 Paths are the paths on the computer that saved the project. An importer looks for the file
 there, then next to the project, then asks the user.
@@ -141,9 +142,13 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction) also save `@serialize` data.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Spectral Edit) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
+- Spectral Edit's `@serialize` data (4.3) is a list of 32-bit floats: 1313 (a mark), 1 (the
+  version), the number of edits, then per edit `a` and `b` each as whole seconds and the
+  fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
+  `edits`; data without the mark changes nothing.
 - Automation (`<PARMENV i:… min max centre "name"`): for a CLAP, `i` was the parameter position
   `param` in Kithares3.rpp (DJ Filter, `0:0 -100 100 0`), which is one case only. For a JSFX it is
   expected to be slider number − 1 (unverified).

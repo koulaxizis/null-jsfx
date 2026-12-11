@@ -86,6 +86,8 @@ jobs:
       - run: node tests/remote/remote_test.cjs
       # the live player of the plugin pages (assets/js/live.js), with the same Playwright
       - run: node tests/site/live_test.cjs
+      # Spectral Edit's "Follow items" action (DATA/Scripts) under a stand-in of the REAPER API
+      - run: sudo apt-get install -y lua5.4 && lua5.4 tests/scripts/follow_items_test.lua
 
   mixers:
     # the Mixers tab of NULL Remote (android/web/mixers/): OSC codec, laws, the X AIR profile and a
