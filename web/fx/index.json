@@ -2004,6 +2004,20 @@
    "bytes": 268102
   },
   {
+   "id": "assisted_monitor_correction",
+   "name": "Assisted Monitor Correction",
+   "category": "Assisted",
+   "tags": "monitor correction room correction speaker calibration measurement sweep microphone assisted learn assistant eq equalizer studio monitors listening position gui",
+   "gfx": [
+    480,
+    430
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 60,
+   "bytes": 121674
+  },
+  {
    "id": "assisted_reverb",
    "name": "Assisted Reverb",
    "category": "Assisted",

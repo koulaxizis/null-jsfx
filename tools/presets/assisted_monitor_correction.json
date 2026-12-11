@@ -1,0 +1,15 @@
+[
+  ["Room Modes Only", {"Target": "Flat", "Range": "Low"}],
+  ["Full Range", {"Target": "Flat", "Range": "Full"}],
+  ["Cuts Only", {"Range": "Low", "Max Boost (dB)": 0}],
+  ["Full Range Cuts Only", {"Range": "Full", "Max Boost (dB)": 0}],
+  ["Half Correction", {"Range": "Low", "Amount (%)": 50}],
+  ["Gentle Correction", {"Range": "Full", "Amount (%)": 75, "Max Boost (dB)": 2}],
+  ["Strong Correction", {"Range": "Full", "Max Boost (dB)": 6}],
+  ["Gentle Tilt", {"Target": "Gentle Tilt", "Range": "Low"}],
+  ["Gentle Tilt Full", {"Target": "Gentle Tilt", "Range": "Full"}],
+  ["Warm", {"Target": "Warm", "Range": "Low"}],
+  ["Warm Full", {"Target": "Warm", "Range": "Full"}],
+  ["Quiet Sweep", {"Sweep Level (dBFS)": -30}],
+  ["Loud Sweep (Noisy Room)", {"Sweep Level (dBFS)": -12}]
+]
