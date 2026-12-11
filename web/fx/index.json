@@ -772,6 +772,20 @@
    "bytes": 52702
   },
   {
+   "id": "master_eq",
+   "name": "Master EQ",
+   "category": "Essentials",
+   "tags": "equalizer eq master mastering linear phase mid side parametric essentials gui",
+   "gfx": [
+    480,
+    468
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 24,
+   "bytes": 122527
+  },
+  {
    "id": "maximizer",
    "name": "Maximizer",
    "category": "Essentials",
@@ -2275,15 +2289,15 @@
    "id": "sample_keys",
    "name": "Sample Keys",
    "category": "Instruments",
-   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba recorded velocity layers round robin sustain pedal polyphonic midi gui",
+   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi gui",
    "gfx": [
     640,
     420
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 9,
-   "bytes": 89545
+   "sliders": 11,
+   "bytes": 104181
   },
   {
    "id": "sampler",

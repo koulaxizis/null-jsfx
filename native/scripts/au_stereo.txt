@@ -9,3 +9,4 @@ assisted_eq
 assisted_reverb
 assisted_limiter
 assisted_width
+rack              # 2026-12-09: the Reference sidechain (Compare: Reference); the AU's REF hears silence

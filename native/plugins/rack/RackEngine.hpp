@@ -377,6 +377,12 @@ public:
             s.pass.clear();
         }
         fRackDry.clear();
+        fCmpWet.set(sr);
+        fCmpDry.set(sr);
+        fCmpGain = 1.0;
+        fCmpMix = 0.0;
+        fCmpCoef = 1.0 - std::exp(-1.0 / (3.0 * sr));   // the mean square over about 3 s (short-term)
+        fCmpFade = 1.0 - std::exp(-1.0 / (0.02 * sr));  // 20 ms between the chain and the input
         fXLow = fXHigh = -1.0f;
         fSplitKey = -1.0;
         fOutSplit[0].reset();
@@ -800,6 +806,14 @@ public:
 
     uint32_t version() const { return fVersion.load(std::memory_order_acquire); }
     uint32_t latency() const { return fLatency.load(std::memory_order_relaxed); }
+
+    // the reference song (the Rack's sidechain) for the next process() call only; Compare's
+    // Reference plays it at the chain's loudness. Without one (nullptr), Reference plays silence.
+    void setReference(const float* l, const float* r)
+    {
+        fRefL = l;
+        fRefR = r;
+    }
     uint32_t slotLatency(uint32_t s) const { return s < kSlots ? fSlot[s].latency.load(std::memory_order_relaxed) : 0; }
     // the effective (modulated) normalized value of a slot value
     float effective(uint32_t slot, uint32_t v) const
@@ -844,6 +858,7 @@ public:
             for (uint32_t ev = 0; ev < fMidiCount; ++ev)
                 midiEvent(fMidiEvents[ev]);
             fMidiCount = 0;
+            fRefL = fRefR = nullptr;
             return;
         }
         Time t = time;
@@ -855,6 +870,7 @@ public:
             // modulation)
             for (; ev < fMidiCount && fMidiEvents[ev].frame < done + n; ++ev)
                 midiEvent(fMidiEvents[ev]);
+            fRefOff = done;
             processChunk(inL + done, inR + done, outL + done, outR + done, n, t);
             done += n;
             const double tempo = t.tempo > 0.0 ? t.tempo : 120.0;
@@ -864,6 +880,7 @@ public:
         for (; ev < fMidiCount; ++ev)
             midiEvent(fMidiEvents[ev]);
         fMidiCount = 0;
+        fRefL = fRefR = nullptr; // valid for one call only
         fLock.unlock();
     }
 
@@ -1534,6 +1551,28 @@ private:
         const uint32_t d = std::min(total, fRackDry.maxDelay());
         const float mix = clamp01(param(kMix) / 100.0f);
         const float outGain = param(kOutput) == 0.0f ? 1.0f : float(std::pow(10.0, double(param(kOutput)) / 20.0));
+        // Compare (2026-12-08): the input, delayed like the chain (Input), or the reference song on
+        // the sidechain (Reference), at the chain's loudness. Both are K-weighted (BS.1770) and
+        // averaged over about 3 s; the compared signal's gain follows their ratio (at most 24 dB
+        // either way, held while it is silent). Off, nothing here runs and the output is the
+        // chain's, bit for bit.
+        const int cmpMode = int(std::lround(param(kCompare)));
+        const bool cmpOn = cmpMode >= 1;
+        const bool useRef = cmpMode == 2 || (!cmpOn && fCmpRef);
+        if (cmpOn && fCmpWas && useRef != fCmpRef)
+        {
+            fCmpDry.reset(); // another source: measure it afresh
+            fCmpGain = 1.0;
+        }
+        fCmpRef = useRef;
+        const bool cmpRun = cmpOn || fCmpMix > 0.0;
+        if (cmpOn && !fCmpWas)
+        {
+            fCmpWet.reset();
+            fCmpDry.reset();
+            fCmpGain = 1.0;
+        }
+        fCmpWas = cmpOn;
         float pout = 0.0f;
         for (uint32_t i = 0; i < n; ++i)
         {
@@ -1547,6 +1586,24 @@ private:
             }
             outL[i] = l * outGain;
             outR[i] = r * outGain;
+            if (cmpRun)
+            {
+                if (useRef)
+                {
+                    dl = fRefL ? fRefL[fRefOff + i] : 0.0f;
+                    dr = fRefR ? fRefR[fRefOff + i] : 0.0f;
+                }
+                const double w = fCmpWet.step(outL[i], outR[i], fCmpCoef);
+                const double y = fCmpDry.step(dl, dr, fCmpCoef);
+                if (y > 1e-10 && w > 1e-10)
+                    fCmpGain = std::min(15.85, std::max(0.0631, std::sqrt(w / y)));
+                fCmpMix += ((cmpOn ? 1.0 : 0.0) - fCmpMix) * fCmpFade;
+                if (!cmpOn && fCmpMix < 1e-4)
+                    fCmpMix = 0.0;
+                const double g = fCmpGain * fCmpMix;
+                outL[i] = float(double(outL[i]) * (1.0 - fCmpMix) + double(dl) * g);
+                outR[i] = float(double(outR[i]) * (1.0 - fCmpMix) + double(dr) * g);
+            }
             pout = std::max(pout, std::max(std::fabs(outL[i]), std::fabs(outR[i])));
         }
         fLatency.store(total, std::memory_order_relaxed);
@@ -1907,6 +1964,62 @@ private:
     std::string fPresetName = "Init";
 
     DelayLine fRackDry;
+
+    // Compare's loudness of the chain and of the input: K-weighting (BS.1770, the Loudness
+    // Meter's filters) and a running mean square of both channels
+    struct KFollow {
+        double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, c1 = 0, c2 = 0;
+        double z[2][4] = {}, ms = 0.0;
+        void set(double sr)
+        {
+            const double pi = 3.141592653589793;
+            double k = std::tan(pi * 1681.974450955533 / sr);
+            const double vh = std::pow(10.0, 3.999843853973347 / 20.0);
+            const double vb = std::pow(vh, 0.4996667741545416);
+            double q = 0.7071752369554196;
+            const double a0 = 1.0 + k / q + k * k;
+            b0 = (vh + vb * k / q + k * k) / a0;
+            b1 = 2.0 * (k * k - vh) / a0;
+            b2 = (vh - vb * k / q + k * k) / a0;
+            a1 = 2.0 * (k * k - 1.0) / a0;
+            a2 = (1.0 - k / q + k * k) / a0;
+            k = std::tan(pi * 38.13547087602444 / sr);
+            q = 0.5003270373238773;
+            const double c0 = 1.0 + k / q + k * k;
+            c1 = 2.0 * (k * k - 1.0) / c0;
+            c2 = (1.0 - k / q + k * k) / c0;
+            reset();
+        }
+        void reset()
+        {
+            std::memset(z, 0, sizeof(z));
+            ms = 0.0;
+        }
+        double kw(double x, double* s) const
+        {
+            const double y = b0 * x + s[0];
+            s[0] = b1 * x - a1 * y + s[1];
+            s[1] = b2 * x - a2 * y;
+            const double o = y + s[2];
+            s[2] = -2.0 * y - c1 * o + s[3];
+            s[3] = y - c2 * o;
+            return o;
+        }
+        double step(float l, float r, double coef)
+        {
+            const double kl = kw(double(l), z[0]), kr = kw(double(r), z[1]);
+            ms += (kl * kl + kr * kr - ms) * coef;
+            if (std::fabs(ms) < 1e-30)
+                ms = 0.0;
+            return ms;
+        }
+    };
+    KFollow fCmpWet, fCmpDry;
+    double fCmpGain = 1.0, fCmpMix = 0.0, fCmpCoef = 0.0, fCmpFade = 0.0;
+    bool fCmpWas = false, fCmpRef = false;
+    const float* fRefL = nullptr; // the sidechain of this process() call (setReference)
+    const float* fRefR = nullptr;
+    uint32_t fRefOff = 0;         // the chunk's first frame in this process() call
     float fXLow = -1.0f, fXHigh = -1.0f;
     // added in 4.0: the split into up to 5 bands (its crossovers, and the output's split for Solo)
     double fSplitKey = -1.0;

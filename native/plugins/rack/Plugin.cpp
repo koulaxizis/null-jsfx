@@ -243,6 +243,9 @@ protected:
             else
                 t.beat = double(tp.frame) / getSampleRate() * t.tempo / 60.0;
         }
+#if DISTRHO_PLUGIN_NUM_INPUTS >= 4
+        fEngine->setReference(inputs[2], inputs[3]); // the sidechain, for Compare's Reference
+#endif
         fEngine->process(inputs[0], inputs[1], outputs[0], outputs[1], frames, t);
         measureLoudness(outputs[0], outputs[1], frames, t.playing);
         const uint32_t lat = fEngine->latency();
@@ -251,6 +254,21 @@ protected:
             fLatency = lat;
             setLatency(lat);
         }
+    }
+
+protected:
+    // 2026-12-08: inputs 3 and 4 are a sidechain, the reference song (Compare: Reference);
+    // the main pair keeps DPF's own names and symbols
+    void initAudioPort(bool input, uint32_t index, AudioPort& port) override
+    {
+        if (input && index >= 2)
+        {
+            port.hints = kAudioPortIsSidechain;
+            port.name = index == 2 ? "Reference Left" : "Reference Right";
+            port.symbol = index == 2 ? "reference_left" : "reference_right";
+            return;
+        }
+        Plugin::initAudioPort(input, index, port);
     }
 
 private:
