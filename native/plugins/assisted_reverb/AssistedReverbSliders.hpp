@@ -13,10 +13,12 @@ namespace nullassistedreverb {
 static const char* const kLearnOptions[] = { "Off", "On" };
 static const char* const kSourceOptions[] = { "Vocal", "Drums", "Bass", "Instrument", "Mix" };
 static const char* const kTargetOptions[] = { "Natural", "Warm", "Bright", "Punchy", "Radio", "Podcast", "Lo-Fi" };
+static const char* const kExtraTargetOptions[] = { "Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming" };
+static const char* const kDetailOptions[] = { "General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass" };
 static const char* const kLearnedOptions[] = { "No", "Yes" };
 
-// slider1..slider18 of assisted_reverb.jsfx, in order; 9-13 and 15-18 are hidden in the JSFX
-// and hold what Learn measured; 14-18 came in 4.3
+// slider1..slider24 of assisted_reverb.jsfx, in order; 9-13 and 15-18 are hidden in the JSFX
+// and hold what Learn measured; 14-18 came in 4.3 (19 Extra Target and 20 Source Detail too; 21-24 the reference)
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Learn", "learn", 0.0f, 1.0f, 0.0f, "", 1.0f, kLearnOptions },
     { "Source", "source", 0.0f, 4.0f, 0.0f, "", 1.0f, kSourceOptions },
@@ -36,6 +38,12 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Learned Voiced", "learned_voiced", -1.0f, 100.0f, -1.0f, "%", 1.0f },
     { "Learned Pitch", "learned_pitch", 0.0f, 1000.0f, 0.0f, "Hz", 1.0f },
     { "Learned Pitch Low", "learned_pitch_low", 0.0f, 1000.0f, 0.0f, "Hz", 1.0f },
+    { "Extra Target", "extra_target", 0.0f, 7.0f, 0.0f, "", 1.0f, kExtraTargetOptions },
+    { "Source Detail", "source_detail", 0.0f, 20.0f, 0.0f, "", 1.0f, kDetailOptions },
+    { "Learn Reference", "learn_reference", 0.0f, 1.0f, 0.0f, "", 1.0f, kLearnOptions },
+    { "Use Reference", "use_reference", 0.0f, 1.0f, 0.0f, "", 1.0f, kLearnOptions },
+    { "Reference Learned", "reference_learned", 0.0f, 1.0f, 0.0f, "", 1.0f, kLearnedOptions },
+    { "Reference Bright", "reference_bright", -60.0f, 0.0f, -18.0f, "dB", 0.1f },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 

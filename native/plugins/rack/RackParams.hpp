@@ -141,7 +141,9 @@ enum ExtParam : uint32_t {
     kMidiChannel,                                    // 348: Omni, 1..16
     kMidiCC,                                         // 349: the CC of the source "cc"
     kAdsrTrigger,                                    // 350: Audio, MIDI, Both
-    kNumParams,                                      // 351
+    // 2026-12-08: track mastering
+    kCompare,                                        // 351: Off, Input, Reference (level-matched)
+    kNumParams,                                      // 352
 };
 static constexpr float kMaxFeedback = 95.0f;
 
@@ -225,7 +227,8 @@ static const ParamInfo kExtInfos[] = {
 static const char* const kMidiChannels[] = { "Omni", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11",
                                              "12", "13", "14", "15", "16" };
 static const char* const kAdsrTriggers[] = { "Audio", "MIDI", "Both" };
-// the 4.0 modulators' settings (kRandRate .. kAdsrTrigger, in order)
+static const char* const kCompareModes[] = { "Off", "Input", "Reference" };
+// the 4.0 modulators' settings (kRandRate .. kAdsrTrigger, in order), then the appended globals after them (Compare)
 static const ParamInfo kModInfos[] = {
     { { "Random Rate", "rand_rate", 0.02f, 20.0f, 1.0f, "Hz", 0.0f }, true },
     { { "Random Smooth", "rand_smooth", 0.0f, 100.0f, 100.0f, "%", 1.0f }, false },
@@ -245,6 +248,7 @@ static const ParamInfo kModInfos[] = {
     { { "MIDI Channel", "midi_channel", 0.0f, 16.0f, 0.0f, "", 1.0f, kMidiChannels }, false },
     { { "MIDI CC", "midi_cc", 0.0f, 127.0f, 74.0f, "", 1.0f }, false },
     { { "ADSR Trigger", "adsr_trigger", 0.0f, 2.0f, 0.0f, "", 1.0f, kAdsrTriggers }, false },
+    { { "Compare", "compare", 0.0f, 2.0f, 0.0f, "", 1.0f, kCompareModes }, false }, // 2026-12-08, not a modulator
 };
 
 // the modulator settings a route can move (4.0): a route to slot "m" moves the setting
