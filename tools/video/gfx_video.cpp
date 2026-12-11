@@ -75,6 +75,7 @@ int main(int argc, char **argv)
 
     ysfx_config_t *cfg = ysfx_config_new();
     ysfx_set_log_reporter(cfg, &reporter);
+    ysfx_register_builtin_audio_formats(cfg);  // Drum Kit and Sample Keys read FLAC from DATA/Data
     ysfx_guess_file_roots(cfg, argv[1]);
     ysfx_t *fx = ysfx_new(cfg);
     ysfx_config_free(cfg);
