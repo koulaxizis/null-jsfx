@@ -123,6 +123,11 @@ const EL = {
   "The factory presets in REAPER's preset menu of each JSFX and GFX version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
     "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX και GFX, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
   "Sounds for Drum Kit and Sample Keys": "Ήχοι για Drum Kit και Sample Keys",
+  "Sounds for Drum Kit and Sample Keys?": "Ήχοι για Drum Kit και Sample Keys;",
+  "Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras.":
+    "Το Drum Kit και το Sample Keys παίζουν ηχογραφημένα kits και όργανα, περίπου 300 MB, που κατεβαίνουν μία φορά. Χωρίς αυτά μένουν βουβά, ώσπου να ανοίξεις τους ήχους στα Επιπλέον.",
+  "Install with sounds": "Εγκατάσταση με ήχους",
+  "Without sounds": "Χωρίς ήχους",
   "The recorded kits of Drum Kit and the instruments of Sample Keys (free: CC0, CC-BY and MIT; about 300 MB), in REAPER's Data folder, where the JSFX and the VST3/CLAP find them. An update brings only the files that changed. Turning this off keeps your own User kits and instruments.":
     "Τα ηχογραφημένα kits του Drum Kit και τα όργανα του Sample Keys (δωρεάν: CC0, CC-BY και MIT· περίπου 300 MB), στον φάκελο Data του REAPER, όπου τα βρίσκουν τα JSFX και τα VST3/CLAP. Μια ενημέρωση φέρνει μόνο τα αρχεία που άλλαξαν. Αν το κλείσεις, τα δικά σου User kits και όργανα μένουν.",
   "Tablet remote": "Χειριστήριο tablet",

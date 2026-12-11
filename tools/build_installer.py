@@ -115,8 +115,11 @@ def windows(args, plugs, chain_list):
     out.mkdir(parents=True, exist_ok=True)
     # the CPU goes in as a define, so a plain "iscc null_jsfx.iss" builds the right installer
     iss = (ROOT / "installer/windows/null_jsfx.iss").read_text(encoding="utf-8")
+    # the components of the plugins that read the sounds: the sounds are fetched only with one of them
+    sound_comps = " or ".join(f"fx\\{key}\\{stem}" for title, key, _ in GROUPS
+                              for stem, _, group, _, _ in plugs if group == title and stem in SOUND_PLUGINS)
     head = (f'#define Arch "{args.arch}"\n#define SoundsUrl "{sounds_url(args.version)}"\n'
-            f'#define SoundsSha256 "{args.sounds_sha256}"\n')
+            f'#define SoundsSha256 "{args.sounds_sha256}"\n#define SoundPlugins "{sound_comps}"\n')
     (out / "null_jsfx.iss").write_text(head + iss, encoding="utf-8")
     shutil.copy(ROOT / "assets/img/favicon.ico", out / "null_jsfx.ico")
     jsfx, native = args.jsfx.resolve(), args.native.resolve()

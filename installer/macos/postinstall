@@ -101,7 +101,20 @@ fi
 # where the JSFX and the VST3/CLAP read them; each file is noted for the uninstaller. The files of
 # the sounds installed before go first. The user's own kits and instruments (user-01 to user-16)
 # are never touched. NULL_JSFX_SOUNDS_ZIP names a zip to use instead (tests/pkg_test.sh).
-if [ -f "$S/sounds/sounds.txt" ]; then
+# The part is optional and fetches only when Drum Kit or Sample Keys is installed in some format
+# (their parts come before the extras), so picking it for other plugins downloads nothing.
+sound_plugins=0
+for p in drum_kit sample_keys; do
+  for f in "$R/Effects/null_jsfx/$p.jsfx" "$R/Effects/null_jsfx/gfx/${p}_gfx.jsfx" \
+           "$base/Library/Audio/Plug-Ins/VST3/NULL JSFX/null_jsfx_$p.vst3" \
+           "$base/Library/Audio/Plug-Ins/CLAP/NULL JSFX/null_jsfx_$p.clap" \
+           "$base/Library/Audio/Plug-Ins/Components/null_jsfx_$p.component"; do
+    [ -e "$f" ] && sound_plugins=1
+  done
+done
+if [ -f "$S/sounds/sounds.txt" ] && [ "$sound_plugins" = 0 ]; then
+  echo "NULL JSFX: the sounds are only for Drum Kit and Sample Keys, and neither is installed: left out" >&2
+elif [ -f "$S/sounds/sounds.txt" ]; then
   url="$(sed -n 1p "$S/sounds/sounds.txt")" sha="$(sed -n 2p "$S/sounds/sounds.txt")"
   t="$(mktemp -d "${TMPDIR:-/tmp}/null-jsfx-sounds.XXXXXX")"
   zip="${NULL_JSFX_SOUNDS_ZIP:-}"

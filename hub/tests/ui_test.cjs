@@ -314,6 +314,24 @@ function check(cond, what) {
   await page.click('#nav button[data-view="profile:mixing"]');
   check(await page.isHidden('#bulk'), 'a profile that is all installed has nothing left to install');
 
+  // Drum Kit and Sample Keys: installing one while the sounds are off asks whether to bring them
+  await page.click('#nav button[data-view="all"]');
+  await page.click('.card[data-id="drum_kit"] button[data-act="install"]');
+  await page.waitForSelector('#confirm:not([hidden])');
+  check((await page.textContent('#c-cancel')) === 'Without sounds' && (await page.textContent('#c-ok')) === 'Install with sounds', 'Drum Kit asks: with or without its sounds');
+  await page.click('#c-cancel');
+  const dk = await nextApply(16);
+  check(dk.install.some(([id]) => id === 'drum_kit') && !dk.extras.includes('sounds'), 'without sounds: only the plugin');
+  await page.click('.card[data-id="sample_keys"] button[data-act="install"]');
+  await page.waitForSelector('#confirm:not([hidden])');
+  await page.click('#c-ok');
+  const sk = await nextApply(17);
+  check(sk.install.some(([id]) => id === 'sample_keys') && JSON.stringify(sk.extras) === '["sounds"]', 'with sounds: the plugin and the sounds extra');
+  await page.click('.card[data-id="delay"] button[data-act="remove"]');
+  check((await page.textContent('#c-cancel')) === 'Cancel', 'other questions keep their Cancel');
+  await page.click('#c-cancel');
+  check((await applies()).length === 17, 'Cancel still does nothing');
+
   // Greek: every part of the page, with nothing left untranslated
   check((await calls()).some(([c, a]) => c === 'hub_save_settings' && a.settings.language === 'en'), 'the first start saves the computer\'s language (English here)');
   await page.click('#nav button[data-view="settings"]');

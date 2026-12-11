@@ -561,7 +561,18 @@ fi
 # stay installed and it says how to add the sounds later. The user's own kits and instruments
 # (user-01 to user-16) are never touched.
 sounds=0 sounds_warn=''
-if has "$EXTRAS" sounds; then
+# optional, and only for Drum Kit and Sample Keys: with neither picked now nor installed before,
+# the sounds are left out (nothing downloaded)
+sound_plugins=0
+for s in $SOUND_PLUGINS; do
+  if has "$SELECTED" "$s" || [ -e "$REAPER_DIR/Effects/null_jsfx/$s.jsfx" ] ||
+     [ -e "$VST3_DIR/NULL JSFX/null_jsfx_$s.vst3" ] || [ -e "$CLAP_DIR/NULL JSFX/null_jsfx_$s.clap" ]; then
+    sound_plugins=1
+  fi
+done
+if has "$EXTRAS" sounds && [ "$sound_plugins" = 0 ]; then
+  say "Sounds left out: they are only for Drum Kit and Sample Keys, and neither is installed."
+elif has "$EXTRAS" sounds; then
   zip_file="$SOUNDS_ZIP"
   here="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)/NULL-JSFX-Sounds.zip"
   if [ -z "$zip_file" ] && [ -f "$here" ]; then zip_file="$here"; fi

@@ -132,6 +132,10 @@ if command -v zip >/dev/null 2>&1 && bash "$installer" --list | grep -q '^  drum
   # a plugin that reads no sounds brings none
   run tiltonly --formats jsfx --plugins tilt --yes
   grep -q 'Sounds' "$work/tiltonly.log" && fail "tiltonly: the sounds came with Tilt"
+  # asked for, but without Drum Kit or Sample Keys: left out, nothing fetched
+  run tiltsounds --formats jsfx --plugins tilt --extras sounds --sounds-zip "$work/NULL-JSFX-Sounds.zip" --yes
+  [ -e "$work/tiltsounds/$d/null_jsfx_kits/swirly.flac" ] && fail "tiltsounds: sounds without Drum Kit or Sample Keys"
+  grep -q '^Sounds left out' "$work/tiltsounds.log" || { cat "$work/tiltsounds.log"; fail "tiltsounds: no note"; }
   echo "ok   sounds: installed with Drum Kit, the user's own kept, removed again"
 fi
 
