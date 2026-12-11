@@ -10,6 +10,7 @@ slider3:0<0,1,1{Source (Item),Project}>Time Base
 slider4:0<-86400,86400,0.000001>-Item Position (s)
 slider5:0<0,86400,0.000001>-Start Offset (s)
 slider6:1<0.01,100,0.000001>-Playrate
+slider7:0<0,256,1>Solo Edit
 
 in_pin:Left
 in_pin:Right
@@ -31,7 +32,8 @@ out_pin:Right
   // depends on where playback started. A frame is computed only near an edit; every output
   // sample covered by four computed frames is the edited sound, every other sample is the input
   // itself, 2047 samples late (bit for bit). After a seek or a loop jump the first 2047 samples
-  // pass unedited. The delay is reported to REAPER.
+  // pass unedited. The delay is reported to REAPER. Solo Edit n plays only what edit n covers
+  // (its soft-edged rectangle as a mask, whatever its gain): a listening aid, silent elsewhere.
   N = 2048; H = N / 4; NB = N / 2 + 1; MAXE = 256;
   EDGE_T = 0.01; LNE = log(2) / 6;
   se_fft = 0;                        // 2N slots, aligned so it never crosses 65536
@@ -73,21 +75,22 @@ out_pin:Right
     pad = EDGE_T + N * se_rate / srate;
     loop(se_ne,
       e = se_ed + 5 * i;
-      e[3] > e[2] && e[1] > e[0] && e[4] != 0 && tc > e[0] - pad && tc < e[1] + pad ? on = 1;
+      (se_solo ? i == se_solo - 1 : e[4] != 0 && se_amt > 0) &&
+        e[3] > e[2] && e[1] > e[0] && tc > e[0] - pad && tc < e[1] + pad ? on = 1;
       i += 1;
     );
     on;
   );
 
   // the gain of every bin (dB) at the frame centre tc: the edits add, each weighted by its soft
-  // edges in time and in log frequency
+  // edges in time and in log frequency; with Solo Edit, the soloed edit's weight itself (0..1)
   function se_gains(tc) local(i, e, wt, lo, hi, la, lb, k0, k1, k, wf)
   (
     memset(se_db, 0, NB);
     i = 0;
     loop(se_ne,
       e = se_ed + 5 * i;
-      e[3] > e[2] && e[1] > e[0] && e[4] != 0 ? (
+      (se_solo ? i == se_solo - 1 : e[4] != 0) && e[3] > e[2] && e[1] > e[0] ? (
         wt = se_smooth((tc - (e[0] - EDGE_T)) / EDGE_T) * se_smooth(((e[1] + EDGE_T) - tc) / EDGE_T);
         wt > 0 ? (
           lo = max(1, e[2]); hi = max(lo, e[3]);
@@ -97,7 +100,7 @@ out_pin:Right
           k = k0;
           loop(k1 - k0 + 1,
             wf = se_smooth((se_lnf[k] - la) / LNE) * se_smooth((lb - se_lnf[k]) / LNE);
-            se_db[k] += e[4] * se_amt * wt * wf;
+            se_solo ? se_db[k] = wt * wf : se_db[k] += e[4] * se_amt * wt * wf;
             k += 1;
           );
         );
@@ -119,8 +122,8 @@ out_pin:Right
     fft_permute(se_fft, N);
     i = 0;
     loop(NB,
-      se_db[i] != 0 ? (
-        g = 10 ^ (se_db[i] / 20);
+      se_solo || se_db[i] != 0 ? (
+        g = se_solo ? se_db[i] : 10 ^ (se_db[i] / 20);
         se_fft[2 * i] *= g; se_fft[2 * i + 1] *= g;
         i > 0 && i < N / 2 ? (
           se_fft[2 * (N - i)] *= g; se_fft[2 * (N - i) + 1] *= g;
@@ -151,6 +154,7 @@ out_pin:Right
   se_on = slider2 >= 0.5;
   se_tb = slider3 >= 0.5;
   se_rate = se_tb ? 1 : max(0.01, slider6);
+  se_solo = floor(slider7 + 0.5);
 
 @block
   // the item's sample index of the next sample, from the play position
@@ -175,7 +179,7 @@ out_pin:Right
       // the frame of samples se_v - N .. se_v - 1 is complete
       se_st = se_v - N;
       se_f3 = se_f2; se_f2 = se_f1; se_f1 = se_f0;
-      se_f0 = se_st >= se_rs && se_on && se_amt > 0 && se_ne > 0 && se_near((se_st + N / 2) * se_rate / srate);
+      se_f0 = se_st >= se_rs && se_on && se_ne > 0 && se_near((se_st + N / 2) * se_rate / srate);
       se_f0 ? (
         se_gains((se_st + N / 2) * se_rate / srate);
         se_chan(se_il, se_ol);
@@ -192,6 +196,9 @@ out_pin:Right
   se_full ? (
     spl0 = se_wl;
     spl1 = se_wr;
+  ) : se_solo && se_on ? (
+    spl0 = 0;
+    spl1 = 0;
   ) : (
     spl0 = se_dl;
     spl1 = se_dr;
