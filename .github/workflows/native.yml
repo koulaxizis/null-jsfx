@@ -124,6 +124,15 @@ jobs:
           native/scripts/build.sh ${{ matrix.test }}
           if command -v ccache >/dev/null 2>&1; then ccache --show-stats; fi
 
+      # the subset of Noto Sans the interfaces embed draws every character it keeps exactly like
+      # the full font, read with the stb_truetype of the DPF just built (Bible B33)
+      - name: Check the embedded font against the full Noto Sans
+        if: runner.os == 'Linux' && matrix.test != ''
+        run: |
+          mkdir -p tests/.build
+          cc -O2 -I native/build/_deps/dpf-src/dgl/src/nanovg tests/font_subset_test.c -lm -o tests/.build/font_subset_test
+          tests/.build/font_subset_test native/common/fonts
+
       - name: Check the LV2 plugins against the JSFX (lilv)
         # needs the ysfx of the comparison tests (not built on Linux-ARM64, Bible B17)
         if: runner.os == 'Linux' && matrix.test != ''
@@ -209,7 +218,8 @@ jobs:
           python3 tools/build_presets.py --ini "$out/presets"
           cp -R DATA/FXChains "$out/FXChains"
           mkdir -p "$out/fonts"
-          cp native/common/fonts/* "$out/fonts/"
+          # the full fonts (native/common/fonts/embedded holds the subsets the plugins embed, B33)
+          cp native/common/fonts/*.ttf native/common/fonts/OFL.txt "$out/fonts/"
           cp native/INSTALL.txt "$out/"
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           mkdir -p "$out/Remote"
