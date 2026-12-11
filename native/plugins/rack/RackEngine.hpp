@@ -806,6 +806,14 @@ public:
 
     uint32_t version() const { return fVersion.load(std::memory_order_acquire); }
     uint32_t latency() const { return fLatency.load(std::memory_order_relaxed); }
+
+    // the reference song (the Rack's sidechain) for the next process() call only; Compare's
+    // Reference plays it at the chain's loudness. Without one (nullptr), Reference plays silence.
+    void setReference(const float* l, const float* r)
+    {
+        fRefL = l;
+        fRefR = r;
+    }
     uint32_t slotLatency(uint32_t s) const { return s < kSlots ? fSlot[s].latency.load(std::memory_order_relaxed) : 0; }
     // the effective (modulated) normalized value of a slot value
     float effective(uint32_t slot, uint32_t v) const
@@ -850,6 +858,7 @@ public:
             for (uint32_t ev = 0; ev < fMidiCount; ++ev)
                 midiEvent(fMidiEvents[ev]);
             fMidiCount = 0;
+            fRefL = fRefR = nullptr;
             return;
         }
         Time t = time;
@@ -861,6 +870,7 @@ public:
             // modulation)
             for (; ev < fMidiCount && fMidiEvents[ev].frame < done + n; ++ev)
                 midiEvent(fMidiEvents[ev]);
+            fRefOff = done;
             processChunk(inL + done, inR + done, outL + done, outR + done, n, t);
             done += n;
             const double tempo = t.tempo > 0.0 ? t.tempo : 120.0;
@@ -870,6 +880,7 @@ public:
         for (; ev < fMidiCount; ++ev)
             midiEvent(fMidiEvents[ev]);
         fMidiCount = 0;
+        fRefL = fRefR = nullptr; // valid for one call only
         fLock.unlock();
     }
 
@@ -1540,11 +1551,20 @@ private:
         const uint32_t d = std::min(total, fRackDry.maxDelay());
         const float mix = clamp01(param(kMix) / 100.0f);
         const float outGain = param(kOutput) == 0.0f ? 1.0f : float(std::pow(10.0, double(param(kOutput)) / 20.0));
-        // Compare (2026-12-08): the input, delayed like the chain, at the chain's loudness. Both are
-        // K-weighted (BS.1770) and averaged over about 3 s; the input's gain follows their ratio
-        // (at most 24 dB either way, held while the input is silent). Off, nothing here runs and
-        // the output is the chain's, bit for bit.
-        const bool cmpOn = param(kCompare) >= 0.5f;
+        // Compare (2026-12-08): the input, delayed like the chain (Input), or the reference song on
+        // the sidechain (Reference), at the chain's loudness. Both are K-weighted (BS.1770) and
+        // averaged over about 3 s; the compared signal's gain follows their ratio (at most 24 dB
+        // either way, held while it is silent). Off, nothing here runs and the output is the
+        // chain's, bit for bit.
+        const int cmpMode = int(std::lround(param(kCompare)));
+        const bool cmpOn = cmpMode >= 1;
+        const bool useRef = cmpMode == 2 || (!cmpOn && fCmpRef);
+        if (cmpOn && fCmpWas && useRef != fCmpRef)
+        {
+            fCmpDry.reset(); // another source: measure it afresh
+            fCmpGain = 1.0;
+        }
+        fCmpRef = useRef;
         const bool cmpRun = cmpOn || fCmpMix > 0.0;
         if (cmpOn && !fCmpWas)
         {
@@ -1568,6 +1588,11 @@ private:
             outR[i] = r * outGain;
             if (cmpRun)
             {
+                if (useRef)
+                {
+                    dl = fRefL ? fRefL[fRefOff + i] : 0.0f;
+                    dr = fRefR ? fRefR[fRefOff + i] : 0.0f;
+                }
                 const double w = fCmpWet.step(outL[i], outR[i], fCmpCoef);
                 const double y = fCmpDry.step(dl, dr, fCmpCoef);
                 if (y > 1e-10 && w > 1e-10)
@@ -1991,7 +2016,10 @@ private:
     };
     KFollow fCmpWet, fCmpDry;
     double fCmpGain = 1.0, fCmpMix = 0.0, fCmpCoef = 0.0, fCmpFade = 0.0;
-    bool fCmpWas = false;
+    bool fCmpWas = false, fCmpRef = false;
+    const float* fRefL = nullptr; // the sidechain of this process() call (setReference)
+    const float* fRefR = nullptr;
+    uint32_t fRefOff = 0;         // the chunk's first frame in this process() call
     float fXLow = -1.0f, fXHigh = -1.0f;
     // added in 4.0: the split into up to 5 bands (its crossovers, and the output's split for Solo)
     double fSplitKey = -1.0;
