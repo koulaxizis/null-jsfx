@@ -236,6 +236,13 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "How much of every edit's gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB";
+    i == 2 ? s = "On plays the edits; Off plays the input itself (delayed by the latency), to compare";
+    i == 3 ? s = "Item: an edit's times are seconds of the item's source file, so it stays on the sound when the item moves";
+    i == 4 ? s = "Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio";
+    i == 5 ? s = "Hidden: the item's start offset into its source, in seconds";
+    i == 6 ? s = "Hidden: the item's playrate";
+    i == 7 ? s = "Off, or one edit's number: only what that edit covers plays (a soft-edged mask, whatever its gain), the";
     s;
   );
 

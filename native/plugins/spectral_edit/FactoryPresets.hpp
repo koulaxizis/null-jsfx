@@ -20,13 +20,13 @@ static constexpr uint32_t kNumValues = 7;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "How much of every edit's gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB",
+    "On plays the edits; Off plays the input itself (delayed by the latency), to compare",
+    "Item: an edit's times are seconds of the item's source file, so it stays on the sound when the item moves",
+    "Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio",
+    "Hidden: the item's start offset into its source, in seconds",
+    "Hidden: the item's playrate",
+    "Off, or one edit's number: only what that edit covers plays (a soft-edged mask, whatever its gain), the",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

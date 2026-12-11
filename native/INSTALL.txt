@@ -48,6 +48,14 @@ FX chains (REAPER), from NULL-JSFX-JSFX.zip
     the null_jsfx folder installed as above. In REAPER: FX window > FX >
     Add FX chain, or the FX Chains folder of the FX browser.
 
+REAPER actions, from NULL-JSFX-JSFX.zip (beta)
+    Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua keeps Spectral
+    Edit's edits on the sound when you move, trim or speed up an item that has
+    it as a take FX (the JSFX, the GFX or the VST3/CLAP in REAPER). Copy the
+    null_jsfx folder inside Scripts into REAPER's Scripts folder, then Actions >
+    Show action list > New action > Load ReaScript... and pick the file. Run
+    it once to start it, again to stop it.
+
 VST3 and CLAP (any DAW), from NULL-JSFX-VST3-CLAP-<your OS>.zip
     Copy the "NULL JSFX" folder from VST3 and from CLAP to:
       Windows: C:\Program Files\Common Files\VST3

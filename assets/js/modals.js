@@ -2811,6 +2811,27 @@ const guides = {
     studio: true,
     page: 'plugins/spectral-ducker/'
   },
+  'spectral-edit': {
+    title: 'SPECTRAL EDIT',
+    subtitle: 'Draw on the Spectrogram to Fix a Sound',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Amount', range: '0 to 200%', desc: 'How much of every edit\'s gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB.' },
+      { name: 'Edits', range: 'Off / On', desc: 'On plays the edits; Off plays the input itself (delayed by the latency), to compare.' },
+      { name: 'Time Base', range: 'Source (Item) / Project', desc: 'Item: an edit\'s times are seconds of the item\'s source file, so it stays on the sound when the item moves (as a take FX, with the Follow items action or orOS Studio). Project: they are project seconds (on a track).' },
+      { name: 'Item Position', range: '−86400 to +86400 s', desc: 'Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio.' },
+      { name: 'Start Offset', range: '0 to 86400 s', desc: 'Hidden: the item\'s start offset into its source, in seconds.' },
+      { name: 'Playrate', range: '0.01 to 100', desc: 'Hidden: the item\'s playrate.' },
+      { name: 'Solo Edit', range: '0 to 256', desc: 'Off, or one edit\'s number: only what that edit covers plays (a soft-edged mask, whatever its gain), the rest is silent. A listening aid.' }
+    ],
+    uses: ['Take out a cough, a chair creak, a phone ring or a squeak from a dialogue or a vocal take', 'Tame one harsh note, a string squeak or a hum burst without touching the rest', 'Lift a buried detail: a few dB more in one place of the spectrum, for a moment', 'Hear exactly what a rectangle covers with Solo Edit before you cut it', 'The same edits in orOS Studio and in REAPER: they are kept with the plugin'],
+    properties: 'Edits are rectangles of time and frequency, each with a gain in dB (-60 to +24), up to 256, kept in the plugin\'s saved state. Input → 2048-point FFT, Hann window, 4x overlap (frames start where the item\'s sample index is a multiple of 512, so the result never depends on where playback started) → each bin\'s gain is the sum of the edits that cover it, each with a soft 10 ms edge in time and a sixth-of-an-octave edge in frequency, times Amount → inverse FFT and overlap-add. Frames are computed only near an edit; everywhere else the output is the input itself, 2047 samples late, bit for bit. The edits play only while the transport plays. Latency 2047 samples, reported to the host. The same algorithm as orOS Studio\'s spectral editor. The GFX and VST3/CLAP versions draw the spectrogram as it plays: drag to draw an edit, drag it to move or stretch it, the wheel changes its gain, right-click deletes it.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/spectral_edit.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/spectral-edit/'
+  },
   'spectral-freeze': {
     title: 'SPECTRAL FREEZE',
     subtitle: 'FFT Spectrum Freeze',
