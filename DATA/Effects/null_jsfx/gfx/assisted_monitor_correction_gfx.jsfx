@@ -1,0 +1,799 @@
+desc:NULL Assisted Monitor Correction GFX
+author: Christos Koulaxizis
+tags: monitor correction room correction speaker calibration measurement sweep microphone assisted learn assistant eq equalizer studio monitors listening position gui
+//category: Assisted
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,4,1{Off,Left,Right,Both,Clear}>-Learn
+slider2:0<0,2,1{Flat,Gentle Tilt,Warm}>-Target
+slider3:0<0,1,1{Low,Full}>-Range
+slider4:3<0,6,0.5>-Max Boost (dB)
+slider5:100<0,100,1>-Amount (%)
+slider6:-20<-40,-6,0.5>-Sweep Level (dBFS)
+slider7:0<0,2,1{Correct,Bypass,Mute}>-Mode
+slider8:0<-12,12,0.1>-Output (dB)
+slider9:0<0,99,1>-Learned Positions L
+slider10:0<0,99,1>-Learned Positions R
+slider11:100<20,20000,0.1>-Learned L1 Freq (Hz)
+slider12:0<-12,6,0.01>-Learned L1 Gain (dB)
+slider13:1<0.5,12,0.01>-Learned L1 Q
+slider14:100<20,20000,0.1>-Learned L2 Freq (Hz)
+slider15:0<-12,6,0.01>-Learned L2 Gain (dB)
+slider16:1<0.5,12,0.01>-Learned L2 Q
+slider17:100<20,20000,0.1>-Learned L3 Freq (Hz)
+slider18:0<-12,6,0.01>-Learned L3 Gain (dB)
+slider19:1<0.5,12,0.01>-Learned L3 Q
+slider20:100<20,20000,0.1>-Learned L4 Freq (Hz)
+slider21:0<-12,6,0.01>-Learned L4 Gain (dB)
+slider22:1<0.5,12,0.01>-Learned L4 Q
+slider23:100<20,20000,0.1>-Learned L5 Freq (Hz)
+slider24:0<-12,6,0.01>-Learned L5 Gain (dB)
+slider25:1<0.5,12,0.01>-Learned L5 Q
+slider26:100<20,20000,0.1>-Learned L6 Freq (Hz)
+slider27:0<-12,6,0.01>-Learned L6 Gain (dB)
+slider28:1<0.5,12,0.01>-Learned L6 Q
+slider29:100<20,20000,0.1>-Learned L7 Freq (Hz)
+slider30:0<-12,6,0.01>-Learned L7 Gain (dB)
+slider31:1<0.5,12,0.01>-Learned L7 Q
+slider32:100<20,20000,0.1>-Learned L8 Freq (Hz)
+slider33:0<-12,6,0.01>-Learned L8 Gain (dB)
+slider34:1<0.5,12,0.01>-Learned L8 Q
+slider35:100<20,20000,0.1>-Learned R1 Freq (Hz)
+slider36:0<-12,6,0.01>-Learned R1 Gain (dB)
+slider37:1<0.5,12,0.01>-Learned R1 Q
+slider38:100<20,20000,0.1>-Learned R2 Freq (Hz)
+slider39:0<-12,6,0.01>-Learned R2 Gain (dB)
+slider40:1<0.5,12,0.01>-Learned R2 Q
+slider41:100<20,20000,0.1>-Learned R3 Freq (Hz)
+slider42:0<-12,6,0.01>-Learned R3 Gain (dB)
+slider43:1<0.5,12,0.01>-Learned R3 Q
+slider44:100<20,20000,0.1>-Learned R4 Freq (Hz)
+slider45:0<-12,6,0.01>-Learned R4 Gain (dB)
+slider46:1<0.5,12,0.01>-Learned R4 Q
+slider47:100<20,20000,0.1>-Learned R5 Freq (Hz)
+slider48:0<-12,6,0.01>-Learned R5 Gain (dB)
+slider49:1<0.5,12,0.01>-Learned R5 Q
+slider50:100<20,20000,0.1>-Learned R6 Freq (Hz)
+slider51:0<-12,6,0.01>-Learned R6 Gain (dB)
+slider52:1<0.5,12,0.01>-Learned R6 Q
+slider53:100<20,20000,0.1>-Learned R7 Freq (Hz)
+slider54:0<-12,6,0.01>-Learned R7 Gain (dB)
+slider55:1<0.5,12,0.01>-Learned R7 Q
+slider56:100<20,20000,0.1>-Learned R8 Freq (Hz)
+slider57:0<-12,6,0.01>-Learned R8 Gain (dB)
+slider58:1<0.5,12,0.01>-Learned R8 Q
+slider59:0<0,1000,1>-Learned Low End L (Hz)
+slider60:0<0,1000,1>-Learned Low End R (Hz)
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // play and seek keep the filters and the measurement, as in the VST3/CLAP
+  // Measures the speakers at the listening position with a microphone and corrects them with an
+  // EQ, by fixed rules (tools/assisted_targets.json, "monitor"; no AI). Beta: it was checked only
+  // against simulated rooms.
+  //
+  // Measuring. Put the plugin on the track of a measurement microphone at the listening position,
+  // with record monitoring on, so that its output goes to the speakers. Learn Left, Right or Both
+  // plays a logarithmic sweep (as Test Signal's) from 20 Hz to 20 kHz on that speaker (Both: left,
+  // then right) at Sweep Level, after 0.5 s of silence and before 1 s of silence, and listens to
+  // the microphone on the plugin's input (the mean of its two channels); the input is never
+  // passed on while it measures, so the microphone cannot feed back. What it sends and what it
+  // hears go through the same bank of band-pass filters (1/12 octave from 20 Hz); each band's
+  // heard energy over its sent energy, less the noise heard in the first silence, is the
+  // response, so the delay of the sound card and the room does not matter. A pass is refused
+  // when the microphone hears too little or clips. Each pass is set to 0 dB between 300 Hz and
+  // 3 kHz; passes of the same speaker are averaged, so Learn again with the microphone a little
+  // elsewhere (five places around the head are good) and the correction follows the average.
+  // The average lives only while the plugin is loaded: after a project is opened again, the next
+  // Learn starts a new one. Learn Off during a pass stops it and keeps the last correction;
+  // Clear removes the correction.
+  //
+  // The correction. From the response (the rules and their numbers are in the JSON):
+  //   - the error is the response smoothed over 1/4 octave (for cuts) and over an octave (for
+  //     boosts), so narrow dips, which the room makes and no EQ can fill, are never boosted;
+  //   - nothing is boosted below half an octave over the speaker's low end (the lowest band whose
+  //     octave-smoothed level reaches -6 dB), where it rolls off;
+  //   - the wanted correction is the negative error, between -12 dB and +6 dB, nothing smaller
+  //     than 1 dB, nothing above 10 kHz;
+  //   - up to six bells go on the largest errors up to 500 Hz (the room's modes, Q 0.7-10) and two
+  //     broad ones from 500 Hz to 10 kHz (Q 0.5-2), each as wide as its error stays above half;
+  //     each next bell goes on what the bells before it left, but only cuts where the measurement
+  //     asked for a cut and boosts where it asked for a boost.
+  // The bells are written into the hidden Learned sliders (saved with the project and copied
+  // with the plugin), then Learn goes back to Off and Mode to Mute: the plugin stays silent on
+  // the microphone's track until Mode is set again. Move it (or a copy, or a preset of it) to
+  // REAPER's Monitoring FX, or to the control room of another DAW, and set Mode to Correct: the
+  // correction must never be printed into a mix.
+  //
+  // Playing. Range Low uses only the six low bells, Full also the two broad ones; each bell's gain
+  // is scaled by Amount and held at Max Boost; Target adds a tone after the correction (a low and
+  // a high shelf: Flat, Gentle Tilt, Warm). The level drops by the largest boost of the whole curve
+  // (over both channels), so the correction never clips; Bypass plays the input at that same level
+  // for a fair comparison, Mute plays nothing. Output follows. Ten biquads per channel (RBJ).
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_lsg = 0; as_lsf = 8; as_hsg = 16; as_hsf = 24;
+  as_lsg[0] = 0; as_lsg[1] = 1; as_lsg[2] = 2.5;
+  as_lsf[0] = 200; as_lsf[1] = 200; as_lsf[2] = 120;
+  as_hsg[0] = 0; as_hsg[1] = -1.5; as_hsg[2] = -2.5;
+  as_hsf[0] = 4000; as_hsf[1] = 4000; as_hsf[2] = 5000;
+  as_nt = 3;
+  as_flo = 20; as_bpo = 12; as_nb = 121; as_sweep = 10; as_pre = 0.5; as_tail = 1;
+  as_fade = 20; as_mid_lo = 300; as_mid_hi = 3000; as_minsig = -70; as_nshare = 0.1; as_fine = 1;
+  as_broad = 6; as_lowend = -6; as_bmargin = 0.5; as_maxcut = -12; as_maxboost = 6; as_dead = 1;
+  as_lowhz = 500; as_fullhz = 10000; as_nlow = 6; as_lq_lo = 0.7; as_lq_hi = 10; as_nhigh = 2;
+  as_hq_lo = 0.5; as_hq_hi = 2;
+  // END tables
+  mc_fc = 64;                  // band centres (Hz), then the band filters' b0, a1, a2
+  mc_b0 = 192; mc_a1 = 320; mc_a2 = 448;
+  mc_rz1 = 576; mc_rz2 = 704;  // the sent signal's band filters
+  mc_mz1 = 832; mc_mz2 = 960;  // the heard signal's band filters
+  mc_er = 1088; mc_em = 1216; mc_en = 1344; // energies: sent, heard, heard in the first silence
+  mc_sum = 1472;               // per channel, 128 each: the sum of the passes' normalised responses
+  mc_resp = 1728;              // per channel, 128 each: the averaged response (dB)
+  mc_ef = 1984; mc_eb = 2112; mc_d = 2240; // the fine and broad errors, the wanted correction
+  mc_bf = 2368; mc_bg = 2384; mc_bq = 2400; // the 16 bells (L then R): frequency, gain, Q
+  mc_lend = 2416; mc_n = 2420; // per channel: the speaker's low end (Hz), the passes in the average
+  mc_cf = 2432;                // per channel 10 biquads (8 bells, low shelf, high shelf) x b0 b1 b2 a1 a2
+  mc_z = 2560;                 // their states, z1 z2
+  mc_mag = 2624;               // per channel, 128 each: the whole curve (dB) at the band centres
+  mc_d0 = 2880;                // the wanted correction before any bell
+  memset(64, 0, 3008 - 64);
+  mc_q = sqrt(2 ^ (1 / as_bpo)) / (2 ^ (1 / as_bpo) - 1);
+  mc_nv = 0;
+  mc_k = 0;
+  loop(as_nb,
+    mc_f = as_flo * (2 ^ (mc_k / as_bpo));
+    mc_fc[mc_k] = mc_f;
+    mc_f <= 0.45 * srate ? (
+      mc_w = 2 * $pi * (mc_f / srate);
+      mc_al = sin(mc_w) / (2 * mc_q);
+      mc_b0[mc_k] = mc_al / (1 + mc_al);
+      mc_a1[mc_k] = (-2 * cos(mc_w)) / (1 + mc_al);
+      mc_a2[mc_k] = (1 - mc_al) / (1 + mc_al);
+      mc_nv = mc_k + 1;
+    );
+    mc_k += 1;
+  );
+  mc_fhi = min(20000, 0.45 * srate);
+  mc_lnr = log(mc_fhi / as_flo);
+  mc_slen = floor(as_sweep * srate);
+  mc_npre = floor(as_pre * srate);
+  mc_ntail = floor(as_tail * srate);
+  mc_nfade = floor(as_fade * (srate / 1000));
+  mc_on = 0; mc_prev = 0; mc_stat = 0; mc_ph = 0; mc_t = 0; mc_ch = 0; mc_both = 0;
+  mc_g = 1;
+
+  // a bell's level (dB) at x = f / f0, gain g, Q q (the analog prototype; for the fit)
+  function mc_belldb(x, g, q) local(a, u, p, r)
+  (
+    a = 10 ^ (g / 40);
+    u = (1 - x * x) * (1 - x * x);
+    p = x * (a / q);
+    r = x / (a * q);
+    10 * log10((u + p * p) / (u + r * r));
+  );
+
+  // a biquad's level (dB) at w (radians per sample); c points at b0 b1 b2 a1 a2
+  function mc_bqdb(c, w) local(c1, c2, nu, de)
+  (
+    c1 = cos(w);
+    c2 = cos(2 * w);
+    nu = c[0] * c[0] + c[1] * c[1] + c[2] * c[2] + 2 * (c[0] * c[1] + c[1] * c[2]) * c1 + 2 * c[0] * c[2] * c2;
+    de = 1 + c[3] * c[3] + c[4] * c[4] + 2 * (c[3] + c[3] * c[4]) * c1 + 2 * c[4] * c2;
+    10 * log10(max(nu, 0.000000000000000000000000000001) / max(de, 0.000000000000000000000000000001));
+  );
+
+  // RBJ peaking EQ into p
+  function mc_peak(p, f, g, q) local(a, w, al, cw, a0)
+  (
+    a = 10 ^ (g / 40);
+    w = 2 * $pi * (min(f, 0.45 * srate) / srate);
+    al = sin(w) / (2 * q);
+    cw = cos(w);
+    a0 = 1 + al / a;
+    p[0] = (1 + al * a) / a0;
+    p[1] = (-2 * cw) / a0;
+    p[2] = (1 - al * a) / a0;
+    p[3] = (-2 * cw) / a0;
+    p[4] = (1 - al / a) / a0;
+  );
+
+  // RBJ low (high = 0) or high (high = 1) shelf, slope 1, into p
+  function mc_shelf(p, f, g, high) local(a, w, cw, sa, b0, b1, b2, a0, a1, a2)
+  (
+    a = 10 ^ (g / 40);
+    w = 2 * $pi * (min(f, 0.45 * srate) / srate);
+    cw = cos(w);
+    sa = 2 * sqrt(a) * (sin(w) * 0.7071067811865476);
+    high ? (
+      b0 = a * (((a + 1) + ((a - 1) * cw)) + sa);
+      b1 = -2 * a * ((a - 1) + ((a + 1) * cw));
+      b2 = a * (((a + 1) + ((a - 1) * cw)) - sa);
+      a0 = ((a + 1) - ((a - 1) * cw)) + sa;
+      a1 = 2 * ((a - 1) - ((a + 1) * cw));
+      a2 = ((a + 1) - ((a - 1) * cw)) - sa;
+    ) : (
+      b0 = a * (((a + 1) - ((a - 1) * cw)) + sa);
+      b1 = 2 * a * ((a - 1) - ((a + 1) * cw));
+      b2 = a * (((a + 1) - ((a - 1) * cw)) - sa);
+      a0 = ((a + 1) + ((a - 1) * cw)) + sa;
+      a1 = -2 * ((a - 1) + ((a + 1) * cw));
+      a2 = ((a + 1) + ((a - 1) * cw)) - sa;
+    );
+    p[0] = b0 / a0; p[1] = b1 / a0; p[2] = b2 / a0; p[3] = a1 / a0; p[4] = a2 / a0;
+  );
+
+  // the bells from the sliders
+  function mc_read()
+  (
+    mc_bf[0] = slider11; mc_bg[0] = slider12; mc_bq[0] = slider13;
+    mc_bf[1] = slider14; mc_bg[1] = slider15; mc_bq[1] = slider16;
+    mc_bf[2] = slider17; mc_bg[2] = slider18; mc_bq[2] = slider19;
+    mc_bf[3] = slider20; mc_bg[3] = slider21; mc_bq[3] = slider22;
+    mc_bf[4] = slider23; mc_bg[4] = slider24; mc_bq[4] = slider25;
+    mc_bf[5] = slider26; mc_bg[5] = slider27; mc_bq[5] = slider28;
+    mc_bf[6] = slider29; mc_bg[6] = slider30; mc_bq[6] = slider31;
+    mc_bf[7] = slider32; mc_bg[7] = slider33; mc_bq[7] = slider34;
+    mc_bf[8] = slider35; mc_bg[8] = slider36; mc_bq[8] = slider37;
+    mc_bf[9] = slider38; mc_bg[9] = slider39; mc_bq[9] = slider40;
+    mc_bf[10] = slider41; mc_bg[10] = slider42; mc_bq[10] = slider43;
+    mc_bf[11] = slider44; mc_bg[11] = slider45; mc_bq[11] = slider46;
+    mc_bf[12] = slider47; mc_bg[12] = slider48; mc_bq[12] = slider49;
+    mc_bf[13] = slider50; mc_bg[13] = slider51; mc_bq[13] = slider52;
+    mc_bf[14] = slider53; mc_bg[14] = slider54; mc_bq[14] = slider55;
+    mc_bf[15] = slider56; mc_bg[15] = slider57; mc_bq[15] = slider58;
+  );
+
+  // one channel's learned values into its sliders, telling the host
+  function mc_write(c)
+  (
+    c == 0 ? (
+      slider9 = min(99, mc_n[0]);
+      slider59 = max(0, min(1000, floor(mc_lend[0] + 0.5)));
+      slider11 = mc_bf[0]; slider12 = mc_bg[0]; slider13 = mc_bq[0];
+      slider14 = mc_bf[1]; slider15 = mc_bg[1]; slider16 = mc_bq[1];
+      slider17 = mc_bf[2]; slider18 = mc_bg[2]; slider19 = mc_bq[2];
+      slider20 = mc_bf[3]; slider21 = mc_bg[3]; slider22 = mc_bq[3];
+      slider23 = mc_bf[4]; slider24 = mc_bg[4]; slider25 = mc_bq[4];
+      slider26 = mc_bf[5]; slider27 = mc_bg[5]; slider28 = mc_bq[5];
+      slider29 = mc_bf[6]; slider30 = mc_bg[6]; slider31 = mc_bq[6];
+      slider32 = mc_bf[7]; slider33 = mc_bg[7]; slider34 = mc_bq[7];
+      sliderchange(slider9); sliderchange(slider59); sliderchange(slider11); sliderchange(slider12); sliderchange(slider13); sliderchange(slider14);
+      sliderchange(slider15); sliderchange(slider16); sliderchange(slider17); sliderchange(slider18); sliderchange(slider19); sliderchange(slider20);
+      sliderchange(slider21); sliderchange(slider22); sliderchange(slider23); sliderchange(slider24); sliderchange(slider25); sliderchange(slider26);
+      sliderchange(slider27); sliderchange(slider28); sliderchange(slider29); sliderchange(slider30); sliderchange(slider31); sliderchange(slider32);
+      sliderchange(slider33); sliderchange(slider34);
+    ) : (
+      slider10 = min(99, mc_n[1]);
+      slider60 = max(0, min(1000, floor(mc_lend[1] + 0.5)));
+      slider35 = mc_bf[8]; slider36 = mc_bg[8]; slider37 = mc_bq[8];
+      slider38 = mc_bf[9]; slider39 = mc_bg[9]; slider40 = mc_bq[9];
+      slider41 = mc_bf[10]; slider42 = mc_bg[10]; slider43 = mc_bq[10];
+      slider44 = mc_bf[11]; slider45 = mc_bg[11]; slider46 = mc_bq[11];
+      slider47 = mc_bf[12]; slider48 = mc_bg[12]; slider49 = mc_bq[12];
+      slider50 = mc_bf[13]; slider51 = mc_bg[13]; slider52 = mc_bq[13];
+      slider53 = mc_bf[14]; slider54 = mc_bg[14]; slider55 = mc_bq[14];
+      slider56 = mc_bf[15]; slider57 = mc_bg[15]; slider58 = mc_bq[15];
+      sliderchange(slider10); sliderchange(slider60); sliderchange(slider35); sliderchange(slider36); sliderchange(slider37); sliderchange(slider38);
+      sliderchange(slider39); sliderchange(slider40); sliderchange(slider41); sliderchange(slider42); sliderchange(slider43); sliderchange(slider44);
+      sliderchange(slider45); sliderchange(slider46); sliderchange(slider47); sliderchange(slider48); sliderchange(slider49); sliderchange(slider50);
+      sliderchange(slider51); sliderchange(slider52); sliderchange(slider53); sliderchange(slider54); sliderchange(slider55); sliderchange(slider56);
+      sliderchange(slider57); sliderchange(slider58);
+    );
+  );
+
+  function update() local(c, b, i, g, k, w, m, mx)
+  (
+    mc_tgt = max(0, min(as_nt - 1, floor(slider2 + 0.5)));
+    mc_full = slider3 >= 0.5;
+    mc_amt = slider5 / 100;
+    mc_mode = floor(slider7 + 0.5);
+    mc_read();
+    c = 0;
+    loop(2,
+      b = 0;
+      loop(8,
+        i = c * 8 + b;
+        g = min(mc_bg[i] * mc_amt, slider4);
+        b >= as_nlow && !mc_full ? g = 0;
+        mc_peak(mc_cf + (c * 10 + b) * 5, mc_bf[i], g, mc_bq[i]);
+        b += 1;
+      );
+      mc_shelf(mc_cf + (c * 10 + 8) * 5, as_lsf[mc_tgt], as_lsg[mc_tgt], 0);
+      mc_shelf(mc_cf + (c * 10 + 9) * 5, as_hsf[mc_tgt], as_hsg[mc_tgt], 1);
+      c += 1;
+    );
+    // the whole curve at the band centres; the level drops by its largest boost
+    mx = 0;
+    c = 0;
+    loop(2,
+      k = 0;
+      loop(mc_nv,
+        w = 2 * $pi * (mc_fc[k] / srate);
+        m = 0;
+        i = 0;
+        loop(10, m += mc_bqdb(mc_cf + (c * 10 + i) * 5, w); i += 1;);
+        mc_mag[c * 128 + k] = m;
+        mx = max(mx, m);
+        k += 1;
+      );
+      c += 1;
+    );
+    mc_pre = -mx;
+    mc_g = 10 ^ ((slider8 - mx) / 20);
+  );
+
+  // the bells for channel c from its averaged passes
+  function mc_fit(c) local(n, r, s, k, j, lo, hi, a, kc, kb, e, bb, d, b, i, g, k0, kl, kr, bw, q, f, rlo, rhi, qlo, qhi)
+  (
+    n = mc_n[c];
+    r = mc_resp + c * 128;
+    s = mc_sum + c * 128;
+    k = 0;
+    loop(mc_nv, r[k] = 10 * log10(max(s[k] / n, 0.000000000000000000000000000001)); k += 1;);
+    // the fine error (cuts) and the broad one (boosts)
+    k = 0;
+    loop(mc_nv,
+      lo = max(0, k - as_fine);
+      hi = min(mc_nv - 1, k + as_fine);
+      a = 0; j = lo;
+      loop((hi - lo) + 1, a += r[j]; j += 1;);
+      mc_ef[k] = a / ((hi - lo) + 1);
+      lo = max(0, k - as_broad);
+      hi = min(mc_nv - 1, k + as_broad);
+      a = 0; j = lo;
+      loop((hi - lo) + 1, a += r[j]; j += 1;);
+      mc_eb[k] = a / ((hi - lo) + 1);
+      k += 1;
+    );
+    // the speaker's low end
+    kc = 0;
+    while (kc < mc_nv && mc_eb[kc] < as_lowend ? (kc += 1; 1) : 0);
+    kc >= mc_nv ? kc = 0;
+    mc_lend[c] = mc_fc[kc];
+    // the wanted correction
+    kb = kc + floor(as_bmargin * as_bpo + 0.5);
+    k = 0;
+    loop(mc_nv,
+      e = mc_ef[k];
+      bb = mc_eb[k];
+      d = e > 0 ? -e : min(max(0, -bb), -e);
+      k < kb ? d = min(d, 0);
+      d = max(as_maxcut, min(as_maxboost, d));
+      abs(d) < as_dead || mc_fc[k] > as_fullhz ? d = 0;
+      mc_d[k] = d;
+      mc_d0[k] = d;
+      k += 1;
+    );
+    // the bells, greedily: the largest error left in the bell's region, as wide as it stays above half
+    b = 0;
+    loop(8,
+      i = c * 8 + b;
+      b < as_nlow ? (
+        rlo = 0; rhi = as_lowhz; qlo = as_lq_lo; qhi = as_lq_hi;
+      ) : (
+        rlo = as_lowhz; rhi = as_fullhz; qlo = as_hq_lo; qhi = as_hq_hi;
+      );
+      k0 = -1; a = 0; k = 0;
+      loop(mc_nv,
+        mc_fc[k] > rlo && mc_fc[k] <= rhi && mc_d[k] * mc_d0[k] > 0 && abs(mc_d[k]) > a ? ( a = abs(mc_d[k]); k0 = k; );
+        k += 1;
+      );
+      k0 >= 0 && a >= as_dead ? (
+        g = mc_d[k0];
+        kl = k0;
+        while (kl > 0 && mc_d[kl - 1] * g > 0 && abs(mc_d[kl - 1]) >= 0.5 * abs(g) ? (kl -= 1; 1) : 0);
+        kr = k0;
+        while (kr < mc_nv - 1 && mc_d[kr + 1] * g > 0 && abs(mc_d[kr + 1]) >= 0.5 * abs(g) ? (kr += 1; 1) : 0);
+        bw = ((kr - kl) + 1) / as_bpo;
+        q = 1 / (exp(0.5 * log(2) * bw) - exp(-0.5 * log(2) * bw));
+        q = max(qlo, min(qhi, q));
+        g = max(as_maxcut, min(as_maxboost, g));
+        f = floor(mc_fc[k0] * 10 + 0.5) / 10;
+        g = floor(g * 100 + 0.5) / 100;
+        q = floor(q * 100 + 0.5) / 100;
+        mc_bf[i] = f; mc_bg[i] = g; mc_bq[i] = q;
+        k = 0;
+        loop(mc_nv, mc_d[k] -= mc_belldb(mc_fc[k] / f, g, q); k += 1;);
+      ) : (
+        mc_bf[i] = 100; mc_bg[i] = 0; mc_bq[i] = 1;
+      );
+      b += 1;
+    );
+    mc_write(c);
+  );
+
+  // one pass: silence, the sweep, silence
+  function mc_pass_start()
+  (
+    memset(mc_rz1, 0, 512);
+    memset(mc_er, 0, 384);
+    mc_t = 0;
+    mc_ph = 1;
+    mc_sph = 0;
+    mc_clip = 0;
+    mc_lv = 10 ^ (slider6 / 20);
+  );
+
+  // the end of a pass: the response, into the average and the fit; Both goes on to the right
+  function mc_pass_end() local(c, k, sc, mid, nm, r)
+  (
+    c = mc_ch;
+    sc = (mc_slen + mc_ntail) / mc_npre;
+    mid = 0; nm = 0; k = 0;
+    loop(mc_nv,
+      mc_em[k] = max(mc_em[k] - mc_en[k] * sc, as_nshare * mc_em[k]);
+      mc_em[k] = mc_er[k] > 0 ? mc_em[k] / mc_er[k] : 0;
+      mc_fc[k] >= as_mid_lo && mc_fc[k] <= as_mid_hi ? (
+        mid += 10 * log10(max(mc_em[k], 0.000000000000000000000000000001));
+        nm += 1;
+      );
+      k += 1;
+    );
+    mid = nm > 0 ? mid / nm : -300;
+    mc_clip ? (
+      mc_stat = 3;
+    ) : mid < as_minsig ? (
+      mc_stat = 2;
+    ) : (
+      mc_stat = 1;
+      abs(mc_n[c] - (c ? slider10 : slider9)) > 0.5 ? (
+        memset(mc_sum + c * 128, 0, 128);
+        mc_n[c] = 0;
+      );
+      r = 10 ^ (-mid / 10);
+      k = 0;
+      loop(mc_nv, mc_sum[c * 128 + k] += mc_em[k] * r; k += 1;);
+      mc_n[c] += 1;
+      mc_fit(c);
+    );
+    mc_stat == 1 && mc_both && c == 0 ? (
+      mc_ch = 1;
+      mc_pass_start();
+    ) : (
+      mc_on = 0;
+      mc_ph = 0;
+      mc_prev = 0;
+      slider1 = 0;
+      sliderchange(slider1);
+      mc_stat == 1 ? ( slider7 = 2; sliderchange(slider7); );
+      update();
+    );
+  );
+
+  update();
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 14;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(8);
+  ng_hist_init();
+  ng_dice_add(2, 0, 2, 1, 0); ng_dice_add(3, 0, 1, 1, 0); ng_dice_add(4, 0, 6, 0.5, 0); ng_dice_add(5, 0, 100, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 1 ? ( ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 2 ? ( ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 3 ? ( ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 4 ? ( ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 0); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 5 ? ( ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 50); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 6 ? ( ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 2); ng_slider_set(5, 75); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 7 ? ( ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 6); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 8 ? ( ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 9 ? ( ng_slider_set(2, 1); ng_slider_set(3, 1); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 10 ? ( ng_slider_set(2, 2); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 11 ? ( ng_slider_set(2, 2); ng_slider_set(3, 1); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -20); ng_slider_set(8, 0); );
+    p == 12 ? ( ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -30); ng_slider_set(8, 0); );
+    p == 13 ? ( ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 3); ng_slider_set(5, 100); ng_slider_set(6, -12); ng_slider_set(8, 0); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 50) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 2) && ng_pre_eq(slider5, 75) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 6) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -20) && ng_pre_eq(slider8, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -30) && ng_pre_eq(slider8, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 100) && ng_pre_eq(slider6, -12) && ng_pre_eq(slider8, 0) ? m = 13;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Room Modes Only";
+    p == 2 ? s = "Full Range";
+    p == 3 ? s = "Cuts Only";
+    p == 4 ? s = "Full Range Cuts Only";
+    p == 5 ? s = "Half Correction";
+    p == 6 ? s = "Gentle Correction";
+    p == 7 ? s = "Strong Correction";
+    p == 8 ? s = "Gentle Tilt";
+    p == 9 ? s = "Gentle Tilt Full";
+    p == 10 ? s = "Warm";
+    p == 11 ? s = "Warm Full";
+    p == 12 ? s = "Quiet Sweep";
+    p == 13 ? s = "Loud Sweep (Noisy Room)";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Left, Right or Both: plays a 10 s sweep on that speaker (Both: left, then right) and listens to the";
+    i == 2 ? s = "The tone added after the correction: Flat, Gentle Tilt (+1 dB low shelf at 200 Hz, -1.5 dB high shelf at 4";
+    i == 3 ? s = "Low: only the six bells up to 500 Hz, where the room's modes are";
+    i == 4 ? s = "The most any bell may boost, 0-6 dB (0: cuts only). Narrow dips are never boosted, whatever this says";
+    i == 5 ? s = "How much of the learned correction is applied, 0-100%";
+    i == 6 ? s = "The sweep's peak level. Start low and raise it until the microphone hears the sweep well above the room's";
+    i == 7 ? s = "Correct: plays the correction. Bypass: the input at the same level, for a fair comparison";
+    i == 8 ? s = "Level after the correction, which already drops by its largest boost so it never clips";
+    i == 9 ? s = "Hidden: how many passes the left speaker's correction averages. Saved with the project";
+    i == 10 ? s = "Hidden: how many passes the right speaker's correction averages. Saved with the project";
+    i == 11 ? s = "Hidden: the left speaker's bell 1, a low bell (up to 500 Hz): its frequency";
+    i == 12 ? s = "Hidden: the left speaker's bell 1: its gain (0 = unused)";
+    i == 13 ? s = "Hidden: the left speaker's bell 1: its Q";
+    i == 14 ? s = "Hidden: the left speaker's bell 2, a low bell (up to 500 Hz): its frequency";
+    i == 15 ? s = "Hidden: the left speaker's bell 2: its gain (0 = unused)";
+    i == 16 ? s = "Hidden: the left speaker's bell 2: its Q";
+    i == 17 ? s = "Hidden: the left speaker's bell 3, a low bell (up to 500 Hz): its frequency";
+    i == 18 ? s = "Hidden: the left speaker's bell 3: its gain (0 = unused)";
+    i == 19 ? s = "Hidden: the left speaker's bell 3: its Q";
+    i == 20 ? s = "Hidden: the left speaker's bell 4, a low bell (up to 500 Hz): its frequency";
+    i == 21 ? s = "Hidden: the left speaker's bell 4: its gain (0 = unused)";
+    i == 22 ? s = "Hidden: the left speaker's bell 4: its Q";
+    i == 23 ? s = "Hidden: the left speaker's bell 5, a low bell (up to 500 Hz): its frequency";
+    i == 24 ? s = "Hidden: the left speaker's bell 5: its gain (0 = unused)";
+    i == 25 ? s = "Hidden: the left speaker's bell 5: its Q";
+    i == 26 ? s = "Hidden: the left speaker's bell 6, a low bell (up to 500 Hz): its frequency";
+    i == 27 ? s = "Hidden: the left speaker's bell 6: its gain (0 = unused)";
+    i == 28 ? s = "Hidden: the left speaker's bell 6: its Q";
+    i == 29 ? s = "Hidden: the left speaker's bell 7, a broad bell (500 Hz to 10 kHz): its frequency";
+    i == 30 ? s = "Hidden: the left speaker's bell 7: its gain (0 = unused)";
+    i == 31 ? s = "Hidden: the left speaker's bell 7: its Q";
+    i == 32 ? s = "Hidden: the left speaker's bell 8, a broad bell (500 Hz to 10 kHz): its frequency";
+    i == 33 ? s = "Hidden: the left speaker's bell 8: its gain (0 = unused)";
+    i == 34 ? s = "Hidden: the left speaker's bell 8: its Q";
+    i == 35 ? s = "Hidden: the right speaker's bell 1, a low bell (up to 500 Hz): its frequency";
+    i == 36 ? s = "Hidden: the right speaker's bell 1: its gain (0 = unused)";
+    i == 37 ? s = "Hidden: the right speaker's bell 1: its Q";
+    i == 38 ? s = "Hidden: the right speaker's bell 2, a low bell (up to 500 Hz): its frequency";
+    i == 39 ? s = "Hidden: the right speaker's bell 2: its gain (0 = unused)";
+    i == 40 ? s = "Hidden: the right speaker's bell 2: its Q";
+    i == 41 ? s = "Hidden: the right speaker's bell 3, a low bell (up to 500 Hz): its frequency";
+    i == 42 ? s = "Hidden: the right speaker's bell 3: its gain (0 = unused)";
+    i == 43 ? s = "Hidden: the right speaker's bell 3: its Q";
+    i == 44 ? s = "Hidden: the right speaker's bell 4, a low bell (up to 500 Hz): its frequency";
+    i == 45 ? s = "Hidden: the right speaker's bell 4: its gain (0 = unused)";
+    i == 46 ? s = "Hidden: the right speaker's bell 4: its Q";
+    i == 47 ? s = "Hidden: the right speaker's bell 5, a low bell (up to 500 Hz): its frequency";
+    i == 48 ? s = "Hidden: the right speaker's bell 5: its gain (0 = unused)";
+    i == 49 ? s = "Hidden: the right speaker's bell 5: its Q";
+    i == 50 ? s = "Hidden: the right speaker's bell 6, a low bell (up to 500 Hz): its frequency";
+    i == 51 ? s = "Hidden: the right speaker's bell 6: its gain (0 = unused)";
+    i == 52 ? s = "Hidden: the right speaker's bell 6: its Q";
+    i == 53 ? s = "Hidden: the right speaker's bell 7, a broad bell (500 Hz to 10 kHz): its frequency";
+    i == 54 ? s = "Hidden: the right speaker's bell 7: its gain (0 = unused)";
+    i == 55 ? s = "Hidden: the right speaker's bell 7: its Q";
+    i == 56 ? s = "Hidden: the right speaker's bell 8, a broad bell (500 Hz to 10 kHz): its frequency";
+    i == 57 ? s = "Hidden: the right speaker's bell 8: its gain (0 = unused)";
+    i == 58 ? s = "Hidden: the right speaker's bell 8: its Q";
+    i == 59 ? s = "Hidden: where the left speaker rolls off (the lowest frequency it reaches within 6 dB)";
+    i == 60 ? s = "Hidden: where the right speaker rolls off; nothing is boosted below half an octave above it";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // Learn Left, Right or Both starts a pass; Off stops it; Clear removes the correction.
+  // Checked per block, however the slider was set.
+  mc_l = floor(slider1 + 0.5);
+  mc_l == 4 ? (
+    memset(mc_sum, 0, 256);
+    mc_k = 0;
+    loop(16, mc_bf[mc_k] = 100; mc_bg[mc_k] = 0; mc_bq[mc_k] = 1; mc_k += 1;);
+    mc_n[0] = 0; mc_n[1] = 0; mc_lend[0] = 0; mc_lend[1] = 0;
+    mc_write(0);
+    mc_write(1);
+    mc_on = 0; mc_ph = 0; mc_stat = 0;
+    slider1 = 0;
+    sliderchange(slider1);
+    mc_l = 0;
+    update();
+  ) : mc_l >= 1 && mc_prev == 0 && !mc_on ? (
+    mc_both = mc_l == 3;
+    mc_ch = mc_l == 2 ? 1 : 0;
+    mc_pass_start();
+    mc_on = 1;
+  ) : mc_l == 0 && mc_on ? (
+    mc_on = 0;
+    mc_ph = 0;
+    mc_stat = 4;
+  );
+  mc_prev = mc_l;
+
+@sample
+  mc_on ? (
+    // the sweep (only between the silences), with raised-cosine fades
+    mc_x = 0;
+    mc_ph == 2 ? (
+      mc_e = mc_t < mc_nfade ? 0.5 - 0.5 * cos($pi * (mc_t / mc_nfade)) :
+             mc_t >= mc_slen - mc_nfade ? 0.5 - 0.5 * cos($pi * ((mc_slen - mc_t) / mc_nfade)) : 1;
+      mc_x = mc_lv * mc_e * sin(2 * $pi * mc_sph);
+      mc_sph += (as_flo * exp(mc_lnr * (mc_t / mc_slen))) / srate;
+      mc_sph -= floor(mc_sph);
+    );
+    mc_m = (spl0 + spl1) * 0.5;
+    abs(mc_m) >= 0.999 ? mc_clip = 1;
+    mc_k = 0;
+    loop(mc_nv,
+      mc_y = mc_b0[mc_k] * mc_x + mc_rz1[mc_k];
+      mc_rz1[mc_k] = mc_rz2[mc_k] - mc_a1[mc_k] * mc_y;
+      mc_rz2[mc_k] = -(mc_b0[mc_k] * mc_x + mc_a2[mc_k] * mc_y);
+      mc_ph >= 2 ? (mc_er[mc_k] += mc_y * mc_y);
+      mc_y = mc_b0[mc_k] * mc_m + mc_mz1[mc_k];
+      mc_mz1[mc_k] = mc_mz2[mc_k] - mc_a1[mc_k] * mc_y;
+      mc_mz2[mc_k] = -(mc_b0[mc_k] * mc_m + mc_a2[mc_k] * mc_y);
+      mc_ph >= 2 ? (mc_em[mc_k] += mc_y * mc_y) : (mc_en[mc_k] += mc_y * mc_y);
+      mc_k += 1;
+    );
+    spl0 = mc_ch == 0 ? mc_x : 0;
+    spl1 = mc_ch == 1 ? mc_x : 0;
+    mc_t += 1;
+    mc_ph == 1 && mc_t >= mc_npre ? (
+      mc_ph = 2; mc_t = 0;
+    ) : mc_ph == 2 && mc_t >= mc_slen ? (
+      mc_ph = 3; mc_t = 0;
+    ) : mc_ph == 3 && mc_t >= mc_ntail ? (
+      mc_pass_end();
+    );
+  ) : mc_mode == 2 ? (
+    spl0 = 0;
+    spl1 = 0;
+  ) : mc_mode == 1 ? (
+    spl0 *= mc_g;
+    spl1 *= mc_g;
+  ) : (
+    // the correction and the target: ten biquads per channel (transposed direct form II)
+    mc_x = spl0;
+    mc_p = mc_cf; mc_s = mc_z;
+    loop(10,
+      mc_y = mc_p[0] * mc_x + mc_s[0];
+      mc_s[0] = mc_p[1] * mc_x - mc_p[3] * mc_y + mc_s[1];
+      mc_s[1] = mc_p[2] * mc_x - mc_p[4] * mc_y;
+      mc_x = mc_y;
+      mc_p += 5; mc_s += 2;
+    );
+    spl0 = mc_x * mc_g;
+    mc_x = spl1;
+    loop(10,
+      mc_y = mc_p[0] * mc_x + mc_s[0];
+      mc_s[0] = mc_p[1] * mc_x - mc_p[3] * mc_y + mc_s[1];
+      mc_s[1] = mc_p[2] * mc_x - mc_p[4] * mc_y;
+      mc_x = mc_y;
+      mc_p += 5; mc_s += 2;
+    );
+    spl1 = mc_x * mc_g;
+  );
+
+@gfx 480 430
+  ng_knobs_begin("MONITOR CORRECTION", "ASSISTED", 480, 170, 2, 0);
+
+  // display: the measured response of each speaker (while the plugin holds one; muted, the right
+  // dimmer) and the whole curve it plays (the bells and the target; accent, the right dimmer),
+  // over 20 Hz to 20 kHz, -16 to +16 dB; above it what Learn is doing or did, and the level
+  ng_plot(56, 84, 390, 110);
+  ng_grid_freq(24);
+  mg_nv = 0;
+  while (mg_nv < mc_nv && mc_fc[mg_nv] <= 20000 ? (mg_nv += 1; 1) : 0);
+  mg_c = 0;
+  loop(2,
+    mc_n[mg_c] > 0 ? (
+      ng_col(NG_MUTED, mg_c == 0 ? 0.9 : 0.5);
+      mg_k = 0;
+      loop(mg_nv,
+        mg_x = ng_freq_x(mc_fc[mg_k]);
+        mg_y = ng_lin_y(mc_resp[mg_c * 128 + mg_k], -16, 16);
+        mg_k == 0 ? ( gfx_x = mg_x; gfx_y = mg_y; ) : gfx_lineto(mg_x, mg_y, 1);
+        mg_k += 1;
+      );
+    );
+    mg_c += 1;
+  );
+  ng_col(NG_ACCENT, 0.45);
+  mg_k = 0;
+  loop(mg_nv,
+    mg_x = ng_freq_x(mc_fc[mg_k]);
+    mg_y = ng_lin_y(mc_mag[128 + mg_k], -16, 16);
+    mg_k == 0 ? ( gfx_x = mg_x; gfx_y = mg_y; ) : gfx_lineto(mg_x, mg_y, 1);
+    mg_k += 1;
+  );
+  ng_col(NG_ACCENT, 1);
+  mg_k = 0;
+  loop(mg_nv,
+    mg_x = ng_freq_x(mc_fc[mg_k]);
+    mg_y = ng_lin_y(mc_mag[mg_k], -16, 16);
+    mg_k == 0 ? ng_line_start(mg_x, mg_y) : ng_line_to(mg_x, mg_y);
+    mg_k += 1;
+  );
+
+  mg_pass = mc_npre + mc_slen + mc_ntail;
+  mg_done = (mc_ph == 1 ? mc_t : mc_ph == 2 ? mc_npre + mc_t : mc_ph == 3 ? (mc_npre + mc_slen) + mc_t : 0) / mg_pass;
+  mg_prog = mc_both ? (mc_ch == 0 ? mg_done * 0.5 : 0.5 + mg_done * 0.5) : mg_done;
+  mc_on ? (
+    sprintf(#mg_s, "MEASURING %s %d%%", mc_ch == 0 ? "LEFT" : "RIGHT", floor(100 * mg_prog));
+  ) : mc_stat == 2 ? (
+    strcpy(#mg_s, "NO MICROPHONE SIGNAL");
+  ) : mc_stat == 3 ? (
+    strcpy(#mg_s, "MICROPHONE CLIPPING: LOWER THE SWEEP");
+  ) : slider9 > 0 || slider10 > 0 ? (
+    sprintf(#mg_s, "LEARNED  L %d  R %d POSITIONS", slider9, slider10);
+  ) : (
+    strcpy(#mg_s, "NOT LEARNED");
+  );
+  ng_font(1, 7.5, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt(#mg_s, 56, 70, 0, 1.5);
+  floor(slider7 + 0.5) == 2 ? strcpy(#mg_r, "MUTED") : sprintf(#mg_r, "LEVEL %+.1f dB", abs(mc_pre) < 0.05 ? 0 : mc_pre);
+  ng_txt(#mg_r, 446, 70, 2, 1.5);
+  mc_on ? (
+    ng_col(NG_BORDER, 1);
+    gfx_rect(X(56), Y(76), 390 * ng_s, 3 * ng_s);
+    ng_col(NG_ACCENT, 1);
+    gfx_rect(X(56), Y(76), 390 * mg_prog * ng_s, 3 * ng_s);
+  );
+
+  ng_row(4);
+  ng_select_ctl(1, "LEARN", "OFF|LEFT|RIGHT|BOTH|CLEAR", 0) ? update();
+  ng_select_ctl(2, "TARGET", "FLAT|GENTLE TILT|WARM", 0) ? update();
+  ng_select_ctl(3, "RANGE", "LOW|FULL", 0) ? update();
+  ng_select_ctl(7, "MODE", "CORRECT|BYPASS|MUTE", 0) ? update();
+  ng_row(4);
+  sprintf(#mg_v4, "%.1f dB", slider4);
+  ng_knob_ctl(4, "MAX BOOST", #mg_v4, 0, 6, 3, 0.5, 0) ? update();
+  sprintf(#mg_v5, "%d%%", slider5);
+  ng_knob_ctl(5, "AMOUNT", #mg_v5, 0, 100, 100, 1, 0) ? update();
+  sprintf(#mg_v6, "%.1f dBFS", slider6);
+  ng_knob_ctl(6, "SWEEP", #mg_v6, -40, -6, -20, 0.5, 0) ? update();
+  sprintf(#mg_v8, "%+.1f dB", slider8);
+  ng_knob_ctl(8, "OUTPUT", #mg_v8, -12, 12, 0, 0.1, 1) ? update();
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

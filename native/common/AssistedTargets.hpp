@@ -142,6 +142,39 @@ inline constexpr double kAcxRmsMax = -18;
 inline constexpr double kAcxPeak = -3;
 inline constexpr double kAcxFloor = -60;
 
+// Assisted Monitor Correction ("monitor")
+inline constexpr int kMcTargets = 3;  // Flat, Gentle Tilt, Warm
+inline constexpr double kMcLowShelfDb[3] = { 0, 1, 2.5 };
+inline constexpr double kMcLowShelfHz[3] = { 200, 200, 120 };
+inline constexpr double kMcHighShelfDb[3] = { 0, -1.5, -2.5 };
+inline constexpr double kMcHighShelfHz[3] = { 4000, 4000, 5000 };
+inline constexpr double kMcLowest = 20;
+inline constexpr double kMcBandsPerOctave = 12;
+inline constexpr double kMcBands = 121;
+inline constexpr double kMcSweep = 10;
+inline constexpr double kMcPreroll = 0.5;
+inline constexpr double kMcTail = 1;
+inline constexpr double kMcFade = 20;
+inline constexpr double kMcMidLo = 300;
+inline constexpr double kMcMidHi = 3000;
+inline constexpr double kMcMinSignal = -70;
+inline constexpr double kMcNoiseShare = 0.1;
+inline constexpr double kMcFine = 1;
+inline constexpr double kMcBroad = 6;
+inline constexpr double kMcLowEnd = -6;
+inline constexpr double kMcBoostMargin = 0.5;
+inline constexpr double kMcMaxCut = -12;
+inline constexpr double kMcMaxBoost = 6;
+inline constexpr double kMcDeadband = 1;
+inline constexpr double kMcLowHz = 500;
+inline constexpr double kMcFullHz = 10000;
+inline constexpr double kMcLowBells = 6;
+inline constexpr double kMcLowQMin = 0.7;
+inline constexpr double kMcLowQMax = 10;
+inline constexpr double kMcHighBells = 2;
+inline constexpr double kMcHighQMin = 0.5;
+inline constexpr double kMcHighQMax = 2;
+
 // the shared Learn analysis (AssistedLearn.hpp, "detect")
 inline constexpr double kLearnRel = 20;
 inline constexpr double kLearnYin = 0.15;

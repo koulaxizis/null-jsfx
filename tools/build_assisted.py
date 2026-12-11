@@ -18,6 +18,9 @@ them into:
     in @init of the same files: the numbers of "detect" and then tools/assisted_learn.eel, the
     Learn analysis all four share (native/common/AssistedLearn.hpp is its C++ copy).
 
+Assisted Monitor Correction (MONITOR) takes only the tables block, from the "monitor" section: it
+measures speakers with its own sweep, so the shared Learn analysis has nothing to hear there.
+
 It also checks that the Target and Source sliders of every Assisted JSFX list the targets and
 sources of the JSON, in the same order.
 
@@ -34,6 +37,20 @@ LEARN = ROOT / "tools/assisted_learn.eel"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
 PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay"}
+# measures speakers with a sweep: its own tables ("monitor"), no shared Learn analysis, no Source
+MONITOR = ["assisted_monitor_correction"]
+# "monitor" scalars: (EEL2 variable, C++ constant, JSON key[, index])
+MONITOR_SCALARS = [
+    ("as_flo", "kMcLowest", "f_lowest"), ("as_bpo", "kMcBandsPerOctave", "bands_per_octave"), ("as_nb", "kMcBands", "bands"),
+    ("as_sweep", "kMcSweep", "sweep_s"), ("as_pre", "kMcPreroll", "preroll_s"), ("as_tail", "kMcTail", "tail_s"),
+    ("as_fade", "kMcFade", "fade_ms"), ("as_mid_lo", "kMcMidLo", "mid_range", 0), ("as_mid_hi", "kMcMidHi", "mid_range", 1),
+    ("as_minsig", "kMcMinSignal", "min_signal"), ("as_nshare", "kMcNoiseShare", "noise_share"),
+    ("as_fine", "kMcFine", "fine"), ("as_broad", "kMcBroad", "broad"), ("as_lowend", "kMcLowEnd", "low_end"), ("as_bmargin", "kMcBoostMargin", "boost_margin"),
+    ("as_maxcut", "kMcMaxCut", "max_cut"), ("as_maxboost", "kMcMaxBoost", "max_boost"), ("as_dead", "kMcDeadband", "deadband"),
+    ("as_lowhz", "kMcLowHz", "low_hz"), ("as_fullhz", "kMcFullHz", "full_hz"),
+    ("as_nlow", "kMcLowBells", "low_bells"), ("as_lq_lo", "kMcLowQMin", "low_q", 0), ("as_lq_hi", "kMcLowQMax", "low_q", 1),
+    ("as_nhigh", "kMcHighBells", "high_bells"), ("as_hq_lo", "kMcHighQMin", "high_q", 0), ("as_hq_hi", "kMcHighQMax", "high_q", 1),
+]
 
 # Assisted Reverb and Delay: (EEL2 table, C++ array, JSON key, "t" per target / "s" per source),
 # one table every 8 slots from 0; then (EEL2 scalar, C++ constant, JSON key[, index])
@@ -130,6 +147,36 @@ def eel_fx(d, kind):
     for i in range(0, len(sc), 6):
         lines.append(" ".join(sc[i:i + 6]))
     return lines
+
+
+def mc_scalar(m, spec):
+    v = m[spec[2]]
+    return v[spec[3]] if len(spec) > 3 else v
+
+
+def mc_shelves(d):
+    m = d["monitor"]
+    return [[m["shelves"][k][i] for k in m["targets"]] for i in range(4)]
+
+
+def eel_monitor(d):
+    m = d["monitor"]
+    lines, _ = emit(0, list(zip(("as_lsg", "as_lsf", "as_hsg", "as_hsf"), mc_shelves(d))))
+    lines.append(f"as_nt = {len(m['targets'])};")
+    sc = [f"{s[0]} = {num(mc_scalar(m, s))};" for s in MONITOR_SCALARS]
+    for i in range(0, len(sc), 6):
+        lines.append(" ".join(sc[i:i + 6]))
+    return lines
+
+
+def cpp_monitor(d):
+    m = d["monitor"]
+    out = [f"inline constexpr int kMcTargets = {len(m['targets'])};  // " + ", ".join(m["targets"])]
+    for cname, vals in zip(("kMcLowShelfDb", "kMcLowShelfHz", "kMcHighShelfDb", "kMcHighShelfHz"), mc_shelves(d)):
+        out.append(cpp_array(cname, vals))
+    for s in MONITOR_SCALARS:
+        out.append(f"inline constexpr double {s[1]} = {num(mc_scalar(m, s))};")
+    return out
 
 
 def cpp_fx(d, kind):
@@ -287,6 +334,9 @@ def header(d):
         *cpp_fx(d, "delay"),
         "",
         *loudness_cpp(d),
+        "// Assisted Monitor Correction (\"monitor\")",
+        *cpp_monitor(d),
+        "",
         "// the shared Learn analysis (AssistedLearn.hpp, \"detect\")",
         *[f"inline constexpr double {c} = {num(d['detect'][k])};" for k, _, c in DETECT],
         "",
@@ -354,6 +404,14 @@ def main(argv):
                 errors.append(f"{path.name}: the Source Detail slider must list General, {', '.join(d['details'])}")
             text = splice(text, lines, path)
             files[path] = splice(text, eel_learn(d), path, LBEGIN, LEND)
+    for stem in MONITOR:
+        for path in (JSFX / f"{stem}.jsfx", JSFX / "gfx" / f"{stem}_gfx.jsfx"):
+            if not path.exists():
+                continue
+            text = path.read_text(encoding="utf-8")
+            if options(text, "Target") != d["monitor"]["targets"]:
+                errors.append(f"{path.name}: the Target slider must list {', '.join(d['monitor']['targets'])}")
+            files[path] = splice(text, eel_monitor(d), path)
     files[HEADER] = header(d)
     for e in errors:
         print(f"build_assisted: {e}")
