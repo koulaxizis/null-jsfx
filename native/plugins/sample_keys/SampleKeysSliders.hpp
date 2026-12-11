@@ -3,9 +3,10 @@
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  *
- * slider1..slider11 of sample_keys.jsfx, in order: Instrument (an enum of 32 fixed slots, so a
+ * slider1..slider12 of sample_keys.jsfx, in order: Instrument (an enum of 32 fixed slots, so a
  * preset can choose an instrument), Volume, Velocity, Transpose, Fine, Attack, Release,
- * Sustain Pedal, Width, Expression, Mod Wheel.
+ * Sustain Pedal, Width, Expression, Mod Wheel, Source. slider13, Set File (a file slider), is
+ * not a parameter: the plugin's "setfile" state is the set's map (a path).
  */
 
 #pragma once
@@ -39,6 +40,8 @@ static const char* const kExprOptions[] = { "Off", "CC 11" };
 static const char* const kExprShort[] = { "OFF", "CC 11" };
 static const char* const kWheelOptions[] = { "Off", "Dynamics" };
 static const char* const kWheelShort[] = { "OFF", "DYNAMICS" };
+static const char* const kSourceOptions[] = { "Instrument", "Set File" };
+static const char* const kSourceShort[] = { "INSTRUMENT", "SET FILE" };
 
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Instrument", "instrument", 0.0f, 31.0f, 0.0f, "", 1.0f, kSetOptions },
@@ -52,8 +55,12 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Width", "width", 0.0f, 150.0f, 100.0f, "%", 1.0f },
     { "Expression", "expression", 0.0f, 1.0f, 1.0f, "", 1.0f, kExprOptions },
     { "Mod Wheel", "mod_wheel", 0.0f, 1.0f, 0.0f, "", 1.0f, kWheelOptions },
+    // 4.3: appended (R11), Instrument by default as before
+    { "Source", "source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
-static_assert(kNumParams == 11, "slider1..slider11");
+static_assert(kNumParams == 12, "slider1..slider12");
+// the set chosen on Set File, as the DSP's set number (the JSFX's k 32)
+static constexpr int kSetFile = 32;
 
 } // namespace nullsk

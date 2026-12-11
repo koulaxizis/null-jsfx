@@ -3131,21 +3131,24 @@
       "How much the key velocity changes the level (0% plays every note the same; the velocity always picks the recorded layer).",
       "Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch.",
       "Fine tuning of every note (-100 to +100 cents).",
-      "Fades every note in (0 to 500 ms).",
-      "How long a note takes to fade out (to -60 dB) after the key is let go (10 ms to 5 s).",
+      "Fades every note in (0 to 500 ms); a converted SFZ instrument adds it to its own attack.",
+      "How long a note takes to fade out (to -60 dB) after the key is let go (10 ms to 5 s); a converted SFZ instrument scales its own release by it (300 ms keeps the instrument's own).",
       "On: the sustain pedal (CC 64) holds the notes let go until it lifts. Off: the pedal is ignored.",
       "The stereo width (0% mono, 100% as recorded, up to 150% wider).",
       "CC 11: the level of every note follows the expression controller (CC 11; 0 is silent). Off: CC 11 is ignored.",
-      "Dynamics: the mod wheel (CC 1) picks the recorded layer of each new note instead of its velocity and sets the level, from -30 dB (0) to full (127), as orchestral libraries do for strings and winds. Off: the mod wheel is ignored."
+      "Dynamics: the mod wheel (CC 1) picks the recorded layer of each new note instead of its velocity and sets the level, from -30 dB (0) to full (127), as orchestral libraries do for strings and winds. Off: the mod wheel is ignored.",
+      "Instrument plays the instrument chosen above. Set File plays the set chosen on Set File: an SFZ instrument converted with sfz2null (beta).",
+      "The converted SFZ instrument (a .txt map in REAPER's Data/null_jsfx_keys/studio, its audio in studio/audio), played with Source on Set File. tools/sfz2null.js converts an SFZ file and its samples; orOS Studio's sample instruments use the same converter, so they sound the same in REAPER."
     ],
     "uses": [
       "A real recorded grand or upright piano for any song, free to use",
       "String ensemble, French horn, flute, sax and organ pads and lines, shaped with the mod wheel and CC 11",
       "Electric bass and electric guitar, plucked double bass and acoustic guitar for demos and sketches",
       "Vibraphone and marimba parts from Chords, Arpeggiator or a MIDI clip",
-      "Your own multisampled instruments in the 16 User slots"
+      "Your own multisampled instruments in the 16 User slots",
+      "SFZ instruments, converted once with sfz2null, and the sample instruments of orOS Studio projects (beta)"
     ],
-    "properties": "An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), expression (CC 11), the mod wheel (CC 1, with Mod Wheel on Dynamics), reset all controllers (CC 121), all notes off (CC 123) and all sound off (CC 120). The sustained instruments (Strings, French Horn, Flute, Sax, Organ, Voice Ah) repeat a seamless loop for as long as a note sounds. The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument's files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin.",
+    "properties": "An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), expression (CC 11), the mod wheel (CC 1, with Mod Wheel on Dynamics), reset all controllers (CC 121), all notes off (CC 123) and all sound off (CC 120). The sustained instruments (Strings, French Horn, Flute, Sax, Organ, Voice Ah) repeat a seamless loop for as long as a note sounds. The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument's files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin. Beta: Source Set File plays SFZ instruments converted by tools/sfz2null.js (the subset orOS Studio plays: key and velocity ranges, volume, pan, tune, transpose, key and velocity tracking, offset, delay-attack-hold-decay-sustain-release, the four loop modes, release triggers, random and sequential round robin, group and off_by); every zone that matches a key plays.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-sample_keys\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"22\" width=\"48\" height=\"30\" rx=\"2\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M20,22 L20,52 M32,22 L32,52 M44,22 L44,52\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\"/><path d=\"M14,22 L14,38 L18,38 L18,22 M26,22 L26,38 L30,38 L30,22 M38,22 L38,38 L42,38 L42,22 M50,22 L50,38\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\" stroke-linejoin=\"round\"/><path d=\"M12,14 Q18,6 24,14 T36,14 T48,14\" stroke=\"url(#icon-sample_keys)\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.7\"/></svg>",
     "beta": true
   },

@@ -1,6 +1,6 @@
 desc:NULL Sample Keys
 author: Christos Koulaxizis
-tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi
+tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz
 //category: Instruments
 //NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
 
@@ -15,6 +15,8 @@ slider8:0<0,1,1{On,Off}>Sustain Pedal
 slider9:100<0,150,1>Width (%)
 slider10:1<0,1,1{Off,CC 11}>Expression
 slider11:0<0,1,1{Off,Dynamics}>Mod Wheel
+slider12:0<0,1,1{Instrument,Set File}>Source
+slider13:/null_jsfx_keys/studio:none:Set File
 
 in_pin:none
 out_pin:Left
@@ -111,51 +113,105 @@ filename:63,null_jsfx_keys/user-16.txt
   //   - a key struck again lets its sounding note go (Release); all notes off (CC 123) lets
   //     every note go, all sound off (CC 120) stops them; every MIDI message goes on to the
   //     next plugin
+  //   - Source Set File plays the set chosen on Set File instead of Instrument: a map (.txt) in
+  //     Data/null_jsfx_keys/studio, made from an SFZ instrument by tools/sfz2null.js (or by orOS
+  //     Studio); the map names its notes' audio file (a path inside null_jsfx_keys)
+  // A set of format 2 (the converted SFZ instruments) adds to every zone what the SFZ subset of
+  // orOS Studio plays: volume, pan, tune, key tracking, velocity tracking, its own envelope
+  // (delay, attack, hold, decay, sustain, release), loop mode (none, one-shot, continuous,
+  // sustain), release triggers, random and sequential round robin, and groups that cut others
+  // (group/off_by). A key plays every zone that matches it. Attack adds to a zone's attack,
+  // Release scales its release (300 ms = the set's own), Velocity scales its velocity tracking
+  // (70 % = the set's own). A set of format 1 plays exactly as before.
   // The notes are read with 4-point Hermite interpolation at the set's rate times the pitch.
   // When all 64 voices sound, a new note takes the oldest voice; what it still played fades
   // out over 2 ms.
   //
-  // Memory: 4000.. the MIDI of the block, 6000.. the voices (16 values each), 8000.. the zone
-  // table (11 values each, up to 1024 zones), 20000.. the round robin counters, 65536.. the
+  // Memory: 4000.. the MIDI of the block, 6000.. the voices (32 values each), 9000.. the zone
+  // table (29 values each, up to 1024 zones; a format 1 set fills the first 11), 40000.. the
+  // round robin counters, 41100.. each zone's round robin group, 42200.. the groups counted by
+  // this note, 43300.. the zones a note plays, 44400.. the velocity of each key, 65536.. the
   // notes (interleaved).
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 64;
+  VW = 32;
   MQ = 4000;
   VOX = 6000;
-  ZT = 8000;
+  ZT = 9000;
+  ZW = 29;
   ZMAX = 1024;
-  RRC = 20000;
+  RRC = 40000;
+  ZG = 41100;
+  ZSEEN = 42200;
+  ZL = 43300;
+  NVEL = 44400;
   SBUF = 65536;
   SMAX = 33554432 - 65536 - 16;
   // voice values: on, key, zone start, zone end, position, rate, gain L, gain R, envelope,
   // age, state (1 held, 2 held by the pedal, 3 let go), loop start, loop end, last output
-  // (L, R), attack level
+  // (L, R), attack level; format 2 only: stage (0 delay, 1 attack, 2 hold, 3 decay and
+  // sustain, 4 release), samples left in the stage, attack step, hold samples, decay
+  // coefficient, sustain level, release coefficient, loop mode, off_by, the pan matrix
+  // (left from left, left from right, right from left, right from right)
   V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
   V_ENV = 8; V_AGE = 9; V_ST = 10; V_LS = 11; V_LE = 12; V_LL = 13; V_LR = 14; V_ATT = 15;
+  V_STG = 16; V_CNT = 17; V_AI = 18; V_HN = 19; V_DC = 20; V_SL = 21; V_RC = 22; V_LM = 23;
+  V_OB = 24; V_PLL = 25; V_PLR = 26; V_PRL = 27; V_PRR = 28;
+  // zone values of format 2 (after the 11 of format 1)
+  Z_VOL = 11; Z_PAN = 12; Z_TUNE = 13; Z_KT = 14; Z_VT = 15; Z_DLY = 16; Z_ATT = 17;
+  Z_HOLD = 18; Z_DEC = 19; Z_SUS = 20; Z_REL = 21; Z_LM = 22; Z_TRIG = 23; Z_LOR = 24;
+  Z_HIR = 25; Z_GRP = 26; Z_OFF = 27; Z_SEQ = 28;
 
-  // read instrument k (0..31): its map (file k + 32) and its notes (file k)
-  function load_set(k) local(h, v, i, ch, rt, n, nzf)
+  // read a map: its format (fmt), the set's rate, channels, frames and zones; a format 2 map
+  // also names its notes' audio file (#sk_path, inside null_jsfx_keys)
+  function read_map(h) local(v, i, j, nzf, nl, c)
+  (
+    v = 0; file_var(h, v);
+    v == 1 || v == 2 ? (
+      fmt = v;
+      file_var(h, fsr); file_var(h, nch); file_var(h, nfr); file_var(h, nzf);
+      nzf = max(0, min(ZMAX, floor(nzf)));
+      v == 2 ? (
+        nl = 0; file_var(h, nl);
+        strcpy(#sk_path, "null_jsfx_keys/");
+        loop(max(0, min(240, floor(nl))),
+          c = 0; file_var(h, c);
+          strcpy(#sk_ch, " ");
+          str_setchar(#sk_ch, 0, c);
+          strcat(#sk_path, #sk_ch);
+        );
+      );
+      memset(ZT, 0, ZMAX * ZW);
+      i = 0;
+      loop(nzf,
+        j = 0;
+        loop(v == 2 ? ZW : 11, file_var(h, ZT[i * ZW + j]); j += 1;);
+        i += 1;
+      );
+      nz = nzf;
+    );
+  );
+
+  // read instrument k (0..31): its map (file k + 32) and its notes (file k); k 32: the set
+  // chosen on Set File (format 2 only), its notes from the audio file its map names
+  function load_set(k) local(h, ch, rt, n, i, j, zb, zc)
   (
     set_ok = 0;
     nz = 0;
     nfr = 0;
     nch = 2;
     fsr = 44100;
-    h = file_open(k + 32);
+    fmt = 1;
+    strcpy(#sk_path, "");
+    h = k < 32 ? file_open(k + 32) : file_open(slider13);
     h >= 0 ? (
-      v = 0; file_var(h, v);
-      v == 1 ? (
-        file_var(h, fsr); file_var(h, nch); file_var(h, nfr); file_var(h, nzf);
-        nzf = max(0, min(ZMAX, floor(nzf)));
-        i = 0;
-        loop(nzf * 11, file_var(h, ZT[i]); i += 1;);
-        nz = nzf;
-      );
+      read_map(h);
       file_close(h);
     );
+    k >= 32 && fmt != 2 ? nz = 0;
     nz > 0 ? (
-      h = file_open(k);
+      h = file_open(k < 32 ? k : #sk_path);
       h >= 0 ? (
         ch = rt = 0;
         file_riff(h, ch, rt);
@@ -175,6 +231,24 @@ filename:63,null_jsfx_keys/user-16.txt
     );
     !set_ok ? nz = 0;
     memset(RRC, 0, ZMAX);
+    // format 2: each zone's round robin group, the first zone with its keys, lowest velocity
+    // and sequence length
+    i = 0;
+    loop(nz * (fmt == 2),
+      zb = ZT + i * ZW;
+      ZG[i] = i;
+      j = 0;
+      while (j < i) (
+        zc = ZT + j * ZW;
+        zc[0] == zb[0] && zc[1] == zb[1] && zc[3] == zb[3] && zc[Z_SEQ] == zb[Z_SEQ] ? (
+          ZG[i] = j;
+          j = i;
+        ) : j += 1;
+      );
+      i += 1;
+    );
+    memset(ZSEEN, 0, ZMAX);
+    stamp = 0;
     set_id += 1;
   );
 
@@ -202,29 +276,173 @@ filename:63,null_jsfx_keys/user-16.txt
     vb[V_ON] ? ( tl += vb[V_LL]; tr += vb[V_LR]; );
     vb[V_ON] = 0;
   );
-  function kill_all() local(i) ( i = 0; loop(NV, v_kill(VOX + i * 16); i += 1;); );
+  function kill_all() local(i) ( i = 0; loop(NV, v_kill(VOX + i * VW); i += 1;); );
   // every note let go (all notes off), the pedal too
   function release_all() local(i, vb)
   (
     i = 0;
-    loop(NV, vb = VOX + i * 16; vb[V_ON] ? vb[V_ST] = 3; i += 1;);
+    loop(NV, vb = VOX + i * VW; vb[V_ON] ? vb[V_ST] = 3; i += 1;);
     sus = 0;
   );
 
-  function note_off(n) local(i, vb)
+  // a free voice, else the oldest; what it played fades out
+  function v_take() local(i, b, ba, vb)
   (
+    b = -1; i = 0;
+    loop(NV, b < 0 && !VOX[i * VW] ? b = i; i += 1;);
+    b < 0 ? (
+      ba = -1; i = 0;
+      loop(NV, vb = VOX + i * VW; ba < 0 || vb[V_AGE] < ba ? ( ba = vb[V_AGE]; b = i; ); i += 1;);
+    );
+    vb = VOX + b * VW;
+    v_kill(vb);
+    age += 1;
+    vb;
+  );
+
+  // the next random number in 0..1 (a Park-Miller step)
+  function sk_rand()
+  (
+    seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
+    seed / 2147483647;
+  );
+
+  // format 2: zone z sounds for key n (t: moved by Transpose), velocity v
+  function z_start(z, n, t, v) local(zb, vb, g, x, vt, pn, i, ob, a, d)
+  (
+    zb = ZT + z * ZW;
+    // a zone of a group cuts the voices whose off_by is that group (20 ms)
+    zb[Z_GRP] != 0 ? (
+      i = 0;
+      loop(NV,
+        ob = VOX + i * VW;
+        ob[V_ON] && ob[V_OB] == zb[Z_GRP] ? (
+          ob[V_STG] = 4; ob[V_ST] = 3; ob[V_LM] = 0;
+          ob[V_RC] = exp(-1 / (0.005 * srate));
+        );
+        i += 1;
+      );
+    );
+    vb = v_take();
+    // velocity tracking: (v / 127)^2 at 100 %, scaled by Velocity (70 % = the set's own)
+    vt = zb[Z_VT] * vel_k;
+    vt = max(-100, min(100, vt)) / 100;
+    x = v / 127;
+    x *= x;
+    g = vt >= 0 ? 1 - vt + vt * x : 1 + vt * x;
+    g *= 10 ^ (zb[Z_VOL] / 20);
+    vb[V_ON] = 1; vb[V_KEY] = n;
+    vb[V_ZS] = zb[6]; vb[V_ZE] = zb[6] + zb[7];
+    vb[V_POS] = zb[6];
+    vb[V_RATE] = 2 ^ (((t - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fine) / 1200) * base_r;
+    vb[V_GL] = g; vb[V_GR] = g;
+    vb[V_ENV] = 0; vb[V_AGE] = age;
+    vb[V_ST] = 1;
+    zb[9] > 0 && zb[Z_LM] >= 2 ? (
+      vb[V_LS] = zb[6] + zb[8];
+      vb[V_LE] = zb[6] + zb[8] + zb[9];
+    ) : vb[V_LS] = vb[V_LE] = 0;
+    vb[V_LL] = vb[V_LR] = 0;
+    vb[V_ATT] = 1;
+    // the envelope: delay, attack (plus Attack), hold, decay to sustain, release (times Release)
+    vb[V_CNT] = floor(zb[Z_DLY] * srate + 0.5);
+    vb[V_STG] = vb[V_CNT] > 0 ? 0 : 1;
+    a = zb[Z_ATT] + att_s;
+    vb[V_AI] = 1 / (max(0.001, a) * srate);
+    vb[V_HN] = floor(zb[Z_HOLD] * srate + 0.5);
+    d = zb[Z_DEC];
+    vb[V_DC] = d > 0 ? exp(-1 / (d * 0.25 * srate)) : 0;
+    vb[V_SL] = max(0, min(100, zb[Z_SUS])) / 100;
+    d = max(0.001, zb[Z_REL]) * rel_k;
+    vb[V_RC] = exp(-1 / (max(0.001, d * 0.25) * srate));
+    vb[V_LM] = zb[Z_LM];
+    vb[V_OB] = zb[Z_OFF];
+    // pan as Web Audio's stereo panner: -100 all left, 100 all right, 0 as recorded
+    pn = max(-100, min(100, zb[Z_PAN])) / 100;
+    pn == 0 ? (
+      vb[V_PLL] = 1; vb[V_PLR] = 0; vb[V_PRL] = 0; vb[V_PRR] = 1;
+    ) : pn < 0 ? (
+      x = (pn + 1) * $pi * 0.5;
+      vb[V_PLL] = 1; vb[V_PLR] = cos(x); vb[V_PRL] = 0; vb[V_PRR] = sin(x);
+    ) : (
+      x = pn * $pi * 0.5;
+      vb[V_PLL] = cos(x); vb[V_PLR] = 0; vb[V_PRL] = sin(x); vb[V_PRR] = 1;
+    );
+  );
+
+  // format 2: the zones of trigger tr (0 attack, 1 release) that sound for key n, velocity v,
+  // into ZL; returns how many (at most 64)
+  function z_pick(n, v, tr) local(t, vl, r, i, zb, ok, s, g, cnt)
+  (
+    t = max(0, min(127, n + transp));
+    vl = use_dyn ? max(1, cc1) : v;
+    r = sk_rand();
+    stamp += 1;
+    cnt = 0;
     i = 0;
-    loop(NV,
-      vb = VOX + i * 16;
-      vb[V_ON] && vb[V_KEY] == n && vb[V_ST] == 1 ? vb[V_ST] = sus ? 2 : 3;
+    loop(nz,
+      zb = ZT + i * ZW;
+      ok = zb[Z_TRIG] == tr && t >= zb[0] && t <= zb[1] && vl >= zb[3] && vl <= zb[4];
+      ok = ok && r >= zb[Z_LOR] && (r < zb[Z_HIR] || zb[Z_HIR] >= 1);
+      s = zb[Z_SEQ];
+      ok && s > 1 ? (
+        g = ZG[i];
+        ok = (RRC[g] % s) + 1 == zb[5];
+        ZSEEN[g] = stamp;
+      );
+      ok && cnt < 64 ? ( ZL[cnt] = i; cnt += 1; );
       i += 1;
     );
+    // every sequence counted by this note moves on
+    i = 0;
+    loop(nz, ZSEEN[i] == stamp ? RRC[i] += 1; i += 1;);
+    cnt;
+  );
+
+  // format 2: a key plays every zone that matches it
+  function note_on2(n, v) local(t, i, cnt, vb)
+  (
+    t = max(0, min(127, n + transp));
+    NVEL[n] = v;
+    cnt = z_pick(n, v, 0);
+    cnt > 0 ? (
+      // the key struck again: its sounding note is let go
+      i = 0;
+      loop(NV, vb = VOX + i * VW; vb[V_ON] && vb[V_KEY] == n ? vb[V_ST] = 3; i += 1;);
+      i = 0;
+      loop(cnt, z_start(ZL[i], n, t, v); i += 1;);
+    );
+  );
+
+  // format 2: a key let go plays its release zones; they answer no note-off (key -1)
+  function release_hit(n) local(t, i, cnt, vb, a0)
+  (
+    t = max(0, min(127, n + transp));
+    cnt = z_pick(n, NVEL[n], 1);
+    a0 = age;
+    i = 0;
+    loop(cnt, z_start(ZL[i], n, t, NVEL[n]); i += 1;);
+    i = 0;
+    loop(NV, vb = VOX + i * VW; vb[V_ON] && vb[V_AGE] > a0 ? vb[V_KEY] = -1; i += 1;);
+  );
+
+  function note_off(n) local(i, vb, hit)
+  (
+    hit = 0;
+    i = 0;
+    loop(NV,
+      vb = VOX + i * VW;
+      vb[V_ON] && vb[V_KEY] == n && vb[V_ST] == 1 ? ( vb[V_ST] = sus ? 2 : 3; hit = 1; );
+      i += 1;
+    );
+    // format 2: the key's release zones, unless the pedal holds it
+    fmt == 2 && hit && !sus ? release_hit(n);
   );
   function pedal_up() local(i, vb)
   (
     sus = 0;
     i = 0;
-    loop(NV, vb = VOX + i * 16; vb[V_ON] && vb[V_ST] == 2 ? vb[V_ST] = 3; i += 1;);
+    loop(NV, vb = VOX + i * VW; vb[V_ON] && vb[V_ST] == 2 ? vb[V_ST] = 3; i += 1;);
   );
 
   function note_on(n, v) local(t, i, z, zb, c, cnt, first, pick, b, ba, vb, g, vl)
@@ -236,7 +454,7 @@ filename:63,null_jsfx_keys/user-16.txt
     cnt = 0; first = -1;
     i = 0;
     loop(nz,
-      zb = ZT + i * 11;
+      zb = ZT + i * ZW;
       t >= zb[0] && t <= zb[1] && vl >= zb[3] && vl <= zb[4] ? (
         first < 0 ? first = i;
         cnt += 1;
@@ -248,25 +466,25 @@ filename:63,null_jsfx_keys/user-16.txt
       RRC[first] += 1;
       c = 0; z = -1; i = first;
       while (z < 0 && i < nz) (
-        zb = ZT + i * 11;
+        zb = ZT + i * ZW;
         t >= zb[0] && t <= zb[1] && vl >= zb[3] && vl <= zb[4] ? (
           c == pick ? z = i;
           c += 1;
         );
         i += 1;
       );
-      zb = ZT + z * 11;
+      zb = ZT + z * ZW;
       // the key struck again: its sounding note is let go
       i = 0;
-      loop(NV, vb = VOX + i * 16; vb[V_ON] && vb[V_KEY] == n ? vb[V_ST] = 3; i += 1;);
+      loop(NV, vb = VOX + i * VW; vb[V_ON] && vb[V_KEY] == n ? vb[V_ST] = 3; i += 1;);
       // a free voice, else the oldest
       b = -1; i = 0;
-      loop(NV, b < 0 && !VOX[i * 16] ? b = i; i += 1;);
+      loop(NV, b < 0 && !VOX[i * VW] ? b = i; i += 1;);
       b < 0 ? (
         ba = -1; i = 0;
-        loop(NV, vb = VOX + i * 16; ba < 0 || vb[V_AGE] < ba ? ( ba = vb[V_AGE]; b = i; ); i += 1;);
+        loop(NV, vb = VOX + i * VW; ba < 0 || vb[V_AGE] < ba ? ( ba = vb[V_AGE]; b = i; ); i += 1;);
       );
-      vb = VOX + b * 16;
+      vb = VOX + b * VW;
       v_kill(vb);
       age += 1;
       g = v / 127;
@@ -288,6 +506,9 @@ filename:63,null_jsfx_keys/user-16.txt
     );
   );
 
+  // a key played: format 2 plays every zone that matches, format 1 one zone
+  function key_on(n, v) ( fmt == 2 ? note_on2(n, v) : note_on(n, v); );
+
   // the expression gain: the target from CC 11 and the mod wheel, and the gliding gain
   function ex_set()
   (
@@ -296,7 +517,7 @@ filename:63,null_jsfx_keys/user-16.txt
     use_dyn ? ex_t *= 10 ^ (-1.5 * (1 - cc1 / 127));
   );
 
-  memset(VOX, 0, NV * 16);
+  memset(VOX, 0, NV * VW);
   cc1 = cc11 = 127;
   ex_g = 1;
   last_set = -1;
@@ -306,16 +527,26 @@ filename:63,null_jsfx_keys/user-16.txt
   set_id = 0;
   sk_preview = 0;
   sk_preview_off = 0;
+  fmt = 1;
+  seed = 1;
+  stamp = 0;
+  att_s = 0;
+  rel_k = 1;
+  vel_k = 1;
+  memset(NVEL, 0, 128);
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
-  // a new instrument (or the first @slider after @init): read it, the voices stop
+  // a new instrument (or the first @slider after @init): read it, the voices stop; Source Set
+  // File reads the set chosen on Set File (32 + its number)
   k = floor(slider1 + 0.5);
   k = max(0, min(31, k));
-  k != last_set ? (
+  slider12 >= 0.5 ? k = 32;
+  sk_key = k < 32 ? k : 32 + floor(slider13 + 0.5);
+  sk_key != last_set ? (
     kill_all();
     load_set(k);
-    last_set = k;
+    last_set = sk_key;
   );
   vol = 10 ^ (slider2 / 20);
   vsens = slider3 / 100;
@@ -332,6 +563,10 @@ filename:63,null_jsfx_keys/user-16.txt
   use_dyn = slider11 >= 0.5;
   ex_k = 1 - exp(-1 / (0.005 * srate));
   ex_set();
+  // format 2: Attack adds to a zone's attack, Release scales its release, Velocity its tracking
+  att_s = slider6 * 0.001;
+  rel_k = max(10, slider7) / 300;
+  vel_k = slider3 / 70;
 
 @block
   // MIDI of this block, played at its offsets in @sample
@@ -352,14 +587,14 @@ filename:63,null_jsfx_keys/user-16.txt
   // a key played from the interface (GFX version): sk_preview is its note + 1, sk_preview_off
   // the note let go + 1
   sk_preview_off > 0 ? ( note_off(sk_preview_off - 1); sk_preview_off = 0; );
-  sk_preview > 0 ? ( note_on(sk_preview - 1, 100); sk_preview = 0; );
+  sk_preview > 0 ? ( key_on(sk_preview - 1, 100); sk_preview = 0; );
 
 @sample
   while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
     m_s = MQ[mq_i * 4 + 1] & 0xF0;
     m_n = MQ[mq_i * 4 + 2];
     m_v = MQ[mq_i * 4 + 3];
-    m_s == 0x90 && m_v > 0 ? note_on(m_n, m_v) :
+    m_s == 0x90 && m_v > 0 ? key_on(m_n, m_v) :
     m_s == 0x80 || m_s == 0x90 ? note_off(m_n) :
     m_s == 0xB0 ? (
       m_n == 64 ? ( use_sus ? ( m_v >= 64 ? sus = 1 : sus ? pedal_up(); ); ) :
@@ -376,8 +611,45 @@ filename:63,null_jsfx_keys/user-16.txt
   o0 = o1 = 0;
   i = 0;
   loop(NV,
-    vb = VOX + i * 16;
-    vb[V_ON] ? (
+    vb = VOX + i * VW;
+    vb[V_ON] && fmt == 2 ? (
+      // format 2: the pan matrix, the zone's envelope, its loop mode
+      p = vb[V_POS];
+      zs = vb[V_ZS];
+      ze = vb[V_ZE];
+      e = vb[V_ENV];
+      xl = herm(p, 0, zs, ze);
+      xr = herm(p, 1, zs, ze);
+      yl = vb[V_PLL] * xl + vb[V_PLR] * xr;
+      yr = vb[V_PRL] * xl + vb[V_PRR] * xr;
+      yl *= e; yr *= e;
+      yl *= vb[V_GL]; yr *= vb[V_GR];
+      vb[V_LL] = yl; vb[V_LR] = yr;
+      o0 += yl; o1 += yr;
+      // let go: the release, except in a one-shot zone
+      vb[V_ST] == 3 && vb[V_STG] < 4 && vb[V_LM] != 1 ? vb[V_STG] = 4;
+      sg = vb[V_STG];
+      sg == 0 ? (
+        vb[V_CNT] -= 1;
+        vb[V_CNT] <= 0 ? vb[V_STG] = 1;
+      ) : sg == 1 ? (
+        e += vb[V_AI];
+        e >= 1 ? ( e = 1; vb[V_STG] = 2; vb[V_CNT] = vb[V_HN]; );
+      ) : sg == 2 ? (
+        vb[V_CNT] -= 1;
+        vb[V_CNT] <= 0 ? vb[V_STG] = 3;
+      ) : sg == 3 ? (
+        e = vb[V_SL] + (e - vb[V_SL]) * vb[V_DC];
+      ) : e *= vb[V_RC];
+      vb[V_ENV] = e;
+      // the note starts after its delay
+      sg > 0 ? p += vb[V_RATE];
+      // continuous loops repeat while the voice sounds, sustain loops until the release
+      vb[V_LE] > 0 && p >= vb[V_LE] && (vb[V_LM] == 2 || vb[V_STG] < 4) ? p -= vb[V_LE] - vb[V_LS];
+      vb[V_POS] = p;
+      sg = vb[V_STG];
+      p >= ze - 1 || (e < 0.0001 && (sg == 4 || (sg == 3 && vb[V_SL] < 0.0001))) ? vb[V_ON] = 0;
+    ) : vb[V_ON] ? (
       p = vb[V_POS];
       zs = vb[V_ZS];
       ze = vb[V_ZE];

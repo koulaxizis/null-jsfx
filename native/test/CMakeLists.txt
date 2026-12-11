@@ -219,3 +219,34 @@ if(Python3_Interpreter_FOUND)
     math(EXPR _k "${_k} + 1")
   endforeach()
 endif()
+
+# 4.3: Sample Keys plays a converted SFZ instrument (a set of format 2) with Source on Set File.
+# tests/sfz_set.js converts its test instrument (every opcode of the subset) into a Data folder of
+# its own, which the JSFX gets as slider13 (--data-root, --file) and the CLAP as its "setfile"
+# state (a home of its own without instruments: the CLAP finds the audio below the map's folder).
+# The sets play it with Source Set File and the sliders that change format 2 (Velocity, Attack,
+# Release, Transpose, Fine, the pedal, Expression, the mod wheel's dynamics, Width).
+find_program(NODE_EXECUTABLE node)
+if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
+  set(_sfz_dir "${CMAKE_CURRENT_BINARY_DIR}/sfz_data")
+  set(_sfz_home "${CMAKE_CURRENT_BINARY_DIR}/sfz_home")
+  file(MAKE_DIRECTORY "${_sfz_home}")
+  add_test(NAME sfz_set_make COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/sfz_set.js" "${_sfz_dir}")
+  set_tests_properties(sfz_set_make PROPERTIES FIXTURES_SETUP sfz_set)
+  set(_sfz_sets "0,-6,70,0,0,0,300,0,100,1,0,1,0;0,-3,100,7,25,40,900,0,80,1,1,1,0;0,-6,30,-12,-40,0,20,1,150,0,0,1,0;0,0,0,0,0,250,5000,0,0,1,1,1,0")
+  if(TARGET null_jsfx_sample_keys-clap)
+    if(APPLE)
+      set(_sk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_sample_keys.clap/Contents/MacOS/null_jsfx_sample_keys")
+    else()
+      set(_sk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_sample_keys.clap")
+    endif()
+    add_test(NAME setfile_sample_keys COMMAND compare "${_jsfx_dir}/sample_keys.jsfx" "${_sk_bin}" --cc 1
+      --data-root "${_sfz_dir}" --file 13=0 --clap-state "setfile=${_sfz_dir}/null_jsfx_keys/studio/sfz-test.txt"
+      --sets "${_sfz_sets}")
+    set_tests_properties(setfile_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set
+      ENVIRONMENT "HOME=${_sfz_home};XDG_CONFIG_HOME=${_sfz_home};APPDATA=${_sfz_home};USERPROFILE=${_sfz_home}")
+  endif()
+  add_test(NAME setfile_gfx_sample_keys COMMAND compare "${_jsfx_dir}/sample_keys.jsfx"
+    "${_jsfx_dir}/gfx/sample_keys_gfx.jsfx" --tol 0 --cc 1 --data-root "${_sfz_dir}" --file 13=0 --sets "${_sfz_sets}")
+  set_tests_properties(setfile_gfx_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set)
+endif()
