@@ -468,7 +468,8 @@ jobs:
     # (required since 2026-11-01, when every plugin passed pluginval and clap-validator on both
     # OS) and holds back job attach; failures also show in the job summary, and the reports are
     # uploaded as artifacts. ARM64 (no pluginval build exists for it) and Steinberg's validator
-    # were added on 2026-12-07 as report-only until their first results are reviewed (B6).
+    # were added on 2026-12-07 as report-only until their first results are reviewed (B6); the
+    # ARM64 legs are required since 2026-12-09.
     name: validate (${{ matrix.name }})
     needs: build
     timeout-minutes: 120
@@ -482,13 +483,14 @@ jobs:
           - { os: windows-2022, name: Windows, exe: ".exe", python: python, pluginval: true, report_only: false,
               pluginval_sha256: da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523 }
           # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
-          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: true }
-          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: true }
+          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: false }
+          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: false }
           # macOS (universal) VST3/CLAP: all three validators, beside auval in job build
           - { os: macos-15, name: macOS, exe: "", python: python3, pluginval: true, report_only: true,
               pluginval_sha256: d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3 }
     runs-on: ${{ matrix.os }}
-    # report-only while the first ARM64 results are reviewed (B6); then false
+    # report-only while a leg's first results are reviewed (B6); then false (ARM64: required since
+    # 2026-12-09, Christos, once both passed 178/178 with real ARM64 Windows builds)
     continue-on-error: ${{ matrix.report_only }}
     defaults:
       run:
