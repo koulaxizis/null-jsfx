@@ -68,6 +68,8 @@ if(MSVC)
 endif()
 # Every third_party/dpf/*.patch is applied on top of the pinned commit, in name order (a local --dpf
 # checkout needs them applied by hand). The reset first makes the step idempotent.
+#   ambisonic-bus.patch  a VST3 bus of 4 ports in a group with the symbol "ambix_foa" is first-order
+#                     Ambisonics in ACN order (kAmbi1stOrderACN), not quadraphonic
 #   null-jsfx.patch   the CLAP wrapper calls clap_host_latency::changed() only inside activate(), as
 #                     the CLAP spec requires, no output sample is subnormal (clap-validator), and
 #                     run() flushes denormals (FTZ/DAZ) and restores the host's mode afterwards

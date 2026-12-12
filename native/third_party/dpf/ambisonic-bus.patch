@@ -1,0 +1,17 @@
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 30799850..352c5b31 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -2778,6 +2778,12 @@ private:
+             return V3_SPEAKER_L | V3_SPEAKER_R;
+         }
+ 
++        // NULL JSFX: a port group with the symbol "ambix_foa" is first-order Ambisonics in ACN
++        // order (Steinberg kAmbi1stOrderACN: kSpeakerACN0..3 = bits 20..23), not quadraphonic
++        if (busId < busInfo.groups && fPlugin.getAudioPortCountWithGroupId(isInput, portGroupId) == 4
++            && fPlugin.getPortGroupSymbolForId(portGroupId) == "ambix_foa")
++            return (v3_speaker_arrangement)0xf << 20;
++
+         if (busId < busInfo.groups)
+             return portCountToSpeaker(fPlugin.getAudioPortCountWithGroupId(isInput, portGroupId));
+ 
