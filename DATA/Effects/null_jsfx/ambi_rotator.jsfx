@@ -1,0 +1,77 @@
+desc:NULL Ambi Rotator
+author: Christos Koulaxizis
+tags: ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter 360 vr immersive spatial
+//category: Advanced
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+slider1:0<-180,180,1>Yaw (deg)
+slider2:0<-90,90,1>Pitch (deg)
+slider3:0<-180,180,1>Roll (deg)
+slider4:0<0,3,1{Off,Left-Right,Front-Back,Up-Down}>Mirror
+slider5:0<0,1,1{AmbiX,FuMa}>Input Format
+slider6:0<0,1,1{AmbiX,FuMa}>Output Format
+slider7:0<-24,12,0.1>Output (dB)
+
+in_pin:W
+in_pin:Y
+in_pin:Z
+in_pin:X
+out_pin:W
+out_pin:Y
+out_pin:Z
+out_pin:X
+
+@init
+  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // Turns, tilts and mirrors a first-order Ambisonics sound field. Pins 1-4 carry AmbiX (ACN order
+  // W Y Z X, SN3D) by default; Input Format FuMa reads them as FuMa (W X Y Z, W at -3 dB) and
+  // Output Format FuMa writes FuMa, so the plugin also converts between the two.
+  //   - the scene is mirrored first (Left-Right flips Y, Front-Back X, Up-Down Z), then Roll
+  //     (positive lifts the right side), Pitch (positive lifts the front) and Yaw (positive turns
+  //     the scene to the right, the suite's azimuth convention: a source at azimuth a ends at a +
+  //     Yaw) turn it; the first-order part X Y Z turns like a direction, W stays
+  //   - the 4x4 matrix glides over about 20 ms, so automated head tracking does not click
+  TM = 0; SM = 16;                     // target and smoothed matrix: out row r, in column c at r * 4 + c
+  memset(0, 0, 32);
+  ar_init = 0;
+
+@slider
+  ar_y = -slider1 * $pi / 180;
+  ar_p = slider2 * $pi / 180;
+  ar_r = slider3 * $pi / 180;
+  outg = 10 ^ (slider7 / 20);
+  // the rotation of a direction (x front, y left, z up): yaw after pitch after roll
+  cy = cos(ar_y); sy = sin(ar_y);
+  cp = cos(ar_p); sp = sin(ar_p);
+  cr = cos(ar_r); sr = sin(ar_r);
+  // roll about x: y' = y cr + z sr, z' = -y sr + z cr; pitch about y: x' = x cp - z sp,
+  // z' = x sp + z cp; yaw about z: x' = x cy - y sy, y' = x sy + y cy
+  r00 = cy * cp; r01 = cy * sp * sr - sy * cr; r02 = -cy * sp * cr - sy * sr;
+  r10 = sy * cp; r11 = sy * sp * sr + cy * cr; r12 = -sy * sp * cr + cy * sr;
+  r20 = sp; r21 = -cp * sr; r22 = cp * cr;
+  // the mirror flips one input axis
+  mx = slider4 == 2 ? -1 : 1;
+  my = slider4 == 1 ? -1 : 1;
+  mz = slider4 == 3 ? -1 : 1;
+  // the pins of the input and the output: W, then x y z (AmbiX: W Y Z X; FuMa: W X Y Z)
+  fin = slider5 >= 0.5;
+  fout = slider6 >= 0.5;
+  ix = fin ? 1 : 3; iy = fin ? 2 : 1; iz = fin ? 3 : 2;
+  ox = fout ? 1 : 3; oy = fout ? 2 : 1; oz = fout ? 3 : 2;
+  memset(TM, 0, 16);
+  TM[0] = (fin ? sqrt(2) : 1) * (fout ? sqrt(0.5) : 1) * outg;
+  TM[ox * 4 + ix] = r00 * mx * outg; TM[ox * 4 + iy] = r01 * my * outg; TM[ox * 4 + iz] = r02 * mz * outg;
+  TM[oy * 4 + ix] = r10 * mx * outg; TM[oy * 4 + iy] = r11 * my * outg; TM[oy * 4 + iz] = r12 * mz * outg;
+  TM[oz * 4 + ix] = r20 * mx * outg; TM[oz * 4 + iy] = r21 * my * outg; TM[oz * 4 + iz] = r22 * mz * outg;
+  // the first @slider: no glide
+  !ar_init ? ( memcpy(SM, TM, 16); ar_init = 1; );
+  sm_c = exp(-1 / (0.02 * srate / 3));
+
+@sample
+  i0 = spl0; i1 = spl1; i2 = spl2; i3 = spl3;
+  k = 0;
+  loop(16, SM[k] = TM[k] + (SM[k] - TM[k]) * sm_c; k += 1;);
+  spl0 = SM[0] * i0 + SM[1] * i1 + SM[2] * i2 + SM[3] * i3;
+  spl1 = SM[4] * i0 + SM[5] * i1 + SM[6] * i2 + SM[7] * i3;
+  spl2 = SM[8] * i0 + SM[9] * i1 + SM[10] * i2 + SM[11] * i3;
+  spl3 = SM[12] * i0 + SM[13] * i1 + SM[14] * i2 + SM[15] * i3;

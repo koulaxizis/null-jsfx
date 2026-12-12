@@ -12,6 +12,13 @@
    {"slider":3,"name":"Room","label":"Room (%)","symbol":"room","param":2,"unit":"%","min":0,"max":100,"def":20,"step":1},
    {"slider":4,"name":"Output","label":"Output (dB)","symbol":"output","param":3,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]},
+  "ambi_decoder": {"name":"Ambi Decoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Decoder","path":"null_jsfx/ambi_decoder.jsfx","gfx":"null_jsfx/gfx/ambi_decoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_decoder","reaper":"CLAP: Ambi Decoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_decoder.vst3","reaper":"VST3: Ambi Decoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_decoder","states":[], "sliders": [
+   {"slider":1,"name":"Layout","label":"Layout","symbol":"layout","param":0,"unit":"","min":0,"max":4,"def":2,"step":1,"enums":["Stereo","Quad","5.1","7.1","7.1.4"]},
+   {"slider":2,"name":"Decoder","label":"Decoder","symbol":"decoder","param":1,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Basic","max-rE"]},
+   {"slider":3,"name":"Center","label":"Center (%)","symbol":"center","param":2,"unit":"%","min":0,"max":100,"def":100,"step":1},
+   {"slider":4,"name":"LFE","label":"LFE (dB)","symbol":"lfe","param":3,"unit":"dB","min":-60,"max":0,"def":-60,"step":0.1},
+   {"slider":5,"name":"Output","label":"Output (dB)","symbol":"output","param":4,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
   "ambi_encoder": {"name":"Ambi Encoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Encoder","path":"null_jsfx/ambi_encoder.jsfx","gfx":"null_jsfx/gfx/ambi_encoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_encoder","reaper":"CLAP: Ambi Encoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_encoder.vst3","reaper":"VST3: Ambi Encoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_encoder","states":[], "sliders": [
    {"slider":1,"name":"Input","label":"Input","symbol":"input","param":0,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Mono","Stereo"]},
    {"slider":2,"name":"Azimuth","label":"Azimuth (deg)","symbol":"azimuth","param":1,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
@@ -19,6 +26,20 @@
    {"slider":4,"name":"Width","label":"Width (deg)","symbol":"width","param":3,"unit":"deg","min":0,"max":180,"def":60,"step":1},
    {"slider":5,"name":"Spread","label":"Spread (%)","symbol":"spread","param":4,"unit":"%","min":0,"max":100,"def":0,"step":1},
    {"slider":6,"name":"Output","label":"Output (dB)","symbol":"output","param":5,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
+  "ambi_mic": {"name":"Ambi Mic","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Mic","path":"null_jsfx/ambi_mic.jsfx","gfx":"null_jsfx/gfx/ambi_mic_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_mic","reaper":"CLAP: Ambi Mic (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_mic.vst3","reaper":"VST3: Ambi Mic (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_mic","states":[], "sliders": [
+   {"slider":1,"name":"Mount","label":"Mount","symbol":"mount","param":0,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Upright","Upside Down","Endfire"]},
+   {"slider":2,"name":"Capsule Pattern","label":"Capsule Pattern (%)","symbol":"capsule_pattern","param":1,"unit":"%","min":10,"max":90,"def":50,"step":1},
+   {"slider":3,"name":"Output","label":"Output (dB)","symbol":"output","param":2,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
+  "ambi_rotator": {"name":"Ambi Rotator","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Rotator","path":"null_jsfx/ambi_rotator.jsfx","gfx":"null_jsfx/gfx/ambi_rotator_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_rotator","reaper":"CLAP: Ambi Rotator (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_rotator.vst3","reaper":"VST3: Ambi Rotator (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_rotator","states":[], "sliders": [
+   {"slider":1,"name":"Yaw","label":"Yaw (deg)","symbol":"yaw","param":0,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
+   {"slider":2,"name":"Pitch","label":"Pitch (deg)","symbol":"pitch","param":1,"unit":"deg","min":-90,"max":90,"def":0,"step":1},
+   {"slider":3,"name":"Roll","label":"Roll (deg)","symbol":"roll","param":2,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
+   {"slider":4,"name":"Mirror","label":"Mirror","symbol":"mirror","param":3,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","Left-Right","Front-Back","Up-Down"]},
+   {"slider":5,"name":"Input Format","label":"Input Format","symbol":"input_format","param":4,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["AmbiX","FuMa"]},
+   {"slider":6,"name":"Output Format","label":"Output Format","symbol":"output_format","param":5,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["AmbiX","FuMa"]},
+   {"slider":7,"name":"Output","label":"Output (dB)","symbol":"output","param":6,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]},
   "amp_simulator": {"name":"Amp Simulator","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Amp Simulator","path":"null_jsfx/amp_simulator.jsfx","gfx":"null_jsfx/gfx/amp_simulator_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.amp_simulator","reaper":"CLAP: Amp Simulator (NULL JSFX)"},"vst3":{"file":"null_jsfx_amp_simulator.vst3","reaper":"VST3: Amp Simulator (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/amp_simulator","states":[], "sliders": [
    {"slider":1,"name":"Model","label":"Model","symbol":"model","param":0,"unit":"","min":0,"max":7,"def":1,"step":1,"enums":["Clean","Crunch","Lead","Bass","Jazz Clean","British","Modern High Gain","Fuzz"]},

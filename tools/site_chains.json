@@ -105,5 +105,8 @@
   "Master Lo-Fi -14 LUFS": "Lo-fi and chill: more tape and tube, a warm 60 Hz lift, rolled-off highs and a slightly narrower image, at -14 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
   "Master RnB -12 LUFS": "R&B and soul: a warm 60 Hz lift, a silky 16 kHz top and a warm maximizer, at about -12 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
   "Master Laiko -11 LUFS": "Greek laiko: the voice kept forward with less cut at 3.5 kHz, a 10 kHz lift, a little low end and a warm maximizer, at about -11 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
-  "Master Entechno -14 LUFS": "Greek entechno: acoustic instruments and voice with light compression, tube warmth and a gentle top, at -14 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth."
+  "Master Entechno -14 LUFS": "Greek entechno: acoustic instruments and voice with light compression, tube warmth and a gentle top, at -14 LUFS. Macros: Loudness, Glue, Tone, Width, Warmth.",
+  "Ambisonics Headphones": "A first-order Ambisonics scene on headphones: Ambi Encoder places a mono or stereo track, Ambi Rotator turns the scene (automate Yaw for head tracking), Ambi Binaural plays it through eight virtual speakers. Sets the track to 4 channels (AmbiX on 1-4); beta.",
+  "Ambisonics 7.1.4": "Places a track in a first-order Ambisonics scene and decodes it to a 7.1.4 bed: Ambi Encoder, Ambi Rotator, Ambi Decoder (AllRAD, max-rE). Sets the track to 12 channels in Surround Panner's pin order; beta.",
+  "A-Format to Headphones": "A tetrahedral microphone recording on headphones: Ambi Mic turns the four capsules (FLU FRD BLD BRU on channels 1-4) into AmbiX, Ambi Rotator turns the scene, Ambi Binaural plays it. Set Mount to how the microphone stood; beta."
 }

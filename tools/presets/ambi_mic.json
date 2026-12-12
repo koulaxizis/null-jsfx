@@ -1,0 +1,7 @@
+[
+  ["Upside Down", {"Mount": "Upside Down"}],
+  ["Endfire", {"Mount": "Endfire"}],
+  ["Wide Capsules", {"Capsule Pattern": 35}],
+  ["Narrow Capsules", {"Capsule Pattern": 65}],
+  ["Upside Down Wide", {"Mount": "Upside Down", "Capsule Pattern": 35}]
+]

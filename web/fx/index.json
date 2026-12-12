@@ -1248,6 +1248,20 @@
    "bytes": 91426
   },
   {
+   "id": "ambi_decoder",
+   "name": "Ambi Decoder",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 atmos bed immersive spatial max-re gui",
+   "gfx": [
+    480,
+    374
+   ],
+   "ins": 4,
+   "outs": 12,
+   "sliders": 5,
+   "bytes": 73242
+  },
+  {
    "id": "ambi_encoder",
    "name": "Ambi Encoder",
    "category": "Advanced",
@@ -1260,6 +1274,34 @@
    "outs": 4,
    "sliders": 6,
    "bytes": 55771
+  },
+  {
+   "id": "ambi_mic",
+   "name": "Ambi Mic",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order a-format b-format tetrahedral microphone soundfield converter 360 vr field recording immersive spatial gui",
+   "gfx": [
+    480,
+    344
+   ],
+   "ins": 4,
+   "outs": 4,
+   "sliders": 3,
+   "bytes": 52027
+  },
+  {
+   "id": "ambi_rotator",
+   "name": "Ambi Rotator",
+   "category": "Advanced",
+   "tags": "ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter 360 vr immersive spatial gui",
+   "gfx": [
+    480,
+    410
+   ],
+   "ins": 4,
+   "outs": 4,
+   "sliders": 7,
+   "bytes": 55328
   },
   {
    "id": "amp_simulator",

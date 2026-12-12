@@ -2006,6 +2006,25 @@ const guides = {
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-binaural/'
   },
+  'ambi-decoder': {
+    title: 'AMBI DECODER',
+    subtitle: 'First-Order Ambisonics to Stereo, Quad, 5.1, 7.1, 7.1.4',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Layout', range: 'Stereo / Quad / 5.1 / 7.1 / 7.1.4', desc: 'The speakers it decodes to: Stereo, Quad, 5.1, 7.1 or 7.1.4, on the pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr (the pins a layout does not use stay silent)' },
+      { name: 'Decoder', range: 'Basic / max-rE', desc: 'Basic gives the full first-order sound field; max-rE gives a sharper image with smaller side lobes' },
+      { name: 'Center', range: '0 to 100%', desc: 'In 5.1 and up, how much of the front plays from the centre speaker; below 100 % it moves into a phantom centre between L and R' },
+      { name: 'LFE', range: '−60 to 0 dB', desc: 'Sends W through a 120 Hz low-pass to the LFE, from -60 dB (Off) to 0 dB' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Gain on every pin' }
+    ],
+    uses: ['Play an Ambisonics mix or a 360 soundtrack on a 5.1, 7.1 or 7.1.4 system', 'Turn a first-order microphone recording into a surround bed', 'Fold an Ambisonics scene down to stereo or quad', 'Check a scene made with Ambi Encoder on speakers'],
+    properties: 'Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles; Stereo is L and R at 30 degrees, Quad L R at 45 and Ls Rs at 135. AllRAD: 64 virtual speakers spread evenly over the sphere (a Fibonacci lattice of 32 and its mirror image) sample the field (Basic or max-rE), and Surround Panner\'s power-normalised VBAP pans each to the real speakers; in 7.1.4 the height of a virtual speaker moves its power to the four tops; Stereo folds the back onto the front. The matrix is scaled so a plane wave gives the speakers a power of 1 on average. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Twelve output pins: in REAPER set the track to 12 channels and route the pins to your speakers. The player on this site plays pins 1 and 2 only.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_decoder.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-decoder/'
+  },
   'ambi-encoder': {
     title: 'AMBI ENCODER',
     subtitle: 'Mono or Stereo into First-Order Ambisonics',
@@ -2025,6 +2044,44 @@ const guides = {
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-encoder/'
+  },
+  'ambi-mic': {
+    title: 'AMBI MIC',
+    subtitle: 'Tetrahedral Microphone A-Format to First-Order Ambisonics',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Mount', range: 'Upright / Upside Down / Endfire', desc: 'How the microphone stood: Upright, Upside Down (turned over about its front) or Endfire (tipped forward, its top pointing to the front)' },
+      { name: 'Capsule Pattern', range: '10 to 90%', desc: 'The pickup pattern of the capsules: 50 % is cardioid, lower is wider (towards omni), higher is narrower' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level' }
+    ],
+    uses: ['Turn the four capsule tracks of a tetrahedral microphone into AmbiX', 'Listen to a field or 360 recording on headphones with Ambi Rotator and Ambi Binaural', 'Decode a first-order recording to a 5.1, 7.1 or 7.1.4 bed with Ambi Decoder', 'Correct a microphone that was hung upside down or used endfire'],
+    properties: 'Input: the four capsules of a tetrahedral microphone (A-format) on pins 1 to 4 in the usual order FLU FRD BLD BRU (front-left-up, front-right-down, back-left-down, back-right-up, the microphone upright); route the channels in REAPER if your recorder writes another order. Output: first-order Ambisonics in AmbiX, ACN order (W Y Z X), SN3D. Each capsule is taken as (1 - p) + p cos(angle) with p the Capsule Pattern; W is the sum of the four over 4 (1 - p) and X, Y, Z their signed sums times sqrt(3) / (4 p), so a plane wave gives W = 1 and X Y Z its direction. Exact while the capsules are close to coincident; there is no capsule spacing correction, so above a few kHz the image is less precise than with a maker\'s own converter. The matrix glides over about 20 ms. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_mic.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-mic/'
+  },
+  'ambi-rotator': {
+    title: 'AMBI ROTATOR',
+    subtitle: 'Turn, Tilt and Mirror First-Order Ambisonics',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Yaw', range: '−180 to +180 deg', desc: 'Turns the whole scene around the listener: positive turns it to the right, so a source at azimuth a ends at a + Yaw' },
+      { name: 'Pitch', range: '−90 to +90 deg', desc: 'Tilts the scene: positive lifts what is in front and lowers what is behind' },
+      { name: 'Roll', range: '−180 to +180 deg', desc: 'Rolls the scene: positive lifts the right side and lowers the left' },
+      { name: 'Mirror', range: 'Off / Left-Right / Front-Back / Up-Down', desc: 'Flips the scene left-right, front-back or up-down before it turns' },
+      { name: 'Input Format', range: 'AmbiX / FuMa', desc: 'Reads the four input pins as AmbiX (W Y Z X, SN3D) or FuMa (W X Y Z, W at -3 dB)' },
+      { name: 'Output Format', range: 'AmbiX / FuMa', desc: 'Writes the four output pins as AmbiX or FuMa' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level' }
+    ],
+    uses: ['Turn a 360 recording so the action is in front', 'Level a first-order microphone recording that was tilted', 'Automate Yaw from a head tracker for headphone playback with Ambi Binaural', 'Convert FuMa B-format recordings to AmbiX, or back'],
+    properties: 'Input and output: first-order Ambisonics on pins 1 to 4, AmbiX (ACN order W Y Z X, SN3D) by default or FuMa (W X Y Z, W at -3 dB) when a format says so, so the plugin also converts between the two. The scene is mirrored first, then Roll, Pitch and Yaw turn it (yaw after pitch after roll); W stays, the first-order part turns like a direction. The 4x4 matrix glides over about 20 ms, so automated head tracking does not click. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only (W and Y).',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_rotator.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-rotator/'
   },
   'amp-simulator': {
     title: 'AMP SIMULATOR',
