@@ -2,7 +2,7 @@ desc:NULL Master EQ
 author: Christos Koulaxizis
 tags: equalizer eq master mastering linear phase mid side parametric essentials
 //category: Essentials
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:4<0,7,1{Off,Bell,Low Shelf,High Shelf,Low Cut,High Cut,Notch,Band Pass}>Band 1 Type
 slider2:25<10,30000,1:log>Band 1 Freq (Hz)

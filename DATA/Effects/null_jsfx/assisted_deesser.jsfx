@@ -2,7 +2,7 @@ desc:NULL Assisted De-Esser
 author: Christos Koulaxizis
 tags: deesser de-esser sibilance esses assisted learn assistant auto vocal podcast speech
 //category: Assisted
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,1,1{Off,On}>Learn
 slider2:0<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>Source

@@ -2,7 +2,7 @@ desc:NULL Sample Keys GFX
 author: Christos Koulaxizis
 tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi gui
 //category: Instruments
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

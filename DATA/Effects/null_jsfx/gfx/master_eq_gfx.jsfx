@@ -2,7 +2,7 @@ desc:NULL Master EQ GFX
 author: Christos Koulaxizis
 tags: equalizer eq master mastering linear phase mid side parametric essentials gui
 //category: Essentials
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

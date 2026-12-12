@@ -897,7 +897,7 @@ From the legal compliance check of 2026-11-23 (report: Claude Doc https://claude
 
 ### VI.1 Where the version lives
 
-This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28] and the 4.2.2 bump [verified 2026-11-30]. Change everything in it in one PR (R19).
+This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28], the 4.2.2 bump [verified 2026-11-30] and the 4.3 bump [verified 2026-12-12]. `tools/build_site.py` also writes the version into `hub/index.html`, `rack/index.html` and every `chains/<slug>/index.html`. Change everything in it in one PR (R19).
 
 | Place | What to change |
 |---|---|
@@ -3251,3 +3251,12 @@ entry and the Bible delta.
 - **3D renders:** `tools/hardware/capture.sh` gave the interfaces and layouts (the two instruments with `XDG_CONFIG_HOME` pointing at the fetched sounds, so their screens show the kit and the instrument instead of "not installed"); on Christos's PC `native_hardware.py` (`--turn` 60, the approved arc that ends on the front view) rendered each still (Cycles, 96 samples, about 70 s) and orbit (Eevee, 4 s, about 175 s). Drum Kit's pads are printed on the screen, as Drum Machine's are: the layout has no raised pad control.
 - **Tests:** run: `tools/media_check.py` (0 stale, 0 missing), `tools/build_site.py --check`, `tools/build_catalog.py --check`, loudness of every new video (ebur128), a contact sheet of frames of the new videos and of the four Assisted and two instrument stills, looked at. No DSP or GFX code changed, so no sound comparison was needed (R17).
 - **Version:** v4.2.2 (no change).
+
+### 2026-12-12 — release 4.3 — the version bump, the release notes and the Sounds download
+- **Why:** Christos chose 4.3 on the digest card «Να ετοιμάσω την έκδοση 4.3;» (2026-12-07) and asked to release once all current work was finished (2026-12-08). The release thread held one merge queue: #230, #241, #242, #246, #248, #251, #250, #249, #247, #255, #257, #252, #253, #256, #213, #259, #261, #258; PRs opened after 2026-12-11 21:00Z wait for the next version.
+- **Version (VI.1):** the footer of every `.jsfx`, `null_gfx.jsfx-inc`, `FOOTER` in `tests/lint.py`, `web/tools/eel2js.js` (then `node web/tools/build.js`), the remote bridge and page, `native/CMakeLists.txt` 4.3.0, `hub/Cargo.toml` and `hub/Cargo.lock` 4.3.0, `hub/core/src/lib.rs`, `llms.txt`, `index.html`; `tools/build_site.py` regenerated the plugin, chain, Hub and Rack pages and `sitemap.xml`.
+- **Site:** `index.html` gets the 4.3 changelog section, "Released: 12/12/26", and a download line for `NULL-JSFX-Sounds.zip` (Drum Kit's kits and Sample Keys' instruments; the installers and the Hub fetch it themselves since #247 and #255).
+- **Release notes:** `release-notes/4.3.md` (read by `release.yml`).
+- **Tests:** `tests/lint.py` on all 368 files, `node web/tools/build.js --check`, and `--check` of `build_site`, `build_catalog`, `build_chains`, `build_presets`, `build_remote`, `build_assisted`, `chain_pages`, `product_pages`, `not_found_page`; `tests/bible_order.py`, `tools/build_bible.py --check`. The rest in CI.
+- **Sound (R17):** only the version line changes.
+- **Version:** 4.3.
