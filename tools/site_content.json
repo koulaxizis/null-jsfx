@@ -104,11 +104,13 @@
       "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
       "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook (loudness toward the ACX range, -20.5), Broadcast (-23 LUFS) or Streaming (-14 LUFS).",
       "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
-      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
       "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
       "Hidden: whether Learn Reference has run. Saved with the project.",
       "Hidden: the reference's crest factor; with Use Reference the loud parts are compressed until the track's is the same (1-12 dB).",
-      "Hidden: the reference's integrated loudness; with Use Reference Output aims at it."
+      "Hidden: the reference's integrated loudness; with Use Reference Output aims at it.",
+      "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).",
+      "Since 4.3, a WAV file in REAPER's Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File."
     ],
     "uses": [
       "A first compressor on a vocal without knowing the settings",
@@ -177,10 +179,12 @@
       "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
       "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
       "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
-      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
       "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
       "Hidden: whether Learn Reference has run. Saved with the project.",
-      "Hidden: the reference's brightness; with Use Reference the echoes are as bright as the reference."
+      "Hidden: the reference's brightness; with Use Reference the echoes are as bright as the reference.",
+      "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).",
+      "Since 4.3, a WAV file in REAPER's Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File."
     ],
     "uses": [
       "A tempo-synced vocal echo without knowing the settings",
@@ -225,14 +229,16 @@
       "Hidden: how far the third resonance stands over its neighbours, in dB.",
       "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
       "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
-      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
       "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
       "Hidden: whether Learn Reference has run. Saved with the project.",
       "Hidden: the reference's low region, in dB against the reference slope.",
       "Hidden: the reference's mud region.",
       "Hidden: the reference's honk region.",
       "Hidden: the reference's presence region.",
-      "Hidden: the reference's air region."
+      "Hidden: the reference's air region.",
+      "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).",
+      "Since 4.3, a WAV file in REAPER's Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File."
     ],
     "uses": [
       "A first EQ on a vocal without knowing where to cut",
@@ -299,10 +305,12 @@
       "Hidden: the median pitch Learn heard (0 = none).",
       "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
       "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
-      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference's loudness and turns Use Reference on.",
+      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference's loudness and turns Use Reference on.",
       "On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used.",
       "Hidden: whether Learn Reference has run. Saved with the project.",
-      "Hidden: the reference's integrated loudness."
+      "Hidden: the reference's integrated loudness.",
+      "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).",
+      "Since 4.3, a WAV file in REAPER's Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File."
     ],
     "uses": [
       "A master at -14 LUFS for streaming without reading meters",
@@ -337,10 +345,12 @@
       "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
       "Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
       "Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
-      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
+      "Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.",
       "Since 4.3, On: the learned reference is the target in place of Target's own numbers. Off: the reference is kept but not used.",
       "Hidden: whether Learn Reference has run. Saved with the project.",
-      "Hidden: the reference's brightness; with Use Reference the tail is as bright as the reference."
+      "Hidden: the reference's brightness; with Use Reference the tail is as bright as the reference.",
+      "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).",
+      "Since 4.3, a WAV file in REAPER's Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File."
     ],
     "uses": [
       "A first reverb on a vocal without knowing the settings",
@@ -411,11 +421,13 @@
       "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
       "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
       "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
-      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns how wide the reference's mids and highs are and turns Use Reference on.",
+      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns how wide the reference's mids and highs are and turns Use Reference on.",
       "On: aim at the reference's width instead of the target's. Off: the reference is kept but not used.",
       "Hidden: whether Learn Reference has run. Saved with the project.",
       "Hidden: the reference's side-to-mid ratio of the mids, in dB.",
-      "Hidden: the reference's side-to-mid ratio of the highs, in dB."
+      "Hidden: the reference's side-to-mid ratio of the highs, in dB.",
+      "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).",
+      "Since 4.3, a WAV file in REAPER's Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File."
     ],
     "uses": [
       "A mono low end on a mix or a bass without guessing the frequency",
@@ -4625,6 +4637,66 @@
     ],
     "properties": "Output: first-order Ambisonics in AmbiX, ACN channel order (W Y Z X on pins 1 to 4) with SN3D normalisation, as YouTube 360, the IEM Plug-in Suite and SPARTA read it. A source at azimuth a (negative to the left) and elevation e is the plane wave W = 1, Y = sin(-a) cos(e), Z = sin(e), X = cos(-a) cos(e). Spread scales Y, Z and X and raises the whole signal so the N3D energy of the plane wave stays the same. The gains glide over about 20 ms. No latency. Four output pins: in REAPER set the track to 4 channels. The player on this site plays pins 1 and 2 only (W and Y).",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-encoder\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"2\" opacity=\"0.5\"/><ellipse cx=\"32\" cy=\"32\" rx=\"22\" ry=\"8\" fill=\"none\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-encoder)\"/><circle cx=\"46\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-encoder)\"/><path d=\"M36,28 L43,21\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>",
+    "beta": true
+  },
+  "ambi_mic": {
+    "card_desc": "Tetrahedral Microphone A-Format to First-Order Ambisonics",
+    "keywords": "ambisonics ambix foa first order a-format b-format tetrahedral microphone soundfield converter 360 vr field recording immersive spatial upright upside down endfire",
+    "slider_desc": [
+      "How the microphone stood: Upright, Upside Down (turned over about its front) or Endfire (tipped forward, its top pointing to the front)",
+      "The pickup pattern of the capsules: 50 % is cardioid, lower is wider (towards omni), higher is narrower",
+      "Output level"
+    ],
+    "uses": [
+      "Turn the four capsule tracks of a tetrahedral microphone into AmbiX",
+      "Listen to a field or 360 recording on headphones with Ambi Rotator and Ambi Binaural",
+      "Decode a first-order recording to a 5.1, 7.1 or 7.1.4 bed with Ambi Decoder",
+      "Correct a microphone that was hung upside down or used endfire"
+    ],
+    "properties": "Input: the four capsules of a tetrahedral microphone (A-format) on pins 1 to 4 in the usual order FLU FRD BLD BRU (front-left-up, front-right-down, back-left-down, back-right-up, the microphone upright); route the channels in REAPER if your recorder writes another order. Output: first-order Ambisonics in AmbiX, ACN order (W Y Z X), SN3D. Each capsule is taken as (1 - p) + p cos(angle) with p the Capsule Pattern; W is the sum of the four over 4 (1 - p) and X, Y, Z their signed sums times sqrt(3) / (4 p), so a plane wave gives W = 1 and X Y Z its direction. Exact while the capsules are close to coincident; there is no capsule spacing correction, so above a few kHz the image is less precise than with a maker's own converter. The matrix glides over about 20 ms. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-mic\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"28\" y=\"30\" width=\"8\" height=\"28\" rx=\"2\" fill=\"url(#icon-ambi-mic)\" opacity=\"0.7\"/><circle cx=\"32\" cy=\"20\" r=\"12\" fill=\"none\" stroke=\"url(#icon-ambi-mic)\" stroke-width=\"2\"/><circle cx=\"27\" cy=\"16\" r=\"3\" fill=\"url(#icon-ambi-mic)\"/><circle cx=\"37\" cy=\"16\" r=\"3\" fill=\"url(#icon-ambi-mic)\"/><circle cx=\"27\" cy=\"25\" r=\"3\" fill=\"url(#icon-ambi-mic)\"/><circle cx=\"37\" cy=\"25\" r=\"3\" fill=\"url(#icon-ambi-mic)\"/></svg>",
+    "beta": true
+  },
+  "ambi_rotator": {
+    "card_desc": "Turn, Tilt and Mirror First-Order Ambisonics",
+    "keywords": "ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter b-format 360 vr youtube immersive spatial",
+    "slider_desc": [
+      "Turns the whole scene around the listener: positive turns it to the right, so a source at azimuth a ends at a + Yaw",
+      "Tilts the scene: positive lifts what is in front and lowers what is behind",
+      "Rolls the scene: positive lifts the right side and lowers the left",
+      "Flips the scene left-right, front-back or up-down before it turns",
+      "Reads the four input pins as AmbiX (W Y Z X, SN3D) or FuMa (W X Y Z, W at -3 dB)",
+      "Writes the four output pins as AmbiX or FuMa",
+      "Output level"
+    ],
+    "uses": [
+      "Turn a 360 recording so the action is in front",
+      "Level a first-order microphone recording that was tilted",
+      "Automate Yaw from a head tracker for headphone playback with Ambi Binaural",
+      "Convert FuMa B-format recordings to AmbiX, or back"
+    ],
+    "properties": "Input and output: first-order Ambisonics on pins 1 to 4, AmbiX (ACN order W Y Z X, SN3D) by default or FuMa (W X Y Z, W at -3 dB) when a format says so, so the plugin also converts between the two. The scene is mirrored first, then Roll, Pitch and Yaw turn it (yaw after pitch after roll); W stays, the first-order part turns like a direction. The 4x4 matrix glides over about 20 ms, so automated head tracking does not click. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only (W and Y).",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-rotator\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"2\" opacity=\"0.5\"/><path d=\"M14,24 A20,20 0 0,1 46,14\" fill=\"none\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M46,14 L44,22 M46,14 L38,13\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-rotator)\"/><path d=\"M32,32 L46,40\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/><circle cx=\"46\" cy=\"40\" r=\"3.5\" fill=\"url(#icon-ambi-rotator)\"/></svg>",
+    "beta": true
+  },
+  "ambi_decoder": {
+    "card_desc": "First-Order Ambisonics to Stereo, Quad, 5.1, 7.1, 7.1.4",
+    "keywords": "ambisonics ambix foa first order decoder allrad speakers loudspeakers surround stereo quad 5.1 7.1 7.1.4 atmos bed immersive spatial max-re vbap lfe",
+    "slider_desc": [
+      "The speakers it decodes to: Stereo, Quad, 5.1, 7.1 or 7.1.4, on the pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr (the pins a layout does not use stay silent)",
+      "Basic gives the full first-order sound field; max-rE gives a sharper image with smaller side lobes",
+      "In 5.1 and up, how much of the front plays from the centre speaker; below 100 % it moves into a phantom centre between L and R",
+      "Sends W through a 120 Hz low-pass to the LFE, from -60 dB (Off) to 0 dB",
+      "Gain on every pin"
+    ],
+    "uses": [
+      "Play an Ambisonics mix or a 360 soundtrack on a 5.1, 7.1 or 7.1.4 system",
+      "Turn a first-order microphone recording into a surround bed",
+      "Fold an Ambisonics scene down to stereo or quad",
+      "Check a scene made with Ambi Encoder on speakers"
+    ],
+    "properties": "Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles; Stereo is L and R at 30 degrees, Quad L R at 45 and Ls Rs at 135. AllRAD: 64 virtual speakers spread evenly over the sphere (a Fibonacci lattice of 32 and its mirror image) sample the field (Basic or max-rE), and Surround Panner's power-normalised VBAP pans each to the real speakers; in 7.1.4 the height of a virtual speaker moves its power to the four tops; Stereo folds the back onto the front. The matrix is scaled so a plane wave gives the speakers a power of 1 on average. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Twelve output pins: in REAPER set the track to 12 channels and route the pins to your speakers. The player on this site plays pins 1 and 2 only.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-decoder\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"8\" fill=\"url(#icon-ambi-decoder)\"/><circle cx=\"32\" cy=\"32\" r=\"14\" fill=\"none\" stroke=\"url(#icon-ambi-decoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><rect x=\"29\" y=\"5\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-decoder)\"/><rect x=\"10\" y=\"13\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-decoder)\"/><rect x=\"48\" y=\"13\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-decoder)\"/><rect x=\"6\" y=\"44\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-decoder)\"/><rect x=\"52\" y=\"44\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-decoder)\"/><path d=\"M32,24 L32,13\" stroke=\"url(#icon-ambi-decoder)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>",
     "beta": true
   },
   "ambi_binaural": {

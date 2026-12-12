@@ -17,6 +17,7 @@
 #pragma once
 
 #include "AssistedLearn.hpp"
+#include "AssistedRefFile.hpp"
 #include "AssistedTargets.hpp"
 
 #include <algorithm>
@@ -25,7 +26,8 @@
 
 namespace nullassistedeq {
 
-static constexpr int kNumValues = 38; // slider1..slider38 of assisted_eq.jsfx
+static constexpr int kNumValues = 39; // slider1..slider39 of assisted_eq.jsfx (slider40, the
+// Reference File, is the plugin's "referencefile" state: AssistedRefFile.hpp)
 static constexpr int kBands = 29;
 static constexpr int kBands6 = 43;
 static constexpr int kStages = 10;
@@ -36,11 +38,12 @@ public:
     // s[i] is slider i+1 (the JSFX's doubles)
     double s[kNumValues] = { 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 300, 0, 0, 0, 20,
                              0, 3, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                             0, 0, 0, 0, 0, 0, 0, 0 };
+                             0, 0, 0, 0, 0, 0, 0, 0 , 0 };
 
     void setSampleRate(double sr)
     {
         fSr = sr;
+        fFeeding = false;
         for (int k = 0; k < kBands; ++k)
             fF[k] = 1000 * std::pow(10.0, double(k - 16) / 10);
         for (int k = 0; k < kBands6; ++k)
@@ -137,15 +140,28 @@ public:
                 changed = true;
             }
             fRef = false;
+            fFeeding = false;
             start();
         }
         if (s[30] >= 0.5 && fRprev < 0.5 && !fOn)
         {
             fRef = true;
             start();
+            // (4.3) Reference From File: the Reference File plays through the same analysis,
+            // kRefStep samples per block (the JSFX reads it at once in @block); unreadable or too
+            // short to learn from, it gives up and turns Learn Reference off
+            if (s[38] >= 0.5)
+            {
+                fFeeding = fFile && fFeed.open(*fFile, fSr);
+                if (!fFeeding)
+                    changed = endFeed() || changed;
+            }
         }
+        if (fFeeding)
+            changed = feed() || changed;
         if ((fRef ? s[30] : s[0]) < 0.5 && fOn)
         {
+            fFeeding = false;
             if (fN >= 0.5 * fSr)
             {
                 finish();
@@ -171,53 +187,13 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             double l = inL[i], r = inR[i];
-            if (fOn)
+            if (fOn && !fFeeding)
             {
                 // Learn listens to the track, Learn Reference to inputs 3/4
                 const double a = fRef ? (refL ? double(refL[i]) : 0.0) : l;
                 const double b = fRef ? (refR ? double(refR[i]) : 0.0) : r;
-                fLearn.sample(a, b);
-                const double m = (a + b) * 0.5;
-                for (int k = 0; k < fNv; ++k)
-                {
-                    const double y = fC0[k] * m + fZ1[k];
-                    fZ1[k] = fZ2[k] - fC1[k] * y;
-                    fZ2[k] = -fC0[k] * m - fC2[k] * y;
-                    fWa[k] += y * y;
-                }
-                for (int k = 0; k < fNv6; ++k)
-                {
-                    const double y = fD0[k] * m + fY1[k];
-                    fY1[k] = fY2[k] - fD1[k] * y;
-                    fY2[k] = -fD0[k] * m - fD2[k] * y;
-                    fWa6[k] += y * y;
-                }
-                fWe += m * m;
-                fWn += 1;
-                if (fWn >= fWin)
-                {
-                    if (fWe > 0.000001 * fWn && fNw < kMaxWindows)
-                    {
-                        fLv[fNw] = 10 * std::log10(fWe / fWn);
-                        for (int k = 0; k < fNv; ++k)
-                            fPw[fNw][k] = fWa[k];
-                        for (int k = 0; k < fNv6; ++k)
-                            fP6[fNw][k] = fWa6[k];
-                        fNw += 1;
-                        fN += fWn;
-                    }
-                    for (int k = 0; k < kBands; ++k)
-                        fWa[k] = 0;
-                    for (int k = 0; k < kBands6; ++k)
-                        fWa6[k] = 0;
-                    fWe = 0;
-                    fWn = 0;
-                    if (fN >= fNeed)
-                    {
-                        finish();
-                        changed = true;
-                    }
-                }
+                if (listen(a, b))
+                    changed = true;
             }
             for (int st = 0; st < kStages; ++st)
             {
@@ -269,7 +245,93 @@ public:
     double autoLevel() const { return fAuto; }
     double outGain() const { return fOut; }
 
+    // (4.3) the Reference File that Learn Reference reads with Reference From on File
+    // (AssistedRefFile.hpp); the plugin swaps a new file in only while feeding() is false
+    void setReferenceFile(const nullassisted::RefFile* f) { fFile = f; }
+    bool feeding() const { return fFeeding; }
+
 private:
+    // one sample of the JSFX's learn analysis (the track, the reference on inputs 3/4 or, since
+    // 4.3, the Reference File); returns true when Learn finished
+    bool listen(double a, double b)
+    {
+        fLearn.sample(a, b);
+        const double m = (a + b) * 0.5;
+        for (int k = 0; k < fNv; ++k)
+        {
+            const double y = fC0[k] * m + fZ1[k];
+            fZ1[k] = fZ2[k] - fC1[k] * y;
+            fZ2[k] = -fC0[k] * m - fC2[k] * y;
+            fWa[k] += y * y;
+        }
+        for (int k = 0; k < fNv6; ++k)
+        {
+            const double y = fD0[k] * m + fY1[k];
+            fY1[k] = fY2[k] - fD1[k] * y;
+            fY2[k] = -fD0[k] * m - fD2[k] * y;
+            fWa6[k] += y * y;
+        }
+        fWe += m * m;
+        fWn += 1;
+        if (fWn >= fWin)
+        {
+            if (fWe > 0.000001 * fWn && fNw < kMaxWindows)
+            {
+                fLv[fNw] = 10 * std::log10(fWe / fWn);
+                for (int k = 0; k < fNv; ++k)
+                    fPw[fNw][k] = fWa[k];
+                for (int k = 0; k < fNv6; ++k)
+                    fP6[fNw][k] = fWa6[k];
+                fNw += 1;
+                fN += fWn;
+            }
+            for (int k = 0; k < kBands; ++k)
+                fWa[k] = 0;
+            for (int k = 0; k < kBands6; ++k)
+                fWa6[k] = 0;
+            fWe = 0;
+            fWn = 0;
+            if (fN >= fNeed)
+            {
+                finish();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // the next kRefStep samples of the Reference File; true when Learn Reference ended
+    bool feed()
+    {
+        for (int k = 0; k < nullassisted::kRefStep; ++k)
+        {
+            double l, r;
+            if (!fOn || !fFeed.next(l, r))
+                return endFeed();
+            listen(l, r);
+        }
+        return false;
+    }
+
+    // the file is over (or could not be read): finish with what was heard or give up, as when
+    // Learn Reference is turned off early; Learn Reference goes back to Off
+    bool endFeed()
+    {
+        fFeeding = false;
+        if (fOn)
+        {
+            if (fN >= 0.5 * fSr)
+                finish();
+            else
+            {
+                fOn = false;
+                fRef = false;
+            }
+        }
+        s[30] = 0;
+        return true;
+    }
+
     void band(int i)
     {
         const double w = 2 * M_PI * (fF[i] / fSr);
@@ -560,6 +622,9 @@ private:
     bool fOn = false;
     double fPrev = 0, fRprev = 0;
     bool fRef = false, fUref = false;
+    const nullassisted::RefFile* fFile = nullptr; // (4.3) the Reference File
+    nullassisted::RefFeed fFeed;
+    bool fFeeding = false;
     double fRref[5] = {};
     double fF6[kBands6] = {}, fD0[kBands6] = {}, fD1[kBands6] = {}, fD2[kBands6] = {};
     double fY1[kBands6] = {}, fY2[kBands6] = {}, fWa6[kBands6] = {}, fL6[kBands6] = {};

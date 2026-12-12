@@ -16,3 +16,6 @@ transient_split
 volume_shaper
 ambi_binaural      # 2026-12-11: four channels in (AmbiX), auval -strict -50 in AudioUnitRender like surround_panner
 ambi_encoder       # 2026-12-11: four channels out (AmbiX), auval -strict -50 in AudioUnitRender like surround_panner
+ambi_decoder       # 2026-12-11: four channels in, twelve out, auval -strict -50 in AudioUnitRender like surround_panner
+ambi_mic           # 2026-12-11: four channels in and out, auval -strict -50 in AudioUnitRender like surround_panner
+ambi_rotator       # 2026-12-11: four channels in and out (AmbiX), auval -strict -50 in AudioUnitRender like surround_panner

@@ -1,0 +1,74 @@
+desc:NULL Ambi Mic
+author: Christos Koulaxizis
+tags: ambisonics ambix foa first order a-format b-format tetrahedral microphone soundfield converter 360 vr field recording immersive spatial
+//category: Advanced
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+
+slider1:0<0,2,1{Upright,Upside Down,Endfire}>Mount
+slider2:50<10,90,1>Capsule Pattern (%)
+slider3:0<-24,12,0.1>Output (dB)
+
+in_pin:FLU
+in_pin:FRD
+in_pin:BLD
+in_pin:BRU
+out_pin:W
+out_pin:Y
+out_pin:Z
+out_pin:X
+
+@init
+  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // Turns the four capsule signals of a tetrahedral microphone (A-format) into first-order
+  // Ambisonics (B-format, AmbiX: ACN order W Y Z X, SN3D). Pins 1-4 take the capsules in the
+  // usual order FLU FRD BLD BRU (front-left-up, front-right-down, back-left-down, back-right-up,
+  // as the microphone stands upright); route them in REAPER if a recorder writes another order.
+  //   - each capsule is (1 - p) + p cos(angle), p = Capsule Pattern (50 % = cardioid); then
+  //     W = (FLU + FRD + BLD + BRU) / (4 (1 - p)) and, with the signs of each axis,
+  //     X = (FLU + FRD - BLD - BRU) sqrt(3) / (4 p), Y = (FLU - FRD + BLD - BRU) sqrt(3) / (4 p),
+  //     Z = (FLU - FRD - BLD + BRU) sqrt(3) / (4 p), so a plane wave gives W = 1 and X Y Z its
+  //     direction
+  //   - Mount: Upside Down flips Y and Z (the microphone turned over about its front); Endfire is
+  //     the microphone tipped forward, its top pointing to the front and its front mark down
+  //   - exact while the capsules are close to coincident; above a few kHz their spacing blurs
+  //     the image (no spacing correction filter)
+  //   - the 4x4 matrix glides over about 20 ms
+  // No latency.
+  TM = 0; SM = 16;                     // target and smoothed matrix: out row r, in column c at r * 4 + c
+  memset(0, 0, 32);
+  am_init = 0;
+
+@slider
+  outg = 10 ^ (slider3 / 20);
+  am_p = slider2 / 100;
+  gw = outg / (4 * (1 - am_p));
+  gd = outg * sqrt(3) / (4 * am_p);
+  memset(TM, 0, 16);
+  // W
+  TM[0] = gw; TM[1] = gw; TM[2] = gw; TM[3] = gw;
+  // Y (row 1), Z (row 2), X (row 3): the microphone's axes, turned by the mount
+  slider1 == 0 ? (
+    TM[4] = gd; TM[5] = -gd; TM[6] = gd; TM[7] = -gd;
+    TM[8] = gd; TM[9] = -gd; TM[10] = -gd; TM[11] = gd;
+    TM[12] = gd; TM[13] = gd; TM[14] = -gd; TM[15] = -gd;
+  ) : slider1 == 1 ? (
+    TM[4] = -gd; TM[5] = gd; TM[6] = -gd; TM[7] = gd;
+    TM[8] = -gd; TM[9] = gd; TM[10] = gd; TM[11] = -gd;
+    TM[12] = gd; TM[13] = gd; TM[14] = -gd; TM[15] = -gd;
+  ) : (
+    TM[4] = gd; TM[5] = -gd; TM[6] = gd; TM[7] = -gd;
+    TM[8] = -gd; TM[9] = -gd; TM[10] = gd; TM[11] = gd;
+    TM[12] = gd; TM[13] = -gd; TM[14] = -gd; TM[15] = gd;
+  );
+  // the first @slider: no glide
+  !am_init ? ( memcpy(SM, TM, 16); am_init = 1; );
+  sm_c = exp(-1 / (0.02 * srate / 3));
+
+@sample
+  i0 = spl0; i1 = spl1; i2 = spl2; i3 = spl3;
+  k = 0;
+  loop(16, SM[k] = TM[k] + (SM[k] - TM[k]) * sm_c; k += 1;);
+  spl0 = SM[0] * i0 + SM[1] * i1 + SM[2] * i2 + SM[3] * i3;
+  spl1 = SM[4] * i0 + SM[5] * i1 + SM[6] * i2 + SM[7] * i3;
+  spl2 = SM[8] * i0 + SM[9] * i1 + SM[10] * i2 + SM[11] * i3;
+  spl3 = SM[12] * i0 + SM[13] * i1 + SM[14] * i2 + SM[15] * i3;

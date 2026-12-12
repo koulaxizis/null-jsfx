@@ -1,8 +1,8 @@
-# NULL JSFX 4.0: 168 free audio plugins for REAPER and every DAW
+# NULL JSFX 4.3: 184 free audio plugins for REAPER and every DAW
 
-**For immediate release · 18 November 2026**
+**For immediate release · 12 December 2026**
 
-NULL JSFX is a free, open-source (MIT) suite of audio plugins with the slogan "Audio without noise". Version 4.0 brings the suite to 168 plugins in six categories: One Slider, Essentials, Advanced, Assisted (beta), Instruments and MIDI.
+NULL JSFX is a free, open-source (MIT) suite of audio plugins with the slogan "Audio without noise". Version 4.3 brings the suite to 184 plugins in six categories: One Slider, Essentials, Advanced, Assisted (beta), Instruments and MIDI.
 
 Every plugin ships in several forms that sound identical, checked by automated tests:
 

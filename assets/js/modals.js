@@ -2007,6 +2007,25 @@ const guides = {
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-binaural/'
   },
+  'ambi-decoder': {
+    title: 'AMBI DECODER',
+    subtitle: 'First-Order Ambisonics to Stereo, Quad, 5.1, 7.1, 7.1.4',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Layout', range: 'Stereo / Quad / 5.1 / 7.1 / 7.1.4', desc: 'The speakers it decodes to: Stereo, Quad, 5.1, 7.1 or 7.1.4, on the pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr (the pins a layout does not use stay silent)' },
+      { name: 'Decoder', range: 'Basic / max-rE', desc: 'Basic gives the full first-order sound field; max-rE gives a sharper image with smaller side lobes' },
+      { name: 'Center', range: '0 to 100%', desc: 'In 5.1 and up, how much of the front plays from the centre speaker; below 100 % it moves into a phantom centre between L and R' },
+      { name: 'LFE', range: '−60 to 0 dB', desc: 'Sends W through a 120 Hz low-pass to the LFE, from -60 dB (Off) to 0 dB' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Gain on every pin' }
+    ],
+    uses: ['Play an Ambisonics mix or a 360 soundtrack on a 5.1, 7.1 or 7.1.4 system', 'Turn a first-order microphone recording into a surround bed', 'Fold an Ambisonics scene down to stereo or quad', 'Check a scene made with Ambi Encoder on speakers'],
+    properties: 'Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles; Stereo is L and R at 30 degrees, Quad L R at 45 and Ls Rs at 135. AllRAD: 64 virtual speakers spread evenly over the sphere (a Fibonacci lattice of 32 and its mirror image) sample the field (Basic or max-rE), and Surround Panner\'s power-normalised VBAP pans each to the real speakers; in 7.1.4 the height of a virtual speaker moves its power to the four tops; Stereo folds the back onto the front. The matrix is scaled so a plane wave gives the speakers a power of 1 on average. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Twelve output pins: in REAPER set the track to 12 channels and route the pins to your speakers. The player on this site plays pins 1 and 2 only.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_decoder.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-decoder/'
+  },
   'ambi-encoder': {
     title: 'AMBI ENCODER',
     subtitle: 'Mono or Stereo into First-Order Ambisonics',
@@ -2027,6 +2046,44 @@ const guides = {
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-encoder/'
+  },
+  'ambi-mic': {
+    title: 'AMBI MIC',
+    subtitle: 'Tetrahedral Microphone A-Format to First-Order Ambisonics',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Mount', range: 'Upright / Upside Down / Endfire', desc: 'How the microphone stood: Upright, Upside Down (turned over about its front) or Endfire (tipped forward, its top pointing to the front)' },
+      { name: 'Capsule Pattern', range: '10 to 90%', desc: 'The pickup pattern of the capsules: 50 % is cardioid, lower is wider (towards omni), higher is narrower' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level' }
+    ],
+    uses: ['Turn the four capsule tracks of a tetrahedral microphone into AmbiX', 'Listen to a field or 360 recording on headphones with Ambi Rotator and Ambi Binaural', 'Decode a first-order recording to a 5.1, 7.1 or 7.1.4 bed with Ambi Decoder', 'Correct a microphone that was hung upside down or used endfire'],
+    properties: 'Input: the four capsules of a tetrahedral microphone (A-format) on pins 1 to 4 in the usual order FLU FRD BLD BRU (front-left-up, front-right-down, back-left-down, back-right-up, the microphone upright); route the channels in REAPER if your recorder writes another order. Output: first-order Ambisonics in AmbiX, ACN order (W Y Z X), SN3D. Each capsule is taken as (1 - p) + p cos(angle) with p the Capsule Pattern; W is the sum of the four over 4 (1 - p) and X, Y, Z their signed sums times sqrt(3) / (4 p), so a plane wave gives W = 1 and X Y Z its direction. Exact while the capsules are close to coincident; there is no capsule spacing correction, so above a few kHz the image is less precise than with a maker\'s own converter. The matrix glides over about 20 ms. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_mic.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-mic/'
+  },
+  'ambi-rotator': {
+    title: 'AMBI ROTATOR',
+    subtitle: 'Turn, Tilt and Mirror First-Order Ambisonics',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Yaw', range: '−180 to +180 deg', desc: 'Turns the whole scene around the listener: positive turns it to the right, so a source at azimuth a ends at a + Yaw' },
+      { name: 'Pitch', range: '−90 to +90 deg', desc: 'Tilts the scene: positive lifts what is in front and lowers what is behind' },
+      { name: 'Roll', range: '−180 to +180 deg', desc: 'Rolls the scene: positive lifts the right side and lowers the left' },
+      { name: 'Mirror', range: 'Off / Left-Right / Front-Back / Up-Down', desc: 'Flips the scene left-right, front-back or up-down before it turns' },
+      { name: 'Input Format', range: 'AmbiX / FuMa', desc: 'Reads the four input pins as AmbiX (W Y Z X, SN3D) or FuMa (W X Y Z, W at -3 dB)' },
+      { name: 'Output Format', range: 'AmbiX / FuMa', desc: 'Writes the four output pins as AmbiX or FuMa' },
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level' }
+    ],
+    uses: ['Turn a 360 recording so the action is in front', 'Level a first-order microphone recording that was tilted', 'Automate Yaw from a head tracker for headphone playback with Ambi Binaural', 'Convert FuMa B-format recordings to AmbiX, or back'],
+    properties: 'Input and output: first-order Ambisonics on pins 1 to 4, AmbiX (ACN order W Y Z X, SN3D) by default or FuMa (W X Y Z, W at -3 dB) when a format says so, so the plugin also converts between the two. The scene is mirrored first, then Roll, Pitch and Yaw turn it (yaw after pitch after roll); W stays, the first-order part turns like a direction. The 4x4 matrix glides over about 20 ms, so automated head tracking does not click. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only (W and Y).',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/ambi_rotator.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/ambi-rotator/'
   },
   'amp-simulator': {
     title: 'AMP SIMULATOR',
@@ -3242,11 +3299,13 @@ const guides = {
       { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
       { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook (loudness toward the ACX range, -20.5), Broadcast (-23 LUFS) or Streaming (-14 LUFS).' },
       { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
-      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
       { name: 'Use Reference', range: 'Off / On', desc: 'Since 4.3, On: the learned reference is the target in place of Target\'s own numbers. Off: the reference is kept but not used.' },
       { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
       { name: 'Reference Crest', range: '0 to 30 dB', desc: 'Hidden: the reference\'s crest factor; with Use Reference the loud parts are compressed until the track\'s is the same (1-12 dB).' },
-      { name: 'Reference Loudness', range: '−70 to 0 LUFS', desc: 'Hidden: the reference\'s integrated loudness; with Use Reference Output aims at it.' }
+      { name: 'Reference Loudness', range: '−70 to 0 LUFS', desc: 'Hidden: the reference\'s integrated loudness; with Use Reference Output aims at it.' },
+      { name: 'Reference From', range: 'Input 3/4 / File', desc: 'Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).' },
+      { name: 'Reference File', range: 'WAV file in REAPER/Data/null_jsfx_reference', desc: 'Since 4.3, a WAV file in REAPER\'s Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File.' }
     ],
     uses: ['A first compressor on a vocal without knowing the settings', 'A podcast voice at -16 LUFS with one button', 'Drum bus punch or parallel crush', 'Gentle glue on a bus or a mix'],
     properties: 'Learn: level histogram of 50 ms windows (0.1 dB bins, only windows above -60 dBFS count), mean crest factor, onset intervals (a 5 ms envelope jumping 6 dB over a 100 ms one) and BS.1770 integrated loudness. Rules (tools/assisted_targets.json): the target\'s reduction on the loud parts times Amount sets the threshold; ratio per source plus a target step (1.5:1-10:1); attack 5-25 ms by crest factor times the target\'s factor; release 60% of the onset interval (50-500 ms); makeup gives back half the reduction; Podcast moves Output to -16 LUFS. Compressor: stereo-linked peak detector → 6 dB soft knee → attack/release smoothing → makeup → Mix → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. No AI: fixed rules, the same result every time. Zero latency.',
@@ -3315,10 +3374,12 @@ const guides = {
       { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
       { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
       { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
-      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
       { name: 'Use Reference', range: 'Off / On', desc: 'Since 4.3, On: the learned reference is the target in place of Target\'s own numbers. Off: the reference is kept but not used.' },
       { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
-      { name: 'Reference Bright', range: '−60 to 0 dB', desc: 'Hidden: the reference\'s brightness; with Use Reference the echoes are as bright as the reference.' }
+      { name: 'Reference Bright', range: '−60 to 0 dB', desc: 'Hidden: the reference\'s brightness; with Use Reference the echoes are as bright as the reference.' },
+      { name: 'Reference From', range: 'Input 3/4 / File', desc: 'Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).' },
+      { name: 'Reference File', range: 'WAV file in REAPER/Data/null_jsfx_reference', desc: 'Since 4.3, a WAV file in REAPER\'s Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File.' }
     ],
     uses: ['A tempo-synced vocal echo without knowing the settings', 'Slapback for radio or a vintage voice', 'Echoes that duck under the singer and come back in the gaps', 'Fewer repeats on busy parts, more on sparse ones'],
     properties: 'Learn: as Assisted Reverb (levels, onset interval, brightness). Rules (tools/assisted_targets.json): time is the target\'s note at the host tempo (quarter, dotted quarter, eighth, dotted eighth) or a 90 ms slapback; ping-pong per target; repeats (echoes within 30 dB) per target, fewer when the learned onsets come faster than the echoes, times 2^Repeats; one-pole low cut per source and high cut per target moved by the brightness, times 2^Tone, in the feedback loop; echo level per source and target times Amount; ducking as in Assisted Reverb. Up to 3 s. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. No AI: fixed rules, the same result every time. Zero latency.',
@@ -3363,14 +3424,16 @@ const guides = {
       { name: 'Learned Resonance 3 Excess', range: '0 to 24 dB', desc: 'Hidden: how far the third resonance stands over its neighbours, in dB.' },
       { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
       { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
-      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
       { name: 'Use Reference', range: 'Off / On', desc: 'Since 4.3, On: the learned reference is the target in place of Target\'s own numbers. Off: the reference is kept but not used.' },
       { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
       { name: 'Reference Low', range: '−24 to +24 dB', desc: 'Hidden: the reference\'s low region, in dB against the reference slope.' },
       { name: 'Reference Mud', range: '−24 to +24 dB', desc: 'Hidden: the reference\'s mud region.' },
       { name: 'Reference Honk', range: '−24 to +24 dB', desc: 'Hidden: the reference\'s honk region.' },
       { name: 'Reference Presence', range: '−24 to +24 dB', desc: 'Hidden: the reference\'s presence region.' },
-      { name: 'Reference Air', range: '−24 to +24 dB', desc: 'Hidden: the reference\'s air region.' }
+      { name: 'Reference Air', range: '−24 to +24 dB', desc: 'Hidden: the reference\'s air region.' },
+      { name: 'Reference From', range: 'Input 3/4 / File', desc: 'Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).' },
+      { name: 'Reference File', range: 'WAV file in REAPER/Data/null_jsfx_reference', desc: 'Since 4.3, a WAV file in REAPER\'s Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File.' }
     ],
     uses: ['A first EQ on a vocal without knowing where to cut', 'Taking the mud out of a recording with one button', 'Radio, podcast or phone sound on a voice', 'A quick, safe tone balance on a bus or a mix'],
     properties: 'Learn: 29 third-octave band-passes in 50 ms windows (only windows above -60 dBFS count), measured against a -4.5 dB/oct reference levelled at 500 Hz-4 kHz, grouped into low, mud, honk, presence and air. Rules (tools/assisted_targets.json): 60% of each deviation from the source\'s healthy balance beyond 1.5 dB is corrected (-6 to +4 dB, mud only cut), plus the target\'s flavour, times Amount. EQ: high-pass (learned and target), low shelf 100 Hz, mud bell, honk bell 1 kHz, presence bell 3 kHz, air shelf 10 kHz, target low-pass (RBJ biquads) → automatic level match → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. Up to three resonances (a sixth-octave band 4 dB over its neighbours, away from the first harmonics of a clear pitch) get narrow cuts; a sibilant vocal keeps only half of any presence and air boost; with a clear pitch the high-pass sits under the low pitch. No AI: fixed rules, the same result every time. Zero latency.',
@@ -3436,10 +3499,12 @@ const guides = {
       { name: 'Learned Pitch', range: '0 to 1000 Hz', desc: 'Hidden: the median pitch Learn heard (0 = none).' },
       { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
       { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
-      { name: 'Learn Reference', range: 'Off / On', desc: 'Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference\'s loudness and turns Use Reference on.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference\'s loudness and turns Use Reference on.' },
       { name: 'Use Reference', range: 'Off / On', desc: 'On: aim at the reference\'s loudness instead of the target\'s. Off: the reference is kept but not used.' },
       { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
-      { name: 'Reference Loudness', range: '−70 to 0 LUFS', desc: 'Hidden: the reference\'s integrated loudness.' }
+      { name: 'Reference Loudness', range: '−70 to 0 LUFS', desc: 'Hidden: the reference\'s integrated loudness.' },
+      { name: 'Reference From', range: 'Input 3/4 / File', desc: 'Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).' },
+      { name: 'Reference File', range: 'WAV file in REAPER/Data/null_jsfx_reference', desc: 'Since 4.3, a WAV file in REAPER\'s Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File.' }
     ],
     uses: ['A master at -14 LUFS for streaming without reading meters', 'Podcast and audiobook (ACX) loudness in one step', 'Matching the loudness of a reference song', 'A safe true-peak ceiling on a bus or stem'],
     properties: 'Learn: BS.1770 integrated loudness (K-weighting, 400 ms blocks every 100 ms, gates at -70 LUFS and -10 LU) and the true peak (BS.1770-4 4x interpolator), beside the shared analysis (YIN pitch, voicing, transients, low and high shares) that suggests the source. Rules (tools/assisted_targets.json, "loudness" and "limiter"): gain = the target\'s loudness (or the reference\'s) minus the learned one, plus Loudness Trim, times Amount (-24 to +12 dB; none before Learn); ceiling = the target\'s true peak plus Ceiling Trim (-0.1 dBTP at most); release per source times 2^Release Trim. Limiter: gain → true-peak detector → brickwall gain with 2 ms look-ahead and hold, release → clamp at the ceiling. No AI: fixed rules, the same result every time. Latency: 2 ms + 6 samples, reported to the host.',
@@ -3475,10 +3540,12 @@ const guides = {
       { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
       { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'Since 4.3, a further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
       { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'Since 4.3, what exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
-      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Since 4.3: press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns the reference as Learn does and turns Use Reference on. Learn on the track afterwards still works.' },
       { name: 'Use Reference', range: 'Off / On', desc: 'Since 4.3, On: the learned reference is the target in place of Target\'s own numbers. Off: the reference is kept but not used.' },
       { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
-      { name: 'Reference Bright', range: '−60 to 0 dB', desc: 'Hidden: the reference\'s brightness; with Use Reference the tail is as bright as the reference.' }
+      { name: 'Reference Bright', range: '−60 to 0 dB', desc: 'Hidden: the reference\'s brightness; with Use Reference the tail is as bright as the reference.' },
+      { name: 'Reference From', range: 'Input 3/4 / File', desc: 'Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).' },
+      { name: 'Reference File', range: 'WAV file in REAPER/Data/null_jsfx_reference', desc: 'Since 4.3, a WAV file in REAPER\'s Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File.' }
     ],
     uses: ['A first reverb on a vocal without knowing the settings', 'A tail that stays out of the way of a busy part', 'Radio, podcast or lo-fi spaces with one choice', 'Ducked vocal reverb that blooms between phrases'],
     properties: 'Learn: 50 ms windows above -60 dBFS give a level histogram (loud parts and median), the mean onset interval and the brightness above 4 kHz. Rules (tools/assisted_targets.json): decay (RT60) per target times a source factor, kept under six onset intervals, times 2^Length; pre-delay a tenth of the onset interval (0-60 ms) times the target\'s factor; low cut per source; high cut per target moved an octave per 12 dB of brightness, times 2^Tone; wet level per source and target times Amount; ducking per source while the dry signal sits between its median and loud levels. Reverb: pre-delay → 8 damped combs per side tuned to the decay → 4 all-passes → 12 dB/oct low cut and high cut → added to the dry signal → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. No AI: fixed rules, the same result every time. Zero latency.',
@@ -3548,11 +3615,13 @@ const guides = {
       { name: 'Learned Pitch Low', range: '0 to 1000 Hz', desc: 'Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).' },
       { name: 'Extra Target', range: 'Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming', desc: 'A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.' },
       { name: 'Source Detail', range: 'General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass', desc: 'What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.' },
-      { name: 'Learn Reference', range: 'Off / On', desc: 'Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns how wide the reference\'s mids and highs are and turns Use Reference on.' },
+      { name: 'Learn Reference', range: 'Off / On', desc: 'Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference From to File and press On: it learns how wide the reference\'s mids and highs are and turns Use Reference on.' },
       { name: 'Use Reference', range: 'Off / On', desc: 'On: aim at the reference\'s width instead of the target\'s. Off: the reference is kept but not used.' },
       { name: 'Reference Learned', range: 'No / Yes', desc: 'Hidden: whether Learn Reference has run. Saved with the project.' },
       { name: 'Reference Mid', range: '−60 to +12 dB', desc: 'Hidden: the reference\'s side-to-mid ratio of the mids, in dB.' },
-      { name: 'Reference High', range: '−60 to +12 dB', desc: 'Hidden: the reference\'s side-to-mid ratio of the highs, in dB.' }
+      { name: 'Reference High', range: '−60 to +12 dB', desc: 'Hidden: the reference\'s side-to-mid ratio of the highs, in dB.' },
+      { name: 'Reference From', range: 'Input 3/4 / File', desc: 'Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads the first 30 s of the Reference File at once).' },
+      { name: 'Reference File', range: 'WAV file in REAPER/Data/null_jsfx_reference', desc: 'Since 4.3, a WAV file in REAPER\'s Data/null_jsfx_reference folder (the VST3/CLAP use the same folder); Learn Reference reads it when Reference From is File.' }
     ],
     uses: ['A mono low end on a mix or a bass without guessing the frequency', 'Opening up a narrow mix, safely for mono', 'Narrowing a mix for radio, podcast or speech', 'Matching the width of a reference song'],
     properties: 'The side (L-R)/2 is split by two Butterworth low-passes into low (under the source\'s mono frequency, 100-250 Hz, times 2^Mono Trim), mid and high (over 4 kHz); each band is the rest of the one before, so they add up to the side exactly. The mid (L+R)/2 is never touched: the mono sum stays the same. Learn: each band\'s side-to-mid ratio and the L/R correlation over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules (tools/assisted_targets.json, "width"): the low side goes down by Amount (mono at 100%); the mid and high sides move toward the target\'s ratio by Amount, up to the source\'s max boost and 12 dB down, plus Width Trim; a nearly mono band (under -30 dB) or a correlation under 0.2 is never widened. No AI: fixed rules, the same result every time. Zero latency.',

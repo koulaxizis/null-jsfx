@@ -5,10 +5,14 @@
  */
 
 #include "NullUI.hpp"
+#include "AssistedRefUI.hpp"
 #include "AssistedLimiterDSP.hpp"
 #include "AssistedLimiterSliders.hpp"
 
 START_NAMESPACE_DISTRHO
+
+// (4.3) the REF FILE cell (control 13) is drawn over its placeholder by NullAssistedUI
+static constexpr uint32_t kRefFileCell = 13, kRefFromParam = 21;
 
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
@@ -23,14 +27,16 @@ static const NullKnobsUI::Control kControls[] = {
     { 7, NullKnobsUI::kSelect, "LISTEN", 1, -1, false },
     { 17, NullKnobsUI::kSelect, "LEARN REF", 2, -1, false },
     { 18, NullKnobsUI::kSelect, "USE REF", 2, -1, false },
+    { 21, NullKnobsUI::kSelect, "REF FROM", 2, -1, false }, // 4.3
+    { 0, NullKnobsUI::kSelect, "REF FILE", 2, -1, false }, // 4.3: drawn over (AssistedRefUI.hpp)
 };
 
-class UIAssistedLimiter : public NullKnobsUI
+class UIAssistedLimiter : public NullAssistedUI
 {
 public:
     UIAssistedLimiter()
-        : NullKnobsUI({ "ASSISTED LIMITER", "ASSISTED", 480, 140, nullptr, 3, nullassistedlimiter::kSliders,
-                        nullassistedlimiter::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
+        : NullAssistedUI({ "ASSISTED LIMITER", "ASSISTED", 480, 140, nullptr, 3, nullassistedlimiter::kSliders,
+                        nullassistedlimiter::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }, kRefFileCell, kRefFromParam) {}
 
 protected:
     // When Learn finishes, the plugin moves Learn and the Learned sliders itself (as the JSFX

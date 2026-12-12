@@ -17,6 +17,7 @@
 #pragma once
 
 #include "AssistedLearn.hpp"
+#include "AssistedRefFile.hpp"
 #include "AssistedTargets.hpp"
 #include "../limiter/LimiterDSP.hpp"
 
@@ -26,18 +27,20 @@
 
 namespace nullassistedlimiter {
 
-static constexpr int kNumValues = 21; // slider1..slider21 of assisted_limiter.jsfx
+static constexpr int kNumValues = 22; // slider1..slider22 of assisted_limiter.jsfx (slider23, the
+// Reference File, is the plugin's "referencefile" state: AssistedRefFile.hpp)
 static constexpr int kLoudBins = 700;  // 0.1 LU from -70 LUFS
 
 class AssistedLimiterProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 4, 0, 100, 0, 0, 0, 0, 0, -23, -6, 0, 4, -1, 0, 0, 0, 0, 0, 0, -14 };
+    double s[kNumValues] = { 0, 4, 0, 100, 0, 0, 0, 0, 0, -23, -6, 0, 4, -1, 0, 0, 0, 0, 0, 0, -14 , 0 };
 
     // the JSFX's @init
     void setSampleRate(double sr)
     {
         fSr = sr;
+        fFeeding = false;
         fOn = fRef = false;
         fPrev = fRprev = 0;
         double k = std::tan(M_PI * (1681.974450955533 / sr));
@@ -93,15 +96,28 @@ public:
                 changed = true;
             }
             fRef = false;
+            fFeeding = false;
             start();
         }
         if (s[17] >= 0.5 && fRprev < 0.5 && !fOn)
         {
             fRef = true;
             start();
+            // (4.3) Reference From File: the Reference File plays through the same analysis,
+            // kRefStep samples per block (the JSFX reads it at once in @block); unreadable or too
+            // short to learn from, it gives up and turns Learn Reference off
+            if (s[21] >= 0.5)
+            {
+                fFeeding = fFile && fFeed.open(*fFile, fSr);
+                if (!fFeeding)
+                    changed = endFeed() || changed;
+            }
         }
+        if (fFeeding)
+            changed = feed() || changed;
         if ((fRef ? s[17] : s[0]) < 0.5 && fOn)
         {
+            fFeeding = false;
             if (fLearn.windows() >= 10)
             {
                 finish();
@@ -126,7 +142,7 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             double l = inL[i], r = inR[i];
-            if (fOn)
+            if (fOn && !fFeeding)
             {
                 const double a = fRef ? (refL ? double(refL[i]) : 0.0) : l;
                 const double b = fRef ? (refR ? double(refR[i]) : 0.0) : r;
@@ -154,7 +170,44 @@ public:
     double release() const { return fRel; }
     bool usesReference() const { return fUref; }
 
+    // (4.3) the Reference File that Learn Reference reads with Reference From on File
+    // (AssistedRefFile.hpp); the plugin swaps a new file in only while feeding() is false
+    void setReferenceFile(const nullassisted::RefFile* f) { fFile = f; }
+    bool feeding() const { return fFeeding; }
+
 private:
+    // the next kRefStep samples of the Reference File; true when Learn Reference ended
+    bool feed()
+    {
+        for (int k = 0; k < nullassisted::kRefStep; ++k)
+        {
+            double l, r;
+            if (!fOn || !fFeed.next(l, r))
+                return endFeed();
+            listen(l, r);
+        }
+        return false;
+    }
+
+    // the file is over (or could not be read): finish with what was heard or give up, as when
+    // Learn Reference is turned off early; Learn Reference goes back to Off
+    bool endFeed()
+    {
+        fFeeding = false;
+        if (fOn)
+        {
+            if (fLearn.windows() >= 10)
+                finish();
+            else
+            {
+                fOn = false;
+                fRef = false;
+            }
+        }
+        s[17] = 0;
+        return true;
+    }
+
     void start()
     {
         std::fill(fKc, fKc + kLoudBins, 0.0);
@@ -277,6 +330,9 @@ private:
     nulllimiter::LimiterProcessor fLim;
     double fSr = 48000;
     bool fOn = false, fRef = false, fUref = false;
+    const nullassisted::RefFile* fFile = nullptr; // (4.3) the Reference File
+    nullassisted::RefFeed fFeed;
+    bool fFeeding = false;
     double fPrev = 0, fRprev = 0;
     int fSrc = 4, fTgt = 0;
     double fLt = -14, fCdb = -1, fGain = 0, fRel = 200, fDrive = 1, fTpm = 0;

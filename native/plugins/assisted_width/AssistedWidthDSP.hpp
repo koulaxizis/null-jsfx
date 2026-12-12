@@ -16,6 +16,7 @@
 #pragma once
 
 #include "AssistedLearn.hpp"
+#include "AssistedRefFile.hpp"
 #include "AssistedTargets.hpp"
 
 #include <algorithm>
@@ -24,17 +25,19 @@
 
 namespace nullassistedwidth {
 
-static constexpr int kNumValues = 25; // slider1..slider25 of assisted_width.jsfx
+static constexpr int kNumValues = 26; // slider1..slider26 of assisted_width.jsfx (slider27, the
+// Reference File, is the plugin's "referencefile" state: AssistedRefFile.hpp)
 
 class AssistedWidthProcessor {
 public:
     // s[i] is slider i+1 (the JSFX's doubles)
-    double s[kNumValues] = { 0, 4, 0, 100, 0, 0, 0, 0, 0, -20, -12, -9, 0.7, 0, 4, -1, 0, 0, 0, 0, 0, 0, 0, -9, -6 };
+    double s[kNumValues] = { 0, 4, 0, 100, 0, 0, 0, 0, 0, -20, -12, -9, 0.7, 0, 4, -1, 0, 0, 0, 0, 0, 0, 0, -9, -6 , 0 };
 
     // the JSFX's @init
     void setSampleRate(double sr)
     {
         fSr = sr;
+        fFeeding = false;
         fOn = fRef = false;
         fPrev = fRprev = 0;
         fL1 = fL2 = fH1 = fH2 = 0;
@@ -75,15 +78,28 @@ public:
                 changed = true;
             }
             fRef = false;
+            fFeeding = false;
             start();
         }
         if (s[20] >= 0.5 && fRprev < 0.5 && !fOn)
         {
             fRef = true;
             start();
+            // (4.3) Reference From File: the Reference File plays through the same analysis,
+            // kRefStep samples per block (the JSFX reads it at once in @block); unreadable or too
+            // short to learn from, it gives up and turns Learn Reference off
+            if (s[25] >= 0.5)
+            {
+                fFeeding = fFile && fFeed.open(*fFile, fSr);
+                if (!fFeeding)
+                    changed = endFeed() || changed;
+            }
         }
+        if (fFeeding)
+            changed = feed() || changed;
         if ((fRef ? s[20] : s[0]) < 0.5 && fOn)
         {
+            fFeeding = false;
             if (fLearn.windows() >= 10)
             {
                 finish();
@@ -108,7 +124,7 @@ public:
         for (uint32_t i = 0; i < frames; ++i)
         {
             const double l = inL[i], r = inR[i];
-            if (fOn)
+            if (fOn && !fFeeding)
             {
                 const double a = fRef ? (refL ? double(refL[i]) : 0.0) : l;
                 const double b = fRef ? (refR ? double(refR[i]) : 0.0) : r;
@@ -151,7 +167,44 @@ public:
     double highDb() const { return fGhd; }
     bool usesReference() const { return fUref; }
 
+    // (4.3) the Reference File that Learn Reference reads with Reference From on File
+    // (AssistedRefFile.hpp); the plugin swaps a new file in only while feeding() is false
+    void setReferenceFile(const nullassisted::RefFile* f) { fFile = f; }
+    bool feeding() const { return fFeeding; }
+
 private:
+    // the next kRefStep samples of the Reference File; true when Learn Reference ended
+    bool feed()
+    {
+        for (int k = 0; k < nullassisted::kRefStep; ++k)
+        {
+            double l, r;
+            if (!fOn || !fFeed.next(l, r))
+                return endFeed();
+            listen(l, r);
+        }
+        return false;
+    }
+
+    // the file is over (or could not be read): finish with what was heard or give up, as when
+    // Learn Reference is turned off early; Learn Reference goes back to Off
+    bool endFeed()
+    {
+        fFeeding = false;
+        if (fOn)
+        {
+            if (fLearn.windows() >= 10)
+                finish();
+            else
+            {
+                fOn = false;
+                fRef = false;
+            }
+        }
+        s[20] = 0;
+        return true;
+    }
+
     struct Lp { double b0 = 0, b1 = 0, a1 = 0, a2 = 0; };
 
     // a Butterworth low-pass (RBJ, Q 0.7071) at f Hz (b2 = b0)
@@ -297,6 +350,9 @@ private:
     nullassisted::AssistedLearn fLearn;
     double fSr = 48000;
     bool fOn = false, fRef = false, fUref = false;
+    const nullassisted::RefFile* fFile = nullptr; // (4.3) the Reference File
+    nullassisted::RefFeed fFeed;
+    bool fFeeding = false;
     double fPrev = 0, fRprev = 0;
     int fSrc = 4, fTgt = 0;
     Lp fLo, fHi;
