@@ -146,7 +146,9 @@ out_pin:Right
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
   al_bs_low = 0.5; al_bs_high = 0.02; al_bs_voiced = 0.25; al_vo_voiced = 0.35; al_vo_cons = 0.04;
-  al_vo_low = 0.25; al_mx_low = 0.15; al_mx_high = 0.01; al_mx_voiced = 0.6;
+  al_vo_low = 0.25; al_mx_low = 0.15; al_mx_high = 0.01; al_mx_voiced = 0.6; al_mx_onr = 0.5;
+  al_kk_low = 0.85; al_kk_onr = 5; al_kk_voiced = 0.3; al_kk_crest = 6; al_vo_f0lo = 80;
+  al_vo_f0hi = 600; al_vo_hspread = 12; al_vo_voiced2 = 0.25; al_vo_cons2 = 0.1;
   // The Learn analysis that every Assisted plugin shares (since 4.3). tools/build_assisted.py writes
   // this file, after the numbers of "detect" in tools/assisted_targets.json, into the "learn" block
   // of each Assisted JSFX and its GFX version; native/common/AssistedLearn.hpp is the same code in
@@ -173,8 +175,9 @@ out_pin:Right
   //   al_hspread how far the high share moves from window to window (dB, 10th to 90th percentile,
   //              the 10th taken as al_hs_floor at least so that a share near nothing does not count):
   //              hats, snares and consonants come and go, a held tone does not
-  //   al_src     the source these suggest: 0 Vocal, 1 Drums, 2 Bass, 3 Instrument, 4 Mix, tried in
-  //              the order Drums, Bass, Vocal, Mix, else Instrument
+  //   al_src     the source these suggest: 0 Vocal, 1 Drums, 2 Bass, 3 Instrument, 4 Mix: a lone
+  //              kick first, then Drums, Bass, Vocal, Mix, else Instrument; when Drums and Vocal
+  //              both fit, the signs conflict and al_src is user, the Source the plugin has (al_kept 1)
   // al_relgate(a, n) gives the gate of the same rule for any list of n window levels, so each
   // plugin keeps the same windows in its own measurements.
   // Memory: al_base .. al_base + al_size; set al_base, then call al_setup() in @init.
@@ -331,7 +334,7 @@ out_pin:Right
     n > 0 ? max(-60, al_pct(0.9, n) - al_rel) : -60;
   );
 
-  function al_finish() local(g, i, k, v, sh, f, mean, lo, hi)
+  function al_finish(user) local(g, i, k, v, sh, f, mean, lo, hi, kick, dr, vo)
   (
     g = al_relgate(al_lv, al_nw);
     k = v = 0;
@@ -383,13 +386,23 @@ out_pin:Right
     );
     al_sib = k > 0 && mean > 0 ? max(0, al_pct(0.95, k) - 10 * log10(mean)) : 0;
     al_hspread = k > 0 ? max(0, al_pct(0.9, k) - max(al_pct(0.1, k), al_hs_floor)) : 0;
-    f = al_onr >= al_dr_onr && (al_crest >= al_dr_crest || al_hspread >= al_dr_hspread || al_high >= al_dr_high)
-        && (al_voiced <= al_dr_voiced || al_pspread <= al_dr_spread) ? 1
+    // a lone kick: nearly all lows, many onsets, hardly a pitch, punchy (a bass line is smoother)
+    kick = al_low >= al_kk_low && al_onr >= al_kk_onr && al_voiced <= al_kk_voiced && al_crest >= al_kk_crest;
+    dr = al_onr >= al_dr_onr && (al_crest >= al_dr_crest || al_hspread >= al_dr_hspread || al_high >= al_dr_high)
+        && (al_voiced <= al_dr_voiced || al_pspread <= al_dr_spread);
+    // a voice: a pitch in the voice range, consonants that come and go, little low end
+    vo = al_f0 >= al_vo_f0lo && al_f0 <= al_vo_f0hi && al_cons >= al_vo_cons && al_hspread >= al_vo_hspread
+        && al_low <= al_vo_low && (al_voiced >= al_vo_voiced || (al_voiced >= al_vo_voiced2 && al_cons >= al_vo_cons2));
+    f = kick ? 1
+      : dr && vo ? -1
+      : dr ? 1
       : al_low >= al_bs_low && al_high <= al_bs_high && al_voiced >= al_bs_voiced ? 2
-      : al_voiced >= al_vo_voiced && al_cons >= al_vo_cons && al_low <= al_vo_low ? 0
-      : al_low >= al_mx_low && al_high >= al_mx_high && al_voiced <= al_mx_voiced ? 4
+      : vo ? 0
+      : al_low >= al_mx_low && al_high >= al_mx_high && al_voiced <= al_mx_voiced && al_onr >= al_mx_onr ? 4
       : 3;
-    al_src = f;
+    // when the signs conflict, keep the Source the user set
+    al_kept = f < 0;
+    al_src = f < 0 ? user : f;
   );
 
   // (4.3) The Reference File: a WAV in REAPER's Data/null_jsfx_reference, read at the plugin's rate
@@ -762,7 +775,7 @@ out_pin:Right
       ae_l6[i] = 10 * log10(ae_l6[i] / max(1, ae_n) + 0.000000000000000000000000000001);
       i += 1;
     );
-    al_finish();
+    al_finish(slider2);
     i = 0; mx = -1000;
     loop(ae_nv,
       ae_dev[i] = 10 * log10(ae_acc[i] / ae_n + 0.000000000000000000000000000001);

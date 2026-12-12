@@ -201,7 +201,12 @@ DETECT = [("rel", "al_rel", "kLearnRel"), ("yin", "al_yth", "kLearnYin"), ("cons
           ("bass_high", "al_bs_high", "kDetBassHigh"), ("bass_voiced", "al_bs_voiced", "kDetBassVoiced"),
           ("vocal_voiced", "al_vo_voiced", "kDetVocalVoiced"), ("vocal_cons", "al_vo_cons", "kDetVocalCons"),
           ("vocal_low", "al_vo_low", "kDetVocalLow"), ("mix_low", "al_mx_low", "kDetMixLow"),
-          ("mix_high", "al_mx_high", "kDetMixHigh"), ("mix_voiced", "al_mx_voiced", "kDetMixVoiced")]
+          ("mix_high", "al_mx_high", "kDetMixHigh"), ("mix_voiced", "al_mx_voiced", "kDetMixVoiced"),
+          ("mix_onsets", "al_mx_onr", "kDetMixOnsets"), ("kick_low", "al_kk_low", "kDetKickLow"),
+          ("kick_onsets", "al_kk_onr", "kDetKickOnsets"), ("kick_voiced", "al_kk_voiced", "kDetKickVoiced"),
+          ("kick_crest", "al_kk_crest", "kDetKickCrest"), ("vocal_f0_low", "al_vo_f0lo", "kDetVocalPitchLow"),
+          ("vocal_f0_high", "al_vo_f0hi", "kDetVocalPitchHigh"), ("vocal_hspread", "al_vo_hspread", "kDetVocalHighSpread"),
+          ("vocal_voiced_cons", "al_vo_voiced2", "kDetVocalVoicedCons"), ("vocal_cons_many", "al_vo_cons2", "kDetVocalConsMany")]
 
 
 def eel_learn(d, ref_file=True):

@@ -7,7 +7,7 @@
  * crest factor, energy shares below 200 Hz and above 5 kHz, YIN pitch on a copy decimated to at
  * most 12 kHz), onsets, then finish(): the relative gate (al_rel dB under the 90th percentile),
  * voicing, pitch and its spread, shares, consonants, sibilance, the spread of the high share and the
- * suggested source. The rule numbers come
+ * suggested source (the Source the plugin has when the signs conflict). The rule numbers come
  * from AssistedTargets.hpp (tools/assisted_targets.json, "detect"). All buffers are members.
  */
 
@@ -27,6 +27,7 @@ public:
     // the results of finish()
     double voiced = 0, f0 = 0, f0lo = 0, pspread = 0, low = 0, high = 0, crest = 0, onr = 0, cons = 0, sib = 0, hspread = 0;
     int src = 3;
+    bool kept = false;
 
     void setup(double sr)
     {
@@ -126,7 +127,8 @@ public:
         return n > 0 ? std::max(-60.0, pct(0.9, n) - kLearnRel) : -60.0;
     }
 
-    void finish()
+    // user: the Source the plugin has, kept when the signs conflict
+    void finish(int user)
     {
         const double g = relGate(fLv, fNw);
         double k = 0, v = 0;
@@ -176,13 +178,25 @@ public:
         }
         sib = k > 0 && mean > 0 ? std::max(0.0, pct(0.95, k) - 10 * std::log10(mean)) : 0.0;
         hspread = k > 0 ? std::max(0.0, pct(0.9, k) - std::max(pct(0.1, k), kDetHighSpreadFloor)) : 0.0;
-        src = onr >= kDetDrumsOnsets
+        // a lone kick: nearly all lows, many onsets, hardly a pitch, punchy (a bass line is smoother)
+        const bool kick = low >= kDetKickLow && onr >= kDetKickOnsets && voiced <= kDetKickVoiced && crest >= kDetKickCrest;
+        const bool dr = onr >= kDetDrumsOnsets
                 && (crest >= kDetDrumsCrest || hspread >= kDetDrumsHighSpread || high >= kDetDrumsHigh)
-                && (voiced <= kDetDrumsVoiced || pspread <= kDetDrumsSpread) ? 1
+                && (voiced <= kDetDrumsVoiced || pspread <= kDetDrumsSpread);
+        // a voice: a pitch in the voice range, consonants that come and go, little low end
+        const bool vo = f0 >= kDetVocalPitchLow && f0 <= kDetVocalPitchHigh && cons >= kDetVocalCons
+                && hspread >= kDetVocalHighSpread && low <= kDetVocalLow
+                && (voiced >= kDetVocalVoiced || (voiced >= kDetVocalVoicedCons && cons >= kDetVocalConsMany));
+        const int f = kick ? 1
+            : dr && vo ? -1
+            : dr ? 1
             : low >= kDetBassLow && high <= kDetBassHigh && voiced >= kDetBassVoiced ? 2
-            : voiced >= kDetVocalVoiced && cons >= kDetVocalCons && low <= kDetVocalLow ? 0
-            : low >= kDetMixLow && high >= kDetMixHigh && voiced <= kDetMixVoiced ? 4
+            : vo ? 0
+            : low >= kDetMixLow && high >= kDetMixHigh && voiced <= kDetMixVoiced && onr >= kDetMixOnsets ? 4
             : 3;
+        // when the signs conflict, keep the Source the user set
+        kept = f < 0;
+        src = f < 0 ? user : f;
     }
 
 private:

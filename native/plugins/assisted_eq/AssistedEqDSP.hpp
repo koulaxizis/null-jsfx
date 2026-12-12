@@ -475,7 +475,7 @@ private:
         }
         for (int i = 0; i < fNv6; ++i)
             fL6[i] = 10 * std::log10(fL6[i] / std::max(1.0, fN) + 0.000000000000000000000000000001);
-        fLearn.finish();
+        fLearn.finish(int(s[1]));
         double mx = -1000;
         for (int i = 0; i < fNv; ++i)
         {

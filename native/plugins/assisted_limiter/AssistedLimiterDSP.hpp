@@ -304,7 +304,7 @@ private:
         {
             s[9] = lv;
             s[10] = round1(std::max(-70.0, std::min(12.0, 20 * std::log10(std::max(fTpm, 0.0000001)))));
-            fLearn.finish();
+            fLearn.finish(int(s[1]));
             s[12] = fLearn.src;
             s[13] = std::floor(100 * fLearn.voiced + 0.5);
             s[14] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
