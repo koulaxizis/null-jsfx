@@ -1,5 +1,6 @@
-//! The extras: FX chains, factory presets, the tablet remote and the Noto Sans font. They come
-//! from the JSFX package and go where the installers put them (installer/). The Rack is a plugin
+//! The extras: FX chains, factory presets, the tablet remote and the Noto Sans font, which come
+//! from the JSFX package, and the sounds of Drum Kit and Sample Keys, which come from the Sounds
+//! package (4.3 on). They go where the installers put them (installer/). The Rack is a plugin
 //! in the catalog (VST3/CLAP only), so the plugin code handles it.
 
 use crate::catalog::{Catalog, Format};
@@ -11,7 +12,49 @@ pub const CHAINS: &str = "chains";
 pub const PRESETS: &str = "presets";
 pub const REMOTE: &str = "remote";
 pub const FONTS: &str = "fonts";
-pub const ALL: [&str; 4] = [CHAINS, PRESETS, REMOTE, FONTS];
+pub const SOUNDS: &str = "sounds";
+pub const ALL: [&str; 5] = [CHAINS, PRESETS, REMOTE, FONTS, SOUNDS];
+
+/// The folders in REAPER's Data folder that Drum Kit (kits) and Sample Keys (instruments) read,
+/// the JSFX and the VST3/CLAP alike (native/plugins/sampler/SamplerFiles.hpp). The Sounds
+/// package holds them under Data/.
+pub const SOUND_DIRS: [&str; 2] = ["null_jsfx_kits", "null_jsfx_keys"];
+
+/// The user's own kits and instruments (user-01 to user-16 in the Kit and Instrument menus):
+/// never written over or removed.
+fn users_own(name: &str) -> bool {
+    name.to_ascii_lowercase().starts_with("user-")
+}
+
+/// Where a file of the Sounds package goes, from its path under the package's Data folder
+/// ("null_jsfx_kits/swirly.flac"): REAPER's Data folder. None for anything else.
+pub fn sound_dest(t: &Targets, rel: &str) -> Option<PathBuf> {
+    let (dir, name) = rel.split_once('/')?;
+    (SOUND_DIRS.contains(&dir) && crate::catalog::is_file_name(name) && !users_own(name)).then(|| t.reaper.join("Data").join(dir).join(name))
+}
+
+/// True when sounds from a Sounds package are here (every set comes with its CREDITS.md), also
+/// when an installer or the user put them there.
+pub fn sounds_found(t: &Targets) -> bool {
+    SOUND_DIRS.iter().any(|d| t.reaper.join("Data").join(d).join("CREDITS.md").is_file())
+}
+
+/// The files in the sound folders that are not the user's own: what turning the sounds off takes
+/// away when the Hub has no record of them (an installer or the user put them there).
+pub fn sound_files_here(t: &Targets) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for d in SOUND_DIRS {
+        let Ok(list) = std::fs::read_dir(t.reaper.join("Data").join(d)) else { continue };
+        for e in list.flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            if e.path().is_file() && !users_own(&name) {
+                out.push(e.path());
+            }
+        }
+    }
+    out.sort();
+    out
+}
 
 /// A file an extra puts on the computer: (place, path in the JSFX package).
 pub type File = (PathBuf, String);

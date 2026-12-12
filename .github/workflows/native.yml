@@ -57,15 +57,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, name: Linux, test: "--test" }
-          - { os: macos-15, name: macOS, test: "--test" }
-          - { os: windows-2022, name: Windows, test: "" }
+          - { os: ubuntu-22.04, name: Linux, test: "--test", arch: x64 }
+          - { os: macos-15, name: macOS, test: "--test", arch: universal }
+          - { os: windows-2022, name: Windows, test: "", arch: x64 }
           # ARM64 (Bible B17): Windows on Arm and Linux arm64, each on its own runner, built without
           # the comparison tests: ysfx on Linux arm64 rounds a few results by one float ulp, so the
           # exact (tolerance 0) checks fail there; the sound is checked on an ARM CPU by macOS
           # (Apple Silicon), which runs every test
-          - { os: ubuntu-22.04-arm, name: Linux-ARM64, test: "" }
-          - { os: windows-11-arm, name: Windows-ARM64, test: "" }
+          # arch: the CPU the package is for, passed to build.sh on Windows (Git Bash runs emulated as
+          # x64 on windows-11-arm, 2026-12-08) and checked in every binary after the build
+          - { os: ubuntu-22.04-arm, name: Linux-ARM64, test: "", arch: arm64 }
+          - { os: windows-11-arm, name: Windows-ARM64, test: "", arch: arm64 }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -121,8 +123,23 @@ jobs:
           CCACHE_COMPILERCHECK: content
         run: |
           if command -v ccache >/dev/null 2>&1; then ccache --zero-stats; fi
-          native/scripts/build.sh ${{ matrix.test }}
+          native/scripts/build.sh ${{ matrix.test }} ${{ runner.os == 'Windows' && format('--arch {0}', matrix.arch) || '' }}
           if command -v ccache >/dev/null 2>&1; then ccache --show-stats; fi
+
+      # every VST3, CLAP and LV2 binary is for the package's CPU, each VST3 in the right Contents
+      # folder (macOS is universal; Bible VI, 2026-12-08)
+      - name: Check the CPU of the binaries
+        if: runner.os != 'macOS'
+        run: ${{ runner.os == 'Windows' && 'python' || 'python3' }} native/scripts/check_arch.py native/dist --os "$RUNNER_OS" --arch ${{ matrix.arch }}
+
+      # the subset of Noto Sans the interfaces embed draws every character it keeps exactly like
+      # the full font, read with the stb_truetype of the DPF just built (Bible B33)
+      - name: Check the embedded font against the full Noto Sans
+        if: runner.os == 'Linux' && matrix.test != ''
+        run: |
+          mkdir -p tests/.build
+          cc -O2 -I native/build/_deps/dpf-src/dgl/src/nanovg tests/font_subset_test.c -lm -o tests/.build/font_subset_test
+          tests/.build/font_subset_test native/common/fonts
 
       - name: Check the LV2 plugins against the JSFX (lilv)
         # needs the ysfx of the comparison tests (not built on Linux-ARM64, Bible B17)
@@ -193,6 +210,9 @@ jobs:
   jsfx:
     timeout-minutes: 15
     runs-on: ubuntu-22.04
+    outputs:
+      # the installers check their download of the Sounds zip against it (empty when not a release)
+      sounds_sha256: ${{ steps.sounds.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -209,11 +229,17 @@ jobs:
           python3 tools/build_presets.py --ini "$out/presets"
           cp -R DATA/FXChains "$out/FXChains"
           mkdir -p "$out/fonts"
-          cp native/common/fonts/* "$out/fonts/"
+          # the full fonts (native/common/fonts/embedded holds the subsets the plugins embed, B33)
+          cp native/common/fonts/*.ttf native/common/fonts/OFL.txt "$out/fonts/"
           cp native/INSTALL.txt "$out/"
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           mkdir -p "$out/Remote"
           cp -R remote/reaper_www_root remote/Scripts remote/INSTALL.txt remote/bitwig remote/ableton remote/cubase remote/flstudio "$out/Remote/"
+          # the sounds of Drum Kit and Sample Keys are a download of their own (NULL-JSFX-Sounds.zip),
+          # never inside a package (audit 2026-12-11, Bible Part VII)
+          if find "$out" -name 'null_jsfx_kits' -o -name 'null_jsfx_keys' | grep -q .; then
+            echo "::error::the JSFX package holds sounds"; exit 1
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -238,6 +264,7 @@ jobs:
       # Data/null_jsfx_kits and null_jsfx_keys, which the JSFX read and the VST3/CLAP read too (or
       # the same folders in the home folder for other hosts)
       - name: Sounds zip for the release
+        id: sounds
         if: inputs.release_tag != ''
         run: |
           tools/fetch_sounds.sh
@@ -246,6 +273,7 @@ jobs:
           cp -R DATA/Data/null_jsfx_kits DATA/Data/null_jsfx_keys "$out/Data/"
           cp tools/SOUNDS_INSTALL.txt "$out/INSTALL.txt"
           zip -qry NULL-JSFX-Sounds.zip "$out"
+          echo "sha256=$(sha256sum NULL-JSFX-Sounds.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: inputs.release_tag != ''
@@ -286,10 +314,12 @@ jobs:
       - name: Build
         env:
           TAG: ${{ inputs.release_tag }}
+          SOUNDS_SHA256: ${{ needs.jsfx.outputs.sounds_sha256 }}
         run: |
           version="${TAG:-dev}"
           python tools/build_installer.py --os Windows --arch ${{ matrix.arch }} --jsfx pkg/NULL-JSFX-JSFX \
-            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "$version" --out build-installer
+            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "$version" --out build-installer \
+            --sounds-sha256 "$SOUNDS_SHA256"
           iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           if [ ! -f "$iscc" ]; then
             choco install innosetup -y --no-progress
@@ -310,8 +340,15 @@ jobs:
           New-Item -ItemType Directory -Force "$reaper\Scripts" | Out-Null
           $userLua = [System.Text.Encoding]::UTF8.GetBytes("-- my startup: $([char]0x03B3)$([char]0x03B5)$([char]0x03B9)$([char]0x03AC)`nreaper.ShowConsoleMsg('hi')`n")
           [System.IO.File]::WriteAllBytes($startup, $userLua)
+          # the sounds of Drum Kit and Sample Keys: a stand-in NULL-JSFX-Sounds.zip next to the
+          # installer (the real one, about 300 MB, is downloaded from the release), and a kit of
+          # the user's own that must stay
+          python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1], 'w'); [z.writestr('NULL-JSFX-Sounds/' + n, n) for n in ('INSTALL.txt', 'Data/null_jsfx_kits/swirly.flac', 'Data/null_jsfx_kits/swirly.txt', 'Data/null_jsfx_kits/CREDITS.md', 'Data/null_jsfx_keys/organ.flac', 'Data/null_jsfx_keys/user-01.flac')]; z.close()" "build-installer\NULL-JSFX-Sounds.zip"
+          $kits = "$reaper\Data\null_jsfx_kits"
+          New-Item -ItemType Directory -Force $kits | Out-Null
+          Set-Content "$kits\user-02.flac" "mine"
           $p = Start-Process $setup -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
-            '/COMPONENTS="fmt\jsfx,fmt\gfx,fmt\vst3,extra\chains,extra\remote,*fx\oneslider,fx\essentials\delay"', "/REAPERDIR=`"$reaper`"", "/LOG=`"$env:RUNNER_TEMP\setup.log`""
+            '/COMPONENTS="fmt\jsfx,fmt\gfx,fmt\vst3,extra\chains,extra\remote,extra\sounds,*fx\oneslider,fx\essentials\delay"', "/REAPERDIR=`"$reaper`"", "/LOG=`"$env:RUNNER_TEMP\setup.log`""
           if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log"; throw "setup exit code $($p.ExitCode)" }
           $vst3 = "$env:CommonProgramFiles\VST3\NULL JSFX"
           $clap = "$env:CommonProgramFiles\CLAP\NULL JSFX"
@@ -326,6 +363,9 @@ jobs:
           if ($jsfx -ne $want -or $gfx -ne $want -or $v -ne $want) { throw "expected $want plugins (One Slider + Delay) in each format" }
           if (-not (Test-Path "$fx\gfx\null_gfx.jsfx-inc")) { throw "null_gfx.jsfx-inc missing" }
           if (-not (Test-Path "$vst3\null_jsfx_delay.vst3\Contents")) { throw "VST3 bundle not copied whole" }
+          # the installer for this CPU installs the bundles of this CPU (2026-12-08)
+          $cpuDir = if ('${{ matrix.arch }}' -eq 'arm64') { 'arm64-win' } else { 'x86_64-win' }
+          if (-not (Test-Path "$vst3\null_jsfx_delay.vst3\Contents\$cpuDir\null_jsfx_delay.vst3")) { throw "VST3 binary not in Contents\$cpuDir" }
           if (Test-Path $clap) { throw "CLAP was not selected" }
           $ini = (Get-ChildItem "$reaper\presets\js-null_jsfx_*.ini").Count
           if ($ini -ne 2 * $want) { throw "expected $(2 * $want) preset files ($want JSFX + $want GFX), got $ini" }
@@ -341,12 +381,29 @@ jobs:
           $text = [System.Text.Encoding]::UTF8.GetString($after)
           if (([regex]::Matches($text, '-- BEGIN NULL JSFX Remote')).Count -ne 1 -or $text -notmatch 'null_jsfx_remote_bridge\.lua') { throw "the bridge is not started from __startup.lua" }
           "__startup.lua:"; $text
+          # the sounds are ticked, but neither Drum Kit nor Sample Keys is: nothing is fetched
+          $ours = @("$kits\swirly.flac", "$kits\swirly.txt", "$kits\CREDITS.md", "$reaper\Data\null_jsfx_keys\organ.flac")
+          foreach ($f in $ours) { if (Test-Path $f) { throw "sounds installed without Drum Kit or Sample Keys: $f" } }
           $u = Start-Process "$env:ProgramFiles\NULL JSFX\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
           Start-Sleep -Seconds 3
           if ((Test-Path "$fx\tilt.jsfx") -or (Test-Path "$vst3\null_jsfx_tilt.vst3")) { throw "uninstall left plugins behind" }
           $left = [System.IO.File]::ReadAllBytes($startup)
           if (Compare-Object $left $userLua -SyncWindow 0) { throw "uninstall did not give back the user's __startup.lua as it was: $([System.Text.Encoding]::UTF8.GetString($left))" }
           "installed and removed cleanly"
+          # the sounds with Drum Kit: from the zip next to the installer, into REAPER's Data folder,
+          # and out again with the uninstaller; the user's own kit stays
+          $p = Start-Process $setup -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
+            '/COMPONENTS="fmt\jsfx,extra\sounds,fx\instruments\drum_kit"', "/REAPERDIR=`"$reaper`"", "/LOG=`"$env:RUNNER_TEMP\setup2.log`""
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup2.log"; throw "setup exit code $($p.ExitCode)" }
+          if (-not (Test-Path "$fx\drum_kit.jsfx")) { throw "Drum Kit missing" }
+          foreach ($f in $ours) { if (-not (Test-Path $f)) { Get-Content "$env:RUNNER_TEMP\setup2.log"; throw "sound file missing: $f" } }
+          if (Test-Path "$reaper\Data\null_jsfx_keys\user-01.flac") { throw "a user- file of the zip was installed" }
+          $u = Start-Process "$env:ProgramFiles\NULL JSFX\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
+          Start-Sleep -Seconds 3
+          foreach ($f in $ours) { if (Test-Path $f) { throw "uninstall left a sound file: $f" } }
+          if (Test-Path "$reaper\Data\null_jsfx_keys") { throw "uninstall left the emptied null_jsfx_keys folder" }
+          if ((Get-Content "$kits\user-02.flac") -ne "mine") { throw "uninstall touched the user's own kit" }
+          "sounds installed with Drum Kit and removed cleanly"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -391,10 +448,12 @@ jobs:
       - name: Build
         env:
           TAG: ${{ inputs.release_tag }}
+          SOUNDS_SHA256: ${{ needs.jsfx.outputs.sounds_sha256 }}
         run: |
           version="$TAG"
           python3 tools/build_installer.py --os ${{ matrix.os_name }} --arch ${{ matrix.arch }} --jsfx pkg/NULL-JSFX-JSFX \
-            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "${version:-dev}" --out build-installer
+            --native pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }} --version "${version:-dev}" --out build-installer \
+            --sounds-sha256 "$SOUNDS_SHA256"
 
       - name: Install, check and uninstall
         # /bin/bash on macOS is bash 3.2, the one users have
@@ -457,7 +516,8 @@ jobs:
     # (required since 2026-11-01, when every plugin passed pluginval and clap-validator on both
     # OS) and holds back job attach; failures also show in the job summary, and the reports are
     # uploaded as artifacts. ARM64 (no pluginval build exists for it) and Steinberg's validator
-    # were added on 2026-12-07 as report-only until their first results are reviewed (B6).
+    # were added on 2026-12-07 as report-only until their first results are reviewed (B6); the
+    # ARM64 legs are required since 2026-12-09.
     name: validate (${{ matrix.name }})
     needs: build
     timeout-minutes: 120
@@ -471,13 +531,14 @@ jobs:
           - { os: windows-2022, name: Windows, exe: ".exe", python: python, pluginval: true, report_only: false,
               pluginval_sha256: da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523 }
           # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
-          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: true }
-          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: true }
+          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: false }
+          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: false }
           # macOS (universal) VST3/CLAP: all three validators, beside auval in job build
           - { os: macos-15, name: macOS, exe: "", python: python3, pluginval: true, report_only: true,
               pluginval_sha256: d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3 }
     runs-on: ${{ matrix.os }}
-    # report-only while the first ARM64 results are reviewed (B6); then false
+    # report-only while a leg's first results are reviewed (B6); then false (ARM64: required since
+    # 2026-12-09, Christos, once both passed 178/178 with real ARM64 Windows builds)
     continue-on-error: ${{ matrix.report_only }}
     defaults:
       run:

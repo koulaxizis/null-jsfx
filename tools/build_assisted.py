@@ -33,7 +33,10 @@ SRC = ROOT / "tools/assisted_targets.json"
 LEARN = ROOT / "tools/assisted_learn.eel"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
-PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay"}
+PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay",
+           "assisted_deesser": "deesser", "assisted_gate": "gate",
+           "assisted_limiter": "limiter", "assisted_width": "width",
+           "assisted_saturation": "saturation"}
 
 # Assisted Reverb and Delay: (EEL2 table, C++ array, JSON key, "t" per target / "s" per source),
 # one table every 8 slots from 0; then (EEL2 scalar, C++ constant, JSON key[, index])
@@ -49,6 +52,22 @@ FX_TABLES = {
               ("as_hc", "kDlHighCut", "highcut", "t"), ("as_mix", "kDlMix", "mix", "s"),
               ("as_mixm", "kDlMixMul", "mix_mul", "t"), ("as_duck", "kDlDuck", "duck", "s"),
               ("as_duckm", "kDlDuckMul", "duck_mul", "t")],
+    # since 4.3 ("l": the JSON list as it is)
+    "deesser": [("as_freq", "kDsFreq", "freq", "s"), ("as_share", "kDsShare", "share", "t"),
+                ("as_range", "kDsRange", "range", "t"), ("as_ratio", "kDsRatio", "ratio", "s"),
+                ("as_q", "kDsQ", "q", "s"), ("as_band", "kDsBands", "bands", "l")],
+    "gate": [("as_share", "kGtShare", "share", "t"), ("as_range", "kGtRange", "range", "t"),
+             ("as_relm", "kGtReleaseMul", "release_mul", "t"), ("as_att", "kGtAttack", "attack", "s"),
+             ("as_rel", "kGtRelease", "release", "s"), ("as_hold", "kGtHold", "hold", "s"),
+             ("as_hpf", "kGtKeyHpf", "key_hpf", "s")],
+    # ("L": per loudness target, in the loudness order: "@lufs" its loudness, "@tp" its ceiling)
+    "limiter": [("as_lufs", "kLmLufs", "@lufs", "L"), ("as_tp", "kLmCeiling", "@tp", "L"),
+                ("as_rel", "kLmRelease", "release", "s")],
+    "width": [("as_mono", "kWdMono", "mono", "s"), ("as_boost", "kWdMaxBoost", "max_boost", "s"),
+              ("as_mid", "kWdMid", "mid", "t"), ("as_high", "kWdHigh", "high", "t")],
+    "saturation": [("as_drive", "kStDrive", "drive", "t"), ("as_bias", "kStBias", "bias", "t"),
+                   ("as_tilt", "kStTilt", "tilt", "t"), ("as_mixm", "kStMixMul", "mix_mul", "t"),
+                   ("as_drm", "kStDriveMul", "drive_mul", "s"), ("as_mix", "kStMix", "mix", "s")],
 }
 FX_SCALARS = {
     "reverb": [("as_dec_on", "kRvDecayOnsets", "decay_onsets"), ("as_dec_min", "kRvDecayMin", "decay_min"),
@@ -59,7 +78,25 @@ FX_SCALARS = {
     "delay": [("as_slap", "kDlSlapMs", "slap_ms"), ("as_br_ref", "kDlBrightRef", "bright_ref"),
               ("as_br_db", "kDlBrightDb", "bright_db"), ("as_hc_lo", "kDlHighCutMin", "highcut_range", 0),
               ("as_hc_hi", "kDlHighCutMax", "highcut_range", 1)],
+    "deesser": [("as_att", "kDsAttackMs", "attack_ms"), ("as_rel", "kDsReleaseMs", "release_ms"),
+                ("as_f_lo", "kDsFreqMin", "freq_range", 0), ("as_f_hi", "kDsFreqMax", "freq_range", 1)],
+    "gate": [("as_hyst", "kGtHyst", "hyst"), ("as_gap", "kGtGapMin", "gap_min"),
+             ("as_hsh", "kGtHoldShare", "hold_share"), ("as_h_lo", "kGtHoldMin", "hold_range", 0),
+             ("as_h_hi", "kGtHoldMax", "hold_range", 1), ("as_rsh", "kGtReleaseShare", "rel_share"),
+             ("as_r_lo", "kGtReleaseMin", "rel_min")],
+    "limiter": [("as_g_lo", "kLmGainMin", "gain_range", 0), ("as_g_hi", "kLmGainMax", "gain_range", 1),
+                ("as_look", "kLmLookaheadMs", "lookahead_ms")],
+    "width": [("as_split", "kWdHighSplit", "high_split"), ("as_cut", "kWdMaxCut", "max_cut"),
+              ("as_monosm", "kWdMonoSm", "mono_sm"), ("as_corr", "kWdMinCorr", "min_corr")],
+    "saturation": [("as_stage", "kStStageRef", "stage_ref"), ("as_stmax", "kStStageMax", "stage_max"),
+                   ("as_cref", "kStCrestRef", "crest_ref"), ("as_ck", "kStCrestK", "crest_k"),
+                   ("as_bref", "kStBrightRef", "bright_ref"), ("as_bk", "kStBrightK", "bright_k"),
+                   ("as_tmax", "kStTiltMax", "tilt_max"), ("as_thz", "kStTiltHz", "tilt_hz"),
+                   ("as_dchz", "kStDcHz", "dc_hz"), ("as_d_lo", "kStDriveMin", "drive_range", 0),
+                   ("as_d_hi", "kStDriveMax", "drive_range", 1)],
 }
+# plugins whose Target lists the loudness targets, without Extra Target (since 4.3)
+LOUDNESS_TARGETS = {"limiter"}
 
 
 def all_targets(d):
@@ -96,6 +133,13 @@ def per_s(d, table):
 
 
 def fx_values(d, kind, key, per):
+    if per == "l":
+        return d[kind][key]
+    if per == "L":
+        tg = d["loudness"]["targets"]
+        if key == "@lufs":
+            return [value(d, "@" + k) for k in d["loudness"]["order"]]
+        return [tg[k]["tp"] if "tp" in tg[k] else tg[k]["peak"] for k in d["loudness"]["order"]]
     return per_t(d, d[kind][key]) if per == "t" else per_s(d, d[kind][key])
 
 
@@ -139,6 +183,8 @@ def cpp_fx(d, kind):
     for s in FX_SCALARS[kind]:
         out.append(f"inline constexpr double {s[1]} = {num(fx_scalar(d, kind, s))};")
     return out
+NAMES = {"deesser": "De-Esser", "gate": "Gate", "limiter": "Limiter", "width": "Width",
+         "saturation": "Saturation"}
 # Assisted EQ keeps its tables from here (its own memory below 1000 is full)
 EQ_BASE = 30000
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"
@@ -226,7 +272,7 @@ def header(d):
     t, s, e, c = d["targets"], d["sources"], d["eq"], d["comp"]
     out = [
         "/*",
-        " * NULL JSFX - the rule tables of the Assisted plugins (Assisted EQ, Comp, Reverb, Delay)",
+        " * NULL JSFX - the rule tables of the Assisted plugins",
         " * GENERATED by tools/build_assisted.py from tools/assisted_targets.json; do not edit.",
         " * SPDX-License-Identifier: MIT",
         " */",
@@ -286,6 +332,7 @@ def header(d):
         "// Assisted Delay",
         *cpp_fx(d, "delay"),
         "",
+        *[l for k in FX_TABLES if k not in ("reverb", "delay") for l in (f"// Assisted {NAMES[k]}", *cpp_fx(d, k), "")],
         *loudness_cpp(d),
         "// the shared Learn analysis (AssistedLearn.hpp, \"detect\")",
         *[f"inline constexpr double {c} = {num(d['detect'][k])};" for k, _, c in DETECT],
@@ -344,11 +391,12 @@ def main(argv):
             if not path.exists():
                 continue
             text = path.read_text(encoding="utf-8")
-            if options(text, "Target") != d["targets"]:
-                errors.append(f"{path.name}: the Target slider must list {', '.join(d['targets'])}")
+            targets = d["loudness"]["order"] if kind in LOUDNESS_TARGETS else d["targets"]
+            if options(text, "Target") != targets:
+                errors.append(f"{path.name}: the Target slider must list {', '.join(targets)}")
             if options(text, "Source") != d["sources"]:
                 errors.append(f"{path.name}: the Source slider must list {', '.join(d['sources'])}")
-            if options(text, "Extra Target") != ["Off"] + d["more_targets"]:
+            if kind not in LOUDNESS_TARGETS and options(text, "Extra Target") != ["Off"] + d["more_targets"]:
                 errors.append(f"{path.name}: the Extra Target slider must list Off, {', '.join(d['more_targets'])}")
             if options(text, "Source Detail") != ["General"] + list(d["details"]):
                 errors.append(f"{path.name}: the Source Detail slider must list General, {', '.join(d['details'])}")
