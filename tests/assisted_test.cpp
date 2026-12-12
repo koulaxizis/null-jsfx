@@ -20,6 +20,9 @@
 //   Delay - at 100 bpm the Natural echo comes a quarter note (600 ms) after the dry signal;
 //         after Learn on clicks faster than the Warm echoes, the repeats halve: each echo of
 //         a burst is about 15 dB under the one before.
+//   De-Esser (4.3) - a voice (a 150 Hz harmonic tone) with hiss bursts around 7 kHz between its
+//         notes: the learned frequency is in the hiss, the esses read louder there than the
+//         vowels, and afterwards the bursts lose level while the tone keeps its own.
 //   Native - the VST3/CLAP DSP (native/plugins/assisted_*/Assisted*DSP.hpp) learns the same
 //         values as the JSFX from the same 16 s and then sounds the same (1e-5); the comparison
 //         test (native/test/compare) covers the rest but never plays 15 s with Learn On.
@@ -32,11 +35,17 @@
 #include <ysfx.h>
 
 #include "AssistedCompDSP.hpp"
+#include "AssistedDeesserDSP.hpp"
+#include "AssistedGateDSP.hpp"
+#include "AssistedLimiterDSP.hpp"
+#include "AssistedWidthDSP.hpp"
+#include "AssistedSaturationDSP.hpp"
 #include "AssistedDelayDSP.hpp"
 #include "AssistedEqDSP.hpp"
 #include "AssistedReverbDSP.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <functional>
@@ -548,6 +557,307 @@ static void test_delay(const std::string& path)
     }
 }
 
+// (4.3) a voice: a 150 Hz harmonic tone for 0.4 s, then 0.1 s of hiss band-passed around 7 kHz
+static Gen voice_with_esses(double sr, double ess_db)
+{
+    auto st = std::make_shared<std::array<double, 4>>();
+    const double w = 2 * M_PI * 7000 / sr, al = std::sin(w) / (2 * 2.0), a0 = 1 + al;
+    const double b0 = al / a0, a1 = -2 * std::cos(w) / a0, a2 = (1 - al) / a0;
+    const double ess = std::pow(10.0, ess_db / 20);
+    return [=](size_t n, double& l, double& r) {
+        const double t = double(n) / sr, ph = std::fmod(t, 0.5);
+        uint32_t h = uint32_t(n) * 2654435761u;
+        h ^= h >> 15;
+        h *= 2246822519u;
+        h ^= h >> 13;
+        const double noise = double(h & 0xffff) / 32768.0 - 1;
+        const double y = b0 * noise + (*st)[0];
+        (*st)[0] = -a1 * y + (*st)[1];
+        (*st)[1] = -b0 * noise - a2 * y;
+        double v = 0;
+        if (ph < 0.4)
+        {
+            for (int k = 1; k <= 20; ++k)
+                v += std::sin(2 * M_PI * k * 150 * t) / k;
+            v *= 0.05;
+        }
+        else
+            v = ess * 4 * y;
+        l = r = v;
+    };
+}
+
+static void test_deesser(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        const Gen g = voice_with_esses(sr, -12);
+        // the bursts' level before Learn has set anything that cuts them hard (Amount 0)
+        ysfx_slider_set_value(fx, 3, 0);
+        std::vector<double> out = render(fx, sr, 2, g);
+        const double before = band_db(out, sr, 7000, 0.5), toneBefore = band_db(out, sr, 300, 0.5);
+        ysfx_slider_set_value(fx, 3, 100);
+        render(fx, sr, 15, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        check(slider(fx, 9) >= 5600 && slider(fx, 9) <= 9000, name + ": the learned frequency is in the hiss (" + std::to_string(slider(fx, 9)) + " Hz)");
+        check(slider(fx, 10) > slider(fx, 11) + 6, name + ": the esses read louder than the vowels there (" + std::to_string(slider(fx, 10)) + " / " + std::to_string(slider(fx, 11)) + " dB)");
+        out = render(fx, sr, 2, g);
+        const double after = band_db(out, sr, 7000, 0.5);
+        check(after < before - 2, name + ": after Learn the esses lose level (" + std::to_string(before) + " -> " + std::to_string(after) + " dB)");
+        const double tone = band_db(out, sr, 300, 0.5);
+        check(std::fabs(tone - toneBefore) < 0.5, name + ": the voice keeps its level (" + std::to_string(toneBefore) + " -> " + std::to_string(tone) + " dB at 300 Hz)");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, [](size_t, double& l, double& r) { l = r = 0; });
+        check(slider(fx, 0) == 1 && slider(fx, 8) == 0, name + ": silence never finishes learning");
+        ysfx_free(fx);
+    }
+}
+
+// (4.3) a drum: a 200 Hz hit every 0.5 s (peak -6 dB, falling 20 dB in 0.12 s) over noise at
+// about -60 dB
+static Gen hits_over_noise(double sr)
+{
+    return [=](size_t n, double& l, double& r) {
+        const double t = double(n) / sr, ph = std::fmod(t, 0.5);
+        uint32_t h = uint32_t(n) * 2654435761u;
+        h ^= h >> 15;
+        h *= 2246822519u;
+        h ^= h >> 13;
+        const double noise = 0.001 * (double(h & 0xffff) / 32768.0 - 1);
+        l = r = 0.5 * std::sin(2 * M_PI * 200 * t) * std::exp(-ph / 0.05) + noise;
+    };
+}
+
+static double rms_db(const std::vector<double>& out, double sr, double t0, double t1)
+{
+    double s = 0, k = 0;
+    for (size_t i = 0; i + 1 < out.size(); i += 2)
+    {
+        const double ph = std::fmod(double(i / 2) / sr, 0.5);
+        if (double(i / 2) / sr >= 0.5 && ph >= t0 && ph < t1)
+        {
+            s += out[i] * out[i];
+            k += 1;
+        }
+    }
+    return 10 * std::log10(std::max(s / std::max(k, 1.0), 1e-20));
+}
+
+static void test_gate(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = hits_over_noise(sr);
+        ysfx_slider_set_value(fx, 1, 1); // Drums
+        ysfx_slider_set_value(fx, 3, 0);
+        std::vector<double> out = render(fx, sr, 3, g);
+        const double noiseBefore = rms_db(out, sr, 0.46, 0.5), hitBefore = rms_db(out, sr, 0.005, 0.05);
+        ysfx_slider_set_value(fx, 3, 100);
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 15.5, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        check(slider(fx, 9) < -54 && slider(fx, 9) > -66, name + ": the floor reads the noise (" + std::to_string(slider(fx, 9)) + " dB)");
+        check(slider(fx, 10) > -20, name + ": the hits read loud (" + std::to_string(slider(fx, 10)) + " dB)");
+        check(std::fabs(slider(fx, 11) - 500) < 30, name + ": the interval reads the hits (" + std::to_string(slider(fx, 11)) + " ms)");
+        out = render(fx, sr, 3, g);
+        const double noise = rms_db(out, sr, 0.46, 0.5), hit = rms_db(out, sr, 0.005, 0.05);
+        check(noise < noiseBefore - 12, name + ": between the hits the noise goes down (" + std::to_string(noiseBefore) + " -> " + std::to_string(noise) + " dB)");
+        check(std::fabs(hit - hitBefore) < 0.5, name + ": the hits keep their level (" + std::to_string(hitBefore) + " -> " + std::to_string(hit) + " dB)");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, [](size_t, double& l, double& r) { l = r = 0; });
+        check(slider(fx, 0) == 1 && slider(fx, 8) == 0, name + ": silence never finishes learning");
+        ysfx_free(fx);
+    }
+}
+
+// (4.3) Learn on a steady mix at about -20 LUFS, Streaming (-14 LUFS, -1 dBTP): the gain brings it up
+// by the difference, and no sample passes the ceiling
+static void test_limiter(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = spectrum(sr, pink, -18);
+        std::vector<double> out = render(fx, sr, 2, g);
+        double before = 0;
+        for (size_t i = sr; i < out.size(); ++i)
+            before += out[i] * out[i];
+        before = 10 * std::log10(before / double(out.size() - size_t(sr)));
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        const double lufs = slider(fx, 9), tp = slider(fx, 10);
+        check(lufs < -15 && lufs > -40, name + ": the learned loudness is the track's (" + std::to_string(lufs) + " LUFS)");
+        check(tp > lufs + 3 && tp < 0, name + ": the true peak stands over the loudness (" + std::to_string(tp) + " dBTP)");
+        out = render(fx, sr, 3, g);
+        double after = 0, pk = 0;
+        for (size_t i = sr; i < out.size(); ++i)
+        {
+            after += out[i] * out[i];
+            pk = std::max(pk, std::fabs(out[i]));
+        }
+        after = 10 * std::log10(after / double(out.size() - size_t(sr)));
+        const double want = std::min(12.0, -14 - lufs);
+        check(std::fabs((after - before) - want) < 2.5, name + ": the level goes up by about the gain (" + std::to_string(after - before)
+              + " dB for " + std::to_string(want) + ")");
+        check(pk <= std::pow(10.0, -1.0 / 20) + 1e-9, name + ": no sample passes the -1 dB ceiling (" + std::to_string(20 * std::log10(pk)) + " dB)");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = spectrum(sr, pink, -18);
+        const std::vector<double> a = render(fx, sr, 2, g);
+        double d = 0;
+        for (size_t i = 0; i < 2000; ++i)
+            d = std::max(d, std::fabs(a[i + 20000]));
+        check(slider(fx, 8) == 0 && d > 0, name + ": before Learn it only guards the ceiling (no gain)");
+        ysfx_free(fx);
+    }
+}
+
+// (4.3) a stereo mix: a pink-ish mid (L = R) and, at side_db, the same mid 731 samples later as
+// the side (the same spectrum, little correlation with the mid)
+static Gen stereo_mix(double sr, double side_db)
+{
+    auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+    const Gen mid = spectrum(sr, pink, -20);
+    const double k = std::pow(10.0, side_db / 20);
+    return [=](size_t n, double& l, double& r) {
+        double m, d, unused;
+        mid(n, m, unused);
+        mid(n + 731, d, unused);
+        l = m + k * d;
+        r = m - k * d;
+    };
+}
+
+static void test_width(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    if (ysfx_t* fx = load(path, sr))
+    {
+        const Gen g = stereo_mix(sr, -24);
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, g);
+        check(slider(fx, 0) == 0 && slider(fx, 8) == 1, name + ": Learn finishes and returns to Off");
+        check(std::fabs(slider(fx, 10) + 24) < 3 && std::fabs(slider(fx, 11) + 24) < 3, name + ": a side 24 dB down reads so in the mids and highs (mid "
+              + std::to_string(slider(fx, 10)) + ", high " + std::to_string(slider(fx, 11)) + " dB)");
+        check(slider(fx, 12) > 0.9, name + ": a narrow mix reads correlated (" + std::to_string(slider(fx, 12)) + ")");
+        const std::vector<double> out = render(fx, sr, 2, g);
+        // the side's highs (its first difference), out and in
+        double worst = 0, side = 0, sideIn = 0, last = 0, lastIn = 0;
+        for (size_t i = 0; i + 1 < out.size(); i += 2)
+        {
+            double a, b;
+            g(i / 2, a, b);
+            worst = std::max(worst, std::fabs((out[i] + out[i + 1]) - (a + b)));
+            const double so = out[i] - out[i + 1], si = a - b;
+            side += (so - last) * (so - last);
+            sideIn += (si - lastIn) * (si - lastIn);
+            last = so;
+            lastIn = si;
+        }
+        check(worst < 1e-6, name + ": the mono sum stays as it is (max |diff| " + std::to_string(worst) + ")");
+        check(side > sideIn * 1.6, name + ": a too narrow mix gets wider (side " + std::to_string(10 * std::log10(side / sideIn)) + " dB)");
+        ysfx_free(fx);
+    }
+}
+
+// (4.3) the level (dB) of f Hz (a harmonic of 200 Hz) in the left channel after `skip` seconds:
+// a DFT over whole periods of 200 Hz
+static double tone_db(const std::vector<double>& out, double sr, double f, double skip)
+{
+    const size_t a = size_t(skip * sr), per = size_t(std::floor(sr / 200 + 0.5));
+    const size_t n = ((out.size() / 2 - a) / per) * per;
+    double re = 0, im = 0;
+    for (size_t i = 0; i < n; ++i)
+    {
+        const double x = out[2 * (a + i)], ph = 2 * M_PI * f * (double(i) / sr);
+        re += x * std::cos(ph);
+        im += x * std::sin(ph);
+    }
+    return 20 * std::log10(2 * std::sqrt(re * re + im * im) / double(n) + 1e-30);
+}
+
+// (4.3) a sine of f Hz at peak amplitude a on both channels
+static Gen sine(double sr, double f, double a)
+{
+    return [=](size_t n, double& l, double& r) { l = r = a * std::sin(2 * M_PI * f * (double(n) / sr)); };
+}
+
+// (4.3) the saturation: harmonics on loud parts, none on quiet ones, even harmonics from the bias,
+// Amount 0 leaves the signal as it is, and Learn reads level, crest and brightness
+static void test_saturation(const std::string& path)
+{
+    const std::string name = path.substr(path.find_last_of('/') + 1);
+    const double sr = 48000;
+    // the 2nd and 3rd harmonics of a 200 Hz sine, under the fundamental (dB)
+    auto harmonics = [&](double a, int target, double amount, double& h2, double& h3) {
+        h2 = h3 = 0;
+        if (ysfx_t* fx = load(path, sr))
+        {
+            ysfx_slider_set_value(fx, 1, 3); // Instrument
+            ysfx_slider_set_value(fx, 2, target);
+            ysfx_slider_set_value(fx, 3, amount);
+            const std::vector<double> out = render(fx, sr, 1.5, sine(sr, 200, a));
+            const double f1 = tone_db(out, sr, 200, 0.5);
+            h2 = tone_db(out, sr, 400, 0.5) - f1;
+            h3 = tone_db(out, sr, 600, 0.5) - f1;
+            ysfx_free(fx);
+        }
+    };
+    double h2, h3, q2, q3, w2, w3;
+    harmonics(0.5, 0, 100, h2, h3);
+    harmonics(0.003, 0, 100, q2, q3);
+    check(h3 > -40, name + ": a loud sine gets harmonics (3rd " + std::to_string(h3) + " dB)");
+    check(q3 < h3 - 30, name + ": a quiet one hardly any (3rd " + std::to_string(q3) + " dB)");
+    harmonics(0.5, 1, 100, w2, w3);
+    harmonics(0.5, 2, 100, q2, q3);
+    check(w2 > q2 + 10, name + ": Warm adds even harmonics, Bright hardly any (2nd " + std::to_string(w2) + " / " + std::to_string(q2) + " dB)");
+    if (ysfx_t* fx = load(path, sr))
+    {
+        ysfx_slider_set_value(fx, 3, 0);
+        const Gen g = sine(sr, 200, 0.5);
+        const std::vector<double> out = render(fx, sr, 0.5, g);
+        double worst = 0;
+        for (size_t i = 0; i < out.size(); i += 2)
+        {
+            double a, b;
+            g(i / 2, a, b);
+            worst = std::max(worst, std::fabs(out[i] - a));
+        }
+        check(worst == 0, name + ": Amount 0 leaves the signal as it is (max |diff| " + std::to_string(worst) + ")");
+        ysfx_free(fx);
+    }
+    if (ysfx_t* fx = load(path, sr))
+    {
+        auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+        ysfx_slider_set_value(fx, 0, 1);
+        render(fx, sr, 16, spectrum(sr, pink, -24));
+        check(slider(fx, 0) == 0 && slider(fx, 9) == 1, name + ": Learn finishes and returns to Off");
+        check(std::fabs(slider(fx, 10) + 24) < 1.5, name + ": the level reads the track's (" + std::to_string(slider(fx, 10)) + " dB)");
+        check(slider(fx, 11) > 3 && slider(fx, 11) < 20, name + ": the crest reads (" + std::to_string(slider(fx, 11)) + " dB)");
+        check(slider(fx, 12) < -3 && slider(fx, 12) > -40, name + ": the brightness reads (" + std::to_string(slider(fx, 12)) + " dB)");
+        ysfx_free(fx);
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2)
@@ -670,6 +980,105 @@ int main(int argc, char** argv)
                     { { 30, 0 }, { 31, 1 }, { 32, 1 }, { 33, eq->s[33] }, { 34, eq->s[34] }, { 35, eq->s[35] },
                       { 36, eq->s[36] }, { 37, eq->s[37] }, { 0, 1 } }, track);
         check(eq->s[8] == 1 && eq->s[31] == 1, "native Assisted EQ: Learn with Use Reference keeps the reference");
+    }
+    for (const char* f : { "/assisted_deesser.jsfx", "/gfx/assisted_deesser_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_deesser(dir + f);
+        }
+    {
+        // (4.3) the native De-Esser learns and sounds as the JSFX, also with Extra Target and Detail
+        auto ds = std::make_unique<nullassisteddeesser::AssistedDeesserProcessor>();
+        test_native(dir + "/assisted_deesser.jsfx", *ds, nullassisteddeesser::kNumValues, { { 12, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -12));
+        ds = std::make_unique<nullassisteddeesser::AssistedDeesserProcessor>();
+        test_native(dir + "/assisted_deesser.jsfx", *ds, nullassisteddeesser::kNumValues, { { 18, 2 }, { 17, 3 }, { 6, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -18));
+    }
+    for (const char* f : { "/assisted_gate.jsfx", "/gfx/assisted_gate_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_gate(dir + f);
+        }
+    {
+        // (4.3) the native Gate learns and sounds as the JSFX, also with Extra Target, Detail and Key Listen
+        auto gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
+        test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 12, 1 }, { 0, 1 } },
+                    hits_over_noise(48000));
+        gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
+        test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 18, 14 }, { 17, 4 }, { 5, 1.5 }, { 0, 1 } },
+                    hits_over_noise(48000));
+        gt = std::make_unique<nullassistedgate::AssistedGateProcessor>();
+        test_native(dir + "/assisted_gate.jsfx", *gt, nullassistedgate::kNumValues, { { 6, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -12));
+    }
+    for (const char* f : { "/assisted_limiter.jsfx", "/gfx/assisted_limiter_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_limiter(dir + f);
+        }
+    {
+        // (4.3) the native Limiter learns and sounds as the JSFX (Auto Source, Detail, Delta), and
+        // learns a reference on 3/4
+        auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+        auto lm = std::make_unique<nullassistedlimiter::AssistedLimiterProcessor>();
+        test_native(dir + "/assisted_limiter.jsfx", *lm, nullassistedlimiter::kNumValues, { { 11, 1 }, { 2, 4 }, { 0, 1 } },
+                    spectrum(48000, pink, -24));
+        lm = std::make_unique<nullassistedlimiter::AssistedLimiterProcessor>();
+        test_native(dir + "/assisted_limiter.jsfx", *lm, nullassistedlimiter::kNumValues, { { 16, 13 }, { 7, 1 }, { 6, 1 }, { 0, 1 } },
+                    spectrum(48000, pink, -18));
+        const Gen loud = spectrum(48000, pink, -16);
+        lm = std::make_unique<nullassistedlimiter::AssistedLimiterProcessor>();
+        test_native(dir + "/assisted_limiter.jsfx", *lm, nullassistedlimiter::kNumValues, { { 17, 1 } },
+                    spectrum(48000, pink, -30), 0, &loud, 19);
+        check(lm->s[18] == 1 && lm->s[17] == 0 && lm->s[20] > -20, "native Assisted Limiter: Learn Reference learns the reference's loudness ("
+              + std::to_string(lm->s[20]) + " LUFS) and turns Use Reference on");
+    }
+    for (const char* f : { "/assisted_width.jsfx", "/gfx/assisted_width_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_width(dir + f);
+        }
+    {
+        // (4.3) the native Width learns and sounds as the JSFX (Auto Source, Detail, Extra Target,
+        // Listen Side), and learns a reference on 3/4
+        auto wd = std::make_unique<nullassistedwidth::AssistedWidthProcessor>();
+        test_native(dir + "/assisted_width.jsfx", *wd, nullassistedwidth::kNumValues, { { 13, 1 }, { 0, 1 } },
+                    stereo_mix(48000, -30));
+        wd = std::make_unique<nullassistedwidth::AssistedWidthProcessor>();
+        test_native(dir + "/assisted_width.jsfx", *wd, nullassistedwidth::kNumValues, { { 19, 9 }, { 18, 1 }, { 6, 1 }, { 5, 1 }, { 0, 1 } },
+                    stereo_mix(48000, -36));
+        const Gen wide = stereo_mix(48000, -18);
+        wd = std::make_unique<nullassistedwidth::AssistedWidthProcessor>();
+        test_native(dir + "/assisted_width.jsfx", *wd, nullassistedwidth::kNumValues, { { 20, 1 } },
+                    stereo_mix(48000, -36), 0, &wide, 22);
+        check(wd->s[21] == 1 && wd->s[20] == 0 && wd->s[23] > -20, "native Assisted Width: Learn Reference learns the reference's width ("
+              + std::to_string(wd->s[23]) + " dB) and turns Use Reference on");
+    }
+    for (const char* f : { "/assisted_saturation.jsfx", "/gfx/assisted_saturation_gfx.jsfx" })
+        if (FILE* fp = std::fopen((dir + f).c_str(), "r"))
+        {
+            std::fclose(fp);
+            test_saturation(dir + f);
+        }
+    {
+        // (4.3) the native Saturation learns and sounds as the JSFX (Auto Source, Detail, Extra
+        // Target, the trims, Listen Harmonics)
+        auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+        auto st = std::make_unique<nullassistedsaturation::AssistedSaturationProcessor>();
+        test_native(dir + "/assisted_saturation.jsfx", *st, nullassistedsaturation::kNumValues, { { 13, 1 }, { 0, 1 } },
+                    spectrum(48000, pink, -12), 0, nullptr, 9);
+        st = std::make_unique<nullassistedsaturation::AssistedSaturationProcessor>();
+        test_native(dir + "/assisted_saturation.jsfx", *st, nullassistedsaturation::kNumValues,
+                    { { 19, 7 }, { 18, 2 }, { 4, 6 }, { 5, -2 }, { 6, 20 }, { 7, 1 }, { 0, 1 } },
+                    voice_with_esses(48000, -12), 0, nullptr, 9);
+        st = std::make_unique<nullassistedsaturation::AssistedSaturationProcessor>();
+        test_native(dir + "/assisted_saturation.jsfx", *st, nullassistedsaturation::kNumValues, { { 1, 2 }, { 2, 6 }, { 3, 150 }, { 0, 1 } },
+                    spectrum(48000, pink, -6), 0, nullptr, 9);
     }
     for (const char* f : { "/assisted_reverb.jsfx", "/gfx/assisted_reverb_gfx.jsfx" })
         if (FILE* fp = std::fopen((dir + f).c_str(), "r"))

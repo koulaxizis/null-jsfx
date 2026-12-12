@@ -1,8 +1,9 @@
 #!/bin/bash
 # NULL JSFX macOS installer (.pkg): runs after each part it installs. A part brings its factory
 # presets and FX chains to a staging folder; this adds the presets after the user's own (a new
-# preset file is noted for removing later), and puts in only the FX chains whose plugins are all
-# installed. Made into the .pkg by tools/build_installer.py.
+# preset file is noted for removing later), puts in only the FX chains whose plugins are all
+# installed, and downloads the sounds of Drum Kit and Sample Keys when that part is picked. Made
+# into the .pkg by tools/build_installer.py.
 set -u
 
 # the home the parts went to (Installer gives it as DSTROOT; "Install for me only")
@@ -17,7 +18,7 @@ S="$N/staging"
 R="$A/REAPER"
 # this can run as root: it never writes through a symbolic link in the home, so a link put
 # there cannot send a file anywhere else
-for d in "$base/Library" "$A" "$N" "$N/receipts" "$S" "$R" "$R/presets" "$R/FXChains" "$R/Scripts" "$R/Scripts/__startup.lua" "$N/startup.txt"; do
+for d in "$base/Library" "$A" "$N" "$N/receipts" "$S" "$R" "$R/presets" "$R/FXChains" "$R/Scripts" "$R/Scripts/__startup.lua" "$N/startup.txt" "$N/receipts/sounds-files.txt"; do
   if [ -L "$d" ]; then echo "NULL JSFX: $d is a symbolic link, left alone" >&2; exit 0; fi
 done
 link() { [ -L "$1" ] && echo "NULL JSFX: $1 is a symbolic link, left alone" >&2; }
@@ -95,9 +96,68 @@ if [ -f "$S/remote/startup.lua" ]; then
   printf '%s\n' "$su" > "$N/startup.txt"
 fi
 
+# the sounds of Drum Kit and Sample Keys (the "sounds" part, about 300 MB, not inside the package):
+# downloaded from the release (sounds.txt: its address and SHA-256) into REAPER's Data folder,
+# where the JSFX and the VST3/CLAP read them; each file is noted for the uninstaller. The files of
+# the sounds installed before go first. The user's own kits and instruments (user-01 to user-16)
+# are never touched. NULL_JSFX_SOUNDS_ZIP names a zip to use instead (tests/pkg_test.sh).
+# The part is optional and fetches only when Drum Kit or Sample Keys is installed in some format
+# (their parts come before the extras), so picking it for other plugins downloads nothing.
+sound_plugins=0
+for p in drum_kit sample_keys; do
+  for f in "$R/Effects/null_jsfx/$p.jsfx" "$R/Effects/null_jsfx/gfx/${p}_gfx.jsfx" \
+           "$base/Library/Audio/Plug-Ins/VST3/NULL JSFX/null_jsfx_$p.vst3" \
+           "$base/Library/Audio/Plug-Ins/CLAP/NULL JSFX/null_jsfx_$p.clap" \
+           "$base/Library/Audio/Plug-Ins/Components/null_jsfx_$p.component"; do
+    [ -e "$f" ] && sound_plugins=1
+  done
+done
+if [ -f "$S/sounds/sounds.txt" ] && [ "$sound_plugins" = 0 ]; then
+  echo "NULL JSFX: the sounds are only for Drum Kit and Sample Keys, and neither is installed: left out" >&2
+elif [ -f "$S/sounds/sounds.txt" ]; then
+  url="$(sed -n 1p "$S/sounds/sounds.txt")" sha="$(sed -n 2p "$S/sounds/sounds.txt")"
+  t="$(mktemp -d "${TMPDIR:-/tmp}/null-jsfx-sounds.XXXXXX")"
+  zip="${NULL_JSFX_SOUNDS_ZIP:-}"
+  if [ -z "$zip" ] && [ -n "$url" ] && curl -fsSL --retry 3 -o "$t/sounds.zip" "$url"; then
+    zip="$t/sounds.zip"
+    if [ -n "$sha" ] && [ "$(shasum -a 256 "$zip" | cut -d' ' -f1)" != "$sha" ]; then
+      echo "NULL JSFX: the sounds download does not match the release's checksum, left out" >&2
+      zip=''
+    fi
+  fi
+  if [ -n "$zip" ] && [ -f "$zip" ]; then
+    mkdir -p "$t/x"
+    { command -v ditto >/dev/null 2>&1 && ditto -x -k "$zip" "$t/x"; } || unzip -qo "$zip" -d "$t/x" || true
+  fi
+  if [ -d "$t/x/NULL-JSFX-Sounds/Data" ] && ! link "$R/Data"; then
+    if [ -f "$N/receipts/sounds-files.txt" ]; then
+      while IFS= read -r rel; do
+        [ -n "$rel" ] && [ ! -L "$base/$rel" ] && rm -f "$base/$rel"
+      done < "$N/receipts/sounds-files.txt"
+      rm -f "$N/receipts/sounds-files.txt"
+    fi
+    for kind in null_jsfx_kits null_jsfx_keys; do
+      link "$R/Data/$kind" && continue
+      for f in "$t/x/NULL-JSFX-Sounds/Data/$kind/"*; do
+        [ -f "$f" ] || continue
+        case "$(basename "$f")" in [Uu][Ss][Ee][Rr]-*) continue ;; esac
+        dest="$R/Data/$kind/$(basename "$f")"
+        link "$dest" && continue
+        mkdir -p "$R/Data/$kind"
+        cp "$f" "$dest"
+        note "$dest" sounds-files
+      done
+    done
+  else
+    echo "NULL JSFX: the sounds of Drum Kit and Sample Keys were not installed (no download); turn them on in the NULL JSFX Hub" >&2
+  fi
+  rm -rf "$t"
+fi
+
 rm -rf "$S"
 # run by root (some Macs): what this made belongs to the user
 if [ "$(id -u)" = 0 ] && [ "$(uname -s)" = Darwin ] && owner="$(stat -f %u "$base")" && [ "$owner" != 0 ]; then
-  chown -R -P "$owner" "$N" "$R/presets" "$R/FXChains" "$R/Scripts" 2>/dev/null || true
+  chown -R -P "$owner" "$N" "$R/presets" "$R/FXChains" "$R/Scripts" "$R/Data/null_jsfx_kits" "$R/Data/null_jsfx_keys" 2>/dev/null || true
+  [ -d "$R/Data" ] && chown -P "$owner" "$R/Data" 2>/dev/null || true
 fi
 exit 0

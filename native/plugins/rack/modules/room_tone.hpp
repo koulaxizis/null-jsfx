@@ -1,5 +1,8 @@
 /*
  * NULL JSFX - RoomTone as a Rack module: drives nullrt::RoomTone as plugins/room_tone/Plugin.cpp does
+ *
+ * 4.3: the learnt profile is the module's data (saveData / loadData, the plugin's
+ * "roomtoneprofile" string), saved in the Rack's "noiseprofiles" state (per-slot module data).
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  */
@@ -9,6 +12,8 @@
 #include "NullModule.hpp"
 #include "../../room_tone/RoomToneDSP.hpp"
 #include "../../room_tone/RoomToneSliders.hpp"
+#include "../../room_tone/RoomToneState.hpp"
+#include "NullMailbox.hpp"
 
 namespace nullrack {
 namespace room_tone {
@@ -19,6 +24,20 @@ public:
     {
         for (uint32_t i = 0; i < nullrt::kNumSliders; ++i)
             fV[i] = DISTRHO::sliderDecimal(nullrt::kSliders[i].def);
+        fDsp.setSnapshot(&fSnap);
+    }
+
+    std::string saveData() const override { return nullrt::encodeProfile(fSnap.read()); }
+
+    void loadData(const char* data) override
+    {
+        nullrt::SavedProfile* s = new nullrt::SavedProfile();
+        if (!nullrt::decodeProfile(data, *s))
+        {
+            delete s;
+            return;
+        }
+        fMail.post(s);
     }
 
     void setSampleRate(double sr) override
@@ -39,11 +58,18 @@ public:
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames,
                  const nulljsfx::ModuleTime&) override
     {
+        if (nullrt::SavedProfile* m = fMail.take())
+        {
+            fDsp.takeSaved(*m);
+            fMail.giveBack(m);
+        }
         fDsp.process(inL, inR, outL, outR, frames);
     }
 
 private:
     nullrt::RoomTone fDsp;
+    nullrt::ProfileSnapshot fSnap;
+    nulljsfx::Mailbox<nullrt::SavedProfile> fMail;
     double fV[nullrt::kNumSliders];
 };
 

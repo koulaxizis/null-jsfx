@@ -16,6 +16,8 @@
 #   7. tests/noise_file_test - (4.2) Noise Reduction's Noise File and saved profile: the JSFX, the
 #                           GFX JSFX and the native DSP on the fixed noise files of
 #                           tests/make_noise_wavs.py (when no plugins are given, or noise_reduction is)
+#   8. tests/room_tone_state_test - (4.3) Room Tone's learnt profile in the saved state: the JSFX, the
+#                           GFX JSFX and the native DSP (when no plugins are given, or room_tone is)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
@@ -59,10 +61,10 @@ assisted_new=0
 [ -x "$build/assisted_test" ] || assisted_new=1
 for f in "${assisted_src[@]}"; do [ "$f" -nt "$build/assisted_test" ] && assisted_new=1; done
 if [ $assisted_new -eq 1 ]; then
-  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/assisted_eq" \
-    -I "$root/native/plugins/assisted_comp" -I "$root/native/plugins/assisted_reverb" \
-    -I "$root/native/plugins/assisted_delay" "$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl \
-    -o "$build/assisted_test"
+  assisted_inc=()
+  for d in "$root"/native/plugins/assisted_*/; do assisted_inc+=(-I "$d"); done
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" "${assisted_inc[@]}" \
+    "$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/assisted_test"
 fi
 if [ ! -x "$build/assisted_corpus_test" ] || [ "$here/assisted_corpus_test.cpp" -nt "$build/assisted_corpus_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/assisted_corpus_test" ]; then
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/assisted_corpus_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/assisted_corpus_test"
@@ -76,6 +78,16 @@ for f in "${nf_src[@]}"; do [ "$f" -nt "$build/noise_file_test" ] && nf_new=1; d
 if [ $nf_new -eq 1 ]; then
   g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/noise_reduction" \
     "$here/noise_file_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/noise_file_test"
+fi
+
+# the Room Tone state test compiles the native Room Tone headers it compares against
+rt_src=("$here/room_tone_state_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/room_tone/*.hpp)
+rt_new=0
+[ -x "$build/room_tone_state_test" ] || rt_new=1
+for f in "${rt_src[@]}"; do [ "$f" -nt "$build/room_tone_state_test" ] && rt_new=1; done
+if [ $rt_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/room_tone" \
+    "$here/room_tone_state_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/room_tone_state_test"
 fi
 
 if [ "${1:-}" = --build-only ]; then exit 0; fi
@@ -96,6 +108,11 @@ for f in "$@"; do case "$f" in */noise_reduction.jsfx|*/noise_reduction_gfx.jsfx
 if [ $nf -eq 1 ]; then
   python3 "$here/make_noise_wavs.py" "$build/noise" >/dev/null
   "$build/noise_file_test" "$root/DATA/Effects/null_jsfx" "$build/noise" || status=1
+fi
+rt=$chains
+for f in "$@"; do case "$f" in */room_tone.jsfx|*/room_tone_gfx.jsfx) rt=1 ;; esac; done
+if [ $rt -eq 1 ]; then
+  "$build/room_tone_state_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
 fi
 # the presets of the plain JSFX given (the GFX versions carry the same ones), ten plugins per process;
 # not again in a run at other sample rates (NULL_TEST_RATES), which tests the same presets at 48 kHz
