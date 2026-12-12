@@ -2002,6 +2002,7 @@ const guides = {
     properties: 'Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Signal chain: Sampling Decoder to Eight Virtual Speakers on the Corners of a Cube (Basic or max-rE; the feeds of a plane wave sum to W, so the low end is as loud as a source at 1 m in Binaural Panner) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data: front and back are less certain than with a measured HRTF. No latency. In REAPER put it on a 4-channel track; it writes Left and Right on pins 1 and 2.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_binaural.png',
+    video: 'assets/video/ambi_binaural.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-binaural/'
@@ -2022,6 +2023,7 @@ const guides = {
     properties: 'Output: first-order Ambisonics in AmbiX, ACN channel order (W Y Z X on pins 1 to 4) with SN3D normalisation, as YouTube 360, the IEM Plug-in Suite and SPARTA read it. A source at azimuth a (negative to the left) and elevation e is the plane wave W = 1, Y = sin(-a) cos(e), Z = sin(e), X = cos(-a) cos(e). Spread scales Y, Z and X and raises the whole signal so the N3D energy of the plane wave stays the same. The gains glide over about 20 ms. No latency. Four output pins: in REAPER set the track to 4 channels. The player on this site plays pins 1 and 2 only (W and Y).',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_encoder.png',
+    video: 'assets/video/ambi_encoder.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-encoder/'
@@ -3283,6 +3285,7 @@ const guides = {
     properties: 'Learn: 50 ms windows above -60 dBFS, more than 20 dB under the loud parts left out, are split by a shared analysis (YIN pitch, voicing, high share) into sibilant windows (no clear pitch and bright) and voiced ones. Seven third-octave bands from 3.15 to 12.5 kHz: the band where the sibilant windows are loudest, refined between its neighbours, is the frequency (2-16 kHz); the 90th percentile of the sibilant windows there is the ess level, the median of the voiced windows the vowel level. Rules (tools/assisted_targets.json): threshold between vowel and ess level at the target\'s share, minus Sensitivity Trim; range per target times Amount; ratio and width per source. De-esser: a band-pass at the frequency feeds a power detector (0.5 ms attack, 60 ms release); the gain reduction cuts only that band (split-band) → Output. No AI: fixed rules, the same result every time. Zero latency.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_deesser.png',
+    video: 'assets/video/assisted_deesser.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-deesser/'
@@ -3406,6 +3409,7 @@ const guides = {
     properties: 'Learn: the peak of every 50 ms window, silent ones too (down to -100 dB), and the onsets of the shared analysis (YIN pitch, voicing, transients, low and high shares, which also suggest the source). The floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets. Rules (tools/assisted_targets.json): threshold a share (per target) of the way from the floor to the hits, plus Threshold Trim, closing 4 dB under it; range per target times Amount, less when the hits stand under 12 dB over the floor; attack, release, hold and key high-pass per source, the release times the target\'s factor; with a learned interval the hold is 15% of it (10-150 ms) and the release at most 60% of it. Gate: key (one-pole high-pass per channel) → peak envelope (4.5 ms fall) → open over the threshold, hold, then close → attack and release → Output. No AI: fixed rules, the same result every time. Zero latency.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_gate.png',
+    video: 'assets/video/assisted_gate.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-gate/'
@@ -3441,6 +3445,7 @@ const guides = {
     properties: 'Learn: BS.1770 integrated loudness (K-weighting, 400 ms blocks every 100 ms, gates at -70 LUFS and -10 LU) and the true peak (BS.1770-4 4x interpolator), beside the shared analysis (YIN pitch, voicing, transients, low and high shares) that suggests the source. Rules (tools/assisted_targets.json, "loudness" and "limiter"): gain = the target\'s loudness (or the reference\'s) minus the learned one, plus Loudness Trim, times Amount (-24 to +12 dB; none before Learn); ceiling = the target\'s true peak plus Ceiling Trim (-0.1 dBTP at most); release per source times 2^Release Trim. Limiter: gain → true-peak detector → brickwall gain with 2 ms look-ahead and hold, release → clamp at the ceiling. No AI: fixed rules, the same result every time. Latency: 2 ms + 6 samples, reported to the host.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_limiter.png',
+    video: 'assets/video/assisted_limiter.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-limiter/'
@@ -3513,6 +3518,7 @@ const guides = {
     properties: 'The input is staged first: its learned loud level is brought to -14 dBFS RMS, so the same settings drive a quiet and a loud track alike. The drive is the target\'s (2-16 dB) times the source\'s, less 0.5 dB for every dB of crest over 10 dB (peaky material keeps its transients), times Amount, plus Drive Trim. The shaper is a soft clip (the Pade form of tanh) with the target\'s bias for even harmonics, scaled so that its small-signal gain is 1: quiet parts keep their level and loud parts saturate. A DC blocker (10 Hz) and a tilt around 800 Hz follow (the target\'s tilt, darker for a bright source, plus Tone Trim); the saturated signal is mixed in by the source\'s and the target\'s share. Learn: the loud level, crest factor and brightness over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules in tools/assisted_targets.json, "saturation". No AI: fixed rules, the same result every time. No oversampling, zero latency.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_saturation.png',
+    video: 'assets/video/assisted_saturation.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-saturation/'
@@ -3552,6 +3558,7 @@ const guides = {
     properties: 'The side (L-R)/2 is split by two Butterworth low-passes into low (under the source\'s mono frequency, 100-250 Hz, times 2^Mono Trim), mid and high (over 4 kHz); each band is the rest of the one before, so they add up to the side exactly. The mid (L+R)/2 is never touched: the mono sum stays the same. Learn: each band\'s side-to-mid ratio and the L/R correlation over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules (tools/assisted_targets.json, "width"): the low side goes down by Amount (mono at 100%); the mid and high sides move toward the target\'s ratio by Amount, up to the source\'s max boost and 12 dB down, plus Width Trim; a nearly mono band (under -30 dB) or a correlation under 0.2 is never widened. No AI: fixed rules, the same result every time. Zero latency.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_width.png',
+    video: 'assets/video/assisted_width.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-width/'
