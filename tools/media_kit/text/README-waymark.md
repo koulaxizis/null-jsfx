@@ -2,7 +2,7 @@
 
 Free logos, wallpapers, banners, print files, palettes, fonts and press texts.
 
-Waymark is in design: there is no release and nothing to download yet.
+Waymark is in testing, with no stable release yet.
 
 - `wallpapers/`: dark, three styles (`mark`, `pattern`, `minimal`), sizes 4K, 5K, 16:10, ultrawide, Android, iPhone and tablet (JPEG).
 - `logos/`: icon (512–4096 px), single-colour pin marks, horizontal and stacked logos for dark backgrounds, plus white and black single-colour versions (PNG, transparent), and `svg/` sources (`waymark-icon.svg` is the official mark).

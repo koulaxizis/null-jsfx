@@ -7,7 +7,7 @@
 | Tagline | Tools that keep the show on track. |
 | Made by | Christos Koulaxizis |
 | Licence | MIT; free forever, nothing is unlocked by buying or donating |
-| Status | In design, no release yet, no downloads |
+| Status | In testing, no stable release yet |
 | Site | waymarked.site |
 | Source | github.com/koulaxizis/waymark |
 | First tool | Waymark Remote: roles Secretariat, Operator (laptop or Android phone), Overview; built-in presentation check, fixes on a copy only; pairing, visible indicator, one-click disconnect, encrypted, LAN only |

@@ -7,7 +7,7 @@ Christos Koulaxizis builds four free, open-source projects that share one idea: 
 - **NULL JSFX** (nulljsfx.tech): 184 audio plugins for REAPER and every DAW, as JSFX, GFX JSFX, VST3, CLAP, LV2 and Rack modules, with presets, FX chains and a Hub app.
 - **orOS** (useoros.online): a static operating system in the browser with 140 apps, offline-first, private by design, installable on Windows, Linux, Android and a USB stick.
 - **noxpress** (noxpress.tech): 49 WordPress and WooCommerce plugins for shops and publishers, managed from one hub with signed updates.
-- **Waymark** (waymarked.site): lightweight, portable tools for sound engineering, AV and conferences that run locally and offline over the venue's network. In design, with no release yet; the first tool is Waymark Remote.
+- **Waymark** (waymarked.site): lightweight, portable tools for sound engineering, AV and conferences that run locally and offline over the venue's network. In testing, with no stable release yet; the first tool is Waymark Remote.
 
 All four are MIT-licensed, developed in the open on GitHub (github.com/koulaxizis) and available in English and Greek.
 
