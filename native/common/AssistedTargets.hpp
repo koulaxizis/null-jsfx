@@ -227,5 +227,15 @@ inline constexpr double kDetVocalLow = 0.25;
 inline constexpr double kDetMixLow = 0.15;
 inline constexpr double kDetMixHigh = 0.01;
 inline constexpr double kDetMixVoiced = 0.6;
+inline constexpr double kDetMixOnsets = 0.5;
+inline constexpr double kDetKickLow = 0.85;
+inline constexpr double kDetKickOnsets = 5;
+inline constexpr double kDetKickVoiced = 0.3;
+inline constexpr double kDetKickCrest = 6;
+inline constexpr double kDetVocalPitchLow = 80;
+inline constexpr double kDetVocalPitchHigh = 600;
+inline constexpr double kDetVocalHighSpread = 12;
+inline constexpr double kDetVocalVoicedCons = 0.25;
+inline constexpr double kDetVocalConsMany = 0.1;
 
 } // namespace nullassisted

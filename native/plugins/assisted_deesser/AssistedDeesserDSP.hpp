@@ -229,7 +229,7 @@ private:
     void finish()
     {
         using namespace nullassisted;
-        fLearn.finish();
+        fLearn.finish(int(s[1]));
         const int nw = fLearn.windows();
         const double* lv = fLearn.levels();
         const double* hi = fLearn.highs();

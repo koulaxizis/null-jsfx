@@ -177,7 +177,7 @@ private:
                 p += std::pow(10.0, lv[i] / 10);
                 k += 1;
             }
-        fLearn.finish();
+        fLearn.finish(int(s[1]));
         s[10] = k > 0 ? std::max(-60.0, std::min(0.0, round1(10 * std::log10(std::max(p / k, 0.000000000001))))) : -18.0;
         s[11] = std::max(0.0, std::min(30.0, round1(fLearn.crest)));
         s[12] = std::max(-60.0, std::min(0.0, round1(10 * std::log10(std::max(fLearn.high, 0.000001)))));
