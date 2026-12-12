@@ -18,7 +18,7 @@ Full palettes with HEX, RGB and approximate CMYK are in `palettes/` (`.ase`, `.g
 - **NULL JSFX** in capitals. Plugin names in a DAW have no prefix (for example "Tilt"); the maker is "NULL JSFX".
 - **orOS**: small "or", capital "OS".
 - **noxpress**: all lower case; the violet full stop belongs to the wordmark.
-- **Waymark**: capital W in running text; the logo sets it in capitals, letter-spaced. It is in design: never call it released, beta or stable, and never link to downloads.
+- **Waymark**: capital W in running text; the logo sets it in capitals, letter-spaced. It is in testing, with no stable release yet: never call it released, beta or stable, and never link to downloads.
 
 ## Clear space and size
 

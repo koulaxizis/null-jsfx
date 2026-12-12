@@ -1,0 +1,13 @@
+[
+  ["Turn Right 90", {"Yaw": 90}],
+  ["Turn Left 90", {"Yaw": -90}],
+  ["Turn Around", {"Yaw": 180}],
+  ["Front Up 30", {"Pitch": 30}],
+  ["Front Down 30", {"Pitch": -30}],
+  ["Right Side Up 30", {"Roll": 30}],
+  ["Mirror Left-Right", {"Mirror": "Left-Right"}],
+  ["Mirror Front-Back", {"Mirror": "Front-Back"}],
+  ["Mirror Up-Down", {"Mirror": "Up-Down"}],
+  ["FuMa to AmbiX", {"Input Format": "FuMa"}],
+  ["AmbiX to FuMa", {"Output Format": "FuMa"}]
+]

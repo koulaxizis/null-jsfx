@@ -123,6 +123,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Granular, Sampler | `sample` | path of the sample file |
 | Synth | `wavetable` | path of the Wavetable File |
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
+| Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |
 
 Paths are the paths on the computer that saved the project. An importer looks for the file
@@ -148,7 +149,7 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction) also save `@serialize` data.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
 - Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
@@ -190,9 +191,9 @@ the sound.
 | Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
 | Drum Kit, Sample Keys | the chosen kit or instrument | a parameter (slider1); the sound is a file `null_jsfx_kits/…` or `null_jsfx_keys/…` in the host's Data folder, never in the project | factory slots: `NULLFXNode.fetchFiles` from NULL JSFX Sounds (`web/README.md`). `User 1`..`User 16` are the user's own files (`user-01.flac` + `.txt` …) on the computer that made the project: copy both with the project, or the slot is silent |
 | Reference | nothing | the reference arrives live on input pins 3/4 (a send or a second item), so the routing must travel, not a file | sidechain input |
-| Room Tone | the learnt room-tone profile | **nowhere**: kept in memory only and lost when the project is closed, in every form (Bible B27) | not covered by `getState` |
+| Room Tone | the learnt room-tone profile (since 4.3) | JSFX `@serialize`; native state `roomtoneprofile` | `chain.getState(uid)` / `setState` |
 
 `chain.getState(uid)` returns the `@serialize` data and nothing else, so it covers exactly
-Noise Reduction and Drum Machine (`jsfx.serialize` true in the map). Files are the page's job
+Noise Reduction, Drum Machine and Room Tone (`jsfx.serialize` true in the map). Files are the page's job
 in every form, and the parameters carry the rest.
 

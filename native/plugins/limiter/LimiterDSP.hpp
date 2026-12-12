@@ -58,6 +58,8 @@ public:
     int mode() const noexcept { return fMode; }
     double drive() const noexcept { return fDrive; }
     double gain() const noexcept { return fGain; }
+    // the detector's last peak (driven; the true peak with True Peak): Assisted Limiter's Learn
+    double lastPeak() const noexcept { return fPeak; }
 
     // @sample
     void processSample(double& l, double& r) noexcept
@@ -85,6 +87,7 @@ public:
             return;
         }
         const double peak = fTpk ? fTp.peak(il, ir, true) : std::max(std::fabs(il), std::fabs(ir));
+        fPeak = peak;
         if (peak >= fHoldVal)
         {
             fHoldVal = peak;
@@ -119,7 +122,7 @@ private:
     double fSr = 48000.0;
     std::vector<double> fL, fR;
     int fMaxLook = 1, fW = 0, fLook = 0, fMode = 0;
-    double fHoldVal = 0.0, fHoldCnt = 0.0, fGain = 1.0;
+    double fHoldVal = 0.0, fHoldCnt = 0.0, fGain = 1.0, fPeak = 0.0;
     double fCeiling = 1.0, fDrive = 1.0, fRel = 0.0, fAtt = 1.0;
     nulljsfx::TruePeak fTp;
     bool fTpk = false, fDelta = false;
