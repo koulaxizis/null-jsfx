@@ -359,7 +359,7 @@ function confirmRemoveAll() {
   const extras = Object.entries(V.state.extras ?? {}).filter(([, s]) => s.installed).map(([id]) => id);
   if (!list.length && !extras.length) return toast(tr("Nothing from NULL JSFX is installed."));
   const req = { ...removeReq(list), extras: [], extras_remove: extras };
-  ask(tr("Remove everything?"), tr("Removes all {plugins} in every format ({files}) and the extras: FX chains, the tablet remote, the font and the factory presets you did not change. Your own presets and REAPER's settings stay. The Hub itself stays, to install them again later.",
+  ask(tr("Remove everything?"), tr("Removes all {plugins} in every format ({files}) and the extras: FX chains, the tablet remote, the font, the sounds of Drum Kit and Sample Keys and the factory presets you did not change. Your own presets, your own User kits and instruments and REAPER's settings stay. The Hub itself stays, to install them again later.",
     { plugins: plural(list.length, "NULL JSFX plugin", "NULL JSFX plugins"), files: plural(req.remove.length, "file", "files") }),
     tr("Remove everything"), () => run(req, tr("Removed everything from NULL JSFX")));
 }

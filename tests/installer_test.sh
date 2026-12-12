@@ -103,6 +103,38 @@ HOME="$h" bash "$installer" --uninstall > /dev/null
 printf '\n' | cat "$work/startup.mine" - | cmp -s - "$h/$su" || fail "startup: --uninstall did not give back the user's lines"
 echo "ok   startup: the user's __startup.lua kept"
 
+# the sounds of Drum Kit and Sample Keys: a stand-in NULL-JSFX-Sounds.zip (the real one is about
+# 300 MB and comes from the release) given with --sounds-zip; they come by default with Drum Kit,
+# go into REAPER's Data folder, and --uninstall takes only them away, never the user's own kits
+if command -v zip >/dev/null 2>&1 && bash "$installer" --list | grep -q '^  drum-kit '; then
+  z="$work/zip/NULL-JSFX-Sounds"
+  mkdir -p "$z/Data/null_jsfx_kits" "$z/Data/null_jsfx_keys"
+  echo kit > "$z/Data/null_jsfx_kits/swirly.flac"; echo map > "$z/Data/null_jsfx_kits/swirly.txt"
+  echo credits > "$z/Data/null_jsfx_kits/CREDITS.md"; echo organ > "$z/Data/null_jsfx_keys/organ.flac"
+  echo never > "$z/Data/null_jsfx_keys/user-01.flac"; echo steps > "$z/INSTALL.txt"
+  (cd "$work/zip" && zip -qr "$work/NULL-JSFX-Sounds.zip" NULL-JSFX-Sounds)
+  h="$work/sounds" d="$reaper/Data"
+  mkdir -p "$h/$d/null_jsfx_kits"
+  echo mine > "$h/$d/null_jsfx_kits/user-02.flac"
+  run sounds --formats jsfx --plugins drum_kit --sounds-zip "$work/NULL-JSFX-Sounds.zip" --yes
+  expect "sounds: kits" "$(count "$h/$d/null_jsfx_kits" '*.*')" 4
+  expect "sounds: keys" "$(count "$h/$d/null_jsfx_keys" '*.*')" 1
+  [ -e "$h/$d/null_jsfx_keys/user-01.flac" ] && fail "sounds: a user- file of the zip was installed"
+  grep -q '^Sounds of Drum Kit and Sample Keys: 4 files' "$h.log" || { cat "$h.log"; fail "sounds: not reported"; }
+  HOME="$h" bash "$installer" --uninstall > /dev/null
+  [ "$(cat "$h/$d/null_jsfx_kits/user-02.flac")" = mine ] || fail "sounds: --uninstall touched the user's kit"
+  expect "sounds: left after --uninstall" "$(find "$h/$d" -type f | wc -l | tr -d ' ')" 1
+  [ -d "$h/$d/null_jsfx_keys" ] && fail "sounds: the emptied keys folder stayed"
+  # without the zip and without a release to download from: the plugins come, with a warning
+  run nosounds --formats jsfx --plugins sample_keys --yes
+  [ -f "$work/nosounds/$reaper/Effects/null_jsfx/sample_keys.jsfx" ] || fail "nosounds: Sample Keys missing"
+  grep -q 'were not installed' "$work/nosounds.log" || { cat "$work/nosounds.log"; fail "nosounds: no warning"; }
+  # a plugin that reads no sounds brings none
+  run tiltonly --formats jsfx --plugins tilt --yes
+  grep -q 'Sounds' "$work/tiltonly.log" && fail "tiltonly: the sounds came with Tilt"
+  echo "ok   sounds: installed with Drum Kit, the user's own kept, removed again"
+fi
+
 # a subset: CLAP only, One Slider plus Delay; chains need JSFX or GFX so none come
 run some --formats clap --groups one-slider --plugins delay --extras chains,fonts --yes
 h="$work/some"

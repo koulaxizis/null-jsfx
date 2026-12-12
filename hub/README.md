@@ -37,6 +37,12 @@ Things worth knowing:
   factory presets the user left unchanged are taken out (`extras::unmerge_presets`). The tablet remote and the Noto Sans
   font come and go as files; the font is registered for the user on Windows. The Rack is a plugin
   in the catalog with only VST3 and CLAP.
+- **Sounds** (4.3 on). Drum Kit's kits and Sample Keys' instruments come from the release's
+  `NULL-JSFX-Sounds.zip` (about 300 MB) as the extra "sounds", into REAPER's `Data/null_jsfx_kits`
+  and `null_jsfx_keys`. The Hub reads the zip's directory and fetches only the files missing or
+  changed here; the catalog's `sounds.id` (the NULL JSFX Sounds commit) says when they change, so
+  a release with the same sounds is no update. The user's own `user-01`..`user-16` are never
+  written or removed.
 - **Removing.** A plugin's card (×) and its page remove it in every format; "Remove N plugins"
   above the list removes all shown (a group, a search, Installed); Settings > Uninstall removes
   everything, extras included. Each asks first. The format toggles above the list ("Install as")

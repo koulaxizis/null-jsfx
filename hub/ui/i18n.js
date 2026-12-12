@@ -122,6 +122,9 @@ const EL = {
   "Factory presets": "Εργοστασιακά presets",
   "The factory presets in REAPER's preset menu of each JSFX and GFX version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
     "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX και GFX, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
+  "Sounds for Drum Kit and Sample Keys": "Ήχοι για Drum Kit και Sample Keys",
+  "The recorded kits of Drum Kit and the instruments of Sample Keys (free: CC0, CC-BY and MIT; about 300 MB), in REAPER's Data folder, where the JSFX and the VST3/CLAP find them. An update brings only the files that changed. Turning this off keeps your own User kits and instruments.":
+    "Τα ηχογραφημένα kits του Drum Kit και τα όργανα του Sample Keys (δωρεάν: CC0, CC-BY και MIT· περίπου 300 MB), στον φάκελο Data του REAPER, όπου τα βρίσκουν τα JSFX και τα VST3/CLAP. Μια ενημέρωση φέρνει μόνο τα αρχεία που άλλαξαν. Αν το κλείσεις, τα δικά σου User kits και όργανα μένουν.",
   "Tablet remote": "Χειριστήριο tablet",
   "Control REAPER's mixer and the NULL JSFX plugins from a tablet. Needs a few steps in REAPER after.":
     "Χειρισμός της μίξης του REAPER και των NULL JSFX plugins από tablet. Χρειάζεται μετά λίγα βήματα στο REAPER.",
@@ -179,8 +182,8 @@ const EL = {
   "Removed {what}": "Αφαιρέθηκε: {what}",
   "Nothing from NULL JSFX is installed.": "Δεν είναι εγκατεστημένο τίποτα από το NULL JSFX.",
   "Remove everything?": "Αφαίρεση όλων;",
-  "Removes all {plugins} in every format ({files}) and the extras: FX chains, the tablet remote, the font and the factory presets you did not change. Your own presets and REAPER's settings stay. The Hub itself stays, to install them again later.":
-    "Αφαιρεί όλα τα {plugins} σε κάθε μορφή ({files}) και τα επιπλέον: αλυσίδες FX, χειριστήριο tablet, γραμματοσειρά και τα εργοστασιακά presets που δεν άλλαξες. Τα δικά σου presets και οι ρυθμίσεις του REAPER μένουν. Το ίδιο το Hub μένει, για να τα εγκαταστήσεις ξανά αργότερα.",
+  "Removes all {plugins} in every format ({files}) and the extras: FX chains, the tablet remote, the font, the sounds of Drum Kit and Sample Keys and the factory presets you did not change. Your own presets, your own User kits and instruments and REAPER's settings stay. The Hub itself stays, to install them again later.":
+    "Αφαιρεί όλα τα {plugins} σε κάθε μορφή ({files}) και τα επιπλέον: αλυσίδες FX, χειριστήριο tablet, γραμματοσειρά, ήχους του Drum Kit και του Sample Keys και τα εργοστασιακά presets που δεν άλλαξες. Τα δικά σου presets, τα δικά σου User kits και όργανα και οι ρυθμίσεις του REAPER μένουν. Το ίδιο το Hub μένει, για να τα εγκαταστήσεις ξανά αργότερα.",
   "Remove everything": "Αφαίρεση όλων",
   "Removed everything from NULL JSFX": "Αφαιρέθηκαν όλα του NULL JSFX",
 

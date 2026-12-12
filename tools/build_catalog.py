@@ -5,7 +5,8 @@ Every release carries it next to the packages, so the Hub reads it from
 https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Catalog.json and
 the catalog always matches the zips it installs from. It holds the plugins (names, groups, text,
 sliders, formats, screenshot, factory preset names), the FX chains with the plugins each one uses,
-the extras, the package names and the release notes. Names and formats come from the .jsfx
+the extras, the package names, the Sounds package (Drum Kit's kits and Sample Keys' instruments,
+at the NULL JSFX Sounds commit in sounds.lock) and the release notes. Names and formats come from the .jsfx
 headers through tools/build_site.py; the text from tools/site_content.json and
 tools/site_chains.json.
 
@@ -54,6 +55,16 @@ EXTRAS = [
      "desc": "The font of the GFX versions, for their exact look."},
 ]
 
+# Drum Kit's kits and Sample Keys' instruments: NULL-JSFX-Sounds.zip (native.yml) from 4.3 on. Not
+# in EXTRAS, so Hubs that can't install it never offer it; the Hub adds it to the extras itself.
+FIRST_SOUNDS = "4.3"
+SOUNDS_LOCK = ROOT / "sounds.lock"
+SOUNDS_TEXT = {
+    "name": "Sounds for Drum Kit and Sample Keys",
+    "desc": "The recorded kits of Drum Kit and the instruments of Sample Keys (free: CC0, CC-BY and MIT; about 300 MB), "
+            "in REAPER's Data folder, where the JSFX and the VST3/CLAP find them. An update brings only the files that changed. "
+            "Turning this off keeps your own User kits and instruments.",
+}
 
 # the first release whose packages the Hub can install from (rolling a plugin back)
 FIRST_LV2 = "2.7"
@@ -108,6 +119,19 @@ def no_au():
     """The plugins left out of the Audio Units because auval rejects them (au_skip.txt)."""
     lines = (line.split("#")[0].strip() for line in AU_SKIP.read_text(encoding="utf-8").splitlines())
     return sorted(line for line in lines if line)
+
+
+def sounds(version):
+    """The Sounds package of a release from FIRST_SOUNDS on: its file and what is in it (the
+    commit of github.com/koulaxizis/null-jsfx-sounds in sounds.lock), so the Hub updates the
+    sounds only when they change."""
+    if re.fullmatch(r"\d+(\.\d+)*", version) and vkey(version) < vkey(FIRST_SOUNDS):
+        return None
+    lines = [line.strip() for line in SOUNDS_LOCK.read_text(encoding="utf-8").splitlines()]
+    commit = next((line for line in lines if line and not line.startswith("#")), "")
+    if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        sys.exit(f"build_catalog: sounds.lock holds no commit: {commit!r}")
+    return {"file": "NULL-JSFX-Sounds.zip", "id": commit, **SOUNDS_TEXT}
 
 
 DEMOS = ROOT / "assets/audio/demos"
@@ -235,6 +259,8 @@ def catalog(version, notes, date):
         "plugins": plugs + [rack()],
         "chains": chains({p["id"] for p in plugs}),
         "extras": EXTRAS,
+        # Drum Kit's kits and Sample Keys' instruments (4.3 on; null before)
+        "sounds": sounds(version),
         # starter profiles: one click installs a set of plugins for a kind of work, with extras
         "profiles": profiles({p["id"] for p in plugs} | {"rack"}),
     }

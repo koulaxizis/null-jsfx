@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the NULL JSFX installers from the release packages, so the user picks what to install:
 the formats (JSFX, JSFX GFX, VST3, CLAP, LV2 on Linux, AU on macOS), the plugins (by group or one by one) and the extras
-(FX chains, Rack, tablet remote, Noto Sans).
+(FX chains, Rack, tablet remote, Noto Sans, the sounds of Drum Kit and Sample Keys).
 
   Windows        writes components.iss (the plugin tree and its files) next to a copy of
                  installer/windows/null_jsfx.iss; Inno Setup 6 (iscc) then makes
@@ -18,10 +18,14 @@ The plugin list (names, groups, which have GFX and VST3/CLAP) comes from the .js
 the packages themselves, and every FX chain lists the plugins it uses, so the installers add a
 chain only when its plugins are installed too. The JSFX presets come as REAPER user preset files
 (presets/js-*.ini in the JSFX package, from tools/build_presets.py --ini); both installers add
-them to the user's own preset files instead of replacing them. Nothing here is checked in: CI runs it per release.
+them to the user's own preset files instead of replacing them. The sounds of Drum Kit and Sample Keys
+(NULL-JSFX-Sounds.zip, about 300 MB) are not packed in: every installer downloads the zip of its own
+release while installing (checked against --sounds-sha256 when given), or takes the one next to the
+installer, into REAPER's Data folder. Nothing here is checked in: CI runs it per release.
 
 Usage: build_installer.py --os Windows|Linux|macOS --jsfx <NULL-JSFX-JSFX dir>
                           --native <NULL-JSFX-VST3-CLAP-<OS> dir> --version <v> --out <dir>
+                          [--sounds-sha256 <hex of the release's NULL-JSFX-Sounds.zip>]
 """
 import argparse
 import html
@@ -44,6 +48,9 @@ GROUPS = [("One Slider", "oneslider", "one-slider"), ("Essentials", "essentials"
           ("Advanced", "advanced", "advanced"), ("Assisted", "assisted", "assisted"), ("Instruments", "instruments", "instruments"),
           ("MIDI", "midi", "midi")]
 CHAIN_JS = re.compile(r"^<JS null_jsfx/(?:gfx/)?(\w+?)(?:_gfx)?\.jsfx\b", re.M)
+SOUNDS = "NULL-JSFX-Sounds.zip"
+# the plugins that read the sounds (REAPER's Data/null_jsfx_kits and null_jsfx_keys)
+SOUND_PLUGINS = ("drum_kit", "sample_keys")
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
@@ -80,6 +87,14 @@ def chains(jsfx):
     return out
 
 
+def sounds_url(version):
+    """The release's NULL-JSFX-Sounds.zip, or "" for a build that is not a release (a dev build
+    then installs the sounds only from a zip next to it)."""
+    if not re.fullmatch(r"\d+(\.\d+)*", version):
+        return ""
+    return f"https://github.com/koulaxizis/null-jsfx/releases/download/{version}/{SOUNDS}"
+
+
 def group_key(title, i):
     return next(g[i] for g in GROUPS if g[0] == title)
 
@@ -100,7 +115,9 @@ def windows(args, plugs, chain_list):
     out.mkdir(parents=True, exist_ok=True)
     # the CPU goes in as a define, so a plain "iscc null_jsfx.iss" builds the right installer
     iss = (ROOT / "installer/windows/null_jsfx.iss").read_text(encoding="utf-8")
-    (out / "null_jsfx.iss").write_text(f'#define Arch "{args.arch}"\n' + iss, encoding="utf-8")
+    head = (f'#define Arch "{args.arch}"\n#define SoundsUrl "{sounds_url(args.version)}"\n'
+            f'#define SoundsSha256 "{args.sounds_sha256}"\n')
+    (out / "null_jsfx.iss").write_text(head + iss, encoding="utf-8")
     shutil.copy(ROOT / "assets/img/favicon.ico", out / "null_jsfx.ico")
     jsfx, native = args.jsfx.resolve(), args.native.resolve()
     comp, files = ["[Components]"], ["[Files]"]
@@ -196,7 +213,9 @@ def unix(args, plugs, chain_list):
     script = (ROOT / "installer/unix/install.sh").read_text(encoding="utf-8")
     for key, value in (("@@PLUGINS@@", rows), ("@@CHAINS@@", crow), ("@@STARTUP@@", startup), ("@@VERSION@@", args.version), ("@@OS@@", args.os),
                        ("@@ARCH@@", {"x64": "x86_64", "arm64": "aarch64", "universal": ""}[args.arch]),
-                       ("@@SUFFIX@@", arch_suffix(args))):
+                       ("@@SUFFIX@@", arch_suffix(args)), ("@@SOUNDS_URL@@", sounds_url(args.version)),
+                       ("@@SOUNDS_SHA256@@", args.sounds_sha256),
+                       ("@@SOUND_PLUGINS@@", " ".join(s for s in SOUND_PLUGINS if s in {p[0] for p in plugs}))):
         script = script.replace(key, value)
     if not script.endswith("\n__PAYLOAD_BELOW__\n"):
         sys.exit("build_installer: install.sh must end with the __PAYLOAD_BELOW__ line")
@@ -315,6 +334,15 @@ def pkg_parts(args, plugs, chain_list, base):
     for font in ("NotoSans-Regular.ttf", "NotoSans-Bold.ttf"):
         part.put(jsfx / "fonts" / font, f"Library/Fonts/{font}")
     part.put(jsfx / "fonts/OFL.txt", f"{DATA_REL}/NotoSans-OFL.txt")
+    extras.append(part)
+    # the sounds of Drum Kit and Sample Keys: postinstall downloads them (about 300 MB) from the
+    # release, so the part holds only where from
+    part = Part(base, "sounds", "Sounds for Drum Kit and Sample Keys",
+                "The recorded kits and instruments (about 300 MB), downloaded from the release while installing, "
+                "into REAPER's Data folder")
+    staged = part.root / DATA_REL / "staging/sounds/sounds.txt"
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    staged.write_text(f"{sounds_url(args.version)}\n{args.sounds_sha256}\n", encoding="utf-8")
     extras.append(part)
     # the chains go in last: postinstall adds only those whose plugins are installed by then
     part = Part(base, "chains", "REAPER FX chains", "Ready chains of NULL JSFX plugins, for the JSFX versions you install")
@@ -442,7 +470,12 @@ def main():
     ap.add_argument("--version", default="dev")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--pkg-root", type=Path, help="macOS: write the .pkg parts here and stop before pkgbuild")
+    ap.add_argument("--sounds-sha256", default="", help="SHA-256 of the release's NULL-JSFX-Sounds.zip: the installers "
+                    "check the download against it")
     args = ap.parse_args()
+    args.sounds_sha256 = args.sounds_sha256.strip().lower()
+    if args.sounds_sha256 and not re.fullmatch(r"[0-9a-f]{64}", args.sounds_sha256):
+        sys.exit("build_installer: --sounds-sha256 must be 64 hex digits")
     if args.arch is None:
         args.arch = "universal" if args.os == "macOS" else "x64"
     if (args.os == "macOS") != (args.arch == "universal"):
