@@ -204,11 +204,21 @@ DETECT = [("rel", "al_rel", "kLearnRel"), ("yin", "al_yth", "kLearnYin"), ("cons
           ("mix_high", "al_mx_high", "kDetMixHigh"), ("mix_voiced", "al_mx_voiced", "kDetMixVoiced")]
 
 
-def eel_learn(d):
+def eel_learn(d, ref_file=True):
+    """ref_file: keep the block between "// BEGIN reference file" and "// END reference file"
+    (since 4.3; only the plugins with a Reference File slider read files)"""
     sc = [f"{v} = {num(d['detect'][k])};" for k, v, _ in DETECT]
     lines = [" ".join(sc[i:i + 5]) for i in range(0, len(sc), 5)]
+    skip = False
     for l in LEARN.read_text(encoding="utf-8").splitlines():
-        lines.append(l.rstrip())
+        if l.startswith("// BEGIN reference file"):
+            skip = not ref_file
+            continue
+        if l.startswith("// END reference file"):
+            skip = False
+            continue
+        if not skip:
+            lines.append(l.rstrip())
     return lines
 
 
@@ -401,7 +411,7 @@ def main(argv):
             if options(text, "Source Detail") != ["General"] + list(d["details"]):
                 errors.append(f"{path.name}: the Source Detail slider must list General, {', '.join(d['details'])}")
             text = splice(text, lines, path)
-            files[path] = splice(text, eel_learn(d), path, LBEGIN, LEND)
+            files[path] = splice(text, eel_learn(d, re.search(r"^slider\d+:\S*:none:-?Reference File$", text, re.M) is not None), path, LBEGIN, LEND)
     files[HEADER] = header(d)
     for e in errors:
         print(f"build_assisted: {e}")

@@ -30,6 +30,8 @@ slider23:0<0,1,1{Off,On}>Use Reference
 slider24:0<0,1,1{No,Yes}>-Reference Learned
 slider25:12<0,30,0.1>-Reference Crest (dB)
 slider26:-23<-70,0,0.1>-Reference Loudness (LUFS)
+slider27:0<0,1,1{Input 3/4,File}>Reference From
+slider28:/null_jsfx_reference:none:Reference File
 
 in_pin:Left
 in_pin:Right
@@ -130,6 +132,7 @@ out_pin:Right
     al_lv = al_base; al_cr = al_lv + 320; al_lo = al_cr + 320; al_hi = al_lo + 320;
     al_f0s = al_hi + 320; al_hist = al_f0s + 320; al_buf = al_hist + 800; al_dif = al_buf + 1024;
     al_size = 5 * 320 + 800 + 1024 + 512;
+    al_rfh = -1; al_rfmax = 30; al_rfn = 65536;
     al_dec = max(1, ceil(srate / 12000));
     al_fsd = srate / al_dec;
     // the decimation low-pass (two RBJ stages, Q 0.7071), the 200 Hz low-pass and the 5 kHz high-pass
@@ -335,6 +338,64 @@ out_pin:Right
       : 3;
     al_src = f;
   );
+
+  // (4.3) The Reference File: a WAV in REAPER's Data/null_jsfx_reference, read at the plugin's rate
+  // (linear resampling, as Convolution's IR File and Noise Reduction's Noise File), the first
+  // al_rfmax seconds at most. al_rf_open(h) takes the handle of file_open(sliderN) (file_open must
+  // see the slider itself, so the plugin calls it) and returns 1 when the file can be read; then
+  // each al_rf_next() puts the next sample in al_rfl, al_rfr (a mono file feeds both) and returns 0
+  // after the last one (and closes the file). Memory: al_rfb .. al_rfb + al_rfn, set by the plugin
+  // (not part of al_size).
+  function al_rf_open(h) local(nch, fsr)
+  (
+    al_rfh >= 0 ? file_close(al_rfh);
+    al_rfh = h;
+    al_rfok = 0;
+    al_rfh >= 0 ? (
+      nch = fsr = 0;
+      file_riff(al_rfh, nch, fsr);
+      nch > 0 && fsr > 0 ? (
+        al_rfch = nch;
+        al_rftot = min(floor(file_avail(al_rfh) / nch), floor(al_rfmax * fsr));
+        al_rfrat = fsr / srate;
+        al_rfout = floor(al_rftot / al_rfrat);
+        al_rfi = 0; al_rfb0 = 0; al_rfbn = 0;
+        al_rfok = al_rfout > 0;
+      );
+      !al_rfok ? ( file_close(al_rfh); al_rfh = -1; );
+    );
+    al_rfok;
+  );
+
+  function al_rf_next() local(p, f, q, keep, got, a, c, cpf)
+  (
+    al_rfh >= 0 && al_rfi < al_rfout ? (
+      cpf = floor(al_rfn / al_rfch);
+      p = al_rfi * al_rfrat;
+      f = p - floor(p);
+      p = floor(p);
+      q = min(p + 1, al_rftot - 1);
+      // the chunk holds the frames al_rfb0 .. al_rfb0 + al_rfbn - 1: read on when q is past it
+      q >= al_rfb0 + al_rfbn ? (
+        p > al_rfb0 + al_rfbn ? ( file_mem(al_rfh, al_rfb, (p - al_rfb0 - al_rfbn) * al_rfch); al_rfbn = p - al_rfb0; );
+        keep = al_rfb0 + al_rfbn - p;
+        memcpy(al_rfb, al_rfb + (p - al_rfb0) * al_rfch, keep * al_rfch);
+        al_rfb0 = p;
+        got = file_mem(al_rfh, al_rfb + keep * al_rfch, min(cpf - keep, al_rftot - al_rfb0 - keep) * al_rfch);
+        al_rfbn = keep + floor(got / al_rfch);
+        q = min(q, al_rfb0 + al_rfbn - 1);
+      );
+      a = (p - al_rfb0) * al_rfch;
+      c = (q - al_rfb0) * al_rfch;
+      al_rfl = al_rfb[a] * (1 - f) + al_rfb[c] * f;
+      al_rfr = al_rfch > 1 ? al_rfb[a + 1] * (1 - f) + al_rfb[c + 1] * f : al_rfl;
+      al_rfi += 1;
+      1;
+    ) : (
+      al_rfh >= 0 ? ( file_close(al_rfh); al_rfh = -1; );
+      0;
+    );
+  );
   // END learn
 
   // memory: tables 0-63; level histogram (800 bins) from 1000; loudness histogram counts and
@@ -345,7 +406,9 @@ out_pin:Right
   // the shared analysis after them
   al_base = 4000;
   al_setup();
-  freembuf(max(al_base + al_size, as_end));
+  // (4.3) the Reference File's chunk (al_rf_open), after everything else
+  al_rfb = max(al_base + al_size, as_end);
+  freembuf(al_rfb + al_rfn);
   ac_on = 0;
   ac_prev = 0;
   ac_ref = 0;
@@ -514,32 +577,11 @@ out_pin:Right
 
   update();
 
-@slider
-  update();
 
-@block
-  // Learn turned on starts listening; turned off early, it finishes with what it heard
-  // (0.5 s at least) or gives up. Checked per block, however the slider was set.
-  // Learn Reference (since 4.3) does the same with the reference on pins 3/4; Learn cancels it.
-  slider1 >= 0.5 && ac_prev < 0.5 ? (
-    ac_ref ? ( slider22 = 0; sliderchange(slider22); );
-    ac_ref = 0;
-    ac_start();
-  );
-  slider22 >= 0.5 && ac_rprev < 0.5 && !ac_on ? (
-    ac_ref = 1;
-    ac_start();
-  );
-  (ac_ref ? slider22 : slider1) < 0.5 && ac_on ? (
-    ac_n >= 0.5 * srate ? ac_finish() : ( ac_on = 0; ac_ref = 0; );
-  );
-  ac_prev = slider1 >= 0.5 ? 1 : 0;
-  ac_rprev = slider22 >= 0.5 ? 1 : 0;
-
-@sample
-  ac_on ? (
-    // Learn listens to the track, Learn Reference to pins 3/4
-    ac_ref ? ( ac_a = spl2; ac_b = spl3; ) : ( ac_a = spl0; ac_b = spl1; );
+  // the Learn analysis of one sample, ac_a and ac_b: from @sample (the track, or the reference
+  // on pins 3/4), or from the Reference File in @block (4.3)
+  function ac_listen()
+  (
     al_sample(ac_a, ac_b);
     // 50 ms windows: level (the crest factor comes from the shared analysis)
     ac_pw = (ac_a * ac_a + ac_b * ac_b) * 0.5;
@@ -596,6 +638,53 @@ out_pin:Right
       ac_wn = 0;
       ac_n >= ac_need ? ac_finish();
     );
+  );
+
+@slider
+  update();
+
+@block
+  // Learn turned on starts listening; turned off early, it finishes with what it heard
+  // (0.5 s at least) or gives up. Checked per block, however the slider was set.
+  // Learn Reference (since 4.3) does the same with the reference on pins 3/4; Learn cancels it.
+  slider1 >= 0.5 && ac_prev < 0.5 ? (
+    ac_ref ? ( slider22 = 0; sliderchange(slider22); );
+    ac_ref = 0;
+    ac_start();
+  );
+  slider22 >= 0.5 && ac_rprev < 0.5 && !ac_on ? (
+    ac_ref = 1;
+    ac_start();
+    // (4.3) Reference From File: the Reference File plays through the same analysis, here at
+    // once (its first 30 s at most); too short to learn from, or unreadable, it gives up and
+    // turns Learn Reference off
+    slider27 >= 0.5 ? (
+      ac_rfgo = al_rf_open(file_open(slider28));
+      while (ac_rfgo) (
+        // EEL2 runs a loop() at most 2^20 times: steps of 65536 samples
+        loop(65536,
+          ac_rfgo ? (
+            ac_on && al_rf_next() ? ( ac_a = al_rfl; ac_b = al_rfr; ac_listen(); ) : ac_rfgo = 0;
+          );
+        );
+      );
+      al_rfh >= 0 ? ( file_close(al_rfh); al_rfh = -1; );
+      ac_on ? ( ac_n >= 0.5 * srate ? ac_finish() : ( ac_on = 0; ac_ref = 0; ); );
+      slider22 >= 0.5 ? ( slider22 = 0; sliderchange(slider22); );
+    );
+  );
+  (ac_ref ? slider22 : slider1) < 0.5 && ac_on ? (
+    ac_n >= 0.5 * srate ? ac_finish() : ( ac_on = 0; ac_ref = 0; );
+  );
+  ac_prev = slider1 >= 0.5 ? 1 : 0;
+  ac_rprev = slider22 >= 0.5 ? 1 : 0;
+
+@sample
+  ac_on ? (
+    // Learn listens to the track, Learn Reference to pins 3/4 (the Reference File plays
+    // through the same analysis in @block)
+    ac_ref ? ( ac_a = spl2; ac_b = spl3; ) : ( ac_a = spl0; ac_b = spl1; );
+    ac_listen();
   );
 
   // the compressor: peak detector, soft knee, gain smoothed with attack and release
