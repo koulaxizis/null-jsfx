@@ -59,7 +59,7 @@ without a migration (`tests/param_stability.py`, Bible R27).
 
 | Form | How REAPER names it in a project | Status |
 |---|---|---|
-| CLAP | `<CLAP "CLAP: Glue Comp (NULL JSFX)" tech.nulljsfx.glue_comp ""`. Instruments show `CLAPi:`. Match on the id (`clap.id`), not on the display name. Five released ids use a hyphen (`tech.nulljsfx.warped-delay`, Bible R3), and `clap.id` has them. | verified (REAPER 7.86, Kithares3.rpp) |
+| CLAP | `<CLAP "CLAP: Glue Comp (NULL JSFX)" tech.nulljsfx.glue_comp ""`. Instruments show `CLAPi:`. Match on the id (`clap.id`), not on the display name. Five released ids use a hyphen (`tech.nulljsfx.warped-delay`, Bible R3), and `clap.id` has them. | verified (REAPER 7.86, Kithares3.rpp; a fresh instance in a test project, 2026-12-12) |
 | VST3 | `<VST "VST3: Glue Comp (NULL JSFX)" null_jsfx_glue_comp.vst3 0 "" …`. Instruments show `VST3i:`. Match on the file name (`vst3.file`). | unverified |
 | JSFX | `<JS null_jsfx/glue_comp.jsfx ""`, GFX `<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""`, as paths under REAPER's Effects folder (`jsfx.path`, `jsfx.gfx`). REAPER quotes a path that has spaces. | written by our own chains (`tools/build_chains.py`); a JSFX in a project of Christos's is unverified |
 | LV2 | the URI `https://nulljsfx.tech/plugins/<kebab-name>` (`lv2`) | from `DistrhoPluginInfo.h` |
@@ -94,6 +94,13 @@ So the Glue Comp above is `threshold -18, ratio 1, attack 5, release 1, makeup 4
 sc_hpf 80`, and its last bytes are `__dpf_parameters_end__ 00 FE 00` (**verified**: all 36 NULL
 CLAP chunks of Kithares3.rpp, `web/test/fixtures/kithares3_null_clap.txt`, decode this way in
 `web/test/params.test.js`).
+
+A fresh CLAP instance is written `CFG 4 0 0 ""`. A plugin without states has no
+`__dpf_state_begin__` part at all. REAPER's own host parameters of the instance (Bypass, Wet,
+Delta) are not in the state. A file orOS Studio wrote this way (new CLAP effects, changed values,
+a lane) opened in REAPER with every value read back exactly. ReaScript's `TrackFX_SetParam` on a
+CLAP with the audio device stopped did not change the value, while loading a state did
+(**verified**: REAPER 7.86/win64, orOS test project, 2026-12-12, orOS PR #1453).
 
 **Values.** An integer parameter (step 1 or more, every option list) is written as an integer:
 `1`. Any other parameter is the host's float written with `%.12g`, for example `-10.8000001907`
@@ -144,9 +151,11 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
-- Automation (`<PARMENV i:… min max centre "name"`): for a CLAP, `i` was the parameter position
-  `param` in Kithares3.rpp (DJ Filter, `0:0 -100 100 0`), which is one case only. For a JSFX it is
-  expected to be slider number − 1 (unverified).
+- Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
+  example `<PARMENV 0:0 -40 0 -20 "Threshold / Glue Comp / threshold"` (**verified**: Kithares3.rpp
+  and the orOS test project, REAPER 7.86, 2026-12-12; match on `symbol` when the id disagrees).
+  For a JSFX the index is expected to be slider number − 1, and for a VST3 it is not `param`
+  (section 3) (both unverified, C30).
 
 ## 5. Migrations
 
