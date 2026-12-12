@@ -1,8 +1,8 @@
-# NULL JSFX 4.0: 168 δωρεάν plugins ήχου για το REAPER και κάθε DAW
+# NULL JSFX 4.3: 184 δωρεάν plugins ήχου για το REAPER και κάθε DAW
 
-**Για άμεση δημοσίευση · 18 Νοεμβρίου 2026**
+**Για άμεση δημοσίευση · 12 Δεκεμβρίου 2026**
 
-Το NULL JSFX είναι μια δωρεάν σουίτα plugins ήχου ανοιχτού κώδικα (MIT) με σύνθημα «Audio without noise». Η έκδοση 4.0 φτάνει τα 168 plugins σε έξι κατηγορίες: One Slider, Essentials, Advanced, Assisted (beta), Instruments και MIDI.
+Το NULL JSFX είναι μια δωρεάν σουίτα plugins ήχου ανοιχτού κώδικα (MIT) με σύνθημα «Audio without noise». Η έκδοση 4.3 φτάνει τα 184 plugins σε έξι κατηγορίες: One Slider, Essentials, Advanced, Assisted (beta), Instruments και MIDI.
 
 Κάθε plugin διατίθεται σε πολλές μορφές που ακούγονται πανομοιότυπα, κάτι που ελέγχεται με αυτόματα τεστ:
 
