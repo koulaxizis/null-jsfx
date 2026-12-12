@@ -62,10 +62,10 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span class="btn-text">Download</span>
                     <div class="download-meta">
-                        <span><b id="release-version">v4.2.2</b></span>
+                        <span><b id="release-version">v4.3</b></span>
                         <span class="release-new" id="release-new" hidden>NEW</span>
                         <span class="sep">&bull;</span>
-                        <span id="last-update">Released: 30/11/26</span>
+                        <span id="last-update">Released: 12/12/26</span>
                     </div>
                 </div>
             </a>
@@ -278,7 +278,7 @@
             <div class="modal-content modal-download">
                 <button class="modal-close" onclick="closeDownload()">&times;</button>
                 <div class="changelog-header">
-                    <h3>Download NULL JSFX v4.2.2</h3>
+                    <h3>Download NULL JSFX v4.3</h3>
                     <p class="changelog-date">Free and open source. Pick what you need.</p>
                 </div>
                 <div class="download-support" id="download-support" hidden>
@@ -325,6 +325,9 @@
                         (Linux: make it executable and double-click it; macOS from a terminal:
                         <a href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Installer-macOS.sh">.sh</a>)
                     </p>
+                    <p class="download-other">Sounds for Drum Kit and Sample Keys (about 300 MB; the Hub and the installers fetch them for you):
+                        <a href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Sounds.zip">NULL-JSFX-Sounds.zip</a>
+                    </p>
                     <p class="download-other">VST3 &amp; CLAP zips:
                         <a href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-VST3-CLAP-Windows.zip">Windows</a> &bull;
                         <a href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-VST3-CLAP-macOS.zip">macOS</a> (with Audio Unit) &bull;
@@ -343,10 +346,21 @@
             <div class="modal-content modal-changelog">
                 <button class="modal-close" onclick="closeChangelog()">&times;</button>
                 <div class="changelog-header">
-                    <h3>Release Notes v4.2.2</h3>
-                    <p class="changelog-date">November 2026</p>
+                    <h3>Release Notes v4.3</h3>
+                    <p class="changelog-date">December 2026</p>
                 </div>
                 <div class="changelog-body">
+                    <div class="changelog-section">
+                        <h4 class="changelog-title">4.3: RECORDED INSTRUMENTS, MASTERING, ASSISTED GROWS UP</h4>
+                        <ul>
+                            <li><strong>NEW PLUGINS</strong> (beta): <strong>MASTER EQ</strong> (four-band mastering EQ, Mid/Side per band, linear or minimum phase), <strong>AMBI ENCODER</strong> and <strong>AMBI BINAURAL</strong> (first-order Ambisonics, and on headphones), <strong>DRUM KIT</strong> (recorded drum kits) and <strong>SAMPLE KEYS</strong> (multisampled pianos, mallets, strings, horn, flute, sax, bass, guitar, organ and voice). Their sounds come in <a href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Sounds.zip">NULL-JSFX-Sounds.zip</a>; the installers and the Hub fetch them when you pick these instruments</li>
+                            <li><strong>ASSISTED</strong>: Assisted EQ, Comp, Reverb and Delay leave beta, with Auto Source, Source Detail, Extra Target (Airy, Vintage, Modern, Dark, Audiobook, Broadcast, Streaming) and Learn Reference; five new ones (beta): De-Esser, Gate, Limiter, Width and Saturation</li>
+                            <li><strong>RACK</strong>: a Track Master chain with 15 Mastering presets, a loudness meter, ASSIST to reach the target, and COMPARE and REF at matched loudness (beta)</li>
+                            <li><strong>SMALLER DOWNLOADS</strong>: the Linux installer is 42 MB instead of 768 MB, the macOS one 48 MB or 138 MB instead of 1.35 GB</li>
+                            <li><strong>FIXES</strong>: the VST3/CLAP plugins now match their JSFX almost everywhere bit for bit; Room Tone saves its learnt profile; real ARM64 plugins in the Windows on Arm package</li>
+                            <li>With their default settings the existing plugins sound as in 4.2.2; the new options are off until you turn them on</li>
+                        </ul>
+                    </div>
                     <div class="changelog-section">
                         <h4 class="changelog-title">4.2.2: THE HUB ON ARCH LINUX</h4>
                         <ul>

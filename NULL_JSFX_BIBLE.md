@@ -897,7 +897,7 @@ From the legal compliance check of 2026-11-23 (report: Claude Doc https://claude
 
 ### VI.1 Where the version lives
 
-This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28] and the 4.2.2 bump [verified 2026-11-30]. Change everything in it in one PR (R19).
+This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28], the 4.2.2 bump [verified 2026-11-30] and the 4.3 bump [verified 2026-12-12]. `tools/build_site.py` also writes the version into `hub/index.html`, `rack/index.html` and every `chains/<slug>/index.html`. Change everything in it in one PR (R19).
 
 | Place | What to change |
 |---|---|
@@ -3252,6 +3252,15 @@ entry and the Bible delta.
 - **Tests:** run: `tools/media_check.py` (0 stale, 0 missing), `tools/build_site.py --check`, `tools/build_catalog.py --check`, loudness of every new video (ebur128), a contact sheet of frames of the new videos and of the four Assisted and two instrument stills, looked at. No DSP or GFX code changed, so no sound comparison was needed (R17).
 - **Version:** v4.2.2 (no change).
 
+### 2026-12-12 — release 4.3 — the version bump, the release notes and the Sounds download
+- **Why:** Christos chose 4.3 on the digest card «Να ετοιμάσω την έκδοση 4.3;» (2026-12-07) and asked to release once all current work was finished (2026-12-08). The release thread held one merge queue: #230, #241, #242, #246, #248, #251, #250, #249, #247, #255, #257, #252, #253, #256, #213, #259, #261, #258; PRs opened after 2026-12-11 21:00Z wait for the next version.
+- **Version (VI.1):** the footer of every `.jsfx`, `null_gfx.jsfx-inc`, `FOOTER` in `tests/lint.py`, `web/tools/eel2js.js` (then `node web/tools/build.js`), the remote bridge and page, `native/CMakeLists.txt` 4.3.0, `hub/Cargo.toml` and `hub/Cargo.lock` 4.3.0, `hub/core/src/lib.rs`, `llms.txt`, `index.html`; `tools/build_site.py` regenerated the plugin, chain, Hub and Rack pages and `sitemap.xml`.
+- **Site:** `index.html` gets the 4.3 changelog section, "Released: 12/12/26", and a download line for `NULL-JSFX-Sounds.zip` (Drum Kit's kits and Sample Keys' instruments; the installers and the Hub fetch it themselves since #247 and #255).
+- **Release notes:** `release-notes/4.3.md` (read by `release.yml`).
+- **Tests:** `tests/lint.py` on all 368 files, `node web/tools/build.js --check`, and `--check` of `build_site`, `build_catalog`, `build_chains`, `build_presets`, `build_remote`, `build_assisted`, `chain_pages`, `product_pages`, `not_found_page`; `tests/bible_order.py`, `tools/build_bible.py --check`. The rest in CI.
+- **Sound (R17):** only the version line changes.
+- **Version:** 4.3.
+
 ### 2026-12-12 — Media (no version change) — videos and 3D renders for the 7 newest plugins
 - **Why:** rule 24 (media are part of every new plugin's delivery); found while merging the media PR of 2026-12-11: Ambi Encoder, Ambi Binaural and the five Assisted plugins of wave C (De-Esser, Gate, Limiter, Saturation, Width) reached main with screenshots but no presentation video and no 3D hardware render. The coordinator sent the follow-up to the media thread.
 - **Changes:** presentation videos (720p) of the seven, each opening with its orbit; 3D hardware renders (`assets/hardware/<name>{.webp,_og.jpg,_thumb.webp,.mp4}`); their plugin pages play the videos (`build_site.py`). `tools/video/videos.json`: the five Assisted plugins learn the loop as Mix and play four targets each (Assisted Limiter its loudness targets Streaming, Podcast, Club, CD), with Amount swept.
@@ -3259,4 +3268,4 @@ entry and the Bible delta.
 - **3D renders:** `tools/hardware/capture.sh` on main (the first Ambi Encoder capture came out cut and was taken again); on Christos's PC `native_hardware.py` (`--turn` 60): stills about 68 s, orbits about 168 s each.
 - **Room Tone:** `media_check` lists it as stale since #261 (the learnt profile saved with the project) changed its GFX file; its screenshot renders pixel for pixel the same and a new video has the same audio sample for sample, so the media were left as they are (the check cannot tell a code change that does not show from one that does).
 - **Tests:** run: `tools/media_check.py` (0 missing; 1 stale, Room Tone, above), `build_site.py --check`, `build_catalog.py --check`, `build_bible.py --check`, `tests/bible_order.py`, loudness of the seven videos (-16.2 to -16.7 LUFS), a direct check that Ambi Encoder -> Ambi Binaural puts a hard-left source left (white noise: L 10.5 dB above R, and the mirror for hard right), frames of the videos and all seven stills looked at. No DSP or GFX code changed (R17).
-- **Version:** v4.2.2 (no change).
+- **Version:** v4.3 (no change).

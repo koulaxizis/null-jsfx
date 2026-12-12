@@ -2,7 +2,7 @@ desc:NULL Ambi Encoder GFX
 author: Christos Koulaxizis
 tags: ambisonics ambix foa first order encoder panner 360 vr immersive spatial azimuth elevation b-format gui
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

@@ -2,7 +2,7 @@ desc:NULL Assisted Saturation
 author: Christos Koulaxizis
 tags: saturation saturator drive warmth harmonics tape tube soft clip assisted learn assistant auto mix master
 //category: Assisted
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,1,1{Off,On}>Learn
 slider2:4<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>Source
