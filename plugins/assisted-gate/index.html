@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assisted Gate: free audio plugin for REAPER | NULL JSFX</title>
+    <meta name="description" content="Assisted Gate: Gate that learns the noise floor and the hits. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/assisted-gate/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Assisted Gate: Gate that learns the noise floor and the hits">
+    <meta property="og:description" content="Assisted Gate: Gate that learns the noise floor and the hits. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/assisted-gate/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Assisted Gate: Gate that learns the noise floor and the hits">
+    <meta name="twitter:description" content="Assisted Gate: Gate that learns the noise floor and the hits. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Assisted Gate", "description": "Gate that learns the noise floor and the hits", "url": "https://nulljsfx.tech/plugins/assisted-gate/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.2.2", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Assisted", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Assisted Gate", "item": "https://nulljsfx.tech/plugins/assisted-gate/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Assisted Gate</span>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Assisted</span>
+                <h1>ASSISTED GATE <span class="beta-badge">BETA</span></h1>
+                <p>Gate that learns the noise floor and the hits</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/assisted_gate.png" alt="Assisted Gate interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.2.2: 182 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Listen</h2>
+                    <div class="live demo-big" data-live="assisted_gate" data-presets="{&quot;d&quot;:{&quot;2&quot;:0,&quot;3&quot;:0,&quot;4&quot;:100,&quot;6&quot;:0,&quot;13&quot;:0,&quot;18&quot;:0,&quot;19&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Vocal Natural&quot;,{}],[&quot;Vocal Gentle&quot;,{&quot;3&quot;:1,&quot;4&quot;:70}],[&quot;Vocal Tight&quot;,{&quot;3&quot;:3}],[&quot;Podcast Voice&quot;,{&quot;3&quot;:5,&quot;19&quot;:5}],[&quot;Audiobook ACX&quot;,{&quot;18&quot;:5,&quot;19&quot;:5}],[&quot;Broadcast Voice&quot;,{&quot;18&quot;:6,&quot;19&quot;:5}],[&quot;Radio Voice&quot;,{&quot;3&quot;:4}],[&quot;Backing Vocals&quot;,{&quot;3&quot;:1,&quot;19&quot;:4}],[&quot;Kick Tight&quot;,{&quot;2&quot;:1,&quot;3&quot;:3,&quot;19&quot;:13}],[&quot;Kick Natural&quot;,{&quot;2&quot;:1,&quot;19&quot;:13}],[&quot;Snare Tight&quot;,{&quot;2&quot;:1,&quot;3&quot;:3,&quot;19&quot;:14}],[&quot;Snare Natural&quot;,{&quot;2&quot;:1,&quot;19&quot;:14}],[&quot;Toms&quot;,{&quot;2&quot;:1,&quot;6&quot;:-0.5}],[&quot;Overheads Gentle&quot;,{&quot;2&quot;:1,&quot;3&quot;:1,&quot;4&quot;:60,&quot;19&quot;:15}],[&quot;Modern Drums&quot;,{&quot;2&quot;:1,&quot;18&quot;:3}],[&quot;Bass DI Cleanup&quot;,{&quot;2&quot;:2,&quot;19&quot;:18}],[&quot;Electric Guitar Noise&quot;,{&quot;2&quot;:3,&quot;19&quot;:7}],[&quot;Acoustic Guitar&quot;,{&quot;2&quot;:3,&quot;3&quot;:1,&quot;19&quot;:6}],[&quot;Piano/Keys&quot;,{&quot;2&quot;:3,&quot;3&quot;:1,&quot;19&quot;:8}],[&quot;Synth Pad Tail&quot;,{&quot;2&quot;:3,&quot;3&quot;:1,&quot;19&quot;:9}],[&quot;Strings&quot;,{&quot;2&quot;:3,&quot;18&quot;:2,&quot;19&quot;:11}],[&quot;Mix Noise Floor&quot;,{&quot;2&quot;:4,&quot;4&quot;:50}],[&quot;Lo-Fi Breath&quot;,{&quot;3&quot;:6}],[&quot;Fast Chop&quot;,{&quot;2&quot;:1,&quot;3&quot;:3,&quot;4&quot;:150,&quot;6&quot;:1}],[&quot;Learn and Set Source&quot;,{&quot;13&quot;:1}]]}"><button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Switch between the plugin and the dry loop"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Loop <select class="live-loop"><option value="band">Band</option><option value="drums">Drums</option><option value="keys">Keys and bass</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Vocal Natural</option><option value="2">Vocal Gentle</option><option value="3">Vocal Tight</option><option value="4">Podcast Voice</option><option value="5">Audiobook ACX</option><option value="6">Broadcast Voice</option><option value="7">Radio Voice</option><option value="8">Backing Vocals</option><option value="9">Kick Tight</option><option value="10">Kick Natural</option><option value="11">Snare Tight</option><option value="12">Snare Natural</option><option value="13">Toms</option><option value="14">Overheads Gentle</option><option value="15">Modern Drums</option><option value="16">Bass DI Cleanup</option><option value="17">Electric Guitar Noise</option><option value="18">Acoustic Guitar</option><option value="19">Piano/Keys</option><option value="20">Synth Pad Tail</option><option value="21">Strings</option><option value="22">Mix Noise Floor</option><option value="23">Lo-Fi Breath</option><option value="24">Fast Chop</option><option value="25">Learn and Set Source</option></select></label>
+                        <span class="demo-note">Live: the plugin itself runs in your browser on a loop of NULL JSFX instruments. Change the preset or bypass it while it plays.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — Press On and play the track: it listens for 15 s (or until you turn it Off, after at least 0.5 s of signal), then stores what it heard and returns to Off.</span></li><li><span class="slider-name">Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own attack, release, hold and key high-pass.</span></li><li><span class="slider-name">Target</span><span class="slider-desc">Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi — The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets where the threshold sits between the floor and the hits, how far the gate closes and how slowly.</span></li><li><span class="slider-name">Amount</span><span class="slider-desc">0 to 150% — How far the gate closes, 0-150% of the range the rules choose.</span></li><li><span class="slider-name">Threshold Trim</span><span class="slider-desc">−12 to +12 dB — Raises (+) or lowers (-) the threshold, in dB.</span></li><li><span class="slider-name">Speed Trim</span><span class="slider-desc">−2 to +2 — Faster (+) or slower (-): +1 halves attack, hold and release, -1 doubles them.</span></li><li><span class="slider-name">Key Listen</span><span class="slider-desc">Off / On — On: hear the key the gate listens to (the high-passed track), to check what opens it.</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−12 to +12 dB — Level after the gate.</span></li><li><span class="slider-name">Learned</span><span class="slider-desc">No / Yes — Hidden: whether Learn has run. Saved with the project.</span></li><li><span class="slider-name">Learned Floor</span><span class="slider-desc">−100 to 0 dB — Hidden: the learned noise floor (10th percentile of the 50 ms peaks).</span></li><li><span class="slider-name">Learned Hits</span><span class="slider-desc">−100 to 0 dB — Hidden: the learned level of the hits (90th percentile of the 50 ms peaks).</span></li><li><span class="slider-name">Learned Interval</span><span class="slider-desc">0 to 2000 ms — Hidden: the learned mean time between onsets (0 = none found); it sets the hold and caps the release.</span></li><li><span class="slider-name">Auto Source</span><span class="slider-desc">Off / On — On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.</span></li><li><span class="slider-name">Learned Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — Hidden: the source the last Learn suggested.</span></li><li><span class="slider-name">Learned Voiced</span><span class="slider-desc">−1 to +100% — Hidden: the share of the heard windows with a clear pitch, in %.</span></li><li><span class="slider-name">Learned Pitch</span><span class="slider-desc">0 to 1000 Hz — Hidden: the median pitch Learn heard (0 = none).</span></li><li><span class="slider-name">Learned Pitch Low</span><span class="slider-desc">0 to 1000 Hz — Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).</span></li><li><span class="slider-name">Extra Target</span><span class="slider-desc">Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming — A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.</span></li><li><span class="slider-name">Source Detail</span><span class="slider-desc">General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass — What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Gating toms, kick and snare without setting the threshold by ear</li><li>Removing room noise and hum between spoken phrases</li><li>Cleaning amp hiss between guitar parts</li><li>A gentle downward expander on a noisy recording</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">Learn: the peak of every 50 ms window, silent ones too (down to -100 dB), and the onsets of the shared analysis (YIN pitch, voicing, transients, low and high shares, which also suggest the source). The floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets. Rules (tools/assisted_targets.json): threshold a share (per target) of the way from the floor to the hits, plus Threshold Trim, closing 4 dB under it; range per target times Amount, less when the hits stand under 12 dB over the floor; attack, release, hold and key high-pass per source, the release times the target&#x27;s factor; with a learned interval the hold is 15% of it (10-150 ms) and the release at most 60% of it. Gate: key (one-pole high-pass per channel) → peak envelope (4.5 ms fall) → open over the threshold, hold, then close → attack and release → Output. No AI: fixed rules, the same result every time. Zero latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Vocal Natural · Vocal Gentle · Vocal Tight · Podcast Voice · Audiobook ACX · Broadcast Voice · Radio Voice · Backing Vocals · Kick Tight · Kick Natural · Snare Tight · Snare Natural · Toms · Overheads Gentle · Modern Drums · Bass DI Cleanup · Electric Guitar Noise · Acoustic Guitar · Piano/Keys · Synth Pad Tail · Strings · Mix Noise Floor · Lo-Fi Breath · Fast Chop · Learn and Set Source</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/assisted-delay/"><b>Assisted Delay</b><small>Delay that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-reverb/"><b>Assisted Reverb</b><small>Reverb that sets itself from the track</small></a><a class="related-card" href="/plugins/resonance-suppressor/"><b>Resonance Suppressor</b><small>Dynamic Resonance Suppression</small></a><a class="related-card" href="/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-deesser/"><b>Assisted De-Esser</b><small>De-esser that finds the S and sets itself</small></a><a class="related-card" href="/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ that sets itself from the track</small></a></div>
+            <p class="page-more"><a href="/">All 182 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+</body>
+</html>
