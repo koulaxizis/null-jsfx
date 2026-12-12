@@ -34,7 +34,7 @@ Full palette with HEX, RGB and approximate CMYK is in `palettes/` (`.ase`, `.gpl
 
 - recolour, stretch, rotate, outline or add shadows or glows to the mark;
 - rebuild the wordmark in another font;
-- describe Waymark as released, beta or stable, or link to downloads: it is in design and has none yet;
+- describe Waymark as released, beta or stable, or link to downloads: it is in testing and has no stable release yet;
 - use the logos in a way that suggests the project endorses you or your product;
 - sell the logos or wallpapers, or products made mostly from them.
 
