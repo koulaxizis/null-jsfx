@@ -26,9 +26,15 @@ CHAINS='@@CHAINS@@'
 # the lines that start the remote's bridge with REAPER, for Scripts/__startup.lua (remote/startup.lua)
 STARTUP='@@STARTUP@@'
 
+# the sounds of Drum Kit and Sample Keys: the release's NULL-JSFX-Sounds.zip and its SHA-256
+# (empty for a build that is not a release), and the plugins that read them
+SOUNDS_URL='@@SOUNDS_URL@@'
+SOUNDS_SHA256='@@SOUNDS_SHA256@@'
+SOUND_PLUGINS='@@SOUND_PLUGINS@@'
+
 GROUP_KEYS='one-slider essentials advanced assisted instruments midi'
 FORMAT_KEYS='jsfx gfx vst3 clap'
-EXTRA_KEYS='chains rack remote fonts'
+EXTRA_KEYS='chains rack remote fonts sounds'
 
 case "$TARGET_OS" in
   macOS)
@@ -52,7 +58,7 @@ case "$TARGET_OS" in
     ;;
 esac
 
-FORMATS='' GROUPS_SEL='' PICKS='' EXTRAS=''
+FORMATS='' GROUPS_SEL='' PICKS='' EXTRAS='' SOUNDS_ZIP=''
 formats_set=0 plugins_set=0 extras_set=0 reaper_set=0
 yes=0 uninstall=0 force=0
 
@@ -83,7 +89,11 @@ remote only when asked for: --extras remote or --all).
   --groups LIST     one-slider, essentials, advanced, assisted, instruments, midi or all
   --plugins LIST    single plugins, e.g. --plugins tilt,delay,parametric-eq (see --list)
   --extras LIST     chains (REAPER FX chains), rack (Rack VST3/CLAP), remote (tablet
-                    remote for REAPER), fonts (Noto Sans for the GFX look), all or none
+                    remote for REAPER), fonts (Noto Sans for the GFX look), sounds (the
+                    kits and instruments of Drum Kit and Sample Keys, about 300 MB,
+                    downloaded), all or none
+  --sounds-zip FILE NULL-JSFX-Sounds.zip already downloaded (else the one next to this
+                    installer, else the download)
   --all             everything
   --reaper DIR      REAPER resource folder (default: $REAPER_DIR)
   --vst3-dir DIR    default: $VST3_DIR
@@ -129,6 +139,7 @@ while [ $# -gt 0 ]; do
     --clap-dir) need_arg "$@"; CLAP_DIR="$2"; shift ;;
     --lv2-dir)  need_arg "$@"; LV2_DIR="$2"; shift ;;
     --au-dir)   need_arg "$@"; AU_DIR="$2"; shift ;;
+    --sounds-zip) need_arg "$@"; SOUNDS_ZIP="$2"; shift ;;
     -y|--yes) yes=1 ;;
     --uninstall) uninstall=1 ;;
     --force) force=1 ;;
@@ -163,7 +174,8 @@ if [ "$uninstall" = 1 ]; then
   if [ -f "$STARTUP_NOTE" ]; then startup_out "$(cat "$STARTUP_NOTE")"; rm -f "$STARTUP_NOTE"; fi
   for d in "$REAPER_DIR/Effects/null_jsfx/gfx" "$REAPER_DIR/Effects/null_jsfx" \
            "$REAPER_DIR/FXChains/NULL JSFX" "$REAPER_DIR/FXChains/NULL JSFX GFX" \
-           "$VST3_DIR/NULL JSFX" "$CLAP_DIR/NULL JSFX" ${LV2_DIR:+"$LV2_DIR/NULL JSFX"}; do
+           "$VST3_DIR/NULL JSFX" "$CLAP_DIR/NULL JSFX" ${LV2_DIR:+"$LV2_DIR/NULL JSFX"} \
+           "$REAPER_DIR/Data/null_jsfx_kits" "$REAPER_DIR/Data/null_jsfx_keys"; do
     rmdir "$d" 2>/dev/null || true
   done
   rm -f "$MANIFEST" "$DATA_DIR/INSTALL.txt" "$DATA_DIR/Remote-INSTALL.txt" "$DATA_DIR/LICENSE.md" "$DATA_DIR/THIRD_PARTY_NOTICES.md"
@@ -367,19 +379,25 @@ for p in $PICKS; do
     die "unknown plugin: $p (see --list)"
 done
 
+# the sounds come by default when a plugin that reads them comes
+default_extras='chains rack fonts'
+for s in $SOUND_PLUGINS; do
+  if has "$SELECTED" "$s"; then default_extras='chains rack fonts sounds'; fi
+done
 if [ "$extras_set" = 0 ]; then
   if [ "$interactive" = 1 ]; then
-    EXTRAS="$(checklist "Extras" "Anything else?" "chains rack fonts" \
+    EXTRAS="$(checklist "Extras" "Anything else?" "$default_extras" \
       chains "FX chains for REAPER (installed when their plugins are)" \
       rack "Rack: up to 8 NULL JSFX effects in one VST3/CLAP" \
       remote "Tablet remote for REAPER (starts with REAPER; a few steps in REAPER)" \
-      fonts "Noto Sans font, for the exact look of the GFX versions")"
+      fonts "Noto Sans font, for the exact look of the GFX versions" \
+      sounds "Sounds for Drum Kit and Sample Keys (about 300 MB, downloaded)")"
   # the tablet remote opens REAPER to the network, so only when asked for
-  else EXTRAS='chains rack fonts'; fi
+  else EXTRAS="$default_extras"; fi
 fi
 [ "$EXTRAS" = all ] && EXTRAS="$EXTRA_KEYS"
 [ "$EXTRAS" = none ] && EXTRAS=''
-for e in $EXTRAS; do has "$EXTRA_KEYS" "$e" || die "unknown extra: $e (chains, rack, remote, fonts)"; done
+for e in $EXTRAS; do has "$EXTRA_KEYS" "$e" || die "unknown extra: $e (chains, rack, remote, fonts, sounds)"; done
 
 needs_reaper=0
 if has "$FORMATS" jsfx || has "$FORMATS" gfx || has "$EXTRAS" remote; then needs_reaper=1; fi
@@ -411,6 +429,8 @@ has "$FORMATS" lv2 && plan="$plan
   LV2:    $LV2_DIR/NULL JSFX"
 has "$FORMATS" au && plan="$plan
   AU:     $AU_DIR"
+has "$EXTRAS" sounds && plan="$plan
+  Sounds: $REAPER_DIR/Data (about 300 MB)"
 if [ -n "$gui" ]; then
   dialog question "$plan" || { say "Nothing installed."; exit 0; }
   # what the installer says from here goes in the last window
@@ -549,6 +569,71 @@ if has "$EXTRAS" fonts && has "$FORMATS" gfx; then
   for f in "$tmp/jsfx/fonts/"*.ttf; do put "$f" "$FONT_DIR/$(basename "$f")"; done
   [ "$TARGET_OS" = Linux ] && command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
 fi
+# the sounds of Drum Kit and Sample Keys (NULL-JSFX-Sounds.zip, about 300 MB, not inside this
+# file): from --sounds-zip, a zip next to this installer, or downloaded from the release, into
+# REAPER's Data folder, where the JSFX and the VST3/CLAP read them. If that fails, the plugins
+# stay installed and it says how to add the sounds later. The user's own kits and instruments
+# (user-01 to user-16) are never touched.
+sounds=0 sounds_warn=''
+# optional, and only for Drum Kit and Sample Keys: with neither picked now nor installed before,
+# the sounds are left out (nothing downloaded)
+sound_plugins=0
+for s in $SOUND_PLUGINS; do
+  if has "$SELECTED" "$s" || [ -e "$REAPER_DIR/Effects/null_jsfx/$s.jsfx" ] ||
+     [ -e "$VST3_DIR/NULL JSFX/null_jsfx_$s.vst3" ] || [ -e "$CLAP_DIR/NULL JSFX/null_jsfx_$s.clap" ]; then
+    sound_plugins=1
+  fi
+done
+if has "$EXTRAS" sounds && [ "$sound_plugins" = 0 ]; then
+  say "Sounds left out: they are only for Drum Kit and Sample Keys, and neither is installed."
+elif has "$EXTRAS" sounds; then
+  zip_file="$SOUNDS_ZIP"
+  here="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)/NULL-JSFX-Sounds.zip"
+  if [ -z "$zip_file" ] && [ -f "$here" ]; then zip_file="$here"; fi
+  if [ -z "$zip_file" ] && [ -n "$SOUNDS_URL" ]; then
+    zip_file="$tmp/NULL-JSFX-Sounds.zip"
+    say "Downloading the sounds of Drum Kit and Sample Keys (about 300 MB)..."
+    fetch() {
+      if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 3 -o "$zip_file" "$SOUNDS_URL"
+      elif command -v wget >/dev/null 2>&1; then wget -q -O "$zip_file" "$SOUNDS_URL"
+      else echo "no curl or wget" >&2; return 1; fi
+    }
+    if [ "$gui" = zenity ]; then
+      { if fetch 2> "$tmp/fetch.err"; then : > "$tmp/fetch.ok"; fi; echo 100; } |
+        zenity --progress --pulsate --auto-close --no-cancel --title="NULL JSFX $VERSION" --width=480 \
+          --text="Downloading the sounds of Drum Kit and Sample Keys (about 300 MB)..." 2>/dev/null || true
+      [ -f "$tmp/fetch.ok" ] || zip_file=''
+    elif ! fetch 2> "$tmp/fetch.err"; then zip_file=''; fi
+    [ -n "$zip_file" ] || sounds_warn="the download failed ($(head -n 1 "$tmp/fetch.err" 2>/dev/null))"
+  fi
+  if [ -z "$zip_file" ] && [ -z "$sounds_warn" ]; then
+    sounds_warn="no NULL-JSFX-Sounds.zip next to the installer, and this build has no release to download it from"
+  fi
+  if [ -n "$zip_file" ] && [ ! -f "$zip_file" ]; then sounds_warn="$zip_file not found"; zip_file=''; fi
+  if [ -n "$zip_file" ] && [ -n "$SOUNDS_SHA256" ]; then
+    if command -v sha256sum >/dev/null 2>&1; then sum="$(sha256sum "$zip_file" | cut -d' ' -f1)"
+    else sum="$(shasum -a 256 "$zip_file" | cut -d' ' -f1)"; fi
+    if [ "$sum" != "$SOUNDS_SHA256" ] && [ "$zip_file" = "$tmp/NULL-JSFX-Sounds.zip" ]; then
+      sounds_warn="the download does not match the release's checksum"; zip_file=''
+    fi
+  fi
+  if [ -n "$zip_file" ]; then
+    mkdir -p "$tmp/sounds"
+    if command -v unzip >/dev/null 2>&1; then unzip -qo "$zip_file" -d "$tmp/sounds" 2>/dev/null || true
+    elif command -v bsdtar >/dev/null 2>&1; then bsdtar -xf "$zip_file" -C "$tmp/sounds" 2>/dev/null || true
+    elif command -v python3 >/dev/null 2>&1; then python3 -I -m zipfile -e "$zip_file" "$tmp/sounds" 2>/dev/null || true
+    fi
+    for kind in null_jsfx_kits null_jsfx_keys; do
+      for f in "$tmp/sounds/NULL-JSFX-Sounds/Data/$kind/"*; do
+        [ -f "$f" ] || continue
+        case "$(basename "$f")" in [Uu][Ss][Ee][Rr]-*) continue ;; esac
+        put "$f" "$REAPER_DIR/Data/$kind/$(basename "$f")"
+        sounds=$((sounds + 1))
+      done
+    done
+    [ "$sounds" -gt 0 ] || sounds_warn="NULL-JSFX-Sounds.zip could not be unpacked (unzip missing?)"
+  fi
+fi
 cp "$tmp/jsfx/INSTALL.txt" "$DATA_DIR/INSTALL.txt"
 for notice in LICENSE.md THIRD_PARTY_NOTICES.md; do
   [ -f "$tmp/jsfx/$notice" ] && cp "$tmp/jsfx/$notice" "$DATA_DIR/$notice"
@@ -565,6 +650,12 @@ say ""
 if [ "$chains" -gt 0 ]; then say "Done: $installed files installed, $chains of them FX chains."
 else say "Done: $installed files installed."; fi
 if [ "$merged" -gt 0 ]; then say "Factory presets added next to your own in $merged preset files."; fi
+if [ "$sounds" -gt 0 ]; then say "Sounds of Drum Kit and Sample Keys: $sounds files in $REAPER_DIR/Data."; fi
+if [ -n "$sounds_warn" ]; then
+  say "The sounds of Drum Kit and Sample Keys were not installed: $sounds_warn."
+  say "  Add them later: run this again with --extras sounds (or --sounds-zip FILE), turn them on"
+  say "  in the NULL JSFX Hub, or download NULL-JSFX-Sounds.zip from https://nulljsfx.tech."
+fi
 if [ "$needs_reaper" = 1 ]; then
   say "REAPER: open the FX browser and press F5 (or restart REAPER) to see them."
 fi

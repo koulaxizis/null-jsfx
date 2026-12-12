@@ -31,6 +31,10 @@ pub struct Manifest {
 pub struct Record {
     pub version: String,
     pub paths: Vec<PathBuf>,
+    /// what was installed, where the release number doesn't say it: the sounds' id (catalog
+    /// `sounds.id`), so a release with the same sounds needs no update
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
 }
 
 fn key(id: &str, f: Format) -> String {
@@ -334,7 +338,8 @@ impl Hub {
         }
         for id in extras::ALL {
             let mut s = ItemState::default();
-            if let Some(r) = self.manifest.items.get(&format!("extra/{id}")) {
+            let record = self.manifest.items.get(&format!("extra/{id}"));
+            if let Some(r) = record {
                 s.installed = true;
                 s.version = Some(r.version.clone());
             } else {
@@ -343,11 +348,18 @@ impl Hub {
                     extras::CHAINS => t.reaper.join("FXChains/NULL JSFX").is_dir() || t.reaper.join("FXChains/NULL JSFX GFX").is_dir(),
                     extras::REMOTE => extras::remote_files(t).iter().all(|(d, _)| exists(d)),
                     extras::FONTS => extras::font_files(t).iter().all(|(d, _)| exists(d)),
+                    extras::SOUNDS => extras::sounds_found(t),
                     _ => false,
                 };
             }
             if s.installed {
-                s.outdated = s.version.as_deref().is_none_or(|v| compare_versions(v, &catalog.version) == Ordering::Less);
+                s.outdated = if id == extras::SOUNDS {
+                    // the sounds change only now and then: outdated when the release has other
+                    // ones than those installed (or when it is not known which ones are here)
+                    catalog.sounds.as_ref().is_some_and(|c| record.and_then(|r| r.content.as_deref()) != Some(c.id.as_str()))
+                } else {
+                    s.version.as_deref().is_none_or(|v| compare_versions(v, &catalog.version) == Ordering::Less)
+                };
                 state.outdated += s.outdated as usize;
             }
             state.extras.insert(id.to_string(), s);
@@ -370,6 +382,11 @@ impl Hub {
             if !extras::ALL.contains(&id.as_str()) {
                 return Err(format!("unknown extra {id}"));
             }
+        }
+        let sounds_add = req.extras.iter().any(|e| e == extras::SOUNDS);
+        let sounds_off = !sounds_add && req.extras_remove.iter().any(|e| e == extras::SOUNDS);
+        if sounds_add && catalog.sounds.is_none() {
+            return Err(format!("Release {} has no sounds for Drum Kit and Sample Keys", catalog.version));
         }
         // rolling back: plugins only, from one of the earlier releases with the same packages
         let release = match &req.from {
@@ -418,6 +435,13 @@ impl Hub {
             let os = if release == catalog.version { paths::native_key(&catalog.packages.native) } else { paths::os_name().to_string() };
             let name = catalog.packages.native.get(&os).ok_or_else(|| format!("This release has no VST3/CLAP package for {os}"))?;
             native = Some(self.package(catalog, &release, name, &want, &cache, progress)?);
+        }
+        // the sounds: only the zip's directory first (over range requests where the server
+        // allows them), then just the files that are missing or changed here
+        let mut sounds = None;
+        if sounds_add {
+            let file = &catalog.sounds.as_ref().unwrap().file;
+            sounds = Some(self.package(catalog, &release, file, &[], &cache, progress)?);
         }
         self.prune_cache(&cache);
 
@@ -521,6 +545,45 @@ impl Hub {
                 }
             }
         }
+        // Some(Some((files, id))): the sounds now in place; Some(None): turned off
+        let mut sounds_record: Option<Option<(Vec<PathBuf>, String)>> = None;
+        let had_sounds = self.manifest.items.get(&format!("extra/{}", extras::SOUNDS)).map(|r| r.paths.clone());
+        let data_dir = t.reaper.join("Data");
+        if let Some(pkg) = sounds.as_mut() {
+            let s = catalog.sounds.as_ref().unwrap();
+            let mut all = Vec::new();
+            let mut todo = Vec::new();
+            for (rel, crc, size) in pkg.files("Data") {
+                let Some(dest) = extras::sound_dest(&t, &rel) else { continue };
+                if !package::file_matches(&dest, crc, size) {
+                    todo.push((rel, dest.clone()));
+                }
+                all.push(dest);
+            }
+            if all.is_empty() {
+                return Err(format!("{} holds no sounds", s.file));
+            }
+            let verb = if matches!(pkg, Source::Remote(_)) { "Downloading" } else { "Unpacking" };
+            for (i, (rel, dest)) in todo.iter().enumerate() {
+                let name = dest.file_name().unwrap_or_default().to_string_lossy();
+                progress(Progress { stage: "unpack", text: format!("{verb} sounds: {name}"), done: i as u64, total: todo.len() as u64 });
+                n += 1;
+                stage(&mut ops, pkg, &format!("Data/{rel}"), dest.clone(), n)?;
+            }
+            // files of the sounds before that this release no longer has
+            for p in had_sounds.unwrap_or_default() {
+                if !all.contains(&p) {
+                    ops.push(Op::Remove { path: p, keep: Some(data_dir.clone()) });
+                }
+            }
+            sounds_record = Some(Some((all, s.id.clone())));
+        } else if sounds_off {
+            // only our files: the user's own kits and instruments (user-01..16) stay
+            for p in had_sounds.unwrap_or_else(|| extras::sound_files_here(&t)) {
+                ops.push(Op::Remove { path: p, keep: Some(data_dir.clone()) });
+            }
+            sounds_record = Some(None);
+        }
         for path in &plan.removes {
             // an emptied NULL JSFX chain folder goes too; REAPER's own folders stay
             let chains = t.reaper.join("FXChains");
@@ -572,12 +635,24 @@ impl Hub {
         for (id, paths) in &plan.records {
             match paths {
                 Some(p) => {
-                    self.manifest.items.insert(format!("extra/{id}"), Record { version: catalog.version.clone(), paths: p.clone() });
+                    self.manifest.items.insert(format!("extra/{id}"), Record { version: catalog.version.clone(), paths: p.clone(), content: None });
                 }
                 None => {
                     self.manifest.items.remove(&format!("extra/{id}"));
                 }
             }
+        }
+        match sounds_record {
+            Some(Some((paths, id))) => {
+                // a file that could not be copied leaves them outdated, so it comes next time
+                let complete = !paths.iter().any(|p| failed_paths.contains(p));
+                let content = complete.then_some(id);
+                self.manifest.items.insert(format!("extra/{}", extras::SOUNDS), Record { version: catalog.version.clone(), paths, content });
+            }
+            Some(None) => {
+                self.manifest.items.remove(&format!("extra/{}", extras::SOUNDS));
+            }
+            None => {}
         }
         let _ = self.save_manifest();
         if plan.fonts_changed {
@@ -749,7 +824,7 @@ impl Hub {
         for (id, f) in &req.install {
             let (dest, _) = paths::plugin_paths(&t, id, *f);
             if dest.exists() && !failed.contains(&dest) {
-                self.manifest.items.insert(key(id, *f), Record { version: release.to_string(), paths: vec![dest] });
+                self.manifest.items.insert(key(id, *f), Record { version: release.to_string(), paths: vec![dest], content: None });
                 if req.from.is_some() {
                     self.settings.held.insert(key(id, *f));
                 } else {
