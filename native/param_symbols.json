@@ -2572,7 +2572,7 @@
   },
   "room_tone": {
    "clap": "tech.nulljsfx.room_tone", "name": "Room Tone",
-   "states": [],
+   "states": ["roomtoneprofile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
     {"symbol": "threshold", "name": "Threshold", "min": -80, "max": -20, "def": -50, "int": true},
