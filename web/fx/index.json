@@ -2042,8 +2042,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 26,
-   "bytes": 163167
+   "sliders": 28,
+   "bytes": 171577
   },
   {
    "id": "assisted_deesser",
@@ -2057,7 +2057,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 143930
+   "bytes": 144015
   },
   {
    "id": "assisted_delay",
@@ -2070,8 +2070,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 24,
-   "bytes": 166535
+   "sliders": 26,
+   "bytes": 174871
   },
   {
    "id": "assisted_eq",
@@ -2084,8 +2084,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 38,
-   "bytes": 268100
+   "sliders": 40,
+   "bytes": 276668
   },
   {
    "id": "assisted_gate",
@@ -2099,7 +2099,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 138631
+   "bytes": 138724
   },
   {
    "id": "assisted_limiter",
@@ -2112,8 +2112,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 21,
-   "bytes": 127407
+   "sliders": 23,
+   "bytes": 135148
   },
   {
    "id": "assisted_reverb",
@@ -2126,8 +2126,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 24,
-   "bytes": 183227
+   "sliders": 26,
+   "bytes": 191642
   },
   {
    "id": "assisted_saturation",
@@ -2141,7 +2141,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 20,
-   "bytes": 131750
+   "bytes": 131841
   },
   {
    "id": "assisted_width",
@@ -2154,8 +2154,8 @@
    ],
    "ins": 4,
    "outs": 2,
-   "sliders": 25,
-   "bytes": 142632
+   "sliders": 27,
+   "bytes": 150596
   }
  ],
  "instruments": [

@@ -5,6 +5,13 @@
  */
 
 #include "NullPlugin.hpp"
+#include "NullMailbox.hpp"
+#include "AssistedRefFile.hpp"
+
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <utility>
 
 #include <atomic>
 #include "AssistedReverbDSP.hpp"
@@ -16,11 +23,12 @@ class PluginAssistedReverb : public NullMultiPlugin
 {
 public:
     PluginAssistedReverb()
-        : NullMultiPlugin(nullassistedreverb::kSliders, nullassistedreverb::kNumSliders)
+        : NullMultiPlugin(nullassistedreverb::kSliders, nullassistedreverb::kNumSliders, 1)
     {
         for (uint32_t i = 0; i < nullassistedreverb::kNumSliders; ++i)
             fDsp.s[i] = nullassistedreverb::sliderValue(i, value(i));
         fDsp.setSampleRate(getSampleRate());
+        fDsp.setReferenceFile(&fRefFile);
     }
 
 protected:
@@ -59,8 +67,39 @@ protected:
 
     void sampleRateChanged(double newSampleRate) override { fDsp.setSampleRate(newSampleRate); }
 
+    // (4.3) one state, "referencefile": the Reference File's path, which Learn Reference reads with
+    // Reference From on File. It is read here, off the audio thread, and handed to process()
+    // through the mailbox (AssistedRefFile.hpp)
+    void initState(uint32_t index, State& state) override
+    {
+        if (index != 0)
+            return;
+        state.hints = kStateIsFilenamePath;
+        state.key = "referencefile";
+        state.defaultValue = "";
+        state.label = "Reference File";
+        state.description = "WAV file Learn Reference learns from when Reference From is File";
+    }
+
+    void setState(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "referencefile") != 0)
+            return;
+        auto* f = new nullassisted::RefFile();
+        nullassisted::loadRefFile(value, *f);
+        std::lock_guard<std::mutex> lock(fRefLock);
+        fRefMail.post(f);
+    }
+
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
+        // (4.3) a new Reference File, swapped in between two Learn References
+        if (!fDsp.feeding())
+            if (nullassisted::RefFile* m = fRefMail.take())
+            {
+                std::swap(fRefFile, *m);
+                fRefMail.giveBack(m);
+            }
         if (fDirty.exchange(false, std::memory_order_acq_rel))
             fDsp.update();
         bool learned = fDsp.block();
@@ -89,6 +128,9 @@ protected:
     }
 
 private:
+    nullassisted::RefFile fRefFile; // the Reference File in use (audio thread)
+    nulljsfx::Mailbox<nullassisted::RefFile> fRefMail;
+    std::mutex fRefLock; // setState() may come from more than one thread
     std::atomic<bool> fDirty { false };
     nullassistedreverb::AssistedReverbProcessor fDsp;
 

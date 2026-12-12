@@ -5,10 +5,14 @@
  */
 
 #include "NullUI.hpp"
+#include "AssistedRefUI.hpp"
 #include "AssistedReverbDSP.hpp"
 #include "AssistedReverbSliders.hpp"
 
 START_NAMESPACE_DISTRHO
+
+// (4.3) the REF FILE cell (control 14) is drawn over its placeholder by NullAssistedUI
+static constexpr uint32_t kRefFileCell = 14, kRefFromParam = 24;
 
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
@@ -24,14 +28,16 @@ static const NullKnobsUI::Control kControls[] = {
     { 7, NullKnobsUI::kKnob, "OUTPUT", 1, -1, true },
     { 20, NullKnobsUI::kSelect, "LEARN REF", 2, -1, false },
     { 21, NullKnobsUI::kSelect, "USE REF", 2, -1, false },
+    { 24, NullKnobsUI::kSelect, "REF FROM", 2, -1, false }, // 4.3
+    { 0, NullKnobsUI::kSelect, "REF FILE", 2, -1, false }, // 4.3: drawn over (AssistedRefUI.hpp)
 };
 
-class UIAssistedReverb : public NullKnobsUI
+class UIAssistedReverb : public NullAssistedUI
 {
 public:
     UIAssistedReverb()
-        : NullKnobsUI({ "ASSISTED REVERB", "ASSISTED", 480, 140, nullptr, 3, nullassistedreverb::kSliders,
-                        nullassistedreverb::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
+        : NullAssistedUI({ "ASSISTED REVERB", "ASSISTED", 480, 140, nullptr, 3, nullassistedreverb::kSliders,
+                        nullassistedreverb::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), true }, kRefFileCell, kRefFromParam) {}
 
 protected:
     // When Learn finishes, the plugin moves Learn and the Learned sliders itself (as the JSFX

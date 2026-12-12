@@ -126,6 +126,7 @@ out_pin:Right
     al_lv = al_base; al_cr = al_lv + 320; al_lo = al_cr + 320; al_hi = al_lo + 320;
     al_f0s = al_hi + 320; al_hist = al_f0s + 320; al_buf = al_hist + 800; al_dif = al_buf + 1024;
     al_size = 5 * 320 + 800 + 1024 + 512;
+    al_rfh = -1; al_rfmax = 30; al_rfn = 65536;
     al_dec = max(1, ceil(srate / 12000));
     al_fsd = srate / al_dec;
     // the decimation low-pass (two RBJ stages, Q 0.7071), the 200 Hz low-pass and the 5 kHz high-pass
@@ -331,6 +332,7 @@ out_pin:Right
       : 3;
     al_src = f;
   );
+
   // END learn
 
   gt_lv = 1000;                // the window peaks (dB), 320 at most

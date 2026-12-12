@@ -48,6 +48,8 @@
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
+#include <unistd.h>
 #include <functional>
 #include <memory>
 #include <random>
@@ -858,6 +860,201 @@ static void test_saturation(const std::string& path)
     }
 }
 
+// ---- (4.3) Learn Reference from the Reference File ----------------------------------------------
+
+static ysfx_t* load_root(const std::string& path, const std::string& dataRoot, double sr)
+{
+    ysfx_config_t* cfg = ysfx_config_new();
+    ysfx_register_builtin_audio_formats(cfg);
+    ysfx_guess_file_roots(cfg, path.c_str());
+    ysfx_set_data_root(cfg, dataRoot.c_str());
+    ysfx_t* fx = ysfx_new(cfg);
+    ysfx_config_free(cfg);
+    if (!ysfx_load_file(fx, path.c_str(), 0) || !ysfx_compile(fx, ysfx_compile_no_gfx))
+    {
+        check(false, path + " compiles");
+        ysfx_free(fx);
+        return nullptr;
+    }
+    ysfx_set_sample_rate(fx, sr);
+    ysfx_set_block_size(fx, 512);
+    ysfx_init(fx);
+    return fx;
+}
+
+// a WAV file of `seconds` of gen at sr: 32-bit float or 16-bit PCM, stereo
+static void write_wav(const std::string& path, const Gen& gen, double sr, double seconds, bool f32)
+{
+    const uint32_t n = uint32_t(seconds * sr), bps = f32 ? 4 : 2, rate = uint32_t(sr);
+    std::FILE* f = std::fopen(path.c_str(), "wb");
+    if (!f)
+    {
+        check(false, "writes " + path);
+        return;
+    }
+    auto u32 = [f](uint32_t v) { unsigned char b[4] = { uint8_t(v), uint8_t(v >> 8), uint8_t(v >> 16), uint8_t(v >> 24) }; std::fwrite(b, 1, 4, f); };
+    auto u16 = [f](uint32_t v) { unsigned char b[2] = { uint8_t(v), uint8_t(v >> 8) }; std::fwrite(b, 1, 2, f); };
+    const uint32_t data = n * 2 * bps;
+    std::fwrite("RIFF", 1, 4, f); u32(36 + data); std::fwrite("WAVEfmt ", 1, 8, f);
+    u32(16); u16(f32 ? 3 : 1); u16(2); u32(rate); u32(rate * 2 * bps); u16(2 * bps); u16(8 * bps);
+    std::fwrite("data", 1, 4, f); u32(data);
+    for (uint32_t i = 0; i < n; ++i)
+    {
+        double a, b;
+        gen(i, a, b);
+        for (double v : { a, b })
+        {
+            if (f32)
+            {
+                const float x = float(v);
+                std::fwrite(&x, 4, 1, f);
+            }
+            else
+            {
+                const int16_t x = int16_t(std::lround(std::max(-1.0, std::min(32767.0 / 32768.0, v)) * 32768.0));
+                u16(uint16_t(x));
+            }
+        }
+    }
+    std::fclose(f);
+}
+
+// one 512-sample block of gen through fx (the track on 1/2, silence on 3/4)
+static void one_block(ysfx_t* fx, const Gen& gen, size_t pos)
+{
+    std::vector<double> l(512), r(512), z(512, 0.0), ol(512), orr(512);
+    for (uint32_t i = 0; i < 512; ++i)
+        gen(pos + i, l[i], r[i]);
+    const double* ins[4] = { l.data(), r.data(), z.data(), z.data() };
+    double* outs[2] = { ol.data(), orr.data() };
+    ysfx_process_double(fx, ins, outs, 4, 2, 512);
+}
+
+// The Reference File against pins 3/4 and the native DSP. root holds null_jsfx_reference/ with
+// a_ref48.wav (48 kHz float: the same samples the pins get) and b_ref44.wav (44.1 kHz 16-bit:
+// read through the linear resampling). L: Learn Reference, F: Reference From (the file slider is
+// F + 1), done: Reference Learned (all from 0).
+template <class Dsp>
+static void test_ref_file(const std::string& dir, const std::string& root, const std::string& plugin, int numValues,
+                          uint32_t L, uint32_t F, uint32_t done, const Gen& track, const Gen& reference, double tempo)
+{
+    const double sr = 48000;
+    const std::string plain = dir + "/" + plugin + ".jsfx";
+    // pins 3/4, as before
+    ysfx_t* pins = load(plain, sr);
+    if (!pins)
+        return;
+    if (tempo > 0)
+        set_tempo(pins, tempo);
+    ysfx_slider_set_value(pins, L, 1);
+    {
+        std::vector<double> l(512), r(512), l3(512), r3(512), ol(512), orr(512);
+        for (size_t pos = 0; pos < size_t(18 * sr); pos += 512)
+        {
+            for (uint32_t i = 0; i < 512; ++i)
+            {
+                double a, b;
+                track(pos + i, l[i], r[i]);
+                reference(pos + i, a, b);
+                l3[i] = float(a);
+                r3[i] = float(b);
+            }
+            const double* ins[4] = { l.data(), r.data(), l3.data(), r3.data() };
+            double* outs[2] = { ol.data(), orr.data() };
+            ysfx_process_double(pins, ins, outs, 4, 2, 512);
+        }
+    }
+    check(slider(pins, done) == 1 && slider(pins, L) == 0, plugin + ": Learn Reference on pins 3/4 finishes");
+    // the same reference from a_ref48.wav: learnt at once, in the block Learn Reference is turned on
+    for (const std::string& path : { plain, dir + "/gfx/" + plugin + "_gfx.jsfx" })
+    {
+        const std::string name = path.substr(path.find_last_of('/') + 1);
+        ysfx_t* fx = load_root(path, root, sr);
+        if (!fx)
+            continue;
+        if (tempo > 0)
+            set_tempo(fx, tempo);
+        ysfx_slider_set_value(fx, F, 1);
+        ysfx_slider_set_value(fx, F + 1, 0);
+        ysfx_slider_set_value(fx, L, 1);
+        one_block(fx, track, 0);
+        bool same = true;
+        std::string vals;
+        for (int i = 0; i < numValues; ++i)
+            if (uint32_t(i) != F && slider(fx, uint32_t(i)) != slider(pins, uint32_t(i)))
+            {
+                same = false;
+                vals += " slider" + std::to_string(i + 1) + " " + std::to_string(slider(fx, uint32_t(i))) + "/"
+                        + std::to_string(slider(pins, uint32_t(i)));
+            }
+        check(slider(fx, done) == 1 && slider(fx, L) == 0, name + ": Learn Reference from the Reference File finishes in one block");
+        check(same, name + ": the Reference File learns what the same reference on pins 3/4 learns" + vals);
+        ysfx_free(fx);
+    }
+    ysfx_free(pins);
+
+    // b_ref44.wav (resampled 44.1 -> 48 kHz): the JSFX at once, the native DSP over the blocks
+    ysfx_t* fx = load_root(plain, root, sr);
+    if (!fx)
+        return;
+    if (tempo > 0)
+        set_tempo(fx, tempo);
+    ysfx_slider_set_value(fx, F, 1);
+    ysfx_slider_set_value(fx, F + 1, 1);
+    ysfx_slider_set_value(fx, L, 1);
+    one_block(fx, track, 0);
+    auto dsp = std::make_unique<Dsp>();
+    for (int i = 0; i < numValues; ++i)
+        dsp->s[i] = i == int(L) || i == int(F) ? 1.0 : (i == int(done) ? 0.0 : dsp->s[i]);
+    dsp->setSampleRate(sr);
+    dsp->update();
+    nullassisted::RefFile file;
+    nullassisted::loadRefFile((root + "/null_jsfx_reference/b_ref44.wav").c_str(), file);
+    dsp->setReferenceFile(&file);
+    std::vector<float> fl(512), fr(512), nl(512), nr(512), z(512, 0.0f);
+    int blocks = 0;
+    for (size_t pos = 0; blocks < 1000 && (blocks == 0 || dsp->feeding()); pos += 512, ++blocks)
+    {
+        for (uint32_t i = 0; i < 512; ++i)
+        {
+            double a, b;
+            track(pos + i, a, b);
+            fl[i] = float(a);
+            fr[i] = float(b);
+        }
+        if constexpr (std::is_same_v<Dsp, nullassisteddelay::AssistedDelayProcessor>)
+            dsp->block(tempo > 0 ? tempo : 120.0);
+        else
+            dsp->block();
+        dsp->process(fl.data(), fr.data(), nl.data(), nr.data(), 512, z.data(), z.data());
+    }
+    bool same = true;
+    std::string vals;
+    for (int i = 0; i < numValues; ++i)
+        if (slider(fx, uint32_t(i)) != dsp->s[i])
+        {
+            same = false;
+            vals += " slider" + std::to_string(i + 1) + " " + std::to_string(slider(fx, uint32_t(i))) + "/" + std::to_string(dsp->s[i]);
+        }
+    check(slider(fx, done) == 1 && dsp->s[done] == 1 && dsp->s[L] == 0,
+          plugin + " vs native: Learn Reference from a 44.1 kHz file finishes (native after " + std::to_string(blocks) + " blocks)");
+    check(same, plugin + " vs native: the learnt reference matches" + vals);
+    ysfx_free(fx);
+
+    // c_short.wav (0.2 s): too short to learn from; Learn Reference gives up and goes Off
+    if ((fx = load_root(plain, root, sr)))
+    {
+        if (tempo > 0)
+            set_tempo(fx, tempo);
+        ysfx_slider_set_value(fx, F, 1);
+        ysfx_slider_set_value(fx, F + 1, 2);
+        ysfx_slider_set_value(fx, L, 1);
+        one_block(fx, track, 0);
+        check(slider(fx, L) == 0 && slider(fx, done) == 0, plugin + ": a 0.2 s Reference File is too short: Learn Reference gives up");
+        ysfx_free(fx);
+    }
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2)
@@ -1092,6 +1289,38 @@ int main(int argc, char** argv)
             std::fclose(fp);
             test_delay(dir + f);
         }
+    {
+        // (4.3) Learn Reference from the Reference File (a WAV in Data/null_jsfx_reference)
+        const std::string root = (std::filesystem::temp_directory_path() / ("null_assisted_ref_" + std::to_string(::getpid()))).string();
+        std::filesystem::create_directories(root + "/null_jsfx_reference");
+        auto dull = [](double f) { return -4.5 * std::log2(f / 1000) - (f > 3000 ? 9.0 : 0.0); };
+        auto bright = [](double f) { return -4.5 * std::log2(f / 1000) + (f > 3000 ? 6.0 : 0.0); };
+        auto refAt = [bright](double rate) {
+            const Gen bsp = spectrum(rate, bright, -24);
+            return Gen([bsp, rate](size_t n, double& l, double& r) {
+                double a, b, c, d;
+                bsp(n, a, b);
+                clicks(rate, n, c, d);
+                l = a + c;
+                r = b + d;
+            });
+        };
+        const Gen track = spectrum(48000, dull, -26);
+        const Gen ref48 = refAt(48000);
+        write_wav(root + "/null_jsfx_reference/a_ref48.wav", ref48, 48000, 17, true);
+        write_wav(root + "/null_jsfx_reference/b_ref44.wav", refAt(44100), 44100, 17, false);
+        write_wav(root + "/null_jsfx_reference/c_short.wav", refAt(44100), 44100, 0.2, false);
+        auto pink = [](double f) { return -4.5 * std::log2(f / 1000); };
+        test_ref_file<nullassistedeq::AssistedEqProcessor>(dir, root, "assisted_eq", nullassistedeq::kNumValues, 30, 38, 32, track, ref48, 0);
+        test_ref_file<nullassistedcomp::AssistedCompProcessor>(dir, root, "assisted_comp", nullassistedcomp::kNumValues, 21, 26, 23, track, ref48, 0);
+        test_ref_file<nullassistedreverb::AssistedReverbProcessor>(dir, root, "assisted_reverb", nullassistedreverb::kNumValues, 20, 24, 22, track, ref48, 0);
+        test_ref_file<nullassisteddelay::AssistedDelayProcessor>(dir, root, "assisted_delay", nullassisteddelay::kNumValues, 20, 24, 22, track, ref48, 100);
+        test_ref_file<nullassistedlimiter::AssistedLimiterProcessor>(dir, root, "assisted_limiter", nullassistedlimiter::kNumValues, 17, 21, 19,
+                                                                    spectrum(48000, pink, -30), ref48, 0);
+        test_ref_file<nullassistedwidth::AssistedWidthProcessor>(dir, root, "assisted_width", nullassistedwidth::kNumValues, 20, 25, 22,
+                                                                stereo_mix(48000, -36), ref48, 0);
+        std::filesystem::remove_all(root);
+    }
     std::printf("\n%d check(s) failed\n", g_fail);
     return g_fail ? 1 : 0;
 }
