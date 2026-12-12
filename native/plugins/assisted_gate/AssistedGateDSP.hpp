@@ -220,7 +220,7 @@ private:
     void finish()
     {
         using namespace nullassisted;
-        fLearn.finish();
+        fLearn.finish(int(s[1]));
         std::fill(fHist, fHist + 1000, 0.0);
         for (int i = 0; i < fNw; ++i)
             fHist[std::max(0, std::min(999, int(std::floor((fLv[i] + 100) * 10))))] += 1;

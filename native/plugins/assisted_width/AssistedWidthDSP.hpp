@@ -271,7 +271,7 @@ private:
             s[10] = sm(smd, mm);
             s[11] = sm(sh, mh);
             s[12] = ll > 0 && rr > 0 ? std::max(-1.0, std::min(1.0, std::floor(lr / std::sqrt(ll * rr) * 100 + 0.5) / 100)) : 1.0;
-            fLearn.finish();
+            fLearn.finish(int(s[1]));
             s[14] = fLearn.src;
             s[15] = std::floor(100 * fLearn.voiced + 0.5);
             s[16] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
