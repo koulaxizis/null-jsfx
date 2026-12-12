@@ -15,4 +15,4 @@
 
 **Επικοινωνία για τον Τύπο:** koulaxizis@glarolykoi.net
 
-**Σχετικά με το noxpress:** δωρεάν plugins WordPress με άδεια MIT από τον Χρήστο Κουλαξίζη, που στηρίζονται σε αγορές προϊόντων, εφάπαξ δωρεές και πληρωμένες υπηρεσίες, χωρίς να ξεκλειδώνουν τίποτα. Λογότυπα και wallpapers υπάρχουν στο media kit στο noxpress.tech.
+**Σχετικά με το noxpress:** δωρεάν plugins WordPress με άδεια MIT από τον Χρήστο Κουλαξίζη, που στηρίζονται μόνο σε αγορές προϊόντων των projects στο glarolykoi.net, χωρίς να ξεκλειδώνουν τίποτα. Λογότυπα και wallpapers υπάρχουν στο media kit στο noxpress.tech.
