@@ -3685,6 +3685,7 @@ const guides = {
     properties: 'An instrument: MIDI in, up to 8 outputs (stereo main plus three stereo groups), 32 voices (a 33rd hit takes the oldest, with a 2 ms fade). Every kit fills General MIDI keys 36 to 51 with velocity layers and round robin; the hi-hats choke each other. The kits are one stereo FLAC per kit plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0, CC-BY and MIT, credits in its CREDITS.md), read at their own rate with 4-point Hermite interpolation. Without the kit\'s files it is silent and the GFX version says so. All sound off (CC 120); every MIDI message goes on to the next plugin.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/drum_kit.png',
+    video: 'assets/video/drum_kit.mp4',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/drum-kit/'
   },
@@ -4112,6 +4113,7 @@ const guides = {
     properties: 'An instrument: MIDI in, stereo out, 64 voices (a 65th note takes the oldest, with a 2 ms fade). Every instrument maps recorded notes over the keyboard, each played from its nearest key with velocity layers and round robin, and honours the sustain pedal (CC 64), expression (CC 11), the mod wheel (CC 1, with Mod Wheel on Dynamics), reset all controllers (CC 121), all notes off (CC 123) and all sound off (CC 120). The sustained instruments (Strings, French Horn, Flute, Sax, Organ, Voice Ah) repeat a seamless loop for as long as a note sounds. The instruments are one stereo FLAC each plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0 and CC-BY, credits in its CREDITS.md: the Salamander Grand is by Alexander Holm, CC-BY 3.0), read at their own rate with 4-point Hermite interpolation. Without the instrument\'s files it is silent and the GFX version says so. Every MIDI message goes on to the next plugin.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/sample_keys.png',
+    video: 'assets/video/sample_keys.mp4',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/sample-keys/'
   },
