@@ -432,7 +432,7 @@ private:
             return;
         }
         // the shared analysis (since 4.3): the source it suggests, voicing and pitch
-        fLearn.finish();
+        fLearn.finish(int(s[1]));
         s[15] = fLearn.src;
         s[16] = std::floor(100 * fLearn.voiced + 0.5);
         s[17] = std::max(0.0, std::min(1000.0, std::floor(fLearn.f0 + 0.5)));
