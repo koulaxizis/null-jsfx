@@ -1,6 +1,6 @@
 {
  "format": 1,
- "suite": "4.2.2",
+ "suite": "4.3",
  "spec": "https://github.com/koulaxizis/null-jsfx/blob/main/web/STATE_FORMATS.md",
  "plugins": {
   "air": {"name":"Air","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Air","path":"null_jsfx/air.jsfx","gfx":"null_jsfx/gfx/air_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.air","reaper":"CLAP: Air (NULL JSFX)"},"vst3":{"file":"null_jsfx_air.vst3","reaper":"VST3: Air (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/air","states":[], "sliders": [

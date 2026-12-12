@@ -2,7 +2,7 @@ desc:NULL Ambi Encoder
 author: Christos Koulaxizis
 tags: ambisonics ambix foa first order encoder panner 360 vr immersive spatial azimuth elevation b-format
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:1<0,1,1{Mono,Stereo}>Input
 slider2:0<-180,180,1>Azimuth (deg)
