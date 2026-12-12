@@ -15,7 +15,7 @@ static const FactoryPreset kPresets[] = {
     { "Default", { 50.0f, 150.0f, 32000.0f, 12.0f, 20.0f, 100.0f, 0.0f } },
     { "Lo-Fi Drum Bus", { 70.0f, 120.0f, 26000.0f, 12.0f, 10.0f, 100.0f, 0.0f } },
     { "Dusty Keys", { 45.0f, 250.0f, 22000.0f, 10.0f, 45.0f, 100.0f, 0.0f } },
-    { "Pumping Beat", { 90.0f, 80.0f, 32000.0f, 14.0f, 0.0f, 100.0f, 0.0f } },
+    { "Pumping Beat", { 90.0f, 80.0f, 32000.0f, 14.0f, 0.0f, 100.0f, -5.0f } },
     { "SP Style Sampler", { 55.0f, 150.0f, 26040.0f, 12.0f, 15.0f, 100.0f, 0.0f } },
     { "Cassette Drift", { 35.0f, 300.0f, 48000.0f, 16.0f, 60.0f, 100.0f, 0.0f } },
     { "Crushed Loop", { 80.0f, 100.0f, 11000.0f, 8.0f, 20.0f, 100.0f, 0.0f } },

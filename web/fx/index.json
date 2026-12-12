@@ -741,7 +741,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 63740
+   "bytes": 63746
   },
   {
    "id": "limiter",
@@ -769,7 +769,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 52700
+   "bytes": 52706
   },
   {
    "id": "master_eq",
