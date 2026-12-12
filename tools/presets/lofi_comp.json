@@ -1,7 +1,7 @@
 [
   ["Lo-Fi Drum Bus", {"Squash": 70, "Release": 120, "Sample Rate": 26000, "Bits": 12, "Wow": 10}],
   ["Dusty Keys", {"Squash": 45, "Release": 250, "Sample Rate": 22000, "Bits": 10, "Wow": 45}],
-  ["Pumping Beat", {"Squash": 90, "Release": 80, "Sample Rate": 32000, "Bits": 14, "Wow": 0}],
+  ["Pumping Beat", {"Squash": 90, "Release": 80, "Sample Rate": 32000, "Bits": 14, "Wow": 0, "Output": -5}],
   ["SP Style Sampler", {"Squash": 55, "Release": 150, "Sample Rate": 26040, "Bits": 12, "Wow": 15}],
   ["Cassette Drift", {"Squash": 35, "Release": 300, "Sample Rate": 48000, "Bits": 16, "Wow": 60}],
   ["Crushed Loop", {"Squash": 80, "Release": 100, "Sample Rate": 11000, "Bits": 8, "Wow": 20}],

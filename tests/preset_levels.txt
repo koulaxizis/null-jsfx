@@ -14,6 +14,7 @@ deesser 200 Sibilance Listen
 resonance_suppressor 32 Delta Audition
 room_tone 200 Listen to the Fill
 transient_split 21 Only Body
+hit_layer 8 Layer Only
 
 # Presets where the drop is the sound itself (a band-pass telephone, a high-pass build, a ducked
 # bed) and the plugin has no output control, or not enough of one, to make it up. Every other
