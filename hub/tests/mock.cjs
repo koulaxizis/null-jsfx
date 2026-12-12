@@ -10,6 +10,8 @@ function mock(catalog) {
   const state = {};
   for (const p of catalog.plugins) state[p.id] = Object.fromEntries(p.formats.map((f) => [f, { installed: false, version: null, outdated: false }]));
   state.tilt.jsfx = { installed: true, version: '2.1', outdated: true };
+  // the Hub adds the Sounds package to the extras (Catalog::parse)
+  if (catalog.sounds && !catalog.extras.some((x) => x.id === 'sounds')) catalog.extras.push({ id: 'sounds', name: catalog.sounds.name, desc: catalog.sounds.desc, formats: [] });
   const extras = Object.fromEntries(catalog.extras.map((x) => [x.id, { installed: false, version: null, outdated: false }]));
   extras.chains = { installed: true, version: null, outdated: true }; // from the installer
   const settings = { targets: { reaper: '/home/me/.config/REAPER', vst3: '/home/me/.vst3', clap: '/home/me/.clap', fonts: '/home/me/.local/share/fonts' }, formats: all, check_updates: true, notify: true, autostart: false, new_ids: ['tape'], notified: null, last_check: 0, held: [], language: '' };

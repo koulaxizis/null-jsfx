@@ -1,6 +1,7 @@
 #!/bin/bash
 # Removes what the NULL JSFX macOS installer put on this computer (double-click it in Finder).
-# The lines it added to REAPER's Scripts/__startup.lua go. The factory presets added to preset
+# The lines it added to REAPER's Scripts/__startup.lua go, and so do the sounds of Drum Kit and
+# Sample Keys it put in REAPER's Data folder (your own User kits and instruments stay). The factory presets added to preset
 # files you already had stay; your own presets stay too, and so does the Noto Sans font (you may
 # have had it before, other apps may use it).
 # The NULL JSFX Hub can do the same (Settings > Uninstall) and more.
@@ -17,6 +18,7 @@ while IFS= read -r rel; do
 done < <(cat "$N/receipts/"*.txt | sort -u)
 A="$HOME/Library/Application Support/REAPER"
 for d in "$A/Effects/null_jsfx/gfx" "$A/Effects/null_jsfx" "$A/FXChains/NULL JSFX" "$A/FXChains/NULL JSFX GFX" \
+         "$A/Data/null_jsfx_kits" "$A/Data/null_jsfx_keys" \
          "$HOME/Library/Audio/Plug-Ins/VST3/NULL JSFX" "$HOME/Library/Audio/Plug-Ins/CLAP/NULL JSFX"; do
   rmdir "$d" 2>/dev/null || true
 done
