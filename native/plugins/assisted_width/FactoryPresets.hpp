@@ -8,37 +8,37 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[25];
+    float values[26];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Mix Natural", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Mix Wide", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Mix Airy", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Mix Tight", { 0.0f, 4.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Mono Low End Higher", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Streaming Master", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Broadcast Safe", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Radio Narrow", { 0.0f, 4.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Podcast Mono", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Lo-Fi Narrow", { 0.0f, 4.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Vintage Width", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Lead Vocal Focus", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Backing Vocals Wide", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Drum Bus", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 16.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Overheads Wide", { 0.0f, 1.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 15.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Bass Mono", { 0.0f, 2.0f, 3.0f, 150.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "808 Mono", { 0.0f, 2.0f, 3.0f, 150.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 19.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Pad Wide", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 1.0f, 9.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Acoustic Guitar", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Piano/Keys", { 0.0f, 3.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Strings Wide", { 0.0f, 3.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 11.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
-    { "Match a Reference", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -9.0f, -6.0f } },
-    { "Learn and Set Source", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 1.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f } },
+    { "Default", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Mix Natural", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Mix Wide", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Mix Airy", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Mix Tight", { 0.0f, 4.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Mono Low End Higher", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Streaming Master", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Broadcast Safe", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Radio Narrow", { 0.0f, 4.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Podcast Mono", { 0.0f, 0.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Lo-Fi Narrow", { 0.0f, 4.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Vintage Width", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Lead Vocal Focus", { 0.0f, 0.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Backing Vocals Wide", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Drum Bus", { 0.0f, 1.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 16.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Overheads Wide", { 0.0f, 1.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 15.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Bass Mono", { 0.0f, 2.0f, 3.0f, 150.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "808 Mono", { 0.0f, 2.0f, 3.0f, 150.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 19.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Pad Wide", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 1.0f, 9.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Acoustic Guitar", { 0.0f, 3.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Piano/Keys", { 0.0f, 3.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Strings Wide", { 0.0f, 3.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 11.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Match a Reference", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
+    { "Learn and Set Source", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -20.0f, -12.0f, -9.0f, 0.7f, 1.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -9.0f, -6.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 25;
+static constexpr uint32_t kNumValues = 26;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -63,11 +63,12 @@ static const char* const kHints[] = {
     "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)",
     "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast",
     "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit",
-    "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns how",
+    "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference",
     "On: aim at the reference's width instead of the target's. Off: the reference is kept but not used",
     "Hidden: whether Learn Reference has run. Saved with the project",
     "Hidden: the reference's side-to-mid ratio of the mids, in dB",
     "Hidden: the reference's side-to-mid ratio of the highs, in dB",
+    "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -100,6 +101,7 @@ static const DiceParam kDice[] = {
     { 22, 0.0f, 1.0f, 1.0f, false },
     { 23, -60.0f, 12.0f, 0.1f, false },
     { 24, -60.0f, 12.0f, 0.1f, false },
+    { 25, 0.0f, 1.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

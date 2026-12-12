@@ -5,6 +5,13 @@
  */
 
 #include "NullPlugin.hpp"
+#include "NullMailbox.hpp"
+#include "AssistedRefFile.hpp"
+
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <utility>
 #include "AssistedLimiterDSP.hpp"
 #include "AssistedLimiterSliders.hpp"
 
@@ -14,11 +21,12 @@ class PluginAssistedLimiter : public NullMultiPlugin
 {
 public:
     PluginAssistedLimiter()
-        : NullMultiPlugin(nullassistedlimiter::kSliders, nullassistedlimiter::kNumSliders)
+        : NullMultiPlugin(nullassistedlimiter::kSliders, nullassistedlimiter::kNumSliders, 1)
     {
         for (uint32_t i = 0; i < nullassistedlimiter::kNumSliders; ++i)
             fDsp.s[i] = nullassistedlimiter::sliderValue(i, value(i));
         fDsp.setSampleRate(getSampleRate());
+        fDsp.setReferenceFile(&fRefFile);
         setLatency(uint32_t(fDsp.latency()));
     }
 
@@ -64,8 +72,39 @@ protected:
         setLatency(uint32_t(fDsp.latency()));
     }
 
+    // (4.3) one state, "referencefile": the Reference File's path, which Learn Reference reads with
+    // Reference From on File. It is read here, off the audio thread, and handed to process()
+    // through the mailbox (AssistedRefFile.hpp)
+    void initState(uint32_t index, State& state) override
+    {
+        if (index != 0)
+            return;
+        state.hints = kStateIsFilenamePath;
+        state.key = "referencefile";
+        state.defaultValue = "";
+        state.label = "Reference File";
+        state.description = "WAV file Learn Reference learns from when Reference From is File";
+    }
+
+    void setState(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "referencefile") != 0)
+            return;
+        auto* f = new nullassisted::RefFile();
+        nullassisted::loadRefFile(value, *f);
+        std::lock_guard<std::mutex> lock(fRefLock);
+        fRefMail.post(f);
+    }
+
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
+        // (4.3) a new Reference File, swapped in between two Learn References
+        if (!fDsp.feeding())
+            if (nullassisted::RefFile* m = fRefMail.take())
+            {
+                std::swap(fRefFile, *m);
+                fRefMail.giveBack(m);
+            }
         bool learned = fDsp.block();
         learned = fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames,
 #if DISTRHO_PLUGIN_NUM_INPUTS > 2
@@ -93,6 +132,9 @@ protected:
     }
 
 private:
+    nullassisted::RefFile fRefFile; // the Reference File in use (audio thread)
+    nulljsfx::Mailbox<nullassisted::RefFile> fRefMail;
+    std::mutex fRefLock; // setState() may come from more than one thread
     nullassistedlimiter::AssistedLimiterProcessor fDsp;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginAssistedLimiter)

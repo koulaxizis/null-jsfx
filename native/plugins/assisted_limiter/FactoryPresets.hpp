@@ -8,34 +8,34 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[21];
+    float values[22];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Streaming Master", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Apple Music Master", { 0.0f, 4.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Club Master", { 0.0f, 4.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "CD Master", { 0.0f, 4.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Broadcast Mix", { 0.0f, 4.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Gentle Streaming", { 0.0f, 4.0f, 0.0f, 70.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Loud Streaming", { 0.0f, 4.0f, 0.0f, 100.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Safe Ceiling", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Podcast Voice", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Podcast Mix", { 0.0f, 4.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Audiobook ACX", { 0.0f, 0.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Broadcast Voice", { 0.0f, 0.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Vocal Stem", { 0.0f, 0.0f, 0.0f, 100.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Drum Bus", { 0.0f, 1.0f, 0.0f, 100.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 16.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Bass Stem", { 0.0f, 2.0f, 0.0f, 100.0f, -6.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Instrument Bus", { 0.0f, 3.0f, 0.0f, 100.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Fast Release", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Slow Release", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
-    { "Match a Reference", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -14.0f } },
-    { "Learn and Set Source", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 1.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f } },
+    { "Default", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Streaming Master", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Apple Music Master", { 0.0f, 4.0f, 1.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Club Master", { 0.0f, 4.0f, 4.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "CD Master", { 0.0f, 4.0f, 5.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Broadcast Mix", { 0.0f, 4.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Gentle Streaming", { 0.0f, 4.0f, 0.0f, 70.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Loud Streaming", { 0.0f, 4.0f, 0.0f, 100.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Safe Ceiling", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Podcast Voice", { 0.0f, 0.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Podcast Mix", { 0.0f, 4.0f, 2.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Audiobook ACX", { 0.0f, 0.0f, 6.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Broadcast Voice", { 0.0f, 0.0f, 3.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Vocal Stem", { 0.0f, 0.0f, 0.0f, 100.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Drum Bus", { 0.0f, 1.0f, 0.0f, 100.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 16.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Bass Stem", { 0.0f, 2.0f, 0.0f, 100.0f, -6.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Instrument Bus", { 0.0f, 3.0f, 0.0f, 100.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Fast Release", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Slow Release", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
+    { "Match a Reference", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 0.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -14.0f, 0.0f } },
+    { "Learn and Set Source", { 0.0f, 4.0f, 0.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -23.0f, -6.0f, 1.0f, 4.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -14.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 21;
+static constexpr uint32_t kNumValues = 22;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -57,10 +57,11 @@ static const char* const kHints[] = {
     "Hidden: the median pitch Learn heard (0 = none)",
     "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)",
     "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit",
-    "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the",
+    "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP), or set Reference",
     "On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used",
     "Hidden: whether Learn Reference has run. Saved with the project",
     "Hidden: the reference's integrated loudness",
+    "Since 4.3, where Learn Reference listens: Input 3/4 (the reference plays into pins 3/4) or File (it reads",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -89,6 +90,7 @@ static const DiceParam kDice[] = {
     { 18, 0.0f, 1.0f, 1.0f, false },
     { 19, 0.0f, 1.0f, 1.0f, false },
     { 20, -70.0f, 0.0f, 0.1f, false },
+    { 21, 0.0f, 1.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

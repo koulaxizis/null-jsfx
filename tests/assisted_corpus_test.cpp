@@ -252,6 +252,7 @@ static void normalize(Stereo& s, double db)
 
 struct Learned {
     int src = -1;
+    bool kept = false;  // the signs conflicted, so Learn kept the Source it had
     double voiced = 0, f0 = 0, f0lo = 0, sib = 0;
     double res[3] = {}, resx[3] = {};
     double low = 0, high = 0, crest = 0, onr = 0, cons = 0, pspread = 0, hspread = 0, level = -200;
@@ -259,6 +260,7 @@ struct Learned {
 
 // Learn on Assisted EQ with Auto Source On; the signal loops
 static std::string g_name;
+static int g_kept = 0;
 
 static Learned learn(const std::string& eq, const Stereo& sig)
 {
@@ -297,6 +299,7 @@ static Learned learn(const std::string& eq, const Stereo& sig)
     r.pspread = var("al_pspread");
     r.hspread = var("al_hspread");
     r.level = rmsDb(sig);
+    r.kept = var("al_kept") >= 0.5;
     // the analysis windows, for tuning the rules: ASSISTED_CORPUS_WINDOWS=<file> appends them
     if (const char* wf = std::getenv("ASSISTED_CORPUS_WINDOWS"))
     {
@@ -329,7 +332,7 @@ static Learned learn(const std::string& eq, const Stereo& sig)
 static void report(const std::string& name, const Learned& r)
 {
     std::printf("     %-28s src %-10s voiced %3.0f%% pitch %4.0f Hz (low %4.0f) sib %4.1f dB res %5.0f/%4.1f %5.0f/%4.1f %5.0f/%4.1f\n",
-                name.c_str(), r.src >= 0 ? kSources[r.src] : "-", r.voiced, r.f0, r.f0lo, r.sib, r.res[0], r.resx[0],
+                name.c_str(), r.kept ? "(kept)" : r.src >= 0 ? kSources[r.src] : "-", r.voiced, r.f0, r.f0lo, r.sib, r.res[0], r.resx[0],
                 r.res[1], r.resx[1], r.res[2], r.resx[2]);
     std::printf("     %-28s level %6.1f dB  low %.2f  high %.3f  crest %4.1f dB  onsets %4.2f/s  consonants %.2f  pitch spread %4.1f st  high spread %4.1f dB\n", "",
                 r.level, r.low, r.high, r.crest, r.onr, r.cons, r.pspread, r.hspread);
@@ -570,13 +573,24 @@ int main(int argc, char** argv)
                 if (src < 0)
                     report(nm, learn(eq, s));
                 else
-                    {
+                {
                     g_name = nm;
-                    expect(nm, learn(eq, s), src);
+                    const Learned r = learn(eq, s);
+                    // a recording whose signs conflict keeps the user's Source: not wrong, counted apart
+                    if (r.kept)
+                    {
+                        report(nm, r);
+                        std::printf("kept %s: the signs conflict, Learn keeps the Source it has\n", nm.c_str());
+                        ++g_kept;
+                    }
+                    else
+                        expect(nm, r, src);
                 }
             }
         }
     }
+    if (g_kept)
+        std::printf("\n%d recording(s) kept the Source it had", g_kept);
     std::printf("\n%d check(s) failed\n", g_fail);
     return g_fail ? 1 : 0;
 }

@@ -113,7 +113,7 @@
   },
   "assisted_comp": {
    "clap": "tech.nulljsfx.assisted_comp", "name": "Assisted Comp",
-   "states": [],
+   "states": ["referencefile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
@@ -140,7 +140,8 @@
     {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
     {"symbol": "reference_crest", "name": "Reference Crest", "min": 0, "max": 30, "def": 12},
-    {"symbol": "reference_loudness", "name": "Reference Loudness", "min": -70, "max": 0, "def": -23}
+    {"symbol": "reference_loudness", "name": "Reference Loudness", "min": -70, "max": 0, "def": -23},
+    {"symbol": "reference_from", "name": "Reference From", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Input 3/4", "File"]}
    ]
   },
   "assisted_deesser": {
@@ -170,7 +171,7 @@
   },
   "assisted_delay": {
    "clap": "tech.nulljsfx.assisted_delay", "name": "Assisted Delay",
-   "states": [],
+   "states": ["referencefile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
@@ -195,12 +196,13 @@
     {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
-    {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18}
+    {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18},
+    {"symbol": "reference_from", "name": "Reference From", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Input 3/4", "File"]}
    ]
   },
   "assisted_eq": {
    "clap": "tech.nulljsfx.assisted_eq", "name": "Assisted EQ",
-   "states": [],
+   "states": ["referencefile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
@@ -239,7 +241,8 @@
     {"symbol": "reference_mud", "name": "Reference Mud", "min": -24, "max": 24, "def": 0},
     {"symbol": "reference_honk", "name": "Reference Honk", "min": -24, "max": 24, "def": 0},
     {"symbol": "reference_presence", "name": "Reference Presence", "min": -24, "max": 24, "def": 0},
-    {"symbol": "reference_air", "name": "Reference Air", "min": -24, "max": 24, "def": 0}
+    {"symbol": "reference_air", "name": "Reference Air", "min": -24, "max": 24, "def": 0},
+    {"symbol": "reference_from", "name": "Reference From", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Input 3/4", "File"]}
    ]
   },
   "assisted_gate": {
@@ -269,7 +272,7 @@
   },
   "assisted_limiter": {
    "clap": "tech.nulljsfx.assisted_limiter", "name": "Assisted Limiter",
-   "states": [],
+   "states": ["referencefile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 4, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
@@ -291,12 +294,13 @@
     {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
-    {"symbol": "reference_loudness", "name": "Reference Loudness", "min": -70, "max": 0, "def": -14}
+    {"symbol": "reference_loudness", "name": "Reference Loudness", "min": -70, "max": 0, "def": -14},
+    {"symbol": "reference_from", "name": "Reference From", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Input 3/4", "File"]}
    ]
   },
   "assisted_reverb": {
    "clap": "tech.nulljsfx.assisted_reverb", "name": "Assisted Reverb",
-   "states": [],
+   "states": ["referencefile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
@@ -321,7 +325,8 @@
     {"symbol": "learn_reference", "name": "Learn Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
-    {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18}
+    {"symbol": "reference_bright", "name": "Reference Bright", "min": -60, "max": 0, "def": -18},
+    {"symbol": "reference_from", "name": "Reference From", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Input 3/4", "File"]}
    ]
   },
   "assisted_saturation": {
@@ -352,7 +357,7 @@
   },
   "assisted_width": {
    "clap": "tech.nulljsfx.assisted_width", "name": "Assisted Width",
-   "states": [],
+   "states": ["referencefile"],
    "params": [
     {"symbol": "learn", "name": "Learn", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "source", "name": "Source", "min": 0, "max": 4, "def": 4, "int": true, "enums": ["Vocal", "Drums", "Bass", "Instrument", "Mix"]},
@@ -378,7 +383,8 @@
     {"symbol": "use_reference", "name": "Use Reference", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "reference_learned", "name": "Reference Learned", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["No", "Yes"]},
     {"symbol": "reference_mid", "name": "Reference Mid", "min": -60, "max": 12, "def": -9},
-    {"symbol": "reference_high", "name": "Reference High", "min": -60, "max": 12, "def": -6}
+    {"symbol": "reference_high", "name": "Reference High", "min": -60, "max": 12, "def": -6},
+    {"symbol": "reference_from", "name": "Reference From", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Input 3/4", "File"]}
    ]
   },
   "auto_leveler": {

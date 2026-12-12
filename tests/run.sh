@@ -56,7 +56,7 @@ fi
 
 # the Assisted test also compiles the native DSP headers it compares against
 assisted_src=("$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/assisted_*/Assisted*DSP.hpp "$root/native/common/AssistedTargets.hpp" \
-  "$root/native/common/AssistedLearn.hpp")
+  "$root/native/common/AssistedLearn.hpp" "$root/native/common/AssistedRefFile.hpp" "$root/native/common/NullWavFiles.hpp")
 assisted_new=0
 [ -x "$build/assisted_test" ] || assisted_new=1
 for f in "${assisted_src[@]}"; do [ "$f" -nt "$build/assisted_test" ] && assisted_new=1; done
