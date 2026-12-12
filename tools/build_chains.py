@@ -246,12 +246,30 @@ CHAINS = [
         ("chorus", {"Rate": 0.5, "Depth": 4, "Mix": 30}),
         ("reverb", {"Room Size": 70, "Decay": 60, "Mix": 25}),
     ]),
+    # first-order Ambisonics (B33): the track carries AmbiX on channels 1-4; Ambi Binaural writes
+    # Left and Right on 1/2 (3/4 keep Z and X, which a stereo parent leaves out)
+    ("Ambisonics Headphones", [
+        ("ambi_encoder", {}, ([0, 1], [0, 1, 2, 3])),
+        ("ambi_rotator", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
+        ("ambi_binaural", {}, ([0, 1, 2, 3], [0, 1])),
+    ]),
+    ("Ambisonics 7.1.4", [
+        ("ambi_encoder", {}, ([0, 1], [0, 1, 2, 3])),
+        ("ambi_rotator", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
+        ("ambi_decoder", {"Layout": "7.1.4"}, ([0, 1, 2, 3], list(range(12)))),
+    ]),
+    ("A-Format to Headphones", [
+        ("ambi_mic", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
+        ("ambi_rotator", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
+        ("ambi_binaural", {}, ([0, 1, 2, 3], [0, 1])),
+    ]),
 ]
 
 # chains whose plugins the Rack does not have (MIDI, instruments, more than two channels):
 # REAPER chains only, no Rack preset
 REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp Pluck", "Chord Pad",
-               "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam"}
+               "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam",
+               "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones"}
 
 
 # The Rack's own presets: what a REAPER chain cannot do. A slot is (module, {slider: value}) plus

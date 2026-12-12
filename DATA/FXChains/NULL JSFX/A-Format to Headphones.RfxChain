@@ -1,0 +1,30 @@
+REQUIRED_CHANNELS 4
+BYPASS 0 0
+<JS null_jsfx/ambi_mic.jsfx ""
+  0 50 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+<JS_PINMAP
+  6AMAACwAAADoAwAABAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAAAAAAACwAAADoAwAABAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAA
+  AAAAAA==
+>
+FXID {A140422B-641B-5DED-BA54-1645AC669DB7}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/ambi_rotator.jsfx ""
+  0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+<JS_PINMAP
+  6AMAACwAAADoAwAABAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAAAAAAACwAAADoAwAABAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAA
+  AAAAAA==
+>
+FXID {E9C32C0F-373D-5E1E-BBAE-CB05AAD6D06E}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/ambi_binaural.jsfx ""
+  1 17.5 20 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+<JS_PINMAP
+  6AMAACwAAADoAwAABAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAAAAAAABwAAADoAwAABAAAAAIAAAABAAAAAAAAAAIAAAAAAAAA
+>
+FXID {B1D8568F-3812-59C8-9AE0-1D1FC31E7241}
+WAK 0 0

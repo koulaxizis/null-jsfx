@@ -2,7 +2,7 @@ desc:NULL Assisted Width GFX
 author: Christos Koulaxizis
 tags: stereo width imager widener mid side mono bass assisted learn assistant auto mix master reference gui
 //category: Assisted
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

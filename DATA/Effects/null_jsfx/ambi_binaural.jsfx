@@ -2,7 +2,7 @@ desc:NULL Ambi Binaural
 author: Christos Koulaxizis
 tags: ambisonics ambix foa first order decoder binaural headphones 360 vr immersive spatial head shadow
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:1<0,1,1{Basic,max-rE}>Decoder
 slider2:17.5<14,20,0.1>Head Size (cm)
