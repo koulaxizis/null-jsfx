@@ -7,7 +7,7 @@
 - **NULL JSFX** (nulljsfx.tech): 184 plugins ήχου για το REAPER και κάθε DAW, ως JSFX, GFX JSFX, VST3, CLAP, LV2 και modules για το Rack, με presets, αλυσίδες εφέ και εφαρμογή Hub.
 - **orOS** (useoros.online): ένα στατικό λειτουργικό σύστημα στον browser με 140 εφαρμογές, που δουλεύει χωρίς σύνδεση, σέβεται την ιδιωτικότητα και εγκαθίσταται σε Windows, Linux, Android και USB stick.
 - **noxpress** (noxpress.tech): 49 plugins για WordPress και WooCommerce, για καταστήματα και εκδότες, με ένα hub και υπογεγραμμένες ενημερώσεις.
-- **Waymark** (waymarked.site): ελαφριά, portable εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια, που τρέχουν τοπικά και offline μέσα από το δίκτυο του χώρου. Σε σχεδιασμό, χωρίς έκδοση ακόμη· πρώτο εργαλείο το Waymark Remote.
+- **Waymark** (waymarked.site): ελαφριά, portable εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια, που τρέχουν τοπικά και offline μέσα από το δίκτυο του χώρου. Σε δοκιμές, χωρίς σταθερή έκδοση ακόμη· πρώτο εργαλείο το Waymark Remote.
 
 Και τα τέσσερα έχουν άδεια MIT, αναπτύσσονται ανοιχτά στο GitHub (github.com/koulaxizis) και είναι διαθέσιμα στα αγγλικά και στα ελληνικά.
 
