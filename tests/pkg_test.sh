@@ -158,8 +158,13 @@ if [ -z "$pkg" ] && command -v zip >/dev/null 2>&1; then
   mkdir -p "$h/$R/Data/null_jsfx_kits"
   echo mine > "$h/$R/Data/null_jsfx_kits/user-02.flac"
   export NULL_JSFX_SOUNDS_ZIP="$work/NULL-JSFX-Sounds.zip"
+  # picked without Drum Kit or Sample Keys: nothing comes
   install "$h" sounds
-  install "$h" sounds
+  [ ! -e "$h/$R/Data/null_jsfx_kits/swirly.flac" ] || fail "sounds: installed without Drum Kit or Sample Keys"
+  echo "ok   sounds: none without Drum Kit or Sample Keys"
+  uninstall "$h"
+  install "$h" jsfx.instruments sounds
+  install "$h" jsfx.instruments sounds
   unset NULL_JSFX_SOUNDS_ZIP
   expect "sounds: kits (with the user's)" "$(count "$h/$R/Data/null_jsfx_kits" '*.*')" 3
   expect "sounds: keys" "$(count "$h/$R/Data/null_jsfx_keys" '*.*')" 1

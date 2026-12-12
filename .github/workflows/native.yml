@@ -225,6 +225,11 @@ jobs:
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           mkdir -p "$out/Remote"
           cp -R remote/reaper_www_root remote/Scripts remote/INSTALL.txt remote/bitwig remote/ableton remote/cubase remote/flstudio "$out/Remote/"
+          # the sounds of Drum Kit and Sample Keys are a download of their own (NULL-JSFX-Sounds.zip),
+          # never inside a package (audit 2026-12-11, Bible Part VII)
+          if find "$out" -name 'null_jsfx_kits' -o -name 'null_jsfx_keys' | grep -q .; then
+            echo "::error::the JSFX package holds sounds"; exit 1
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -366,19 +371,29 @@ jobs:
           $text = [System.Text.Encoding]::UTF8.GetString($after)
           if (([regex]::Matches($text, '-- BEGIN NULL JSFX Remote')).Count -ne 1 -or $text -notmatch 'null_jsfx_remote_bridge\.lua') { throw "the bridge is not started from __startup.lua" }
           "__startup.lua:"; $text
-          # the sounds, from the zip next to the installer, in REAPER's Data folder
+          # the sounds are ticked, but neither Drum Kit nor Sample Keys is: nothing is fetched
           $ours = @("$kits\swirly.flac", "$kits\swirly.txt", "$kits\CREDITS.md", "$reaper\Data\null_jsfx_keys\organ.flac")
-          foreach ($f in $ours) { if (-not (Test-Path $f)) { Get-Content "$env:RUNNER_TEMP\setup.log"; throw "sound file missing: $f" } }
-          if (Test-Path "$reaper\Data\null_jsfx_keys\user-01.flac") { throw "a user- file of the zip was installed" }
+          foreach ($f in $ours) { if (Test-Path $f) { throw "sounds installed without Drum Kit or Sample Keys: $f" } }
           $u = Start-Process "$env:ProgramFiles\NULL JSFX\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
           Start-Sleep -Seconds 3
           if ((Test-Path "$fx\tilt.jsfx") -or (Test-Path "$vst3\null_jsfx_tilt.vst3")) { throw "uninstall left plugins behind" }
           $left = [System.IO.File]::ReadAllBytes($startup)
           if (Compare-Object $left $userLua -SyncWindow 0) { throw "uninstall did not give back the user's __startup.lua as it was: $([System.Text.Encoding]::UTF8.GetString($left))" }
+          "installed and removed cleanly"
+          # the sounds with Drum Kit: from the zip next to the installer, into REAPER's Data folder,
+          # and out again with the uninstaller; the user's own kit stays
+          $p = Start-Process $setup -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART',
+            '/COMPONENTS="fmt\jsfx,extra\sounds,fx\instruments\drum_kit"', "/REAPERDIR=`"$reaper`"", "/LOG=`"$env:RUNNER_TEMP\setup2.log`""
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup2.log"; throw "setup exit code $($p.ExitCode)" }
+          if (-not (Test-Path "$fx\drum_kit.jsfx")) { throw "Drum Kit missing" }
+          foreach ($f in $ours) { if (-not (Test-Path $f)) { Get-Content "$env:RUNNER_TEMP\setup2.log"; throw "sound file missing: $f" } }
+          if (Test-Path "$reaper\Data\null_jsfx_keys\user-01.flac") { throw "a user- file of the zip was installed" }
+          $u = Start-Process "$env:ProgramFiles\NULL JSFX\unins000.exe" -Wait -PassThru -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES'
+          Start-Sleep -Seconds 3
           foreach ($f in $ours) { if (Test-Path $f) { throw "uninstall left a sound file: $f" } }
           if (Test-Path "$reaper\Data\null_jsfx_keys") { throw "uninstall left the emptied null_jsfx_keys folder" }
           if ((Get-Content "$kits\user-02.flac") -ne "mine") { throw "uninstall touched the user's own kit" }
-          "installed and removed cleanly"
+          "sounds installed with Drum Kit and removed cleanly"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

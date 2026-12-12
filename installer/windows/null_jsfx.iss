@@ -28,6 +28,11 @@
 #ifndef SoundsSha256
   #define SoundsSha256 ""
 #endif
+; the components of Drum Kit and Sample Keys ("fx\instruments\drum_kit or ..."): the sounds are an
+; optional extra, fetched only when one of these plugins is installed too
+#ifndef SoundPlugins
+  #define SoundPlugins ""
+#endif
 
 [Setup]
 AppId={{287A1049-D196-490D-AD87-B04B0757988D}
@@ -80,7 +85,7 @@ Name: extra\chains; Description: "FX chains for REAPER (added when their plugins
 Name: extra\rack; Description: "Rack: up to 8 NULL JSFX effects in one VST3/CLAP"; Types: full daw
 Name: extra\remote; Description: "Tablet remote for REAPER (its bridge starts with REAPER; a few steps in REAPER after)"
 Name: extra\fonts; Description: "Noto Sans font, for the exact look of the GFX versions"; Types: full reaper
-Name: extra\sounds; Description: "Sounds for Drum Kit and Sample Keys (about 300 MB, downloaded while installing)"; Types: full reaper daw
+Name: extra\sounds; Description: "Sounds for Drum Kit and Sample Keys (about 300 MB, downloaded while installing, only with one of them)"; Types: full reaper daw
 Name: fx; Description: "Plugins"; Types: full reaper daw
 
 #include "components.iss"
@@ -364,10 +369,36 @@ begin
   end;
 end;
 
+{ True when Drum Kit or Sample Keys is here already, from an earlier install or the Hub. }
+function SoundPluginHere: Boolean;
+var
+  I: Integer;
+  P: String;
+begin
+  Result := False;
+  for I := 0 to 1 do
+  begin
+    if I = 0 then P := 'drum_kit' else P := 'sample_keys';
+    if FileExists(ReaperDir('') + '\Effects\null_jsfx\' + P + '.jsfx') or
+       DirExists(ExpandConstant('{commoncf64}\VST3\NULL JSFX\null_jsfx_') + P + '.vst3') or
+       FileExists(ExpandConstant('{commoncf64}\CLAP\NULL JSFX\null_jsfx_') + P + '.clap') then
+      Result := True;
+  end;
+end;
+
+{ The sounds are wanted: their extra is ticked, and Drum Kit or Sample Keys (the only plugins that
+  read them) is ticked too or here already, so ticking "everything" for other plugins never
+  downloads 300 MB for nothing. }
+function WantsSounds: Boolean;
+begin
+  Result := WizardIsComponentSelected('extra\sounds') and
+    ((('{#SoundPlugins}' <> '') and WizardIsComponentSelected('{#SoundPlugins}')) or SoundPluginHere);
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if (CurPageID = wpReady) and WizardIsComponentSelected('extra\sounds') then
+  if (CurPageID = wpReady) and WantsSounds then
     FetchSounds;
 end;
 
@@ -480,7 +511,7 @@ begin
   if (CurStep = ssPostInstall) and WizardIsComponentSelected('extra\remote') then
     AddStartup(ExpandConstant('{app}\Remote-startup.lua'), ReaperDir('') + '\Scripts\__startup.lua');
   { the sounds of Drum Kit and Sample Keys, from the zip NextButtonClick found }
-  if (CurStep = ssPostInstall) and WizardIsComponentSelected('extra\sounds') then
+  if (CurStep = ssPostInstall) and WantsSounds then
     InstallSounds;
 end;
 

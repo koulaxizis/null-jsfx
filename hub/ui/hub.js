@@ -275,14 +275,14 @@ function render() {
   bulk.hidden = view === "updates" || toAdd.length < 2;
   bulk.textContent = tr("Install {plugins} ({files})", { plugins: plural(toAdd.length, "plugin", "plugins"), files: plural(nAdd, "file", "files") });
   bulk.title = tr("Installs the formats picked on the left in every plugin shown that does not have them yet");
-  bulk.onclick = () => run(installReq(toAdd), tr("Installed {what}", { what: plural(nAdd, "plugin file", "plugin files") }));
+  bulk.onclick = () => installWithSounds(toAdd, installReq(toAdd), tr("Installed {what}", { what: plural(nAdd, "plugin file", "plugin files") }));
   if (pr) {
     // a profile installs what it misses, even one plugin, with its extras
     const extras = profileExtras(pr);
     bulk.hidden = !toAdd.length && !extras.length;
     bulk.textContent = tr("Install the {name} profile ({files})", { name: tr(pr.name), files: plural(nAdd, "file", "files") });
     bulk.title = tr("Installs the plugins of this profile that are missing here, in the formats picked on the left, with its extras");
-    bulk.onclick = () => run({ ...installReq(toAdd), extras, extras_remove: [] }, tr("Installed the {name} profile", { name: tr(pr.name) }));
+    bulk.onclick = () => installWithSounds(toAdd, { ...installReq(toAdd), extras, extras_remove: [] }, tr("Installed the {name} profile", { name: tr(pr.name) }));
   }
   bulk.disabled = busy;
   // bulk remove: every shown plugin that is installed, in all its formats
@@ -333,16 +333,34 @@ async function togglePick(f) {
 // --- removing --------------------------------------------------------------------------------
 
 let confirmAction = null;
-function ask(title, text, okText, action, plain) {
+let cancelAction = null;
+/** alt: {text, action} turns Cancel into a second choice */
+function ask(title, text, okText, action, plain, alt) {
   $("c-title").textContent = title;
   $("c-text").textContent = text;
   $("c-ok").textContent = okText;
   $("c-ok").classList.toggle("danger", !plain);
+  $("c-cancel").textContent = alt ? alt.text : tr("Cancel");
   confirmAction = action;
+  cancelAction = alt ? alt.action : null;
   $("confirm").hidden = false;
   $("c-cancel").focus();
 }
-function closeConfirm() { $("confirm").hidden = true; confirmAction = null; }
+function closeConfirm() { $("confirm").hidden = true; confirmAction = null; cancelAction = null; }
+
+/** the plugins that read the sounds (extra "sounds", about 300 MB): installing one of them while
+ *  the sounds are off asks whether to bring them too; they stay an extra the user turns on or off */
+const SOUND_PLUGINS = ["drum_kit", "sample_keys"];
+function installWithSounds(list, req, done) {
+  const offer = (V.catalog.extras || []).some((e) => e.id === "sounds") && !extraSt("sounds").installed &&
+    !(req.extras || []).includes("sounds") && list.some((p) => SOUND_PLUGINS.includes(p.id));
+  if (!offer) return run(req, done);
+  const base = { extras: [], extras_remove: [], ...req };
+  ask(tr("Sounds for Drum Kit and Sample Keys?"),
+    tr("Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras."),
+    tr("Install with sounds"), () => run({ ...base, extras: [...base.extras, "sounds"] }, done), true,
+    { text: tr("Without sounds"), action: () => run(base, done) });
+}
 
 function confirmRemove(list) {
   const req = removeReq(list);
@@ -677,7 +695,7 @@ document.addEventListener("click", (e) => {
   if (act) {
     e.stopPropagation();
     const p = plugins().find((x) => x.id === act.dataset.id);
-    if (act.dataset.act === "install") run(installReq([p]), tr("{name} installed", { name: p.name }));
+    if (act.dataset.act === "install") installWithSounds([p], installReq([p]), tr("{name} installed", { name: p.name }));
     else if (act.dataset.act === "update") run(updateReq([p]), tr("{name} updated", { name: p.name }));
     else if (act.dataset.act === "remove") confirmRemove([p]);
     else openDetail(p.id);
@@ -729,7 +747,10 @@ $("detail").addEventListener("click", (e) => { if (e.target.id === "detail") $("
 $("d-formats").addEventListener("change", updateApply);
 $("d-apply").onclick = () => {
   const p = plugins().find((x) => x.id === detailId);
-  run(detailRequest(), tr("{name}: done", { name: p.name }));
+  const req = detailRequest();
+  // adding a format to a plugin that is installed already asks nothing new
+  if (req.install.length && !isInstalled(p.id)) installWithSounds([p], req, tr("{name}: done", { name: p.name }));
+  else run(req, tr("{name}: done", { name: p.name }));
 };
 $("d-play").onclick = playDemo;
 $("d-wet").onclick = () => pickDemo("wet");
@@ -745,7 +766,7 @@ $("d-rollback").onclick = () => {
     tr("Roll back"), () => run({ install: fmts.map((f) => [p.id, f]), remove: [], from: prev }, tr("{name} is back at {v}", { name: p.name, v: prev })), true);
 };
 $("d-remove").onclick = () => confirmRemove([plugins().find((x) => x.id === detailId)]);
-$("c-cancel").onclick = closeConfirm;
+$("c-cancel").onclick = () => { const go = cancelAction; closeConfirm(); if (go) go(); };
 $("confirm").addEventListener("click", (e) => { if (e.target.id === "confirm") closeConfirm(); });
 $("c-ok").onclick = () => { const go = confirmAction; closeConfirm(); if (go) go(); };
 $("remove-all").onclick = confirmRemoveAll;

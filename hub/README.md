@@ -42,7 +42,8 @@ Things worth knowing:
   and `null_jsfx_keys`. The Hub reads the zip's directory and fetches only the files missing or
   changed here; the catalog's `sounds.id` (the NULL JSFX Sounds commit) says when they change, so
   a release with the same sounds is no update. The user's own `user-01`..`user-16` are never
-  written or removed.
+  written or removed. The extra is off until turned on; installing Drum Kit or Sample Keys
+  while it is off asks "Install with sounds" or "Without sounds" (`installWithSounds` in `ui/hub.js`).
 - **Removing.** A plugin's card (×) and its page remove it in every format; "Remove N plugins"
   above the list removes all shown (a group, a search, Installed); Settings > Uninstall removes
   everything, extras included. Each asks first. The format toggles above the list ("Install as")
