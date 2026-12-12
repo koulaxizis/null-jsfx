@@ -450,7 +450,21 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/null-jsfx.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 line="$(grep -an '^__PAYLOAD_BELOW__$' "$0" | head -n 1 | cut -d: -f1)"
 [ -n "$line" ] || die "this file is damaged (no packages inside); download it again"
-tail -n "+$((line + 1))" "$0" | (cd "$tmp" && tar xzf -) || die "could not unpack; download the installer again"
+# the payload is one solid tar.xz (Bible B33): xz where it is installed (every common Linux), else
+# bsdtar, which reads xz itself (macOS), else Python's lzma
+if command -v xz >/dev/null 2>&1; then unxz=xz
+elif tar --version 2>/dev/null | grep -q bsdtar; then unxz=bsdtar
+elif command -v python3 >/dev/null 2>&1; then unxz=python3
+else die "unpacking needs xz: install it (the package xz or xz-utils) and run the installer again"
+fi
+unxz_payload() {
+  case "$unxz" in
+    xz) xz -dc ;;
+    bsdtar) cat ;;
+    python3) python3 -c 'import lzma, shutil, sys; shutil.copyfileobj(lzma.open(sys.stdin.buffer), sys.stdout.buffer, 1 << 20)' ;;
+  esac
+}
+tail -n "+$((line + 1))" "$0" | unxz_payload | (cd "$tmp" && tar xf -) || die "could not unpack; download the installer again"
 
 mkdir -p "$DATA_DIR"
 touch "$MANIFEST"

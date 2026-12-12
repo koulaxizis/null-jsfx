@@ -7,7 +7,7 @@ the formats (JSFX, JSFX GFX, VST3, CLAP, LV2 on Linux, AU on macOS), the plugins
                  installer/windows/null_jsfx.iss; Inno Setup 6 (iscc) then makes
                  NULL-JSFX-Installer-Windows.exe.
   Linux, macOS   writes NULL-JSFX-Installer-<OS>.sh: installer/unix/install.sh with the plugin
-                 list filled in and both packages appended as a .tar.gz.
+                 list filled in and both packages appended as one solid .tar.xz.
   macOS          also writes NULL-JSFX-Installer-macOS.pkg (pkgbuild and productbuild, so only on
                  a Mac): one part per format and group plus the extras, picked under Customize,
                  installed into the user's home (no password); installer/macos/postinstall adds
@@ -30,6 +30,7 @@ Usage: build_installer.py --os Windows|Linux|macOS --jsfx <NULL-JSFX-JSFX dir>
 import argparse
 import html
 import io
+import lzma
 import os
 import plistlib
 import re
@@ -43,6 +44,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # the lines that start the remote's bridge with REAPER: every installer adds them to the user's
 # Scripts/__startup.lua with the remote, and takes them out again
 STARTUP = ROOT / "remote/startup.lua"
+# the oldest macOS the plugins run on (CMAKE_OSX_DEPLOYMENT_TARGET in native/CMakeLists.txt)
+MACOS_MIN = "10.13"
 BS = "\\"
 GROUPS = [("One Slider", "oneslider", "one-slider"), ("Essentials", "essentials", "essentials"),
           ("Advanced", "advanced", "advanced"), ("Assisted", "assisted", "assisted"), ("Instruments", "instruments", "instruments"),
@@ -222,8 +225,10 @@ def unix(args, plugs, chain_list):
         script = script.replace(key, value)
     if not script.endswith("\n__PAYLOAD_BELOW__\n"):
         sys.exit("build_installer: install.sh must end with the __PAYLOAD_BELOW__ line")
+    # one solid xz stream (Bible B33): the binaries share most of their bytes, which gzip's 32 KB
+    # window cannot see and xz's 64 MB dictionary does
     payload = io.BytesIO()
-    with tarfile.open(fileobj=payload, mode="w:gz", compresslevel=9) as tar:
+    with tarfile.open(fileobj=payload, mode="w:xz", preset=9 | lzma.PRESET_EXTREME) as tar:
         tar.add(args.jsfx, arcname="jsfx", filter=clean)
         tar.add(args.native, arcname="native", filter=clean)
     path = args.out / f"NULL-JSFX-Installer-{args.os}{arch_suffix(args)}.sh"
@@ -455,6 +460,9 @@ def macos_pkg(args, plugs, chain_list):
             plist.write_bytes(plistlib.dumps(bundles))
             subprocess.run(["pkgbuild", "--root", p.root, "--component-plist", plist, "--identifier", f"{PKG_ID}.{p.key}",
                             "--version", version, "--install-location", "/", "--scripts", scripts,
+                            # the most compact payload every macOS we support can read (the plugins' deployment
+                            # target, native/CMakeLists.txt), instead of the legacy one (Bible B33)
+                            "--compression", "latest", "--min-os-version", MACOS_MIN,
                             comps / f"{p.key}.pkg"], check=True)
     out = args.out / "NULL-JSFX-Installer-macOS.pkg"
     subprocess.run(["productbuild", "--distribution", base / "Distribution.xml", "--resources", base / "resources",
