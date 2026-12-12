@@ -2,7 +2,7 @@ desc:NULL Ambi Mic
 author: Christos Koulaxizis
 tags: ambisonics ambix foa first order a-format b-format tetrahedral microphone soundfield converter 360 vr field recording immersive spatial
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,2,1{Upright,Upside Down,Endfire}>Mount
 slider2:50<10,90,1>Capsule Pattern (%)

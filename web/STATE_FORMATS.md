@@ -116,6 +116,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Granular, Sampler | `sample` | path of the sample file |
 | Synth | `wavetable` | path of the Wavetable File |
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
+| Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |
 
 Paths are the paths on the computer that saved the project. An importer looks for the file
@@ -141,7 +142,7 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction) also save `@serialize` data.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
 - Automation (`<PARMENV i:… min max centre "name"`): for a CLAP, `i` was the parameter position

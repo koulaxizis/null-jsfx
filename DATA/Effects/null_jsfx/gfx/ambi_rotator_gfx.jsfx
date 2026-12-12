@@ -2,7 +2,7 @@ desc:NULL Ambi Rotator GFX
 author: Christos Koulaxizis
 tags: ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter 360 vr immersive spatial gui
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

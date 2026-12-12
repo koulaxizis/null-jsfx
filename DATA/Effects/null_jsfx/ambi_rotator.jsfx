@@ -2,7 +2,7 @@ desc:NULL Ambi Rotator
 author: Christos Koulaxizis
 tags: ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter 360 vr immersive spatial
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<-180,180,1>Yaw (deg)
 slider2:0<-90,90,1>Pitch (deg)

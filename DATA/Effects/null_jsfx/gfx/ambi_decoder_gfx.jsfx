@@ -2,7 +2,7 @@ desc:NULL Ambi Decoder GFX
 author: Christos Koulaxizis
 tags: ambisonics ambix foa first order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 atmos bed immersive spatial max-re gui
 //category: Advanced
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

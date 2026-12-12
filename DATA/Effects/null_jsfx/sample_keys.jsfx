@@ -2,7 +2,7 @@ desc:NULL Sample Keys
 author: Christos Koulaxizis
 tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi
 //category: Instruments
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,31,1{Concert Grand,Salamander Grand,Upright Piano,Scary Piano,Green Guitar,Pizz Bass,Vibraphone,Marimba,Strings,French Horn,Flute,Sax,Electric Bass,Electric Guitar,Organ,Voice Ah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Instrument
 slider2:-6<-24,12,0.1>Volume (dB)

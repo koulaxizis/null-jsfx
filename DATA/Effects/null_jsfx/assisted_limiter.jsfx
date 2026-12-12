@@ -2,7 +2,7 @@ desc:NULL Assisted Limiter
 author: Christos Koulaxizis
 tags: limiter loudness lufs true peak mastering streaming podcast broadcast acx assisted learn assistant auto
 //category: Assisted
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,1,1{Off,On}>Learn
 slider2:4<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>Source
