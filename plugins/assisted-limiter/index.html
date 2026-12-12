@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assisted Limiter: free audio plugin for REAPER | NULL JSFX</title>
+    <meta name="description" content="Assisted Limiter: Limiter that reaches a loudness target by itself. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/assisted-limiter/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Assisted Limiter: Limiter that reaches a loudness target by itself">
+    <meta property="og:description" content="Assisted Limiter: Limiter that reaches a loudness target by itself. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/assisted-limiter/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Assisted Limiter: Limiter that reaches a loudness target by itself">
+    <meta name="twitter:description" content="Assisted Limiter: Limiter that reaches a loudness target by itself. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Assisted Limiter", "description": "Limiter that reaches a loudness target by itself", "url": "https://nulljsfx.tech/plugins/assisted-limiter/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.2.2", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Assisted", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Assisted Limiter", "item": "https://nulljsfx.tech/plugins/assisted-limiter/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Assisted Limiter</span>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Assisted</span>
+                <h1>ASSISTED LIMITER <span class="beta-badge">BETA</span></h1>
+                <p>Limiter that reaches a loudness target by itself</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/assisted_limiter.png" alt="Assisted Limiter interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.2.2: 184 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Listen</h2>
+                    <div class="live demo-big" data-live="assisted_limiter" data-presets="{&quot;d&quot;:{&quot;2&quot;:4,&quot;3&quot;:0,&quot;4&quot;:100,&quot;5&quot;:0,&quot;6&quot;:0,&quot;7&quot;:0,&quot;12&quot;:0,&quot;17&quot;:0,&quot;19&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Streaming Master&quot;,{}],[&quot;Apple Music Master&quot;,{&quot;3&quot;:1}],[&quot;Club Master&quot;,{&quot;3&quot;:4}],[&quot;CD Master&quot;,{&quot;3&quot;:5}],[&quot;Broadcast Mix&quot;,{&quot;3&quot;:3}],[&quot;Gentle Streaming&quot;,{&quot;4&quot;:70}],[&quot;Loud Streaming&quot;,{&quot;5&quot;:2}],[&quot;Safe Ceiling&quot;,{&quot;6&quot;:-1}],[&quot;Podcast Voice&quot;,{&quot;2&quot;:0,&quot;3&quot;:2,&quot;17&quot;:5}],[&quot;Podcast Mix&quot;,{&quot;3&quot;:2}],[&quot;Audiobook ACX&quot;,{&quot;2&quot;:0,&quot;3&quot;:6,&quot;17&quot;:5}],[&quot;Broadcast Voice&quot;,{&quot;2&quot;:0,&quot;3&quot;:3,&quot;17&quot;:5}],[&quot;Vocal Stem&quot;,{&quot;2&quot;:0,&quot;5&quot;:-4}],[&quot;Drum Bus&quot;,{&quot;2&quot;:1,&quot;5&quot;:-4,&quot;17&quot;:16}],[&quot;Bass Stem&quot;,{&quot;2&quot;:2,&quot;5&quot;:-6}],[&quot;Instrument Bus&quot;,{&quot;2&quot;:3,&quot;5&quot;:-4}],[&quot;Fast Release&quot;,{&quot;7&quot;:-1}],[&quot;Slow Release&quot;,{&quot;7&quot;:1}],[&quot;Match a Reference&quot;,{&quot;19&quot;:1}],[&quot;Learn and Set Source&quot;,{&quot;12&quot;:1}]]}"><button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Switch between the plugin and the dry loop"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Loop <select class="live-loop"><option value="band">Band</option><option value="drums">Drums</option><option value="keys">Keys and bass</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Streaming Master</option><option value="2">Apple Music Master</option><option value="3">Club Master</option><option value="4">CD Master</option><option value="5">Broadcast Mix</option><option value="6">Gentle Streaming</option><option value="7">Loud Streaming</option><option value="8">Safe Ceiling</option><option value="9">Podcast Voice</option><option value="10">Podcast Mix</option><option value="11">Audiobook ACX</option><option value="12">Broadcast Voice</option><option value="13">Vocal Stem</option><option value="14">Drum Bus</option><option value="15">Bass Stem</option><option value="16">Instrument Bus</option><option value="17">Fast Release</option><option value="18">Slow Release</option><option value="19">Match a Reference</option><option value="20">Learn and Set Source</option></select></label>
+                        <span class="demo-note">Live: the plugin itself runs in your browser on a loop of NULL JSFX instruments. Change the preset or bypass it while it plays.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores its loudness and true peak and returns to Off.</span></li><li><span class="slider-name">Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own release.</span></li><li><span class="slider-name">Target</span><span class="slider-desc">Streaming / Apple / Podcast / Broadcast / Club / CD / ACX — The loudness target: Streaming (-14 LUFS), Apple (-16), Podcast (-16), Broadcast (-23), Club (-9), CD (-10) or ACX (audiobooks, -20.5 RMS, peaks under -3 dB), each with its true-peak ceiling.</span></li><li><span class="slider-name">Amount</span><span class="slider-desc">0 to 100% — How much of the gain toward the target it applies, 0-100%.</span></li><li><span class="slider-name">Loudness Trim</span><span class="slider-desc">−6 to +6 dB — A louder (+) or quieter (-) target, in dB.</span></li><li><span class="slider-name">Ceiling Trim</span><span class="slider-desc">−6 to 0 dB — A lower ceiling than the target&#x27;s, in dB.</span></li><li><span class="slider-name">Release Trim</span><span class="slider-desc">−2 to +2 — Longer (+) or shorter (-) release: +1 doubles it, -1 halves it.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">Output / Delta — Delta: hear only what the limiter takes away.</span></li><li><span class="slider-name">Learned</span><span class="slider-desc">No / Yes — Hidden: whether Learn has run. Saved with the project. Before Learn the limiter only guards the ceiling.</span></li><li><span class="slider-name">Learned Loudness</span><span class="slider-desc">−70 to 0 LUFS — Hidden: the learned integrated loudness (BS.1770).</span></li><li><span class="slider-name">Learned True Peak</span><span class="slider-desc">−70 to +12 dBTP — Hidden: the learned true peak.</span></li><li><span class="slider-name">Auto Source</span><span class="slider-desc">Off / On — On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.</span></li><li><span class="slider-name">Learned Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — Hidden: the source the last Learn suggested.</span></li><li><span class="slider-name">Learned Voiced</span><span class="slider-desc">−1 to +100% — Hidden: the share of the heard windows with a clear pitch, in %.</span></li><li><span class="slider-name">Learned Pitch</span><span class="slider-desc">0 to 1000 Hz — Hidden: the median pitch Learn heard (0 = none).</span></li><li><span class="slider-name">Learned Pitch Low</span><span class="slider-desc">0 to 1000 Hz — Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).</span></li><li><span class="slider-name">Source Detail</span><span class="slider-desc">General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass — What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.</span></li><li><span class="slider-name">Learn Reference</span><span class="slider-desc">Off / On — Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference&#x27;s loudness and turns Use Reference on.</span></li><li><span class="slider-name">Use Reference</span><span class="slider-desc">Off / On — On: aim at the reference&#x27;s loudness instead of the target&#x27;s. Off: the reference is kept but not used.</span></li><li><span class="slider-name">Reference Learned</span><span class="slider-desc">No / Yes — Hidden: whether Learn Reference has run. Saved with the project.</span></li><li><span class="slider-name">Reference Loudness</span><span class="slider-desc">−70 to 0 LUFS — Hidden: the reference&#x27;s integrated loudness.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>A master at -14 LUFS for streaming without reading meters</li><li>Podcast and audiobook (ACX) loudness in one step</li><li>Matching the loudness of a reference song</li><li>A safe true-peak ceiling on a bus or stem</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">Learn: BS.1770 integrated loudness (K-weighting, 400 ms blocks every 100 ms, gates at -70 LUFS and -10 LU) and the true peak (BS.1770-4 4x interpolator), beside the shared analysis (YIN pitch, voicing, transients, low and high shares) that suggests the source. Rules (tools/assisted_targets.json, &quot;loudness&quot; and &quot;limiter&quot;): gain = the target&#x27;s loudness (or the reference&#x27;s) minus the learned one, plus Loudness Trim, times Amount (-24 to +12 dB; none before Learn); ceiling = the target&#x27;s true peak plus Ceiling Trim (-0.1 dBTP at most); release per source times 2^Release Trim. Limiter: gain → true-peak detector → brickwall gain with 2 ms look-ahead and hold, release → clamp at the ceiling. No AI: fixed rules, the same result every time. Latency: 2 ms + 6 samples, reported to the host.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Streaming Master · Apple Music Master · Club Master · CD Master · Broadcast Mix · Gentle Streaming · Loud Streaming · Safe Ceiling · Podcast Voice · Podcast Mix · Audiobook ACX · Broadcast Voice · Vocal Stem · Drum Bus · Bass Stem · Instrument Bus · Fast Release · Slow Release · Match a Reference · Learn and Set Source</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-saturation/"><b>Assisted Saturation</b><small>Saturation that sets itself, level-safe</small></a><a class="related-card" href="/plugins/air/"><b>Air</b><small>One-Knob Top-End Air Shelf</small></a><a class="related-card" href="/plugins/assisted-deesser/"><b>Assisted De-Esser</b><small>De-esser that finds the S and sets itself</small></a><a class="related-card" href="/plugins/assisted-delay/"><b>Assisted Delay</b><small>Delay that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ that sets itself from the track</small></a></div>
+            <p class="page-more"><a href="/">All 184 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+</body>
+</html>
