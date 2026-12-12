@@ -19,7 +19,25 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-decoder/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/plugins/ambi-encoder/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-mic/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-rotator/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
@@ -1117,6 +1135,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/a-format-to-headphones/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/abbey-chamber/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
@@ -1142,6 +1166,18 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/ambient-wash/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/ambisonics-7-1-4/</loc>
+        <lastmod>2026-12-12</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/ambisonics-headphones/</loc>
         <lastmod>2026-12-12</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>

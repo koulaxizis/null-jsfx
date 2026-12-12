@@ -18,6 +18,17 @@
     {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
    ]
   },
+  "ambi_decoder": {
+   "clap": "tech.nulljsfx.ambi_decoder", "name": "Ambi Decoder",
+   "states": [],
+   "params": [
+    {"symbol": "layout", "name": "Layout", "min": 0, "max": 4, "def": 2, "int": true, "enums": ["STEREO", "QUAD", "5.1", "7.1", "7.1.4"]},
+    {"symbol": "decoder", "name": "Decoder", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["BASIC", "MAX-RE"]},
+    {"symbol": "center", "name": "Center", "min": 0, "max": 100, "def": 100, "int": true},
+    {"symbol": "lfe", "name": "LFE", "min": -60, "max": 0, "def": -60},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
   "ambi_encoder": {
    "clap": "tech.nulljsfx.ambi_encoder", "name": "Ambi Encoder",
    "states": [],
@@ -27,6 +38,28 @@
     {"symbol": "elevation", "name": "Elevation", "min": -90, "max": 90, "def": 0, "int": true},
     {"symbol": "width", "name": "Width", "min": 0, "max": 180, "def": 60, "int": true},
     {"symbol": "spread", "name": "Spread", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "ambi_mic": {
+   "clap": "tech.nulljsfx.ambi_mic", "name": "Ambi Mic",
+   "states": [],
+   "params": [
+    {"symbol": "mount", "name": "Mount", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["UPRIGHT", "UPSIDE DOWN", "ENDFIRE"]},
+    {"symbol": "capsule_pattern", "name": "Capsule Pattern", "min": 10, "max": 90, "def": 50, "int": true},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "ambi_rotator": {
+   "clap": "tech.nulljsfx.ambi_rotator", "name": "Ambi Rotator",
+   "states": [],
+   "params": [
+    {"symbol": "yaw", "name": "Yaw", "min": -180, "max": 180, "def": 0, "int": true},
+    {"symbol": "pitch", "name": "Pitch", "min": -90, "max": 90, "def": 0, "int": true},
+    {"symbol": "roll", "name": "Roll", "min": -180, "max": 180, "def": 0, "int": true},
+    {"symbol": "mirror", "name": "Mirror", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["OFF", "L-R", "F-B", "U-D"]},
+    {"symbol": "input_format", "name": "Input Format", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AMBIX", "FUMA"]},
+    {"symbol": "output_format", "name": "Output Format", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AMBIX", "FUMA"]},
     {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
    ]
   },
