@@ -13,4 +13,4 @@ Waymark is a new free, open-source (MIT) suite of lightweight tools for sound en
 
 **Contact:** Christos Koulaxizis, via koulaxizis.gr
 
-**About Waymark:** free MIT-licensed tools for live events by Christos Koulaxizis, in Greek and English. Buying unlocks nothing. Logos and wallpapers are in this media kit.
+**About Waymark:** free MIT-licensed tools for live events by Christos Koulaxizis, in Greek and English. Buying or donating unlocks nothing. Logos and wallpapers are in this media kit.

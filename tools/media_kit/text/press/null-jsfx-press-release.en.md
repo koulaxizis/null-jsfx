@@ -21,4 +21,4 @@ The NULL JSFX Hub installs, updates and removes the suite with one click, and in
 
 **Press contact:** koulaxizis@glarolykoi.net
 
-**About NULL JSFX:** a free MIT-licensed plugin suite by Christos Koulaxizis, supported only by purchases of project products on glarolykoi.net, with nothing unlocked. Logos, screenshots and wallpapers are in the media kit at nulljsfx.tech.
+**About NULL JSFX:** a free MIT-licensed plugin suite by Christos Koulaxizis, supported by merch, one-time donations and paid services, with nothing unlocked. Logos, screenshots and wallpapers are in the media kit at nulljsfx.tech.

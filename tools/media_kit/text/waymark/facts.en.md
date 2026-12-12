@@ -6,7 +6,7 @@
 | What | Free, open-source suite of lightweight tools for sound engineering, AV and conferences |
 | Tagline | Tools that keep the show on track. |
 | Made by | Christos Koulaxizis |
-| Licence | MIT; free forever, nothing is unlocked by buying |
+| Licence | MIT; free forever, nothing is unlocked by buying or donating |
 | Status | In testing, no stable release yet |
 | Site | waymarked.site |
 | Source | github.com/koulaxizis/waymark |

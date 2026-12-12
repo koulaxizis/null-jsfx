@@ -15,4 +15,4 @@ noxpress is a collection of free, open-source (MIT) WordPress and WooCommerce pl
 
 **Press contact:** koulaxizis@glarolykoi.net
 
-**About noxpress:** free MIT-licensed WordPress plugins by Christos Koulaxizis, supported only by purchases of project products on glarolykoi.net, with nothing unlocked. Logos and wallpapers are in the media kit at noxpress.tech.
+**About noxpress:** free MIT-licensed WordPress plugins by Christos Koulaxizis, supported by merch, one-time donations and paid services, with nothing unlocked. Logos and wallpapers are in the media kit at noxpress.tech.

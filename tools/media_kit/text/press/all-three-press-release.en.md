@@ -2,7 +2,7 @@
 
 **For immediate release · 12 December 2026**
 
-Christos Koulaxizis builds four free, open-source projects that share one idea: useful software without paywalls, ads, licence keys or tracking, supported only by purchases of project products on glarolykoi.net, with nothing unlocked.
+Christos Koulaxizis builds four free, open-source projects that share one idea: useful software without paywalls, ads, licence keys or tracking, supported by merch, one-time donations and paid services, with nothing unlocked.
 
 - **NULL JSFX** (nulljsfx.tech): 184 audio plugins for REAPER and every DAW, as JSFX, GFX JSFX, VST3, CLAP, LV2 and Rack modules, with presets, FX chains and a Hub app.
 - **orOS** (useoros.online): a static operating system in the browser with 140 apps, offline-first, private by design, installable on Windows, Linux, Android and a USB stick.
