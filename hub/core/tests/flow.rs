@@ -137,6 +137,105 @@ fn install_update_remove() {
     }
     extras_round();
     checksum_round();
+    for ranges in [false, true] {
+        sounds_round(ranges);
+    }
+}
+
+/// A release with the Sounds package (Drum Kit's kits, Sample Keys' instruments) for `id`.
+fn publish_sounds(files: &Files, v: &str, id: Option<&str>, sounds: &[(&str, &str)]) {
+    let os = null_hub_core::paths::os_name();
+    let extra = id.map(|id| format!(r#","sounds":{{"file":"NULL-JSFX-Sounds.zip","id":"{id}","name":"Sounds","desc":"kits"}}"#)).unwrap_or_default();
+    let catalog = format!(
+        r#"{{"schema":1,"version":"{v}","repo":"x/y","packages":{{"jsfx":"J.zip","native":{{"{os}":"N.zip"}}}},"hub":{{"version":"1.0"}},
+        "plugins":[{{"id":"drum_kit","name":"Drum Kit","group":"instruments","formats":["jsfx"]}}]{extra}}}"#
+    );
+    let mut f = files.lock().unwrap();
+    f.insert("/latest/download/NULL-JSFX-Catalog.json".into(), catalog.into_bytes());
+    f.insert(format!("/download/{v}/NULL-JSFX-Sounds.zip"), make_zip("NULL-JSFX-Sounds", sounds, false));
+}
+
+fn sounds_round(ranges: bool) {
+    let files: Files = Default::default();
+    publish_sounds(&files, "4.3", Some("aaaa"), &[
+        ("INSTALL.txt", "steps"),
+        ("Data/null_jsfx_kits/swirly.flac", "kit one"),
+        ("Data/null_jsfx_kits/swirly.txt", "map one"),
+        ("Data/null_jsfx_kits/CREDITS.md", "credits"),
+        ("Data/null_jsfx_keys/organ.flac", "organ"),
+        ("Data/null_jsfx_keys/CREDITS.md", "credits"),
+    ]);
+    std::env::set_var("NULL_JSFX_HUB_RELEASES", serve(files.clone(), ranges));
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut h = hub(root);
+    let cat = h.fetch_catalog().unwrap();
+    assert!(cat.extras.iter().any(|e| e.id == "sounds"), "the catalog's sounds come as an extra");
+    let kits = root.join("REAPER/Data/null_jsfx_kits");
+    let keys = root.join("REAPER/Data/null_jsfx_keys");
+    // the user's own kit, User 1 in Drum Kit's menu
+    fs::create_dir_all(&kits).unwrap();
+    fs::write(kits.join("user-01.flac"), "mine").unwrap();
+    assert!(!h.scan(&cat).extras["sounds"].installed);
+
+    let on = Request { extras: vec!["sounds".into()], ..Default::default() };
+    let s = h.apply(&cat, &on, &mut |_| {}).unwrap();
+    assert_eq!(fs::read_to_string(kits.join("swirly.flac")).unwrap(), "kit one");
+    assert_eq!(fs::read_to_string(keys.join("organ.flac")).unwrap(), "organ");
+    assert!(keys.join("CREDITS.md").is_file() && !root.join("REAPER/Data/INSTALL.txt").exists());
+    assert_eq!(fs::read_to_string(kits.join("user-01.flac")).unwrap(), "mine");
+    assert!(s.extras["sounds"].installed && !s.extras["sounds"].outdated);
+
+    // again: nothing to fetch, everything is in place
+    let mut unpacked = 0;
+    h.apply(&cat, &on, &mut |p| unpacked += (p.stage == "unpack") as u32).unwrap();
+    assert_eq!(unpacked, 0, "sounds already in place are not fetched again");
+
+    // a release with the same sounds is not an update for them
+    publish_sounds(&files, "4.4", Some("aaaa"), &[]);
+    let cat = h.fetch_catalog().unwrap();
+    assert!(!h.scan(&cat).extras["sounds"].outdated, "same sounds, no update");
+
+    // new sounds: one kit changed, the organ gone, a piano new; only those two are fetched
+    publish_sounds(&files, "4.5", Some("bbbb"), &[
+        ("Data/null_jsfx_kits/swirly.flac", "kit two"),
+        ("Data/null_jsfx_kits/swirly.txt", "map one"),
+        ("Data/null_jsfx_kits/CREDITS.md", "credits"),
+        ("Data/null_jsfx_keys/piano.flac", "piano"),
+        ("Data/null_jsfx_keys/CREDITS.md", "credits"),
+        ("Data/null_jsfx_keys/user-02.flac", "never ours"),
+    ]);
+    let cat = h.fetch_catalog().unwrap();
+    assert!(h.scan(&cat).extras["sounds"].outdated, "new sounds are an update");
+    let mut unpacked = 0;
+    let s = h.apply(&cat, &on, &mut |p| unpacked += (p.stage == "unpack") as u32).unwrap();
+    assert_eq!(unpacked, 2, "only the changed and the new file");
+    assert_eq!(fs::read_to_string(kits.join("swirly.flac")).unwrap(), "kit two");
+    assert!(keys.join("piano.flac").is_file() && !keys.join("organ.flac").exists());
+    assert!(!keys.join("user-02.flac").exists(), "a user- file in the package is never written");
+    assert!(!s.extras["sounds"].outdated);
+
+    // off: ours go, the user's kit stays, the emptied folder goes, Data stays
+    let s = h.apply(&cat, &Request { extras_remove: vec!["sounds".into()], ..Default::default() }, &mut |_| {}).unwrap();
+    assert!(!s.extras["sounds"].installed);
+    assert!(!kits.join("swirly.flac").exists() && !kits.join("CREDITS.md").exists());
+    assert_eq!(fs::read_to_string(kits.join("user-01.flac")).unwrap(), "mine");
+    assert!(!keys.exists() && root.join("REAPER/Data").is_dir());
+
+    // put there by an installer: found, of unknown age, and turned off without a record
+    fs::create_dir_all(&keys).unwrap();
+    fs::write(keys.join("organ.flac"), "organ").unwrap();
+    fs::write(keys.join("CREDITS.md"), "credits").unwrap();
+    let s = h.scan(&cat);
+    assert!(s.extras["sounds"].installed && s.extras["sounds"].outdated);
+    h.apply(&cat, &Request { extras_remove: vec!["sounds".into()], ..Default::default() }, &mut |_| {}).unwrap();
+    assert!(!keys.exists() && kits.join("user-01.flac").is_file());
+
+    // a release without sounds: the extra is not offered and can't be asked for
+    publish_sounds(&files, "4.2", None, &[]);
+    let cat = h.fetch_catalog().unwrap();
+    assert!(!cat.extras.iter().any(|e| e.id == "sounds"));
+    assert!(h.apply(&cat, &on, &mut |_| {}).is_err());
 }
 
 /// A package downloaded whole must match the release's SHA-256 in the catalog: a different
