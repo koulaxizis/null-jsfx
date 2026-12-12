@@ -1,0 +1,22 @@
+[
+  ["Streaming Master", {"Source": "Mix", "Target": "Streaming"}],
+  ["Apple Music Master", {"Source": "Mix", "Target": "Apple"}],
+  ["Club Master", {"Source": "Mix", "Target": "Club"}],
+  ["CD Master", {"Source": "Mix", "Target": "CD"}],
+  ["Broadcast Mix", {"Source": "Mix", "Target": "Broadcast"}],
+  ["Gentle Streaming", {"Source": "Mix", "Target": "Streaming", "Amount (%)": 70}],
+  ["Loud Streaming", {"Source": "Mix", "Target": "Streaming", "Loudness Trim (dB)": 2}],
+  ["Safe Ceiling", {"Source": "Mix", "Target": "Streaming", "Ceiling Trim (dB)": -1}],
+  ["Podcast Voice", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Podcast"}],
+  ["Podcast Mix", {"Source": "Mix", "Target": "Podcast"}],
+  ["Audiobook ACX", {"Source": "Vocal", "Source Detail": "Speech", "Target": "ACX"}],
+  ["Broadcast Voice", {"Source": "Vocal", "Source Detail": "Speech", "Target": "Broadcast"}],
+  ["Vocal Stem", {"Source": "Vocal", "Target": "Streaming", "Loudness Trim (dB)": -4}],
+  ["Drum Bus", {"Source": "Drums", "Source Detail": "Full Kit", "Target": "Streaming", "Loudness Trim (dB)": -4}],
+  ["Bass Stem", {"Source": "Bass", "Target": "Streaming", "Loudness Trim (dB)": -6}],
+  ["Instrument Bus", {"Source": "Instrument", "Target": "Streaming", "Loudness Trim (dB)": -4}],
+  ["Fast Release", {"Source": "Mix", "Target": "Streaming", "Release Trim": -1}],
+  ["Slow Release", {"Source": "Mix", "Target": "Streaming", "Release Trim": 1}],
+  ["Match a Reference", {"Source": "Mix", "Target": "Streaming", "Use Reference": "On"}],
+  ["Learn and Set Source", {"Source": "Mix", "Target": "Streaming", "Auto Source": "On"}]
+]

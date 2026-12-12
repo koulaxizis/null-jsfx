@@ -1,0 +1,225 @@
+desc:NULL Ambi Binaural
+author: Christos Koulaxizis
+tags: ambisonics ambix foa first order decoder binaural headphones 360 vr immersive spatial head shadow
+//category: Advanced
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+slider1:1<0,1,1{Basic,max-rE}>Decoder
+slider2:17.5<14,20,0.1>Head Size (cm)
+slider3:20<0,100,1>Room (%)
+slider4:0<-24,12,0.1>Output (dB)
+
+in_pin:W
+in_pin:Y
+in_pin:Z
+in_pin:X
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // Plays first-order Ambisonics (AmbiX: ACN order W Y Z X, SN3D) on headphones. The sound field
+  // is decoded to eight virtual speakers on the corners of a cube (azimuth -45, 45, -135 and 135
+  // degrees, elevation +/-35.26; the suite's convention, azimuth negative to the left), and each
+  // virtual speaker is placed around the head by the spherical-head model of NULL Binaural Panner
+  // at 1 m: air, the rear shelf, the elevation notch, then per ear Woodworth's delay and the
+  // Brown-Duda head shadow. No measured HRTF data.
+  //   - the decoder is the sampling decoder of a regular layout, speaker i at the unit vector
+  //     u_i: s_i = (W + 3 g1 (X x_i + Y y_i + Z z_i)) / 8, g1 = 1 (Basic) or 1/sqrt(3) (max-rE,
+  //     the sharper image of first order); the eight feeds of a plane wave sum to W, so the low
+  //     end, where the ears hear the speakers add up, is as loud as a source at 1 m in Binaural
+  //     Panner, with either decoder
+  //   - Room: Binaural Panner's six early reflections, fed with the omni part of the field
+  // No latency.
+  NSP = 8;
+  DM = 0;                            // decoder matrix: speaker i, channel c at DM[i * 4 + c]
+  BL = 4096;                         // per-speaker ring buffers (ITD up to 0.75 ms at 768 kHz)
+  b1 = 64; b2 = b1 + BL; b3 = b2 + BL; b4 = b3 + BL;
+  b5 = b4 + BL; b6 = b5 + BL; b7 = b6 + BL; b8 = b7 + BL;
+  ref_buf = b8 + BL;                 // early reflections: one mono ring buffer
+  RL = ceil(0.03 * srate) + 2;
+  freembuf(ref_buf + RL);
+  memset(0, 0, ref_buf + RL);
+  pos = 0; rpos = 0;
+  dist = 1;                          // the virtual speakers stand 1 m away
+  sk = 1 - exp(-1 / (0.02 * srate)); // 20 ms glide of the ear delays
+  // the six reflections of Binaural Panner: time (ms), gain, left and right weights
+  r1t = 2.9; r1g = 0.62; r1l = 1; r1r = 0.35;
+  r2t = 5.3; r2g = -0.55; r2l = 0.35; r2r = 1;
+  r3t = 8.1; r3g = 0.47; r3l = 0.8; r3r = 0.6;
+  r4t = 11.6; r4g = -0.41; r4l = 0.6; r4r = 0.8;
+  r5t = 15.2; r5g = 0.34; r5l = 1; r5r = 0.2;
+  r6t = 19.7; r6g = -0.28; r6l = 0.2; r6r = 1;
+  r1d = floor(r1t / 1000 * srate); r2d = floor(r2t / 1000 * srate); r3d = floor(r3t / 1000 * srate);
+  r4d = floor(r4t / 1000 * srate); r5d = floor(r5t / 1000 * srate); r6d = floor(r6t / 1000 * srate);
+  rlp_c = 1 - exp(-2 * $pi * min(5000, 0.45 * srate) / srate); // the reflections are darker
+  rlp_l = rlp_r = 0;
+  first = 1;
+  ce = 35.26438968;                  // the cube's elevation, atan(1 / sqrt(2)) in degrees
+
+  function clear() instance(lp, x1, x2, y1, y2, n1, n2, m1, m2, dlc, drc, hl1, hly, hr1, hry)
+  (
+    lp = x1 = x2 = y1 = y2 = n1 = n2 = m1 = m2 = 0;
+    dlc = drc = 0;
+    hl1 = hly = hr1 = hry = 0;
+  );
+
+  // the coefficients of one virtual speaker at azimuth az and elevation el (degrees): Binaural
+  // Panner's setup() at distance 1 m
+  function setup(az, el) instance(ac, gd, sb0, sb1, sb2, sa1, sa2, nb0, nb1, nb2, na1, na2, dlt, drt,
+                                  lb0, lb1, la1, rb0, rb1, ra1)
+    local(t, p, se, rear, A, w, cw, al, a0, f, lat, tau, k, al_l, al_r, th)
+  (
+    t = az * $pi / 180;
+    p = el * $pi / 180;
+    // air: a one-pole low-pass, 20 kHz x 10^(-r/40)
+    f = min(0.45 * srate, 20000 * 10 ^ (-dist / 40));
+    ac = 1 - exp(-2 * $pi * f / srate);
+    gd = 1 / dist;
+    // behind: high shelf at 4 kHz (RBJ, S = 1), down to -10 dB straight behind
+    rear = max(0, -cos(t) * cos(p));
+    A = 10 ^ (-10 * rear / 40);
+    w = 2 * $pi * min(4000, 0.45 * srate) / srate;
+    cw = cos(w);
+    al = sin(w) / 2 * sqrt(2);
+    a0 = (A + 1) - (A - 1) * cw + 2 * sqrt(A) * al;
+    sb0 = A * ((A + 1) + (A - 1) * cw + 2 * sqrt(A) * al) / a0;
+    sb1 = -2 * A * ((A - 1) + (A + 1) * cw) / a0;
+    sb2 = A * ((A + 1) + (A - 1) * cw - 2 * sqrt(A) * al) / a0;
+    sa1 = 2 * ((A - 1) - (A + 1) * cw) / a0;
+    sa2 = ((A + 1) - (A - 1) * cw - 2 * sqrt(A) * al) / a0;
+    // elevation: the pinna notch (RBJ peaking, -10 dB, Q 2) from 6 kHz at -40 deg to 10 kHz at 90 deg
+    A = 10 ^ (-10 / 40);
+    w = 2 * $pi * min(6000 + 4000 * (el + 40) / 130, 0.45 * srate) / srate;
+    cw = cos(w);
+    al = sin(w) / (2 * 2);
+    a0 = 1 + al / A;
+    nb0 = (1 + al * A) / a0;
+    nb1 = -2 * cw / a0;
+    nb2 = (1 - al * A) / a0;
+    na1 = -2 * cw / a0;
+    na2 = (1 - al / A) / a0;
+    // the interaural delay (Woodworth), on the far ear
+    se = sin(t) * cos(p);
+    lat = asin(max(-1, min(1, se)));
+    tau = hrad / 343 * (abs(lat) + sin(abs(lat))) * srate;
+    dlt = lat > 0 ? tau : 0;
+    drt = lat < 0 ? tau : 0;
+    // the head shadow per ear: th = angle between the source and the ear's axis
+    k = 2 * srate;
+    th = acos(max(-1, min(1, -se))) * 180 / $pi;
+    al_l = 1.05 + 0.95 * cos(th / 150 * $pi);
+    th = acos(max(-1, min(1, se))) * 180 / $pi;
+    al_r = 1.05 + 0.95 * cos(th / 150 * $pi);
+    lb0 = (al_l * k + beta) / (k + beta);
+    lb1 = (beta - al_l * k) / (k + beta);
+    la1 = (beta - k) / (k + beta);
+    rb0 = (al_r * k + beta) / (k + beta);
+    rb1 = (beta - al_r * k) / (k + beta);
+    ra1 = la1;
+  );
+
+  // a read between samples of a speaker's ring buffer, d samples back (linear)
+  function rd(buf, d) local(i, fr, p0, p1)
+  (
+    i = floor(d);
+    fr = d - i;
+    p0 = pos - i; p0 < 0 ? p0 += BL;
+    p1 = p0 - 1; p1 < 0 ? p1 += BL;
+    buf[p0] + (buf[p1] - buf[p0]) * fr;
+  );
+
+  // one virtual speaker: filters, level, then both ears in yl and yr; returns the signal before
+  // the ears
+  function run(buf, x) instance(ac, gd, sb0, sb1, sb2, sa1, sa2, nb0, nb1, nb2, na1, na2, dlt, drt,
+                                lb0, lb1, la1, rb0, rb1, ra1, lp, x1, x2, y1, y2, n1, n2, m1, m2,
+                                dlc, drc, hl1, hly, hr1, hry, yl, yr)
+    local(y, z, xl, xr)
+  (
+    lp += ac * (x - lp);
+    y = sb0 * lp + sb1 * x1 + sb2 * x2 - sa1 * y1 - sa2 * y2;
+    x2 = x1; x1 = lp; y2 = y1; y1 = y;
+    z = nb0 * y + nb1 * n1 + nb2 * n2 - na1 * m1 - na2 * m2;
+    n2 = n1; n1 = y; m2 = m1; m1 = z;
+    buf[pos] = z * gd;
+    dlc += sk * (dlt - dlc);
+    drc += sk * (drt - drc);
+    xl = rd(buf, dlc);
+    xr = rd(buf, drc);
+    yl = lb0 * xl + lb1 * hl1 - la1 * hly;
+    hl1 = xl; hly = yl;
+    yr = rb0 * xr + rb1 * hr1 - ra1 * hry;
+    hr1 = xr; hry = yr;
+    z;
+  );
+
+  // the decoder row of speaker i at azimuth az, elevation el (degrees)
+  function ab_row(i, az, el) local(t, p)
+  (
+    t = -az * $pi / 180;
+    p = el * $pi / 180;
+    DM[i * 4] = 1 / NSP;
+    DM[i * 4 + 1] = 3 * g1 * sin(t) * cos(p) / NSP;
+    DM[i * 4 + 2] = 3 * g1 * sin(p) / NSP;
+    DM[i * 4 + 3] = 3 * g1 * cos(t) * cos(p) / NSP;
+  );
+
+  v1.clear(); v2.clear(); v3.clear(); v4.clear(); v5.clear(); v6.clear(); v7.clear(); v8.clear();
+
+@slider
+  maxre = slider1 >= 0.5;
+  g1 = maxre ? 1 / sqrt(3) : 1;
+  hrad = slider2 / 200;              // Head Size is the diameter, in cm
+  beta = 2 * 343 / hrad;
+  room = slider3 / 100;
+  outg = 10 ^ (slider4 / 20);
+  // the cube: the upper four, then the lower four
+  ab_row(0, -45, ce); ab_row(1, 45, ce); ab_row(2, -135, ce); ab_row(3, 135, ce);
+  ab_row(4, -45, -ce); ab_row(5, 45, -ce); ab_row(6, -135, -ce); ab_row(7, 135, -ce);
+  v1.setup(-45, ce); v2.setup(45, ce); v3.setup(-135, ce); v4.setup(135, ce);
+  v5.setup(-45, -ce); v6.setup(45, -ce); v7.setup(-135, -ce); v8.setup(135, -ce);
+  // a new head size glides from where the ears are; the very first one starts there
+  first ? (
+    v1.dlc = v1.dlt; v1.drc = v1.drt; v2.dlc = v2.dlt; v2.drc = v2.drt;
+    v3.dlc = v3.dlt; v3.drc = v3.drt; v4.dlc = v4.dlt; v4.drc = v4.drt;
+    v5.dlc = v5.dlt; v5.drc = v5.drt; v6.dlc = v6.dlt; v6.drc = v6.drt;
+    v7.dlc = v7.dlt; v7.drc = v7.drt; v8.dlc = v8.dlt; v8.drc = v8.drt;
+    first = 0;
+  );
+
+@sample
+  in_w = spl0;
+  in_y = spl1;
+  in_z = spl2;
+  in_x = spl3;
+  xm = v1.run(b1, DM[0] * in_w + DM[1] * in_y + DM[2] * in_z + DM[3] * in_x);
+  xm += v2.run(b2, DM[4] * in_w + DM[5] * in_y + DM[6] * in_z + DM[7] * in_x);
+  xm += v3.run(b3, DM[8] * in_w + DM[9] * in_y + DM[10] * in_z + DM[11] * in_x);
+  xm += v4.run(b4, DM[12] * in_w + DM[13] * in_y + DM[14] * in_z + DM[15] * in_x);
+  xm += v5.run(b5, DM[16] * in_w + DM[17] * in_y + DM[18] * in_z + DM[19] * in_x);
+  xm += v6.run(b6, DM[20] * in_w + DM[21] * in_y + DM[22] * in_z + DM[23] * in_x);
+  xm += v7.run(b7, DM[24] * in_w + DM[25] * in_y + DM[26] * in_z + DM[27] * in_x);
+  xm += v8.run(b8, DM[28] * in_w + DM[29] * in_y + DM[30] * in_z + DM[31] * in_x);
+  o_l = v1.yl + v2.yl + v3.yl + v4.yl + v5.yl + v6.yl + v7.yl + v8.yl;
+  o_r = v1.yr + v2.yr + v3.yr + v4.yr + v5.yr + v6.yr + v7.yr + v8.yr;
+  pos += 1; pos >= BL ? pos = 0;
+
+  // early reflections of the omni part: the speakers' sum, which is W through their filters
+  ref_buf[rpos] = xm;
+  room > 0 ? (
+    rr_l = 0; rr_r = 0;
+    q = rpos - r1d; q < 0 ? q += RL; v = ref_buf[q] * r1g; rr_l += v * r1l; rr_r += v * r1r;
+    q = rpos - r2d; q < 0 ? q += RL; v = ref_buf[q] * r2g; rr_l += v * r2l; rr_r += v * r2r;
+    q = rpos - r3d; q < 0 ? q += RL; v = ref_buf[q] * r3g; rr_l += v * r3l; rr_r += v * r3r;
+    q = rpos - r4d; q < 0 ? q += RL; v = ref_buf[q] * r4g; rr_l += v * r4l; rr_r += v * r4r;
+    q = rpos - r5d; q < 0 ? q += RL; v = ref_buf[q] * r5g; rr_l += v * r5l; rr_r += v * r5r;
+    q = rpos - r6d; q < 0 ? q += RL; v = ref_buf[q] * r6g; rr_l += v * r6l; rr_r += v * r6r;
+    rlp_l += rlp_c * (rr_l - rlp_l);
+    rlp_r += rlp_c * (rr_r - rlp_r);
+    o_l += rlp_l * room * 0.5;
+    o_r += rlp_r * room * 0.5;
+  );
+  rpos += 1; rpos >= RL ? rpos = 0;
+
+  spl0 = o_l * outg;
+  spl1 = o_r * outg;

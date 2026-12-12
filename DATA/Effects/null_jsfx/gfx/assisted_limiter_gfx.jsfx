@@ -1,0 +1,809 @@
+desc:NULL Assisted Limiter GFX
+author: Christos Koulaxizis
+tags: limiter loudness lufs true peak mastering streaming podcast broadcast acx assisted learn assistant auto gui
+//category: Assisted
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,1,1{Off,On}>-Learn
+slider2:4<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>-Source
+slider3:0<0,6,1{Streaming,Apple,Podcast,Broadcast,Club,CD,ACX}>-Target
+slider4:100<0,100,1>-Amount (%)
+slider5:0<-6,6,0.1>-Loudness Trim (dB)
+slider6:0<-6,0,0.1>-Ceiling Trim (dB)
+slider7:0<-2,2,0.1>-Release Trim
+slider8:0<0,1,1{Output,Delta}>-Listen
+slider9:0<0,1,1{No,Yes}>-Learned
+slider10:-23<-70,0,0.1>-Learned Loudness (LUFS)
+slider11:-6<-70,12,0.1>-Learned True Peak (dBTP)
+slider12:0<0,1,1{Off,On}>-Auto Source
+slider13:4<0,4,1{Vocal,Drums,Bass,Instrument,Mix}>-Learned Source
+slider14:-1<-1,100,1>-Learned Voiced (%)
+slider15:0<0,1000,1>-Learned Pitch (Hz)
+slider16:0<0,1000,1>-Learned Pitch Low (Hz)
+slider17:0<0,20,1{General,Male Vocal,Female Vocal,Rap,Backing Vocal,Speech,Acoustic Guitar,Electric Guitar,Piano/Keys,Synth Pad,Synth Lead,Strings,Brass/Wind,Kick,Snare,Overheads,Full Kit,Percussion,Electric Bass,Synth/808 Bass,Upright Bass}>-Source Detail
+slider18:0<0,1,1{Off,On}>-Learn Reference
+slider19:0<0,1,1{Off,On}>-Use Reference
+slider20:0<0,1,1{No,Yes}>-Reference Learned
+slider21:-14<-70,0,0.1>-Reference Loudness (LUFS)
+
+in_pin:Left
+in_pin:Right
+in_pin:Sidechain Left
+in_pin:Sidechain Right
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // A limiter that reaches a loudness target by itself (since 4.3). Learn (On) runs the analysis
+  // every Assisted plugin shares (the learn block) and, beside it, the BS.1770 integrated loudness
+  // (K-weighting, 400 ms blocks every 100 ms, gates at -70 LUFS and -10 LU, as Assisted Comp) and
+  // the true peak of the track. After 15 s of signal (or when Learn is turned off after at least
+  // 0.5 s) it stores both in the hidden Learned sliders, with the source the signal suggests, its
+  // voicing and pitch, and goes back to Off; with Auto Source On it also sets Source.
+  // Target is a loudness target (tools/assisted_targets.json, "loudness"): its loudness and its
+  // true-peak ceiling (ACX: the middle of its RMS range and its peak). The gain into the limiter is
+  // that loudness minus the learned one, plus Loudness Trim, times Amount (gain_range; none before
+  // Learn); the ceiling is the target's plus Ceiling Trim (-0.1 dBTP at most); the release is the
+  // source's ("limiter", "release") times 2^Release Trim. Learn Reference (pins 3/4, a separate
+  // input in the VST3/CLAP) learns a reference song's loudness; Use Reference aims at it instead.
+  // The limiter is Limiter's Brickwall mode with True Peak on and a fixed look-ahead
+  // (lookahead_ms; the audio waits look-ahead + 6 samples, reported as latency). Listen Delta
+  // plays what is taken away.
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_lufs = 0; as_tp = 8; as_rel = 16; as_par = 48; as_nt = 7; as_ns = 5; as_end = 80;
+  as_lufs[0] = -14; as_lufs[1] = -16; as_lufs[2] = -16; as_lufs[3] = -23; as_lufs[4] = -9; as_lufs[5] = -10; as_lufs[6] = -20.5;
+  as_tp[0] = -1; as_tp[1] = -1; as_tp[2] = -1; as_tp[3] = -1; as_tp[4] = -1; as_tp[5] = -0.3; as_tp[6] = -3;
+  as_rel[0] = 80; as_rel[1] = 30; as_rel[2] = 150; as_rel[3] = 100; as_rel[4] = 200; as_rel[5] = 80; as_rel[6] = 80; as_rel[7] = 80;
+  as_rel[8] = 80; as_rel[9] = 80; as_rel[10] = 100; as_rel[11] = 100; as_rel[12] = 100; as_rel[13] = 250; as_rel[14] = 100; as_rel[15] = 250;
+  as_rel[16] = 100; as_rel[17] = 30; as_rel[18] = 30; as_rel[19] = 30; as_rel[20] = 50; as_rel[21] = 30; as_rel[22] = 150; as_rel[23] = 200;
+  as_rel[24] = 150;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_g_lo = -24; as_g_hi = 12; as_look = 2;
+  // END tables
+  // BEGIN learn (tools/build_assisted.py, do not edit)
+  al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
+  al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
+  al_bs_low = 0.5; al_bs_high = 0.02; al_bs_voiced = 0.25; al_vo_voiced = 0.35; al_vo_cons = 0.04;
+  al_vo_low = 0.25; al_mx_low = 0.15; al_mx_high = 0.01; al_mx_voiced = 0.6;
+  // The Learn analysis that every Assisted plugin shares (since 4.3). tools/build_assisted.py writes
+  // this file, after the numbers of "detect" in tools/assisted_targets.json, into the "learn" block
+  // of each Assisted JSFX and its GFX version; native/common/AssistedLearn.hpp is the same code in
+  // C++. Edit it here and run the script.
+  //
+  // It runs beside each plugin's own Learn. The input is cut into 50 ms windows; a window counts
+  // when its stereo RMS is above -60 dBFS (at most al_nwmax windows, 16 s). Each window keeps its
+  // level, crest factor (peak over RMS), the share of its mono energy below 200 Hz and above 5 kHz,
+  // and its pitch: YIN (difference function, cumulative mean normalised, threshold al_yth, parabolic
+  // refinement) on a copy low-passed and decimated to at most 12 kHz, between 40 Hz and 1 kHz
+  // (0 = no clear pitch). Onsets as in Assisted Comp (a 5 ms envelope jumping 6 dB over a 100 ms
+  // one, 50 ms apart at least).
+  // al_finish() keeps only the windows at most al_rel dB under the loud parts (the 90th percentile
+  // of the window levels), so bleed, room noise and pauses do not count, and works out:
+  //   al_voiced  share of the kept windows with a pitch (0-1)
+  //   al_f0      median pitch of those windows (Hz, 0 = none), al_f0lo their 10th percentile
+  //   al_pspread how far their pitches spread (semitones, 10th to 90th percentile; 0 = none)
+  //   al_low, al_high  mean share of the energy below 200 Hz and above 5 kHz
+  //   al_crest   mean crest factor (dB), al_onr onsets per second of signal
+  //   al_cons    share of the kept windows without a pitch and with al_cons_hi or more above 5 kHz
+  //              (consonants: s, t, k, f)
+  //   al_sib     how far the brightest windows (95th percentile of the high share) stand over the
+  //              mean high share (dB): sibilance
+  //   al_hspread how far the high share moves from window to window (dB, 10th to 90th percentile,
+  //              the 10th taken as al_hs_floor at least so that a share near nothing does not count):
+  //              hats, snares and consonants come and go, a held tone does not
+  //   al_src     the source these suggest: 0 Vocal, 1 Drums, 2 Bass, 3 Instrument, 4 Mix, tried in
+  //              the order Drums, Bass, Vocal, Mix, else Instrument
+  // al_relgate(a, n) gives the gate of the same rule for any list of n window levels, so each
+  // plugin keeps the same windows in its own measurements.
+  // Memory: al_base .. al_base + al_size; set al_base, then call al_setup() in @init.
+
+  function al_setup() local(w, al, cs)
+  (
+    al_nwmax = 320;
+    al_lv = al_base; al_cr = al_lv + 320; al_lo = al_cr + 320; al_hi = al_lo + 320;
+    al_f0s = al_hi + 320; al_hist = al_f0s + 320; al_buf = al_hist + 800; al_dif = al_buf + 1024;
+    al_size = 5 * 320 + 800 + 1024 + 512;
+    al_dec = max(1, ceil(srate / 12000));
+    al_fsd = srate / al_dec;
+    // the decimation low-pass (two RBJ stages, Q 0.7071), the 200 Hz low-pass and the 5 kHz high-pass
+    w = 2 * $pi * min(0.4 * al_fsd, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_db0 = (1 - cs) / 2 / (1 + al); al_db1 = (1 - cs) / (1 + al); al_db2 = al_db0;
+    al_da1 = -2 * cs / (1 + al); al_da2 = (1 - al) / (1 + al);
+    w = 2 * $pi * min(200, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_lb0 = (1 - cs) / 2 / (1 + al); al_lb1 = (1 - cs) / (1 + al); al_lb2 = al_lb0;
+    al_la1 = -2 * cs / (1 + al); al_la2 = (1 - al) / (1 + al);
+    w = 2 * $pi * min(5000, 0.45 * srate) / srate;
+    al = sin(w) / (2 * 0.7071067811865476); cs = cos(w);
+    al_hb0 = (1 + cs) / 2 / (1 + al); al_hb1 = -(1 + cs) / (1 + al); al_hb2 = al_hb0;
+    al_ha1 = -2 * cs / (1 + al); al_ha2 = (1 - al) / (1 + al);
+    al_ef = 1 - exp(-1 / (0.005 * srate));
+    al_es = 1 - exp(-1 / (0.1 * srate));
+  );
+
+  function al_start()
+  (
+    al_win = floor(0.05 * srate);
+    al_nw = 0;
+    al_wn = al_wp = al_wpk = al_wm = al_wl = al_wh = 0;
+    al_bn = 0; al_ph = 0;
+    al_z1 = al_z2 = al_z3 = al_z4 = al_z5 = al_z6 = al_z7 = al_z8 = 0;
+    al_ff = al_fs = 0;
+    al_t = 0; al_last = -1; al_ons = 0;
+  );
+
+  // YIN on the decimated window al_buf[0 .. al_bn): the pitch in Hz, 0 when there is none
+  function al_yin() local(n, tmax, tmin, w, t, j, s, d, sum, found, best, a, b, c, den, off)
+  (
+    n = al_bn;
+    tmax = min(floor(al_fsd / 40), floor(n / 2));
+    tmin = max(2, floor(al_fsd / 1000));
+    w = n - tmax;
+    best = 0;
+    tmax > tmin + 2 ? (
+      sum = 0;
+      t = 1;
+      loop(tmax,
+        s = 0; j = 0;
+        loop(w,
+          d = al_buf[j] - al_buf[j + t];
+          s += d * d;
+          j += 1;
+        );
+        sum += s;
+        al_dif[t] = sum > 0 ? s * t / sum : 1;
+        t += 1;
+      );
+      found = 0;
+      t = tmin;
+      loop(tmax - 1 - tmin,
+        found == 0 && al_dif[t] < al_yth ? found = 1;
+        found == 1 && al_dif[t + 1] >= al_dif[t] ? ( best = t; found = 2; );
+        t += 1;
+      );
+    );
+    best > 0 ? (
+      a = al_dif[best - 1]; b = al_dif[best]; c = al_dif[best + 1];
+      den = a - 2 * b + c;
+      off = den > 0 ? 0.5 * (a - c) / den : 0;
+      al_fsd / (best + off);
+    ) : 0;
+  );
+
+  function al_window() local(r)
+  (
+    al_wp > 0.000001 * al_wn && al_nw < al_nwmax ? (
+      r = sqrt(al_wp / al_wn);
+      al_lv[al_nw] = 20 * log10(r);
+      al_cr[al_nw] = 20 * log10(max(al_wpk, r) / r);
+      al_lo[al_nw] = al_wm > 0 ? al_wl / al_wm : 0;
+      al_hi[al_nw] = al_wm > 0 ? al_wh / al_wm : 0;
+      al_f0s[al_nw] = al_wm > 0 ? al_yin() : 0;
+      al_nw += 1;
+    );
+    al_wn = al_wp = al_wpk = al_wm = al_wl = al_wh = 0;
+    al_bn = 0;
+  );
+
+  function al_sample(l, r) local(m, y, x)
+  (
+    m = (l + r) * 0.5;
+    al_wp += (l * l + r * r) * 0.5;
+    al_wpk = max(al_wpk, max(abs(l), abs(r)));
+    al_wm += m * m;
+    y = al_lb0 * m + al_z1;
+    al_z1 = al_lb1 * m - al_la1 * y + al_z2;
+    al_z2 = al_lb2 * m - al_la2 * y;
+    al_wl += y * y;
+    y = al_hb0 * m + al_z3;
+    al_z3 = al_hb1 * m - al_ha1 * y + al_z4;
+    al_z4 = al_hb2 * m - al_ha2 * y;
+    al_wh += y * y;
+    y = al_db0 * m + al_z5;
+    al_z5 = al_db1 * m - al_da1 * y + al_z6;
+    al_z6 = al_db2 * m - al_da2 * y;
+    x = y;
+    y = al_db0 * x + al_z7;
+    al_z7 = al_db1 * x - al_da1 * y + al_z8;
+    al_z8 = al_db2 * x - al_da2 * y;
+    al_ph += 1;
+    al_ph >= al_dec ? (
+      al_ph = 0;
+      al_bn < 1024 ? ( al_buf[al_bn] = y; al_bn += 1; );
+    );
+    x = max(abs(l), abs(r));
+    al_ff += (x - al_ff) * al_ef;
+    al_fs += (x - al_fs) * al_es;
+    al_ff > 0.003 && al_ff > 2 * al_fs && (al_last < 0 || al_t - al_last >= 0.05 * srate) ? (
+      al_ons += 1;
+      al_last = al_t;
+    );
+    al_t += 1;
+    al_wn += 1;
+    al_wn >= al_win ? al_window();
+  );
+
+  // the level (dB) under which a share p of the al_hist counts lies; bins of 0.1 dB from -80
+  function al_pct(p, total) local(c, i, r)
+  (
+    c = 0; i = 0; r = -1;
+    loop(800,
+      c += al_hist[i];
+      r < 0 && c >= p * total ? r = i;
+      i += 1;
+    );
+    -80 + (max(0, r) + 0.5) / 10;
+  );
+
+  // the relative gate of n window levels a[] (dB): al_rel under their 90th percentile, -60 at least
+  function al_relgate(a, n) local(i)
+  (
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(n,
+      al_hist[max(0, min(799, floor((a[i] + 80) * 10)))] += 1;
+      i += 1;
+    );
+    n > 0 ? max(-60, al_pct(0.9, n) - al_rel) : -60;
+  );
+
+  function al_finish() local(g, i, k, v, sh, f, mean, lo, hi)
+  (
+    g = al_relgate(al_lv, al_nw);
+    k = v = 0;
+    al_low = al_high = al_crest = al_cons = 0;
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        k += 1;
+        al_low += al_lo[i];
+        al_high += al_hi[i];
+        al_crest += al_cr[i];
+        al_f0s[i] > 0 ? (
+          v += 1;
+          // pitches in 0.1 semitone bins from 30 Hz
+          al_hist[max(0, min(799, floor(120 * log(al_f0s[i] / 30) / log(2))))] += 1;
+        ) : (
+          al_hi[i] >= al_cons_hi ? al_cons += 1;
+        );
+      );
+      i += 1;
+    );
+    al_voiced = k > 0 ? v / k : 0;
+    al_cons = k > 0 ? al_cons / k : 0;
+    mean = k > 0 ? al_high / k : 0;
+    al_low = k > 0 ? al_low / k : 0;
+    al_high = mean;
+    al_crest = k > 0 ? al_crest / k : 0;
+    al_onr = al_nw > 0 ? al_ons / (al_nw * 0.05) : 0;
+    al_f0 = al_f0lo = al_pspread = 0;
+    v > 0 ? (
+      // al_pct reads the bins as dB from -80: turn its answer back into the bin
+      lo = (al_pct(0.1, v) + 80) * 10 - 0.5;
+      al_f0lo = 30 * 2 ^ ((lo + 0.5) / 120);
+      lo = (al_pct(0.5, v) + 80) * 10 - 0.5;
+      al_f0 = 30 * 2 ^ ((lo + 0.5) / 120);
+      // the bins are tenths of a semitone and al_pct gives tenths of a bin
+      al_pspread = al_pct(0.9, v) - al_pct(0.1, v);
+    );
+    // sibilance: the 95th percentile of the high share (0.1 dB bins of 10 log10) over the mean
+    memset(al_hist, 0, 800);
+    i = 0;
+    loop(al_nw,
+      al_lv[i] >= g ? (
+        sh = 10 * log10(max(al_hi[i], 0.00000001));
+        al_hist[max(0, min(799, floor((sh + 80) * 10)))] += 1;
+      );
+      i += 1;
+    );
+    al_sib = k > 0 && mean > 0 ? max(0, al_pct(0.95, k) - 10 * log10(mean)) : 0;
+    al_hspread = k > 0 ? max(0, al_pct(0.9, k) - max(al_pct(0.1, k), al_hs_floor)) : 0;
+    f = al_onr >= al_dr_onr && (al_crest >= al_dr_crest || al_hspread >= al_dr_hspread || al_high >= al_dr_high)
+        && (al_voiced <= al_dr_voiced || al_pspread <= al_dr_spread) ? 1
+      : al_low >= al_bs_low && al_high <= al_bs_high && al_voiced >= al_bs_voiced ? 2
+      : al_voiced >= al_vo_voiced && al_cons >= al_vo_cons && al_low <= al_vo_low ? 0
+      : al_low >= al_mx_low && al_high >= al_mx_high && al_voiced <= al_mx_voiced ? 4
+      : 3;
+    al_src = f;
+  );
+  // END learn
+
+  // memory: tables from 0; loudness histogram counts and power sums (700 bins each, 0.1 LU from
+  // -70 LUFS) from 2000 and 3000; the last four 100 ms sums from 3800; the shared analysis from
+  // 4000; the limiter's buffers from 8000
+  lm_kc = 2000; lm_kp = 3000; lm_nkh = 700;
+  lm_sub = 3800;
+  al_base = 4000;
+  al_setup();
+  lm_on = 0;
+  lm_ref = 0;
+  lm_prev = 0;
+  lm_rprev = 0;
+
+  // K-weighting at this sample rate (as Loudness Meter)
+  lm_k = tan($pi * 1681.974450955533 / srate);
+  lm_vh = 10 ^ (3.999843853973347 / 20);
+  lm_vb = lm_vh ^ 0.4996667741545416;
+  lm_q = 0.7071752369554196;
+  lm_a0 = 1 + lm_k / lm_q + lm_k * lm_k;
+  lm_b0 = (lm_vh + lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
+  lm_b1 = 2 * (lm_k * lm_k - lm_vh) / lm_a0;
+  lm_b2 = (lm_vh - lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
+  lm_a1 = 2 * (lm_k * lm_k - 1) / lm_a0;
+  lm_a2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_a0;
+  lm_k = tan($pi * 38.13547087602444 / srate);
+  lm_q = 0.5003270373238773;
+  lm_c0 = 1 + lm_k / lm_q + lm_k * lm_k;
+  lm_c1 = 2 * (lm_k * lm_k - 1) / lm_c0;
+  lm_c2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_c0;
+
+  // the limiter (as limiter.jsfx): look-ahead buffers, then the true-peak interpolator (4 phases
+  // x 12 taps) and the last 12 inputs per channel, mirrored 12 slots on so the taps read straight
+  max_look = ceil(srate * 0.011) + 2 + 6;
+  buf_l = 8000;
+  buf_r = buf_l + max_look;
+  memset(buf_l, 0, 2 * max_look);
+  tp_c = buf_r + max_look;
+  tp_xl = tp_c + 48;
+  tp_xr = tp_xl + 24;
+  memset(tp_xl, 0, 48);
+  freembuf(max(tp_xr + 24, as_end));
+  wpos = 0;
+  hold_val = 0;
+  hold_cnt = 0;
+  gain = 1;
+  peak = 0;
+  pdc_bot_ch = 0;
+  pdc_top_ch = 2;
+  tp_i = 0;
+  loop(48,
+    tp_c[tp_i] =
+      tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
+      tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
+      tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
+      tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
+      tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
+      tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
+      tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
+      tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
+      tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
+    tp_i += 1;
+  );
+  tp_w = 0;
+
+  // the true peak of the stereo pair, 6 samples late: the larger of the sample 6 back and the
+  // four interpolated values around it
+  function tpeak(xl, xr) local(pk, ph, al, ar, j)
+  (
+    tp_w -= 1;
+    tp_w < 0 ? tp_w = 11;
+    tp_xl[tp_w] = tp_xl[tp_w + 12] = xl;
+    tp_xr[tp_w] = tp_xr[tp_w + 12] = xr;
+    pk = max(abs(tp_xl[tp_w + 6]), abs(tp_xr[tp_w + 6]));
+    ph = 0;
+    loop(4,
+      al = ar = 0;
+      j = 0;
+      loop(12,
+        al += tp_c[ph + j] * tp_xl[tp_w + j];
+        ar += tp_c[ph + j] * tp_xr[tp_w + j];
+        j += 1;
+      );
+      pk = max(pk, max(abs(al), abs(ar)));
+      ph += 12;
+    );
+    pk;
+  );
+
+  function lm_start()
+  (
+    memset(lm_kc, 0, lm_nkh);
+    memset(lm_kp, 0, lm_nkh);
+    memset(lm_sub, 0, 4);
+    lm_sublen = floor(0.1 * srate);
+    lm_z1l = lm_z2l = lm_z3l = lm_z4l = 0;
+    lm_z1r = lm_z2r = lm_z3r = lm_z4r = 0;
+    lm_kacc = 0; lm_kn = 0; lm_ksubs = 0; lm_kw = 0;
+    lm_tpm = 0;
+    al_start();
+    lm_on = 1;
+  );
+
+  function lm_round(v) ( floor(v * 10 + 0.5) / 10; );
+  function lm_pdb(x) ( x > 0 ? 10 * log10(x) : -200; );
+
+  function update() local(amt, lt)
+  (
+    lm_src = slider17 >= 1 ? as_ns - 1 + slider17 : slider2;
+    lm_tgt = slider3;
+    amt = slider4 / 100;
+    lm_uref = slider19 >= 0.5 && slider20 >= 0.5;
+    lt = (lm_uref ? slider21 : as_lufs[lm_tgt]) + slider5;
+    lm_lt = lt;
+    lm_cdb = min(-0.1, as_tp[lm_tgt] + slider6);
+    lm_gain = slider9 >= 0.5 ? max(as_g_lo, min(as_g_hi, (lt - slider10) * amt)) : 0;
+    lm_thr = lm_cdb - lm_gain;
+    lm_rel = as_rel[lm_src] * (2 ^ slider7);
+    // Limiter's @slider in Brickwall mode with True Peak
+    ceiling = 10 ^ (lm_cdb / 20);
+    drive = 10 ^ ((lm_cdb - lm_thr) / 20);
+    look = floor(as_look * srate / 1000 + 0.5);
+    delta = slider8;
+    pdc_delay = look + 6;
+    rel = exp(-1 / max(1, lm_rel * srate / 1000));
+  );
+
+  function lm_finish() local(p, c, g, lo, i, l)
+  (
+    // integrated loudness: the mean of the blocks over -70 LUFS, then of those over it - 10 LU
+    p = c = 0; i = 0;
+    loop(lm_nkh, p += lm_kp[i]; c += lm_kc[i]; i += 1;);
+    c > 0 ? (
+      g = -0.691 + 10 * log10(p / c) - 10;
+      lo = max(0, ceil((g + 70) * 10));
+      p = c = 0; i = lo;
+      loop(lm_nkh - lo, p += lm_kp[i]; c += lm_kc[i]; i += 1;);
+      l = c > 0 ? lm_round(max(-70, min(0, -0.691 + 10 * log10(p / c)))) : -70;
+    ) : (
+      l = -70;
+    );
+    lm_ref ? (
+      slider21 = l;
+      slider20 = 1;
+      slider19 = 1;
+      slider18 = 0;
+      sliderchange(slider18); sliderchange(slider19); sliderchange(slider20); sliderchange(slider21);
+    ) : (
+      slider10 = l;
+      slider11 = lm_round(max(-70, min(12, 20 * log10(max(lm_tpm, 0.0000001)))));
+      al_finish();
+      slider13 = al_src;
+      slider14 = floor(100 * al_voiced + 0.5);
+      slider15 = max(0, min(1000, floor(al_f0 + 0.5)));
+      slider16 = max(0, min(1000, floor(al_f0lo + 0.5)));
+      // Auto Source; a Source Detail of another source goes back to General
+      slider12 >= 0.5 ? (
+        slider2 = al_src;
+        slider17 >= 1 && as_par[as_ns - 1 + slider17] != al_src ? slider17 = 0;
+      );
+      slider9 = 1;
+      slider1 = 0;
+      sliderchange(slider1); sliderchange(slider9); sliderchange(slider10); sliderchange(slider11);
+      sliderchange(slider2); sliderchange(slider17); sliderchange(slider13); sliderchange(slider14);
+      sliderchange(slider15); sliderchange(slider16);
+    );
+    lm_on = 0;
+    lm_ref = 0;
+    lm_prev = 0;
+    lm_rprev = 0;
+    update();
+  );
+
+  update();
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 21;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17); ng_hist_add(18); ng_hist_add(19); ng_hist_add(20); ng_hist_add(21);
+  ng_hist_init();
+  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 4, 1, 0); ng_dice_add(3, 0, 6, 1, 0); ng_dice_add(4, 0, 100, 1, 0); ng_dice_add(8, 0, 1, 1, 0); ng_dice_add(9, 0, 1, 1, 0); ng_dice_add(10, -70, 0, 0.1, 0); ng_dice_add(11, -70, 12, 0.1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 0, 4, 1, 0); ng_dice_add(14, -1, 100, 1, 0); ng_dice_add(15, 0, 1000, 1, 0); ng_dice_add(16, 0, 1000, 1, 0); ng_dice_add(17, 0, 20, 1, 0); ng_dice_add(18, 0, 1, 1, 0); ng_dice_add(19, 0, 1, 1, 0); ng_dice_add(20, 0, 1, 1, 0); ng_dice_add(21, -70, 0, 0.1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 4); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 4 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 5); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 5 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 3); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 6 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 70); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 7 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 2); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 8 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, -1); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 2); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 5); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 10 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 2); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 11 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 6); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 5); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 12 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 3); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 5); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 13 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, -4); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 14 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, -4); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 16); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 15 ? ( ng_slider_set(1, 0); ng_slider_set(2, 2); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, -6); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 16 ? ( ng_slider_set(1, 0); ng_slider_set(2, 3); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, -4); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 17 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, -1); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 18 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 19 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 0); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 1); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+    p == 20 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, -23); ng_slider_set(11, -6); ng_slider_set(12, 1); ng_slider_set(13, 4); ng_slider_set(14, -1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, -14); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 4) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 5) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 3) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, -1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 2) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 5) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 2) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 6) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 5) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 3) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 5) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -4) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -4) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 16) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -6) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 3) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -4) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 16;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, -1) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 17;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 18;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 19;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, -23) && ng_pre_eq(slider11, -6) && ng_pre_eq(slider12, 1) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, -1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, -14) ? m = 20;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Streaming Master";
+    p == 2 ? s = "Apple Music Master";
+    p == 3 ? s = "Club Master";
+    p == 4 ? s = "CD Master";
+    p == 5 ? s = "Broadcast Mix";
+    p == 6 ? s = "Gentle Streaming";
+    p == 7 ? s = "Loud Streaming";
+    p == 8 ? s = "Safe Ceiling";
+    p == 9 ? s = "Podcast Voice";
+    p == 10 ? s = "Podcast Mix";
+    p == 11 ? s = "Audiobook ACX";
+    p == 12 ? s = "Broadcast Voice";
+    p == 13 ? s = "Vocal Stem";
+    p == 14 ? s = "Drum Bus";
+    p == 15 ? s = "Bass Stem";
+    p == 16 ? s = "Instrument Bus";
+    p == 17 ? s = "Fast Release";
+    p == 18 ? s = "Slow Release";
+    p == 19 ? s = "Match a Reference";
+    p == 20 ? s = "Learn and Set Source";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5";
+    i == 2 ? s = "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own release";
+    i == 3 ? s = "The loudness target: Streaming (-14 LUFS), Apple (-16), Podcast (-16), Broadcast (-23), Club (-9), CD";
+    i == 4 ? s = "How much of the gain toward the target it applies, 0-100%";
+    i == 5 ? s = "A louder (+) or quieter (-) target, in dB";
+    i == 6 ? s = "A lower ceiling than the target's, in dB";
+    i == 7 ? s = "Longer (+) or shorter (-) release: +1 doubles it, -1 halves it";
+    i == 8 ? s = "Delta: hear only what the limiter takes away";
+    i == 9 ? s = "Hidden: whether Learn has run. Saved with the project. Before Learn the limiter only guards the ceiling";
+    i == 10 ? s = "Hidden: the learned integrated loudness (BS.1770)";
+    i == 11 ? s = "Hidden: the learned true peak";
+    i == 12 ? s = "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by";
+    i == 13 ? s = "Hidden: the source the last Learn suggested";
+    i == 14 ? s = "Hidden: the share of the heard windows with a clear pitch, in %";
+    i == 15 ? s = "Hidden: the median pitch Learn heard (0 = none)";
+    i == 16 ? s = "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none)";
+    i == 17 ? s = "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit";
+    i == 18 ? s = "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the";
+    i == 19 ? s = "On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used";
+    i == 20 ? s = "Hidden: whether Learn Reference has run. Saved with the project";
+    i == 21 ? s = "Hidden: the reference's integrated loudness";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // Learn turned on starts listening; turned off early, it finishes with what it heard
+  // (0.5 s at least) or gives up. Checked per block, however the slider was set.
+  // Learn Reference does the same with the reference on pins 3/4; Learn cancels it.
+  slider1 >= 0.5 && lm_prev < 0.5 ? (
+    lm_ref ? ( slider18 = 0; sliderchange(slider18); );
+    lm_ref = 0;
+    lm_start();
+  );
+  slider18 >= 0.5 && lm_rprev < 0.5 && !lm_on ? (
+    lm_ref = 1;
+    lm_start();
+  );
+  (lm_ref ? slider18 : slider1) < 0.5 && lm_on ? (
+    al_nw >= 10 ? lm_finish() : ( lm_on = 0; lm_ref = 0; );
+  );
+  lm_prev = slider1 >= 0.5 ? 1 : 0;
+  lm_rprev = slider18 >= 0.5 ? 1 : 0;
+
+@sample
+  lm_on ? (
+    // Learn listens to the track, Learn Reference to pins 3/4
+    lm_ref ? ( lm_a = spl2; lm_b = spl3; ) : ( lm_a = spl0; lm_b = spl1; );
+    al_sample(lm_a, lm_b);
+    // loudness: K-weighted power in 100 ms sums, a 400 ms block every 100 ms
+    lm_y = lm_b0 * lm_a + lm_z1l;
+    lm_z1l = lm_b1 * lm_a - lm_a1 * lm_y + lm_z2l;
+    lm_z2l = lm_b2 * lm_a - lm_a2 * lm_y;
+    lm_kl = lm_y + lm_z3l;
+    lm_z3l = -2 * lm_y - lm_c1 * lm_kl + lm_z4l;
+    lm_z4l = lm_y - lm_c2 * lm_kl;
+    lm_y = lm_b0 * lm_b + lm_z1r;
+    lm_z1r = lm_b1 * lm_b - lm_a1 * lm_y + lm_z2r;
+    lm_z2r = lm_b2 * lm_b - lm_a2 * lm_y;
+    lm_kr = lm_y + lm_z3r;
+    lm_z3r = -2 * lm_y - lm_c1 * lm_kr + lm_z4r;
+    lm_z4r = lm_y - lm_c2 * lm_kr;
+    lm_kacc += lm_kl * lm_kl + lm_kr * lm_kr;
+    lm_kn += 1;
+    lm_kn >= lm_sublen ? (
+      lm_sub[lm_kw] = lm_kacc;
+      lm_kw = (lm_kw + 1) % 4;
+      lm_ksubs += 1;
+      lm_kacc = 0;
+      lm_kn = 0;
+      lm_ksubs >= 4 ? (
+        lm_bp = (lm_sub[0] + lm_sub[1] + lm_sub[2] + lm_sub[3]) / (4 * lm_sublen);
+        lm_bl = lm_pdb(lm_bp) - 0.691;
+        lm_bl > -70 ? (
+          lm_bi = min(lm_nkh - 1, floor((lm_bl + 70) * 10));
+          lm_kc[lm_bi] += 1;
+          lm_kp[lm_bi] += lm_bp;
+        );
+      );
+    );
+    al_nw >= 300 ? lm_finish();
+  );
+
+  // the limiter (Limiter, Brickwall with True Peak): the detector on the incoming signal, held
+  // for the look-ahead time; the gain drops at once and recovers at the release
+  in_l = spl0 * drive;
+  in_r = spl1 * drive;
+  peak = tpeak(in_l, in_r);
+  // Learn's true peak: the detector's, before the drive
+  lm_on && !lm_ref ? lm_tpm = max(lm_tpm, peak / drive);
+  peak >= hold_val ? (
+    hold_val = peak;
+    hold_cnt = look;
+  ) : hold_cnt > 0 ? (
+    hold_cnt -= 1;
+  ) : (
+    hold_val = max(peak, hold_val * rel);
+  );
+  target = hold_val > ceiling ? ceiling / hold_val : 1;
+  gain = target < gain ? gain + (target - gain) : target + (gain - target) * rel;
+  buf_l[wpos] = in_l;
+  buf_r[wpos] = in_r;
+  rpos = wpos - look - 6;
+  rpos < 0 ? rpos += max_look;
+  wpos += 1;
+  wpos >= max_look ? wpos = 0;
+  spl0 = max(-ceiling, min(ceiling, buf_l[rpos] * gain));
+  spl1 = max(-ceiling, min(ceiling, buf_r[rpos] * gain));
+  delta ? (
+    spl0 = buf_l[rpos] - spl0;
+    spl1 = buf_r[rpos] - spl1;
+  );
+
+@gfx 480 480
+  ng_knobs_begin("ASSISTED LIMITER", "ASSISTED", 480, 140, 3, 0);
+
+  // display, left: the loudness (-36..-6 LUFS) Learn heard (IN) and where the gain takes it
+  // (OUT), with the target dashed; right: Learn's progress or the settings it chose, and the
+  // limiting
+  ng_plot(64, 66, 112, 112);
+  ng_grid(1, 4, 0);
+  ng_font(4, 8, 0);
+  ng_col(NG_MUTED, 1);
+  dg_i = 0;
+  loop(3, sprintf(#dg_l, "%d", -6 - 15 * dg_i); ng_ptxt(#dg_l, ng_px - 6 * ng_s, ng_py + ng_ph * dg_i / 2, 2); dg_i += 1;);
+  slider9 >= 0.5 ? (
+    dg_y0 = ng_py + ng_ph;
+    dg_y = ng_lin_y(max(-36, min(-6, slider10)), -36, -6);
+    ng_col(NG_ACCENT, 0.3);
+    gfx_rect(ng_px + 18 * ng_s, dg_y, 28 * ng_s, max(1, dg_y0 - dg_y));
+    dg_y = ng_lin_y(max(-36, min(-6, slider10 + lm_gain)), -36, -6);
+    ng_col(NG_ACCENT, 0.8);
+    gfx_rect(ng_px + 66 * ng_s, dg_y, 28 * ng_s, max(1, dg_y0 - dg_y));
+  );
+  dg_yy = floor(ng_lin_y(max(-36, min(-6, lm_lt)), -36, -6)) + 0.5;
+  ng_col(NG_TEXT, 0.8);
+  dg_xx = ng_px;
+  while (
+    gfx_line(dg_xx, dg_yy, min(dg_xx + 3 * ng_s, ng_px + ng_pw), dg_yy, 0);
+    dg_xx += 6 * ng_s;
+    dg_xx < ng_px + ng_pw;
+  );
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("IN", 82, 182, 1, 1);
+  ng_txt("OUT", 144, 182, 1, 1);
+
+  dg_tx = 200;
+  ng_font(1, 7.5, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt(lm_on ? (lm_ref ? "LISTENING TO THE REFERENCE" : "LISTENING") : slider9 >= 0.5 ? "LEARNED" : "NOT LEARNED", dg_tx, 70, 0, 1.5);
+  !lm_on && slider14 >= 0 ? (
+    sprintf(#dg_h, "HEARD %s", slider13 == 0 ? "VOCAL" : slider13 == 1 ? "DRUMS" : slider13 == 2 ? "BASS" : slider13 == 3 ? "INSTR." : "MIX");
+    ng_font(1, 7.5, 1);
+    ng_col(NG_MUTED, 1);
+    ng_txt(#dg_h, dg_tx + 248, 70, 2, 1.5);
+  );
+  lm_on ? (
+    ng_col(NG_BORDER, 1);
+    gfx_rect(X(dg_tx), Y(82), 248 * ng_s, 4 * ng_s);
+    ng_col(NG_ACCENT, 1);
+    gfx_rect(X(dg_tx), Y(82), 248 * min(1, al_nw / 300) * ng_s, 4 * ng_s);
+    ng_font(1, 8, 0);
+    ng_col(NG_TEXT, 1);
+    sprintf(#dg_s, "%d of 15 s", floor(al_nw * 0.05));
+    ng_txt(#dg_s, dg_tx, 98, 0, 0);
+  ) : (
+    ng_font(1, 8, 0);
+    ng_col(NG_TEXT, 1);
+    sprintf(#dg_s, "TARGET %.1f LUFS%s   CEILING %.1f dBTP", lm_lt, lm_uref ? " (REF)" : "", lm_cdb);
+    ng_txt(#dg_s, dg_tx, 90, 0, 0);
+    slider9 >= 0.5 ? (
+      sprintf(#dg_s, "HEARD %.1f LUFS   PEAK %.1f dBTP", slider10, slider11);
+      ng_txt(#dg_s, dg_tx, 106, 0, 0);
+      sprintf(#dg_s, "GAIN %+.1f dB   RELEASE %d ms", lm_gain, floor(lm_rel + 0.5));
+    ) : (
+      ng_col(NG_MUTED, 1);
+      ng_txt("LEARN SETS THE GAIN", dg_tx, 106, 0, 0);
+      ng_col(NG_TEXT, 1);
+      sprintf(#dg_s, "RELEASE %d ms", floor(lm_rel + 0.5));
+    );
+    ng_txt(#dg_s, dg_tx, 122, 0, 0);
+  );
+  ng_gr_meter(dg_tx, 166, 248, 10, "LIMIT", -20 * log10(max(gain, 0.000001)), 12);
+
+  ng_row(5);
+  ng_select_ctl(1, "LEARN", "OFF|ON", 0) ? update();
+  ng_select_ctl(2, "SOURCE", "VOCAL|DRUMS|BASS|INSTR.|MIX", 0) ? update();
+  ng_select_ctl(17, "DETAIL", "GENERAL|MALE VOX|FEMALE VOX|RAP|BACKING|SPEECH|AC. GUITAR|EL. GUITAR|PIANO/KEYS|PAD|LEAD|STRINGS|BRASS/WIND|KICK|SNARE|OVERHEADS|FULL KIT|PERC.|EL. BASS|808 BASS|UPRIGHT", 0) ? update();
+  ng_select_ctl(12, "AUTO", "OFF|ON", 0) ? update();
+  ng_select_ctl(3, "TARGET", "STREAMING|APPLE|PODCAST|BROADCAST|CLUB|CD|ACX", 0) ? update();
+  ng_row(5);
+  sprintf(#dg_v4, "%d%%", slider4);
+  ng_knob_ctl(4, "AMOUNT", #dg_v4, 0, 100, 100, 1, 0) ? update();
+  sprintf(#dg_v5, "%+.1f dB", slider5);
+  ng_knob_ctl(5, "LOUDNESS", #dg_v5, -6, 6, 0, 0.1, 1) ? update();
+  sprintf(#dg_v6, "%+.1f dB", slider6);
+  ng_knob_ctl(6, "CEILING", #dg_v6, -6, 0, 0, 0.1, 0) ? update();
+  sprintf(#dg_v7, "%+.1f", slider7);
+  ng_knob_ctl(7, "RELEASE", #dg_v7, -2, 2, 0, 0.1, 1) ? update();
+  ng_select_ctl(8, "LISTEN", "OUTPUT|DELTA", 0) ? update();
+
+  // the reference (pins 3/4)
+  ng_row(2);
+  ng_select_ctl(18, "LEARN REF", "OFF|ON", 0) ? update();
+  ng_select_ctl(19, "USE REF", "OFF|ON", 0) ? update();
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

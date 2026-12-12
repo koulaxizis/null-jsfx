@@ -1234,6 +1234,34 @@
    "bytes": 63672
   },
   {
+   "id": "ambi_binaural",
+   "name": "Ambi Binaural",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order decoder binaural headphones 360 vr immersive spatial head shadow gui",
+   "gfx": [
+    480,
+    344
+   ],
+   "ins": 4,
+   "outs": 2,
+   "sliders": 4,
+   "bytes": 91426
+  },
+  {
+   "id": "ambi_encoder",
+   "name": "Ambi Encoder",
+   "category": "Advanced",
+   "tags": "ambisonics ambix foa first order encoder panner 360 vr immersive spatial azimuth elevation b-format gui",
+   "gfx": [
+    480,
+    344
+   ],
+   "ins": 2,
+   "outs": 4,
+   "sliders": 6,
+   "bytes": 55771
+  },
+  {
    "id": "amp_simulator",
    "name": "Amp Simulator",
    "category": "Advanced",
@@ -1976,6 +2004,20 @@
    "bytes": 163169
   },
   {
+   "id": "assisted_deesser",
+   "name": "Assisted De-Esser",
+   "category": "Assisted",
+   "tags": "deesser de-esser sibilance esses assisted learn assistant auto vocal podcast speech gui",
+   "gfx": [
+    480,
+    400
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 19,
+   "bytes": 143932
+  },
+  {
    "id": "assisted_delay",
    "name": "Assisted Delay",
    "category": "Assisted",
@@ -2004,6 +2046,34 @@
    "bytes": 268102
   },
   {
+   "id": "assisted_gate",
+   "name": "Assisted Gate",
+   "category": "Assisted",
+   "tags": "gate noise gate expander floor bleed assisted learn assistant auto drums vocal podcast gui",
+   "gfx": [
+    480,
+    400
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 19,
+   "bytes": 138633
+  },
+  {
+   "id": "assisted_limiter",
+   "name": "Assisted Limiter",
+   "category": "Assisted",
+   "tags": "limiter loudness lufs true peak mastering streaming podcast broadcast acx assisted learn assistant auto gui",
+   "gfx": [
+    480,
+    480
+   ],
+   "ins": 4,
+   "outs": 2,
+   "sliders": 21,
+   "bytes": 127409
+  },
+  {
    "id": "assisted_reverb",
    "name": "Assisted Reverb",
    "category": "Assisted",
@@ -2016,6 +2086,34 @@
    "outs": 2,
    "sliders": 24,
    "bytes": 183229
+  },
+  {
+   "id": "assisted_saturation",
+   "name": "Assisted Saturation",
+   "category": "Assisted",
+   "tags": "saturation saturator drive warmth harmonics tape tube soft clip assisted learn assistant auto mix master gui",
+   "gfx": [
+    480,
+    400
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 20,
+   "bytes": 131752
+  },
+  {
+   "id": "assisted_width",
+   "name": "Assisted Width",
+   "category": "Assisted",
+   "tags": "stereo width imager widener mid side mono bass assisted learn assistant auto mix master reference gui",
+   "gfx": [
+    480,
+    480
+   ],
+   "ins": 4,
+   "outs": 2,
+   "sliders": 25,
+   "bytes": 142634
   }
  ],
  "instruments": [

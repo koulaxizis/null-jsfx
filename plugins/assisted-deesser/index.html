@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assisted De-Esser: free audio plugin for REAPER | NULL JSFX</title>
+    <meta name="description" content="Assisted De-Esser: De-esser that finds the S and sets itself. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/assisted-deesser/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Assisted De-Esser: De-esser that finds the S and sets itself">
+    <meta property="og:description" content="Assisted De-Esser: De-esser that finds the S and sets itself. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/assisted-deesser/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Assisted De-Esser: De-esser that finds the S and sets itself">
+    <meta name="twitter:description" content="Assisted De-Esser: De-esser that finds the S and sets itself. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Assisted De-Esser", "description": "De-esser that finds the S and sets itself", "url": "https://nulljsfx.tech/plugins/assisted-deesser/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.2.2", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Assisted", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Assisted De-Esser", "item": "https://nulljsfx.tech/plugins/assisted-deesser/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Assisted De-Esser</span>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Assisted</span>
+                <h1>ASSISTED DE-ESSER <span class="beta-badge">BETA</span></h1>
+                <p>De-esser that finds the S and sets itself</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/assisted_deesser.png" alt="Assisted De-Esser interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.2.2: 184 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Listen</h2>
+                    <div class="live demo-big" data-live="assisted_deesser" data-presets="{&quot;d&quot;:{&quot;2&quot;:0,&quot;3&quot;:0,&quot;4&quot;:100,&quot;18&quot;:0,&quot;19&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Vocal Natural&quot;,{}],[&quot;Vocal Gentle&quot;,{&quot;3&quot;:2,&quot;4&quot;:70}],[&quot;Vocal Smooth&quot;,{&quot;3&quot;:1}],[&quot;Vocal Upfront&quot;,{&quot;3&quot;:3}],[&quot;Radio Voice&quot;,{&quot;3&quot;:4}],[&quot;Podcast Voice&quot;,{&quot;3&quot;:5}],[&quot;Lo-Fi Voice&quot;,{&quot;3&quot;:6}],[&quot;Male Vocal&quot;,{&quot;19&quot;:1}],[&quot;Female Vocal&quot;,{&quot;19&quot;:2}],[&quot;Female Vocal Airy&quot;,{&quot;18&quot;:1,&quot;19&quot;:2}],[&quot;Rap Vocal&quot;,{&quot;18&quot;:3,&quot;19&quot;:3}],[&quot;Backing Vocals&quot;,{&quot;3&quot;:1,&quot;19&quot;:4}],[&quot;Speech&quot;,{&quot;3&quot;:5,&quot;19&quot;:5}],[&quot;Audiobook ACX&quot;,{&quot;18&quot;:5,&quot;19&quot;:5}],[&quot;Broadcast Voice&quot;,{&quot;18&quot;:6,&quot;19&quot;:5}],[&quot;Vintage Vocal&quot;,{&quot;18&quot;:2}],[&quot;Dark Vocal&quot;,{&quot;18&quot;:4}],[&quot;Acoustic Guitar Squeak&quot;,{&quot;2&quot;:3,&quot;19&quot;:6}],[&quot;Strings Bow Noise&quot;,{&quot;2&quot;:3,&quot;3&quot;:1,&quot;19&quot;:11}],[&quot;Overheads Tame&quot;,{&quot;2&quot;:1,&quot;19&quot;:15}],[&quot;Hi-Hat Tame&quot;,{&quot;2&quot;:1,&quot;3&quot;:1,&quot;19&quot;:17}],[&quot;Full Kit Smooth&quot;,{&quot;2&quot;:1,&quot;4&quot;:70,&quot;19&quot;:16}],[&quot;Bass String Noise&quot;,{&quot;2&quot;:2,&quot;19&quot;:18}],[&quot;Mix Smooth&quot;,{&quot;2&quot;:4,&quot;4&quot;:60}],[&quot;Mix Streaming&quot;,{&quot;2&quot;:4,&quot;4&quot;:70,&quot;18&quot;:7}]]}"><button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Switch between the plugin and the dry loop"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Loop <select class="live-loop"><option value="band">Band</option><option value="drums">Drums</option><option value="keys">Keys and bass</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Vocal Natural</option><option value="2">Vocal Gentle</option><option value="3">Vocal Smooth</option><option value="4">Vocal Upfront</option><option value="5">Radio Voice</option><option value="6">Podcast Voice</option><option value="7">Lo-Fi Voice</option><option value="8">Male Vocal</option><option value="9">Female Vocal</option><option value="10">Female Vocal Airy</option><option value="11">Rap Vocal</option><option value="12">Backing Vocals</option><option value="13">Speech</option><option value="14">Audiobook ACX</option><option value="15">Broadcast Voice</option><option value="16">Vintage Vocal</option><option value="17">Dark Vocal</option><option value="18">Acoustic Guitar Squeak</option><option value="19">Strings Bow Noise</option><option value="20">Overheads Tame</option><option value="21">Hi-Hat Tame</option><option value="22">Full Kit Smooth</option><option value="23">Bass String Noise</option><option value="24">Mix Smooth</option><option value="25">Mix Streaming</option></select></label>
+                        <span class="demo-note">Live: the plugin itself runs in your browser on a loop of NULL JSFX instruments. Change the preset or bypass it while it plays.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores what it heard and returns to Off.</span></li><li><span class="slider-name">Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own frequency, ratio and width.</span></li><li><span class="slider-name">Target</span><span class="slider-desc">Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi — The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets how deep the threshold sits between the vowels and the esses, and the largest cut.</span></li><li><span class="slider-name">Amount</span><span class="slider-desc">0 to 150% — How much cut, 0-150% of the range the rules choose.</span></li><li><span class="slider-name">Freq Trim</span><span class="slider-desc">−12 to +12 st — Moves the de-essing frequency up (+) or down (-), in semitones.</span></li><li><span class="slider-name">Sensitivity Trim</span><span class="slider-desc">−12 to +12 dB — More (+) or less (-) de-essing: lowers or raises the threshold, in dB.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">Off / On — On: hear only what is taken away, to check the frequency.</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−12 to +12 dB — Level after the de-esser.</span></li><li><span class="slider-name">Learned</span><span class="slider-desc">No / Yes — Hidden: whether Learn has run. Saved with the project.</span></li><li><span class="slider-name">Learned Freq</span><span class="slider-desc">0 to 16000 Hz — Hidden: the learned sibilance frequency (0 = the source&#x27;s own).</span></li><li><span class="slider-name">Learned Ess</span><span class="slider-desc">−80 to 0 dB — Hidden: the learned level of the esses in that band (90th percentile).</span></li><li><span class="slider-name">Learned Vowel</span><span class="slider-desc">−80 to 0 dB — Hidden: the learned level of the vowels in that band (median).</span></li><li><span class="slider-name">Auto Source</span><span class="slider-desc">Off / On — On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.</span></li><li><span class="slider-name">Learned Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — Hidden: the source the last Learn suggested.</span></li><li><span class="slider-name">Learned Voiced</span><span class="slider-desc">−1 to +100% — Hidden: the share of the heard windows with a clear pitch, in %.</span></li><li><span class="slider-name">Learned Pitch</span><span class="slider-desc">0 to 1000 Hz — Hidden: the median pitch Learn heard (0 = none).</span></li><li><span class="slider-name">Learned Pitch Low</span><span class="slider-desc">0 to 1000 Hz — Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).</span></li><li><span class="slider-name">Extra Target</span><span class="slider-desc">Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming — A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.</span></li><li><span class="slider-name">Source Detail</span><span class="slider-desc">General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass — What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Taming the esses of a vocal without hunting for the frequency</li><li>Softer S and T in podcasts, audiobooks and speech</li><li>Calming harsh cymbals on overheads</li><li>A gentle de-esser on a bus or a mix</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">Learn: 50 ms windows above -60 dBFS, more than 20 dB under the loud parts left out, are split by a shared analysis (YIN pitch, voicing, high share) into sibilant windows (no clear pitch and bright) and voiced ones. Seven third-octave bands from 3.15 to 12.5 kHz: the band where the sibilant windows are loudest, refined between its neighbours, is the frequency (2-16 kHz); the 90th percentile of the sibilant windows there is the ess level, the median of the voiced windows the vowel level. Rules (tools/assisted_targets.json): threshold between vowel and ess level at the target&#x27;s share, minus Sensitivity Trim; range per target times Amount; ratio and width per source. De-esser: a band-pass at the frequency feeds a power detector (0.5 ms attack, 60 ms release); the gain reduction cuts only that band (split-band) → Output. No AI: fixed rules, the same result every time. Zero latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Vocal Natural · Vocal Gentle · Vocal Smooth · Vocal Upfront · Radio Voice · Podcast Voice · Lo-Fi Voice · Male Vocal · Female Vocal · Female Vocal Airy · Rap Vocal · Backing Vocals · Speech · Audiobook ACX · Broadcast Voice · Vintage Vocal · Dark Vocal · Acoustic Guitar Squeak · Strings Bow Noise · Overheads Tame · Hi-Hat Tame · Full Kit Smooth · Bass String Noise · Mix Smooth · Mix Streaming</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-delay/"><b>Assisted Delay</b><small>Delay that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-gate/"><b>Assisted Gate</b><small>Gate that learns the noise floor and the hits</small></a><a class="related-card" href="/plugins/assisted-reverb/"><b>Assisted Reverb</b><small>Reverb that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-saturation/"><b>Assisted Saturation</b><small>Saturation that sets itself, level-safe</small></a></div>
+            <p class="page-more"><a href="/">All 184 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+</body>
+</html>

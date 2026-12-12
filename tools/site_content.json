@@ -119,6 +119,40 @@
     "properties": "Learn: level histogram of 50 ms windows (0.1 dB bins, only windows above -60 dBFS count), mean crest factor, onset intervals (a 5 ms envelope jumping 6 dB over a 100 ms one) and BS.1770 integrated loudness. Rules (tools/assisted_targets.json): the target's reduction on the loud parts times Amount sets the threshold; ratio per source plus a target step (1.5:1-10:1); attack 5-25 ms by crest factor times the target's factor; release 60% of the onset interval (50-500 ms); makeup gives back half the reduction; Podcast moves Output to -16 LUFS. Compressor: stereo-linked peak detector → 6 dB soft knee → attack/release smoothing → makeup → Mix → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. No AI: fixed rules, the same result every time. Zero latency.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ascomp\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,56 L 28,34 L 44,28\" stroke=\"url(#icon-ascomp)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M 6,56 L 44,18\" stroke=\"url(#icon-ascomp)\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.3\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-ascomp)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-ascomp)\"/></svg>"
   },
+  "assisted_deesser": {
+    "beta": true,
+    "card_desc": "De-esser that finds the S and sets itself",
+    "keywords": "assisted de-esser deesser sibilance ess s hiss harsh vocal learn auto automatic smart assistant podcast speech rap cymbals",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores what it heard and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own frequency, ratio and width.",
+      "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets how deep the threshold sits between the vowels and the esses, and the largest cut.",
+      "How much cut, 0-150% of the range the rules choose.",
+      "Moves the de-essing frequency up (+) or down (-), in semitones.",
+      "More (+) or less (-) de-essing: lowers or raises the threshold, in dB.",
+      "On: hear only what is taken away, to check the frequency.",
+      "Level after the de-esser.",
+      "Hidden: whether Learn has run. Saved with the project.",
+      "Hidden: the learned sibilance frequency (0 = the source's own).",
+      "Hidden: the learned level of the esses in that band (90th percentile).",
+      "Hidden: the learned level of the vowels in that band (median).",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers."
+    ],
+    "uses": [
+      "Taming the esses of a vocal without hunting for the frequency",
+      "Softer S and T in podcasts, audiobooks and speech",
+      "Calming harsh cymbals on overheads",
+      "A gentle de-esser on a bus or a mix"
+    ],
+    "properties": "Learn: 50 ms windows above -60 dBFS, more than 20 dB under the loud parts left out, are split by a shared analysis (YIN pitch, voicing, high share) into sibilant windows (no clear pitch and bright) and voiced ones. Seven third-octave bands from 3.15 to 12.5 kHz: the band where the sibilant windows are loudest, refined between its neighbours, is the frequency (2-16 kHz); the 90th percentile of the sibilant windows there is the ess level, the median of the voiced windows the vowel level. Rules (tools/assisted_targets.json): threshold between vowel and ess level at the target's share, minus Sensitivity Trim; range per target times Amount; ratio and width per source. De-esser: a band-pass at the frequency feeds a power detector (0.5 ms attack, 60 ms release); the gain reduction cuts only that band (split-band) → Output. No AI: fixed rules, the same result every time. Zero latency.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-asds\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,30 L 26,30 C 32,30 32,46 38,46 C 44,46 44,30 50,30 L 58,30\" stroke=\"url(#icon-asds)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-asds)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-asds)\"/></svg>"
+  },
   "assisted_delay": {
     "card_desc": "Delay that sets itself from the track",
     "keywords": "assisted delay echo slapback learn auto automatic smart assistant tempo sync ping-pong repeats ducking vocal drums bus podcast radio lo-fi",
@@ -209,6 +243,76 @@
     "properties": "Learn: 29 third-octave band-passes in 50 ms windows (only windows above -60 dBFS count), measured against a -4.5 dB/oct reference levelled at 500 Hz-4 kHz, grouped into low, mud, honk, presence and air. Rules (tools/assisted_targets.json): 60% of each deviation from the source's healthy balance beyond 1.5 dB is corrected (-6 to +4 dB, mud only cut), plus the target's flavour, times Amount. EQ: high-pass (learned and target), low shelf 100 Hz, mud bell, honk bell 1 kHz, presence bell 3 kHz, air shelf 10 kHz, target low-pass (RBJ biquads) → automatic level match → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. Up to three resonances (a sixth-octave band 4 dB over its neighbours, away from the first harmonics of a clear pitch) get narrow cuts; a sibilant vocal keeps only half of any presence and air boost; with a clear pitch the high-pass sits under the low pitch. No AI: fixed rules, the same result every time. Zero latency.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-aseq\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,36 C 14,36 16,26 22,26 C 28,26 28,44 34,44 C 40,44 42,30 50,30 L 58,30\" stroke=\"url(#icon-aseq)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-aseq)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-aseq)\"/></svg>"
   },
+  "assisted_gate": {
+    "beta": true,
+    "card_desc": "Gate that learns the noise floor and the hits",
+    "keywords": "assisted gate noise gate expander bleed floor hum hiss learn auto automatic smart assistant drums kick snare toms vocal podcast",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s (or until you turn it Off, after at least 0.5 s of signal), then stores what it heard and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own attack, release, hold and key high-pass.",
+      "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets where the threshold sits between the floor and the hits, how far the gate closes and how slowly.",
+      "How far the gate closes, 0-150% of the range the rules choose.",
+      "Raises (+) or lowers (-) the threshold, in dB.",
+      "Faster (+) or slower (-): +1 halves attack, hold and release, -1 doubles them.",
+      "On: hear the key the gate listens to (the high-passed track), to check what opens it.",
+      "Level after the gate.",
+      "Hidden: whether Learn has run. Saved with the project.",
+      "Hidden: the learned noise floor (10th percentile of the 50 ms peaks).",
+      "Hidden: the learned level of the hits (90th percentile of the 50 ms peaks).",
+      "Hidden: the learned mean time between onsets (0 = none found); it sets the hold and caps the release.",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers."
+    ],
+    "uses": [
+      "Gating toms, kick and snare without setting the threshold by ear",
+      "Removing room noise and hum between spoken phrases",
+      "Cleaning amp hiss between guitar parts",
+      "A gentle downward expander on a noisy recording"
+    ],
+    "properties": "Learn: the peak of every 50 ms window, silent ones too (down to -100 dB), and the onsets of the shared analysis (YIN pitch, voicing, transients, low and high shares, which also suggest the source). The floor is the 10th percentile of the window peaks, the hits their 90th percentile, the interval the mean time between onsets. Rules (tools/assisted_targets.json): threshold a share (per target) of the way from the floor to the hits, plus Threshold Trim, closing 4 dB under it; range per target times Amount, less when the hits stand under 12 dB over the floor; attack, release, hold and key high-pass per source, the release times the target's factor; with a learned interval the hold is 15% of it (10-150 ms) and the release at most 60% of it. Gate: key (one-pole high-pass per channel) → peak envelope (4.5 ms fall) → open over the threshold, hold, then close → attack and release → Output. No AI: fixed rules, the same result every time. Zero latency.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-asgt\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,50 L 20,50 L 20,24 L 36,24 L 36,50 L 58,50\" stroke=\"url(#icon-asgt)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-asgt)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-asgt)\"/></svg>"
+  },
+  "assisted_limiter": {
+    "beta": true,
+    "card_desc": "Limiter that reaches a loudness target by itself",
+    "keywords": "assisted limiter loudness lufs true peak dbtp mastering streaming spotify apple music podcast broadcast ebu r128 club cd acx audiobook learn auto automatic smart assistant reference",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores its loudness and true peak and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each has its own release.",
+      "The loudness target: Streaming (-14 LUFS), Apple (-16), Podcast (-16), Broadcast (-23), Club (-9), CD (-10) or ACX (audiobooks, -20.5 RMS, peaks under -3 dB), each with its true-peak ceiling.",
+      "How much of the gain toward the target it applies, 0-100%.",
+      "A louder (+) or quieter (-) target, in dB.",
+      "A lower ceiling than the target's, in dB.",
+      "Longer (+) or shorter (-) release: +1 doubles it, -1 halves it.",
+      "Delta: hear only what the limiter takes away.",
+      "Hidden: whether Learn has run. Saved with the project. Before Learn the limiter only guards the ceiling.",
+      "Hidden: the learned integrated loudness (BS.1770).",
+      "Hidden: the learned true peak.",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns the reference's loudness and turns Use Reference on.",
+      "On: aim at the reference's loudness instead of the target's. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's integrated loudness."
+    ],
+    "uses": [
+      "A master at -14 LUFS for streaming without reading meters",
+      "Podcast and audiobook (ACX) loudness in one step",
+      "Matching the loudness of a reference song",
+      "A safe true-peak ceiling on a bus or stem"
+    ],
+    "properties": "Learn: BS.1770 integrated loudness (K-weighting, 400 ms blocks every 100 ms, gates at -70 LUFS and -10 LU) and the true peak (BS.1770-4 4x interpolator), beside the shared analysis (YIN pitch, voicing, transients, low and high shares) that suggests the source. Rules (tools/assisted_targets.json, \"loudness\" and \"limiter\"): gain = the target's loudness (or the reference's) minus the learned one, plus Loudness Trim, times Amount (-24 to +12 dB; none before Learn); ceiling = the target's true peak plus Ceiling Trim (-0.1 dBTP at most); release per source times 2^Release Trim. Limiter: gain → true-peak detector → brickwall gain with 2 ms look-ahead and hold, release → clamp at the ceiling. No AI: fixed rules, the same result every time. Latency: 2 ms + 6 samples, reported to the host.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-aslm\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,26 L 40,26\" stroke=\"url(#icon-aslm)\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" fill=\"none\" opacity=\"0.6\"/><path d=\"M 6,52 L 14,38 L 20,46 L 26,28 L 32,40 L 38,28 L 44,44 L 50,34 L 58,46\" stroke=\"url(#icon-aslm)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-aslm)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-aslm)\"/></svg>"
+  },
   "assisted_reverb": {
     "card_desc": "Reverb that sets itself from the track",
     "keywords": "assisted reverb room hall space ambience learn auto automatic smart assistant decay pre-delay ducking vocal drums bus podcast radio lo-fi",
@@ -246,6 +350,81 @@
     ],
     "properties": "Learn: 50 ms windows above -60 dBFS give a level histogram (loud parts and median), the mean onset interval and the brightness above 4 kHz. Rules (tools/assisted_targets.json): decay (RT60) per target times a source factor, kept under six onset intervals, times 2^Length; pre-delay a tenth of the onset interval (0-60 ms) times the target's factor; low cut per source; high cut per target moved an octave per 12 dB of brightness, times 2^Tone; wet level per source and target times Amount; ducking per source while the dry signal sits between its median and loud levels. Reverb: pre-delay → 8 damped combs per side tuned to the decay → 4 all-passes → 12 dB/oct low cut and high cut → added to the dry signal → Output. Since 4.3 Learn leaves out the windows more than 20 dB under the loud parts (bleed, room noise, pauses), and a shared analysis (YIN pitch, voicing, transients, low and high shares) suggests the source; Auto Source applies it. No AI: fixed rules, the same result every time. Zero latency.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-asrv\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,56 L 12,56 L 12,22 L 44,56\" stroke=\"url(#icon-asrv)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"50\" cy=\"14\" r=\"6\" stroke=\"url(#icon-asrv)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"2\" fill=\"url(#icon-asrv)\"/></svg>"
+  },
+  "assisted_saturation": {
+    "beta": true,
+    "card_desc": "Saturation that sets itself, level-safe",
+    "keywords": "assisted saturation saturator drive warmth warm harmonics tape tube soft clip analog colour color learn auto automatic smart assistant mix master vocal drums bass",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores how loud, peaky and bright it is and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each sets how hard it drives and how much of the saturated signal is mixed in.",
+      "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets the drive, the colour (even harmonics), the tone and the mix.",
+      "How far it goes, 0-150%: the drive scales with it; the mix grows with it up to 100%. At 0% the signal passes as it is.",
+      "More (+) or less (-) drive on top of the rules, in dB.",
+      "Brighter (+) or darker (-) saturated signal on top of the rules, a tilt around 800 Hz, in dB.",
+      "More (+) or less (-) of the saturated signal in the mix on top of the rules, in %.",
+      "Harmonics: hear only what the saturation adds (the output less the input).",
+      "Level after the saturation.",
+      "Hidden: whether Learn has run. Saved with the project.",
+      "Hidden: the learned level of the loud parts, in dB RMS.",
+      "Hidden: the learned crest factor (peak over RMS), in dB.",
+      "Hidden: the learned brightness (the energy share above 5 kHz), in dB.",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers."
+    ],
+    "uses": [
+      "Warmth on a vocal, a bass or a mix without guessing the drive",
+      "Grit on drums that keeps the transients",
+      "Lo-Fi and vintage colour in one step",
+      "Gentle glue on a mix bus or a master"
+    ],
+    "properties": "The input is staged first: its learned loud level is brought to -14 dBFS RMS, so the same settings drive a quiet and a loud track alike. The drive is the target's (2-16 dB) times the source's, less 0.5 dB for every dB of crest over 10 dB (peaky material keeps its transients), times Amount, plus Drive Trim. The shaper is a soft clip (the Pade form of tanh) with the target's bias for even harmonics, scaled so that its small-signal gain is 1: quiet parts keep their level and loud parts saturate. A DC blocker (10 Hz) and a tilt around 800 Hz follow (the target's tilt, darker for a bright source, plus Tone Trim); the saturated signal is mixed in by the source's and the target's share. Learn: the loud level, crest factor and brightness over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules in tools/assisted_targets.json, \"saturation\". No AI: fixed rules, the same result every time. No oversampling, zero latency.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-asst\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 8,52 C 22,52 24,40 32,32 C 40,24 42,12 56,12\" stroke=\"url(#icon-asst)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M 8,52 L 56,12\" stroke=\"url(#icon-asst)\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.4\"/><circle cx=\"50\" cy=\"46\" r=\"6\" stroke=\"url(#icon-asst)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"46\" r=\"2\" fill=\"url(#icon-asst)\"/></svg>"
+  },
+  "assisted_width": {
+    "beta": true,
+    "card_desc": "Stereo width that sets itself, mono-safe",
+    "keywords": "assisted width stereo imager widener narrow mid side m/s mono bass mono compatible correlation learn auto automatic smart assistant mix master reference",
+    "slider_desc": [
+      "Press On and play the track: it listens for 15 s of signal (or until you turn it Off, after at least 0.5 s), then stores how wide it is and returns to Off.",
+      "What is playing: Vocal, Drums, Bass, Instrument or Mix. Each sets the frequency under which the low end goes mono and how far the width may grow.",
+      "The sound you want: Natural, Warm, Bright, Punchy, Radio, Podcast or Lo-Fi. Each sets how wide the mids and the highs should be.",
+      "How far it goes, 0-150%: the low end goes mono at 100%, the mids and highs move that share of the way to the target.",
+      "Wider (+) or narrower (-) mids and highs on top of the rules, in dB of side level.",
+      "Moves the mono frequency up (+) or down (-), in octaves.",
+      "Side: hear the side alone (what makes it wide).",
+      "Level after the width.",
+      "Hidden: whether Learn has run. Saved with the project.",
+      "Hidden: the learned side-to-mid ratio of the lows, in dB.",
+      "Hidden: the learned side-to-mid ratio of the mids, in dB.",
+      "Hidden: the learned side-to-mid ratio of the highs (over 4 kHz), in dB.",
+      "Hidden: the learned correlation of left and right (1 = mono, 0 = unrelated, below 0 = out of phase).",
+      "On: after Learn, Source is set to what the signal suggests (Vocal, Drums, Bass, Instrument or Mix), by fixed rules on voicing, pitch, transients and the low and high shares. Off: Source stays as you set it.",
+      "Hidden: the source the last Learn suggested.",
+      "Hidden: the share of the heard windows with a clear pitch, in %.",
+      "Hidden: the median pitch Learn heard (0 = none).",
+      "Hidden: the low pitch Learn heard (its 10th percentile, 0 = none).",
+      "A further target that stands in for Target when not Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast or Streaming.",
+      "What exactly is playing (voices, guitars, keys, synths, strings, brass, kick, snare, overheads, kit, percussion, basses); when not General it stands in for Source with its own numbers.",
+      "Press On while a reference song plays into pins 3/4 (a separate input in the VST3/CLAP): it learns how wide the reference's mids and highs are and turns Use Reference on.",
+      "On: aim at the reference's width instead of the target's. Off: the reference is kept but not used.",
+      "Hidden: whether Learn Reference has run. Saved with the project.",
+      "Hidden: the reference's side-to-mid ratio of the mids, in dB.",
+      "Hidden: the reference's side-to-mid ratio of the highs, in dB."
+    ],
+    "uses": [
+      "A mono low end on a mix or a bass without guessing the frequency",
+      "Opening up a narrow mix, safely for mono",
+      "Narrowing a mix for radio, podcast or speech",
+      "Matching the width of a reference song"
+    ],
+    "properties": "The side (L-R)/2 is split by two Butterworth low-passes into low (under the source's mono frequency, 100-250 Hz, times 2^Mono Trim), mid and high (over 4 kHz); each band is the rest of the one before, so they add up to the side exactly. The mid (L+R)/2 is never touched: the mono sum stays the same. Learn: each band's side-to-mid ratio and the L/R correlation over the windows the shared analysis keeps (YIN pitch, voicing, transients, low and high shares, which also suggest the source). Rules (tools/assisted_targets.json, \"width\"): the low side goes down by Amount (mono at 100%); the mid and high sides move toward the target's ratio by Amount, up to the source's max boost and 12 dB down, plus Width Trim; a nearly mono band (under -30 dB) or a correlation under 0.2 is never widened. No AI: fixed rules, the same result every time. Zero latency.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-aswd\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 32,56 L 10,22 M 32,56 L 54,22 M 32,56 L 32,30\" stroke=\"url(#icon-aswd)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M 16,26 C 24,20 40,20 48,26\" stroke=\"url(#icon-aswd)\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.6\"/><circle cx=\"50\" cy=\"12\" r=\"6\" stroke=\"url(#icon-aswd)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"50\" cy=\"12\" r=\"2\" fill=\"url(#icon-aswd)\"/></svg>"
   },
   "auto_leveler": {
     "card_desc": "Automatic Gain Rider",
@@ -4425,6 +4604,46 @@
     ],
     "properties": "Studio EQ's DSP with four bands, sized to fit a Rack slot (24 sliders): each band a bell, shelf (RBJ), notch, band pass, or a low or high cut built as a Butterworth cascade (Cut Slope 6 to 96 dB/oct, shared by the cut bands; Q 0.71 is flat). Each band runs on stereo, mid, side, left or right. Linear Phase (default): the magnitude response as a 2x2 matrix per frequency bin, four 8192-tap FIRs (Hann window), 16384-point FFT convolution in 1024-sample blocks; latency 5120 samples, reported for delay compensation. Zero Latency: biquad cascades. Auto Gain: minus the mean level change of the bell and shelf bands over 64 log-spaced points from 20 Hz to 20 kHz, within ±24 dB. The same settings sound the same as in Studio EQ. The GFX and VST3/CLAP interfaces draw the response over a live spectrum.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-master-eq\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 58,40\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"1.5\" opacity=\"0.35\"/><path d=\"M 6,58 C 10,44 12,40 16,40 C 22,40 24,26 28,26 C 32,26 34,40 38,40 C 44,40 46,30 52,30 L 58,30\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"42\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"26\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><circle cx=\"50\" cy=\"31\" r=\"3\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\"/><path d=\"M 8,12 L 8,20 M 14,8 L 14,20 M 20,14 L 20,20\" fill=\"none\" stroke=\"url(#icon-master-eq)\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.5\"/></svg>",
+    "beta": true
+  },
+  "ambi_encoder": {
+    "card_desc": "Mono or Stereo into First-Order Ambisonics",
+    "keywords": "ambisonics ambix foa first order encoder b-format 360 vr youtube immersive spatial panner azimuth elevation acn sn3d",
+    "slider_desc": [
+      "Mono sums the two inputs into one source; Stereo places the left and right inputs as two sources",
+      "Direction of the source around the listener: 0 in front, 90 right, 180 behind, -90 left",
+      "Height of the source: -90 straight below, 0 at ear level, 90 straight overhead",
+      "In Stereo, the angle between the left and right inputs (60 is the front pair)",
+      "Makes the source less directional, up to an all-around sound, at the same loudness",
+      "Output level"
+    ],
+    "uses": [
+      "Place mono and stereo sources in a 360 video or VR mix",
+      "Build a first-order Ambisonics scene to play on headphones with Ambi Binaural",
+      "Turn a stereo ambience into a soft sound field all around the listener",
+      "Feed AmbiX tools and players that read ACN/SN3D"
+    ],
+    "properties": "Output: first-order Ambisonics in AmbiX, ACN channel order (W Y Z X on pins 1 to 4) with SN3D normalisation, as YouTube 360, the IEM Plug-in Suite and SPARTA read it. A source at azimuth a (negative to the left) and elevation e is the plane wave W = 1, Y = sin(-a) cos(e), Z = sin(e), X = cos(-a) cos(e). Spread scales Y, Z and X and raises the whole signal so the N3D energy of the plane wave stays the same. The gains glide over about 20 ms. No latency. Four output pins: in REAPER set the track to 4 channels. The player on this site plays pins 1 and 2 only (W and Y).",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-encoder\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"2\" opacity=\"0.5\"/><ellipse cx=\"32\" cy=\"32\" rx=\"22\" ry=\"8\" fill=\"none\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-encoder)\"/><circle cx=\"46\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-encoder)\"/><path d=\"M36,28 L43,21\" stroke=\"url(#icon-ambi-encoder)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>",
+    "beta": true
+  },
+  "ambi_binaural": {
+    "card_desc": "First-Order Ambisonics on Headphones",
+    "keywords": "ambisonics ambix foa first order decoder binaural headphones 360 vr youtube immersive spatial virtual speakers max-re head shadow",
+    "slider_desc": [
+      "Basic gives the full first-order sound field; max-rE gives a sharper image with smaller side lobes",
+      "Diameter of the listener's head: sets the time difference between the ears",
+      "Early reflections that place the sound outside the head",
+      "Output level"
+    ],
+    "uses": [
+      "Listen to an Ambisonics mix or a 360 video soundtrack on headphones",
+      "Check a scene made with Ambi Encoder without a speaker array",
+      "Play AmbiX recordings from first-order microphones on headphones",
+      "Monitor the sound field while you rotate or move sources"
+    ],
+    "properties": "Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Signal chain: Sampling Decoder to Eight Virtual Speakers on the Corners of a Cube (Basic or max-rE; the feeds of a plane wave sum to W, so the low end is as loud as a source at 1 m in Binaural Panner) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data: front and back are less certain than with a measured HRTF. No latency. In REAPER put it on a 4-channel track; it writes Left and Right on pins 1 and 2.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-binaural\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"34\" r=\"8\" fill=\"url(#icon-ambi-binaural)\"/><path d=\"M32,26 L32,22\" stroke=\"url(#icon-ambi-binaural)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"48\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"16\" cy=\"50\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"48\" cy=\"50\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"32\" cy=\"34\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-binaural)\" stroke-width=\"1.5\" opacity=\"0.4\"/></svg>",
     "beta": true
   }
 }

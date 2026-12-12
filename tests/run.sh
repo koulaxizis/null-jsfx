@@ -61,10 +61,10 @@ assisted_new=0
 [ -x "$build/assisted_test" ] || assisted_new=1
 for f in "${assisted_src[@]}"; do [ "$f" -nt "$build/assisted_test" ] && assisted_new=1; done
 if [ $assisted_new -eq 1 ]; then
-  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/assisted_eq" \
-    -I "$root/native/plugins/assisted_comp" -I "$root/native/plugins/assisted_reverb" \
-    -I "$root/native/plugins/assisted_delay" "$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl \
-    -o "$build/assisted_test"
+  assisted_inc=()
+  for d in "$root"/native/plugins/assisted_*/; do assisted_inc+=(-I "$d"); done
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" "${assisted_inc[@]}" \
+    "$here/assisted_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/assisted_test"
 fi
 if [ ! -x "$build/assisted_corpus_test" ] || [ "$here/assisted_corpus_test.cpp" -nt "$build/assisted_corpus_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/assisted_corpus_test" ]; then
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/assisted_corpus_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/assisted_corpus_test"

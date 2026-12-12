@@ -1,0 +1,8 @@
+[
+  ["Basic Decoder", {"Decoder": "Basic"}],
+  ["Dry", {"Room": 0}],
+  ["Small Room", {"Room": 40}],
+  ["Large Room", {"Room": 75}],
+  ["Small Head", {"Head Size": 15.5}],
+  ["Large Head", {"Head Size": 19}]
+]

@@ -1,0 +1,78 @@
+desc:NULL Ambi Encoder
+author: Christos Koulaxizis
+tags: ambisonics ambix foa first order encoder panner 360 vr immersive spatial azimuth elevation b-format
+//category: Advanced
+//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+
+slider1:1<0,1,1{Mono,Stereo}>Input
+slider2:0<-180,180,1>Azimuth (deg)
+slider3:0<-90,90,1>Elevation (deg)
+slider4:60<0,180,1>Width (deg)
+slider5:0<0,100,1>Spread (%)
+slider6:0<-24,12,0.1>Output (dB)
+
+in_pin:Left
+in_pin:Right
+out_pin:W
+out_pin:Y
+out_pin:Z
+out_pin:X
+
+@init
+  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // Encodes a mono or stereo track into first-order Ambisonics, AmbiX: ACN channel order
+  // (W Y Z X on pins 1-4) and SN3D normalisation, as YouTube 360, IEM and SPARTA read it. A
+  // source at azimuth a and elevation e (the suite's convention: azimuth negative to the left,
+  // elevation up) is the plane wave W = 1, Y = sin(-a) cos(e), Z = sin(e), X = cos(-a) cos(e).
+  //   - Mono: the two inputs summed at -6 dB, at Azimuth/Elevation
+  //   - Stereo: the left input at Azimuth - Width/2, the right one at Azimuth + Width/2
+  //   - Spread scales the directional part (Y Z X) by 1 - Spread and raises the whole signal so
+  //     its N3D energy, W^2 + 3 (Y^2 + Z^2 + X^2), stays 4 for a plane wave: 100 % is an omni
+  //     sound with the same loudness through a basic decoder
+  // Gains glide over about 20 ms, so a moving source does not click.
+  GL = 0; GR = 8; SL = 16; SR = 24;   // target and smoothed gains of each input into W Y Z X
+  memset(0, 0, 32);
+  ae_init = 0;
+
+  // the gains of a source at azimuth a, elevation e (degrees) into dst
+  function ae_gains(a, e, dst) local(t, p, d, n)
+  (
+    t = -a * $pi / 180;
+    p = e * $pi / 180;
+    d = 1 - spread;
+    n = sqrt(4 / (1 + 3 * d * d)) * outg;
+    dst[0] = n;
+    dst[1] = n * d * sin(t) * cos(p);
+    dst[2] = n * d * sin(p);
+    dst[3] = n * d * cos(t) * cos(p);
+  );
+
+@slider
+  stereo = slider1 >= 0.5;
+  spread = slider5 / 100;
+  outg = 10 ^ (slider6 / 20);
+  stereo ? (
+    ae_gains(slider2 - slider4 / 2, slider3, GL);
+    ae_gains(slider2 + slider4 / 2, slider3, GR);
+  ) : (
+    ae_gains(slider2, slider3, GL);
+    k = 0; loop(4, GL[k] *= 0.5; k += 1;);
+    memcpy(GR, GL, 4);
+  );
+  // the first @slider: no glide
+  !ae_init ? ( memcpy(SL, GL, 4); memcpy(SR, GR, 4); ae_init = 1; );
+  sm_c = exp(-1 / (0.02 * srate / 3));
+
+@sample
+  in_l = spl0;
+  in_r = spl1;
+  k = 0;
+  loop(4,
+    SL[k] = GL[k] + (SL[k] - GL[k]) * sm_c;
+    SR[k] = GR[k] + (SR[k] - GR[k]) * sm_c;
+    k += 1;
+  );
+  spl0 = in_l * SL[0] + in_r * SR[0];
+  spl1 = in_l * SL[1] + in_r * SR[1];
+  spl2 = in_l * SL[2] + in_r * SR[2];
+  spl3 = in_l * SL[3] + in_r * SR[3];

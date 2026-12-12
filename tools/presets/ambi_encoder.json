@@ -1,0 +1,16 @@
+[
+  ["Mono Front", {"Input": "Mono", "Output": 6}],
+  ["Mono Hard Left", {"Input": "Mono", "Azimuth": -90, "Output": 6}],
+  ["Mono Hard Right", {"Input": "Mono", "Azimuth": 90, "Output": 6}],
+  ["Mono Behind", {"Input": "Mono", "Azimuth": 180, "Output": 6}],
+  ["Mono Overhead", {"Input": "Mono", "Elevation": 90, "Output": 6}],
+  ["Mono Above Front", {"Input": "Mono", "Elevation": 45, "Output": 6}],
+  ["Mono Below", {"Input": "Mono", "Elevation": -45, "Output": 6}],
+  ["Stereo Wide", {"Width": 120}],
+  ["Stereo Narrow", {"Width": 30}],
+  ["Stereo Rear", {"Azimuth": 180, "Width": 60}],
+  ["Stereo Raised", {"Elevation": 30}],
+  ["Soft Source", {"Input": "Mono", "Spread": 40, "Output": 6}],
+  ["Diffuse Bed", {"Width": 180, "Spread": 70}],
+  ["Ambience All Around", {"Spread": 100}]
+]
