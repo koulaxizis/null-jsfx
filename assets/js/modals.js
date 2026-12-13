@@ -2022,6 +2022,7 @@ const guides = {
     properties: 'Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles; Stereo is L and R at 30 degrees, Quad L R at 45 and Ls Rs at 135. AllRAD: 64 virtual speakers spread evenly over the sphere (a Fibonacci lattice of 32 and its mirror image) sample the field (Basic or max-rE), and Surround Panner\'s power-normalised VBAP pans each to the real speakers; in 7.1.4 the height of a virtual speaker moves its power to the four tops; Stereo folds the back onto the front. The matrix is scaled so a plane wave gives the speakers a power of 1 on average. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Twelve output pins: in REAPER set the track to 12 channels and route the pins to your speakers. The player on this site plays pins 1 and 2 only.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_decoder.png',
+    video: 'assets/video/ambi_decoder.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-decoder/'
@@ -2060,6 +2061,7 @@ const guides = {
     properties: 'Input: the four capsules of a tetrahedral microphone (A-format) on pins 1 to 4 in the usual order FLU FRD BLD BRU (front-left-up, front-right-down, back-left-down, back-right-up, the microphone upright); route the channels in REAPER if your recorder writes another order. Output: first-order Ambisonics in AmbiX, ACN order (W Y Z X), SN3D. Each capsule is taken as (1 - p) + p cos(angle) with p the Capsule Pattern; W is the sum of the four over 4 (1 - p) and X, Y, Z their signed sums times sqrt(3) / (4 p), so a plane wave gives W = 1 and X Y Z its direction. Exact while the capsules are close to coincident; there is no capsule spacing correction, so above a few kHz the image is less precise than with a maker\'s own converter. The matrix glides over about 20 ms. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_mic.png',
+    video: 'assets/video/ambi_mic.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-mic/'
@@ -2081,6 +2083,7 @@ const guides = {
     properties: 'Input and output: first-order Ambisonics on pins 1 to 4, AmbiX (ACN order W Y Z X, SN3D) by default or FuMa (W X Y Z, W at -3 dB) when a format says so, so the plugin also converts between the two. The scene is mirrored first, then Roll, Pitch and Yaw turn it (yaw after pitch after roll); W stays, the first-order part turns like a direction. The 4x4 matrix glides over about 20 ms, so automated head tracking does not click. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only (W and Y).',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_rotator.png',
+    video: 'assets/video/ambi_rotator.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-rotator/'
@@ -2925,6 +2928,7 @@ const guides = {
     properties: 'Edits are rectangles of time and frequency, each with a gain in dB (-60 to +24), up to 256, kept in the plugin\'s saved state. Input → 2048-point FFT, Hann window, 4x overlap (frames start where the item\'s sample index is a multiple of 512, so the result never depends on where playback started) → each bin\'s gain is the sum of the edits that cover it, each with a soft 10 ms edge in time and a sixth-of-an-octave edge in frequency, times Amount → inverse FFT and overlap-add. Frames are computed only near an edit; everywhere else the output is the input itself, 2047 samples late, bit for bit. The edits play only while the transport plays. Latency 2047 samples, reported to the host. The same algorithm as orOS Studio\'s spectral editor. The GFX and VST3/CLAP versions draw the spectrogram as it plays: drag to draw an edit, drag it to move or stretch it, the wheel changes its gain, right-click deletes it.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/spectral_edit.png',
+    video: 'assets/video/spectral_edit.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/spectral-edit/'
