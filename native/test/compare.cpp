@@ -32,6 +32,10 @@
  * --file <n>=<v> sets JSFX slider n (from 1, a file slider) to file number v of that folder, and
  * --clap-state <key>=<value> loads that state into the CLAP before its parameters (as a host
  * restoring a session does), e.g. Noise Reduction's noisefile=<path of the same file>.
+ * State (4.3): --jsfx-state v1,v2,... loads those numbers into every JSFX as its @serialize
+ * state (32-bit floats, as REAPER stores them) before its sliders, and --play 1 plays the
+ * transport for effects too (120 bpm, 4/4, from 0 s, like the instruments): Spectral Edit's
+ * edits (its JSFX state, the CLAP's "edits" state) act only while the transport plays.
  *
  * Surround beds (a JSFX with more than four input pins, up to twelve): pins 5-12 get eight more
  * channels made from the program and the key (delayed, scaled, some inverted), so every pin of
@@ -265,6 +269,8 @@ static bool g_instrument = false; // the reference JSFX has no input pins
 // triggers): it gets the MIDI test input too, and its MIDI out is compared (pass-through)
 static bool g_midiin = false;
 static bool g_noMidi = false; // set while rendering against a Rack module, which has no MIDI
+static std::vector<float> g_jsfxState;                         // --jsfx-state v1,v2,...
+static bool g_play = false;   // --play 1: effects get a playing transport too
 static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
 
 // the MIDI a plugin gets, in time order: a MIDI effect the stream above, an instrument its notes
@@ -348,6 +354,20 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
     ti.time_signature[0] = 4;
     ti.time_signature[1] = 4;
     ysfx_set_time_info(fx, &ti);
+    if (!g_jsfxState.empty()) {
+        // --jsfx-state: the @serialize data as REAPER hands it over, the sliders as they were
+        ysfx_state_t* cur = ysfx_save_state(fx);
+        ysfx_state_t st = *cur;
+        st.data = reinterpret_cast<uint8_t*>(g_jsfxState.data());
+        st.data_size = g_jsfxState.size() * sizeof(float);
+        const bool loaded = ysfx_load_state(fx, &st);
+        ysfx_state_free(cur);
+        if (!loaded) {
+            std::fprintf(stderr, "--jsfx-state: the JSFX refused the state\n");
+            ysfx_free(fx);
+            return false;
+        }
+    }
     for (size_t k = 0; k < sl.size(); ++k)
         ysfx_slider_set_value(fx, sl[k].index, values[k]);
     for (const auto& fv : g_fileValues)
@@ -369,7 +389,7 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
             ysfx_midi_event_t ev { 0, fxMidi[nextFx].at - pos, fxMidi[nextFx].size, msg };
             ysfx_send_midi(fx, &ev);
         }
-        if (g_instrument) {
+        if (g_instrument || g_play) {
             ti.playback_state = ysfx_playback_playing;
             ti.time_position = pos / sr;
             ti.beat_position = pos / sr * 2.0;
@@ -586,7 +606,7 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
             midi.events.push_back(me);
         }
         collect.pos = pos;
-        if (g_instrument) {
+        if (g_instrument || g_play) {
             transport.header.size = sizeof(transport);
             transport.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
             transport.header.type = CLAP_EVENT_TRANSPORT;
@@ -623,7 +643,7 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
         proc.audio_outputs = obs.data(); proc.audio_outputs_count = uint32_t(obs.size());
         proc.in_events = g_instrument || g_midifx || g_midiin ? &midiEv : &inEv;
         proc.out_events = g_midifx || g_instrument || g_midiin ? &midiOutEv : &outEv;
-        proc.transport = g_instrument ? &transport : nullptr;
+        proc.transport = g_instrument || g_play ? &transport : nullptr;
         if (plugin->process(plugin, &proc) == CLAP_PROCESS_ERROR) {
             std::fprintf(stderr, "process error\n");
             return false;
@@ -785,6 +805,20 @@ int main(int argc, char** argv)
                 g_fileValues.push_back({ uint32_t(std::atoi(v.substr(0, eq).c_str())), std::atof(v.substr(eq + 1).c_str()) });
             else
                 g_states.push_back({ v.substr(0, eq), v.substr(eq + 1) });
+        }
+        else if (!std::strcmp(argv[i], "--play"))
+            g_play = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--jsfx-state")) {
+            for (const char* p = argv[i + 1]; *p;) {
+                char* end = nullptr;
+                const float v = std::strtof(p, &end);
+                if (end == p) {
+                    std::fprintf(stderr, "--jsfx-state needs numbers separated by commas\n");
+                    return 2;
+                }
+                g_jsfxState.push_back(v);
+                p = *end == ',' ? end + 1 : end;
+            }
         }
         else if (!std::strcmp(argv[i], "--cc"))
             g_cc = std::atoi(argv[i + 1]) != 0;

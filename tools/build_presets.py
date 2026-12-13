@@ -93,17 +93,24 @@ def file_sliders(stem):
 # never wipes a measurement or unmutes the plugin on the microphone's track
 MEASURED = {"assisted_monitor_correction": ("Learn", "Mode")}
 
+# sliders that belong to the project rather than to a sound (4.3): Spectral Edit's time base, the
+# item anchor that orOS Studio and the "Follow items" action write, and its listening aid
+KEPT_NAMES = {
+    "spectral_edit": ("Time Base", "Item Position (s)", "Start Offset (s)", "Playrate", "Solo Edit"),
+}
+
 
 def kept_sliders(stem):
     """The file sliders plus their switches: indices (from 0) of the sliders named
     "Use <name of a file slider>" (4.2); for MEASURED plugins also the learned measurement and the
-    sliders listed there. Presets, A/B, undo and the dice leave all of them alone."""
+    sliders listed there; the sliders KEPT_NAMES lists by name (4.3). Presets, A/B, undo and the
+    dice leave all of them alone."""
     text = (PLUGINS / f"{stem}.jsfx").read_text(encoding="utf-8")
     names = {m.group(1).strip() for m in re.finditer(r"^slider\d+:/[^:\n]*:[^:\n]*:-?(.+)$", text, re.M)}
     keep = set(file_sliders(stem))
     for m in re.finditer(r"^slider(\d+):[^>\n]*>(-?)(.+)$", text, re.M):
         label = m.group(3).strip()
-        if any(label == f"Use {n}" for n in names):
+        if any(label == f"Use {n}" for n in names) or label in KEPT_NAMES.get(stem, ()):
             keep.add(int(m.group(1)) - 1)
         if stem in MEASURED and ((m.group(2) and label.startswith("Learned ")) or label in MEASURED[stem]):
             keep.add(int(m.group(1)) - 1)

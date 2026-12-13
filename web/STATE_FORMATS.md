@@ -125,6 +125,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
 | Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |
+| Spectral Edit | `edits` | (4.3) the edits, each `a b lo hi g;` (start and end in seconds of the source, or of the project with Time Base = Project; low and high in Hz; gain in dB), numbers as `%.17g`, at most 256 (`native/plugins/spectral_edit/SpectralEditPlugin.hpp`) |
 
 Paths are the paths on the computer that saved the project. An importer looks for the file
 there, then next to the project, then asks the user.
@@ -149,9 +150,13 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3) also save `@serialize` data.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral Edit) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
+- Spectral Edit's `@serialize` data (4.3) is a list of 32-bit floats: 1313 (a mark), 1 (the
+  version), the number of edits, then per edit `a` and `b` each as whole seconds and the
+  fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
+  `edits`; data without the mark changes nothing.
 - Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
   example `<PARMENV 0:0 -40 0 -20 "Threshold / Glue Comp / threshold"` (**verified**: Kithares3.rpp
   and the orOS test project, REAPER 7.86, 2026-12-12; match on `symbol` when the id disagrees).
