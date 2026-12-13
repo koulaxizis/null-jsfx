@@ -1,0 +1,10 @@
+[
+  ["Stereo", {"Layout": "Stereo"}],
+  ["Quad", {"Layout": "Quad"}],
+  ["5.1 Basic", {"Decoder": "Basic"}],
+  ["5.1 Phantom Center", {"Center": 0}],
+  ["5.1 with LFE", {"LFE": -10}],
+  ["7.1", {"Layout": "7.1"}],
+  ["7.1.4", {"Layout": "7.1.4"}],
+  ["7.1.4 with LFE", {"Layout": "7.1.4", "LFE": -10}]
+]

@@ -2,7 +2,7 @@ desc:NULL Room Tone GFX
 author: Christos Koulaxizis
 tags: room tone ambience fill gaps dialogue edit post production noise bed adr restoration fft gui
 //category: Essentials
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -33,9 +33,9 @@ out_pin:Right
   // Fill gaps: when the input stays below Threshold for Hold, the fill tops the level up to
   // the room tone (only what is missing: a gap that still holds its room tone gets nothing)
   // and fades in and out with Fade. Constant bed adds the fill all the time (ADR recorded
-  // elsewhere). Nothing is added while learning or before a profile exists. The profile stays
-  // in memory while the plugin runs (also across playback starts); it is not saved with the
-  // project, like Noise Reduction's. No latency.
+  // elsewhere). Nothing is added while learning or before a profile exists. The profile survives
+  // playback starts and is saved with the project (@serialize, since 4.3); at another sample rate
+  // it is mapped by frequency, at the same level per Hz. No latency.
   N = 2048; H = N / 4; NB = N / 2 + 1;
   fft_l = 0; fft_r = 2 * N;          // 2N slots each, neither crosses a 65536 boundary
   win = 4 * N;
@@ -45,10 +45,38 @@ out_pin:Right
   ppr = ppl + NB;                    // summed power, right
   pcr = ppr + NB;                    // summed cross spectrum left x conj(right), real
   pci = pcr + NB;                    // and imaginary
-  freembuf(pci + NB);
+  ptmp = pci + NB;                   // the four, copied: a profile being mapped to a new rate
+  freembuf(ptmp + 4 * NB);
   memset(win, 0, ppl - win);
-  // the profile survives @init (playback start); only a new sample rate clears it
-  prof_sr != srate ? (memset(ppl, 0, 4 * NB); lcount = 0; learning = 0; prof_sr = srate);
+
+  // the profile (the four sums, lcount frames) at sample rate from_sr mapped to srate by
+  // frequency, linear between bins, nothing above its Nyquist (nothing was learnt there); the
+  // powers are scaled by srate / from_sr, so the fill keeps its level per Hz
+  function rt_map(from_sr) local(c, k, s, j, fr, sc, src, dst)
+  (
+    memcpy(ptmp, ppl, 4 * NB);
+    sc = srate / from_sr;
+    c = 0;
+    loop(4,
+      src = ptmp + c * NB;
+      dst = ppl + c * NB;
+      k = 0;
+      loop(NB,
+        s = k * srate / from_sr;
+        j = floor(s);
+        fr = s - j;
+        dst[k] = s > NB - 1 ? 0 : (j >= NB - 1 ? src[NB - 1] : src[j] * (1 - fr) + src[j + 1] * fr) * sc;
+        k += 1;
+      );
+      c += 1;
+    );
+  );
+
+  // the profile survives @init (playback start); a new sample rate maps it (4.3; it was cleared)
+  prof_sr != srate ? (
+    lcount > 0 && prof_sr > 0 ? rt_map(prof_sr) : (memset(ppl, 0, 4 * NB); lcount = 0);
+    learning = 0; prof_sr = srate;
+  );
   i = 0;
   loop(N, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / N); i += 1);
   // white noise of power p learns p x sum(w^2) = p x 3N/8 per bin; the inverse FFT of N bins
@@ -244,6 +272,29 @@ out_pin:Right
 
 @slider
   update();
+
+@serialize
+  // the learnt profile (4.3), single precision as REAPER stores it: a mark (1312), the version
+  // (1), its sample rate, the number of frames learnt (0: none), then the summed power left and
+  // right and the summed cross spectrum (real, imaginary), NB values each, only with frames. An
+  // older state (no mark) changes nothing; a profile at another sample rate is mapped.
+  file_avail(0) >= 0 ? (
+    s_mark = s_ver = s_sr = s_cnt = 0;
+    file_var(0, s_mark);
+    s_mark == 1312 ? (
+      file_var(0, s_ver); file_var(0, s_sr); file_var(0, s_cnt);
+      s_ver == 1 && s_sr > 0 && s_cnt >= 1 && file_mem(0, ptmp, 4 * NB) == 4 * NB ? (
+        memcpy(ppl, ptmp, 4 * NB);
+        lcount = floor(s_cnt); learning = 0;
+        abs(s_sr - srate) >= 0.5 ? rt_map(s_sr);
+        prof_sr = srate;
+      );
+    );
+  ) : (
+    s_mark = 1312; s_ver = 1; s_sr = srate; s_cnt = lcount;
+    file_var(0, s_mark); file_var(0, s_ver); file_var(0, s_sr); file_var(0, s_cnt);
+    lcount > 0 ? file_mem(0, ppl, 4 * NB);
+  );
 
 @sample
   in_l[ipos] = spl0;

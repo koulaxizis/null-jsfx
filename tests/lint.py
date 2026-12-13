@@ -7,7 +7,7 @@ Header (first lines of every file, in this order):
     author: Christos Koulaxizis
     tags: <lowercase keywords>
     //category: One Slider | Essentials | Advanced | Instruments | MIDI | Assisted
-    //NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+    //NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 followed by a blank line, the sliders, a blank line and the four pins
 (in_pin:Left, in_pin:Right, out_pin:Left, out_pin:Right); sidechain plugins add
@@ -19,6 +19,10 @@ Instruments make their own sound and take no audio: in_pin:none, out_pin:Left, o
 Surround plugins use the 7.1.4 bed in the order L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr (5.1
 and 7.1 use the first 6 or 8): a panner takes in_pin:Left, in_pin:Right and puts out the twelve
 bed pins; the other surround plugins take the twelve bed pins in and put them out.
+First-order Ambisonics plugins carry AmbiX (ACN order) on in_pin/out_pin W, Y, Z, X: an
+encoder takes in_pin:Left, in_pin:Right in, a binaural decoder puts out_pin:Left, out_pin:Right
+out, a decoder to speakers puts out the twelve bed pins, a rotator keeps the four, and a
+microphone converter takes the four capsules in_pin:FLU, FRD, BLD, BRU (A-format) in.
 MIDI effects (MIDI in, MIDI out) pass the audio through on the four standard pins.
 
 It also checks that the release version shown in llms.txt and index.html matches FOOTER.
@@ -30,7 +34,7 @@ import sys
 from pathlib import Path
 
 AUTHOR = "author: Christos Koulaxizis"
-FOOTER = "//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License"
+FOOTER = "//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License"
 CATEGORIES = ("One Slider", "Essentials", "Advanced", "Instruments", "MIDI", "Assisted")
 PINS = ["in_pin:Left", "in_pin:Right", "out_pin:Left", "out_pin:Right"]
 SIDECHAIN_PINS = ["in_pin:Left", "in_pin:Right", "in_pin:Sidechain Left", "in_pin:Sidechain Right",
@@ -48,6 +52,15 @@ SPLIT_PINS = PINS + ["out_pin:Tonal Left", "out_pin:Tonal Right"]
 BED = ["L", "R", "C", "LFE", "Ls", "Rs", "Lrs", "Rrs", "Ltf", "Rtf", "Ltr", "Rtr"]
 PANNER_PINS = ["in_pin:Left", "in_pin:Right"] + [f"out_pin:{c}" for c in BED]
 BED_PINS = [f"in_pin:{c}" for c in BED] + [f"out_pin:{c}" for c in BED]
+# first-order Ambisonics, AmbiX (ACN order W Y Z X): an encoder takes stereo in, a binaural
+# decoder gives stereo out, a decoder to speakers gives the surround bed, a rotator keeps the four,
+# a microphone converter takes the four capsules of a tetrahedral microphone (A-format)
+FOA = ["W", "Y", "Z", "X"]
+AMBI_ENCODER_PINS = ["in_pin:Left", "in_pin:Right"] + [f"out_pin:{c}" for c in FOA]
+AMBI_BINAURAL_PINS = [f"in_pin:{c}" for c in FOA] + ["out_pin:Left", "out_pin:Right"]
+AMBI_DECODER_PINS = [f"in_pin:{c}" for c in FOA] + [f"out_pin:{c}" for c in BED]
+AMBI_PINS = [f"in_pin:{c}" for c in FOA] + [f"out_pin:{c}" for c in FOA]
+AMBI_MIC_PINS = [f"in_pin:{c}" for c in ["FLU", "FRD", "BLD", "BRU"]] + [f"out_pin:{c}" for c in FOA]
 
 # EEL2 built-ins and keywords that may be read without being assigned first.
 BUILTINS = set("""
@@ -111,10 +124,13 @@ def check(path):
     if category == "Instruments" and pins not in (INSTRUMENT_PINS, INSTRUMENT_GROUP_PINS):
         errors.append("instrument pins must be in_pin:none, out_pin:Left, out_pin:Right "
                       "(plus the Snare, Hats and Perc pairs for group outputs)")
-    elif category != "Instruments" and pins not in (PINS, SIDECHAIN_PINS, SPLIT_PINS, BAND_PINS, PANNER_PINS, BED_PINS):
+    elif category != "Instruments" and pins not in (PINS, SIDECHAIN_PINS, SPLIT_PINS, BAND_PINS, PANNER_PINS, BED_PINS,
+                                                    AMBI_ENCODER_PINS, AMBI_BINAURAL_PINS, AMBI_DECODER_PINS, AMBI_PINS,
+                                                    AMBI_MIC_PINS):
         errors.append("pins must be in_pin:Left, in_pin:Right, out_pin:Left, out_pin:Right "
                       "(plus in_pin:Sidechain Left/Right after the main inputs for sidechain plugins, "
-                      "the Tonal Left/Right outputs of a split, the eight-channel band layout or a surround bed, "
+                      "the Tonal Left/Right outputs of a split, the eight-channel band layout, a surround bed "
+                      "or first-order Ambisonics, "
                       "see the docstring)")
 
     # --- code ---

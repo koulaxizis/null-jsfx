@@ -271,6 +271,10 @@ assertion. `surround-bus.patch`: a 12-channel VST3 bus (the surround beds) is a 
 arrangement; DPF gave it none, which failed pluginval's bus layout test. `program-state.patch`: after a VST3
 state load the Current Program parameter reports the program the state restored (DPF loaded it
 but kept reporting the old one, which failed pluginval's discrete state test at strictness 10).
+`ambisonic-bus.patch`: a VST3 bus of four ports whose port group has the symbol `ambix_foa`
+(Ambi Encoder's outputs, Ambi Binaural's inputs) is first-order Ambisonics in ACN order
+(`kAmbi1stOrderACN`); DPF called every 4-port bus quadraphonic. CLAP and LV2 see four plain
+channels in one port.
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git
@@ -286,6 +290,9 @@ both are checked by clap-validator. It also sets flush-to-zero and denormals-are
 or FZ in the AArch64 FPCR) for the duration of every `run()` and restores the host's mode after,
 so decaying filter and feedback state on the silence after a signal costs no microcode assists
 on a host that does not set them itself. The font is Noto Sans (SIL OFL 1.1, `common/fonts/`),
-embedded at configure time as `NullFonts.h`; the GFX JSFX ask REAPER for "Noto Sans" with a
+embedded at configure time as `NullFonts.h` from `common/fonts/embedded/`: a subset with the characters
+the interfaces draw (Latin, Greek, common punctuation and symbols) and no hinting, about 130 KB a weight
+instead of 620 KB, written by `tools/subset_fonts.py` (never by hand) and proved to draw every kept
+character like the full font by `tests/font_subset_test.c` (CI, Linux); the GFX JSFX ask REAPER for "Noto Sans" with a
 negative size so every OS uses the em size, and the JSFX package ships the fonts to install. On MSVC the Khronos GL headers in
 `third_party/khronos` (MIT) fill in the GL 2.0 types Windows lacks.
