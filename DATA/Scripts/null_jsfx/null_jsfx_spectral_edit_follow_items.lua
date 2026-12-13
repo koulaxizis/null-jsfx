@@ -1,5 +1,5 @@
 -- NULL Spectral Edit: follow items
--- NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+-- NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 --
 -- Spectral Edit keeps its edits in seconds of the item's source file. As a take FX it learns
 -- where the item is from three hidden parameters, the item's anchor: Item Position (s), Start

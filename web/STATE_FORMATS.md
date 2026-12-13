@@ -59,7 +59,7 @@ without a migration (`tests/param_stability.py`, Bible R27).
 
 | Form | How REAPER names it in a project | Status |
 |---|---|---|
-| CLAP | `<CLAP "CLAP: Glue Comp (NULL JSFX)" tech.nulljsfx.glue_comp ""`. Instruments show `CLAPi:`. Match on the id (`clap.id`), not on the display name. Five released ids use a hyphen (`tech.nulljsfx.warped-delay`, Bible R3), and `clap.id` has them. | verified (REAPER 7.86, Kithares3.rpp) |
+| CLAP | `<CLAP "CLAP: Glue Comp (NULL JSFX)" tech.nulljsfx.glue_comp ""`. Instruments show `CLAPi:`. Match on the id (`clap.id`), not on the display name. Five released ids use a hyphen (`tech.nulljsfx.warped-delay`, Bible R3), and `clap.id` has them. | verified (REAPER 7.86, Kithares3.rpp; a fresh instance in a test project, 2026-12-12) |
 | VST3 | `<VST "VST3: Glue Comp (NULL JSFX)" null_jsfx_glue_comp.vst3 0 "" …`. Instruments show `VST3i:`. Match on the file name (`vst3.file`). | unverified |
 | JSFX | `<JS null_jsfx/glue_comp.jsfx ""`, GFX `<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""`, as paths under REAPER's Effects folder (`jsfx.path`, `jsfx.gfx`). REAPER quotes a path that has spaces. | written by our own chains (`tools/build_chains.py`); a JSFX in a project of Christos's is unverified |
 | LV2 | the URI `https://nulljsfx.tech/plugins/<kebab-name>` (`lv2`) | from `DistrhoPluginInfo.h` |
@@ -95,6 +95,13 @@ sc_hpf 80`, and its last bytes are `__dpf_parameters_end__ 00 FE 00` (**verified
 CLAP chunks of Kithares3.rpp, `web/test/fixtures/kithares3_null_clap.txt`, decode this way in
 `web/test/params.test.js`).
 
+A fresh CLAP instance is written `CFG 4 0 0 ""`. A plugin without states has no
+`__dpf_state_begin__` part at all. REAPER's own host parameters of the instance (Bypass, Wet,
+Delta) are not in the state. A file orOS Studio wrote this way (new CLAP effects, changed values,
+a lane) opened in REAPER with every value read back exactly. ReaScript's `TrackFX_SetParam` on a
+CLAP with the audio device stopped did not change the value, while loading a state did
+(**verified**: REAPER 7.86/win64, orOS test project, 2026-12-12, orOS PR #1453).
+
 **Values.** An integer parameter (step 1 or more, every option list) is written as an integer:
 `1`. Any other parameter is the host's float written with `%.12g`, for example `-10.8000001907`
 or `0.800000011921` (both seen in Kithares3.rpp). Turn a value into the JSFX's number the same way
@@ -116,6 +123,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Granular, Sampler | `sample` | path of the sample file |
 | Synth | `wavetable` | path of the Wavetable File |
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
+| Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |
 | Spectral Edit | `edits` | (4.3) the edits, each `a b lo hi g;` (start and end in seconds of the source, or of the project with Time Base = Project; low and high in Hz; gain in dB), numbers as `%.17g`, at most 256 (`native/plugins/spectral_edit/SpectralEditPlugin.hpp`) |
 
@@ -142,16 +150,18 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Spectral Edit) also save `@serialize` data.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral Edit) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
 - Spectral Edit's `@serialize` data (4.3) is a list of 32-bit floats: 1313 (a mark), 1 (the
   version), the number of edits, then per edit `a` and `b` each as whole seconds and the
   fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
   `edits`; data without the mark changes nothing.
-- Automation (`<PARMENV i:… min max centre "name"`): for a CLAP, `i` was the parameter position
-  `param` in Kithares3.rpp (DJ Filter, `0:0 -100 100 0`), which is one case only. For a JSFX it is
-  expected to be slider number − 1 (unverified).
+- Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
+  example `<PARMENV 0:0 -40 0 -20 "Threshold / Glue Comp / threshold"` (**verified**: Kithares3.rpp
+  and the orOS test project, REAPER 7.86, 2026-12-12; match on `symbol` when the id disagrees).
+  For a JSFX the index is expected to be slider number − 1, and for a VST3 it is not `param`
+  (section 3) (both unverified, C30).
 
 ## 5. Migrations
 
@@ -169,3 +179,26 @@ never by position). A state saved before `version` gets every migration of its p
 later or equal `version`, oldest first. CI fails when a released parameter changes without an
 entry (`tests/param_stability.py`, against `native/param_symbols.json` of the newest release that
 has it).
+
+## 6. What a project must carry beyond the parameters
+
+Most of what a plugin learns ends up in its parameters, so `params.json` and section 3 or 4
+carry it with no extra work. Everything else is listed here (checked against the code of
+`main`, 2026-12-11). An importer or exporter that keeps the parameters and these items keeps
+the sound.
+
+| Plugin | What it keeps | Where it lives | Web runtime |
+|---|---|---|---|
+| Maximizer | Learn (slider16) moves Input Gain (slider1) towards Target (slider15), then switches itself off | parameters only | the worklet writes slider1 and slider16 back like any slider |
+| Assisted Comp, EQ, Delay, Reverb | what Learn and Learn Reference measured | hidden `-Learned …` and `-Reference …` sliders, so parameters only | as above |
+| Noise Reduction | the profile in use, learnt or read from the Noise File | JSFX `@serialize`; native state `noiseprofile`, and `noisefile` for the file's path | `chain.getState(uid)` / `setState` |
+| Drum Machine | the user pattern and the song | JSFX `@serialize`; native state `pattern`, `song` | `chain.getState(uid)` / `setState` |
+| Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
+| Drum Kit, Sample Keys | the chosen kit or instrument | a parameter (slider1); the sound is a file `null_jsfx_kits/…` or `null_jsfx_keys/…` in the host's Data folder, never in the project | factory slots: `NULLFXNode.fetchFiles` from NULL JSFX Sounds (`web/README.md`). `User 1`..`User 16` are the user's own files (`user-01.flac` + `.txt` …) on the computer that made the project: copy both with the project, or the slot is silent |
+| Reference | nothing | the reference arrives live on input pins 3/4 (a send or a second item), so the routing must travel, not a file | sidechain input |
+| Room Tone | the learnt room-tone profile (since 4.3) | JSFX `@serialize`; native state `roomtoneprofile` | `chain.getState(uid)` / `setState` |
+
+`chain.getState(uid)` returns the `@serialize` data and nothing else, so it covers exactly
+Noise Reduction, Drum Machine and Room Tone (`jsfx.serialize` true in the map). Files are the page's job
+in every form, and the parameters carry the rest.
+

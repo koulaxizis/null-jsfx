@@ -43,8 +43,24 @@ START_NAMESPACE_DISTRHO
 class RoomToneBase : public NullMultiPlugin
 {
 public:
-    RoomToneBase() : NullMultiPlugin(nullrt::kSliders, nullrt::kNumSliders) {}
+    RoomToneBase() : NullMultiPlugin(nullrt::kSliders, nullrt::kNumSliders, 1) {}
     nullrt::View view;
+
+#if DISTRHO_PLUGIN_WANT_STATE // (the Rack includes this file with its own plugin info)
+protected:
+    // 4.3: the learnt profile, saved with the project (RoomToneState.hpp)
+    void initState(uint32_t index, State& state) override
+    {
+        if (index == 0)
+        {
+            state.hints = kStateIsOnlyForDSP;
+            state.key = "roomtoneprofile";
+            state.defaultValue = "";
+            state.label = "Room Tone Profile";
+            state.description = "The learnt room tone, saved with the project";
+        }
+    }
+#endif
 };
 
 END_NAMESPACE_DISTRHO

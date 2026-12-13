@@ -18,6 +18,9 @@ them into:
     in @init of the same files: the numbers of "detect" and then tools/assisted_learn.eel, the
     Learn analysis all four share (native/common/AssistedLearn.hpp is its C++ copy).
 
+Assisted Monitor Correction (MONITOR) takes only the tables block, from the "monitor" section: it
+measures speakers with its own sweep, so the shared Learn analysis has nothing to hear there.
+
 It also checks that the Target and Source sliders of every Assisted JSFX list the targets and
 sources of the JSON, in the same order.
 
@@ -33,7 +36,24 @@ SRC = ROOT / "tools/assisted_targets.json"
 LEARN = ROOT / "tools/assisted_learn.eel"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/AssistedTargets.hpp"
-PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay"}
+PLUGINS = {"assisted_eq": "eq", "assisted_comp": "comp", "assisted_reverb": "reverb", "assisted_delay": "delay",
+           "assisted_deesser": "deesser", "assisted_gate": "gate",
+           "assisted_limiter": "limiter", "assisted_width": "width",
+           "assisted_saturation": "saturation"}
+# measures speakers with a sweep: its own tables ("monitor"), no shared Learn analysis, no Source
+MONITOR = ["assisted_monitor_correction"]
+# "monitor" scalars: (EEL2 variable, C++ constant, JSON key[, index])
+MONITOR_SCALARS = [
+    ("as_flo", "kMcLowest", "f_lowest"), ("as_bpo", "kMcBandsPerOctave", "bands_per_octave"), ("as_nb", "kMcBands", "bands"),
+    ("as_sweep", "kMcSweep", "sweep_s"), ("as_pre", "kMcPreroll", "preroll_s"), ("as_tail", "kMcTail", "tail_s"),
+    ("as_fade", "kMcFade", "fade_ms"), ("as_mid_lo", "kMcMidLo", "mid_range", 0), ("as_mid_hi", "kMcMidHi", "mid_range", 1),
+    ("as_minsig", "kMcMinSignal", "min_signal"), ("as_nshare", "kMcNoiseShare", "noise_share"),
+    ("as_fine", "kMcFine", "fine"), ("as_broad", "kMcBroad", "broad"), ("as_lowend", "kMcLowEnd", "low_end"), ("as_bmargin", "kMcBoostMargin", "boost_margin"),
+    ("as_maxcut", "kMcMaxCut", "max_cut"), ("as_maxboost", "kMcMaxBoost", "max_boost"), ("as_dead", "kMcDeadband", "deadband"),
+    ("as_lowhz", "kMcLowHz", "low_hz"), ("as_fullhz", "kMcFullHz", "full_hz"),
+    ("as_nlow", "kMcLowBells", "low_bells"), ("as_lq_lo", "kMcLowQMin", "low_q", 0), ("as_lq_hi", "kMcLowQMax", "low_q", 1),
+    ("as_nhigh", "kMcHighBells", "high_bells"), ("as_hq_lo", "kMcHighQMin", "high_q", 0), ("as_hq_hi", "kMcHighQMax", "high_q", 1),
+]
 
 # Assisted Reverb and Delay: (EEL2 table, C++ array, JSON key, "t" per target / "s" per source),
 # one table every 8 slots from 0; then (EEL2 scalar, C++ constant, JSON key[, index])
@@ -49,6 +69,22 @@ FX_TABLES = {
               ("as_hc", "kDlHighCut", "highcut", "t"), ("as_mix", "kDlMix", "mix", "s"),
               ("as_mixm", "kDlMixMul", "mix_mul", "t"), ("as_duck", "kDlDuck", "duck", "s"),
               ("as_duckm", "kDlDuckMul", "duck_mul", "t")],
+    # since 4.3 ("l": the JSON list as it is)
+    "deesser": [("as_freq", "kDsFreq", "freq", "s"), ("as_share", "kDsShare", "share", "t"),
+                ("as_range", "kDsRange", "range", "t"), ("as_ratio", "kDsRatio", "ratio", "s"),
+                ("as_q", "kDsQ", "q", "s"), ("as_band", "kDsBands", "bands", "l")],
+    "gate": [("as_share", "kGtShare", "share", "t"), ("as_range", "kGtRange", "range", "t"),
+             ("as_relm", "kGtReleaseMul", "release_mul", "t"), ("as_att", "kGtAttack", "attack", "s"),
+             ("as_rel", "kGtRelease", "release", "s"), ("as_hold", "kGtHold", "hold", "s"),
+             ("as_hpf", "kGtKeyHpf", "key_hpf", "s")],
+    # ("L": per loudness target, in the loudness order: "@lufs" its loudness, "@tp" its ceiling)
+    "limiter": [("as_lufs", "kLmLufs", "@lufs", "L"), ("as_tp", "kLmCeiling", "@tp", "L"),
+                ("as_rel", "kLmRelease", "release", "s")],
+    "width": [("as_mono", "kWdMono", "mono", "s"), ("as_boost", "kWdMaxBoost", "max_boost", "s"),
+              ("as_mid", "kWdMid", "mid", "t"), ("as_high", "kWdHigh", "high", "t")],
+    "saturation": [("as_drive", "kStDrive", "drive", "t"), ("as_bias", "kStBias", "bias", "t"),
+                   ("as_tilt", "kStTilt", "tilt", "t"), ("as_mixm", "kStMixMul", "mix_mul", "t"),
+                   ("as_drm", "kStDriveMul", "drive_mul", "s"), ("as_mix", "kStMix", "mix", "s")],
 }
 FX_SCALARS = {
     "reverb": [("as_dec_on", "kRvDecayOnsets", "decay_onsets"), ("as_dec_min", "kRvDecayMin", "decay_min"),
@@ -59,7 +95,25 @@ FX_SCALARS = {
     "delay": [("as_slap", "kDlSlapMs", "slap_ms"), ("as_br_ref", "kDlBrightRef", "bright_ref"),
               ("as_br_db", "kDlBrightDb", "bright_db"), ("as_hc_lo", "kDlHighCutMin", "highcut_range", 0),
               ("as_hc_hi", "kDlHighCutMax", "highcut_range", 1)],
+    "deesser": [("as_att", "kDsAttackMs", "attack_ms"), ("as_rel", "kDsReleaseMs", "release_ms"),
+                ("as_f_lo", "kDsFreqMin", "freq_range", 0), ("as_f_hi", "kDsFreqMax", "freq_range", 1)],
+    "gate": [("as_hyst", "kGtHyst", "hyst"), ("as_gap", "kGtGapMin", "gap_min"),
+             ("as_hsh", "kGtHoldShare", "hold_share"), ("as_h_lo", "kGtHoldMin", "hold_range", 0),
+             ("as_h_hi", "kGtHoldMax", "hold_range", 1), ("as_rsh", "kGtReleaseShare", "rel_share"),
+             ("as_r_lo", "kGtReleaseMin", "rel_min")],
+    "limiter": [("as_g_lo", "kLmGainMin", "gain_range", 0), ("as_g_hi", "kLmGainMax", "gain_range", 1),
+                ("as_look", "kLmLookaheadMs", "lookahead_ms")],
+    "width": [("as_split", "kWdHighSplit", "high_split"), ("as_cut", "kWdMaxCut", "max_cut"),
+              ("as_monosm", "kWdMonoSm", "mono_sm"), ("as_corr", "kWdMinCorr", "min_corr")],
+    "saturation": [("as_stage", "kStStageRef", "stage_ref"), ("as_stmax", "kStStageMax", "stage_max"),
+                   ("as_cref", "kStCrestRef", "crest_ref"), ("as_ck", "kStCrestK", "crest_k"),
+                   ("as_bref", "kStBrightRef", "bright_ref"), ("as_bk", "kStBrightK", "bright_k"),
+                   ("as_tmax", "kStTiltMax", "tilt_max"), ("as_thz", "kStTiltHz", "tilt_hz"),
+                   ("as_dchz", "kStDcHz", "dc_hz"), ("as_d_lo", "kStDriveMin", "drive_range", 0),
+                   ("as_d_hi", "kStDriveMax", "drive_range", 1)],
 }
+# plugins whose Target lists the loudness targets, without Extra Target (since 4.3)
+LOUDNESS_TARGETS = {"limiter"}
 
 
 def all_targets(d):
@@ -96,6 +150,13 @@ def per_s(d, table):
 
 
 def fx_values(d, kind, key, per):
+    if per == "l":
+        return d[kind][key]
+    if per == "L":
+        tg = d["loudness"]["targets"]
+        if key == "@lufs":
+            return [value(d, "@" + k) for k in d["loudness"]["order"]]
+        return [tg[k]["tp"] if "tp" in tg[k] else tg[k]["peak"] for k in d["loudness"]["order"]]
     return per_t(d, d[kind][key]) if per == "t" else per_s(d, d[kind][key])
 
 
@@ -132,6 +193,36 @@ def eel_fx(d, kind):
     return lines
 
 
+def mc_scalar(m, spec):
+    v = m[spec[2]]
+    return v[spec[3]] if len(spec) > 3 else v
+
+
+def mc_shelves(d):
+    m = d["monitor"]
+    return [[m["shelves"][k][i] for k in m["targets"]] for i in range(4)]
+
+
+def eel_monitor(d):
+    m = d["monitor"]
+    lines, _ = emit(0, list(zip(("as_lsg", "as_lsf", "as_hsg", "as_hsf"), mc_shelves(d))))
+    lines.append(f"as_nt = {len(m['targets'])};")
+    sc = [f"{s[0]} = {num(mc_scalar(m, s))};" for s in MONITOR_SCALARS]
+    for i in range(0, len(sc), 6):
+        lines.append(" ".join(sc[i:i + 6]))
+    return lines
+
+
+def cpp_monitor(d):
+    m = d["monitor"]
+    out = [f"inline constexpr int kMcTargets = {len(m['targets'])};  // " + ", ".join(m["targets"])]
+    for cname, vals in zip(("kMcLowShelfDb", "kMcLowShelfHz", "kMcHighShelfDb", "kMcHighShelfHz"), mc_shelves(d)):
+        out.append(cpp_array(cname, vals))
+    for s in MONITOR_SCALARS:
+        out.append(f"inline constexpr double {s[1]} = {num(mc_scalar(m, s))};")
+    return out
+
+
 def cpp_fx(d, kind):
     out = []
     for _, cname, key, per in FX_TABLES[kind]:
@@ -139,6 +230,8 @@ def cpp_fx(d, kind):
     for s in FX_SCALARS[kind]:
         out.append(f"inline constexpr double {s[1]} = {num(fx_scalar(d, kind, s))};")
     return out
+NAMES = {"deesser": "De-Esser", "gate": "Gate", "limiter": "Limiter", "width": "Width",
+         "saturation": "Saturation"}
 # Assisted EQ keeps its tables from here (its own memory below 1000 is full)
 EQ_BASE = 30000
 BEGIN = "// BEGIN tables (tools/build_assisted.py, do not edit)"
@@ -155,14 +248,29 @@ DETECT = [("rel", "al_rel", "kLearnRel"), ("yin", "al_yth", "kLearnYin"), ("cons
           ("bass_high", "al_bs_high", "kDetBassHigh"), ("bass_voiced", "al_bs_voiced", "kDetBassVoiced"),
           ("vocal_voiced", "al_vo_voiced", "kDetVocalVoiced"), ("vocal_cons", "al_vo_cons", "kDetVocalCons"),
           ("vocal_low", "al_vo_low", "kDetVocalLow"), ("mix_low", "al_mx_low", "kDetMixLow"),
-          ("mix_high", "al_mx_high", "kDetMixHigh"), ("mix_voiced", "al_mx_voiced", "kDetMixVoiced")]
+          ("mix_high", "al_mx_high", "kDetMixHigh"), ("mix_voiced", "al_mx_voiced", "kDetMixVoiced"),
+          ("mix_onsets", "al_mx_onr", "kDetMixOnsets"), ("kick_low", "al_kk_low", "kDetKickLow"),
+          ("kick_onsets", "al_kk_onr", "kDetKickOnsets"), ("kick_voiced", "al_kk_voiced", "kDetKickVoiced"),
+          ("kick_crest", "al_kk_crest", "kDetKickCrest"), ("vocal_f0_low", "al_vo_f0lo", "kDetVocalPitchLow"),
+          ("vocal_f0_high", "al_vo_f0hi", "kDetVocalPitchHigh"), ("vocal_hspread", "al_vo_hspread", "kDetVocalHighSpread"),
+          ("vocal_voiced_cons", "al_vo_voiced2", "kDetVocalVoicedCons"), ("vocal_cons_many", "al_vo_cons2", "kDetVocalConsMany")]
 
 
-def eel_learn(d):
+def eel_learn(d, ref_file=True):
+    """ref_file: keep the block between "// BEGIN reference file" and "// END reference file"
+    (since 4.3; only the plugins with a Reference File slider read files)"""
     sc = [f"{v} = {num(d['detect'][k])};" for k, v, _ in DETECT]
     lines = [" ".join(sc[i:i + 5]) for i in range(0, len(sc), 5)]
+    skip = False
     for l in LEARN.read_text(encoding="utf-8").splitlines():
-        lines.append(l.rstrip())
+        if l.startswith("// BEGIN reference file"):
+            skip = not ref_file
+            continue
+        if l.startswith("// END reference file"):
+            skip = False
+            continue
+        if not skip:
+            lines.append(l.rstrip())
     return lines
 
 
@@ -226,7 +334,7 @@ def header(d):
     t, s, e, c = d["targets"], d["sources"], d["eq"], d["comp"]
     out = [
         "/*",
-        " * NULL JSFX - the rule tables of the Assisted plugins (Assisted EQ, Comp, Reverb, Delay)",
+        " * NULL JSFX - the rule tables of the Assisted plugins",
         " * GENERATED by tools/build_assisted.py from tools/assisted_targets.json; do not edit.",
         " * SPDX-License-Identifier: MIT",
         " */",
@@ -286,7 +394,11 @@ def header(d):
         "// Assisted Delay",
         *cpp_fx(d, "delay"),
         "",
+        *[l for k in FX_TABLES if k not in ("reverb", "delay") for l in (f"// Assisted {NAMES[k]}", *cpp_fx(d, k), "")],
         *loudness_cpp(d),
+        "// Assisted Monitor Correction (\"monitor\")",
+        *cpp_monitor(d),
+        "",
         "// the shared Learn analysis (AssistedLearn.hpp, \"detect\")",
         *[f"inline constexpr double {c} = {num(d['detect'][k])};" for k, _, c in DETECT],
         "",
@@ -344,16 +456,25 @@ def main(argv):
             if not path.exists():
                 continue
             text = path.read_text(encoding="utf-8")
-            if options(text, "Target") != d["targets"]:
-                errors.append(f"{path.name}: the Target slider must list {', '.join(d['targets'])}")
+            targets = d["loudness"]["order"] if kind in LOUDNESS_TARGETS else d["targets"]
+            if options(text, "Target") != targets:
+                errors.append(f"{path.name}: the Target slider must list {', '.join(targets)}")
             if options(text, "Source") != d["sources"]:
                 errors.append(f"{path.name}: the Source slider must list {', '.join(d['sources'])}")
-            if options(text, "Extra Target") != ["Off"] + d["more_targets"]:
+            if kind not in LOUDNESS_TARGETS and options(text, "Extra Target") != ["Off"] + d["more_targets"]:
                 errors.append(f"{path.name}: the Extra Target slider must list Off, {', '.join(d['more_targets'])}")
             if options(text, "Source Detail") != ["General"] + list(d["details"]):
                 errors.append(f"{path.name}: the Source Detail slider must list General, {', '.join(d['details'])}")
             text = splice(text, lines, path)
-            files[path] = splice(text, eel_learn(d), path, LBEGIN, LEND)
+            files[path] = splice(text, eel_learn(d, re.search(r"^slider\d+:\S*:none:-?Reference File$", text, re.M) is not None), path, LBEGIN, LEND)
+    for stem in MONITOR:
+        for path in (JSFX / f"{stem}.jsfx", JSFX / "gfx" / f"{stem}_gfx.jsfx"):
+            if not path.exists():
+                continue
+            text = path.read_text(encoding="utf-8")
+            if options(text, "Target") != d["monitor"]["targets"]:
+                errors.append(f"{path.name}: the Target slider must list {', '.join(d['monitor']['targets'])}")
+            files[path] = splice(text, eel_monitor(d), path)
     files[HEADER] = header(d)
     for e in errors:
         print(f"build_assisted: {e}")

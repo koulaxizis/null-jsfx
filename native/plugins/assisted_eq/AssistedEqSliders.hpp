@@ -16,6 +16,7 @@ static const char* const kTargetOptions[] = { "Natural", "Warm", "Bright", "Punc
 static const char* const kExtraTargetOptions[] = { "Off", "Airy", "Vintage", "Modern", "Dark", "Audiobook", "Broadcast", "Streaming" };
 static const char* const kDetailOptions[] = { "General", "Male Vocal", "Female Vocal", "Rap", "Backing Vocal", "Speech", "Acoustic Guitar", "Electric Guitar", "Piano/Keys", "Synth Pad", "Synth Lead", "Strings", "Brass/Wind", "Kick", "Snare", "Overheads", "Full Kit", "Percussion", "Electric Bass", "Synth/808 Bass", "Upright Bass" };
 static const char* const kLearnedOptions[] = { "No", "Yes" };
+static const char* const kRefFromOptions[] = { "Input 3/4", "File" };
 
 // slider1..slider38 of assisted_eq.jsfx, in order; 9-16 and 18-28 are hidden in the JSFX and hold
 // what Learn measured; 17-28 came in 4.3 (29 Extra Target and 30 Source Detail too; 31-38 the reference)
@@ -58,6 +59,9 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Reference Honk", "reference_honk", -24.0f, 24.0f, 0.0f, "dB", 0.1f },
     { "Reference Presence", "reference_presence", -24.0f, 24.0f, 0.0f, "dB", 0.1f },
     { "Reference Air", "reference_air", -24.0f, 24.0f, 0.0f, "dB", 0.1f },
+    // 4.3, appended: where Learn Reference listens (the Reference File itself is the "referencefile"
+    // state, not a parameter, like Noise Reduction's Noise File)
+    { "Reference From", "reference_from", 0.0f, 1.0f, 0.0f, "", 1.0f, kRefFromOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
