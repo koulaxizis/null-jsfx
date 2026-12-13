@@ -18,6 +18,9 @@
 #                           tests/make_noise_wavs.py (when no plugins are given, or noise_reduction is)
 #   8. tests/room_tone_state_test - (4.3) Room Tone's learnt profile in the saved state: the JSFX, the
 #                           GFX JSFX and the native DSP (when no plugins are given, or room_tone is)
+#   9. tests/monitor_correction_test - Assisted Monitor Correction in simulated rooms: what Learn
+#                           measures and corrects, the GFX JSFX and the native DSP (when no plugins
+#                           are given, or assisted_monitor_correction is)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
@@ -90,6 +93,17 @@ if [ $rt_new -eq 1 ]; then
     "$here/room_tone_state_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/room_tone_state_test"
 fi
 
+# the Monitor Correction test compiles the native DSP it compares against
+mc_src=("$here/monitor_correction_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/assisted_monitor_correction/*.hpp \
+  "$root/native/common/AssistedTargets.hpp")
+mc_new=0
+[ -x "$build/monitor_correction_test" ] || mc_new=1
+for f in "${mc_src[@]}"; do [ "$f" -nt "$build/monitor_correction_test" ] && mc_new=1; done
+if [ $mc_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/assisted_monitor_correction" \
+    "$here/monitor_correction_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/monitor_correction_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 chains=0
@@ -113,6 +127,11 @@ rt=$chains
 for f in "$@"; do case "$f" in */room_tone.jsfx|*/room_tone_gfx.jsfx) rt=1 ;; esac; done
 if [ $rt -eq 1 ]; then
   "$build/room_tone_state_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+fi
+mc=$chains
+for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done
+if [ $mc -eq 1 ]; then
+  "$build/monitor_correction_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
 fi
 # the presets of the plain JSFX given (the GFX versions carry the same ones), ten plugins per process;
 # not again in a run at other sample rates (NULL_TEST_RATES), which tests the same presets at 48 kHz

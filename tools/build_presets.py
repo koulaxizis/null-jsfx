@@ -88,14 +88,24 @@ def file_sliders(stem):
     return {int(m.group(1)) - 1 for m in re.finditer(r"^slider(\d+):/", text, re.M)}
 
 
+# Plugins whose Learn measures something outside the audio (the room): presets, A/B, undo and the
+# dice leave the measurement (every "-Learned ..." slider) and these sliders alone, so a preset
+# never wipes a measurement or unmutes the plugin on the microphone's track
+MEASURED = {"assisted_monitor_correction": ("Learn", "Mode")}
+
+
 def kept_sliders(stem):
     """The file sliders plus their switches: indices (from 0) of the sliders named
-    "Use <name of a file slider>" (4.2). Presets, A/B, undo and the dice leave all of them alone."""
+    "Use <name of a file slider>" (4.2); for MEASURED plugins also the learned measurement and the
+    sliders listed there. Presets, A/B, undo and the dice leave all of them alone."""
     text = (PLUGINS / f"{stem}.jsfx").read_text(encoding="utf-8")
     names = {m.group(1).strip() for m in re.finditer(r"^slider\d+:/[^:\n]*:[^:\n]*:-?(.+)$", text, re.M)}
     keep = set(file_sliders(stem))
-    for m in re.finditer(r"^slider(\d+):[^>\n]*>-?(.+)$", text, re.M):
-        if any(m.group(2).strip() == f"Use {n}" for n in names):
+    for m in re.finditer(r"^slider(\d+):[^>\n]*>(-?)(.+)$", text, re.M):
+        label = m.group(3).strip()
+        if any(label == f"Use {n}" for n in names):
+            keep.add(int(m.group(1)) - 1)
+        if stem in MEASURED and ((m.group(2) and label.startswith("Learned ")) or label in MEASURED[stem]):
             keep.add(int(m.group(1)) - 1)
     return keep
 
