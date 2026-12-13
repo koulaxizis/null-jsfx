@@ -20,6 +20,8 @@ control, end card. tools/video/videos.json can change a plugin's script:
                               before is still the loop itself
   "through": [plugin, preset] what is heard after is the output through another NULL plugin at a
                               factory preset (Ambi Encoder's B-format through Ambi Binaural)
+  "set": {slider: value}      sliders held at these values all through (Assisted Monitor Correction's
+                              learned sliders: a room as if measured, since the video has no room)
   "state": "v1 v2 ..."        @serialize data the plugin starts with (NULL_GFX_STATE of gfx_video,
                               32-bit floats as REAPER stores them): Spectral Edit's edits
   "learn": {"source": name, "seconds": s, "targets": [names]}  an Assisted plugin: instead of the
@@ -671,6 +673,7 @@ def render(stem, hq_dir, tool, loop):
     # per-frame slider values and bypass flags
     ctl = np.zeros((nframes, nsl), np.float32)
     byp = np.zeros(nframes)
+    names = [s[0] for s in info["sliders"]]
     for f in range(nframes):
         i, p = seg_at(f / FPS)
         _, kind, _, vals, bypass, sw = script[i]
@@ -691,6 +694,8 @@ def render(stem, hq_dir, tool, loop):
             name, every, length = cfg["pulse"]
             k = [s[0] for s in info["sliders"]].index(name)
             v[k] = 1 if 1.0 <= (f / FPS - starts[i]) % every < 1.0 + length else 0
+        for name, x in cfg.get("set", {}).items():
+            v[names.index(name)] = x
         ctl[f] = v
         byp[f] = 1.0 if bypass else 0.0
 
