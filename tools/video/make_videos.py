@@ -20,6 +20,8 @@ control, end card. tools/video/videos.json can change a plugin's script:
                               before is still the loop itself
   "through": [plugin, preset] what is heard after is the output through another NULL plugin at a
                               factory preset (Ambi Encoder's B-format through Ambi Binaural)
+  "state": "v1 v2 ..."        @serialize data the plugin starts with (NULL_GFX_STATE of gfx_video,
+                              32-bit floats as REAPER stores them): Spectral Edit's edits
   "learn": {"source": name, "seconds": s, "targets": [names]}  an Assisted plugin: instead of the
                               presets, Learn listens to the loop for s seconds (then turns Off, so
                               it finishes with what it heard), then the plugin plays each target
@@ -40,6 +42,7 @@ Needs ffmpeg, numpy and Pillow; builds gfx_video with tools/video/build.sh.
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -709,10 +712,11 @@ def render(stem, hq_dir, tool, loop):
         ins.astype(np.float32).tofile(tmp / "in.f32")
         ctl.tofile(tmp / "ctl.f32")
         plugin = GFX / f"{stem}_gfx.jsfx"
+        env = dict(os.environ, NULL_GFX_STATE=cfg["state"]) if "state" in cfg else None
         out_args = ["-M", str(tmp / "midi_out.txt")] if mode == "midi" else []
         r = subprocess.run([tool] + midi_args + out_args + [str(plugin), str(tmp / "in.f32"), str(n_in),
                            str(tmp / "ctl.f32"), str(nsl), str(FPS), str(tmp / "out.f32")],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         if r.returncode:
             raise RuntimeError(f"{stem}: gfx_video failed: {r.stderr}")
         pins = int(r.stderr.strip().split("\n")[-1])
@@ -767,7 +771,7 @@ def render(stem, hq_dir, tool, loop):
             st["note_range"] = (lo, hi)
         uw, uh = st["box"][2], st["box"][3]
         gfxp = subprocess.Popen([tool] + midi_args + [str(plugin), str(tmp / "in.f32"), str(n_in), str(tmp / "ctl.f32"), str(nsl),
-                                 str(FPS), str(tmp / "x.f32"), str(uw), str(uh)], stdout=subprocess.PIPE)
+                                 str(FPS), str(tmp / "x.f32"), str(uw), str(uh)], stdout=subprocess.PIPE, env=env)
         film(stem, info, script, st, lambda f: np.frombuffer(gfxp.stdout.read(uw * uh * 3), np.uint8).reshape(uh, uw, 3),
              dry, wet, ctl, tmp / "mix.f32", hq_dir, title_card(info), end_card(info))
         gfxp.wait()

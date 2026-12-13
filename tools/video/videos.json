@@ -1,6 +1,9 @@
 {
   "ambi_binaural": {"encode": ["ambi_encoder", "Stereo Wide"], "input_label": "The loop as B-format, from Ambi Encoder", "presets": ["Dry", "Small Room", "Large Room"], "sweep": ["Room", 0, 100], "sweep_base": "Dry"},
+  "ambi_decoder": {"encode": ["ambi_encoder", "Stereo Wide"], "input_label": "The loop as B-format, from Ambi Encoder (heard: L and R)", "presets": ["Stereo", "5.1 Basic", "7.1.4"], "sweep": ["Center", 0, 100], "sweep_base": "5.1 Basic"},
   "ambi_encoder": {"through": ["ambi_binaural", "Small Room"], "input_label": "The loop, heard through Ambi Binaural", "presets": ["Stereo Wide", "Mono Hard Left", "Ambience All Around"], "sweep": ["Azimuth", -180, 180], "sweep_base": "Mono Front"},
+  "ambi_mic": {"through": ["ambi_binaural", "Small Room"], "input_label": "The loop on two capsules, heard through Ambi Binaural", "presets": ["Upside Down", "Endfire", "Wide Capsules"], "sweep": ["Capsule Pattern", 10, 90]},
+  "ambi_rotator": {"encode": ["ambi_encoder", "Mono Hard Left"], "through": ["ambi_binaural", "Small Room"], "input_label": "The loop as B-format from Ambi Encoder, heard through Ambi Binaural", "presets": ["Turn Right 90", "Turn Around", "Mirror Left-Right"], "sweep": ["Yaw", -180, 180]},
   "amp_simulator": {"sweep": ["Gain", 1, 9]},
   "arpeggiator": {"midi": "chords", "play": ["synth", "Pluck"], "presets": ["Up & Down 8ths", "Two Octave Run", "Random Sparkle"], "sweep": ["Gate", 10, 150], "sweep_base": "Two Octave Run"},
   "assisted_comp": {"learn": {"source": "Mix", "seconds": 5, "targets": ["Natural", "Punchy", "Podcast", "Lo-Fi"]}, "sweep": ["Amount", 0, 150]},
@@ -81,6 +84,7 @@
   "speaker_sim": {"presets": ["Phone Check", "Car Check", "Old Radio"], "sweep": ["Drive", 0, 80], "sweep_base": "Old Radio"},
   "spectral_blur": {"presets": ["Soft Blur", "Ghost Pad", "Metallic Shift Up"], "sweep": ["Smear", 0, 100], "sweep_base": "Soft Blur"},
   "spectral_ducker": {"input": "sidechain"},
+  "spectral_edit": {"state": "1313 1 16  0 0 2 0 20 250 -30  2 0 4 0 2500 16000 -30  4 0 6 0 20 250 -30  6 0 8 0 2500 16000 -30  8 0 10 0 20 250 -30  10 0 12 0 2500 16000 -30  12 0 14 0 20 250 -30  14 0 16 0 2500 16000 -30  16 0 18 0 20 250 -30  18 0 20 0 2500 16000 -30  20 0 22 0 20 250 -30  22 0 24 0 2500 16000 -30  24 0 26 0 20 250 -30  26 0 28 0 2500 16000 -30  28 0 30 0 20 250 -30  30 0 32 0 2500 16000 -30", "presets": ["Default"], "sweep": ["Amount", 0, 200]},
   "spectral_freeze": {"pulse": ["Freeze", 4, 2], "sweep": null},
   "spectrum_analyzer": {"sweep": null},
   "step_filter": {"presets": ["Acid Steps", "Eighth Note Wah", "Generative Seed 7"], "sweep": ["Resonance", 0, 90], "sweep_base": "Acid Steps"},
