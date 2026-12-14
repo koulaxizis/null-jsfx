@@ -119,7 +119,7 @@ footer p + p { margin-top: 6px; }
 			<h1 data-en="Support NULL JSFX" data-el="Στήριξε το NULL JSFX">Support NULL JSFX</h1>
 			<p class="intro" data-en="NULL JSFX is free and open source, and it stays that way. If it helps your music, here are three ways to give something back. None of them is needed to use any plugin." data-el="Το NULL JSFX είναι δωρεάν και ανοιχτού κώδικα, και έτσι θα μείνει. Αν βοηθά τη μουσική σου, να τρεις τρόποι να δώσεις κάτι πίσω. Κανένας δεν χρειάζεται για να χρησιμοποιήσεις οποιοδήποτε plugin.">NULL JSFX is free and open source, and it stays that way. If it helps your music, here are three ways to give something back. None of them is needed to use any plugin.</p>
 		</div>
-		<button type="button" class="lang-toggle" id="langToggle" aria-label="Εναλλαγή γλώσσας / Switch language">ΕΛ</button>
+		<button type="button" class="lang-toggle" id="langToggle" aria-label="ΕΛ: Ελληνικά / Greek">ΕΛ</button>
 	</div>
 </header>
 
@@ -223,6 +223,8 @@ footer p + p { margin-top: 6px; }
 		document.documentElement.lang = lang;
 		document.title = ('el' === lang) ? "\u03a3\u03c4\u03ae\u03c1\u03b9\u03be\u03b5 \u03c4\u03bf NULL JSFX" : "Support NULL JSFX";
 		toggle.textContent = ('el' === lang) ? 'EN' : 'ΕΛ';
+		/* the accessible name starts with the visible label (WCAG 2.5.3) */
+		toggle.setAttribute('aria-label', ('el' === lang) ? 'EN: English / Αγγλικά' : 'ΕΛ: Ελληνικά / Greek');
 		var nodes = document.querySelectorAll('[data-en][data-el]');
 		for (var i = 0; i < nodes.length; i++) {
 			nodes[i].textContent = nodes[i].getAttribute('data-' + lang);
