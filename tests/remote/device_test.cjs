@@ -123,8 +123,15 @@ async function main() {
     ok('NULL Delay\'s controls through the bridge');
     await shot('daws-reaper-delay');
 
+    // the phone's own Back key (MainActivity: OnBackInvokedCallback on Android 13+, which
+    // targetSdk 36 needs) closes the FX view through NullRemote.back()
+    await device.shell('input keyevent KEYCODE_BACK');
+    await until(async () => frame.locator('#fxview').isHidden(), 'the Back key closes the FX view');
+    const top = String(await device.shell('dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"'));
+    assert.ok(top.includes(PKG), 'Back on the FX view keeps the app in front: ' + top.trim());
+    ok('the phone\'s Back key reaches the page');
+
     // Basic auth: the proxy sends the user name and password the user typed
-    assert.strictEqual(await page.evaluate(() => NullRemote.back()), true); // FX view
     assert.strictEqual(await page.evaluate(() => NullRemote.back()), true); // leaves REAPER
     await rtab.locator('[data-connect]').waitFor();
     web.needAuth = true;

@@ -124,7 +124,7 @@ jobs:
           apps=$(python3 -c 'import sys; sys.path.insert(0, "../tools"); import fdroid_repo; print(" ".join(fdroid_repo.APPS))')
           for app in $apps; do
             A="$(tr '[:lower:]' '[:upper:]' <<< "${app:0:1}")${app:1}"
-            ./gradlew --no-daemon "assemble${A}FdroidRelease"
+            ci/gradle-retry.sh --no-daemon "assemble${A}FdroidRelease"
           done
           bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           for apk in app/build/outputs/apk/*Fdroid/release/*.apk; do
