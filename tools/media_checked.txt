@@ -1,0 +1,13 @@
+# Media rendered again after a GFX change and found the same (tools/media_check.py).
+# <stem> <GFX commit> <why>; an entry stops counting when the GFX file changes again.
+assisted_comp c87cf697 2026-12-14: screenshot pixel for pixel the same (video rendered again: Ref From, Ref File)
+assisted_deesser c87cf697 2026-12-14: screenshot and video rendered again, the same
+assisted_delay c87cf697 2026-12-14: screenshot pixel for pixel the same (video rendered again: Ref From, Ref File)
+assisted_eq c87cf697 2026-12-14: screenshot pixel for pixel the same (video rendered again: Ref From, Ref File)
+assisted_gate c87cf697 2026-12-14: screenshot and video rendered again, the same
+assisted_limiter c87cf697 2026-12-14: screenshot pixel for pixel the same (video rendered again: Ref From, Ref File)
+assisted_reverb c87cf697 2026-12-14: screenshot pixel for pixel the same (video rendered again: Ref From, Ref File)
+assisted_saturation c87cf697 2026-12-14: screenshot and video rendered again, the same
+assisted_width c87cf697 2026-12-14: screenshot pixel for pixel the same (video rendered again: Ref From, Ref File)
+room_tone 870bdca9 2026-12-14: screenshot and video frames the same, audio sample for sample
+sampler 2c214fd2 2026-12-14: screenshot and video frames the same, audio sample for sample

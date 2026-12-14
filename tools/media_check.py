@@ -7,7 +7,9 @@ video (assets/video/<stem>.mp4), the video's poster (.jpg) and its screenshot
 (assets/img/gfx/<stem>.png). A change that only touches the version footer (line 5, Bible VI.1)
 or the values of the factory presets built into it (tools/build_presets.py: the `p == N ? (
 ng_slider_set(...` and `ng_pre_eq(...` lines) does not count: neither changes how it looks.
-Media older than the GFX is listed: render it again (Bible IV, step 5).
+Media older than the GFX is listed: render it again (Bible IV, step 5). When the media rendered
+again come out the same (the change does not show and does not sound), tools/media_checked.txt
+names the plugin and that GFX commit, and it is no longer listed until its GFX changes again.
 
 The shared library null_gfx.jsfx-inc is reported on its own line: a change there can change every
 interface, so after one, look at the videos, but they are not all listed.
@@ -36,18 +38,30 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
-def last_change(path, visual=False):
+def last_change(path, visual=False, sha_too=False):
     """Unix time of the newest commit that changed path (with visual: not only its footer
-    or its preset values), or 0."""
+    or its preset values), or 0; with sha_too, (time, commit)."""
     for line in git("log", "--format=%H %ct", "--", path).splitlines():
         sha, when = line.split()
-        if not visual:
-            return int(when)
-        diff = git("show", "--format=", "-U0", sha, "--", path).splitlines()
-        changed = [d for d in diff if d[:1] in "+-" and not d.startswith(("+++", "---"))]
-        if any(not FOOTER.match(d) and not PRESET_VALUES.match(d) for d in changed):
-            return int(when)
-    return 0
+        if visual:
+            diff = git("show", "--format=", "-U0", sha, "--", path).splitlines()
+            changed = [d for d in diff if d[:1] in "+-" and not d.startswith(("+++", "---"))]
+            if all(FOOTER.match(d) or PRESET_VALUES.match(d) for d in changed):
+                continue
+        return (int(when), sha) if sha_too else int(when)
+    return (0, "") if sha_too else 0
+
+
+def checked():
+    """tools/media_checked.txt: {stem: GFX commit} whose media were rendered again and came out
+    the same ("<stem> <commit> <why>" per line, # comments)."""
+    out = {}
+    f = ROOT / "tools" / "media_checked.txt"
+    for line in f.read_text(encoding="utf-8").splitlines() if f.exists() else []:
+        parts = line.split("#")[0].split()
+        if len(parts) >= 2:
+            out[parts[0]] = parts[1]
+    return out
 
 
 def day(t):
@@ -60,6 +74,7 @@ def main(strict):
     ci = bool(os.environ.get("GITHUB_ACTIONS"))
     stems = sorted(json.loads(CONTENT.read_text(encoding="utf-8")))
     stale, missing, newest_media = [], [], 0
+    same = checked()
     for stem in stems:
         gfx = f"{GFX}/{stem}_gfx.jsfx"
         if not (ROOT / gfx).exists():
@@ -71,11 +86,11 @@ def main(strict):
         present = [m for m in media if (ROOT / m).exists()]
         if not present:
             continue
-        changed = last_change(gfx, visual=True)
+        changed, sha = last_change(gfx, visual=True, sha_too=True)
         times = {m: last_change(m) for m in present}
         newest_media = max(newest_media, *times.values())
         old = [m for m, t in times.items() if t < changed]
-        if old:
+        if old and not (stem in same and sha.startswith(same[stem])):
             stale.append((stem, changed, [(m, times[m]) for m in old]))
     for stem, changed, old in stale:
         what = ", ".join(f"{m} ({day(t)})" for m, t in old)
