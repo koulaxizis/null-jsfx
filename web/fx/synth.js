@@ -437,7 +437,7 @@ return (V[189] = ((V[321] > 0) ? 1 : 0));
 function f21_wt_user_load() {
 var t41, t42, t43, t44, t45, t46, t47, t48, t49, t50, t51, t52, t53, t54, t55, t56, t57, t58, t59, t60, t61, t62, t63, t64, t65, t66, t67, t68, t69;
 (V[254] = 0);
-(V[240] = R.d(H.fileOpen(V[239])));
+(V[240] = R.d(H.fileOpen(V[239], 48)));
 if (R.t(((V[240] >= 0) ? 1 : 0))) {
 (V[241] = (V[242] = 0));
 (H.fileRiff(V[240]), V[241] = H.riffCh, V[242] = H.riffSr, 1);

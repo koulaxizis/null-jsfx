@@ -20,12 +20,15 @@ static void reporter(intptr_t, ysfx_log_level level, const char *msg)
 
 int main(int argc, char **argv)
 {
-    if (argc < 7) { fprintf(stderr, "usage: render_ref fx.jsfx srate block frames in.f64 out.f64 [N=value ...]\n"); return 2; }
+    if (argc < 7) { fprintf(stderr, "usage: render_ref fx.jsfx srate block frames in.f64 out.f64 [N=value ...] [dataroot=dir]\n"); return 2; }
     double sr = atof(argv[2]);
     uint32_t block = (uint32_t)atoi(argv[3]);
     uint64_t frames = (uint64_t)atoll(argv[4]);
     ysfx_config_t *cfg = ysfx_config_new();
     ysfx_guess_file_roots(cfg, argv[1]);
+    // dataroot=<dir>: that folder as REAPER's Data folder (Sample Keys' Set File test set)
+    for (int a = 7; a < argc; ++a)
+        if (strncmp(argv[a], "dataroot=", 9) == 0) ysfx_set_data_root(cfg, argv[a] + 9);
     ysfx_register_builtin_audio_formats(cfg);
     ysfx_set_log_reporter(cfg, &reporter);
     ysfx_t *fx = ysfx_new(cfg);
@@ -40,6 +43,7 @@ int main(int argc, char **argv)
         const char *eq = strchr(argv[a], '=');
         if (!eq) continue;
         if (strncmp(argv[a], "midiout=", 8) == 0) { midiOutPath = eq + 1; continue; }
+        if (strncmp(argv[a], "dataroot=", 9) == 0) continue;
         if (strncmp(argv[a], "midi=", 5) == 0) {
             FILE *mf = fopen(eq + 1, "r");
             if (!mf) { fprintf(stderr, "bad midi file\n"); return 5; }

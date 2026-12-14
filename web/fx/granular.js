@@ -91,7 +91,7 @@ return MEM.set(V[30], 0, (V[27] * 16));
 function f8_load_sample() {
 var t2, t3, t4;
 (V[68] = 0);
-(V[64] = R.d(H.fileOpen(V[63])));
+(V[64] = R.d(H.fileOpen(V[63], 1)));
 if (R.t(((V[64] >= 0) ? 1 : 0))) {
 (V[65] = (V[66] = 0));
 (H.fileRiff(V[64]), V[65] = H.riffCh, V[66] = H.riffSr, 1);

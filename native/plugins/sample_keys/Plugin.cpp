@@ -3,11 +3,13 @@
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  *
- * The parameters are slider1..slider11 of the JSFX. The instruments are read from the
- * null_jsfx_keys folder (SampleKeysFiles.hpp), never on the audio thread:
+ * The parameters are slider1..slider12 of the JSFX. The instruments are read from the
+ * null_jsfx_keys folder (SampleKeysFiles.hpp), never on the audio thread. Source Set File plays
+ * the "setfile" state instead (the JSFX's slider13, Set File): a converted set's map, a path the
+ * host saves with the project; its audio is the file the map names inside null_jsfx_keys.
  *   - on activate (a host restoring a project, the start of a render), the chosen instrument
  *     is read there and then, as the JSFX reads it in its first @slider;
- *   - when Instrument changes while the plugin plays, the voices stop and the instrument is
+ *   - when Instrument, Source or the set file changes while the plugin plays, the voices stop and the instrument is
  *     read by the plugin's own loader thread, then handed to the DSP without a lock at the start
  *     of a block (NullMailbox.hpp). Until it arrives (a fraction of a second) the plugin is
  *     silent; the JSFX reads it inside @slider instead, so this is the one place the two can
@@ -24,6 +26,7 @@
 #include <condition_variable>
 #include <cstring>
 #include <mutex>
+#include <string>
 #include <thread>
 
 START_NAMESPACE_DISTRHO
@@ -32,7 +35,7 @@ class PluginSampleKeys : public SampleKeysPluginBase
 {
 public:
     PluginSampleKeys()
-        : SampleKeysPluginBase(nullsk::kSliders, nullsk::kNumParams)
+        : SampleKeysPluginBase(nullsk::kSliders, nullsk::kNumParams, 1)
     {
         // no instrument is read here (a host scanning plugins creates them): activate reads it
         fCurSet = setParam();
@@ -63,17 +66,51 @@ protected:
 
     void valueChanged(uint32_t, double) override { update(); }
 
+    void initState(uint32_t index, State& state) override
+    {
+        if (index != 0)
+            return;
+        state.hints = kStateIsFilenamePath;
+        state.key = "setfile";
+        state.defaultValue = "";
+        state.label = "Set File";
+        state.description = "A converted set's map (.txt, made from an SFZ instrument by sfz2null), played with Source on Set File";
+    }
+
+    // the set file's path: kept for the loader (not the audio thread); process() sees the new
+    // generation and asks for it when Source is Set File
+    void setState(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "setfile") != 0)
+            return;
+        {
+            std::lock_guard<std::mutex> lock(fPathMutex);
+            fPath = value ? value : "";
+        }
+        fPathGen.fetch_add(1, std::memory_order_acq_rel);
+    }
+
     // the JSFX's @init and first @slider: the voices stop, the chosen instrument is read now
     // when it is not in the DSP yet (activate is not the audio thread)
     void onActivate() override
     {
         fDsp.setSampleRate(getSampleRate());
+        const int k = setParam();
+        const uint32_t pg = fPathGen.load(std::memory_order_acquire);
+        fSeenPathGen = pg;
+        if (k != fCurSet || (k == nullsk::kSetFile && pg != fCurPathGen))
+        {
+            fCurSet = k;
+            fCurPathGen = pg;
+            fSerial += 1;
+            fInstalled = false;
+        }
         if (!fInstalled)
         {
-            nullsk::Kit* k = new nullsk::Kit();
-            nullsk::readSet(fCurSet, *k);
-            fDsp.setSet(*k);
-            delete k;
+            nullsk::Kit* kit = new nullsk::Kit();
+            readWanted(fCurSet, *kit);
+            fDsp.setSet(*kit);
+            delete kit;
             fInstalled = true;
         }
         update();
@@ -92,6 +129,14 @@ protected:
         // JSFX never sees, passes through there as well
         for (uint32_t i = 0; i < midiCount; ++i)
             writeMidiEvent(midi[i]);
+
+        // a new set file (the host or the interface set the state)
+        const uint32_t pg = fPathGen.load(std::memory_order_acquire);
+        if (pg != fSeenPathGen)
+        {
+            fSeenPathGen = pg;
+            update();
+        }
 
         // an instrument read by the loader: the JSFX's @slider after slider1 changed
         if (Pending* p = fFiles.take())
@@ -128,6 +173,8 @@ protected:
             if (v.on)
             {
                 ++nv;
+                if (v.key < 0) // a release zone (format 2) answers no key
+                    continue;
                 const int k = std::max(0, std::min(127, int(v.key)));
                 lv[k] = std::fmax(lv[k], float(v.env * v.att));
             }
@@ -139,19 +186,40 @@ protected:
     }
 
 private:
+    // the set to play: Instrument (0..31), or with Source Set File kSetFile (the JSFX's k)
     int setParam() const
     {
+        if (value(11) >= 0.5)
+            return nullsk::kSetFile;
         return std::max(0, std::min(nullsk::kSets - 1, int(std::floor(double(value(0)) + 0.5))));
     }
 
-    // @slider: a new instrument is asked of the loader (the voices stop, silent until it
-    // arrives), then the other sliders
+    // read set k (kSetFile: the set file's path as it is now); not the audio thread
+    void readWanted(int k, nullsk::Kit& out)
+    {
+        if (k != nullsk::kSetFile)
+        {
+            nullsk::readSet(k, out);
+            return;
+        }
+        std::string path;
+        {
+            std::lock_guard<std::mutex> lock(fPathMutex);
+            path = fPath;
+        }
+        nullsk::readSetFile(path, out);
+    }
+
+    // @slider: a new instrument (or set file) is asked of the loader (the voices stop, silent
+    // until it arrives), then the other sliders
     void update()
     {
         const int k = setParam();
-        if (k != fCurSet)
+        const uint32_t pg = fPathGen.load(std::memory_order_acquire);
+        if (k != fCurSet || (k == nullsk::kSetFile && pg != fCurPathGen))
         {
             fCurSet = k;
+            fCurPathGen = pg;
             fSerial += 1;
             fInstalled = false;
             fDsp.clearSet();
@@ -176,6 +244,7 @@ private:
     {
         set.store(fCurSet, std::memory_order_relaxed);
         setOk.store(fDsp.setOk(), std::memory_order_relaxed);
+        format.store(fDsp.format(), std::memory_order_relaxed);
         zones.store(fDsp.zones(), std::memory_order_relaxed);
         setRate.store(float(fDsp.setRate()), std::memory_order_relaxed);
         seconds.store(fDsp.setRate() > 0 ? float(fDsp.frames() / fDsp.setRate()) : 0.0f, std::memory_order_relaxed);
@@ -203,7 +272,7 @@ private:
                 lock.unlock();
                 Pending* p = new Pending();
                 p->serial = uint32_t(want >> 8);
-                nullsk::readSet(int(want & 0xFF), p->notes);
+                readWanted(int(want & 0xFF), p->notes);
                 fFiles.post(p);
                 done = want;
                 lock.lock();
@@ -221,6 +290,12 @@ private:
     int fCurSet = -1;
     uint32_t fSerial = 0;
     bool fInstalled = false;
+    // the set file: its path (setState, the loader and activate, under the mutex), its
+    // generation, the generation in the DSP and the last one process() saw
+    std::string fPath;
+    std::mutex fPathMutex;
+    std::atomic<uint32_t> fPathGen { 0 };
+    uint32_t fCurPathGen = 0, fSeenPathGen = 0;
 
     struct Pending {
         uint32_t serial = 0;

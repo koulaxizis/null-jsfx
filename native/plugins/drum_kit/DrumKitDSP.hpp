@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace nulldk {
@@ -27,7 +28,11 @@ static constexpr int kVoices = 32;                // NV
 static constexpr int kMaxEvents = 256;            // the JSFX's MIDI queue
 static constexpr int kZoneMax = 1024;             // ZMAX
 static constexpr int kZoneValues = 11;            // values per zone in the map
+static constexpr int kZoneValues2 = 29;           // ZW: values per zone in a map of format 2 (Sample Keys)
 static constexpr size_t kMaxValues = 33554432 - 65536 - 16; // SMAX
+
+// EEL2's == (fuzzy, 1e-5)
+inline bool eelEq(double a, double b) { return std::fabs(a - b) < 0.00001; }
 
 struct MidiEv {
     uint32_t offset;
@@ -43,6 +48,13 @@ struct Kit {
     int zones = 0;        // nz
     double zt[kZoneMax * kZoneValues] = {}; // ZT
     bool ok = false;      // kit_ok
+    // Sample Keys' sets of format 2 (SampleKeysFiles.hpp; the Drum Kit reads format 1 only):
+    // the format, every zone's 29 values, each zone's round robin group, the audio file the map
+    // names (a path inside null_jsfx_keys)
+    int format = 1;              // fmt
+    std::vector<double> zx;      // ZT of format 2
+    std::vector<int> zg;         // ZG
+    std::string audio;           // #sk_path without "null_jsfx_keys/"
 };
 
 class DrumKit {

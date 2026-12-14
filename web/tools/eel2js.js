@@ -911,7 +911,13 @@ function measureLike(method) {
 BUILTINS.gfx_measurestr = measureLike("measurestr");
 BUILTINS.gfx_measurechar = measureLike("measurechar");
 // files (Convolution's IR): the host hands over decoded audio
-BUILTINS.file_open = function (args, scope) { this.usesFile = true; var s = plainArgs(this, args, scope); return ex(s.pre, "H.fileOpen(" + s.vals[0] + ")", false); };
+// file_open(sliderN) also names the slider, so the host opens the file chosen on it and not the
+// filename:N line its value happens to equal (Sample Keys: filename lines and Set File)
+BUILTINS.file_open = function (args, scope) {
+  this.usesFile = true;
+  var s = plainArgs(this, args, scope), m = args[0] && args[0].t === "var" ? /^slider(\d+)$/i.exec(args[0].name) : null;
+  return ex(s.pre, "H.fileOpen(" + s.vals[0] + (m ? ", " + (+m[1]) : "") + ")", false);
+};
 BUILTINS.file_close = fixed(1, "H.fileClose($1)");
 BUILTINS.file_avail = fixed(1, "H.fileAvail($1)");
 BUILTINS.file_rewind = fixed(1, "H.fileRewind($1)");

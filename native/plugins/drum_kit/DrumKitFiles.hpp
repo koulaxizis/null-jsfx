@@ -91,9 +91,9 @@ inline std::vector<double> readNumbers(const std::string& path)
     return out;
 }
 
-// a set's map (base + ".txt") and its audio (base + ".flac"); out.ok tells whether it plays
-// (also read by Sample Keys, whose instruments have the same format). base "" reads nothing.
-inline void readSetFiles(const std::string& base, Kit& out)
+// a set's map; format 2 (Sample Keys' converted SFZ instruments) only when allowed. Clears out
+// and fills its map part; false when the map does not play.
+inline bool readMap(const std::string& path, Kit& out, bool format2)
 {
     out.data.clear();
     out.ok = false;
@@ -101,22 +101,66 @@ inline void readSetFiles(const std::string& base, Kit& out)
     out.frames = 0;
     out.channels = 2;
     out.rate = 44100;
-    if (base.empty())
-        return;
-    const std::vector<double> v = readNumbers(base + ".txt");
-    if (v.size() < 5 || v[0] != 1)
-        return;
+    out.format = 1;
+    out.zx.clear();
+    out.zg.clear();
+    out.audio.clear();
+    if (path.empty())
+        return false;
+    const std::vector<double> v = readNumbers(path);
+    if (v.size() < 5 || !(v[0] == 1 || (format2 && v[0] == 2)))
+        return false;
     out.rate = v[1];
     out.channels = int(v[2]);
     out.frames = v[3];
     const int nz = int(std::max(0.0, std::min(double(kZoneMax), std::floor(v[4]))));
-    for (int i = 0; i < nz * kZoneValues; ++i)
-        out.zt[i] = size_t(5 + i) < v.size() ? v[size_t(5 + i)] : 0.0;
+    auto at = [&v](size_t i) { return i < v.size() ? v[i] : 0.0; };
+    if (v[0] == 1)
+    {
+        for (int i = 0; i < nz * kZoneValues; ++i)
+            out.zt[i] = at(size_t(5 + i));
+    }
+    else
+    {
+        // the audio file's path, one byte per number (read_map's #sk_path)
+        const int nl = int(std::max(0.0, std::min(240.0, std::floor(at(5)))));
+        size_t i = 6;
+        for (int c = 0; c < nl; ++c, ++i)
+            out.audio.push_back(char(int(at(i)) & 0xFF));
+        out.format = 2;
+        out.zx.assign(size_t(nz) * kZoneValues2, 0.0);
+        for (size_t z = 0; z < out.zx.size(); ++z)
+            out.zx[z] = at(i + z);
+        for (int z = 0; z < nz; ++z)
+            for (int j = 0; j < kZoneValues; ++j)
+                out.zt[z * kZoneValues + j] = out.zx[size_t(z) * kZoneValues2 + j];
+        // each zone's round robin group: the first zone with its keys, lowest velocity and
+        // sequence length (load_set)
+        out.zg.assign(size_t(nz), 0);
+        for (int z = 0; z < nz; ++z)
+        {
+            const double* zb = &out.zx[size_t(z) * kZoneValues2];
+            out.zg[z] = z;
+            for (int j = 0; j < z; ++j)
+            {
+                const double* zc = &out.zx[size_t(j) * kZoneValues2];
+                if (eelEq(zc[0], zb[0]) && eelEq(zc[1], zb[1]) && eelEq(zc[3], zb[3]) && eelEq(zc[28], zb[28]))
+                {
+                    out.zg[z] = j;
+                    break;
+                }
+            }
+        }
+    }
     out.zones = nz;
-    if (nz <= 0)
-        return;
+    return nz > 0;
+}
+
+// a set's audio (after readMap); out.ok tells whether the set plays
+inline void readAudio(const std::string& path, Kit& out)
+{
     nullsmp::SampleFile file;
-    if (!nullsmp::readSample((base + ".flac").c_str(), file, kMaxValues) || file.channels <= 0 || file.sampleRate <= 0)
+    if (path.empty() || !nullsmp::readSample(path.c_str(), file, kMaxValues) || file.channels <= 0 || file.sampleRate <= 0)
     {
         out.zones = 0;
         return;
@@ -133,6 +177,19 @@ inline void readSetFiles(const std::string& base, Kit& out)
     out.rate = file.sampleRate;
     out.frames = double(n / size_t(file.channels));
     out.ok = true;
+}
+
+// a set's map (base + ".txt") and its audio (base + ".flac"); out.ok tells whether it plays
+// (also read by Sample Keys, whose instruments have the same format; format 2 only there).
+// base "" reads nothing.
+inline void readSetFiles(const std::string& base, Kit& out, bool format2 = false)
+{
+    if (!readMap(base.empty() ? std::string() : base + ".txt", out, format2))
+    {
+        out.zones = 0;
+        return;
+    }
+    readAudio(base + ".flac", out);
 }
 
 // load_kit(k): its map, then its hits

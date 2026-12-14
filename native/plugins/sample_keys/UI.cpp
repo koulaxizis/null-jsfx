@@ -5,14 +5,23 @@
  *
  * As sample_keys_gfx.jsfx: the instrument's status and a keyboard from A0 to C8 with the
  * sampled notes marked under their keys and the keys sounding lit (as loud as their strongest
- * voice); a click plays a key for as long as the mouse button is held.
+ * voice); a click plays a key for as long as the mouse button is held. With Source on Set File
+ * the status line names the set file and a click on it chooses another (DPF's file browser, or
+ * the next map in null_jsfx_keys/studio where there is none).
  */
 
 #include "NullUI.hpp"
 #include "SampleKeysShared.hpp"
 #include "SampleKeysSliders.hpp"
 
+#include "../sampler/SamplerFiles.hpp"
+
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <cstring>
+#include <string>
+#include <vector>
 
 START_NAMESPACE_DISTRHO
 
@@ -25,6 +34,7 @@ static const SliderInfo* uiSliders()
     s[7].options = nullsk::kPedalShort;
     s[9].options = nullsk::kExprShort;
     s[10].options = nullsk::kWheelShort;
+    s[11].options = nullsk::kSourceShort;
     return s;
 }
 
@@ -34,6 +44,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 2, NullKnobsUI::kKnob, "VELOCITY", 0, 0, false },
     { 3, NullKnobsUI::kKnob, "TRANSPOSE", 0, 0, true },
     { 4, NullKnobsUI::kKnob, "FINE", 0, 0, true },
+    { 11, NullKnobsUI::kSelect, "SOURCE", 0, 0, false },
     { 5, NullKnobsUI::kKnob, "ATTACK", 1, 0, false },
     { 6, NullKnobsUI::kKnob, "RELEASE", 1, 0, false, true },
     { 7, NullKnobsUI::kSelect, "SUSTAIN PEDAL", 1, 0, false },
@@ -97,10 +108,94 @@ protected:
         return -1;
     }
 
+    bool setFileOn() const { return value(11) >= 0.5f; }
+
+    // the maps (.txt) in the null_jsfx_keys/studio folders, sorted by name
+    static std::vector<std::string> listSetFiles()
+    {
+#ifdef _WIN32
+        const char* folder = "null_jsfx_keys\\studio";
+        const char* sep = "\\";
+#else
+        const char* folder = "null_jsfx_keys/studio";
+        const char* sep = "/";
+#endif
+        std::vector<std::pair<std::string, std::string>> found;
+        for (const std::string& dir : nullsmp::sampleFolders(folder))
+        {
+#ifdef _WIN32
+            WIN32_FIND_DATAA fd;
+            HANDLE hd = FindFirstFileA((dir + "\\*.txt").c_str(), &fd);
+            if (hd == INVALID_HANDLE_VALUE)
+                continue;
+            do
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.')
+                    found.emplace_back(fd.cFileName, dir + sep + fd.cFileName);
+            while (FindNextFileA(hd, &fd));
+            FindClose(hd);
+#else
+            DIR* d = opendir(dir.c_str());
+            if (!d)
+                continue;
+            while (dirent* e = readdir(d))
+            {
+                const std::string n = e->d_name;
+                if (n.size() > 4 && n[0] != '.' && n.compare(n.size() - 4, 4, ".txt") == 0)
+                    found.emplace_back(n, dir + sep + n);
+            }
+            closedir(d);
+#endif
+        }
+        std::sort(found.begin(), found.end());
+        std::vector<std::string> paths;
+        for (auto& f : found)
+            paths.push_back(f.second);
+        return paths;
+    }
+
+    // the next map of the studio folders after the one chosen (the first after the last)
+    void stepSetFile()
+    {
+        const std::vector<std::string> list = listSetFiles();
+        if (list.empty())
+            return;
+        size_t next = 0;
+        for (size_t i = 0; i < list.size(); ++i)
+            if (list[i] == fSetPath)
+                next = (i + 1) % list.size();
+        setState("setfile", list[next].c_str());
+        stateChanged("setfile", list[next].c_str());
+    }
+
+    // the set file's name, upper case, without folder and extension
+    void stateChanged(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "setfile") != 0)
+            return;
+        fSetPath = value ? value : "";
+        std::string name = fSetPath;
+        const size_t slash = name.find_last_of("/\\");
+        if (slash != std::string::npos)
+            name = name.substr(slash + 1);
+        const size_t dot = name.find_last_of('.');
+        if (dot != std::string::npos && dot > 0)
+            name = name.substr(0, dot);
+        for (char& c : name)
+            c = char(std::toupper(static_cast<unsigned char>(c)));
+        fSetName = name.size() > 32 ? name.substr(0, 30) + ".." : name;
+        repaint();
+    }
+
     void drawDisplay() override
     {
         SampleKeysPluginBase* p = view();
         char buf[160];
+        if (setFileOn())
+        {
+            drawSetFileLine(p, buf, sizeof(buf));
+            drawKeys(p, p && p->setOk.load(std::memory_order_relaxed) && p->set.load(std::memory_order_relaxed) == nullsk::kSetFile, buf, sizeof(buf));
+            return;
+        }
         const int k = std::max(0, std::min(nullsk::kSets - 1, int(std::lround(value(0)))));
         const bool ok = p && p->setOk.load(std::memory_order_relaxed) && p->set.load(std::memory_order_relaxed) == k;
         if (ok)
@@ -111,10 +206,34 @@ protected:
         else
             std::snprintf(buf, sizeof(buf), "INSTRUMENT NOT INSTALLED: GET NULL JSFX SOUNDS FROM NULLJSFX.TECH");
         label(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kMuted, buf, true);
+        drawKeys(p, ok, buf, sizeof(buf));
+    }
+
+    // Source Set File: the set file's name and what it holds, or how to get one (a click chooses)
+    void drawSetFileLine(SampleKeysPluginBase* p, char* buf, size_t n)
+    {
+        const bool ok = p && p->setOk.load(std::memory_order_relaxed) && p->set.load(std::memory_order_relaxed) == nullsk::kSetFile;
+        if (ok)
+            std::snprintf(buf, n, "SET FILE %s: %d ZONES, %.1f KHZ, %.1f S", fSetName.c_str(),
+                          p->zones.load(std::memory_order_relaxed), double(p->setRate.load()) / 1000.0, double(p->seconds.load()));
+        else if (p && p->loading.load(std::memory_order_relaxed))
+            std::snprintf(buf, n, "SET FILE %s: LOADING", fSetName.c_str());
+        else if (!fSetPath.empty())
+            std::snprintf(buf, n, "SET FILE %s: NOT A CONVERTED SET, OR ITS AUDIO IS MISSING", fSetName.c_str());
+        else
+            std::snprintf(buf, n, "NO SET FILE: CLICK HERE TO CHOOSE A CONVERTED SET (SFZ2NULL, .TXT)");
+        label(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, fSetHover ? theme::kText : theme::kMuted, buf, true);
+    }
+
+    static bool inSetLine(float x, float y) { return x >= 28.0f && x < 612.0f && y >= 62.0f && y < 78.0f; }
+
+    // the transpose note, the keyboard and the voices line
+    void drawKeys(SampleKeysPluginBase* p, bool ok, char* buf, size_t bufSize)
+    {
         const int tr = int(std::lround(value(3))), fi = int(std::lround(value(4)));
         if (tr != 0 || fi != 0)
         {
-            std::snprintf(buf, sizeof(buf), "TRANSPOSE %+d, FINE %+d CT", tr, fi);
+            std::snprintf(buf, bufSize, "TRANSPOSE %+d, FINE %+d CT", tr, fi);
             label(612.0f, 71.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kMuted, buf, true);
         }
 
@@ -159,7 +278,7 @@ protected:
         }
 
         const int nv = p ? p->voices.load(std::memory_order_relaxed) : 0;
-        std::snprintf(buf, sizeof(buf), "%d / 64 VOICES%s", nv, p && p->sustain.load(std::memory_order_relaxed) ? ", SUSTAIN" : "");
+        std::snprintf(buf, bufSize, "%d / 64 VOICES%s", nv, p && p->sustain.load(std::memory_order_relaxed) ? ", SUSTAIN" : "");
         label(28.0f, 206.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kMuted, buf, true);
         label(612.0f, 206.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kMuted, "CLICK A KEY TO HEAR IT; THE MARKS ARE THE SAMPLED NOTES", true);
     }
@@ -191,6 +310,15 @@ protected:
             return true;
         const float s = uiScale();
         const float x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s;
+        if (ev.button == 1 && ev.press && setFileOn() && inSetLine(x, y))
+        {
+#if DISTRHO_UI_FILE_BROWSER
+            requestStateFile("setfile");
+#else
+            stepSetFile();
+#endif
+            return true;
+        }
         if (ev.button == 1 && ev.press)
         {
             const int n = keyAt(x, y);
@@ -215,10 +343,13 @@ protected:
     bool onMotion(const MotionEvent& ev) override
     {
         const float s = uiScale();
-        const int h = keyAt(float(ev.pos.getX()) / s, float(ev.pos.getY()) / s);
-        if (h != fHover)
+        const float x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s;
+        const int h = keyAt(x, y);
+        const bool sh = setFileOn() && inSetLine(x, y);
+        if (h != fHover || sh != fSetHover)
         {
             fHover = h;
+            fSetHover = sh;
             repaint();
         }
         return NullKnobsUI::onMotion(ev);
@@ -226,6 +357,8 @@ protected:
 
 private:
     int fDown = -1, fHover = -1;
+    bool fSetHover = false;
+    std::string fSetPath, fSetName;
 };
 
 UI* createUI()
