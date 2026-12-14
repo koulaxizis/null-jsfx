@@ -88,7 +88,7 @@ function f8_nf_analyse() {
 var t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t47, t48, t49, t50, t51;
 (V[110] = 1);
 (V[111] = 0);
-(V[112] = R.d(H.fileOpen(V[53])));
+(V[112] = R.d(H.fileOpen(V[53], 10)));
 if (R.t(((V[112] >= 0) ? 1 : 0))) {
 (V[113] = (V[114] = 0));
 (H.fileRiff(V[112]), V[113] = H.riffCh, V[114] = H.riffSr, 1);

@@ -2473,7 +2473,7 @@ if (R.t((R.t((R.t(((V[175] >= 0.5) ? 1 : 0)) && R.t(((V[116] < 0.5) ? 1 : 0)) ? 
 (V[114] = 1);
 f10_wd_start();
 if (R.t(((V[217] >= 0.5) ? 1 : 0))) {
-(V[229] = R.d(f12_al_rf_open(H.fileOpen(V[228]))));
+(V[229] = R.d(f12_al_rf_open(H.fileOpen(V[228], 27))));
 for (t114 = 1048576; t114 > 0; t114--) {
 if (!R.t(V[229])) break;
 for (t115 = R.loopCount(65536); t115 > 0; t115--) {

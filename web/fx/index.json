@@ -1427,7 +1427,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 69427
+   "bytes": 69430
   },
   {
    "id": "downmix_check",
@@ -1609,7 +1609,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 86661
+   "bytes": 86665
   },
   {
    "id": "null_test",
@@ -2057,7 +2057,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 28,
-   "bytes": 172628
+   "bytes": 172632
   },
   {
    "id": "assisted_deesser",
@@ -2085,7 +2085,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 26,
-   "bytes": 175925
+   "bytes": 175929
   },
   {
    "id": "assisted_eq",
@@ -2099,7 +2099,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 40,
-   "bytes": 277779
+   "bytes": 277783
   },
   {
    "id": "assisted_gate",
@@ -2127,7 +2127,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 23,
-   "bytes": 136250
+   "bytes": 136254
   },
   {
    "id": "assisted_monitor_correction",
@@ -2155,7 +2155,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 26,
-   "bytes": 192733
+   "bytes": 192737
   },
   {
    "id": "assisted_saturation",
@@ -2183,7 +2183,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 27,
-   "bytes": 151646
+   "bytes": 151650
   }
  ],
  "instruments": [
@@ -2269,7 +2269,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 84429
+   "bytes": 84432
   },
   {
    "id": "keys",
@@ -2387,15 +2387,15 @@
    "id": "sample_keys",
    "name": "Sample Keys",
    "category": "Instruments",
-   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi gui",
+   "tags": "instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz gui",
    "gfx": [
     640,
     420
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 104179
+   "sliders": 13,
+   "bytes": 141453
   },
   {
    "id": "sampler",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 119521
+   "bytes": 119524
   },
   {
    "id": "string_ensemble",
@@ -2437,7 +2437,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 48,
-   "bytes": 263065
+   "bytes": 263069
   },
   {
    "id": "wind",
