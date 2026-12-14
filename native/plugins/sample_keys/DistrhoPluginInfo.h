@@ -29,12 +29,17 @@
 #define DISTRHO_PLUGIN_WANT_MIDI_OUTPUT 1
 #define DISTRHO_PLUGIN_WANT_TIMEPOS  0
 #define DISTRHO_PLUGIN_WANT_LATENCY  0
-#define DISTRHO_PLUGIN_WANT_STATE    0
+#define DISTRHO_PLUGIN_WANT_STATE    1 // "setfile": the set chosen on Set File (a map's path)
 #define DISTRHO_PLUGIN_WANT_DIRECT_ACCESS 1
 #define DISTRHO_UI_USE_NANOVG        1
 #define DISTRHO_UI_USER_RESIZABLE    1
 #define DISTRHO_UI_DEFAULT_WIDTH     640
 #define DISTRHO_UI_DEFAULT_HEIGHT    420
+// the Set File line opens DPF's own file browser (requestStateFile) to pick a converted set's
+// map; only where the DGL library carries it (as the Sampler's FILE cell)
+#ifdef DGL_USE_FILE_BROWSER
+#define DISTRHO_UI_FILE_BROWSER      1
+#endif
 
 #define DISTRHO_PLUGIN_LV2_CATEGORY    "lv2:InstrumentPlugin"
 #define DISTRHO_PLUGIN_VST3_CATEGORIES "Instrument|Sampler|Stereo"

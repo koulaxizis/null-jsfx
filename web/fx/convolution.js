@@ -87,7 +87,7 @@ function f7_stage_file() {
 var t2, t3;
 (V[82] = 0);
 (V[51] = V[76]);
-(V[77] = R.d(H.fileOpen(V[76])));
+(V[77] = R.d(H.fileOpen(V[76], 2)));
 if (R.t(((V[77] >= 0) ? 1 : 0))) {
 (H.fileRiff(V[77]), V[78] = H.riffCh, V[79] = H.riffSr, 1);
 if (R.t((R.t(((V[78] > 0) ? 1 : 0)) && R.t(((V[79] > 0) ? 1 : 0)) ? 1 : 0))) {

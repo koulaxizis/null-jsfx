@@ -4143,7 +4143,7 @@ if (R.t((R.t((R.t(((V[238] >= 0.5) ? 1 : 0)) && R.t(((V[146] < 0.5) ? 1 : 0)) ? 
 (V[145] = 1);
 f12_ae_start();
 if (R.t(((V[277] >= 0.5) ? 1 : 0))) {
-(V[289] = R.d(f16_al_rf_open(H.fileOpen(V[288]))));
+(V[289] = R.d(f16_al_rf_open(H.fileOpen(V[288], 40))));
 for (t464 = 1048576; t464 > 0; t464--) {
 if (!R.t(V[289])) break;
 for (t465 = R.loopCount(65536); t465 > 0; t465--) {

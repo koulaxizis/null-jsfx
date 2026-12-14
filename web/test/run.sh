@@ -37,4 +37,6 @@ fi
 
 node "$root/web/tools/build.js" --check
 node --test "$here"/*.test.js
+# Sample Keys' Set File plays the converted SFZ test set (tests/.build/sfz-data)
+node "$root/tests/sfz_set.js" >/dev/null
 node "$here/nulltest.js" "$@"
