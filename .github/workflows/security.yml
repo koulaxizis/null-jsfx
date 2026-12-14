@@ -67,7 +67,7 @@ jobs:
       - name: publish the summary
         if: ${{ !cancelled() }}
         run: python3 tools/security_summary.py gitleaks report/summary.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Security-gitleaks
@@ -101,7 +101,7 @@ jobs:
       - name: publish the summary
         if: ${{ !cancelled() }}
         run: python3 tools/security_summary.py workflows report/summary.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Security-workflows
@@ -142,7 +142,7 @@ jobs:
       - name: publish the summary
         if: ${{ !cancelled() }}
         run: python3 tools/security_summary.py semgrep report/summary.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Security-semgrep
@@ -170,7 +170,7 @@ jobs:
       - name: publish the summary
         if: ${{ !cancelled() }}
         run: python3 tools/security_summary.py deps report/summary.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Security-deps
@@ -203,7 +203,7 @@ jobs:
       - name: publish the summary
         if: ${{ !cancelled() }}
         run: python3 tools/security_summary.py android report/summary.md
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Security-android
