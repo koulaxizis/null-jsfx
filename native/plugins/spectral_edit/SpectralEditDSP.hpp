@@ -56,16 +56,14 @@ public:
         fF0 = fF1 = fF2 = fF3 = fFull = false;
     }
 
-    // @slider, v = slider1..slider7 as the JSFX holds them
+    // @slider, v = slider1..slider5 as the JSFX holds them
     void setParams(const double* v)
     {
         fAmt = v[0] / 100.0;
         fOn = v[1] >= 0.5;
         fTb = v[2] >= 0.5;
-        fRate = fTb ? 1.0 : std::max(0.01, v[5]);
-        fSolo = std::floor(v[6] + 0.5);
-        fPos = v[3];
-        fOffs = v[4];
+        fRate = fTb ? 1.0 : std::max(0.01, v[3]);
+        fSolo = std::floor(v[4] + 0.5);
     }
 
     // the edit list (between blocks, on the audio thread)
@@ -81,7 +79,7 @@ public:
     {
         if (playing)
         {
-            const double t = fTb ? playPosition : (playPosition - fPos) * fRate + fOffs;
+            const double t = playPosition * fRate;
             const double vx = std::floor(t * fSr / fRate + 0.5);
             if (!fTrk || std::fabs(vx - fV) > 1.0)
                 restart(vx);
@@ -259,7 +257,7 @@ private:
     std::vector<double> fFft, fWin, fInL, fInR, fOutL, fOutR, fDb, fLnf;
     std::vector<Edit> fEd;
     int fNe = 0, fIp = 0, fOp = 0;
-    double fSr = 48000.0, fAmt = 1.0, fRate = 1.0, fSolo = 0.0, fPos = 0.0, fOffs = 0.0;
+    double fSr = 48000.0, fAmt = 1.0, fRate = 1.0, fSolo = 0.0;
     double fV = 0.0, fRs = 0.0;
     bool fOn = true, fTb = false, fTrk = false;
     bool fF0 = false, fF1 = false, fF2 = false, fF3 = false, fFull = false;

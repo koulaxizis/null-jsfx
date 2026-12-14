@@ -2919,9 +2919,7 @@ const guides = {
       { name: 'Amount', range: '0 to 200%', desc: 'How much of every edit\'s gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB.' },
       { name: 'Edits', range: 'Off / On', desc: 'On plays the edits; Off plays the input itself (delayed by the latency), to compare.' },
       { name: 'Time Base', range: 'Source (Item) / Project', desc: 'Item: an edit\'s times are seconds of the item\'s source file, so it stays on the sound when the item moves (as a take FX, with the Follow items action or orOS Studio). Project: they are project seconds (on a track).' },
-      { name: 'Item Position', range: '−86400 to +86400 s', desc: 'Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio.' },
-      { name: 'Start Offset', range: '0 to 86400 s', desc: 'Hidden: the item\'s start offset into its source, in seconds.' },
-      { name: 'Playrate', range: '0.01 to 100', desc: 'Hidden: the item\'s playrate.' },
+      { name: 'Playrate', range: '0.01 to 100', desc: 'Hidden: the item\'s playrate. REAPER gives a take FX its position in the source divided by the playrate; this multiplies it back. Written by the Follow items action or orOS Studio.' },
       { name: 'Solo Edit', range: '0 to 256', desc: 'Off, or one edit\'s number: only what that edit covers plays (a soft-edged mask, whatever its gain), the rest is silent. A listening aid.' }
     ],
     uses: ['Take out a cough, a chair creak, a phone ring or a squeak from a dialogue or a vocal take', 'Tame one harsh note, a string squeak or a hum burst without touching the rest', 'Lift a buried detail: a few dB more in one place of the spectrum, for a moment', 'Hear exactly what a rectangle covers with Solo Edit before you cut it', 'The same edits in orOS Studio and in REAPER: they are kept with the plugin'],

@@ -1,6 +1,6 @@
 -- NULL JSFX: test of DATA/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua with a mock
 -- of the REAPER API: one item with a Spectral Edit JSFX (parameters in seconds) and one with the
--- CLAP (normalized parameters) get their anchors; another FX on the same take is not touched.
+-- CLAP (normalized parameters) get their playrate; another FX on the same take is not touched.
 -- Run: lua5.4 tests/scripts/follow_items_test.lua (from the repository root)
 local SCRIPT = "DATA/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua"
 
@@ -9,8 +9,6 @@ local function fx(name, native)
     { name = "Amount (%)", lo = 0, hi = 200, v = 100 },
     { name = "Edits", lo = 0, hi = 1, v = 1 },
     { name = "Time Base", lo = 0, hi = 1, v = 0 },
-    { name = "Item Position (s)", lo = -86400, hi = 86400, v = 0 },
-    { name = "Start Offset (s)", lo = 0, hi = 86400, v = 0 },
     { name = "Playrate", lo = 0.01, hi = 100, v = 1 },
     { name = "Solo Edit", lo = 0, hi = 256, v = 0 },
   }
@@ -61,11 +59,12 @@ local function near(what, got, want)
   end
 end
 local a, t, c = items[1].takes[1].fx[1].p, items[1].takes[1].fx[2], items[2].takes[1].fx[1].p
-near("JSFX item position", a[4].v, 12.5); near("JSFX start offset", a[5].v, 3.25); near("JSFX playrate", a[6].v, 1.5)
-near("CLAP item position", c[4].v, 40); near("CLAP start offset", c[5].v, 0); near("CLAP playrate", c[6].v, 0.5)
+near("JSFX playrate", a[4].v, 1.5); near("CLAP playrate", c[4].v, 0.5)
+if a[5].v ~= 0 or c[5].v ~= 0 then print("FAIL Solo Edit was changed"); fails = fails + 1 end
 if t.sets ~= 0 then print("FAIL another FX was changed"); fails = fails + 1 end
 if toggles[4242] ~= 1 then print("FAIL the toggle is not on"); fails = fails + 1 end
--- a second pass with nothing moved sets nothing; moving the item sets only its position
+-- a second pass with nothing changed sets nothing; moving the item sets nothing either (REAPER's
+-- play_position follows it); a new playrate is set
 local s1 = items[1].takes[1].fx[1].sets
 reaper.time_precise = function() return 1 end
 deferred()
@@ -73,7 +72,11 @@ if items[1].takes[1].fx[1].sets ~= s1 then print("FAIL a pass without changes se
 items[1].pos = 13
 reaper.time_precise = function() return 2 end
 deferred()
-near("JSFX item position after a move", a[4].v, 13)
-if items[1].takes[1].fx[1].sets ~= s1 + 1 then print("FAIL a move set more than the position"); fails = fails + 1 end
+if items[1].takes[1].fx[1].sets ~= s1 then print("FAIL a move set parameters"); fails = fails + 1 end
+items[1].takes[1].rate = 2
+reaper.time_precise = function() return 3 end
+deferred()
+near("JSFX playrate after a change", a[4].v, 2)
+if items[1].takes[1].fx[1].sets ~= s1 + 1 then print("FAIL a new rate set more than Playrate"); fails = fails + 1 end
 if fails > 0 then os.exit(1) end
-print("ok   follow items: JSFX and CLAP anchors follow their items")
+print("ok   follow items: JSFX and CLAP playrates follow their takes")

@@ -8,14 +8,14 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[7];
+    float values[5];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Default", { 100.0f, 1.0f, 0.0f, 1.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 7;
+static constexpr uint32_t kNumValues = 5;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -23,9 +23,7 @@ static const char* const kHints[] = {
     "How much of every edit's gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB",
     "On plays the edits; Off plays the input itself (delayed by the latency), to compare",
     "Item: an edit's times are seconds of the item's source file, so it stays on the sound when the item moves",
-    "Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio",
-    "Hidden: the item's start offset into its source, in seconds",
-    "Hidden: the item's playrate",
+    "Hidden: the item's playrate. REAPER gives a take FX its position in the source divided by the playrate",
     "Off, or one edit's number: only what that edit covers plays (a soft-edged mask, whatever its gain), the",
 };
 
@@ -44,7 +42,7 @@ static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 
 // the parameters the presets, A/B and undo leave alone (the switch of a file slider)
 #define NULL_UI_KEEP 1
-static const uint32_t kKeep[] = { 2, 3, 4, 5, 6 };
+static const uint32_t kKeep[] = { 2, 3, 4 };
 static constexpr uint32_t kNumKeep = sizeof(kKeep) / sizeof(kKeep[0]);
 
 } // namespace nullpresets
