@@ -3416,3 +3416,10 @@ entry and the Bible delta.
 - **Tests:** in CI (`dl.google.com` is closed to this session, so no local Gradle build): `android.yml` `build` (unit tests, lint of both apps, every debug APK), `pages`, `mixers-device`, `daws-device` (with the new Back key step), and `fdroid-repo.yml`'s dry run with throwaway keys. Run here: `bash -n` on the script, `node --check` on the device test, `tests/lint.py`. Only read: the AGP 9.0 migration notes and the AGP 9.5 release notes (developer.android.com).
 - **Next:** the emulator jobs stay on API 34; an API 36 image would test Android 16's Back on a real system.
 - **Version:** v4.3 (no change).
+
+### 2026-12-14 — Hub (no version change) — serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659)
+- **Why:** the weekly dependency check (2026-12-14) found `serde_json` 1.0.154 in `hub/Cargo.lock` under three RustSec advisories published 2026-12-06 and fixed in 1.0.157. The Hub uses no `RawValue` and no `bool` map keys, but RUSTSEC-2026-0650 (stack overflow while parsing crafted input into a `Value`, so a crash) applies: `hub/core/src/catalog.rs` parses the downloaded catalog into a `serde_json::Value` before it checks it.
+- **What:** `cargo update -p serde_json --precise 1.0.157` in `hub/`. Cargo also moved one unrelated edge (`cssparser-macros` from `syn` 3.0.9 to 2.0.119, both inside its `>=2, <4`); that line was put back so the lock changes `serde_json` alone, and `cargo metadata --locked` accepts it. `Cargo.toml` and the Hub's own version do not change; the next release carries it. The other patch updates the check found wait for Christos in the dependency thread.
+- **Files:** `hub/Cargo.lock`, this Bible (Part X).
+- **Tests:** run on Linux: `cargo test -p null_hub_core` (18 of 18 and 4 of 4 pass), `node hub/tests/ui_test.cjs` (all checks passed), `cargo metadata --locked`, `tests/bible_order.py`, `tools/build_bible.py --check`. Only in CI: the app build on Windows, macOS and Linux (`hub/app` needs GTK, not in the container) and the osv-scanner pass of `security.yml` over the new lock. No plugin or DSP file changed, so no sound change.
+- **Version:** v4.3 (no change).
