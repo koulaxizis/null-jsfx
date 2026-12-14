@@ -16,6 +16,8 @@ const catalogFile = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), '
 execFileSync('python3', [path.join(root, 'tools/build_catalog.py'), '--version', '2.2', '--out', catalogFile]);
 const catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
 catalog.previous = ['2.1'];
+// the Sounds package of 4.3 on (Drum Kit, Sample Keys), as tools/build_catalog.py writes it
+catalog.sounds = JSON.parse(execFileSync('python3', ['-c', 'import json, sys; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); from build_catalog import sounds; print(json.dumps(sounds("4.3")))', path.join(root, 'tools')]).toString());
 catalog.notes = '## New\n- **NULL JSFX Hub**: install and update from one place\n- Faster `Delay`\n\nThanks for using NULL JSFX.';
 
 // a catalog link or media address that is not https is never used
@@ -161,7 +163,8 @@ function check(cond, what) {
   // Extras: the Rack card and the extras
   await page.click('#nav button[data-view="extras"]');
   check((await page.locator('.card').count()) === 1 && (await page.textContent('.card .card-name')) === 'Rack', 'Extras lists the Rack');
-  check((await page.locator('.extra').count()) === catalog.extras.length, `Extras lists the ${catalog.extras.length} extras`);
+  check((await page.locator('.extra').count()) === catalog.extras.length + 1, `Extras lists the ${catalog.extras.length} extras and the sounds`);
+  check((await page.textContent('.extra[data-id="sounds"] .extra-name')) === 'Sounds for Drum Kit and Sample Keys', 'the sounds are an extra');
   check((await page.textContent('.extra[data-id="chains"] .st')).startsWith('update'), 'FX chains from the installer show an update');
   await page.click('.extra[data-id="remote"] button[data-do="add"]');
   await page.waitForFunction(() => window.__calls.filter(([c]) => c === 'hub_apply').length === 4);
@@ -310,6 +313,24 @@ function check(cond, what) {
   check(prof.extras.includes('presets') && prof.extras.every((x) => mix.extras.includes(x)) && !prof.extras.includes('fonts'), 'and turns on the extras of the profile that are off (fonts are on from the list)');
   await page.click('#nav button[data-view="profile:mixing"]');
   check(await page.isHidden('#bulk'), 'a profile that is all installed has nothing left to install');
+
+  // Drum Kit and Sample Keys: installing one while the sounds are off asks whether to bring them
+  await page.click('#nav button[data-view="all"]');
+  await page.click('.card[data-id="drum_kit"] button[data-act="install"]');
+  await page.waitForSelector('#confirm:not([hidden])');
+  check((await page.textContent('#c-cancel')) === 'Without sounds' && (await page.textContent('#c-ok')) === 'Install with sounds', 'Drum Kit asks: with or without its sounds');
+  await page.click('#c-cancel');
+  const dk = await nextApply(16);
+  check(dk.install.some(([id]) => id === 'drum_kit') && !dk.extras.includes('sounds'), 'without sounds: only the plugin');
+  await page.click('.card[data-id="sample_keys"] button[data-act="install"]');
+  await page.waitForSelector('#confirm:not([hidden])');
+  await page.click('#c-ok');
+  const sk = await nextApply(17);
+  check(sk.install.some(([id]) => id === 'sample_keys') && JSON.stringify(sk.extras) === '["sounds"]', 'with sounds: the plugin and the sounds extra');
+  await page.click('.card[data-id="delay"] button[data-act="remove"]');
+  check((await page.textContent('#c-cancel')) === 'Cancel', 'other questions keep their Cancel');
+  await page.click('#c-cancel');
+  check((await applies()).length === 17, 'Cancel still does nothing');
 
   // Greek: every part of the page, with nothing left untranslated
   check((await calls()).some(([c, a]) => c === 'hub_save_settings' && a.settings.language === 'en'), 'the first start saves the computer\'s language (English here)');

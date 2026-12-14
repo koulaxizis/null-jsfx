@@ -159,6 +159,21 @@ pub struct Packages {
     pub no_au: Vec<String>,
 }
 
+/// The recorded sounds of Drum Kit and Sample Keys (NULL JSFX Sounds, 4.3 on): a release file of
+/// their own, installed as the extra "sounds" into REAPER's Data folder. It sits outside `extras`,
+/// so Hubs that don't know it never offer it; `Catalog::parse` adds the extra.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Sounds {
+    /// the release file, NULL-JSFX-Sounds.zip
+    pub file: String,
+    /// what is in it (the NULL JSFX Sounds commit): a new one makes the installed sounds outdated
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub desc: String,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct HubInfo {
     pub version: String,
@@ -199,6 +214,9 @@ pub struct Catalog {
     /// a file downloaded whole is checked against it (catalogs before 3.3.1 have none)
     #[serde(default)]
     pub sha256: BTreeMap<String, String>,
+    /// Drum Kit's kits and Sample Keys' instruments (4.3 on)
+    #[serde(default)]
+    pub sounds: Option<Sounds>,
 }
 
 /// An id as `tools/build_catalog.py` makes them: lowercase letters, digits, `_` and `-`.
@@ -246,6 +264,11 @@ impl Catalog {
                 }
             }
         }
+        if let Some(s) = &catalog.sounds {
+            if !catalog.extras.iter().any(|e| e.id == crate::extras::SOUNDS) {
+                catalog.extras.push(Extra { id: crate::extras::SOUNDS.into(), name: s.name.clone(), desc: s.desc.clone(), formats: Vec::new() });
+            }
+        }
         Ok(catalog)
     }
 
@@ -277,6 +300,14 @@ impl Catalog {
         for f in files {
             if !is_file_name(f) {
                 return bad("file", f);
+            }
+        }
+        if let Some(s) = &self.sounds {
+            if !is_file_name(&s.file) {
+                return bad("file", &s.file);
+            }
+            if !is_id(&s.id) {
+                return bad("sounds id", &s.id);
             }
         }
         for c in &self.chains {

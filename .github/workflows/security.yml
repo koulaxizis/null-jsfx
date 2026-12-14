@@ -2,9 +2,12 @@ name: Security scan
 
 # Level 1 of the security checks (Bible V.4): static scanners on every pull request, once a
 # week and by hand. Report-only: every scanner may find something and the run stays green; the
-# findings go to the job summary and the artifact NULL-JSFX-Security-<scanner>, and Claude reads
-# them in the bimonthly audit (V.3). It runs beside test.yml and native.yml on its own runners,
-# so it never makes them longer. Every tool is pinned to a version (and a SHA-256 for downloads).
+# findings go to the job summary, the job log and one notice annotation on the job's check run
+# (tools/security_summary.py), and to the artifact NULL-JSFX-Security-<scanner>. Claude reads
+# them through the API in the bimonthly audit (V.3 item 14): the annotations or the job log,
+# because GitHub serves no job summary through the API and the artifact host is blocked there.
+# It runs beside test.yml and native.yml on its own runners, so it never makes them longer.
+# Every tool is pinned to a version (and a SHA-256 for downloads).
 #   secrets      gitleaks over the whole history
 #   workflows    zizmor and actionlint over .github/workflows
 #   code         semgrep: C/C++, Rust, JavaScript, Kotlin/Java, GitHub Actions rules
@@ -55,12 +58,15 @@ jobs:
           # --redact: a finding shows where, never the secret itself
           rc=0; ./gitleaks git . --redact --no-banner --report-format json --report-path report/gitleaks.json || rc=$?
           n=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' report/gitleaks.json 2>/dev/null || echo "?")
-          { echo "### gitleaks"; echo "$n finding(s) over the whole history (exit $rc)"; } >> "$GITHUB_STEP_SUMMARY"
-          python3 - report/gitleaks.json >> "$GITHUB_STEP_SUMMARY" <<'PY' || true
+          { echo "### gitleaks"; echo "$n finding(s) over the whole history (exit $rc)"; } >> report/summary.md
+          python3 - report/gitleaks.json >> report/summary.md <<'PY' || true
           import json, sys
           for f in json.load(open(sys.argv[1]))[:50]:
               print(f"- `{f['File']}:{f['StartLine']}` {f['RuleID']} (commit {f['Commit'][:8]})")
           PY
+      - name: publish the summary
+        if: ${{ !cancelled() }}
+        run: python3 tools/security_summary.py gitleaks report/summary.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
@@ -86,12 +92,15 @@ jobs:
           curl -sSfL -o al.tgz "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
           echo "$ACTIONLINT_SHA256  al.tgz" | sha256sum -c -
           tar -xzf al.tgz actionlint
-          zizmor --offline --format plain .github/workflows > report/zizmor.txt 2>&1 || true
+          zizmor --offline --color=never --format plain .github/workflows > report/zizmor.txt 2> report/zizmor.log || true
           ./actionlint -no-color > report/actionlint.txt 2>&1 || true
           {
             echo "### zizmor"; echo '```'; tail -n 60 report/zizmor.txt; echo '```'
             echo "### actionlint"; echo '```'; head -n 60 report/actionlint.txt; echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          } >> report/summary.md
+      - name: publish the summary
+        if: ${{ !cancelled() }}
+        run: python3 tools/security_summary.py workflows report/summary.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
@@ -121,7 +130,7 @@ jobs:
             --exclude native/third_party --exclude 'native/plugins/sampler/dr_flac.h' --exclude web/fx \
             --exclude /assets --exclude /media-kit --exclude node_modules --exclude /plugins \
             --sarif --output report/semgrep.sarif . || true
-          python3 - report/semgrep.sarif >> "$GITHUB_STEP_SUMMARY" <<'PY' || true
+          python3 - report/semgrep.sarif >> report/summary.md <<'PY' || true
           import json, sys
           runs = json.load(open(sys.argv[1]))["runs"]
           res = [r for run in runs for r in run["results"]]
@@ -130,6 +139,9 @@ jobs:
               loc = r["locations"][0]["physicalLocation"]
               print(f"- `{loc['artifactLocation']['uri']}:{loc['region']['startLine']}` {r['ruleId'].split('.')[-1]}")
           PY
+      - name: publish the summary
+        if: ${{ !cancelled() }}
+        run: python3 tools/security_summary.py semgrep report/summary.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
@@ -154,7 +166,10 @@ jobs:
           args=(--lockfile hub/Cargo.lock)
           while IFS= read -r f; do args+=(--lockfile "$f"); done < <(git ls-files '*package-lock.json')
           ./osv-scanner scan source "${args[@]}" --format markdown > report/osv.md 2>&1 || true
-          { echo "### osv-scanner"; head -n 120 report/osv.md; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### osv-scanner"; head -n 120 report/osv.md; } >> report/summary.md
+      - name: publish the summary
+        if: ${{ !cancelled() }}
+        run: python3 tools/security_summary.py deps report/summary.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
@@ -178,13 +193,16 @@ jobs:
           mkdir -p report
           pip install --quiet "mobsfscan==$MOBSFSCAN_VERSION"
           mobsfscan android/ --json -o report/mobsfscan.json > /dev/null 2>&1 || true
-          python3 - report/mobsfscan.json >> "$GITHUB_STEP_SUMMARY" <<'PY' || true
+          python3 - report/mobsfscan.json >> report/summary.md <<'PY' || true
           import json, sys
           r = json.load(open(sys.argv[1])).get("results", {})
           print(f"### mobsfscan\n{len(r)} rule(s) matched")
           for k, v in r.items():
               print(f"- {v.get('metadata', {}).get('severity', '?')} {k}")
           PY
+      - name: publish the summary
+        if: ${{ !cancelled() }}
+        run: python3 tools/security_summary.py android report/summary.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:

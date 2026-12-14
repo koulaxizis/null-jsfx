@@ -41,6 +41,10 @@
  *               whether the state sets it before the slots (DPF's key order) or after them, and
  *               follows a reorder; a new module and the other slots have none; the profile
  *               reduces the noise in the rack
+ *
+ * Added with 4.3:
+ *   module data Room Tone's learnt profile goes through the same state and comes back in its slot;
+ *               a damaged string loads nothing
  */
 
 #include <functional>
@@ -932,6 +936,70 @@ static void testModuleData()
     }
 }
 
+// ---- module data of Room Tone (4.3) --------------------------------------------------------------
+
+static void testRoomToneData()
+{
+    auto mods = allModules(false);
+    const double sr = 48000.0;
+    RackEngine probe(mods.data(), uint32_t(mods.size()));
+    const nulljsfx::ModuleDesc* rt = probe.find("room_tone");
+    if (!rt)
+    {
+        std::printf("  room_tone not in this build, skipped\n");
+        return;
+    }
+    Stereo noise;
+    const size_t n = size_t(sr * 2.0);
+    noise.l.resize(n);
+    noise.r.resize(n);
+    uint32_t seed = 555;
+    double lp = 0.0;
+    for (size_t i = 0; i < n; ++i)
+    {
+        seed = seed * 1664525u + 1013904223u;
+        const double x = (double(seed >> 8) / double(1u << 24)) * 2.0 - 1.0;
+        lp += 0.1 * (x - lp);
+        noise.l[i] = float(0.05 * lp);
+        noise.r[i] = float(0.04 * lp + 0.01 * x);
+    }
+    // Learn on it for 1 s in a module of its own
+    std::unique_ptr<nulljsfx::Module> m(rt->create());
+    m->setSampleRate(sr);
+    for (uint32_t v = 0; v < rt->numSliders; ++v)
+        m->setValue(v, rt->sliders[v].def);
+    CHECK(m->saveData().empty(), "a new Room Tone has data");
+    std::vector<float> ol(512), orr(512);
+    nulljsfx::ModuleTime mt;
+    m->setValue(0, 1.0f);
+    for (size_t pos = 0; pos + 512 <= size_t(sr); pos += 512)
+        m->process(noise.l.data() + pos, noise.r.data() + pos, ol.data(), orr.data(), 512, mt);
+    m->setValue(0, 0.0f);
+    m->process(noise.l.data(), noise.r.data(), ol.data(), orr.data(), 512, mt);
+    const std::string prof = m->saveData();
+    CHECK(prof.size() > 10000, "Room Tone: no profile after Learn (%zu characters)", prof.size());
+
+    // the profile in the rack's "noiseprofiles" state comes back in its slot and fills the bed
+    std::string data[rack::kSlots], ids[rack::kSlots];
+    data[1] = prof;
+    ids[1] = "room_tone";
+    RackEngine e(mods.data(), uint32_t(mods.size()));
+    e.setSampleRate(sr);
+    e.setModuleData(data);
+    e.setSlots(ids);
+    Stereo silence, out;
+    silence.l.assign(size_t(sr), 0.0f);
+    silence.r.assign(size_t(sr), 0.0f);
+    render(e, silence, out, 512); // the profile reaches the audio thread
+    CHECK(e.moduleData(1) == prof, "Room Tone: the profile did not come back in its slot");
+    // a damaged string loads nothing
+    std::unique_ptr<nulljsfx::Module> b(rt->create());
+    b->setSampleRate(sr);
+    b->loadData("AQ==");
+    b->process(noise.l.data(), noise.r.data(), ol.data(), orr.data(), 512, mt);
+    CHECK(b->saveData().empty(), "Room Tone: a damaged profile was loaded");
+}
+
 // ---- scenes (4.0) --------------------------------------------------------------------------------
 
 static void testScenes()
@@ -1752,6 +1820,7 @@ int main()
     testMidi();
     std::printf("module data\n");
     testModuleData();
+    testRoomToneData();
     std::printf("threads\n");
     testThreads();
     std::printf("compare\n");

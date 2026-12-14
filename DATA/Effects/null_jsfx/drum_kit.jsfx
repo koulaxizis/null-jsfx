@@ -2,7 +2,7 @@ desc:NULL Drum Kit
 author: Christos Koulaxizis
 tags: instrument drum kit drums sampled recorded acoustic electronic one-shot velocity round robin choke midi multi-out
 //category: Instruments
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,31,1{Unruly Sticks,Swirly,Big Rusty,Virtuosity Jazz,Deep Boom,Punch Box,Vintage Box,Lo-Fi Dust,Kit 9,Kit 10,Kit 11,Kit 12,Kit 13,Kit 14,Kit 15,Kit 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Kit
 slider2:0<-24,12,0.1>Volume (dB)

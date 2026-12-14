@@ -121,6 +121,46 @@ test("Noise Reduction: the profile from a Noise File is Learn's, and comes back 
   assert.strictEqual(o.getState()[2], 0);
 });
 
+// 4.3: Room Tone saves its learnt profile with @serialize (mark, version, sample rate, frames,
+// then 4 x 1025 sums); a fresh effect loaded with it fills the same, also at another rate
+test("Room Tone: the learnt profile comes back from the saved state", function () {
+  var FX = fx("room_tone"), sr = 48000, n = 2 * sr, BLK = 256;
+  assert.ok(FX.serialize);
+  var d = roomTone(n, 2, 777), room = [new Float64Array(n), new Float64Array(n)];
+  for (var i = 0; i < n; i++) { room[0][i] = d[2 * i]; room[1][i] = d[2 * i + 1]; }
+  var silent = [new Float64Array(n), new Float64Array(n)];
+  var a = new HOST.Effect(FX, R, { srate: sr, blockSize: BLK, sliders: { 1: 1 } });
+  run(a, room, n);
+  a.setSlider(1, 0);
+  run(a, [new Float64Array(BLK), new Float64Array(BLK)], BLK);
+  var sa = a.getState();
+  assert.deepStrictEqual(sa.slice(0, 3), [1312, 1, sr], "mark, version, sample rate");
+  assert.ok(sa[3] > 100, "frames learnt");
+  assert.strictEqual(sa.length, 4 + 4 * 1025);
+  // the bed alone (Constant bed, Fill only): the saved profile sounds as the learnt one
+  var bed = { 1: 0, 6: 1, 7: 1 };
+  var b = new HOST.Effect(FX, R, { srate: sr, blockSize: BLK, sliders: bed });
+  b.setState(sa);
+  assert.deepStrictEqual(b.getState(), sa, "the reloaded effect saves the same state");
+  var yb = run(b, silent, n), e = 0, eRoom = 0;
+  for (var j = sr / 2; j < n; j++) { e += yb[0][j] * yb[0][j]; eRoom += room[0][j] * room[0][j]; }
+  assert.ok(Math.abs(10 * Math.log10(e / eRoom)) < 1, "the fill has the room tone's level (" + (10 * Math.log10(e / eRoom)).toFixed(2) + " dB)");
+  // at another rate: mapped by frequency, the same level
+  var m = new HOST.Effect(FX, R, { srate: 44100, blockSize: BLK, sliders: bed });
+  m.setState(sa);
+  var ym = run(m, silent, n), em = 0;
+  for (var k = 44100 / 2; k < n; k++) em += ym[0][k] * ym[0][k];
+  em *= (n - sr / 2) / (n - 44100 / 2);
+  assert.strictEqual(m.getState()[2], 44100);
+  assert.ok(Math.abs(10 * Math.log10(em / e)) < 0.5, "mapped: the same level (" + (10 * Math.log10(em / e)).toFixed(2) + " dB)");
+  // an older state (no @serialize data) changes nothing: no profile, no fill
+  var o = new HOST.Effect(FX, R, { srate: sr, blockSize: BLK, sliders: bed });
+  o.setState([]);
+  assert.strictEqual(o.getState()[3], 0);
+  var yo = run(o, silent, BLK * 8);
+  for (var q = 0; q < BLK * 8; q++) assert.strictEqual(yo[0][q], 0);
+});
+
 // a canvas stand-in: records nothing, measures text as 7 px per character
 function fakeCanvas() {
   var handlers = {};

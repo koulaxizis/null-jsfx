@@ -6,6 +6,7 @@
 #   scripts/build.sh --plugins "a;b"    only these plugins (folder names in plugins/)
 #   scripts/build.sh --build-dir <dir>  build directory (default: native/build)
 #   scripts/build.sh --dpf <dir>        use a local DPF checkout instead of fetching the pinned SHA
+#   scripts/build.sh --arch <x64|arm64> Windows only: the CPU to build for (default: this computer's)
 #
 # Output: <build>/bin/null_jsfx_<name>.vst3 and .clap (and .lv2 on Linux), copied to
 # native/dist/{VST3,CLAP,LV2}/NULL JSFX/.
@@ -16,6 +17,7 @@ repo="$(cd "$here/.." && pwd)"
 build="$here/build"
 tests=OFF
 extra=()
+arch=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -23,6 +25,7 @@ while [ $# -gt 0 ]; do
     --plugins)   shift; extra+=("-DNULL_PLUGINS=$1") ;;
     --build-dir) shift; build="$1" ;;
     --dpf)       shift; extra+=("-DFETCHCONTENT_SOURCE_DIR_DPF=$1") ;;
+    --arch)      shift; arch="$1" ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -40,13 +43,29 @@ if [ "$os" = windows ]; then
   # Windows on Arm builds ARM64 plugins (DPF puts them in Contents/arm64-win); x64 everywhere else.
   # No -G: CMake takes the newest Visual Studio it finds (2022 on windows-2022, 2026 on
   # windows-11-arm), so a runner image that moves to a new Visual Studio still builds.
-  case "${PROCESSOR_ARCHITECTURE:-}" in
-    ARM64) gen=(-A ARM64) ;;
-    *)     gen=(-A x64) ;;
+  # Git Bash is an x64 program, so on Windows on Arm it runs emulated and sees
+  # PROCESSOR_ARCHITECTURE=AMD64: until 2026-12-08 that built x64 plugins into the ARM64
+  # package. CI passes --arch; without it the CPU is read the way the Hub reads it
+  # (hub/core/src/paths.rs is_arm64: PROCESSOR_IDENTIFIER is "ARMv8 ..." for every process).
+  if [ -z "$arch" ]; then
+    ids="${PROCESSOR_ARCHITECTURE:-} ${PROCESSOR_ARCHITEW6432:-} ${PROCESSOR_IDENTIFIER:-}"
+    case "$(echo "$ids" | tr '[:lower:]' '[:upper:]')" in
+      *ARM64*|*\ ARM*) arch=arm64 ;;
+      *)               arch=x64 ;;
+    esac
+  fi
+  case "$arch" in
+    arm64) gen=(-A ARM64) ;;
+    x64)   gen=(-A x64) ;;
+    *) echo "unknown --arch: $arch (x64 or arm64)" >&2; exit 2 ;;
   esac
+  echo "== Windows plugins for $arch (PROCESSOR_ARCHITECTURE=${PROCESSOR_ARCHITECTURE:-}, PROCESSOR_IDENTIFIER=${PROCESSOR_IDENTIFIER:-})"
   tests=OFF   # the comparison test uses dlopen; the DSP is identical on every OS
 elif command -v ninja >/dev/null 2>&1; then
   gen=(-G Ninja)
+fi
+if [ -n "$arch" ] && [ "$os" != windows ]; then
+  echo "--arch is for Windows only; Linux builds for its own CPU and macOS is universal" >&2; exit 2
 fi
 
 if [ "$tests" = ON ] && ! cmp -s "$repo/tests/ysfx_preprocessor.patch" "$repo/tests/.build/ysfx/.null_patch"; then

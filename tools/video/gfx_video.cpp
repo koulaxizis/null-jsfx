@@ -75,6 +75,7 @@ int main(int argc, char **argv)
 
     ysfx_config_t *cfg = ysfx_config_new();
     ysfx_set_log_reporter(cfg, &reporter);
+    ysfx_register_builtin_audio_formats(cfg);  // Drum Kit and Sample Keys read FLAC from DATA/Data
     ysfx_guess_file_roots(cfg, argv[1]);
     ysfx_t *fx = ysfx_new(cfg);
     ysfx_config_free(cfg);
@@ -85,6 +86,25 @@ int main(int argc, char **argv)
     ysfx_set_sample_rate(fx, sr);
     ysfx_set_block_size(fx, 256);
     ysfx_init(fx);
+    // NULL_GFX_STATE="v1 v2 ..." hands the plugin a saved @serialize state (the numbers as REAPER
+    // stores them, 32-bit floats), as in gfx_render: Spectral Edit's edits in its video
+    if (const char *st = getenv("NULL_GFX_STATE")) {
+        std::vector<uint8_t> bytes;
+        for (const char *p = st; *p;) {
+            char *end = nullptr;
+            const float v = strtof(p, &end);
+            if (end == p) break;
+            const uint8_t *b = reinterpret_cast<const uint8_t *>(&v);
+            bytes.insert(bytes.end(), b, b + 4);
+            p = end;
+        }
+        ysfx_state_t *cur = ysfx_save_state(fx);
+        ysfx_state_t s2 = *cur;
+        s2.data = bytes.data();
+        s2.data_size = bytes.size();
+        ysfx_load_state(fx, &s2);
+        ysfx_state_free(cur);
+    }
     const uint32_t pins_in = ysfx_get_num_inputs(fx), pins_out = ysfx_get_num_outputs(fx);
 
     std::vector<uint8_t> px;
