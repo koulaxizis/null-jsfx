@@ -96,7 +96,7 @@ MEASURED = {"assisted_monitor_correction": ("Learn", "Mode")}
 # sliders that belong to the project rather than to a sound (4.3): Spectral Edit's time base, the
 # item anchor that orOS Studio and the "Follow items" action write, and its listening aid
 KEPT_NAMES = {
-    "spectral_edit": ("Time Base", "Item Position (s)", "Start Offset (s)", "Playrate", "Solo Edit"),
+    "spectral_edit": ("Time Base", "Playrate", "Solo Edit"),
 }
 
 
