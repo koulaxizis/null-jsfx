@@ -153,6 +153,21 @@ pub fn effects(t: &Targets) -> PathBuf {
     t.reaper.join("Effects").join("null_jsfx")
 }
 
+/// REAPER actions that go with a plugin: Spectral Edit's "Follow items" (4.3). They come from the
+/// JSFX package's `Scripts/null_jsfx/` and go into REAPER's `Scripts/null_jsfx/` with any form of
+/// the plugin REAPER loads (`Format::in_reaper`), and go again with the last of them. The
+/// installers hold the same list (`PLUGIN_SCRIPTS` in tools/build_installer.py, install.sh).
+pub const PLUGIN_SCRIPTS: &[(&str, &[&str])] = &[("spectral_edit", &["null_jsfx_spectral_edit_follow_items.lua"])];
+
+pub fn plugin_scripts(t: &Targets, id: &str) -> Vec<(PathBuf, String)> {
+    PLUGIN_SCRIPTS
+        .iter()
+        .filter(|(p, _)| *p == id)
+        .flat_map(|(_, files)| files.iter())
+        .map(|f| (t.reaper.join("Scripts").join("null_jsfx").join(f), format!("Scripts/null_jsfx/{f}")))
+        .collect()
+}
+
 /// The include every GFX version needs.
 pub fn gfx_include(t: &Targets) -> (PathBuf, String) {
     (effects(t).join("gfx").join("null_gfx.jsfx-inc"), "null_jsfx/gfx/null_gfx.jsfx-inc".into())
