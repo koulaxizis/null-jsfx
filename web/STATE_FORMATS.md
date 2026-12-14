@@ -60,8 +60,8 @@ without a migration (`tests/param_stability.py`, Bible R27).
 | Form | How REAPER names it in a project | Status |
 |---|---|---|
 | CLAP | `<CLAP "CLAP: Glue Comp (NULL JSFX)" tech.nulljsfx.glue_comp ""`. Instruments show `CLAPi:`. Match on the id (`clap.id`), not on the display name. Five released ids use a hyphen (`tech.nulljsfx.warped-delay`, Bible R3), and `clap.id` has them. | verified (REAPER 7.86, Kithares3.rpp; a fresh instance in a test project, 2026-12-12) |
-| VST3 | `<VST "VST3: Glue Comp (NULL JSFX)" null_jsfx_glue_comp.vst3 0 "" …`. Instruments show `VST3i:`. Match on the file name (`vst3.file`). | unverified |
-| JSFX | `<JS null_jsfx/glue_comp.jsfx ""`, GFX `<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""`, as paths under REAPER's Effects folder (`jsfx.path`, `jsfx.gfx`). REAPER quotes a path that has spaces. | written by our own chains (`tools/build_chains.py`); a JSFX in a project of Christos's is unverified |
+| VST3 | `<VST "VST3: Glue Comp (NULL JSFX)" null_jsfx_glue_comp.vst3 0 "" 68739271{445046206173636C756C474E4A6C754E} ""`. Instruments show `VST3i:`, and a plugin with more than two outputs adds them, e.g. `VST3i: Drum Machine (NULL JSFX) (8 out)`. Match on the file name (`vst3.file`). The class id in braces is DPF's, in hex (`DPF asclulGNJluN`: it holds the unique id `NGlu` reversed, `ulGN`, and the maker id reversed); match on the file name, not on it. | verified (REAPER 7.86/win64, orOS portable test, 2026-12-14) |
+| JSFX | `<JS null_jsfx/glue_comp.jsfx ""`, GFX `<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""`, as paths under REAPER's Effects folder (`jsfx.path`, `jsfx.gfx`). REAPER quotes a path that has spaces. | verified (REAPER 7.86/win64, orOS portable test, 2026-12-14) |
 | LV2 | the URI `https://nulljsfx.tech/plugins/<kebab-name>` (`lv2`) | from `DistrhoPluginInfo.h` |
 
 ## 3. The DPF state (CLAP and VST3)
@@ -130,11 +130,12 @@ map does not have, or one listed in `migrations`, goes through section 5.
 Paths are the paths on the computer that saved the project. An importer looks for the file
 there, then next to the project, then asks the user.
 
-**VST3** (unverified). DPF writes the same bytes as the component state. REAPER wraps the VST3
-state in its own base64 chunk, which also holds the controller state, so the DPF blob starts
-after REAPER's header. Find `__dpf_` in the decoded bytes rather than trusting an offset. VST3
-parameter ids are **not** `param`: DPF adds its own parameters (latency, MIDI CC for plugins with
-MIDI input), so match VST3 automation by parameter name until this is checked in a real project.
+**VST3** (**verified**: REAPER 7.86/win64, orOS portable test, 2026-12-14: Glue Comp, Noise
+Reduction, Synth, Drum Machine). The DPF text is byte for byte the same as in a CLAP, state
+section included. REAPER's base64 lines hold its own header, then the component state as a
+32-bit little-endian length and a 32-bit `1` followed by the DPF bytes (Glue Comp: `dQAAAAEAAAB…`,
+117 bytes), then the controller state (`AAAAAAAA` for ours). Find `__dpf_` in the decoded bytes
+rather than trusting an offset.
 
 ## 4. The JSFX chunk
 
@@ -150,9 +151,15 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral Edit) also save `@serialize` data.
-  REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
-  lines and tell the user about them until a real project shows them.
+- A file slider whose folder holds no file is written `ERR` (Noise Reduction's Noise File with
+  no `null_jsfx_noise` folder: `0 0 18 3 50 10 150 0 100 ERR 0 - …`). Read `ERR` as «no file»
+  (the slider's default), and write back what was read.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral
+  Edit) also save `@serialize` data in a separate `<JS_SER` block right after the `<JS …>` block
+  (before `MULTIFXLINK`): base64 of the values as 32-bit little-endian floats, in lines of up to
+  128 characters. Noise Reduction with nothing learnt: `AACkRAAAgD8AAAAAAIA7RwAAAAAAAAAAAAAAAA==`,
+  that is 1312, 1, 0, 48000, 0, 0, 0. Its values are those of `chain.getState(uid)` (**verified**:
+  REAPER 7.86/win64, orOS portable test, 2026-12-14). The GFX JSFX chunk is the same.
 - Spectral Edit's `@serialize` data (4.3) is a list of 32-bit floats: 1313 (a mark), 1 (the
   version), the number of edits, then per edit `a` and `b` each as whole seconds and the
   fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
@@ -160,8 +167,16 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
   example `<PARMENV 0:0 -40 0 -20 "Threshold / Glue Comp / threshold"` (**verified**: Kithares3.rpp
   and the orOS test project, REAPER 7.86, 2026-12-12; match on `symbol` when the id disagrees).
-  For a JSFX the index is expected to be slider number − 1, and for a VST3 it is not `param`
-  (section 3) (both unverified, C30).
+- Automation of a JSFX or GFX JSFX: `<PARMENV n min max centre "Name / <desc>"`, with `n` = slider
+  number − 1 and the slider's real range, e.g. `<PARMENV 1 0 2 1 "Ratio / NULL Glue Comp"` (GFX:
+  `"Ratio / NULL Glue Comp GFX"`).
+- Automation of a VST3: `<PARMENV n:n 0 1 0.5 "Name / Plugin"`, range normalised to 0..1 and no
+  symbol, e.g. `<PARMENV 1:1 0 1 0.5 "Ratio / Glue Comp"`; `n` was `param` for Glue Comp (an
+  effect with no MIDI input). For an instrument or MIDI effect DPF adds MIDI CC parameters, so
+  match by name there until one is seen.
+- All three: **verified**, REAPER 7.86/win64, orOS portable test, 2026-12-14. ReaScript's
+  `TrackFX_SetParam` with the audio device stopped changed neither a CLAP nor a VST3; loading a
+  state does. LV2 is still unseen (C30).
 
 ## 5. Migrations
 
