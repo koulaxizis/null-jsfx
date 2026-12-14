@@ -217,3 +217,29 @@ the sound.
 Noise Reduction, Drum Machine and Room Tone (`jsfx.serialize` true in the map). Files are the page's job
 in every form, and the parameters carry the rest.
 
+## 7. Converting a saved state: `NULLState`
+
+`web/runtime/null-state.js` turns the numbers `chain.getState(uid)` returns (the JSFX's
+`@serialize` data, as the `<JS_SER` block holds them) into the DPF state keys of section 3, and
+back. The same keys serve the CLAP and the VST3.
+
+```js
+var keys = NULLState.toDpf("noise_reduction", state, { noisefile: path }); // {noiseprofile: "…", noisefile: path}
+var state = NULLState.fromDpf("noise_reduction", keys);                     // the numbers, for setState
+```
+
+| Plugin | `@serialize` numbers | DPF keys |
+|---|---|---|
+| Noise Reduction | 1312, 1, source, rate, length, Use Noise File, cut, 1025 averages (with a source) | `noiseprofile` (base64, `""` = none); `noisefile` only from `opts.noisefile` |
+| Room Tone | 1312, 1, rate, frames learnt, 4 × 1025 sums (with frames) | `roomtoneprofile` (base64, `""` = none) |
+| Drum Machine | version, 170 pattern values, then (version 2) 16 song values | `pattern`, `song` (integers separated by spaces) |
+| Spectral Edit | 1313, 1, count, then per edit whole and fraction of `a` and `b`, `lo`, `hi`, `g` | `edits` (`a b lo hi g;` per edit) |
+
+- `null` means nothing to carry: an unknown plugin, nothing learnt (`fromDpf` of an empty profile),
+  or a value it cannot read. A key `toDpf` leaves out stays as the host has it.
+- The JSFX keeps a Noise File as a position in its folder, so the path comes from the page.
+- Values are held to the ranges the native plugins hold them to, and numbers are single precision
+  as REAPER stores them, so `fromDpf(toDpf(state))` gives `state` back exactly.
+- Checked by `web/test/state.test.js` and, against the built CLAPs, by the native ctests
+  `statemap_*` (`web/test/state_check.js`): a state the web runtime saved, converted by `toDpf`,
+  makes the CLAP sound like the JSFX that loads the same numbers (compare, 1e-5).

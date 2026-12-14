@@ -1,0 +1,94 @@
+// NULLState against the native plugins: the state a plugin saved in the web runtime, turned into
+// DPF state keys by web/runtime/null-state.js, must make the CLAP sound like the JSFX that loads
+// the same @serialize numbers (native/test compare, its usual tolerance).
+//
+//   node web/test/state_check.js <id>                        print the JSFX state and the DPF keys
+//   node web/test/state_check.js <id> <compare> <jsfx> <clap> [extra compare args...]
+//
+// The states come from the web runtime itself (Learn on fixed noise, an edited pattern, edits),
+// so this also checks that what Studio gets from chain.getState(uid) carries over.
+"use strict";
+var path = require("path");
+var cp = require("child_process");
+var R = require("../runtime/eel-rt.js");
+var HOST = require("../runtime/null-fx.js");
+var NULLState = require("../runtime/null-state.js");
+
+function fx(id) { require(path.join(__dirname, "../fx", id + ".js")); return globalThis.NULLFX[id]; }
+
+// coloured, partly correlated stereo noise (Park-Miller), the same on every run
+function noise(n) {
+  var l = new Float64Array(n), r = new Float64Array(n), s = 1, pl = 0, pr = 0;
+  for (var i = 0; i < n; i++) {
+    s = s * 16807 % 2147483647; var a = s / 2147483647 - 0.5;
+    s = s * 16807 % 2147483647; var b = s / 2147483647 - 0.5;
+    pl = 0.7 * pl + 0.3 * a; pr = 0.7 * pr + 0.3 * (0.6 * a + 0.4 * b);
+    l[i] = 0.05 * pl; r[i] = 0.05 * pr;
+  }
+  return [l, r];
+}
+
+function play(e, ins, from, n) {
+  var o = [new Float64Array(256), new Float64Array(256)];
+  for (var p = from; p < from + n; p += 256) {
+    var c = Math.min(256, from + n - p);
+    e.process([ins[0].subarray(p, p + c), ins[1].subarray(p, p + c)], [o[0].subarray(0, c), o[1].subarray(0, c)], c, 2);
+  }
+}
+
+// a learnt state: Learn On (slider 1) for 1.5 s of noise, then Off for 0.5 s
+function learnt(id, sliders) {
+  var sr = 48000, x = noise(2 * sr), e = new HOST.Effect(fx(id), R, { srate: sr, blockSize: 256, playing: true, sliders: sliders });
+  e.setSlider(1, 1); play(e, x, 0, 1.5 * sr);
+  e.setSlider(1, 0); play(e, x, 1.5 * sr, 0.5 * sr);
+  return e.getState();
+}
+
+var CASES = {
+  noise_reduction: {
+    state: function () { return learnt("noise_reduction", { 1: 0, 2: 0, 3: 18, 11: 0 }); },
+    // Learn Off in every setting, so the loaded profile is what both play with
+    args: ["--sets", "0,0,18,3,50,10,150,0,100,0,0;0,1,24,6,20,5,300,0,100,0,0;0,0,12,0,80,20,100,1,70,0,0"]
+  },
+  room_tone: {
+    state: function () { return learnt("room_tone", { 1: 0, 6: 1 }); },
+    // Learn Off; Constant bed and Fill gaps, so the loaded profile is heard
+    args: ["--sets", "0,-50,0,40,80,1,0;0,-30,-6,20,40,0,0;0,-50,0,40,80,1,1"]
+  },
+  drum_machine: {
+    state: function () {
+      var e = new HOST.Effect(fx("drum_machine"), R, { srate: 48000, blockSize: 256 });
+      var a = e.getState();
+      // an edited User pattern (every track, all five step values, odd lengths) and a song
+      for (var k = 0; k < 160; k++) a[1 + k] = (k * 7 + (k >> 4)) % 6;
+      for (k = 0; k < 10; k++) a[161 + k] = [16, 12, 7, 16, 9, 3, 16, 5, 11, 1][k];
+      if (a.length >= 187) [3, 0, 5, 1, 19, 0, 0, 0, 2, 4, 1, 16, 1, 1, 1, 1].forEach(function (v, i) { a[171 + i] = v; });
+      return a;
+    },
+    args: []
+  },
+  spectral_edit: {
+    state: function () {
+      return [1313, 1, 3, 1, 0.5, 1, 0.75, 200, 2000, -18, 2, 0.25, 2, 0.875, 4000, 12000, 6, 0, 0.125, 3, 0, 50, 400, -60];
+    },
+    args: ["--play", "1", "--sets", "100,1,0,0,0,1,0;100,1,0,0.5,0.25,1.5,0;200,1,0,0,0,1,2"]
+  }
+};
+
+function main(argv) {
+  var id = argv[0], c = CASES[id];
+  if (!c) { console.error("usage: state_check.js <" + Object.keys(CASES).join("|") + "> [compare jsfx clap ...]"); return 2; }
+  var st = c.state();
+  var dpf = NULLState.toDpf(id, st);
+  if (!dpf) { console.error(id + ": toDpf gave nothing"); return 1; }
+  var back = NULLState.fromDpf(id, dpf);
+  if (JSON.stringify(back) !== JSON.stringify(st.map(Math.fround))) { console.error(id + ": fromDpf(toDpf(state)) differs"); return 1; }
+  if (argv.length < 4) { console.log(JSON.stringify({ state: st, dpf: dpf })); return 0; }
+  var args = [argv[2], argv[3], "--jsfx-state", st.join(",")];
+  Object.keys(dpf).forEach(function (k) { args.push("--clap-state", k + "=" + dpf[k]); });
+  args = args.concat(c.args, argv.slice(4));
+  var r = cp.spawnSync(argv[1], args, { stdio: "inherit" });
+  return r.status === null ? 1 : r.status;
+}
+
+process.exitCode = main(process.argv.slice(2));
