@@ -9,13 +9,14 @@
 # then 180 s) and downloads only what is still missing from the Gradle cache. Any other failure
 # fails at once, so a real build error is never hidden by a retry.
 #   android/ci/gradle-retry.sh --no-daemon assembleDebug
+# Maven Central itself is reached through Google's mirror of it (ci/maven-mirror.init.gradle.kts).
 # NULL JSFX • https://nulljsfx.tech • MIT License
 set -uo pipefail
 cd "$(dirname "$0")/.."
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 for try in 1 2 3; do
-  ./gradlew "$@" 2>&1 | tee "$log"
+  ./gradlew --init-script ci/maven-mirror.init.gradle.kts "$@" 2>&1 | tee "$log"
   code=${PIPESTATUS[0]}
   [ "$code" = 0 ] && exit 0
   if ! grep -q "Received status code 429" "$log" &&
