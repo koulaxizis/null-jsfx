@@ -276,7 +276,7 @@ def rack_page(plugins, chains, version):
     diagram = f"""
             <section class="pp-block">
                 <h2 class="pp-h">How the sound goes through it</h2>
-                <div class="pp-diagram-wrap">{RACK_DIAGRAM}</div>
+                <div class="pp-diagram-wrap" tabindex="0" role="region" aria-label="Diagram: how the sound goes through the Rack (scrolls sideways)">{RACK_DIAGRAM}</div>
             </section>"""
     preset_html = []
     for g, title in (("Chain", "Chains"), ("Routing", "Routing"), ("Macro", "Macros"), ("Mastering", "Mastering")):
@@ -362,7 +362,7 @@ def hub_page(plugins, chains, version):
     diagram = f"""
             <section class="pp-block">
                 <h2 class="pp-h">How an update reaches you</h2>
-                <div class="pp-diagram-wrap">{HUB_DIAGRAM}</div>
+                <div class="pp-diagram-wrap" tabindex="0" role="region" aria-label="Diagram: how an update reaches you through the Hub (scrolls sideways)">{HUB_DIAGRAM}</div>
             </section>"""
     steps = """
             <section class="pp-block">

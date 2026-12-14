@@ -127,7 +127,7 @@ footer p + p { margin-top: 6px; }
 			<h1 data-en="Privacy" data-el="Απόρρητο">Privacy</h1>
 			<p class="intro" data-en="What NULL JSFX, its website and its apps do with your data: almost nothing." data-el="Τι κάνουν με τα δεδομένα σου το NULL JSFX, το site και οι εφαρμογές του: σχεδόν τίποτα.">What NULL JSFX, its website and its apps do with your data: almost nothing.</p>
 		</div>
-		<button type="button" class="lang-toggle" id="langToggle" aria-label="Εναλλαγή γλώσσας / Switch language">ΕΛ</button>
+		<button type="button" class="lang-toggle" id="langToggle" aria-label="ΕΛ: Ελληνικά / Greek">ΕΛ</button>
 	</div>
 </header>
 
@@ -198,6 +198,8 @@ footer p + p { margin-top: 6px; }
 		document.documentElement.lang = lang;
 		document.title = ('el' === lang) ? "\u0391\u03c0\u03cc\u03c1\u03c1\u03b7\u03c4\u03bf \u03c3\u03c4\u03bf NULL JSFX" : "Privacy at NULL JSFX";
 		toggle.textContent = ('el' === lang) ? 'EN' : 'ΕΛ';
+		/* the accessible name starts with the visible label (WCAG 2.5.3) */
+		toggle.setAttribute('aria-label', ('el' === lang) ? 'EN: English / Αγγλικά' : 'ΕΛ: Ελληνικά / Greek');
 		var nodes = document.querySelectorAll('[data-en][data-el]');
 		for (var i = 0; i < nodes.length; i++) {
 			nodes[i].textContent = nodes[i].getAttribute('data-' + lang);
