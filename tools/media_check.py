@@ -5,7 +5,9 @@ For every plugin on the site (tools/site_content.json) it compares, in the git h
 change to its GFX file (DATA/Effects/null_jsfx/gfx/<stem>_gfx.jsfx) with the last change to its
 video (assets/video/<stem>.mp4), the video's poster (.jpg) and its screenshot
 (assets/img/gfx/<stem>.png). A change that only touches the version footer (line 5, Bible VI.1)
-does not count. Media older than the GFX is listed: render it again (Bible IV, step 5).
+or the values of the factory presets built into it (tools/build_presets.py: the `p == N ? (
+ng_slider_set(...` and `ng_pre_eq(...` lines) does not count: neither changes how it looks.
+Media older than the GFX is listed: render it again (Bible IV, step 5).
 
 The shared library null_gfx.jsfx-inc is reported on its own line: a change there can change every
 interface, so after one, look at the videos, but they are not all listed.
@@ -27,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "tools" / "site_content.json"
 GFX = "DATA/Effects/null_jsfx/gfx"
 FOOTER = re.compile(r"^[+-]//NULL JSFX v[0-9.]+ ")
+PRESET_VALUES = re.compile(r"^[+-]\s*(p == \d+ \? \( ng_slider_set\(|m < 0 && ng_pre_eq\()")
 
 
 def git(*args):
@@ -34,14 +37,15 @@ def git(*args):
 
 
 def last_change(path, visual=False):
-    """Unix time of the newest commit that changed path (with visual: not only its footer), or 0."""
+    """Unix time of the newest commit that changed path (with visual: not only its footer
+    or its preset values), or 0."""
     for line in git("log", "--format=%H %ct", "--", path).splitlines():
         sha, when = line.split()
         if not visual:
             return int(when)
         diff = git("show", "--format=", "-U0", sha, "--", path).splitlines()
         changed = [d for d in diff if d[:1] in "+-" and not d.startswith(("+++", "---"))]
-        if any(not FOOTER.match(d) for d in changed):
+        if any(not FOOTER.match(d) and not PRESET_VALUES.match(d) for d in changed):
             return int(when)
     return 0
 

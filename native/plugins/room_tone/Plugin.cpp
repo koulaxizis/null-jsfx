@@ -2,9 +2,17 @@
  * NULL JSFX - Room Tone (VST3/CLAP), DSP side
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
+ *
+ * 4.3: the learnt profile in the state "roomtoneprofile" (RoomToneState.hpp). setState() decodes
+ * it here and hands it to process() without a lock (NullMailbox.hpp), which applies it at the
+ * block start like the JSFX's @serialize; getState() reads the profile in use from a snapshot.
  */
 
 #include "RoomToneSliders.hpp"
+#include "RoomToneState.hpp"
+#include "NullMailbox.hpp"
+
+#include <cstring>
 
 START_NAMESPACE_DISTRHO
 
@@ -14,6 +22,7 @@ public:
     PluginRoomTone()
     {
         fDsp.setView(&view);
+        fDsp.setSnapshot(&fSnap);
         init(getSampleRate());
     }
 
@@ -32,8 +41,34 @@ protected:
 
     void sampleRateChanged(double newSampleRate) override { init(newSampleRate); }
 
+    String getState(const char* key) const override
+    {
+        if (std::strcmp(key, "roomtoneprofile") == 0)
+            return String(nullrt::encodeProfile(fSnap.read()).c_str());
+        return String();
+    }
+
+    void setState(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "roomtoneprofile") != 0)
+            return;
+        // an empty or damaged string is no saved profile: nothing changes, as in the JSFX
+        nullrt::SavedProfile* s = new nullrt::SavedProfile();
+        if (!nullrt::decodeProfile(value, *s))
+        {
+            delete s;
+            return;
+        }
+        fMail.post(s);
+    }
+
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
+        if (nullrt::SavedProfile* m = fMail.take())
+        {
+            fDsp.takeSaved(*m);
+            fMail.giveBack(m);
+        }
         fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames);
     }
 
@@ -53,6 +88,8 @@ private:
     }
 
     nullrt::RoomTone fDsp;
+    nullrt::ProfileSnapshot fSnap;
+    nulljsfx::Mailbox<nullrt::SavedProfile> fMail;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginRoomTone)
 };

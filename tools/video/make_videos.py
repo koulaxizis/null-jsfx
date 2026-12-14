@@ -15,6 +15,15 @@ control, end card. tools/video/videos.json can change a plugin's script:
                               none, for an instrument that plays its own groove with the host)
   "play": [instrument, preset] a MIDI effect: the NULL instrument that plays its notes
   "input_label": text         the caption of what goes in (default: the loop, or the MIDI pattern)
+  "encode": [plugin, preset]  what goes in is the loop through another NULL plugin at a factory
+                              preset (Ambi Binaural gets the loop as B-format from Ambi Encoder);
+                              before is still the loop itself
+  "through": [plugin, preset] what is heard after is the output through another NULL plugin at a
+                              factory preset (Ambi Encoder's B-format through Ambi Binaural)
+  "set": {slider: value}      sliders held at these values all through (Assisted Monitor Correction's
+                              learned sliders: a room as if measured, since the video has no room)
+  "state": "v1 v2 ..."        @serialize data the plugin starts with (NULL_GFX_STATE of gfx_video,
+                              32-bit floats as REAPER stores them): Spectral Edit's edits
   "learn": {"source": name, "seconds": s, "targets": [names]}  an Assisted plugin: instead of the
                               presets, Learn listens to the loop for s seconds (then turns Off, so
                               it finishes with what it heard), then the plugin plays each target
@@ -35,6 +44,7 @@ Needs ffmpeg, numpy and Pillow; builds gfx_video with tools/video/build.sh.
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -663,6 +673,7 @@ def render(stem, hq_dir, tool, loop):
     # per-frame slider values and bypass flags
     ctl = np.zeros((nframes, nsl), np.float32)
     byp = np.zeros(nframes)
+    names = [s[0] for s in info["sliders"]]
     for f in range(nframes):
         i, p = seg_at(f / FPS)
         _, kind, _, vals, bypass, sw = script[i]
@@ -683,6 +694,8 @@ def render(stem, hq_dir, tool, loop):
             name, every, length = cfg["pulse"]
             k = [s[0] for s in info["sliders"]].index(name)
             v[k] = 1 if 1.0 <= (f / FPS - starts[i]) % every < 1.0 + length else 0
+        for name, x in cfg.get("set", {}).items():
+            v[names.index(name)] = x
         ctl[f] = v
         byp[f] = 1.0 if bypass else 0.0
 
@@ -692,6 +705,8 @@ def render(stem, hq_dir, tool, loop):
         midi_args, events = [], []
         if mode == "fx" or (mode == "midi" and "input" in cfg):  # audio in (an audio-to-MIDI effect too)
             ins, before = make_input(cfg.get("input", "loop"), loop)
+            if "encode" in cfg:
+                ins = run_plugin(tool, *cfg["encode"], ins, nframes, len(ins), tmp)
         else:  # instruments and MIDI effects: silence in, the MIDI pattern as what is played
             ins = before = np.zeros((SR, 2))
             if cfg.get("midi"):
@@ -702,10 +717,11 @@ def render(stem, hq_dir, tool, loop):
         ins.astype(np.float32).tofile(tmp / "in.f32")
         ctl.tofile(tmp / "ctl.f32")
         plugin = GFX / f"{stem}_gfx.jsfx"
+        env = dict(os.environ, NULL_GFX_STATE=cfg["state"]) if "state" in cfg else None
         out_args = ["-M", str(tmp / "midi_out.txt")] if mode == "midi" else []
         r = subprocess.run([tool] + midi_args + out_args + [str(plugin), str(tmp / "in.f32"), str(n_in),
                            str(tmp / "ctl.f32"), str(nsl), str(FPS), str(tmp / "out.f32")],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=env)
         if r.returncode:
             raise RuntimeError(f"{stem}: gfx_video failed: {r.stderr}")
         pins = int(r.stderr.strip().split("\n")[-1])
@@ -714,6 +730,8 @@ def render(stem, hq_dir, tool, loop):
         out_pair = cfg.get("output", "first")
         if out_pair == "sum":
             wet = sum(wet_all[:, c:c + 2] for c in range(0, pins, 2))
+        elif "through" in cfg:
+            wet = run_plugin(tool, *cfg["through"], wet_all, nframes, n, tmp)[:, 0:2]
         else:
             wet = wet_all[:, 0:2]
         dry = np.vstack([before] * (n // len(before) + 1))[:n]
@@ -758,7 +776,7 @@ def render(stem, hq_dir, tool, loop):
             st["note_range"] = (lo, hi)
         uw, uh = st["box"][2], st["box"][3]
         gfxp = subprocess.Popen([tool] + midi_args + [str(plugin), str(tmp / "in.f32"), str(n_in), str(tmp / "ctl.f32"), str(nsl),
-                                 str(FPS), str(tmp / "x.f32"), str(uw), str(uh)], stdout=subprocess.PIPE)
+                                 str(FPS), str(tmp / "x.f32"), str(uw), str(uh)], stdout=subprocess.PIPE, env=env)
         film(stem, info, script, st, lambda f: np.frombuffer(gfxp.stdout.read(uw * uh * 3), np.uint8).reshape(uh, uw, 3),
              dry, wet, ctl, tmp / "mix.f32", hq_dir, title_card(info), end_card(info))
         gfxp.wait()
@@ -781,6 +799,22 @@ def play_instrument(tool, stem, preset, midi, nframes, n, tmp):
     pins = int(r.stderr.strip().split("\n")[-1])
     out = np.fromfile(tmp / "inst.f32", np.float32).reshape(-1, pins)[:, 0:2].astype(np.float64)
     return out[:n] if len(out) >= n else np.vstack([out, np.zeros((n - len(out), 2))])
+
+
+def run_plugin(tool, stem, preset, ins, nframes, n, tmp):
+    """Every output of a NULL plugin at one of its factory presets with ins (samples x channels)
+    going in, n samples long (an encoder before a plugin, a decoder after it)."""
+    vals = next(v for name, v in build_presets.load(stem) if name == preset)
+    np.tile(np.asarray(vals, np.float32), (nframes, 1)).tofile(tmp / "run_ctl.f32")
+    np.asarray(ins, np.float32).tofile(tmp / "run_in.f32")
+    r = subprocess.run([tool, str(GFX / f"{stem}_gfx.jsfx"), str(tmp / "run_in.f32"), str(ins.shape[1]),
+                        str(tmp / "run_ctl.f32"), str(len(vals)), str(FPS), str(tmp / "run.f32")],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"{stem}: gfx_video failed: {r.stderr}")
+    pins = int(r.stderr.strip().split("\n")[-1])
+    out = np.fromfile(tmp / "run.f32", np.float32).reshape(-1, pins).astype(np.float64)
+    return out[:n] if len(out) >= n else np.vstack([out, np.zeros((n - len(out), pins))])
 
 
 def frame(st, ui, info, seg, p, vals, spec_b, spec_a, dry, wet, end_s, t, total):

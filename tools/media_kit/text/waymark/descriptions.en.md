@@ -1,6 +1,6 @@
 # Waymark: descriptions
 
-Use whichever length fits. Status: in design, no release and no downloads yet.
+Use whichever length fits. Status: in testing, no stable release yet.
 
 ## Short (one line)
 
@@ -8,7 +8,7 @@ Waymark: free, open-source tools for sound engineering, AV and conferences. Tool
 
 ## Medium (one paragraph)
 
-Waymark is a free, open-source (MIT) suite of lightweight tools for sound engineering, AV and conferences, by Christos Koulaxizis. Every tool is portable and runs locally and offline over the venue's network, with no installation, admin rights, accounts or cloud server. The first tool, Waymark Remote, will let the secretariat, the operators and an overview desk open, check and control presentations and send files to every room. Waymark is in design; there is no release yet.
+Waymark is a free, open-source (MIT) suite of lightweight tools for sound engineering, AV and conferences, by Christos Koulaxizis. Every tool is portable and runs locally and offline over the venue's network, with no installation, admin rights, accounts or cloud server. The first tool, Waymark Remote, will let the secretariat, the operators and an overview desk open, check and control presentations and send files to every room. Waymark is in testing, with no stable release yet.
 
 ## Long
 
@@ -20,4 +20,4 @@ The first tool is **Waymark Remote**, a minimal remote tool that connects operat
 
 Planned steps, with no dates yet: 0.1 presentation control and file transfer; 0.2 screen view and Agent Lite, a browser-only agent; 0.3 full remote control. Planned platforms: Windows (exe), macOS (.app), Linux (AppImage), Android (APK) and iPhone/iPad in the browser, unsigned for now. Later tools cover time and speakers, presenting and playout, presentation, PDF and media checks, crew and sound tools, and Waymark Kit for equipment checklists.
 
-Waymark is in design. There is no release and nothing to download yet.
+Waymark is in testing. There is no stable release yet.

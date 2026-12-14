@@ -1,0 +1,219 @@
+desc:NULL Ambi Decoder
+author: Christos Koulaxizis
+tags: ambisonics ambix foa first order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 atmos bed immersive spatial max-re
+//category: Advanced
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+
+slider1:2<0,4,1{Stereo,Quad,5.1,7.1,7.1.4}>Layout
+slider2:1<0,1,1{Basic,max-rE}>Decoder
+slider3:100<0,100,1>Center (%)
+slider4:-60<-60,0,0.1>LFE (dB)
+slider5:0<-24,12,0.1>Output (dB)
+
+in_pin:W
+in_pin:Y
+in_pin:Z
+in_pin:X
+out_pin:L
+out_pin:R
+out_pin:C
+out_pin:LFE
+out_pin:Ls
+out_pin:Rs
+out_pin:Lrs
+out_pin:Rrs
+out_pin:Ltf
+out_pin:Rtf
+out_pin:Ltr
+out_pin:Rtr
+
+@init
+  ext_noinit = 1;              // play and seek keep the LFE filter state, as in the VST3/CLAP
+  // Decodes first-order Ambisonics (AmbiX: ACN order W Y Z X, SN3D) to speakers, on the bed pins
+  // of NULL Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr; the pins a layout does not
+  // use stay silent): Stereo (L R at 30 degrees), Quad (L R at 45, Ls Rs at 135), 5.1, 7.1 and
+  // 7.1.4 at Surround Panner's angles.
+  //   - AllRAD: the field is sampled by 64 virtual speakers spread evenly over the sphere (a
+  //     Fibonacci lattice of 32 and its mirror image left-right),
+  //     s_j = (W + 3 g1 (X x_j + Y y_j + Z z_j)) / 64, g1 = 1 (Basic) or 1/sqrt(3) (max-rE),
+  //     and each virtual speaker is panned to the real ones by Surround Panner's VBAP:
+  //     the ear-level ring, Center crossfading into a phantom centre, and in 7.1.4 the height
+  //     of a virtual speaker above the ears moving its power to the four tops. Stereo folds the
+  //     back onto the front and holds what lies beyond L and R on L or R.
+  //   - the matrix is scaled so a plane wave gives the speakers a power of 1 on average over the
+  //     virtual directions
+  //   - LFE sends W through a 120 Hz Linkwitz-Riley low-pass (Off at -60 dB)
+  // No latency.
+  NCH = 12;
+  NV = 64;
+  DM = 0;                              // decoder matrix: pin i, channel c at DM[i * 4 + c]
+  SPK = 64;                            // the ring: azimuth, pin (pairs)
+  TMP = 96;                            // gains of one virtual speaker
+  VP = 128;                            // the virtual speakers: x, y, z (front, left, up)
+  memset(0, 0, VP + 3 * NV);
+  lz1 = lz2 = lw1 = lw2 = 0;            // the LFE filter starts silent
+  // 32 points of a Fibonacci lattice and their mirror images left-right, so the decoder treats
+  // left and right alike
+  k = 0;
+  loop(NV / 2,
+    vz = 1 - (2 * k + 1) / (NV / 2);
+    vr = sqrt(1 - vz * vz);
+    vf = k * $pi * (3 - sqrt(5));
+    VP[k * 3] = vr * cos(vf);
+    VP[k * 3 + 1] = vr * sin(vf);
+    VP[k * 3 + 2] = vz;
+    VP[(k + NV / 2) * 3] = VP[k * 3];
+    VP[(k + NV / 2) * 3 + 1] = -VP[k * 3 + 1];
+    VP[(k + NV / 2) * 3 + 2] = vz;
+    k += 1;
+  );
+
+  // VBAP of the point at azimuth a (deg) on the ring of n speakers at SPK (sorted by azimuth),
+  // added as power x w into the gains at dst (Surround Panner's sp_vbap)
+  function ad_vbap(a, n, dst, w) local(i, j, a1, a2, x, d, g1, g2, k)
+  (
+    i = n - 1;
+    k = 0;
+    loop(n, SPK[k * 2] <= a ? i = k; k += 1;);
+    a < SPK[0] ? i = n - 1;
+    j = i + 1;
+    j >= n ? j = 0;
+    a1 = SPK[i * 2];
+    a2 = SPK[j * 2];
+    x = a - a1; x < 0 ? x += 360;
+    d = a2 - a1; d <= 0 ? d += 360;
+    a1 = 0;
+    a2 = d * $pi / 180;
+    x *= $pi / 180;
+    d = sin(a2);
+    g1 = (cos(x) * sin(a2) - sin(x) * cos(a2)) / d;
+    g2 = sin(x) / d;
+    d = g1 * g1 + g2 * g2;
+    d > 0 ? (
+      dst[SPK[i * 2 + 1]] += w * g1 * g1 / d;
+      dst[SPK[j * 2 + 1]] += w * g2 * g2 / d;
+    );
+  );
+
+  // the ring of the layout's ear level (with or without C) or of the tops, at SPK; returns its size
+  function ad_ring(top, withc) local(n)
+  (
+    n = 0;
+    top ? (
+      SPK[0] = -135; SPK[1] = 10; SPK[2] = -45; SPK[3] = 8; SPK[4] = 45; SPK[5] = 9; SPK[6] = 135; SPK[7] = 11;
+      n = 4;
+    ) : lay == 0 ? (
+      SPK[0] = -30; SPK[1] = 0; SPK[2] = 30; SPK[3] = 1;
+      n = 2;
+    ) : lay == 1 ? (
+      SPK[0] = -135; SPK[1] = 4; SPK[2] = -45; SPK[3] = 0; SPK[4] = 45; SPK[5] = 1; SPK[6] = 135; SPK[7] = 5;
+      n = 4;
+    ) : lay == 2 ? (
+      SPK[0] = -110; SPK[1] = 4; SPK[2] = -30; SPK[3] = 0;
+      withc ? ( SPK[4] = 0; SPK[5] = 2; SPK[6] = 30; SPK[7] = 1; SPK[8] = 110; SPK[9] = 5; n = 5; )
+            : ( SPK[4] = 30; SPK[5] = 1; SPK[6] = 110; SPK[7] = 5; n = 4; );
+    ) : (
+      SPK[0] = -150; SPK[1] = 6; SPK[2] = -90; SPK[3] = 4; SPK[4] = -30; SPK[5] = 0;
+      withc ? ( SPK[6] = 0; SPK[7] = 2; SPK[8] = 30; SPK[9] = 1; SPK[10] = 90; SPK[11] = 5; SPK[12] = 150; SPK[13] = 7; n = 7; )
+            : ( SPK[6] = 30; SPK[7] = 1; SPK[8] = 90; SPK[9] = 5; SPK[10] = 150; SPK[11] = 7; n = 6; );
+    );
+    n;
+  );
+
+  // the power gains (into TMP) of a virtual speaker at azimuth a, elevation e (degrees)
+  function ad_point(a, e) local(n, c, hasc)
+  (
+    memset(TMP, 0, NCH);
+    a = a - floor((a + 180) / 360) * 360;
+    // Stereo: the back folds onto the front, and beyond L or R stays on L or R
+    lay == 0 ? (
+      a > 90 ? a = 180 - a;
+      a < -90 ? a = -180 - a;
+      a = max(-30, min(30, a));
+    );
+    c = lay == 4 && e > 0 ? cos(e * $pi / 180) : 1;
+    c *= c;
+    hasc = lay >= 2;
+    hasc && cen > 0 ? ( n = ad_ring(0, 1); ad_vbap(a, n, TMP, c * cen); );
+    !hasc || cen < 1 ? ( n = ad_ring(0, 0); ad_vbap(a, n, TMP, c * (hasc ? 1 - cen : 1)); );
+    lay == 4 && e > 0 ? ( n = ad_ring(1, 0); ad_vbap(a, n, TMP, 1 - c); );
+  );
+
+  // Linkwitz-Riley 120 Hz low-pass for the LFE: two Butterworth biquads
+  function ad_lp(x) local(y)
+  (
+    y = lb0 * x + lz1;
+    lz1 = lb1 * x - la1 * y + lz2;
+    lz2 = lb2 * x - la2 * y;
+    x = y;
+    y = lb0 * x + lw1;
+    lw1 = lb1 * x - la1 * y + lw2;
+    lw2 = lb2 * x - la2 * y;
+    y;
+  );
+
+@slider
+  lay = slider1;
+  g1 = slider2 >= 0.5 ? 1 / sqrt(3) : 1;
+  cen = slider3 / 100;
+  outg = 10 ^ (slider5 / 20);
+  lfe = slider4 > -60 ? 10 ^ (slider4 / 20) * outg : 0;
+  // AllRAD: each virtual speaker's sampling row, through its VBAP gains
+  memset(DM, 0, 4 * NCH);
+  j = 0;
+  loop(NV,
+    vx = VP[j * 3]; vy = VP[j * 3 + 1]; vz = VP[j * 3 + 2];
+    ad_point(-atan2(vy, vx) * 180 / $pi, asin(vz) * 180 / $pi);
+    i = 0;
+    loop(NCH,
+      TMP[i] > 0 ? (
+        vg = sqrt(TMP[i]) / NV;
+        DM[i * 4] += vg;
+        DM[i * 4 + 1] += vg * 3 * g1 * vy;
+        DM[i * 4 + 2] += vg * 3 * g1 * vz;
+        DM[i * 4 + 3] += vg * 3 * g1 * vx;
+      );
+      i += 1;
+    );
+    j += 1;
+  );
+  // the power of a plane wave, averaged over the virtual directions, made 1
+  ad_e = 0;
+  j = 0;
+  loop(NV,
+    vx = VP[j * 3]; vy = VP[j * 3 + 1]; vz = VP[j * 3 + 2];
+    i = 0;
+    loop(NCH,
+      vg = DM[i * 4] + DM[i * 4 + 1] * vy + DM[i * 4 + 2] * vz + DM[i * 4 + 3] * vx;
+      ad_e += vg * vg;
+      i += 1;
+    );
+    j += 1;
+  );
+  ad_n = ad_e > 0 ? outg / sqrt(ad_e / NV) : 0;
+  i = 0;
+  loop(4 * NCH, DM[i] *= ad_n; i += 1;);
+  // the LFE low-pass
+  lp_k = tan($pi * min(120, 0.45 * srate) / srate);
+  lp_n = 1 / (1 + sqrt(2) * lp_k + lp_k * lp_k);
+  lb0 = lp_k * lp_k * lp_n; lb1 = 2 * lb0; lb2 = lb0;
+  la1 = 2 * (lp_k * lp_k - 1) * lp_n;
+  la2 = (1 - sqrt(2) * lp_k + lp_k * lp_k) * lp_n;
+
+@sample
+  in_w = spl0;
+  in_y = spl1;
+  in_z = spl2;
+  in_x = spl3;
+  spl0 = DM[0] * in_w + DM[1] * in_y + DM[2] * in_z + DM[3] * in_x;
+  spl1 = DM[4] * in_w + DM[5] * in_y + DM[6] * in_z + DM[7] * in_x;
+  spl2 = DM[8] * in_w + DM[9] * in_y + DM[10] * in_z + DM[11] * in_x;
+  spl3 = ad_lp(in_w) * lfe;
+  spl4 = DM[16] * in_w + DM[17] * in_y + DM[18] * in_z + DM[19] * in_x;
+  spl5 = DM[20] * in_w + DM[21] * in_y + DM[22] * in_z + DM[23] * in_x;
+  spl6 = DM[24] * in_w + DM[25] * in_y + DM[26] * in_z + DM[27] * in_x;
+  spl7 = DM[28] * in_w + DM[29] * in_y + DM[30] * in_z + DM[31] * in_x;
+  spl8 = DM[32] * in_w + DM[33] * in_y + DM[34] * in_z + DM[35] * in_x;
+  spl9 = DM[36] * in_w + DM[37] * in_y + DM[38] * in_z + DM[39] * in_x;
+  spl10 = DM[40] * in_w + DM[41] * in_y + DM[42] * in_z + DM[43] * in_x;
+  spl11 = DM[44] * in_w + DM[45] * in_y + DM[46] * in_z + DM[47] * in_x;

@@ -9,8 +9,9 @@ import java.util.Base64
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    // Kotlin comes with AGP 9 (built-in Kotlin); the Kotlin Gradle plugin version is pinned in
+    // android/build.gradle.kts
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 kotlin {
@@ -34,11 +35,11 @@ val keystoreB64: String? = System.getenv("NULL_REMOTE_KEYSTORE")?.takeIf { it.is
 
 android {
     namespace = "tech.nulljsfx.remote"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = suiteCode
         versionName = suiteVersion
     }

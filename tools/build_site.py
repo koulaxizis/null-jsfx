@@ -46,7 +46,8 @@ WEB_FX = ROOT / "web/fx"
 LIVE_SKIP = {
     "loudness_meter", "multichannel_loudness", "spectrum_analyzer", "stereo_scope", "oscilloscope", "vu_meter",
     "tuner", "downmix_check", "test_signal", "noise_generator", "band_splitter", "reference", "phase_align",
-    "bass_management", "surround_panner", "room_tone", "noise_reduction",
+    "bass_management", "surround_panner", "room_tone", "noise_reduction", "ambi_encoder", "ambi_binaural",
+    "ambi_rotator", "ambi_decoder", "ambi_mic",
 }
 LOOP_NAMES = (("band", "Band"), ("drums", "Drums"), ("keys", "Keys and bass"))
 PRESETS = ROOT / "tools/presets"

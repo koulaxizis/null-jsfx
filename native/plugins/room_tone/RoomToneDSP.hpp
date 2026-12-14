@@ -10,8 +10,13 @@
  * from the JSFX's Park-Miller sequence (exact in double), the learnt magnitudes, the right channel
  * as coherent with the left as in the recording; inverse FFT, Hann window, overlap-add. Fill gaps
  * tops the input up to the room tone after Hold below Threshold, Constant bed adds the fill all
- * the time, both through a one-pole fade. The profile survives activate() and is only cleared by
- * a new sample rate, like the JSFX's @init. No latency.
+ * the time, both through a one-pole fade. The profile survives activate(); a new sample rate maps
+ * it by frequency (rt_map, 4.3), like the JSFX's @init. No latency.
+ *
+ * 4.3: the profile is saved with the project, as the JSFX's @serialize saves it: the plugin
+ * hands a loaded profile to process() as a SavedProfile (NullMailbox.hpp), which applies it at
+ * the block start (takeSaved()), and reads the profile in use from a ProfileSnapshot off the
+ * audio thread (RoomToneState.hpp has the state string).
  */
 
 #pragma once
@@ -28,6 +33,44 @@ namespace nullrt {
 
 static constexpr int kN = 2048, kH = kN / 4, kNB = kN / 2 + 1;
 
+// a profile as saved with the project (the JSFX's @serialize): the sample rate, the frames
+// learnt and the four sums (power left, right, cross spectrum real, imaginary; kNB each) in
+// single precision
+struct SavedProfile {
+    bool ok = false;
+    float sampleRate = 0.0f, count = 0.0f;
+    float sums[4 * kNB] = {};
+};
+
+// the profile in use, for the saved state: read off the audio thread (a sequence lock: odd while
+// the audio thread writes)
+struct ProfileSnapshot {
+    std::atomic<uint32_t> seq { 0 };
+    std::atomic<float> sampleRate { 0.0f }, count { 0.0f };
+    std::atomic<float> sums[4 * kNB] = {};
+
+    // the snapshot as a SavedProfile (ok = false when nothing is learnt)
+    SavedProfile read() const
+    {
+        SavedProfile s;
+        for (int tries = 0; tries < 1000; ++tries)
+        {
+            const uint32_t a = seq.load(std::memory_order_acquire);
+            if (a & 1u)
+                continue;
+            s.sampleRate = sampleRate.load(std::memory_order_relaxed);
+            s.count = count.load(std::memory_order_relaxed);
+            for (int k = 0; k < 4 * kNB; ++k)
+                s.sums[k] = sums[k].load(std::memory_order_relaxed);
+            std::atomic_thread_fence(std::memory_order_acquire);
+            if (seq.load(std::memory_order_relaxed) == a)
+                break;
+        }
+        s.ok = s.count >= 1.0f && s.sampleRate > 0.0f;
+        return s;
+    }
+};
+
 // what the interface draws: the learnt profile per bin (dB, 0 = a full-scale sine) and the fill
 struct View {
     float profile[kNB] = {};
@@ -41,11 +84,35 @@ class RoomTone {
 public:
     RoomTone()
         : fFftL(2 * kN), fFftR(2 * kN), fWin(kN), fInL(kN), fInR(kN), fOutL(kN), fOutR(kN), fPpl(kNB), fPpr(kNB),
-          fPcr(kNB), fPci(kNB)
+          fPcr(kNB), fPci(kNB), fPtmp(4 * kNB)
     {
     }
 
     void setView(View* v) noexcept { fView = v; }
+    void setSnapshot(ProfileSnapshot* s) noexcept { fSnap = s; }
+
+    // @serialize, reading (audio thread, at a block start, before process()): a saved profile
+    // replaces the one in use; at another sample rate it is mapped
+    void takeSaved(const SavedProfile& s) noexcept
+    {
+        if (!s.ok || !(s.sampleRate > 0.0f) || !(s.count >= 1.0f))
+            return;
+        std::vector<double>* v[4] = { &fPpl, &fPpr, &fPcr, &fPci };
+        for (int c = 0; c < 4; ++c)
+            for (int k = 0; k < kNB; ++k)
+                (*v[c])[size_t(k)] = s.sums[c * kNB + k];
+        fLcount = std::floor(double(s.count));
+        fLearning = false;
+        if (std::fabs(double(s.sampleRate) - fSr) >= 0.5)
+            map(s.sampleRate);
+        fProfSr = fSr;
+        publishState();
+        if (fView)
+        {
+            publish();
+            fView->learning.store(0, std::memory_order_relaxed);
+        }
+    }
 
     // @init
     void setSampleRate(double sr)
@@ -53,15 +120,21 @@ public:
         fSr = sr;
         for (std::vector<double>* v : { &fWin, &fInL, &fInR, &fOutL, &fOutR })
             std::fill(v->begin(), v->end(), 0.0);
-        // the profile survives @init (playback start); only a new sample rate clears it
+        // the profile survives @init (playback start); a new sample rate maps it (4.3; it was cleared)
         if (!(fProfSr == sr))
         {
-            for (std::vector<double>* v : { &fPpl, &fPpr, &fPcr, &fPci })
-                std::fill(v->begin(), v->end(), 0.0);
-            fLcount = 0.0;
+            if (fLcount > 0.0 && fProfSr > 0.0)
+                map(fProfSr);
+            else
+            {
+                for (std::vector<double>* v : { &fPpl, &fPpr, &fPcr, &fPci })
+                    std::fill(v->begin(), v->end(), 0.0);
+                fLcount = 0.0;
+            }
             fLearning = false;
             fProfSr = sr;
         }
+        publishState();
         for (int i = 0; i < kN; ++i)
             fWin[size_t(i)] = 0.5 - 0.5 * std::cos(2.0 * M_PI * i / kN);
         fOscale = 4.0 / (3.0 * kN);
@@ -153,6 +226,47 @@ public:
     }
 
 private:
+    // rt_map(): the four sums at fromSr mapped to fSr by frequency, linear between bins, nothing
+    // above its Nyquist, the powers scaled by fSr / fromSr (the same level per Hz)
+    void map(double fromSr) noexcept
+    {
+        std::vector<double>* v[4] = { &fPpl, &fPpr, &fPcr, &fPci };
+        for (int c = 0; c < 4; ++c)
+            std::copy(v[c]->begin(), v[c]->end(), fPtmp.begin() + c * kNB);
+        const double sc = fSr / fromSr;
+        for (int c = 0; c < 4; ++c)
+        {
+            const double* src = fPtmp.data() + c * kNB;
+            std::vector<double>& dst = *v[c];
+            for (int k = 0; k < kNB; ++k)
+            {
+                const double s = k * fSr / fromSr;
+                const double j = std::floor(s);
+                const double fr = s - j;
+                dst[size_t(k)] = s > kNB - 1 ? 0.0
+                                 : (j >= kNB - 1 ? src[kNB - 1] : src[size_t(j)] * (1.0 - fr) + src[size_t(j) + 1] * fr) * sc;
+            }
+        }
+    }
+
+    // the profile in use, for the saved state
+    void publishState() noexcept
+    {
+        if (!fSnap)
+            return;
+        const uint32_t s0 = fSnap->seq.load(std::memory_order_relaxed);
+        fSnap->seq.store(s0 + 1, std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_release);
+        fSnap->sampleRate.store(float(fSr), std::memory_order_relaxed);
+        fSnap->count.store(float(fLcount), std::memory_order_relaxed);
+        const std::vector<double>* v[4] = { &fPpl, &fPpr, &fPcr, &fPci };
+        if (fLcount > 0.0)
+            for (int c = 0; c < 4; ++c)
+                for (int k = 0; k < kNB; ++k)
+                    fSnap->sums[c * kNB + k].store(float((*v[c])[size_t(k)]), std::memory_order_relaxed);
+        fSnap->seq.store(s0 + 2, std::memory_order_release);
+    }
+
     double rnd()
     {
         fSeed *= 16807.0;
@@ -202,6 +316,7 @@ private:
                 if (fView)
                     publish();
             }
+            publishState();
         }
         else if (fLcount > 0.0)
         {
@@ -262,8 +377,9 @@ private:
     }
 
     View* fView = nullptr;
+    ProfileSnapshot* fSnap = nullptr;
     double fSr = 48000.0, fProfSr = 0.0;
-    std::vector<double> fFftL, fFftR, fWin, fInL, fInR, fOutL, fOutR, fPpl, fPpr, fPcr, fPci;
+    std::vector<double> fFftL, fFftR, fWin, fInL, fInR, fOutL, fOutR, fPpl, fPpr, fPcr, fPci, fPtmp;
     int fIpos = 0, fOpos = 0, fCnt = 0, fFilled = 0;
     double fLcount = 0.0, fOscale = 0.0, fDi = 0.0, fDf = 0.0, fSeed = 12345.0;
     double fEin = 0.0, fEfl = 0.0, fHc = 0.0, fG = 0.0;

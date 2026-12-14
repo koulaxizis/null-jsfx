@@ -2,7 +2,7 @@ desc:NULL Sampler
 author: Christos Koulaxizis
 tags: instrument sampler sample player one-shot chromatic wav flac loop adsr filter polyphonic midi slice slices chop beat
 //category: Instruments
-//NULL JSFX v4.2.2 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
 slider1:/null_jsfx_samples:none:Sample File
 slider2:1<0,1,1{One-shot,Chromatic}>Mode
@@ -74,21 +74,26 @@ out_pin:Right
   V_TL = 15; V_TR = 16; V_LL = 17; V_LR = 18; V_FC = 19; V_A1 = 20; V_A2 = 21; V_A3 = 22;
   V_IN = 24; V_KST = 25; V_END = 26; // V_END: where the voice stops (the sample's or its slice's end)
 
-  // the built-in sound at the current rate: a soft electric piano at C4 (mono, 1.5 s)
-  function make_builtin() local(i, d1, d2, d3, p1, p2, p3, e1, e2, e3, e4, c1, c2, c3, c4, n, y, a, fo, tp, s1, s2, s3, m, x)
+  // the built-in sound at the current rate: a soft electric piano at C4 (mono, 1.5 s). REAPER
+  // can run @init and @slider before it knows the rate (srate 0, e.g. while the audio device is
+  // closed): the sound is then made at 44.1 kHz so the display shows it, and made again at the
+  // real rate once @block sees it (bi_sr: the rate it was made at)
+  function make_builtin() local(i, d1, d2, d3, p1, p2, p3, e1, e2, e3, e4, c1, c2, c3, c4, n, y, a, fo, tp, s1, s2, s3, m, x, sr)
   (
+    sr = srate > 0 ? srate : 44100;
+    bi_sr = sr;
     nch = 1;
-    fsr = srate;
-    nfr = floor(1.5 * srate);
-    d1 = 261.6255653005986 / srate;
+    fsr = sr;
+    nfr = floor(1.5 * sr);
+    d1 = 261.6255653005986 / sr;
     d2 = d1 * 2;
     d3 = d1 * 3;
     p1 = p2 = p3 = 0;
     e1 = e2 = e3 = e4 = 1;
-    c1 = exp(-1 / (0.3 * srate)); c2 = exp(-1 / (0.35 * srate));
-    c3 = exp(-1 / (0.08 * srate)); c4 = exp(-1 / (0.2 * srate));
-    a = floor(0.002 * srate);
-    fo = floor(0.03 * srate);
+    c1 = exp(-1 / (0.3 * sr)); c2 = exp(-1 / (0.35 * sr));
+    c3 = exp(-1 / (0.08 * sr)); c4 = exp(-1 / (0.2 * sr));
+    a = floor(0.002 * sr);
+    fo = floor(0.03 * sr);
     tp = 2 * $pi;
     i = 0;
     loop(nfr,
@@ -268,58 +273,74 @@ out_pin:Right
   sm_preview = 0;
   m_ofs = m_1 = m_2 = m_3 = 0;
 
-@slider
-  // a new file (or the first @slider after @init): read it, the voices stop
-  slider1 != last_file ? (
-    kill_all();
-    load_sample();
-    last_file = slider1;
+  // @slider (also from @block when the rate changed)
+  function update()
+  (
+    // a new file (or the first @slider after @init): read it, the voices stop
+    slider1 != last_file ? (
+      kill_all();
+      load_sample();
+      last_file = slider1;
+    );
+    // the built-in sound again when the rate is not the one it was made at
+    !file_ok && bi_sr != srate && srate > 0 ? (
+      kill_all();
+      make_builtin();
+      smp_id += 1;
+    );
+    up_sr = srate;
+    chrom = slider2 >= 0.5;
+    root = slider3;
+    base_r = fsr / srate;
+    x = slider5 / 100;
+    y = bend * slider20;
+    g_st = slider4 + x + y;
+    x = slider6 / 1000;
+    x *= srate;
+    att_inc = 1 / max(1, x);
+    x = slider7 / 1000;
+    x *= srate;
+    dec_c = exp(-6.9 / max(1, x));
+    sus = slider8 / 100;
+    x = slider9 / 1000;
+    x *= srate;
+    rel_c = exp(-6.9 / max(1, x));
+    cut = slider10;
+    x = slider11 / 100;
+    x *= 1.334;
+    fk = 1.414 - x;
+    x = slider12 / 100;
+    famt = x * 6;
+    x = slider13 / 1000;
+    x *= srate;
+    fe_c = exp(-6.9 / max(1, x));
+    f_on = slider10 < 20000 || slider12 != 0;
+    // the loop (Chromatic only), at least 64 frames
+    x = slider15 / 100;
+    ls = floor(x * nfr);
+    x = slider16 / 100;
+    le = floor(x * nfr);
+    sl_n = slider22 >= 1 ? 2 ^ (slider22 + 1) : 0;
+    skey = slider23;
+    lp_on = chrom && slider14 >= 0.5 && le - ls >= 64 && sl_n == 0;
+    !lp_on ? le = nfr + 1;
+    x = slider17 / 100;
+    p0 = x * (nfr - 1);
+    rev = slider18 >= 0.5;
+    vsens = slider19 / 100;
+    vol = 10 ^ (slider21 / 20);
+    fade_n = 0.003 * srate;
+    kt = exp(-1 / (0.002 * srate));
+    rates();
   );
-  chrom = slider2 >= 0.5;
-  root = slider3;
-  base_r = fsr / srate;
-  x = slider5 / 100;
-  y = bend * slider20;
-  g_st = slider4 + x + y;
-  x = slider6 / 1000;
-  x *= srate;
-  att_inc = 1 / max(1, x);
-  x = slider7 / 1000;
-  x *= srate;
-  dec_c = exp(-6.9 / max(1, x));
-  sus = slider8 / 100;
-  x = slider9 / 1000;
-  x *= srate;
-  rel_c = exp(-6.9 / max(1, x));
-  cut = slider10;
-  x = slider11 / 100;
-  x *= 1.334;
-  fk = 1.414 - x;
-  x = slider12 / 100;
-  famt = x * 6;
-  x = slider13 / 1000;
-  x *= srate;
-  fe_c = exp(-6.9 / max(1, x));
-  f_on = slider10 < 20000 || slider12 != 0;
-  // the loop (Chromatic only), at least 64 frames
-  x = slider15 / 100;
-  ls = floor(x * nfr);
-  x = slider16 / 100;
-  le = floor(x * nfr);
-  sl_n = slider22 >= 1 ? 2 ^ (slider22 + 1) : 0;
-  skey = slider23;
-  lp_on = chrom && slider14 >= 0.5 && le - ls >= 64 && sl_n == 0;
-  !lp_on ? le = nfr + 1;
-  x = slider17 / 100;
-  p0 = x * (nfr - 1);
-  rev = slider18 >= 0.5;
-  vsens = slider19 / 100;
-  vol = 10 ^ (slider21 / 20);
-  fade_n = 0.003 * srate;
-  kt = exp(-1 / (0.002 * srate));
-  rates();
+
+@slider
+  update();
 
 @block
+  // REAPER can run @init and @slider before it knows the rate (srate 0): once the rate is
+  // known (or changes without a new @init), @slider's values (and the built-in sound) again
+  srate != up_sr ? update();
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

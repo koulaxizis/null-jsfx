@@ -34,7 +34,7 @@ Variants are `<app><Store>`, e.g. `dawsGithubRelease`.
 ## Build and test
 
 ```
-cd android && ./gradlew testDawsGithubDebugUnitTest assembleDebug      # needs the Android SDK (API 35)
+cd android && ./gradlew testDawsGithubDebugUnitTest assembleDebug      # needs JDK 17 and the Android SDK (API 36)
 node tests/remote/android_test.cjs                                       # the pages, in Chromium
 node tests/remote/device_test.cjs <app-daws-github-debug.apk>            # Remote for DAWs in an emulator
 node tests/mixers/device_test.cjs <app-mixers-github-debug.apk>          # Remote for Mixers in an emulator

@@ -54,13 +54,60 @@ int main(int argc, char **argv)
     double scGain = 1.0, scNoise = 0.0;
     if (sc)
         sscanf(sc, "%d %lf %lf", &scDelay, &scGain, &scNoise);
+    // NULL_GFX_STATE="v1 v2 ..." hands the plugin a saved @serialize state (the numbers as REAPER
+    // stores them, 32-bit floats), NULL_GFX_PLAY="seconds blocks" plays the transport from that
+    // position for that many blocks of 256 and runs @gfx every 8 blocks while it plays (Spectral
+    // Edit's spectrogram is drawn as it plays); unset, the transport stays stopped, as before
+    if (const char *st = getenv("NULL_GFX_STATE")) {
+        std::vector<uint8_t> bytes;
+        for (const char *p = st; *p;) {
+            char *end = nullptr;
+            const float v = strtof(p, &end);
+            if (end == p) break;
+            const uint8_t *b = reinterpret_cast<const uint8_t *>(&v);
+            bytes.insert(bytes.end(), b, b + 4);
+            p = end;
+        }
+        ysfx_state_t *cur = ysfx_save_state(fx);
+        ysfx_state_t s2 = *cur;
+        s2.data = bytes.data();
+        s2.data_size = bytes.size();
+        ysfx_load_state(fx, &s2);
+        ysfx_state_free(cur);
+    }
+    double playPos = 0.0;
+    int blocks = 225;
+    const char *play = getenv("NULL_GFX_PLAY");
+    if (play)
+        sscanf(play, "%lf %d", &playPos, &blocks);
+    std::vector<uint8_t> px((size_t)w * h * 4, 0);
+    ysfx_gfx_config_t gc = {};
+    gc.pixel_width = w;
+    gc.pixel_height = h;
+    gc.pixel_stride = 4 * w;
+    gc.pixels = px.data();
+    gc.scale_factor = 1.0;
     std::vector<double> i0(256), i1(256), i2(256), i3(256), o0(256), o1(256);
     std::vector<double> h0(65536), h1(65536);
     const double *ins[4] = {i0.data(), i1.data(), i2.data(), i3.data()};
     double *outs[2] = {o0.data(), o1.data()};
     uint32_t seed = 1;
     long n = 0;
-    for (int b = 0; b < 225; ++b) {
+    if (play) {
+        ysfx_gfx_setup(fx, &gc);
+        ysfx_gfx_update_mouse(fx, 0, -1, -1, 0, 0, 0);
+    }
+    for (int b = 0; b < blocks; ++b) {
+        if (play) {
+            ysfx_time_info_t ti = {};
+            ti.tempo = 120;
+            ti.playback_state = ysfx_playback_playing;
+            ti.time_position = playPos + n / 48000.0;
+            ti.beat_position = ti.time_position * 2;
+            ti.time_signature[0] = 4;
+            ti.time_signature[1] = 4;
+            ysfx_set_time_info(fx, &ti);
+        }
         for (int k = 0; k < 256; ++k, ++n) {
             const double t = n / 48000.0, tk = std::fmod(t, 0.5), th = std::fmod(t, 0.125);
             seed = seed * 1664525u + 1013904223u;
@@ -83,15 +130,10 @@ int main(int argc, char **argv)
             }
         }
         ysfx_process_double(fx, ins, outs, sc ? 4 : 2, 2, 256);
+        if (play && b % 8 == 7)
+            ysfx_gfx_run(fx);
     }
 
-    std::vector<uint8_t> px((size_t)w * h * 4, 0);
-    ysfx_gfx_config_t gc = {};
-    gc.pixel_width = w;
-    gc.pixel_height = h;
-    gc.pixel_stride = 4 * w;
-    gc.pixels = px.data();
-    gc.scale_factor = 1.0;
     ysfx_gfx_setup(fx, &gc);
     ysfx_gfx_update_mouse(fx, 0, -1, -1, 0, 0, 0);
     for (int i = 0; i < 2; ++i) ysfx_gfx_run(fx);
