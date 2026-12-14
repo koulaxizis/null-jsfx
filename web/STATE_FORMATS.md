@@ -150,13 +150,18 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral Edit) also save `@serialize` data.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral Edit, Sampler since the release after 4.3) also save `@serialize` data.
   REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
   lines and tell the user about them until a real project shows them.
 - Spectral Edit's `@serialize` data (4.3) is a list of 32-bit floats: 1313 (a mark), 1 (the
   version), the number of edits, then per edit `a` and `b` each as whole seconds and the
   fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
   `edits`; data without the mark changes nothing.
+- Sampler's `@serialize` data (since the release after 4.3) is a list of 32-bit floats: 7351 (a mark), 1 (the version),
+  the length of the path of a file dropped on the GFX interface (0 = none: the Sample File
+  slider plays), then one value per byte of the path (`str_getchar`, UTF-8). A path, when there
+  is one, plays in place of the file slider's file; data without the mark changes nothing. The
+  native forms keep their own path in the DPF state `sample`.
 - Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
   example `<PARMENV 0:0 -40 0 -20 "Threshold / Glue Comp / threshold"` (**verified**: Kithares3.rpp
   and the orOS test project, REAPER 7.86, 2026-12-12; match on `symbol` when the id disagrees).
@@ -193,7 +198,7 @@ the sound.
 | Assisted Comp, EQ, Delay, Reverb | what Learn and Learn Reference measured | hidden `-Learned …` and `-Reference …` sliders, so parameters only | as above |
 | Noise Reduction | the profile in use, learnt or read from the Noise File | JSFX `@serialize`; native state `noiseprofile`, and `noisefile` for the file's path | `chain.getState(uid)` / `setState` |
 | Drum Machine | the user pattern and the song | JSFX `@serialize`; native state `pattern`, `song` | `chain.getState(uid)` / `setState` |
-| Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
+| Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4), and for Sampler since the release after 4.3 the full path of a file dropped on its GFX (JSFX `@serialize`, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
 | Drum Kit, Sample Keys | the chosen kit or instrument | a parameter (slider1); the sound is a file `null_jsfx_kits/…` or `null_jsfx_keys/…` in the host's Data folder, never in the project | factory slots: `NULLFXNode.fetchFiles` from NULL JSFX Sounds (`web/README.md`). `User 1`..`User 16` are the user's own files (`user-01.flac` + `.txt` …) on the computer that made the project: copy both with the project, or the slot is silent |
 | Reference | nothing | the reference arrives live on input pins 3/4 (a send or a second item), so the routing must travel, not a file | sidechain input |
 | Room Tone | the learnt room-tone profile (since 4.3) | JSFX `@serialize`; native state `roomtoneprofile` | `chain.getState(uid)` / `setState` |
