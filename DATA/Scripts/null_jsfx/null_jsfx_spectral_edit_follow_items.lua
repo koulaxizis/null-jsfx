@@ -1,12 +1,13 @@
 -- NULL Spectral Edit: follow items
 -- NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 --
--- Spectral Edit keeps its edits in seconds of the item's source file. As a take FX it learns
--- where the item is from three hidden parameters, the item's anchor: Item Position (s), Start
--- Offset (s) and Playrate. This action runs in the background and keeps the anchor of every
--- Spectral Edit take FX (the JSFX, the GFX JSFX, the VST3 and the CLAP) in step with its item,
--- so the edits stay on the sound when the item is moved, trimmed from the left or played at
--- another rate. Run it once to start it (its toolbar button lights up), again to stop it.
+-- Spectral Edit keeps its edits in seconds of the item's source file. As a take FX, REAPER
+-- gives it its position in the source divided by the take's playrate (play_position), so it
+-- stays on the sound when the item is moved or trimmed from the left by itself; only the
+-- playrate has to be told, in the hidden parameter Playrate. This action runs in the
+-- background and keeps Playrate of every Spectral Edit take FX (the JSFX, the GFX JSFX, the
+-- VST3 and the CLAP) in step with its take, so the edits stay on the sound when the item is
+-- played at another rate. Run it once to start it (its toolbar button lights up), again to stop it.
 -- Track FX are not touched: there the edits follow the project time (Time Base = Project).
 --
 -- Install: Actions > Show action list > New action > Load ReaScript..., pick this file. To
@@ -15,13 +16,9 @@
 local r = reaper
 local SCAN_EVERY = 0.25 -- seconds between two passes over the project
 
--- the anchor parameters by name, with the ranges every form gives them (the JSFX sliders and
--- the native parameters are the same), and the item's value for each
+-- the anchor parameters by name, with the range every form gives them (the JSFX slider and
+-- the native parameter are the same), and the take's value for each
 local ANCHOR = {
-  { name = "Item Position", lo = -86400, hi = 86400, get = function(item, take)
-      return r.GetMediaItemInfo_Value(item, "D_POSITION") end },
-  { name = "Start Offset", lo = 0, hi = 86400, get = function(item, take)
-      return r.GetMediaItemTakeInfo_Value(take, "D_STARTOFFS") end },
   { name = "Playrate", lo = 0.01, hi = 100, get = function(item, take)
       return r.GetMediaItemTakeInfo_Value(take, "D_PLAYRATE") end },
 }
