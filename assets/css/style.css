@@ -3094,6 +3094,11 @@ a.download-option:hover {
     background: var(--bg-secondary);
 }
 
+.pp-diagram-wrap:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 .pp-diagram {
     display: block;
     width: 100%;
@@ -3571,7 +3576,9 @@ a.download-option:hover {
     padding: 8px 22px 10px;
     font-size: 11px;
     letter-spacing: 0.08em;
-    color: var(--muted);
+    /* the render's background is dark in both themes, so the caption keeps the dark theme's grey:
+       the light theme's --muted (#666666) is 3.25:1 on #131211, this is 6.57:1 (WCAG AA) */
+    color: #999999;
     text-align: center;
 }
 
@@ -3758,4 +3765,15 @@ a.download-option:hover {
             .guide-category) {
         font-size: 11px;
     }
+}
+
+/* Home page speed (site check 2026-12, Total Blocking Time): the ~190 plugin cards and ~110 chain
+   cards sit far below the fold, so the browser skips their style, layout and paint until they come
+   near the screen. The size is a placeholder until a card has been shown once ("auto" then keeps
+   its real size); the grid rows still take their height from the tallest card. Nothing in a card
+   is drawn outside it (the badges sit inside its corners), so the containment clips nothing. */
+.plugin-card,
+.chain-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 290px;
 }
