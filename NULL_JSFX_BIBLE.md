@@ -14,7 +14,7 @@
 | Part | Content |
 |---|---|
 | 0 | Working agreement and session start (read first) |
-| I | Mission, one sound four forms, free forever, rules R1–R26 |
+| I | Mission, one sound four forms, free forever, rules R1–R29 |
 | II | Architecture |
 | III | Plugin registry (generated from the files) |
 | IV | Recipes index |
@@ -44,7 +44,7 @@
 
 ### 0.2 Session start
 
-1. Read Part 0, Part I and Part VIII of this Bible.
+1. Read Part 0, Part I and Part VIII of this Bible, and the fragments in `changelog.d/`: the changes merged since the last release, not yet in Part X (R29).
 2. `git fetch` and read the current version of every file the task touches. Remembered states are stale.
 3. Check the rules of Part I that the task touches against the actual files. If the Bible and a file disagree, the file is the fact: fix the Bible in the same delivery and record it in Part VIII.
 4. For anything that changes sound, plan which tests of Part V must run.
@@ -59,7 +59,7 @@
 
 1. **What changed, and why.**
 2. **How it was verified.** Say what was actually run (`tests/run.sh`, `native/scripts/build.sh --test`, `web/test/run.sh`, `tools/build_site.py --check`, the Hub tests, `tests/remote/remote_test.cjs`, CI) and what was only read.
-3. **A changelog entry** appended to Part X, and the **Bible delta**: any rule, fact, decision or open item goes into its own Part in the same delivery. Nothing is ever pasted below Part X.
+3. **A changelog entry** as its own fragment `changelog.d/<YYYY-MM-DD>-<slug>.md`, never typed into Part X (R29), and the **Bible delta**: any rule, fact, decision or open item goes into its own Part in the same delivery. Nothing is ever pasted below Part X.
 
 ### 0.5 Standing process rules
 
@@ -209,15 +209,16 @@ Rule numbers are stable. A retired rule keeps its number, marked *retired*, and 
 
 | # | Rule |
 |---|---|
-| R23 | Every delivery updates this Bible: a changelog entry in Part X, plus the delta in its own Part. Facts carry their source tag (header). |
+| R23 | Every delivery updates this Bible: a changelog entry for Part X (as a fragment, R29), plus the delta in its own Part. Facts carry their source tag (header). |
 | R24 | Part III is generated from the files by `tools/build_bible.py` and never typed by hand. Run it after adding a plugin or changing its sliders, `@gfx` size, unique id or Rack module; CI runs `--check`. |
-| R26 | Part X stays in order: oldest first, and a new entry goes at the very end, never near the top or newest-first. `tests/bible_order.py` checks it in CI (`test.yml`) (2026-10-27). |
+| R26 | Part X stays in order: oldest first, and a new entry goes at the very end, never near the top or newest-first. `tests/bible_order.py` checks it in CI (`test.yml`) (2026-10-27). Since 2026-12-15 entries arrive through fragments (R29), and the fold keeps this order. |
 
 **CI and merging**
 
 | # | Rule |
 |---|---|
 | R28 | **macOS never gates a pull request** (Christos, 2026-12-15, Part VII). The macOS legs (`native.yml` build and tests, `installer-unix` and `validate`; `hub.yml` `core` and the dmg build) do not run on pull requests: GitHub often had no macOS runner for hours, and every PR waited on it with no code failure. They run on every push to main, in the Release workflow and in a run by hand (Actions, Run workflow, on any branch). A PR is ready to merge when every check its run starts is green. A red or missing macOS leg on main is a bug and gets its own fix thread. Before starting a release, Claude checks that the latest `native.yml` and `hub.yml` runs on main passed on macOS (VI.2). A PR that changes macOS-only code (the macOS steps, AU, the `.pkg`, the dmg) is also run by hand on its branch and merged once macOS is green there. |
+| R29 | **Changelog fragments** (Christos, 2026-12-15, Part VII). A pull request never edits Part X, nor adds a decision at the top of Part VII: every PR wrote at the same two places, so any two open PRs conflicted in this Bible and had to merge one by one. Instead each PR adds one file, `changelog.d/<YYYY-MM-DD>-<slug>.md`, holding its Part X entry in the usual format and, after a line `<!-- Part VII -->`, its Part VII decisions, if any (`changelog.d/README.md`). Other Bible deltas (a rule, a V.1 row, an open item) are still edited in their own Part. The version bump PR of a release runs `python3 tools/changelog.py --fold`, which appends the entries to Part X oldest first, puts the decisions into Part VII newest first and deletes the fragments; `release.yml` stops while any fragment is left. `tools/changelog.py --check` checks the fragments in CI, and on a pull request `--check-pr origin/main` fails a Part X entry or Part VII decision added to the Bible by hand. Until the fold, `changelog.d/` is part of this Bible: read it at session start (0.2). |
 
 ---
 
@@ -839,6 +840,7 @@ The recipes live in the READMEs. This Part says where they are and lists the ste
 | Assisted | `tests/run.sh` (no arguments) → `assisted_test` | the Learn rules of Assisted EQ and Comp do what they promise on known signals (a mud bump reads as mud and gets cut, silence never finishes, loud parts, median, crest factor and onset interval read right, Podcast lands at −16 LUFS; Reverb keeps its decay under six onset intervals and reads brightness; Delay's echo lands on the host tempo and its repeats halve on busy parts), plain and GFX; the native DSP learns exactly the same values as the JSFX over a full 15 s Learn and sounds the same (1e-5), which `compare_` cannot show because it never plays 15 s with Learn On. Since 4.3 also: the relative gate leaves out parts 34 dB down; a pitched tone with a strong harmonic gives the same pitch, resonance, sibilance and source in native and JSFX. `assisted_corpus_test` (4.3) renders our own drum machine (8 styles), basses, keys, piano, organ, strings, choir, pluck, wind, mallets, FM and five synthetic voices (formants, consonants, pauses, a room floor) and checks the source Auto Source suggests and the pitch it hears; `NULL_ASSISTED_CORPUS=<dir>` adds labelled WAV files (`name.wav` with `name.txt` holding the source); a recording whose signs conflict is counted as "kept" (Learn keeps the user's Source), not as wrong. Wave B (4.3): Extra Target Broadcast and Streaming land at −23 and −14 LUFS; native equals JSFX with Extra Target and Source Detail set, after Auto Source moves a Source Detail of another source back to General, and with Learn Reference on a reference at pins 3/4 (then Learn with Use Reference) |
 | Monitor Correction | `tests/run.sh` (no arguments, or with Assisted Monitor Correction) → `monitor_correction_test` | (2026-12-11) a closed loop in ysfx through two simulated rooms (speaker roll-off, room modes, a deep null, a delay of 1488 samples, noise at −80 dBFS): Learn cuts the modes and leaves the corrected ones within 3 dB of 1 kHz, never boosts a null or below the speaker's low end, leaves the other channel alone, averages a second position, refuses a pass with no microphone or a clipping one, starts a new average after a reload, still cuts in a room at −50 dBFS, Amount 0 is transparent; the GFX learns the same values; the native DSP plays the same sweep, learns the same values and sounds the same. No real room or measurement microphone (C34). |
 | Bible order | `python3 tests/bible_order.py` (in `test.yml`) | R26: every Part X entry has a date and the dates never go back |
+| Changelog fragments | `python3 tools/changelog.py --check`, and on PRs `--check-pr origin/main` (in `test.yml`) | R29: each `changelog.d/` fragment has its name, heading, bullets and Part VII lines right; a PR adds no Part X entry or Part VII decision to the Bible by hand |
 | Media | `python3 tools/media_check.py [--strict]` (full git history); `test.yml` job `media`, report-only | the video, poster and screenshot of every plugin on the site are newer than the last change to its GFX file (changes to the footer or to the values of the built-in presets do not count); a change to `null_gfx.jsfx-inc` is reported on its own line; a plugin whose media were rendered again after a GFX change and came out the same is named with that GFX commit in `tools/media_checked.txt` (2026-12-14) and is not listed until its GFX changes again |
 | Generators | `build_site.py`, `build_chains.py`, `build_presets.py`, `build_bible.py`, `build_remote.py`, `build_catalog.py`, `build_assisted.py` with `--check` | the generated files are up to date |
 | Stress | `tests/stress.sh [plugin.jsfx ...]` → `stress_test` | every plain JSFX (MIDI effects skipped): no NaN/Inf and no output above 1e4 under hard signals (+12 dBFS square with DC, sines near Nyquist, tone then silence, DC, every slider jumping every 50 ms) with default, min, max and random settings at 44.1 and 192 kHz; the same output at 384 kHz with and without `options:maxmem=32M` (nothing past REAPER's default 8M slots); the median cost of a slider change within one 256-sample block at 48 kHz (5.33 ms, noted above half) |
@@ -941,7 +943,7 @@ Then run every test of Part V that the PR touches, merge it once CI is green, an
 
 Since 2026-11-01 a release is built as a **draft** and published only when every asset is attached. Before that, `native.yml` and `hub.yml` started on `release: published` and attached the assets afterwards, so for about an hour the site's Download links (`releases/latest/download/<name>`) answered 404 (3.0 had 2 of 13 assets at publish time).
 
-1. Claude runs releases (Christos, 2026-11-03: "from now on, you do it"). Claude writes the release notes to `release-notes/<v>.md`, starting from `release-notes/TEMPLATE.md` (it opens with the suite's 3D render, `family.webp`, since 2026-11-19), with the version bump (VI.1), merges it, and starts the Release workflow on `main` with the version, after checking that the latest `native.yml` and `hub.yml` runs on main passed on macOS (R28; a red or missing macOS leg is fixed first, since pull requests no longer run macOS) (`gh api -X POST repos/koulaxizis/null-jsfx/actions/workflows/release.yml/dispatches -f ref=main -f inputs[version]=<v>`). Claude's sessions cannot create, edit or publish releases (HTTP 403 "not permitted for this session type", verified 2026-10-13 and 2026-11-03), and Claude does not route around that through a workflow, so Christos clicks Publish.
+1. Claude runs releases (Christos, 2026-11-03: "from now on, you do it"). Claude writes the release notes to `release-notes/<v>.md`, starting from `release-notes/TEMPLATE.md` (it opens with the suite's 3D render, `family.webp`, since 2026-11-19), with the version bump (VI.1), runs `python3 tools/changelog.py --fold` in that PR so Part X holds every merged change (R29; `release.yml` stops while a fragment is left), merges it, and starts the Release workflow on `main` with the version, after checking that the latest `native.yml` and `hub.yml` runs on main passed on macOS (R28; a red or missing macOS leg is fixed first, since pull requests no longer run macOS) (`gh api -X POST repos/koulaxizis/null-jsfx/actions/workflows/release.yml/dispatches -f ref=main -f inputs[version]=<v>`). Claude's sessions cannot create, edit or publish releases (HTTP 403 "not permitted for this session type", verified 2026-10-13 and 2026-11-03), and Claude does not route around that through a workflow, so Christos clicks Publish.
    When main holds work meant for a later version, the release is cut from a branch (`release-<v>`: the previous tag plus the PRs that belong in it), and Christos picks that branch in "Run workflow"; main then gets the same version and release notes in its own PR (2.6.1, 2026-10-28).
 2. `release.yml` checks that `FOOTER` in `tests/lint.py` names that version, creates the draft release `<v>` on the commit it runs on (a draft that already exists is moved there and its assets rebuilt; a published release or an existing tag stops it), then calls `native.yml` and `hub.yml` with `release_tag`, which attach 18 assets (13 until 3.0; the 4 ARM64 ones from the first release after it; `NULL-JSFX-Sounds.zip`, Drum Kit's kits and Sample Keys' instruments, from 4.3):
    - `NULL-JSFX-JSFX.zip`;
@@ -1276,7 +1278,8 @@ entry and the Bible delta.
 ## Part X — Changelog
 
 **Format:**
-- The order is ascending: oldest first, and each new entry goes at the BOTTOM, in the same delivery as the change (R26; `tests/bible_order.py` fails a PR whose dates go back).
+- Since 2026-12-15 an entry is written as a fragment in `changelog.d/` in the same delivery as the change, and the release's version bump PR folds the fragments in here (`tools/changelog.py --fold`, R29). Nobody types into Part X by hand.
+- The order is ascending: oldest first, newest at the BOTTOM (R26; `tests/bible_order.py` fails a PR whose dates go back). The fold keeps it: a fragment dated before the last entry here takes that date and keeps its own as "(written ...)".
 - The heading is `### YYYY-MM-DD — <area> <version or PR> — <title>`.
 - The bullets are **Changes**, **Fixes**, **Decisions**, **Files**, **Tests** and **Next**, as needed.
 - Code, files and keys go in backticks.
