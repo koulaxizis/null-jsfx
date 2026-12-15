@@ -439,11 +439,12 @@ out_pin:Right
   );
 
   // ---- the display (memory past what the audio uses) -----------------------------------------
-  GT = 45000;   // the chord shown (as cd_build's o[])
-  GK = 45100;   // per note: 1 while it sounds (any channel)
-  GH = 45300;   // per note: 1 while its key is held (any channel)
-  GP = 45500;   // per note: 1 in the chord shown
-  GS = 45700;   // per semitone from the key: 1 in the scale shown
+  // (the audio clears 0..46599 and VEL alone reaches 46547: keep the display at 47000 and up)
+  GT = 47000;   // the chord shown (as cd_build's o[])
+  GK = 47100;   // per note: 1 while it sounds (any channel)
+  GH = 47300;   // per note: 1 while its key is held (any channel)
+  GP = 47500;   // per note: 1 in the chord shown
+  GS = 47700;   // per semitone from the key: 1 in the scale shown
 
   function kb_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
 
