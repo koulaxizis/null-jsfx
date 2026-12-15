@@ -32,14 +32,14 @@ static constexpr uint32_t kNumValues = 8;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "Lowest frequency searched for rings (20 to 1000 Hz)",
+    "Highest frequency searched for rings (2 to 20 kHz)",
+    "How far, in dB, a narrow peak must stand above its 1/3-octave neighbourhood to count",
+    "How far below the loudest frequency a peak may be and still count: 30 dB keeps quiet peaks of the room out",
+    "How long a peak must keep coming back to ring: a ring is seen in at least 10 % of the last 2, 5 or 10 s",
+    "Forgets every ring found and starts again; it goes back to Off by itself",
+    "What is analysed: both channels summed, or only the left or right input",
+    "Thru passes the audio untouched. Mute silences it",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
