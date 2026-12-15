@@ -43,7 +43,7 @@ protected:
 #endif
     }
 
-    // Clear went back to Off in the plugin: tell the host
+    // the plugin did a Clear: set Clear back to Off at once and tell the host
     void syncClear(const nullff::View* v)
     {
         const int c = v->clears.load(std::memory_order_acquire);

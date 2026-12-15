@@ -43,14 +43,27 @@ protected:
 
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
-        // Clear, as the JSFX's @block: forget everything found and set Clear back to Off; the
-        // interface sees the count go up and tells the host
+        // Clear, as the JSFX's @block: forget everything found on the step to Clear, and set
+        // Clear back to Off after a quarter second of audio (a host that sets Clear reads it back
+        // first, as clap-validator's param-set-events does); the interface sees the count go up,
+        // sets Clear back at once and tells the host
         if (value(5) >= 0.5f)
         {
-            fDsp.clear();
-            setOwnValue(5, 0.0f);
-            view.clears.fetch_add(1, std::memory_order_release);
+            if (!fClearOn)
+            {
+                fDsp.clear();
+                fClearOn = true;
+                fClearLeft = 0.25 * getSampleRate();
+                view.clears.fetch_add(1, std::memory_order_release);
+            }
+            else if ((fClearLeft -= frames) <= 0.0)
+            {
+                setOwnValue(5, 0.0f);
+                fClearOn = false;
+            }
         }
+        else
+            fClearOn = false;
         fDsp.process(inputs[0], inputs[1], outputs[0], outputs[1], frames);
     }
 
@@ -62,6 +75,8 @@ private:
     }
 
     nullff::FeedbackFinder fDsp;
+    bool fClearOn = false;  // Clear is on and this step was already done
+    double fClearLeft = 0;  // samples until Clear goes back to Off by itself
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginFeedbackFinder)
 };
