@@ -56,18 +56,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-22.04, name: Linux, test: "--test", arch: x64 }
-          - { os: macos-15, name: macOS, test: "--test", arch: universal }
-          - { os: windows-2022, name: Windows, test: "", arch: x64 }
-          # ARM64 (Bible B17): Windows on Arm and Linux arm64, each on its own runner, built without
-          # the comparison tests: ysfx on Linux arm64 rounds a few results by one float ulp, so the
-          # exact (tolerance 0) checks fail there; the sound is checked on an ARM CPU by macOS
-          # (Apple Silicon), which runs every test
-          # arch: the CPU the package is for, passed to build.sh on Windows (Git Bash runs emulated as
-          # x64 on windows-11-arm, 2026-12-08) and checked in every binary after the build
-          - { os: ubuntu-22.04-arm, name: Linux-ARM64, test: "", arch: arm64 }
-          - { os: windows-11-arm, name: Windows-ARM64, test: "", arch: arm64 }
+        # One leg per OS: { os, name, test, arch }. ARM64 (Bible B17): Windows on Arm and Linux arm64,
+        # each on its own runner, built without the comparison tests: ysfx on Linux arm64 rounds a
+        # few results by one float ulp, so the exact (tolerance 0) checks fail there; the sound is
+        # checked on an ARM CPU by macOS (Apple Silicon), which runs every test.
+        # arch: the CPU the package is for, passed to build.sh on Windows (Git Bash runs emulated as
+        # x64 on windows-11-arm, 2026-12-08) and checked in every binary after the build.
+        # macOS legs never run on pull requests (Bible R28): GitHub often has no macOS runner for
+        # hours, which held every PR back. They run on every push to main, in the Release workflow
+        # and in a run by hand (Actions > VST3 and CLAP > Run workflow, on any branch).
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "ubuntu-22.04", "name": "Linux", "test": "--test", "arch": "x64"},
+             {"os": "windows-2022", "name": "Windows", "test": "", "arch": "x64"},
+             {"os": "ubuntu-22.04-arm", "name": "Linux-ARM64", "test": "", "arch": "arm64"},
+             {"os": "windows-11-arm", "name": "Windows-ARM64", "test": "", "arch": "arm64"}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "test": "--test", "arch": "universal"}' || '')) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -78,14 +83,14 @@ jobs:
           persist-credentials: false
 
       # ysfx for the comparison tests (built by tests/run.sh --build-only), per OS image
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: matrix.test != ''
         with:
           path: tests/.build/ysfx
           key: ysfx-${{ matrix.os }}-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
 
       # the drum kits of NULL JSFX Sounds at the commit in sounds.lock (Drum Kit's tests read them)
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: matrix.test != '' && runner.os != 'Windows'
         with:
           path: .sounds
@@ -109,7 +114,7 @@ jobs:
       # 15 of 54 Linux and 27 of 72 macOS minutes; unchanged sources come from the cache.
       # ccache keys on the preprocessed source and the compiler flags, so the binaries
       # (and the sound) are the same as a clean build.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: runner.os != 'Windows'
         with:
           path: .ccache
@@ -159,7 +164,7 @@ jobs:
         if: runner.os == 'macOS'
         run: native/scripts/auval.sh native/dist reports
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'macOS' && !cancelled()
         with:
           name: NULL-JSFX-Validation-AU-macOS
@@ -179,7 +184,7 @@ jobs:
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           cp native/common/fonts/OFL.txt "$out/NotoSans-OFL.txt"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -199,7 +204,7 @@ jobs:
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} -c "import sys, zipfile; bad = [n for n in zipfile.ZipFile(sys.argv[1]).namelist() if '\\\\' in n]; sys.exit(f'backslash in {bad[:3]}' if bad else 0)" "$out.zip"
 
       # zipped here, where the bundles keep their file modes; the attach job uploads it
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -243,7 +248,7 @@ jobs:
             echo "::error::the JSFX package holds sounds"; exit 1
           fi
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-JSFX
           path: NULL-JSFX-JSFX
@@ -253,7 +258,7 @@ jobs:
         if: inputs.release_tag != ''
         run: zip -qry NULL-JSFX-JSFX.zip NULL-JSFX-JSFX
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-JSFX
@@ -277,7 +282,7 @@ jobs:
           zip -qry NULL-JSFX-Sounds.zip "$out"
           echo "sha256=$(sha256sum NULL-JSFX-Sounds.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-Sounds
@@ -303,12 +308,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-JSFX
           path: pkg/NULL-JSFX-JSFX
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -407,13 +412,13 @@ jobs:
           if ((Get-Content "$kits\user-02.flac") -ne "mine") { throw "uninstall touched the user's own kit" }
           "sounds installed with Drum Kit and removed cleanly"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-Installer-${{ matrix.name }}
           path: build-installer/NULL-JSFX-Installer-${{ matrix.name }}.exe
           retention-days: 14
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-Installer-${{ matrix.name }}
@@ -427,22 +432,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-22.04, name: Linux, os_name: Linux, arch: x64 }
-          - { os: macos-15, name: macOS, os_name: macOS, arch: universal }
-          - { os: ubuntu-22.04-arm, name: Linux-ARM64, os_name: Linux, arch: arm64 }
+        # { os, name, os_name, arch }; macOS not on pull requests (see job build, Bible R28)
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "ubuntu-22.04", "name": "Linux", "os_name": "Linux", "arch": "x64"},
+             {"os": "ubuntu-22.04-arm", "name": "Linux-ARM64", "os_name": "Linux", "arch": "arm64"}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "os_name": "macOS", "arch": "universal"}' || '')) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-JSFX
           path: pkg/NULL-JSFX-JSFX
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -465,13 +473,13 @@ jobs:
         if: matrix.name == 'macOS'
         run: /bin/bash tests/pkg_test.sh build-installer/pkg-build build-installer/NULL-JSFX-Installer-macOS.pkg
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-Installer-${{ matrix.name }}
           path: build-installer/NULL-JSFX-Installer-${{ matrix.name }}.*
           retention-days: 14
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-Installer-${{ matrix.name }}
@@ -490,7 +498,7 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: release-*
           merge-multiple: true
@@ -526,18 +534,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # 24.04: pluginval 2 needs glibc 2.38; the plugins built on 22.04 load there too
-          - { os: ubuntu-24.04, name: Linux, exe: "", python: python3, pluginval: true, report_only: false,
-              pluginval_sha256: 2e23d311c8c2664457b11be8f6cf4ed29cfdc08765c71c43934a1ed3360f118f }
-          - { os: windows-2022, name: Windows, exe: ".exe", python: python, pluginval: true, report_only: false,
-              pluginval_sha256: da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523 }
-          # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
-          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: false }
-          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: false }
-          # macOS (universal) VST3/CLAP: all three validators, beside auval in job build
-          - { os: macos-15, name: macOS, exe: "", python: python3, pluginval: true, report_only: true,
-              pluginval_sha256: d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3 }
+        # { os, name, exe, python, pluginval, report_only, pluginval_sha256 }
+        # Linux on 24.04: pluginval 2 needs glibc 2.38; the plugins built on 22.04 load there too.
+        # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build).
+        # macOS (universal) VST3/CLAP: all three validators, beside auval in job build; not on pull
+        # requests (see job build, Bible R28).
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "ubuntu-24.04", "name": "Linux", "exe": "", "python": "python3", "pluginval": true, "report_only": false,
+              "pluginval_sha256": "2e23d311c8c2664457b11be8f6cf4ed29cfdc08765c71c43934a1ed3360f118f"},
+             {"os": "windows-2022", "name": "Windows", "exe": ".exe", "python": "python", "pluginval": true, "report_only": false,
+              "pluginval_sha256": "da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523"},
+             {"os": "ubuntu-24.04-arm", "name": "Linux-ARM64", "exe": "", "python": "python3", "pluginval": false, "report_only": false},
+             {"os": "windows-11-arm", "name": "Windows-ARM64", "exe": ".exe", "python": "python", "pluginval": false, "report_only": false}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "exe": "", "python": "python3", "pluginval": true, "report_only": true,
+                    "pluginval_sha256": "d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3"}' || '')) }}
     runs-on: ${{ matrix.os }}
     # report-only while a leg's first results are reviewed (B6); then false (ARM64: required since
     # 2026-12-09, Christos, once both passed 178/178 with real ARM64 Windows builds)
@@ -561,7 +573,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: pkg
@@ -594,7 +606,7 @@ jobs:
           "$pv" --version
           echo "PLUGINVAL=$pv" >> "$GITHUB_ENV"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() }}
         with:
           path: clap-validator
@@ -618,7 +630,7 @@ jobs:
           fi
           echo "CLAP_VALIDATOR=$PWD/clap-validator/bin/clap-validator${{ matrix.exe }}" >> "$GITHUB_ENV"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() }}
         with:
           path: vst3-validator
@@ -672,7 +684,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: native/scripts/validate.sh clap pkg reports
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Validation-${{ matrix.name }}
