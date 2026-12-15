@@ -78,14 +78,14 @@ jobs:
           persist-credentials: false
 
       # ysfx for the comparison tests (built by tests/run.sh --build-only), per OS image
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: matrix.test != ''
         with:
           path: tests/.build/ysfx
           key: ysfx-${{ matrix.os }}-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
 
       # the drum kits of NULL JSFX Sounds at the commit in sounds.lock (Drum Kit's tests read them)
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: matrix.test != '' && runner.os != 'Windows'
         with:
           path: .sounds
@@ -109,7 +109,7 @@ jobs:
       # 15 of 54 Linux and 27 of 72 macOS minutes; unchanged sources come from the cache.
       # ccache keys on the preprocessed source and the compiler flags, so the binaries
       # (and the sound) are the same as a clean build.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: runner.os != 'Windows'
         with:
           path: .ccache
@@ -159,7 +159,7 @@ jobs:
         if: runner.os == 'macOS'
         run: native/scripts/auval.sh native/dist reports
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'macOS' && !cancelled()
         with:
           name: NULL-JSFX-Validation-AU-macOS
@@ -179,7 +179,7 @@ jobs:
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           cp native/common/fonts/OFL.txt "$out/NotoSans-OFL.txt"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -199,7 +199,7 @@ jobs:
           ${{ runner.os == 'Windows' && 'python' || 'python3' }} -c "import sys, zipfile; bad = [n for n in zipfile.ZipFile(sys.argv[1]).namelist() if '\\\\' in n]; sys.exit(f'backslash in {bad[:3]}' if bad else 0)" "$out.zip"
 
       # zipped here, where the bundles keep their file modes; the attach job uploads it
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -243,7 +243,7 @@ jobs:
             echo "::error::the JSFX package holds sounds"; exit 1
           fi
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-JSFX
           path: NULL-JSFX-JSFX
@@ -253,7 +253,7 @@ jobs:
         if: inputs.release_tag != ''
         run: zip -qry NULL-JSFX-JSFX.zip NULL-JSFX-JSFX
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-JSFX
@@ -277,7 +277,7 @@ jobs:
           zip -qry NULL-JSFX-Sounds.zip "$out"
           echo "sha256=$(sha256sum NULL-JSFX-Sounds.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-Sounds
@@ -303,12 +303,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-JSFX
           path: pkg/NULL-JSFX-JSFX
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -407,13 +407,13 @@ jobs:
           if ((Get-Content "$kits\user-02.flac") -ne "mine") { throw "uninstall touched the user's own kit" }
           "sounds installed with Drum Kit and removed cleanly"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-Installer-${{ matrix.name }}
           path: build-installer/NULL-JSFX-Installer-${{ matrix.name }}.exe
           retention-days: 14
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-Installer-${{ matrix.name }}
@@ -437,12 +437,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-JSFX
           path: pkg/NULL-JSFX-JSFX
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: pkg/NULL-JSFX-VST3-CLAP-${{ matrix.name }}
@@ -465,13 +465,13 @@ jobs:
         if: matrix.name == 'macOS'
         run: /bin/bash tests/pkg_test.sh build-installer/pkg-build build-installer/NULL-JSFX-Installer-macOS.pkg
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: NULL-JSFX-Installer-${{ matrix.name }}
           path: build-installer/NULL-JSFX-Installer-${{ matrix.name }}.*
           retention-days: 14
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.release_tag != ''
         with:
           name: release-NULL-JSFX-Installer-${{ matrix.name }}
@@ -490,7 +490,7 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: release-*
           merge-multiple: true
@@ -561,7 +561,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: NULL-JSFX-VST3-CLAP-${{ matrix.name }}
           path: pkg
@@ -594,7 +594,7 @@ jobs:
           "$pv" --version
           echo "PLUGINVAL=$pv" >> "$GITHUB_ENV"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() }}
         with:
           path: clap-validator
@@ -618,7 +618,7 @@ jobs:
           fi
           echo "CLAP_VALIDATOR=$PWD/clap-validator/bin/clap-validator${{ matrix.exe }}" >> "$GITHUB_ENV"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() }}
         with:
           path: vst3-validator
@@ -672,7 +672,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: native/scripts/validate.sh clap pkg reports
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: NULL-JSFX-Validation-${{ matrix.name }}
