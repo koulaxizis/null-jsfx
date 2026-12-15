@@ -75,8 +75,28 @@ int main(int argc, char **argv)
         ysfx_load_state(fx, &s2);
         ysfx_state_free(cur);
     }
+    // NULL_GFX_WAV=file.wav feeds both inputs with a mono 32-bit float WAV instead (all of it;
+    // Feedback Finder's screenshot plays the ring-out of tests/feedback_finder_test --wav)
+    std::vector<float> wav;
+    if (const char *wp = getenv("NULL_GFX_WAV")) {
+        FILE *f = fopen(wp, "rb");
+        if (f) {
+            fseek(f, 0, SEEK_END);
+            const long sz = ftell(f);
+            if (sz > 44) {
+                wav.resize((size_t)(sz - 44) / 4);
+                fseek(f, 44, SEEK_SET);
+                if (fread(wav.data(), 4, wav.size(), f) != wav.size()) wav.clear();
+            }
+            fclose(f);
+        }
+        if (wav.empty()) {
+            fprintf(stderr, "cannot read %s (a mono 32-bit float WAV)\n", wp);
+            return 1;
+        }
+    }
     double playPos = 0.0;
-    int blocks = 225;
+    int blocks = wav.empty() ? 225 : (int)(wav.size() / 256);
     const char *play = getenv("NULL_GFX_PLAY");
     if (play)
         sscanf(play, "%lf %d", &playPos, &blocks);
@@ -119,6 +139,8 @@ int main(int argc, char **argv)
             const double hat = 0.08 * std::exp(-th * 60) * noise;
             i0[k] = kick + bass + chordL + hat;
             i1[k] = kick + bass + chordR - 0.6 * hat;
+            if (!wav.empty())
+                i0[k] = i1[k] = wav[(size_t)n];
             if (sc) {
                 h0[n & 65535] = i0[k];
                 h1[n & 65535] = i1[k];

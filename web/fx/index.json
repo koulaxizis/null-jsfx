@@ -1444,6 +1444,20 @@
    "bytes": 61124
   },
   {
+   "id": "feedback_finder",
+   "name": "Feedback Finder",
+   "category": "Advanced",
+   "tags": "feedback finder ring out ringing frequencies live sound analyzer analyser fft notch geq peq howl speech conference monitor wedge meter gui",
+   "gfx": [
+    640,
+    560
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 8,
+   "bytes": 86095
+  },
+  {
    "id": "formant_filter",
    "name": "Formant Filter",
    "category": "Advanced",
