@@ -40,6 +40,7 @@ vinyl_age 8 78 Shellac
 
 # The test phrase does not fit these presets (a reversed tail, slices and a kit mapped to other notes)
 drum_machine 16 MIDI Kit
+drum_machine 16 MIDI Pop Kit
 sampler 35 Reverse Swell
 sampler 51 Beat Slicer (16 Slices)
 

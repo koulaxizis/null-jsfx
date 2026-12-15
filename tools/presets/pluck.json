@@ -13,5 +13,7 @@
   ["Banjo", {"Model": "Banjo"}],
   ["Banjo Roll", {"Model": "Banjo", "Strum": "Down", "Strum Rate": "Sixteenths", "Strum Spread": 40}],
   ["Dulcimer", {"Model": "Dulcimer", "Width": 70}],
-  ["Cascade", {"Model": "Steel Guitar", "Brightness": 80, "Width": 90, "Strum": "Up", "Strum Rate": "Sixteenths", "Strum Spread": 30, "Volume": -2}]
+  ["Cascade", {"Model": "Steel Guitar", "Brightness": 80, "Width": 90, "Strum": "Up", "Strum Rate": "Sixteenths", "Strum Spread": 30, "Volume": -2}],
+  ["Down-Up Strum", {"Model": "Steel Guitar", "Brightness": 55, "Strum": "Down-Up", "Strum Rate": "Eighths", "Strum Spread": 14}],
+  ["Bouzouki", {"Model": "Steel Guitar", "Pick Position": 10, "Brightness": 80, "Decay": 70, "Body": 30}]
 ]

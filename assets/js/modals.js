@@ -1494,7 +1494,7 @@ const guides = {
   },
   'room-tone': {
     title: 'ROOM TONE',
-    subtitle: 'Dialogue Gap Filler',
+    subtitle: 'Noise Fill for Dialogue Gaps',
     category: 'Essentials',
     sliders: [
       { name: 'Learn', range: 'Off / On', desc: 'While On, learns the room tone per frequency and between the channels: play a passage of room tone only, then switch Off' },

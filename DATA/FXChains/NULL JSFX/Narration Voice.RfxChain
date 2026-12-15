@@ -1,0 +1,32 @@
+BYPASS 0 0
+<JS null_jsfx/parametric_eq.jsfx ""
+  75 0 0.7 4 0 300 -2 1 2 0 3000 1 0.8 2 0 10000 0 1 2 0 15000 0 1 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6F238407-37DE-5048-92E5-49C9D596E213}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/deesser.jsfx ""
+  6000 -3 0 0 -30 -18 0 0 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {ADE52D69-9DDC-5605-B545-8A24AEF4D92D}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/dynamics.jsfx ""
+  0 -24 3 6 10 120 4 0 20 100 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {0B9BF86E-51A4-5D0D-BCD8-D73CB81004A0}
+<PROGRAMENV 6 0
+  PARAMBASE 0.2
+  LFO 0
+  LFOWT 1 1
+  AUDIOCTL 0
+  AUDIOCTLWT 1 1
+  PLINK -0.833333 2:0 1 0.5
+>
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/limiter.jsfx ""
+  0 -3 -3 200 2 1 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {DA440B6C-325A-5E45-8AB4-0A94AC183719}
+WAK 0 0

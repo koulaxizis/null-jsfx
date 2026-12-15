@@ -1,0 +1,32 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/amp_simulator_gfx.jsfx ""
+  5 5.5 4.5 6 6 5 5 0 30 1 0 -90 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {B329DA19-3DB9-587D-BB63-FE88237DA323}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/cabinet_simulator_gfx.jsfx ""
+  1 45 90 100 0 70 20 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {95EF0431-9237-5129-A875-F3A8EA9A8CE7}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/delay_gfx.jsfx ""
+  652 30 20 1 0 0 300 4500 0 15 0 40 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {2C0C2147-A676-5B6C-B2C2-61B7C2E2206A}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/reverb_gfx.jsfx ""
+  70 55 45 22 0 30 250 7000 120 0 0 0 20 -80 150 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {1EE0247E-34F0-5A98-8FD9-63FEA65753D8}
+<PROGRAMENV 3 0
+  PARAMBASE 0.22
+  LFO 0
+  LFOWT 1 1
+  AUDIOCTL 0
+  AUDIOCTLWT 1 1
+  PLINK 1 2:-1 2 -0.2
+>
+WAK 0 0

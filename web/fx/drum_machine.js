@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"drum_machine","name":"Drum Machine","desc":"NULL Drum Machine GFX","category":"Instruments","tags":"instrument drum machine drums beat sequencer synth 808 909 kick snare hats midi probability chance song mode generator multi-out gui","sliders":[{"i":1,"name":"Pattern","def":2,"min":0,"max":19,"inc":1,"enums":["Off","User","House","Techno","Boom Bap","Electro","Breakbeat","Trap","Disco","Synth Pop","Dembow","Bossa","Rock","Funk","UK Garage","Jungle","Afrobeat","Reggae","Footwork","Industrial"],"hidden":true},{"i":2,"name":"Swing (%)","def":50,"min":50,"max":75,"inc":1,"hidden":true},{"i":3,"name":"Accent (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":4,"name":"Drive (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":5,"name":"Grit (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":6,"name":"Volume (dB)","def":0,"min":-24,"max":12,"inc":0.1,"hidden":true},{"i":7,"name":"Kick Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":8,"name":"Kick Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":9,"name":"Kick Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":10,"name":"Kick Tone (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":11,"name":"Kick Pan (%)","def":0,"min":-100,"max":100,"inc":1,"hidden":true},{"i":12,"name":"Snare Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":13,"name":"Snare Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":14,"name":"Snare Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":15,"name":"Snare Tone (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":16,"name":"Snare Pan (%)","def":0,"min":-100,"max":100,"inc":1,"hidden":true},{"i":17,"name":"Clap Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":18,"name":"Clap Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":19,"name":"Clap Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":20,"name":"Clap Tone (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":21,"name":"Clap Pan (%)","def":0,"min":-100,"max":100,"inc":1,"hidden":true},{"i":22,"name":"Rim Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":23,"name":"Rim Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":24,"name":"Rim Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":25,"name":"Rim Tone (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":26,"name":"Rim Pan (%)","def":-15,"min":-100,"max":100,"inc":1,"hidden":true},{"i":27,"name":"Closed Hat Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":28,"name":"Closed Hat Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":29,"name":"Closed Hat Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":30,"name":"Closed Hat Tone (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":31,"name":"Closed Hat Pan (%)","def":20,"min":-100,"max":100,"inc":1,"hidden":true},{"i":32,"name":"Open Hat Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":33,"name":"Open Hat Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":34,"name":"Open Hat Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":35,"name":"Open Hat Tone (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":36,"name":"Open Hat Pan (%)","def":20,"min":-100,"max":100,"inc":1,"hidden":true},{"i":37,"name":"Low Tom Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":38,"name":"Low Tom Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":39,"name":"Low Tom Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":40,"name":"Low Tom Tone (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":41,"name":"Low Tom Pan (%)","def":-25,"min":-100,"max":100,"inc":1,"hidden":true},{"i":42,"name":"High Tom Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":43,"name":"High Tom Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":44,"name":"High Tom Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":45,"name":"High Tom Tone (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":46,"name":"High Tom Pan (%)","def":25,"min":-100,"max":100,"inc":1,"hidden":true},{"i":47,"name":"Cowbell Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":48,"name":"Cowbell Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":49,"name":"Cowbell Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":50,"name":"Cowbell Tone (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":51,"name":"Cowbell Pan (%)","def":-10,"min":-100,"max":100,"inc":1,"hidden":true},{"i":52,"name":"Cymbal Level (dB)","def":0,"min":-40,"max":6,"inc":0.1,"hidden":true},{"i":53,"name":"Cymbal Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":54,"name":"Cymbal Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":55,"name":"Cymbal Tone (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":56,"name":"Cymbal Pan (%)","def":10,"min":-100,"max":100,"inc":1,"hidden":true},{"i":57,"name":"Probability (%)","def":100,"min":0,"max":100,"inc":1,"hidden":true},{"i":58,"name":"Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true},{"i":59,"name":"Generate","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":60,"name":"Density (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":61,"name":"Style","def":0,"min":0,"max":5,"inc":1,"enums":["Four Floor","Breakbeat","Half Time","Electro","Latin","Random"],"hidden":true},{"i":62,"name":"Kit","def":0,"min":0,"max":8,"inc":1,"enums":["Manual","Deep Boom","Punch Box","Vintage","Pop Studio","Lo-Fi Dust","Industrial","Minimal","Big Room"],"hidden":true},{"i":63,"name":"Outputs","def":0,"min":0,"max":1,"inc":1,"enums":["Main","Groups"],"hidden":true},{"i":64,"name":"Song","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true}],"inPins":[],"outPins":["Left","Right","Snare Left","Snare Right","Hats Left","Hats Right","Perc Left","Perc Right"],"gfx":{"w":640,"h":614},"usesRand":true,"usesFile":false,"usesMidi":true,"serialize":true,"pokes":["dm_preview"],"flash":[["hit",10]]};
-FX.strings = ["Noto Sans","................","x...x...x...x...","....x.......x...","x.x.x.x.x.x.x.x.","X...x...X...x...","..............x.","..x...x...x...x.","..x..x..........","xxXxxxXxxxXxxxXx","..........x.....","X......xx.x.....","....X.......X...","x.x.x.x.x.x.x...","X.....x...x..x..","....x.......X...","xxxxxxxxxxxxxxxx","..x..x....x..x..","X.x.......xx....","....X..x.x..X..x","X...............","X......x..x.....","........X.......","........x.......","x.x.x.r.x.x.rrx.","..X...X...X...X.",".............x..","X.......x.x.....","...x..x....x..x.","...x..f....x..x.","X..xx..xX..xx..x","x..x..x...x.x...","...........x....","X.....x.X.x.....","X.x...x...x..x..","....X..x.x.xX...","xxXxxxXxxxXxxx.x","X.........x.....","...x......x..x..","X.x.......X.....","....X..x.x..X.r.","x.xxx.x.x.xxx.x.","X.....x...X..x..","....x.......x..x","x.xxx.xxx.xxx.xx","x.x.xx.x.x.x....","X..x..x...X..x..","..x.............","x..x..x..x..x...","X..xX...X..xX.x.","....x.......x.x.","x.x.xx..........","..x..x..x.......","","9..29...9..29.3.","....3.......3...","....8.......8...","..2...2...2..3.2","5353535353535353","..8...8...8...8.","...............2","..............2.","1...............","9.4.....27.4..2.","....9..3.3..9..3","..2.....2.....2.","7.6.7.6.7.6.7.6.","...........4....",".............3..","..............3.","6...............","9......4..6.....","........9.......","........6.......","...2......2...2.","6.6.6.5.6.6.5.5.","3...............","9.....6...7..5..","....9.......9...","....7.......7...","8686868686868686","..........3.....","............3...","..5..5....5..5..","9..69..69..69..6","8..8..8...8.8...","6666666666666666","......5.......5.","...4.......4....","5.5.5.5.5.5.5.5.","9.3.3.3.6.3.3.3.","2.2.7.2.2.2.7.2.","1.1.3.1.1.1.3.1.","2222222222222222","5555555555555555","1.2.1.2.1.2.1.2.","1111111111111111","1.1.1.1.1.1.1.1.","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","DRUM MACHINE","INSTRUMENTS","%d","STEPS","SONG %d","OFF: MIDI ONLY","GENERATED","USER","FACTORY","KICK","SNARE","CLAP","RIM","CLOSED HAT","OPEN HAT","LOW TOM","HIGH TOM","COWBELL","CYMBAL","SONG","ON","OFF","END","HOUSE","TECHNO","BOOM BAP","ELECTRO","BREAKBEAT","TRAP","DISCO","SYNTH POP","DEMBOW","BOSSA","ROCK","FUNK","UK GARAGE","JUNGLE","AFROBEAT","REGGAE","FOOTWORK","INDUSTRIAL","%d BAR","%d BARS","KICK|SNARE|CLAP|RIM|C HAT|O HAT|LO TOM|HI TOM|BELL|CYMBAL","%.1f dB","LEVEL","%+.1f st","TUNE","%d%%","DECAY","PUNCH","SNAPPY","ROOM","CLAVE","NOISE","SWEEP","BRIGHT","CRASH","C","L%d","R%d","PAN","KIT","MANUAL|DEEP BOOM|PUNCH BOX|VINTAGE|POP STUDIO|LO-FI DUST|INDUSTRIAL|MINIMAL|BIG ROOM","PATTERN","OFF|USER|HOUSE|TECHNO|BOOM BAP|ELECTRO|BREAKBEAT|TRAP|DISCO|SYNTH POP|DEMBOW|BOSSA|ROCK|FUNK|UK GARAGE|JUNGLE|AFROBEAT|REGGAE|FOOTWORK|INDUSTRIAL","SWING","ACCENT","DRIVE","GRIT","%+.1f dB","VOLUME","PROBABILITY","SEED","GENERATE","OFF|ON","DENSITY","STYLE","FOUR FLOOR|BREAKBEAT|HALF TIME|ELECTRO|LATIN|RANDOM","OUTPUTS","MAIN|GROUPS","The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX","Swing of the off-beat sixteenths (50% = straight, up to 75%)","How much louder the accented steps are than the normal ones (0 to 100%)","Soft clipping of the whole kit (0 to 100%), for weight and glue","Lo-fi grit for the whole kit: a lower sample rate (48 kHz down to 8 kHz) and fewer bits (15 down to 4)","The output level (-24 to +12 dB)","Level of the kick (-40 to +6 dB)","Tuning of the kick in semitones (-12 to +12)","How long the kick rings (0 to 100%, 50% is its natural length)","Tone of the kick: from a round, soft thump to a punchy kick with a click and a fast pitch sweep (0 to 100%)","Stereo position of the kick (L100 to R100)","Level of the snare (-40 to +6 dB)","Tuning of the snare in semitones (-12 to +12)","How long the snare rings (0 to 100%, 50% is its natural length)","Tone of the snare: how much bright snare noise sits over the two drum tones (0 to 100%)","Stereo position of the snare (L100 to R100)","Level of the clap (-40 to +6 dB)","Tuning of the clap in semitones (-12 to +12)","How long the clap rings (0 to 100%, 50% is its natural length)","Tone of the clap: from a dark to a bright, crisp clap (0 to 100%)","Stereo position of the clap (L100 to R100)","Level of the rim shot (-40 to +6 dB)","Tuning of the rim shot in semitones (-12 to +12)","How long the rim shot rings (0 to 100%, 50% is its natural length)","Tone of the rim shot: 0% is a rim shot, 100% a wooden clave (0 to 100%)","Stereo position of the rim shot (L100 to R100)","Level of the closed hi-hat (-40 to +6 dB)","Tuning of the closed hi-hat in semitones (-12 to +12)","How long the closed hi-hat rings (0 to 100%, 50% is its natural length)","Tone of the closed hi-hat: from a dark, dull to a bright, sizzling hat (0 to 100%)","Stereo position of the closed hi-hat (L100 to R100)","Level of the open hi-hat (-40 to +6 dB)","Tuning of the open hi-hat in semitones (-12 to +12)","How long the open hi-hat rings (0 to 100%, 50% is its natural length)","Tone of the open hi-hat: from a dark, dull to a bright, sizzling hat (0 to 100%)","Stereo position of the open hi-hat (L100 to R100)","Level of the low tom (-40 to +6 dB)","Tuning of the low tom in semitones (-12 to +12)","How long the low tom rings (0 to 100%, 50% is its natural length)","Tone of the low tom: how far the pitch sweeps down after the hit, from a plain tom to an electronic one (0","Stereo position of the low tom (L100 to R100)","Level of the high tom (-40 to +6 dB)","Tuning of the high tom in semitones (-12 to +12)","How long the high tom rings (0 to 100%, 50% is its natural length)","Tone of the high tom: how far the pitch sweeps down after the hit, from a plain tom to an electronic one","Stereo position of the high tom (L100 to R100)","Level of the cowbell (-40 to +6 dB)","Tuning of the cowbell in semitones (-12 to +12)","How long the cowbell rings (0 to 100%, 50% is its natural length)","Tone of the cowbell: from a dark to a bright, clanging cowbell (0 to 100%)","Stereo position of the cowbell (L100 to R100)","Level of the cymbal (-40 to +6 dB)","Tuning of the cymbal in semitones (-12 to +12)","How long the cymbal rings (0 to 100%, 50% is its natural length)","Tone of the cymbal: from a dark wash to a bright, splashy cymbal (0 to 100%)","Stereo position of the cymbal (L100 to R100)","The chance that an unaccented step plays (accented steps always play): 100% plays every step, lower values","The random sequence behind Probability and Generate (1 to 999): the same Seed always gives the same result","On plays a pattern generated from Seed, Density and Style instead of the selected one","How busy the generated pattern is (0 to 100%)","The kind of pattern Generate makes: Four Floor, Breakbeat, Half Time, Electro, Latin or Random","A kit moves every voice's Level, Tune, Decay and Tone by a set of offsets: Manual (none), Deep Boom, Punch","Main mixes the whole kit on outputs 1/2; Groups puts the kick on 1/2, snare, clap and rim on 3/4, the hats","Song plays the song instead of the Pattern: up to 8 sections in turn, each a pattern for 1 to 16 bars, set","Default","808 Classic","909 Punch","House Groove","Minimal Techno","Boom Bap Dusty","Generated Breaks","Garage Shuffle","Breaks","Trap 808","Disco Night","Pop Studio","Industrial Steel","Dembow","Bossa Clave","MIDI Kit","CUSTOM"];
+FX.strings = ["Noto Sans","................","x...x...x...x...","....x.......x...","x.x.x.x.x.x.x.x.","X...x...X...x...","..............x.","..x...x...x...x.","..x..x..........","xxXxxxXxxxXxxxXx","..........x.....","X......xx.x.....","....X.......X...","x.x.x.x.x.x.x...","X.....x...x..x..","....x.......X...","xxxxxxxxxxxxxxxx","..x..x....x..x..","X.x.......xx....","....X..x.x..X..x","X...............","X......x..x.....","........X.......","........x.......","x.x.x.r.x.x.rrx.","..X...X...X...X.",".............x..","X.......x.x.....","...x..x....x..x.","...x..f....x..x.","X..xx..xX..xx..x","x..x..x...x.x...","...........x....","X.....x.X.x.....","X.x...x...x..x..","....X..x.x.xX...","xxXxxxXxxxXxxx.x","X.........x.....","...x......x..x..","X.x.......X.....","....X..x.x..X.r.","x.xxx.x.x.xxx.x.","X.....x...X..x..","....x.......x..x","x.xxx.xxx.xxx.xx","x.x.xx.x.x.x....","X..x..x...X..x..","..x.............","x..x..x..x..x...","X..xX...X..xX.x.","....x.......x.x.","x.x.xx..........","..x..x..x.......","","9..29...9..29.3.","....3.......3...","....8.......8...","..2...2...2..3.2","5353535353535353","..8...8...8...8.","...............2","..............2.","1...............","9.4.....27.4..2.","....9..3.3..9..3","..2.....2.....2.","7.6.7.6.7.6.7.6.","...........4....",".............3..","..............3.","6...............","9......4..6.....","........9.......","........6.......","...2......2...2.","6.6.6.5.6.6.5.5.","3...............","9.....6...7..5..","....9.......9...","....7.......7...","8686868686868686","..........3.....","............3...","..5..5....5..5..","9..69..69..69..6","8..8..8...8.8...","6666666666666666","......5.......5.","...4.......4....","5.5.5.5.5.5.5.5.","9.3.3.3.6.3.3.3.","2.2.7.2.2.2.7.2.","1.1.3.1.1.1.3.1.","2222222222222222","5555555555555555","1.2.1.2.1.2.1.2.","1111111111111111","1.1.1.1.1.1.1.1.","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","DRUM MACHINE","INSTRUMENTS","%d","STEPS","SONG %d","OFF: MIDI ONLY","GENERATED","USER","FACTORY","KICK","SNARE","CLAP","RIM","CLOSED HAT","OPEN HAT","LOW TOM","HIGH TOM","COWBELL","CYMBAL","SONG","ON","OFF","END","HOUSE","TECHNO","BOOM BAP","ELECTRO","BREAKBEAT","TRAP","DISCO","SYNTH POP","DEMBOW","BOSSA","ROCK","FUNK","UK GARAGE","JUNGLE","AFROBEAT","REGGAE","FOOTWORK","INDUSTRIAL","%d BAR","%d BARS","KICK|SNARE|CLAP|RIM|C HAT|O HAT|LO TOM|HI TOM|BELL|CYMBAL","%.1f dB","LEVEL","%+.1f st","TUNE","%d%%","DECAY","PUNCH","SNAPPY","ROOM","CLAVE","NOISE","SWEEP","BRIGHT","CRASH","C","L%d","R%d","PAN","KIT","MANUAL|DEEP BOOM|PUNCH BOX|VINTAGE|POP STUDIO|LO-FI DUST|INDUSTRIAL|MINIMAL|BIG ROOM","PATTERN","OFF|USER|HOUSE|TECHNO|BOOM BAP|ELECTRO|BREAKBEAT|TRAP|DISCO|SYNTH POP|DEMBOW|BOSSA|ROCK|FUNK|UK GARAGE|JUNGLE|AFROBEAT|REGGAE|FOOTWORK|INDUSTRIAL","SWING","ACCENT","DRIVE","GRIT","%+.1f dB","VOLUME","PROBABILITY","SEED","GENERATE","OFF|ON","DENSITY","STYLE","FOUR FLOOR|BREAKBEAT|HALF TIME|ELECTRO|LATIN|RANDOM","OUTPUTS","MAIN|GROUPS","The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX","Swing of the off-beat sixteenths (50% = straight, up to 75%)","How much louder the accented steps are than the normal ones (0 to 100%)","Soft clipping of the whole kit (0 to 100%), for weight and glue","Lo-fi grit for the whole kit: a lower sample rate (48 kHz down to 8 kHz) and fewer bits (15 down to 4)","The output level (-24 to +12 dB)","Level of the kick (-40 to +6 dB)","Tuning of the kick in semitones (-12 to +12)","How long the kick rings (0 to 100%, 50% is its natural length)","Tone of the kick: from a round, soft thump to a punchy kick with a click and a fast pitch sweep (0 to 100%)","Stereo position of the kick (L100 to R100)","Level of the snare (-40 to +6 dB)","Tuning of the snare in semitones (-12 to +12)","How long the snare rings (0 to 100%, 50% is its natural length)","Tone of the snare: how much bright snare noise sits over the two drum tones (0 to 100%)","Stereo position of the snare (L100 to R100)","Level of the clap (-40 to +6 dB)","Tuning of the clap in semitones (-12 to +12)","How long the clap rings (0 to 100%, 50% is its natural length)","Tone of the clap: from a dark to a bright, crisp clap (0 to 100%)","Stereo position of the clap (L100 to R100)","Level of the rim shot (-40 to +6 dB)","Tuning of the rim shot in semitones (-12 to +12)","How long the rim shot rings (0 to 100%, 50% is its natural length)","Tone of the rim shot: 0% is a rim shot, 100% a wooden clave (0 to 100%)","Stereo position of the rim shot (L100 to R100)","Level of the closed hi-hat (-40 to +6 dB)","Tuning of the closed hi-hat in semitones (-12 to +12)","How long the closed hi-hat rings (0 to 100%, 50% is its natural length)","Tone of the closed hi-hat: from a dark, dull to a bright, sizzling hat (0 to 100%)","Stereo position of the closed hi-hat (L100 to R100)","Level of the open hi-hat (-40 to +6 dB)","Tuning of the open hi-hat in semitones (-12 to +12)","How long the open hi-hat rings (0 to 100%, 50% is its natural length)","Tone of the open hi-hat: from a dark, dull to a bright, sizzling hat (0 to 100%)","Stereo position of the open hi-hat (L100 to R100)","Level of the low tom (-40 to +6 dB)","Tuning of the low tom in semitones (-12 to +12)","How long the low tom rings (0 to 100%, 50% is its natural length)","Tone of the low tom: how far the pitch sweeps down after the hit, from a plain tom to an electronic one (0","Stereo position of the low tom (L100 to R100)","Level of the high tom (-40 to +6 dB)","Tuning of the high tom in semitones (-12 to +12)","How long the high tom rings (0 to 100%, 50% is its natural length)","Tone of the high tom: how far the pitch sweeps down after the hit, from a plain tom to an electronic one","Stereo position of the high tom (L100 to R100)","Level of the cowbell (-40 to +6 dB)","Tuning of the cowbell in semitones (-12 to +12)","How long the cowbell rings (0 to 100%, 50% is its natural length)","Tone of the cowbell: from a dark to a bright, clanging cowbell (0 to 100%)","Stereo position of the cowbell (L100 to R100)","Level of the cymbal (-40 to +6 dB)","Tuning of the cymbal in semitones (-12 to +12)","How long the cymbal rings (0 to 100%, 50% is its natural length)","Tone of the cymbal: from a dark wash to a bright, splashy cymbal (0 to 100%)","Stereo position of the cymbal (L100 to R100)","The chance that an unaccented step plays (accented steps always play): 100% plays every step, lower values","The random sequence behind Probability and Generate (1 to 999): the same Seed always gives the same result","On plays a pattern generated from Seed, Density and Style instead of the selected one","How busy the generated pattern is (0 to 100%)","The kind of pattern Generate makes: Four Floor, Breakbeat, Half Time, Electro, Latin or Random","A kit moves every voice's Level, Tune, Decay and Tone by a set of offsets: Manual (none), Deep Boom, Punch","Main mixes the whole kit on outputs 1/2; Groups puts the kick on 1/2, snare, clap and rim on 3/4, the hats","Song plays the song instead of the Pattern: up to 8 sections in turn, each a pattern for 1 to 16 bars, set","Default","808 Classic","909 Punch","House Groove","Minimal Techno","Boom Bap Dusty","Generated Breaks","Garage Shuffle","Breaks","Trap 808","Disco Night","Pop Studio","Industrial Steel","Dembow","Bossa Clave","MIDI Kit","MIDI Pop Kit","CUSTOM"];
 FX.live = ["dm_preview","dm_step","pr_x","song_k","song_n","t"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","ext_tail_size","nt","fact","mq","vl","vpl","vpr","pend","pvel","hit","gen","kitm","go","gh","song","sbar","ser_ver","dm_ready","__l1.t","__l2.b","__l2.i","__l2.c","__l3.b","y_on","b_on","o_on","h_on","r_on","c_on","s_on","k_on","ht.on","lt.on","last_s","seed","gr_ph","gr_hr","gr_hl","pr_x","song_k","dm_preview","m_3","m_2","m_1","m_ofs","gfx_ext_retina","dm_sel","__l5.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","pat","slider2","sw","slider3","acc","slider4","drv","drv_g","slider5","grit","srate","gr_step","gr_q","slider6","vol","slider57","prob","slider58","pr_last","seed_v","slider59","gen_on","__l11.x","__l11.st","__l11.d","__l11.t","__l11.i","__l11.c","__l11.w","__l11.p","__l11.r1","__l11.r2","__l11.v","__l11.str","slider61","slider60","slider62","kit","slider63","outs","slider64","song_on","slider7","slider11","slider8","k_f0","slider9","d","slider10","o","k_sw","k_pc","k_ac","k_cc","k_cl","slider12","slider16","slider13","r","slider14","slider15","s_f1","s_f2","s_pc","s_bc","s_nc","s_bg","s_ng","s_hp.g","s_hp.k","s_hp.a1","s_hp.a2","s_hp.a3","slider17","slider21","slider18","slider19","slider20","c_bp.g","c_bp.k","c_bp.a1","c_bp.a2","c_bp.a3","c_per","c_bc","c_tc","c_tail","slider22","slider26","slider23","slider24","slider25","r_d1","r_d2","r_d3","r_c","r_m","slider27","slider31","slider28","slider29","slider30","h_mx","h_m.d1","h_m.d2","h_m.d3","h_m.d4","h_m.d5","h_m.d6","h_bp.g","h_bp.k","h_bp.a1","h_bp.a2","h_bp.a3","h_hp.g","h_hp.k","h_hp.a1","h_hp.a2","h_hp.a3","h_c","slider32","slider36","slider33","slider34","slider35","o_mx","o_m.d1","o_m.d2","o_m.d3","o_m.d4","o_m.d5","o_m.d6","o_bp.g","o_bp.k","o_bp.a1","o_bp.a2","o_bp.a3","o_hp.g","o_hp.k","o_hp.a1","o_hp.a2","o_hp.a3","o_c","o_kc","slider37","slider41","lt.f0","lt.sw","lt.pc","lt.ac","lt.nc","slider38","slider39","slider40","slider42","slider46","ht.f0","ht.sw","ht.pc","ht.ac","ht.nc","slider43","slider44","slider45","slider47","slider51","slider48","slider49","slider50","b_d1","b_d2","b_bp.g","b_bp.k","b_bp.a1","b_bp.a2","b_bp.a3","b_c1","b_c2","slider52","slider56","slider53","slider54","slider55","y_m.d1","y_m.d2","y_m.d3","y_m.d4","y_m.d5","y_m.d6","y_bp.g","y_bp.k","y_bp.a1","y_bp.a2","y_bp.a3","y_hp.g","y_hp.k","y_hp.a1","y_hp.a2","y_hp.a3","y_c","y_mx","mq_n","mq_i","song_n","song_len","sg_i","play_state","seq_on","pb","tempo","b_inc","beat_position","b_0","flam_n","roll_n","si","k_ph","k_env","k_pe","k_ce","s_ph1","s_ph2","s_pe","s_be","s_ne","c_t","c_env","c_vel","r_ph1","r_ph2","r_ph3","r_env","h_m.p1","h_m.p2","h_m.p3","h_m.p4","h_m.p5","h_m.p6","h_env","o_choke","o_m.p1","o_m.p2","o_m.p3","o_m.p4","o_m.p5","o_m.p6","o_env","lt.ph","lt.env","lt.pe","lt.ne","ht.ph","ht.env","ht.pe","ht.ne","b_p1","b_p2","b_e1","b_e2","y_m.p1","y_m.p2","y_m.p3","y_m.p4","y_m.p5","y_m.p6","y_env","t","bb","p8","s","__l38.t","__l38.len","__l38.i","__l38.v","__l38.vel","__l38.b","dm_step","nz","outr","outl","y","__l39.v1","__l39.v2","__l39.v3","s_hp.s2","s_hp.s1","s_hp.lp","s_hp.bp","s_hp.hp","g","__l40.v1","__l40.v2","__l40.v3","c_bp.s2","c_bp.s1","c_bp.lp","c_bp.bp","c_bp.hp","__l41.v1","__l41.v2","__l41.v3","h_bp.s2","h_bp.s1","h_bp.lp","h_bp.bp","h_bp.hp","__l42.y","__l43.q","__l45.v1","__l45.v2","__l45.v3","h_hp.s2","h_hp.s1","h_hp.lp","h_hp.bp","h_hp.hp","__l46.v1","__l46.v2","__l46.v3","o_bp.s2","o_bp.s1","o_bp.lp","o_bp.bp","o_bp.hp","__l47.y","__l48.v1","__l48.v2","__l48.v3","o_hp.s2","o_hp.s1","o_hp.lp","o_hp.bp","o_hp.hp","__l49.y","__l50.y","__l51.v1","__l51.v2","__l51.v3","b_bp.s2","b_bp.s1","b_bp.lp","b_bp.bp","b_bp.hp","__l52.v1","__l52.v2","__l52.v3","y_bp.s2","y_bp.s1","y_bp.lp","y_bp.bp","y_bp.hp","__l53.y","__l54.v1","__l54.v2","__l54.v3","y_hp.s2","y_hp.s1","y_hp.lp","y_hp.bp","y_hp.hp","gr_t","gi","u","spl0","spl1","spl2","spl3","spl4","spl5","spl6","spl7","__l55.h","__l55.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l59.px","__l59.py","__l59.sz","__l59.k","__l59.n","__l59.th","__l59.i","__l63.w","__l63.h","gfx_texth","__l64.n","__l64.i","__l64.w","__l64.cw","__l64.chh","__l64.tr","gfx_x","gfx_y","__l65.r","__l66.hover","mouse_x","mouse_y","__l67.cx","__l68.y0","__l68.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","dm_rmb","dm_prmb","dm_rclick","dm_gb","i","yy","len","dm_fl","hover","xx","v","on","__l73.u","__l75.changed","__l77.i","__l78.u","dm_live","k","dm_p","dm_b","__l81.n","__l81.i","__l81.p","__l81.q","__l81.tw","__l81.tx","__l81.ty","__l81.hover","ng_cellx","b","__l84.cx","__l84.ry","__l84.v","__l84.hover","__l84.nv","ng_drag","ng_drag_val","__l86.kx","__l86.ky","__l86.kr","__l86.tr","__l86.amax","__l86.ang","__l86.a0","__l86.hover","__l86.i","__l86.n","__l86.px1","__l86.py1","__l86.px2","__l86.py2","__l86.k","__l86.dx","__l86.dy","__l87.k","__l87.n","__l88.sens","__l88.nv","__l88.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l92.cx","__l92.ry","__l92.n","__l92.i","__l92.p","__l92.q","__l92.cur","__l92.pw","__l92.hover","__l92.nv","__l92.tw","__l92.th","__l94.i","__l96.w","__l96.h","__l97.s","__l99.ch","__l100.i","__l100.m","__l101.i","__l102.i","__l104.i","__l104.j","__l104.v","__l106.k","__l106.j","__l106.lo","__l106.hi","__l106.st","__l106.lg","__l106.t","__l106.v","__l108.m","__l110.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l111.x","__l111.y","__l111.hover","__l112.s","samplesblock","num_ch","play_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -1287,29 +1287,29 @@ function f92_ng_end() {
 return (V[473] = 0);
 }
 function f93_ng_presets() {
-var t243, t265, t268;
+var t244, t266, t269;
 (R.t((R.t(((V[474] > 0) ? 1 : 0)) && R.t((R.t(V[15]) ? 0 : 1)) ? 1 : 0)) ? f94_ng_hint(f96_ng_hint_text(V[474])) : 0);
 if (R.t(((V[16] >= 0) ? 1 : 0))) {
 f97_ng_preset_load(V[16]);
 f9_update();
-t243 = (V[16] = (-1));
+t244 = (V[16] = (-1));
 } else {
-t243 = 0;
+t244 = 0;
 }
 (R.t(f98_ng_hist()) ? f9_update() : 0);
 (V[14] = R.d(f107_ng_preset_match()));
 if (R.t(V[15])) {
 f109_ng_pre_menu_begin();
 (V[585] = 0);
-for (t265 = R.loopCount(V[13]); t265 > 0; t265--) {
+for (t266 = R.loopCount(V[13]); t266 > 0; t266--) {
 f110_ng_pre_item(V[585], f111_ng_preset_name(V[585]));
 (V[585] = V[585] + 1);
 }
-t268 = f112_ng_pre_menu_end();
+t269 = f112_ng_pre_menu_end();
 } else {
-t268 = 0;
+t269 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f111_ng_preset_name(V[14]) : 10266));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f111_ng_preset_name(V[14]) : 10267));
 }
 function f94_ng_hint(p0_str) {
 var t226;
@@ -1397,7 +1397,7 @@ function f96_ng_hint_text(p0_i) {
 return V[588];
 }
 function f97_ng_preset_load(p0_p) {
-var t227, t228, t229, t230, t231, t232, t233, t234, t235, t236, t237, t238, t239, t240, t241, t242;
+var t227, t228, t229, t230, t231, t232, t233, t234, t235, t236, t237, t238, t239, t240, t241, t242, t243;
 if (R.t((R.eq(p0_p, 0) ? 1 : 0))) {
 f74_ng_slider_set(1, 2);
 f74_ng_slider_set(2, 50);
@@ -2486,38 +2486,106 @@ t242 = f74_ng_slider_set(64, 0);
 } else {
 t242 = 0;
 }
-return t242;
+if (R.t((R.eq(p0_p, 16) ? 1 : 0))) {
+f74_ng_slider_set(1, 0);
+f74_ng_slider_set(2, 50);
+f74_ng_slider_set(3, 55);
+f74_ng_slider_set(4, 0);
+f74_ng_slider_set(5, 0);
+f74_ng_slider_set(6, 0);
+f74_ng_slider_set(7, 0);
+f74_ng_slider_set(8, 0);
+f74_ng_slider_set(9, 50);
+f74_ng_slider_set(10, 50);
+f74_ng_slider_set(11, 0);
+f74_ng_slider_set(12, 0);
+f74_ng_slider_set(13, 0);
+f74_ng_slider_set(14, 50);
+f74_ng_slider_set(15, 50);
+f74_ng_slider_set(16, 0);
+f74_ng_slider_set(17, 0);
+f74_ng_slider_set(18, 0);
+f74_ng_slider_set(19, 50);
+f74_ng_slider_set(20, 50);
+f74_ng_slider_set(21, 0);
+f74_ng_slider_set(22, 0);
+f74_ng_slider_set(23, 0);
+f74_ng_slider_set(24, 50);
+f74_ng_slider_set(25, 0);
+f74_ng_slider_set(26, (-15));
+f74_ng_slider_set(27, 0);
+f74_ng_slider_set(28, 0);
+f74_ng_slider_set(29, 50);
+f74_ng_slider_set(30, 30);
+f74_ng_slider_set(31, 20);
+f74_ng_slider_set(32, 0);
+f74_ng_slider_set(33, 0);
+f74_ng_slider_set(34, 50);
+f74_ng_slider_set(35, 30);
+f74_ng_slider_set(36, 20);
+f74_ng_slider_set(37, 0);
+f74_ng_slider_set(38, 0);
+f74_ng_slider_set(39, 50);
+f74_ng_slider_set(40, 30);
+f74_ng_slider_set(41, (-25));
+f74_ng_slider_set(42, 0);
+f74_ng_slider_set(43, 0);
+f74_ng_slider_set(44, 50);
+f74_ng_slider_set(45, 30);
+f74_ng_slider_set(46, 25);
+f74_ng_slider_set(47, 0);
+f74_ng_slider_set(48, 0);
+f74_ng_slider_set(49, 50);
+f74_ng_slider_set(50, 50);
+f74_ng_slider_set(51, (-10));
+f74_ng_slider_set(52, 0);
+f74_ng_slider_set(53, 0);
+f74_ng_slider_set(54, 50);
+f74_ng_slider_set(55, 50);
+f74_ng_slider_set(56, 10);
+f74_ng_slider_set(57, 100);
+f74_ng_slider_set(58, 1);
+f74_ng_slider_set(59, 0);
+f74_ng_slider_set(60, 50);
+f74_ng_slider_set(61, 0);
+f74_ng_slider_set(62, 4);
+f74_ng_slider_set(63, 0);
+t243 = f74_ng_slider_set(64, 0);
+} else {
+t243 = 0;
+}
+return t243;
 }
 function f98_ng_hist() {
-var t246, t247, t252, t253, t254, t255, t256, t257, t261, t262, t263, t264;
+var t247, t248, t253, t254, t255, t256, t257, t258, t262, t263, t264, t265;
 (V[589] = 0);
 if (R.t(((V[19] > 0) ? 1 : 0))) {
 if (R.t((R.t(V[21]) && R.t((R.t(V[467]) ? 0 : 1)) ? 1 : 0))) {
 if (R.t((R.t(f99_ng_h_same(90003, 0)) ? 0 : 1))) {
 f100_ng_h_push(90002);
-t246 = (V[76] = 0);
-} else {
-t246 = 0;
-}
-t247 = (V[21] = 0);
+t247 = (V[76] = 0);
 } else {
 t247 = 0;
+}
+t248 = (V[21] = 0);
+} else {
+t248 = 0;
 }
 if (R.t(V[20])) {
 f76_ng_h_store(90003, 0);
 if (R.t((R.t((R.eq(V[20], 1) ? 1 : 0)) && R.t(((V[74] > 0) ? 1 : 0)) ? 1 : 0))) {
 f101_ng_h_push(90004);
 f102_ng_h_pop(90002);
-t252 = (V[589] = 1);
+t253 = (V[589] = 1);
 } else {
-t252 = 0;
+t253 = 0;
 }
 if (R.t((R.t((R.eq(V[20], 2) ? 1 : 0)) && R.t(((V[76] > 0) ? 1 : 0)) ? 1 : 0))) {
 f100_ng_h_push(90002);
 f104_ng_h_pop(90004);
-t253 = (V[589] = 1);
+t254 = (V[589] = 1);
 } else {
-t253 = 0;
+t254 = 0;
 }
 if (R.t((R.t((R.t((R.eq(V[20], 3) ? 1 : 0)) || R.t((R.eq(V[20], 4) ? 1 : 0)) ? 1 : 0)) && R.t((R.eq((V[20] - 3), V[78]) ? 0 : 1)) ? 1 : 0))) {
 f76_ng_h_store(90003, (1 + V[78]));
@@ -2527,62 +2595,62 @@ f103_ng_h_load(90003, (1 + V[78]));
 if (R.t((R.t(f99_ng_h_same(90003, 0)) ? 0 : 1))) {
 f100_ng_h_push(90002);
 (V[76] = 0);
-t254 = (V[589] = 1);
+t255 = (V[589] = 1);
 } else {
-t254 = 0;
-}
-t255 = t254;
-} else {
-t255 = (V[79] = 1);
+t255 = 0;
 }
 t256 = t255;
 } else {
-t256 = 0;
+t256 = (V[79] = 1);
+}
+t257 = t256;
+} else {
+t257 = 0;
 }
 if (R.t((R.eq(V[20], 5) ? 1 : 0))) {
 f76_ng_h_store(90003, (2 - V[78]));
-t257 = (V[79] = 1);
+t258 = (V[79] = 1);
 } else {
-t257 = 0;
+t258 = 0;
 }
 if (R.t((R.eq(V[20], 6) ? 1 : 0))) {
 f105_ng_dice_roll();
 if (R.t((R.t(f99_ng_h_same(90003, 0)) ? 0 : 1))) {
 f100_ng_h_push(90002);
 (V[76] = 0);
-t261 = (V[589] = 1);
-} else {
-t261 = 0;
-}
-t262 = t261;
+t262 = (V[589] = 1);
 } else {
 t262 = 0;
 }
-(V[20] = 0);
-t263 = (V[21] = 0);
+t263 = t262;
 } else {
 t263 = 0;
 }
-t264 = f106_ng_h_save();
+(V[20] = 0);
+t264 = (V[21] = 0);
 } else {
 t264 = 0;
+}
+t265 = f106_ng_h_save();
+} else {
+t265 = 0;
 }
 return V[589];
 }
 function f99_ng_h_same(p0_s, p1_k) {
-var t244;
+var t245;
 (V[591] = 1);
 (V[590] = 0);
-for (t244 = R.loopCount(V[19]); t244 > 0; t244--) {
+for (t245 = R.loopCount(V[19]); t245 > 0; t245--) {
 (R.t((R.eq(f5_ng_h_get(p0_s, ((p1_k * V[19]) + V[590])), IO.getSlider(S.getchar(90000, (V[590] * 2), 30067))) ? 0 : 1)) ? (V[591] = 0) : 0);
 (V[590] = V[590] + 1);
 }
 return V[591];
 }
 function f100_ng_h_push(p0_s) {
-var t245;
+var t246;
 (V[592] = 0);
-for (t245 = R.loopCount(V[19]); t245 > 0; t245--) {
+for (t246 = R.loopCount(V[19]); t246 > 0; t246--) {
 f7_ng_h_put(p0_s, ((V[75] * V[19]) + V[592]), f5_ng_h_get(90003, V[592]));
 (V[592] = V[592] + 1);
 }
@@ -2590,9 +2658,9 @@ f7_ng_h_put(p0_s, ((V[75] * V[19]) + V[592]), f5_ng_h_get(90003, V[592]));
 return (V[74] = R.min((V[74] + 1), V[73]));
 }
 function f101_ng_h_push(p0_s) {
-var t248;
+var t249;
 (V[593] = 0);
-for (t248 = R.loopCount(V[19]); t248 > 0; t248--) {
+for (t249 = R.loopCount(V[19]); t249 > 0; t249--) {
 f7_ng_h_put(p0_s, ((V[77] * V[19]) + V[593]), f5_ng_h_get(90003, V[593]));
 (V[593] = V[593] + 1);
 }
@@ -2605,18 +2673,18 @@ function f102_ng_h_pop(p0_s) {
 return f103_ng_h_load(p0_s, V[75]);
 }
 function f103_ng_h_load(p0_s, p1_k) {
-var t249, t250, t251;
+var t250, t251, t252;
 (V[594] = 0);
-for (t249 = R.loopCount(V[19]); t249 > 0; t249--) {
+for (t250 = R.loopCount(V[19]); t250 > 0; t250--) {
 (V[595] = R.d(S.getchar(90000, (V[594] * 2), 30067)));
 (V[596] = R.d(f5_ng_h_get(p0_s, ((p1_k * V[19]) + V[594]))));
 if (R.t((R.eq(V[596], IO.getSlider(V[595])) ? 0 : 1))) {
-t250 = V[595];
-IO.setSlider(t250, V[596]);
+t251 = V[595];
+IO.setSlider(t251, V[596]);
 H.sliderChange(Math.round(Math.abs(R.pow(2, (V[595] - 1)))));
-t251 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[595] - 1)))));
+t252 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[595] - 1)))));
 } else {
-t251 = 0;
+t252 = 0;
 }
 (V[594] = V[594] + 1);
 }
@@ -2628,9 +2696,9 @@ function f104_ng_h_pop(p0_s) {
 return f103_ng_h_load(p0_s, V[77]);
 }
 function f105_ng_dice_roll() {
-var t258, t259, t260;
+var t259, t260, t261;
 (V[597] = 0);
-for (t258 = R.loopCount(V[22]); t258 > 0; t258--) {
+for (t259 = R.loopCount(V[22]); t259 > 0; t259--) {
 (V[598] = R.d(S.getchar(90005, (V[597] * 40), 100)));
 (V[599] = R.d(S.getchar(90005, ((V[597] * 40) + 8), 100)));
 (V[600] = R.d(S.getchar(90005, ((V[597] * 40) + 16), 100)));
@@ -2642,12 +2710,12 @@ for (t258 = R.loopCount(V[22]); t258 > 0; t258--) {
 (R.t(((V[601] > 0) ? 1 : 0)) ? (V[604] = R.d((V[599] + (Math.floor((((V[604] - V[599]) / V[601]) + 0.5)) * V[601])))) : 0);
 (V[604] = R.max(V[599], R.min(V[600], V[604])));
 if (R.t((R.eq(V[604], IO.getSlider(V[598])) ? 0 : 1))) {
-t259 = V[598];
-IO.setSlider(t259, V[604]);
+t260 = V[598];
+IO.setSlider(t260, V[604]);
 H.sliderChange(Math.round(Math.abs(R.pow(2, (V[598] - 1)))));
-t260 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[598] - 1)))));
+t261 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[598] - 1)))));
 } else {
-t260 = 0;
+t261 = 0;
 }
 (V[597] = V[597] + 1);
 }
@@ -2679,6 +2747,7 @@ function f107_ng_preset_match() {
 (R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[605] < 0) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[80], 10)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[82], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[84], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[86], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[89], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[94], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[123], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[125], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[127], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[129], 60)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[124], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[136], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[138], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[140], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[141], 70)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[137], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[154], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[156], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[157], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[158], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[155], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[168], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[170], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[171], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[172], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[169], (-15))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[178], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[180], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[181], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[182], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[179], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[201], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[203], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[204], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[205], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[202], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[225], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[232], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[233], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[234], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[226], (-25))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[235], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[242], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[243], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[244], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[236], 25)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[245], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[247], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[248], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[249], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[246], (-10))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[259], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[261], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[262], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[263], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[260], 10)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[96], 100)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[98], 1)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[101], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[116], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[115], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[117], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[119], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[121], 0)) ? 1 : 0)) ? (V[605] = 13) : 0);
 (R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[605] < 0) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[80], 11)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[82], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[84], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[86], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[89], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[94], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[123], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[125], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[127], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[129], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[124], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[136], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[138], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[140], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[141], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[137], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[154], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[156], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[157], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[158], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[155], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[168], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[170], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[171], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[172], 100)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[169], (-15))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[178], (-10))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[180], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[181], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[182], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[179], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[201], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[203], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[204], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[205], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[202], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[225], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[232], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[233], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[234], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[226], (-25))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[235], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[242], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[243], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[244], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[236], 25)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[245], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[247], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[248], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[249], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[246], (-10))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[259], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[261], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[262], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[263], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[260], 10)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[96], 100)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[98], 1)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[101], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[116], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[115], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[117], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[119], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[121], 0)) ? 1 : 0)) ? (V[605] = 14) : 0);
 (R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[605] < 0) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[80], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[82], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[84], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[86], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[89], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[94], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[123], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[125], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[127], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[129], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[124], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[136], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[138], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[140], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[141], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[137], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[154], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[156], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[157], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[158], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[155], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[168], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[170], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[171], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[172], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[169], (-15))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[178], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[180], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[181], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[182], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[179], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[201], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[203], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[204], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[205], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[202], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[225], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[232], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[233], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[234], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[226], (-25))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[235], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[242], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[243], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[244], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[236], 25)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[245], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[247], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[248], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[249], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[246], (-10))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[259], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[261], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[262], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[263], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[260], 10)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[96], 100)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[98], 1)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[101], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[116], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[115], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[117], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[119], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[121], 0)) ? 1 : 0)) ? (V[605] = 15) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[605] < 0) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[80], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[82], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[84], 55)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[86], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[89], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[94], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[123], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[125], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[127], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[129], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[124], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[136], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[138], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[140], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[141], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[137], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[154], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[156], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[157], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[158], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[155], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[168], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[170], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[171], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[172], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[169], (-15))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[178], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[180], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[181], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[182], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[179], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[201], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[203], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[204], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[205], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[202], 20)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[225], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[232], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[233], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[234], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[226], (-25))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[235], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[242], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[243], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[244], 30)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[236], 25)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[245], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[247], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[248], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[249], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[246], (-10))) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[259], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[261], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[262], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[263], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[260], 10)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[96], 100)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[98], 1)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[101], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[116], 50)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[115], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[117], 4)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[119], 0)) ? 1 : 0)) && R.t(f108_ng_pre_eq(V[121], 0)) ? 1 : 0)) ? (V[605] = 16) : 0);
 return V[605];
 }
 function f108_ng_pre_eq(p0_a, p1_b) {
@@ -2696,24 +2765,24 @@ f56_ng_col(4539199, 1);
 return G.roundrect(f59_X(V[606]), f60_Y(40), ((V[608] * V[17]) * V[459]), (((V[607] * V[18]) + 8) * V[459]), (4 * V[459]), 1);
 }
 function f110_ng_pre_item(p0_i, p1_name) {
-var t266, t267;
+var t267, t268;
 (V[610] = R.d((V[609] + (Math.floor((p0_i / V[607])) * V[17]))));
 (V[611] = (44 + (R.mod(p0_i, V[607]) * V[18])));
 (V[612] = (R.t((R.t((R.t(((V[496] >= f59_X(V[610])) ? 1 : 0)) && R.t(((V[496] < f59_X((V[610] + V[17]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[497] >= f60_Y(V[611])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[497] < f60_Y((V[611] + V[18]))) ? 1 : 0)) ? 1 : 0));
 if (R.t(V[612])) {
 f56_ng_col(2960168, 1);
-t266 = G.rect(f59_X((V[610] + 2)), f60_Y(V[611]), ((V[17] - 4) * V[459]), (V[18] * V[459]));
+t267 = G.rect(f59_X((V[610] + 2)), f60_Y(V[611]), ((V[17] - 4) * V[459]), (V[18] * V[459]));
 } else {
-t266 = 0;
+t267 = 0;
 }
 f62_ng_font(1, 7.5, 1);
 f56_ng_col((R.t((R.t((R.eq(p0_i, V[14]) ? 1 : 0)) || R.t(V[612]) ? 1 : 0)) ? V[4] : V[5]), 1);
 f63_ng_txt(p1_name, (V[610] + 12), (V[611] + (V[18] / 2)), 0, 0.3);
 if (R.t((R.eq(p0_i, V[14]) ? 1 : 0))) {
 f56_ng_col(V[7], 1);
-t267 = G.rect(f59_X((V[610] + 4)), f60_Y((V[611] + ((V[18] / 2) - 1.5))), (3 * V[459]), (3 * V[459]));
+t268 = G.rect(f59_X((V[610] + 4)), f60_Y((V[611] + ((V[18] / 2) - 1.5))), (3 * V[459]), (3 * V[459]));
 } else {
-t267 = 0;
+t268 = 0;
 }
 return (R.t((R.t((R.t(V[612]) && R.t(V[472]) ? 1 : 0)) && R.t(V[471]) ? 1 : 0)) ? (V[16] = p0_i) : 0);
 }
@@ -2735,6 +2804,7 @@ function f111_ng_preset_name(p0_p) {
 (R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[613] = 10263) : 0);
 (R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[613] = 10264) : 0);
 (R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[613] = 10265) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[613] = 10266) : 0);
 return V[613];
 }
 function f112_ng_pre_menu_end() {
@@ -3007,7 +3077,7 @@ MEM.set(V[38], 0, 8);
 (V[69] = (V[68] = (V[67] = (V[66] = 0))));
 (V[70] = 1);
 (V[71] = 0);
-(V[13] = 16);
+(V[13] = 17);
 S.cpy(90000, 10053);
 f3_ng_hist_add(1);
 f3_ng_hist_add(2);
