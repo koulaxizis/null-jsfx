@@ -8,40 +8,40 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[14];
+    float values[16];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Concert Grand", { 0.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Salamander Grand", { 1.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Upright Piano", { 2.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Scary Piano", { 3.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Green Guitar", { 4.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Pizz Bass", { 5.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Vibraphone", { 6.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Marimba", { 7.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Strings", { 8.0f, -6.0f, 70.0f, 0.0f, 0.0f, 40.0f, 700.0f, 0.0f, 100.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f } },
-    { "French Horn", { 9.0f, -6.0f, 70.0f, 0.0f, 0.0f, 20.0f, 450.0f, 0.0f, 100.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f } },
-    { "Flute", { 10.0f, -2.0f, 70.0f, 0.0f, 0.0f, 15.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Sax", { 11.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 220.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Electric Bass", { 12.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 120.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Electric Guitar", { 13.0f, 0.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Organ", { 14.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 180.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Voice Ah", { 15.0f, -6.0f, 70.0f, 0.0f, 0.0f, 60.0f, 800.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Gentle Grand", { 0.0f, -6.0f, 40.0f, 0.0f, 0.0f, 12.0f, 900.0f, 0.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Bright Stage Grand", { 1.0f, -6.0f, 85.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 120.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Ambient Keys", { 0.0f, -6.0f, 70.0f, 0.0f, 0.0f, 250.0f, 4000.0f, 0.0f, 140.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mono Upright", { 2.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Saloon Upright", { 2.0f, -6.0f, 70.0f, 0.0f, -12.0f, 0.0f, 150.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Pizz Bass Octave Down", { 5.0f, -3.0f, 70.0f, -12.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mallet Swell", { 6.0f, 2.0f, 70.0f, 0.0f, 0.0f, 180.0f, 2500.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Guitar Plucks", { 4.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 80.0f, 1.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Slow Strings", { 8.0f, -6.0f, 70.0f, 0.0f, 0.0f, 400.0f, 2200.0f, 0.0f, 120.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f } },
-    { "Organ Chorale", { 14.0f, -6.0f, 70.0f, 0.0f, 0.0f, 30.0f, 900.0f, 0.0f, 130.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Default", { 0.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Concert Grand", { 0.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Salamander Grand", { 1.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Upright Piano", { 2.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Scary Piano", { 3.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Green Guitar", { 4.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Pizz Bass", { 5.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Vibraphone", { 6.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Marimba", { 7.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Strings", { 8.0f, -6.0f, 70.0f, 0.0f, 0.0f, 40.0f, 700.0f, 0.0f, 100.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "French Horn", { 9.0f, -6.0f, 70.0f, 0.0f, 0.0f, 20.0f, 450.0f, 0.0f, 100.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Flute", { 10.0f, -2.0f, 70.0f, 0.0f, 0.0f, 15.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Sax", { 11.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 220.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Electric Bass", { 12.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 120.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Electric Guitar", { 13.0f, 0.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Organ", { 14.0f, -6.0f, 70.0f, 0.0f, 0.0f, 0.0f, 180.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Voice Ah", { 15.0f, -6.0f, 70.0f, 0.0f, 0.0f, 60.0f, 800.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Gentle Grand", { 0.0f, -6.0f, 40.0f, 0.0f, 0.0f, 12.0f, 900.0f, 0.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Bright Stage Grand", { 1.0f, -6.0f, 85.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 120.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Ambient Keys", { 0.0f, -6.0f, 70.0f, 0.0f, 0.0f, 250.0f, 4000.0f, 0.0f, 140.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Mono Upright", { 2.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Saloon Upright", { 2.0f, -6.0f, 70.0f, 0.0f, -12.0f, 0.0f, 150.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Pizz Bass Octave Down", { 5.0f, -3.0f, 70.0f, -12.0f, 0.0f, 0.0f, 300.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Mallet Swell", { 6.0f, 2.0f, 70.0f, 0.0f, 0.0f, 180.0f, 2500.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Guitar Plucks", { 4.0f, -3.0f, 70.0f, 0.0f, 0.0f, 0.0f, 80.0f, 1.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Slow Strings", { 8.0f, -6.0f, 70.0f, 0.0f, 0.0f, 400.0f, 2200.0f, 0.0f, 120.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Organ Chorale", { 14.0f, -6.0f, 70.0f, 0.0f, 0.0f, 30.0f, 900.0f, 0.0f, 130.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 14;
+static constexpr uint32_t kNumValues = 16;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -60,6 +60,8 @@ static const char* const kHints[] = {
     "Instrument plays the instrument chosen above",
     "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
     "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
+    "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -81,8 +83,10 @@ static const DiceParam kDice[] = {
     { 9, 0.0f, 1.0f, 1.0f, false },
     { 10, 0.0f, 1.0f, 1.0f, false },
     { 11, 0.0f, 1.0f, 1.0f, false },
-    { 12, 0.0f, 8.0f, 1.0f, false },
+    { 12, 0.0f, 16.0f, 1.0f, false },
     { 13, 0.0f, 11.0f, 1.0f, false },
+    { 14, 0.0f, 1.0f, 1.0f, false },
+    { 15, 0.0f, 96.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

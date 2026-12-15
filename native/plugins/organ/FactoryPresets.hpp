@@ -8,29 +8,29 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[23];
+    float values[25];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 30.0f, 6.0f, 15.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Jazz", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 15.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mellow Jazz", { 8.0f, 3.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 20.0f, 6.0f, 5.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Gospel", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 30.0f, 2.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Rock", { 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 50.0f, 6.0f, 65.0f, 2.0f, 100.0f, 50.0f, -2.0f, 0.0f, 0.0f, 0.0f } },
-    { "Dirty Lead", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 70.0f, 3.0f, 100.0f, 2.0f, 60.0f, 50.0f, -3.0f, 0.0f, 0.0f, 0.0f } },
-    { "Blues", { 8.0f, 8.0f, 8.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 40.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Ballad", { 0.0f, 0.0f, 8.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 10.0f, 5.0f, 0.0f, 1.0f, 100.0f, 40.0f, 7.2f, 0.0f, 0.0f, 0.0f } },
-    { "Full", { 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 40.0f, 2.0f, 100.0f, 50.0f, -4.0f, 0.0f, 0.0f, 0.0f } },
-    { "Reggae Skank", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 60.0f, 0.0f, 10.0f, 0.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Pop Percussion", { 0.0f, 0.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 30.0f, 4.0f, 10.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Soft Flute", { 0.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Whistle Top", { 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 30.0f, 6.0f, 20.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Chapel", { 0.0f, 0.0f, 6.0f, 6.0f, 6.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 0.0f, 0.0f, 100.0f, 50.0f, 4.9f, 0.0f, 0.0f, 0.0f } },
-    { "Rotor Brake", { 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 35.0f, 3.0f, 150.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Church Pipes", { 6.0f, 0.0f, 8.0f, 7.0f, 0.0f, 6.0f, 0.0f, 4.0f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 25.0f, 0.0f, 0.0f, 0.0f, 100.0f, 50.0f, 0.0f, 1.0f, 0.0f, 0.0f } },
+    { "Default", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 30.0f, 6.0f, 15.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Jazz", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 15.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Mellow Jazz", { 8.0f, 3.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 20.0f, 6.0f, 5.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Gospel", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 30.0f, 2.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Rock", { 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 50.0f, 6.0f, 65.0f, 2.0f, 100.0f, 50.0f, -2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Dirty Lead", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 70.0f, 3.0f, 100.0f, 2.0f, 60.0f, 50.0f, -3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Blues", { 8.0f, 8.0f, 8.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 40.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Ballad", { 0.0f, 0.0f, 8.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 10.0f, 5.0f, 0.0f, 1.0f, 100.0f, 40.0f, 7.2f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Full", { 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 40.0f, 2.0f, 100.0f, 50.0f, -4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Reggae Skank", { 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 60.0f, 0.0f, 10.0f, 0.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Pop Percussion", { 0.0f, 0.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 30.0f, 4.0f, 10.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Soft Flute", { 0.0f, 0.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Whistle Top", { 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 30.0f, 6.0f, 20.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Chapel", { 0.0f, 0.0f, 6.0f, 6.0f, 6.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 0.0f, 0.0f, 100.0f, 50.0f, 4.9f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Rotor Brake", { 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 35.0f, 3.0f, 150.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Church Pipes", { 6.0f, 0.0f, 8.0f, 7.0f, 0.0f, 6.0f, 0.0f, 4.0f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 25.0f, 0.0f, 0.0f, 0.0f, 100.0f, 50.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 23;
+static constexpr uint32_t kNumValues = 25;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -58,6 +58,8 @@ static const char* const kHints[] = {
     "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops",
     "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
     "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
+    "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -87,8 +89,10 @@ static const DiceParam kDice[] = {
     { 17, 10.0f, 400.0f, 1.0f, false },
     { 18, 0.0f, 100.0f, 1.0f, false },
     { 20, 0.0f, 1.0f, 1.0f, false },
-    { 21, 0.0f, 8.0f, 1.0f, false },
+    { 21, 0.0f, 16.0f, 1.0f, false },
     { 22, 0.0f, 11.0f, 1.0f, false },
+    { 23, 0.0f, 1.0f, 1.0f, false },
+    { 24, 0.0f, 96.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

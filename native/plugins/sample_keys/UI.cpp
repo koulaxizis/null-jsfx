@@ -36,6 +36,7 @@ static const SliderInfo* uiSliders()
     s[10].options = nullsk::kWheelShort;
     s[11].options = nullsk::kSourceShort;
     s[12].options = nulltuning::kTuningShort;
+    s[14].options = nullsk::kMpeShort;
     return s;
 }
 
@@ -46,6 +47,8 @@ static const NullKnobsUI::Control kControls[] = {
     { 3, NullKnobsUI::kKnob, "TRANSPOSE", 0, 0, true },
     { 4, NullKnobsUI::kKnob, "FINE", 0, 0, true },
     { 11, NullKnobsUI::kSelect, "SOURCE", 0, 0, false },
+    { 14, NullKnobsUI::kSelect, "MPE", 0, 0, false },
+    { 15, NullKnobsUI::kKnob, "BEND RANGE", 0, 0, false },
     { 5, NullKnobsUI::kKnob, "ATTACK", 1, 0, false },
     { 6, NullKnobsUI::kKnob, "RELEASE", 1, 0, false, true },
     { 7, NullKnobsUI::kSelect, "SUSTAIN PEDAL", 1, 0, false },

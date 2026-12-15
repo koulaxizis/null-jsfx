@@ -605,7 +605,7 @@
   },
   "bass": {
     "card_desc": "Synth Bass & 808 with Phrase Player",
-    "keywords": "bass synth bass 808 sub bass saw square reese acid mono glide portamento slide drive distortion low-pass filter resonance punch phrase player key switch trap house funk midi instrument microtonal tuning makam maqam quarter tones",
+    "keywords": "bass synth bass 808 sub bass saw square reese acid mono glide portamento slide drive distortion low-pass filter resonance punch phrase player key switch trap house funk midi instrument microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "The oscillator: Sub (a sine with a little second harmonic), Saw and Square (band-limited), or 808 (a sine that drops in pitch at every new note, by more as Punch rises).",
       "Shifts the whole bass by -2 to +2 octaves.",
@@ -627,7 +627,9 @@
       "The phrase the bass plays while a key from C2 up is held, in 16ths at the host's tempo (Eighths, Octaves, Offbeat, Gallop, Funk, Acid, Tresillo, Trap); the keys C1 (Off) to G#1 choose it too. Off plays the keys as they are.",
       "The output level (-24 to +12 dB).",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend and pressure (louder, up to +6 dB) of its key's channel. Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "Sub and 808 bass lines for trap, hip-hop and pop, with glides between notes",
@@ -902,7 +904,7 @@
       "How much velocity changes the level and the tone; 0% sings every key at full velocity",
       "How far the singers spread across the stereo field",
       "On: pitch bend, pressure and CC74 timbre of channels 2-16 belong to the key played there",
-      "Pitch bend range of the MPE channels",
+      "Pitch bend range of the MPE channels. An RPN 0 message from the controller on a member channel sets it too (4.4, beta).",
       "Output level",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
       "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
@@ -1802,7 +1804,7 @@
       "The pitch bend range in semitones (0 to 24).",
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each note gets its own pitch bend, pressure (louder, up to +6 dB) and CC74 timbre (every modulator's index, half to double); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.4, beta).",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
       "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
@@ -2151,7 +2153,7 @@
       "The amount of the built-in stereo chorus (0 to 100%).",
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the partials follow) and pressure (louder, up to +6 dB); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.4, beta).",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
       "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
@@ -2314,7 +2316,7 @@
   },
   "mallets": {
     "card_desc": "Marimba, Vibes, Bells & Timpani",
-    "keywords": "mallets marimba xylophone vibraphone vibes glockenspiel tubular bells chimes timpani kettle drum orchestral percussion modal synthesis mallet hardness strike position resonator damper motor sustain pedal midi instrument microtonal tuning makam maqam quarter tones",
+    "keywords": "mallets marimba xylophone vibraphone vibes glockenspiel tubular bells chimes timpani kettle drum orchestral percussion modal synthesis mallet hardness strike position resonator damper motor sustain pedal midi instrument microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "The instrument: Marimba, Xylophone, Vibraphone, Glockenspiel, Tubular Bells or Timpani.",
       "How hard the mallet is: soft yarn gives a round, dark tone, hard plastic a bright, clicky one.",
@@ -2328,7 +2330,9 @@
       "How far the notes spread across the stereo field by pitch.",
       "The output level (-24 to +12 dB).",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend (its modes follow) and pressure (louder, up to +6 dB). Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "Marimba and xylophone for film, games, pop and world grooves",
@@ -2588,7 +2592,7 @@
   },
   "music_box": {
     "card_desc": "Steel Comb, Wooden Box, Wind-Down",
-    "keywords": "music box musicbox comb tines pins lullaby toy celesta bell mechanism clockwork wind down spring modal synthesis midi instrument microtonal tuning makam maqam quarter tones",
+    "keywords": "music box musicbox comb tines pins lullaby toy celesta bell mechanism clockwork wind down spring modal synthesis midi instrument microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "How long the tines ring (100% = 3.2 s for the lowest mode at C5)",
       "Level of the upper modes (bright and glassy up, soft and round down)",
@@ -2600,7 +2604,9 @@
       "How far the tines are spread by pitch",
       "Output level",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend (its modes follow) and pressure (louder, up to +6 dB). Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "Lullabies, film and game cues",
@@ -2725,7 +2731,7 @@
   },
   "organ": {
     "card_desc": "Tonewheel Organ with Rotary Speaker",
-    "keywords": "organ tonewheel drawbar drawbars percussion key click vibrato chorus scanner rotary speaker horn drum overdrive drive gospel jazz rock blues reggae expression mod wheel midi instrument microtonal tuning makam maqam quarter tones",
+    "keywords": "organ tonewheel drawbar drawbars percussion key click vibrato chorus scanner rotary speaker horn drum overdrive drive gospel jazz rock blues reggae expression mod wheel midi instrument microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "The 16' drawbar (0 to 8): the sub-octave, one octave below the key; every step is about 3 dB.",
       "The 5 1/3' drawbar (0 to 8): the fifth above the 16', which adds a deep, hollow body.",
@@ -2749,7 +2755,9 @@
       "The output level (-24 to +12 dB).",
       "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops (each a rank with its own overtones), the wind starts and stops softly, Key Click becomes the pipes' chiff and there is no percussion.",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend and pressure (louder, up to +6 dB). Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "Gospel, soul and blues organ with fast rotary swells on the mod wheel",
@@ -3131,7 +3139,7 @@
       "The output level (-24 to +12 dB).",
       "Pizzicato: plays plucked violins or cellos instead of the Model: a finger's soft pluck, a short decay and the instrument's wooden body; Off uses the Model.",
       "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the string's length, down to 30 Hz) and pressure (louder, up to +6 dB); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.4, beta).",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
       "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
@@ -3415,7 +3423,7 @@
   },
   "sample_keys": {
     "card_desc": "Recorded Pianos, Strings, Winds, Guitars, Bass",
-    "keywords": "sampler multisample sample keys piano grand piano upright piano strings string ensemble french horn brass flute woodwind saxophone sax electric bass electric guitar acoustic guitar double bass pizzicato pipe organ voice vocal choir vibraphone marimba recorded velocity layers round robin sustain pedal expression cc11 mod wheel dynamics free cc0 cc-by sfz midi instrument microtonal tuning makam maqam quarter tones",
+    "keywords": "sampler multisample sample keys piano grand piano upright piano strings string ensemble french horn brass flute woodwind saxophone sax electric bass electric guitar acoustic guitar double bass pizzicato pipe organ voice vocal choir vibraphone marimba recorded velocity layers round robin sustain pedal expression cc11 mod wheel dynamics free cc0 cc-by sfz midi instrument microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys).",
       "The output level (-24 to +12 dB).",
@@ -3431,7 +3439,9 @@
       "Instrument plays the instrument chosen above. Set File plays the set chosen on Set File: an SFZ instrument converted with sfz2null (beta).",
       "The converted SFZ instrument (a .txt map in REAPER's Data/null_jsfx_keys/studio, its audio in studio/audio), played with Source on Set File. tools/sfz2null.js converts an SFZ file and its samples; orOS Studio's sample instruments use the same converter, so they sound the same in REAPER.",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend and pressure (louder, up to +6 dB). Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "A real recorded grand or upright piano for any song, free to use",
@@ -3995,7 +4005,7 @@
   },
   "string_ensemble": {
     "card_desc": "70s String Machine",
-    "keywords": "string ensemble string machine strings pad divide down chorus ensemble vintage 70s polyphonic instrument microtonal tuning makam maqam quarter tones",
+    "keywords": "string ensemble string machine strings pad divide down chorus ensemble vintage 70s polyphonic instrument microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "Level of the 4' register, an octave above the key",
       "Level of the 8' register, at the key's pitch",
@@ -4007,7 +4017,9 @@
       "Classic, Wide (the taps spread to the sides) or Deep (slower and deeper)",
       "Output level",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend and pressure (louder, up to +6 dB). Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "Lay a warm string bed under a song",
@@ -4214,7 +4226,7 @@
       "Moves the whole instrument by octaves (-3 to +3).",
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each note gets its own pitch bend, pressure (louder, up to +6 dB) and CC74 timbre (the cutoff, ±2 octaves); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.4, beta).",
       "Your own wavetable for the Wavetable engine, in place of Table: a WAV or FLAC file in REAPER's Data/null_jsfx_wavetables folder (frames of 2048 samples, as most wavetable synths save them, or 1024, 512, 256, or one single cycle up to 4096 samples). Position moves through eight frames picked evenly across the file.",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
       "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
@@ -4687,7 +4699,7 @@
   },
   "wind": {
     "card_desc": "Flute, Clarinet, Sax and Brass by Physics",
-    "keywords": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical modelling waveguide breath controller aftertouch expression mono legato synth microtonal tuning makam maqam quarter tones",
+    "keywords": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical modelling waveguide breath controller aftertouch expression mono legato synth microtonal tuning makam maqam quarter tones mpe",
     "slider_desc": [
       "The instrument: Flute, Clarinet, Saxophone or Brass, each a waveguide model with its own range",
       "What drives the breath: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression CC 11)",
@@ -4702,7 +4714,9 @@
       "Time to slide to a key played while another is held",
       "Output level",
       "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
-      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend of its key's channel (within an octave of the model's range) and that channel's pressure is the Aftertouch breath. Off plays as before.",
+      "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
     ],
     "uses": [
       "Solo flute, clarinet, sax or trumpet lines from a keyboard",

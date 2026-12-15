@@ -109,6 +109,7 @@ public:
     // @init
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         srate = sr;
         DLN = int(std::ceil(3 * srate)) + 2;
         RVN = int(std::ceil(0.07 * srate)) + 2;
@@ -142,6 +143,9 @@ public:
         std::fill(std::begin(cht), std::end(cht), 0.0);
         std::fill(std::begin(kch), std::end(kch), 0);
         cur_ch = 0; mpe_was = false;
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        rpR = -1; rpWas = false;
         lfo_ph = 0; lfo_v = 0; lfo_s = 0; lfo_r = 0; lfo_x = 4321;
         ch_ph = 0;
         seed = 22222;
@@ -215,7 +219,15 @@ public:
         oct = 12 * std::floor(s[43] + 0.5);
         vol = std::pow(10.0, s[44] / 20);
         mpe = s[45] >= 0.5;
-        mpe_r = s[46];
+        // RPN 0: MPE turned on or off goes back to MPE Bend Range
+        if (mpe != rpWas)
+        {
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+        }
+        rpWas = mpe;
+        mpe_r = rpR >= 0 ? rpR : s[46];
         tun.set(s[47], s[48]); // Tuning, Tuning Root (slider49, slider50: slider48 is the Wavetable File)
         mpe_sm = 1 - std::exp(-1000 / (5 * srate));
         // MPE turned on starts from neutral channels
@@ -568,6 +580,21 @@ private:
         }
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets a member channel's bend range in
+    // semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 && ch > 0)
+        {
+            rpR = c == 6 ? v : std::floor(mpe_r) + v / 100;
+            mpe_r = rpR;
+        }
+    }
+
     void allOff()
     {
         std::fill(std::begin(keys), std::end(keys), 0.0);
@@ -608,6 +635,8 @@ private:
                 mwheel = d2 / 127.0;
             else if (d1 == 120 || d1 == 123)
                 allOff();
+            else if (mpe)
+                rpn(cur_ch, d1, d2);
         }
         else if (c == 0xE0)
             bend = (d2 * 128 + (d1 - 8192)) / 8192.0;
@@ -746,6 +775,9 @@ private:
     double ch_mix = 0, dl_mix = 0, dl_beats = 0.75, dl_fb = 0, rv_mix = 0, rv_dc = 0, RVG[8] = {};
     double vs = 0, bend_r = 2, oct = 0, vol = 1;
     bool mpe = false, mpe_was = false;
+    // RPN 0 (4.4): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    double RPM[16] = {}, RPL[16] = {}, rpR = -1;
+    bool rpWas = false;
     double mpe_r = 48, mpe_sm = 0;
 
     // state

@@ -2198,8 +2198,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 21,
-   "bytes": 104172
+   "sliders": 23,
+   "bytes": 117801
   },
   {
    "id": "choir",
@@ -2213,7 +2213,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 115818
+   "bytes": 122724
   },
   {
    "id": "drum_kit",
@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 41,
-   "bytes": 268928
+   "bytes": 275782
   },
   {
    "id": "granular",
@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 16,
-   "bytes": 116795
+   "bytes": 123621
   },
   {
    "id": "kick",
@@ -2310,8 +2310,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 13,
-   "bytes": 95609
+   "sliders": 15,
+   "bytes": 111731
   },
   {
    "id": "modal_piano",
@@ -2325,7 +2325,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 98593
+   "bytes": 103910
   },
   {
    "id": "music_box",
@@ -2338,8 +2338,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 92977
+   "sliders": 13,
+   "bytes": 109651
   },
   {
    "id": "organ",
@@ -2352,8 +2352,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 23,
-   "bytes": 121182
+   "sliders": 25,
+   "bytes": 136141
   },
   {
    "id": "percussion",
@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 124383
+   "bytes": 131133
   },
   {
    "id": "sample_keys",
@@ -2394,8 +2394,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 149781
+   "sliders": 17,
+   "bytes": 168694
   },
   {
    "id": "sampler",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 126081
+   "bytes": 131393
   },
   {
    "id": "string_ensemble",
@@ -2422,8 +2422,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 81188
+   "sliders": 13,
+   "bytes": 94871
   },
   {
    "id": "synth",
@@ -2437,7 +2437,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 50,
-   "bytes": 269927
+   "bytes": 276706
   },
   {
    "id": "wind",
@@ -2450,8 +2450,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 14,
-   "bytes": 90699
+   "sliders": 16,
+   "bytes": 103571
   }
  ],
  "midi": [

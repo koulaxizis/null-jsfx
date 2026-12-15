@@ -72,6 +72,7 @@ public:
     // the JSFX's @init: the voices stop, the built-in sound is made at this rate
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         for (Voice& v : fV)
             v = Voice();

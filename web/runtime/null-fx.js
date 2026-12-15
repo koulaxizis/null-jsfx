@@ -46,6 +46,15 @@
         if (!f || f.pos >= f.data.length) return cur;
         return f.data[f.pos++];
       },
+      // a line of a text file (with its newline), into string d; 0 at the end
+      fileString: function (S, h, d) {
+        var f = owner.open[h];
+        if (!f || f.text == null || f.tpos >= f.text.length) return 0;
+        var e = f.text.indexOf("\n", f.tpos), t = f.text.slice(f.tpos, e < 0 ? f.text.length : e + 1);
+        f.tpos += t.length;
+        S.put(d, t);
+        return t.length;
+      },
       riffCh: 0, riffSr: 0,
       // MIDI of the current block: midiRecv() moves the next event into mo (offset), m1..m3
       midiRecv: function () {
@@ -132,7 +141,7 @@
     }
     if (!src) return -1;
     var handle = this.nextHandle++;
-    this.open[handle] = { channels: src.channels, srate: src.srate, data: src.data, pos: 0 };
+    this.open[handle] = { channels: src.channels, srate: src.srate, data: src.data || [], pos: 0, text: src.text, tpos: 0 };
     return handle;
   };
   // tempo, playing, position (s), beat position, ts num/denom

@@ -8,29 +8,29 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[13];
+    float values[15];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 50.0f, 50.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Soft Marimba", { 0.0f, 25.0f, 35.0f, 65.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Bright Marimba", { 0.0f, 75.0f, 60.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 70.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Concert Xylophone", { 1.0f, 80.0f, 55.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Wooden Pop", { 1.0f, 55.0f, 50.0f, 70.0f, 60.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Jazz Vibes", { 2.0f, 40.0f, 50.0f, 50.0f, 100.0f, 1.0f, 200.0f, 5.5f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Dry Vibes", { 2.0f, 50.0f, 50.0f, 50.0f, 100.0f, 1.0f, 120.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Ambient Vibes", { 2.0f, 20.0f, 50.0f, 50.0f, 200.0f, 0.0f, 150.0f, 3.0f, 60.0f, 80.0f, 0.0f, 0.0f, 0.0f } },
-    { "Glockenspiel", { 3.0f, 70.0f, 40.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Music Box Glock", { 3.0f, 45.0f, 50.0f, 50.0f, 60.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, -2.0f, 0.0f, 0.0f } },
-    { "Tubular Bells", { 4.0f, 70.0f, 50.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Church Chimes", { 4.0f, 85.0f, 50.0f, 50.0f, 160.0f, 0.0f, 150.0f, 0.0f, 60.0f, 30.0f, 0.0f, 0.0f, 0.0f } },
-    { "Timpani", { 5.0f, 40.0f, 70.0f, 55.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Timpani Roll Hits", { 5.0f, 25.0f, 80.0f, 50.0f, 70.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Hard Timpani", { 5.0f, 85.0f, 75.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 80.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
-    { "Kalimba Like", { 0.0f, 60.0f, 30.0f, 30.0f, 70.0f, 0.0f, 150.0f, 0.0f, 60.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Default", { 0.0f, 50.0f, 50.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Soft Marimba", { 0.0f, 25.0f, 35.0f, 65.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Bright Marimba", { 0.0f, 75.0f, 60.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 70.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Concert Xylophone", { 1.0f, 80.0f, 55.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Wooden Pop", { 1.0f, 55.0f, 50.0f, 70.0f, 60.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Jazz Vibes", { 2.0f, 40.0f, 50.0f, 50.0f, 100.0f, 1.0f, 200.0f, 5.5f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Dry Vibes", { 2.0f, 50.0f, 50.0f, 50.0f, 100.0f, 1.0f, 120.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Ambient Vibes", { 2.0f, 20.0f, 50.0f, 50.0f, 200.0f, 0.0f, 150.0f, 3.0f, 60.0f, 80.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Glockenspiel", { 3.0f, 70.0f, 40.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Music Box Glock", { 3.0f, 45.0f, 50.0f, 50.0f, 60.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, -2.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Tubular Bells", { 4.0f, 70.0f, 50.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Church Chimes", { 4.0f, 85.0f, 50.0f, 50.0f, 160.0f, 0.0f, 150.0f, 0.0f, 60.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Timpani", { 5.0f, 40.0f, 70.0f, 55.0f, 100.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Timpani Roll Hits", { 5.0f, 25.0f, 80.0f, 50.0f, 70.0f, 0.0f, 150.0f, 0.0f, 60.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Hard Timpani", { 5.0f, 85.0f, 75.0f, 50.0f, 100.0f, 0.0f, 150.0f, 0.0f, 80.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Kalimba Like", { 0.0f, 60.0f, 30.0f, 30.0f, 70.0f, 0.0f, 150.0f, 0.0f, 60.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 13;
+static constexpr uint32_t kNumValues = 15;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -48,6 +48,8 @@ static const char* const kHints[] = {
     "The output level (-24 to +12 dB)",
     "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
     "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
+    "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -68,8 +70,10 @@ static const DiceParam kDice[] = {
     { 7, 0.0f, 12.0f, 0.1f, false },
     { 8, 0.0f, 100.0f, 1.0f, false },
     { 9, 0.0f, 100.0f, 1.0f, false },
-    { 11, 0.0f, 8.0f, 1.0f, false },
+    { 11, 0.0f, 16.0f, 1.0f, false },
     { 12, 0.0f, 11.0f, 1.0f, false },
+    { 13, 0.0f, 1.0f, 1.0f, false },
+    { 14, 0.0f, 96.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

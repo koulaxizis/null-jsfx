@@ -89,6 +89,7 @@ public:
     // @init
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         std::fill(fKD, fKD + 128, 0.0);
         std::fill(fKg, fKg + 128, 0.0);

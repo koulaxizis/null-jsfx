@@ -53,7 +53,7 @@ slider45:0<-24,12,0.1>-Volume (dB)
 slider46:0<0,1,1{Off,On}>-MPE
 slider47:48<0,96,1>-MPE Bend Range (st)
 slider48:/null_jsfx_wavetables:none:-Wavetable File
-slider49:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>-Tuning
+slider49:0<0,16,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>-Tuning
 slider50:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Tuning Root
 
 in_pin:none
@@ -82,6 +82,9 @@ out_pin:Right
   // +6 dB) and CC74 timbre (64 neutral, the cutoff +-2 octaves) belong to the note on that
   // channel, and a note-off ends only the note of its own channel.
   //
+  // RPN 0 (4.4, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
+  // channel set the members' bend range (in place of MPE Bend Range, until MPE is turned off);
+  // the RPN chosen on each channel (MSB, LSB) is kept at 3248.. (16 each).
   // Memory: 1000.. the MIDI queue of the block, 2100.. unison tuning and pans, 2200.. voice
   // info for the allocator, 3000.. held keys (mono), 3200.. MPE channel bend, pressure and
   // timbre (16 each), 3300.. the channel of each key, 2500.. per-voice phases and filter
@@ -92,6 +95,66 @@ out_pin:Right
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  // User 1-8: Data/null_jsfx_tuning/user-01.txt ... user-08.txt, a Scala scale (.scl text) of 12
+  // notes: lines starting with ! are comments, then a description, the number of notes and one
+  // pitch per line (cents with a dot, or a ratio such as 9/8 or 2); the 12th is the octave. Key k
+  // moves by its pitch minus 100 k cents. A file missing or not of 12 notes plays Equal. Read
+  // each time tun_set chooses the slot.
+  // tun_num(): the number at the start of #tun_ln (after spaces): tun_x its value, tun_dot 1 with
+  // a dot, tun_den the denominator after / (0 none); 0 when there is none
+  function tun_num() local(i, n, c, sg, d, fi, fk)
+  (
+    i = 0; n = strlen(#tun_ln);
+    c = n > 0 ? str_getchar(#tun_ln, 0) : 0;
+    while (i < n && (c == 32 || c == 9)) ( i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    sg = 1;
+    c == 45 ? ( sg = -1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    tun_x = 0; tun_dot = 0; tun_den = 0; d = 0;
+    while (i < n && c >= 48 && c <= 57) ( tun_x = tun_x * 10 + c - 48; d += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    c == 46 ? (
+      tun_dot = 1; fi = 0; fk = 0; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( fi = fi * 10 + c - 48; fk += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+      tun_x += fi / 10 ^ fk;
+    ) : c == 47 && d > 0 ? (
+      i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( tun_den = tun_den * 10 + c - 48; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    );
+    tun_x *= sg;
+    d > 0 || tun_dot;
+  );
+  // tun_user(k): user slot k (1-8) into tc0..tc11, Equal unless its file is a good 12-note scale
+  function tun_user(k) local(h, st, cnt, j, ok, v, w)
+  (
+    tc0 = tc1 = tc2 = tc3 = tc4 = tc5 = tc6 = tc7 = tc8 = tc9 = tc10 = tc11 = 0;
+    sprintf(#tun_fn, "null_jsfx_tuning/user-%02d.txt", k);
+    h = file_open(#tun_fn);
+    h >= 0 ? (
+      st = 0; cnt = 0; j = 0; ok = 1; w = 0;
+      while (w < 1000 && j < 12 && file_string(h, #tun_ln) > 0) (
+        w += 1;
+        str_getchar(#tun_ln, 0) != 33 ? (
+          st == 0 ? st = 1 : st == 1 ? (
+            tun_num() ? cnt = tun_x : ok = 0;
+            st = 2;
+          ) : (
+            tun_num() && (tun_dot || (tun_x > 0 && tun_den >= 0)) ? (
+              v = tun_dot ? tun_x : 1200 * log(tun_x / (tun_den > 0 ? tun_den : 1)) / log(2);
+              v -= 100 * (j + 1);
+              j == 0 ? tun_u1 = v : j == 1 ? tun_u2 = v : j == 2 ? tun_u3 = v : j == 3 ? tun_u4 = v :
+              j == 4 ? tun_u5 = v : j == 5 ? tun_u6 = v : j == 6 ? tun_u7 = v : j == 7 ? tun_u8 = v :
+              j == 8 ? tun_u9 = v : j == 9 ? tun_u10 = v : j == 10 ? tun_u11 = v;
+            ) : ok = 0;
+            j += 1;
+          );
+        );
+      );
+      file_close(h);
+      ok && cnt == 12 && j == 12 ? (
+        tc1 = tun_u1; tc2 = tun_u2; tc3 = tun_u3; tc4 = tun_u4; tc5 = tun_u5; tc6 = tun_u6;
+        tc7 = tun_u7; tc8 = tun_u8; tc9 = tun_u9; tc10 = tun_u10; tc11 = tun_u11;
+      );
+    );
+  );
   function tun_set(t, r)
   (
     tun_r = r;
@@ -103,7 +166,8 @@ out_pin:Right
     t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
     t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
     t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
-    ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; );  // Maqam Sikah
+    t < 8.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; ) :  // Maqam Sikah
+    tun_user(floor(t + 0.5) - 8);  // User 1-8
   );
   function tun_s(n) local(p)
   (
@@ -121,6 +185,9 @@ out_pin:Right
   VI = 2200;
   KEYS = 3000;
   CHB = 3200; CHP = 3216; CHT = 3232; KCH = 3300;
+  RPM = 3248; RPL = 3264;
+  memset(RPM, 127, 32);
+  rp_was = 0; rp_r = -1;
   VM = 2500;
   WS = 30000; WB = 33000;
   WT = 100000;
@@ -450,6 +517,17 @@ out_pin:Right
     v0.vrelease(); v1.vrelease(); v2.vrelease(); v3.vrelease(); v4.vrelease(); v5.vrelease(); v6.vrelease(); v7.vrelease();
   );
 
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets a member channel's bend
+  // range in semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 && ch > 0 ? (
+      rp_r = c == 6 ? v : floor(mpe_r) + v / 100;
+      mpe_r = rp_r;
+    );
+  );
   function midi_in(st, d1, d2) local(c)
   (
     c = st & 0xF0;
@@ -468,7 +546,8 @@ out_pin:Right
         !sus_on ? ( v0.vpedal(); v1.vpedal(); v2.vpedal(); v3.vpedal(); v4.vpedal(); v5.vpedal(); v6.vpedal(); v7.vpedal(); );
       ) :
       d1 == 1 ? mwheel = d2 / 127 :
-      d1 == 120 || d1 == 123 ? all_off();
+      d1 == 120 || d1 == 123 ? all_off() :
+      mpe ? rpn(cur_ch, d1, d2);
     ) :
     c == 0xE0 ? bend = (d2 * 128 + d1 - 8192) / 8192;
   );
@@ -642,7 +721,10 @@ out_pin:Right
     oct = 12 * floor(slider44 + 0.5);
     vol = 10 ^ (slider45 / 20);
     mpe = slider46 >= 0.5;
-    mpe_r = slider47;
+    // RPN 0: MPE turned on or off goes back to MPE Bend Range
+    mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
+    rp_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider47;
     mpe_sm = 1 - exp(-1000 / (5 * srate));
     // MPE turned on starts from neutral channels
     mpe && !mpe_was ? memset(CHB, 0, 48);
@@ -733,7 +815,7 @@ out_pin:Right
   strcpy(#ng_h_ix, "");
   ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17); ng_hist_add(18); ng_hist_add(19); ng_hist_add(20); ng_hist_add(21); ng_hist_add(22); ng_hist_add(23); ng_hist_add(24); ng_hist_add(25); ng_hist_add(26); ng_hist_add(27); ng_hist_add(28); ng_hist_add(29); ng_hist_add(30); ng_hist_add(31); ng_hist_add(32); ng_hist_add(33); ng_hist_add(34); ng_hist_add(35); ng_hist_add(36); ng_hist_add(37); ng_hist_add(38); ng_hist_add(39); ng_hist_add(40); ng_hist_add(41); ng_hist_add(42); ng_hist_add(43); ng_hist_add(44); ng_hist_add(45); ng_hist_add(46); ng_hist_add(47); ng_hist_add(49); ng_hist_add(50);
   ng_hist_init();
-  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 3, 1, 0); ng_dice_add(3, 0, 3, 1, 0); ng_dice_add(4, -24, 24, 1, 0); ng_dice_add(5, -50, 50, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, 0, 100, 1, 0); ng_dice_add(9, 0, 7, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 2, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 20, 20000, 1, 1); ng_dice_add(14, 0, 100, 1, 0); ng_dice_add(15, -100, 100, 1, 0); ng_dice_add(16, 0, 100, 1, 0); ng_dice_add(17, 1, 10000, 1, 1); ng_dice_add(18, 1, 10000, 1, 1); ng_dice_add(19, 0, 100, 1, 0); ng_dice_add(20, 1, 10000, 1, 1); ng_dice_add(21, 1, 10000, 1, 1); ng_dice_add(22, 1, 10000, 1, 1); ng_dice_add(23, 0, 100, 1, 0); ng_dice_add(24, 1, 10000, 1, 1); ng_dice_add(25, 0, 4, 1, 0); ng_dice_add(26, 0.05, 20, 0.01, 1); ng_dice_add(27, 0, 9, 1, 0); ng_dice_add(28, 0, 12, 0.01, 0); ng_dice_add(29, 0, 4, 0.1, 0); ng_dice_add(30, 0, 100, 1, 0); ng_dice_add(31, 0, 2000, 1, 0); ng_dice_add(32, 0, 2, 1, 0); ng_dice_add(33, 1, 4, 1, 0); ng_dice_add(34, 0, 100, 1, 0); ng_dice_add(35, 0, 100, 1, 0); ng_dice_add(38, 0, 7, 1, 0); ng_dice_add(39, 0, 90, 1, 0); ng_dice_add(41, 0, 100, 1, 0); ng_dice_add(42, 0, 100, 1, 0); ng_dice_add(43, 0, 24, 1, 0); ng_dice_add(44, -3, 3, 1, 0); ng_dice_add(46, 0, 1, 1, 0); ng_dice_add(47, 0, 96, 1, 0); ng_dice_add(49, 0, 8, 1, 0); ng_dice_add(50, 0, 11, 1, 0);
+  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 3, 1, 0); ng_dice_add(3, 0, 3, 1, 0); ng_dice_add(4, -24, 24, 1, 0); ng_dice_add(5, -50, 50, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, 0, 100, 1, 0); ng_dice_add(9, 0, 7, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 2, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 20, 20000, 1, 1); ng_dice_add(14, 0, 100, 1, 0); ng_dice_add(15, -100, 100, 1, 0); ng_dice_add(16, 0, 100, 1, 0); ng_dice_add(17, 1, 10000, 1, 1); ng_dice_add(18, 1, 10000, 1, 1); ng_dice_add(19, 0, 100, 1, 0); ng_dice_add(20, 1, 10000, 1, 1); ng_dice_add(21, 1, 10000, 1, 1); ng_dice_add(22, 1, 10000, 1, 1); ng_dice_add(23, 0, 100, 1, 0); ng_dice_add(24, 1, 10000, 1, 1); ng_dice_add(25, 0, 4, 1, 0); ng_dice_add(26, 0.05, 20, 0.01, 1); ng_dice_add(27, 0, 9, 1, 0); ng_dice_add(28, 0, 12, 0.01, 0); ng_dice_add(29, 0, 4, 0.1, 0); ng_dice_add(30, 0, 100, 1, 0); ng_dice_add(31, 0, 2000, 1, 0); ng_dice_add(32, 0, 2, 1, 0); ng_dice_add(33, 1, 4, 1, 0); ng_dice_add(34, 0, 100, 1, 0); ng_dice_add(35, 0, 100, 1, 0); ng_dice_add(38, 0, 7, 1, 0); ng_dice_add(39, 0, 90, 1, 0); ng_dice_add(41, 0, 100, 1, 0); ng_dice_add(42, 0, 100, 1, 0); ng_dice_add(43, 0, 24, 1, 0); ng_dice_add(44, -3, 3, 1, 0); ng_dice_add(46, 0, 1, 1, 0); ng_dice_add(47, 0, 96, 1, 0); ng_dice_add(49, 0, 16, 1, 0); ng_dice_add(50, 0, 11, 1, 0);
 
   function ng_preset_load(p)
   (
@@ -1177,7 +1259,7 @@ out_pin:Right
     ng_knob_ctl(40, "REVERB", #sy_v40, 0, 100, 15, 1, 0) ? update();
     sprintf(#sy_v41, "%d%%", slider41);
     ng_knob_ctl(41, "SIZE", #sy_v41, 0, 100, 50, 1, 0) ? update();
-    ng_select_ctl(49, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH", 0) ? update();
+    ng_select_ctl(49, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8", 0) ? update();
     ng_select_ctl(50, "ROOT", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
   );
 

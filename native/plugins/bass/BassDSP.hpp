@@ -23,7 +23,7 @@
 namespace nullbass {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 21;
+static constexpr int kNumSliders = 23;
 static constexpr int kMaxEvents = 512;
 static constexpr int kNumPhrases = 8;
 
@@ -108,6 +108,7 @@ public:
 
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         reset();
     }
@@ -119,6 +120,12 @@ public:
         vPh = vPh2 = vPhs = 0; vFe = vPk = vPkt = vPe = 0; vVg = 1; vKey = -1;
         f1s1 = f1s2 = f2s1 = f2s2 = 0;
         hn = 0; bend = 0; lkVel = 0.8;
+        std::fill(HC, HC + 32, 0);
+        std::fill(CHB, CHB + 16, 0.0);
+        std::fill(CHP, CHP + 16, 0.0);
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        vCh = 0; vPr = 0; mpeWas = false; rpR = -1; mstR = 2;
         phSel = 0; phLast = -1; phS = -1000; phOn = false; phClock = 0; phRoot = 48; phVel = 0.8;
         phIval = 0; phRel = 0;
     }
@@ -128,6 +135,21 @@ public:
     {
         const double* s = v - 1; // s[n] = slider n
         tun.set(s[20], s[21]);
+        mpe = s[22] >= 0.5;
+        mpeSm = 1 - std::exp(-1000 / (5 * fSr));
+        // MPE turned on or off starts from neutral channels and the default bend ranges
+        if (mpe != mpeWas)
+        {
+            std::fill(CHB, CHB + 16, 0.0);
+            std::fill(CHP, CHP + 16, 0.0);
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+            mstR = 2;
+            bend = 0;
+        }
+        mpeWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[23];
         const double sr = fSr;
         osc = std::floor(s[1] + 0.5);
         oct = std::floor(s[2] + 0.5);
@@ -231,6 +253,12 @@ private:
         {
             const double sr = fSr;
             vCur += (vTgt - vCur) * vGc;
+            if (mpe)
+            {
+                // MPE: the master bend and the bend and pressure of the sounding key's channel
+                bend = mstR * CHB[0] + (vCh > 0 ? mpeR * CHB[vCh] : 0);
+                vPr += (CHP[vCh] - vPr) * mpeSm;
+            }
             const double p = vCur + oct * 12 + bend + (osc == 3 ? drop * vPe : 0);
             const double dt = std::min(0.45, 440 * (std::pow(2.0, (p - 69) / 12) / sr));
             vPh += dt; vPh -= std::floor(vPh);
@@ -262,6 +290,8 @@ private:
 
             vPk += (vPkt - vPk) * paC;
             out = y * vEnv * vVg * (1 + 2 * punch * vPk) * 0.42;
+            if (mpe)
+                out *= 1 + vPr;
             vPkt *= pkC; vFe *= fdc; vPe *= peC;
             if (vStage == 1)
             {
@@ -335,32 +365,37 @@ private:
             vStage = 3;
     }
 
-    void hsRemove(double n)
+    void hsRemove(double n, int c)
     {
         int i = 0;
-        while (i < hn && HS[i] != n)
+        while (i < hn && (HS[i] != n || (mpe && HC[i] != c)))
             ++i;
         if (i < hn)
         {
             while (i < hn - 1)
             {
                 HS[i] = HS[i + 1];
+                HC[i] = HC[i + 1];
                 ++i;
             }
             hn -= 1;
         }
     }
 
-    void hsPush(double n)
+    void hsPush(double n, int c)
     {
-        hsRemove(n);
+        hsRemove(n, c);
         if (hn >= 32)
         {
             for (int i = 0; i < 31; ++i)
+            {
                 HS[i] = HS[i + 1];
+                HC[i] = HC[i + 1];
+            }
             hn = 31;
         }
         HS[hn] = n;
+        HC[hn] = c;
         hn += 1;
     }
 
@@ -408,6 +443,7 @@ private:
         vRelease();
         if (hn > 0)
         {
+            vCh = HC[hn - 1];
             if (k == 0)
             {
                 vKey = HS[hn - 1];
@@ -422,7 +458,7 @@ private:
         }
     }
 
-    void keyOn(double n, double v)
+    void keyOn(double n, double v, int ch)
     {
         if (n < 36)
         {
@@ -430,8 +466,10 @@ private:
                 phSet(n - 24);
             return;
         }
+        const int c = mpe ? ch : 0;
         const int was = hn;
-        hsPush(n);
+        hsPush(n, c);
+        vCh = c;
         lkVel = v;
         if (phSel > 0)
         {
@@ -459,11 +497,15 @@ private:
         }
     }
 
-    void keyOff(double n)
+    void keyOff(double n, int ch)
     {
         if (n < 36)
             return;
-        hsRemove(n);
+        const int c = mpe ? ch : 0;
+        const bool ok = std::fabs(n - vKey) < 0.00001 && (!mpe || vCh == c);
+        hsRemove(n, c);
+        if (hn > 0)
+            vCh = HC[hn - 1];
         if (phSel > 0)
         {
             if (hn == 0)
@@ -483,7 +525,7 @@ private:
                 }
             }
         }
-        else if (std::fabs(n - vKey) < 0.00001)
+        else if (ok)
         {
             if (hn > 0)
             {
@@ -495,19 +537,56 @@ private:
         }
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0)
+        {
+            if (c == 6)
+            {
+                if (ch > 0)
+                    mpeR = rpR = v;
+                else
+                    mstR = v;
+            }
+            else if (ch > 0)
+                mpeR = rpR = std::floor(mpeR) + v / 100;
+            else
+                mstR = std::floor(mstR) + v / 100;
+        }
+    }
+
     void midiEv(double st, double d1, double d2)
     {
         const int t = int(st) & 0xF0;
-        if (t == 0x90 && d2 > 0)
-            keyOn(d1, d2 / 127);
+        const int ch = int(st) & 0x0F;
+        if (mpe && (t == 0xE0 || (t == 0xD0 && ch > 0)))
+        {
+            // MPE: the master channel's bend moves every voice, a member channel's its own
+            if (t == 0xE0)
+                CHB[ch] = (d2 * 128 + d1 - 8192) / 8192;
+            else
+                CHP[ch] = d1 / 127;
+        }
+        else if (t == 0x90 && d2 > 0)
+            keyOn(d1, d2 / 127, ch);
         else if (t == 0x80 || t == 0x90)
-            keyOff(d1);
+            keyOff(d1, ch);
         else if (t == 0xB0 && (d1 == 123 || d1 == 120))
         {
             hn = 0;
             phOn = false;
             phS = -1000;
             vRelease();
+        }
+        else if (t == 0xB0)
+        {
+            if (mpe)
+                rpn(ch, d1, d2);
         }
         else if (t == 0xE0)
             bend = (d2 * 128 + (d1 - 8192)) / 8192 * 2;
@@ -528,6 +607,13 @@ private:
     double vCur = 48, vGc = 1, vPh = 0, vPh2 = 0, vPhs = 0, vFe = 0, vPk = 0, vPkt = 0, vPe = 0, vVg = 1, vKey = -1;
     double f1s1 = 0, f1s2 = 0, f2s1 = 0, f2s2 = 0;
     double bend = 0, lkVel = 0.8;
+
+    // MPE (4.4): the channels of the keys held and of the sounding key, its smoothed pressure, the
+    // channels' bend and pressure, the RPN chosen on each channel, the member and master bend ranges
+    int HC[32] = {}, vCh = 0;
+    double vPr = 0, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};
+    bool mpe = false, mpeWas = false;
+    double mpeR = 48, mpeSm = 0, rpR = -1, mstR = 2;
 
     // the phrase player
     double phLast = -1, phClock = 0, phRoot = 48, phVel = 0.8, phIval = 0, phRel = 0;

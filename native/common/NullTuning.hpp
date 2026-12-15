@@ -7,16 +7,22 @@
 #pragma once
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
 
 namespace nulltuning {
 
-inline constexpr int kTables = 9;
-static const char* const kTuningOptions[kTables] = { "Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah" };
-static const char* const kTuningShort[kTables] = { "EQUAL", "SOFT 2ND", "MAK RAST", "MAK USSAK", "MAK HUSEYNI", "MAK HICAZ", "MAQ RAST", "MAQ BAYATI", "MAQ SIKAH" };
+inline constexpr int kFixed = 9;      // the tables below
+inline constexpr int kUsers = 8;       // User 1-8: Scala files
+inline constexpr int kTables = kFixed + kUsers; // the Tuning options
+static const char* const kTuningOptions[kTables] = { "Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8" };
+static const char* const kTuningShort[kTables] = { "EQUAL", "SOFT 2ND", "MAK RAST", "MAK USSAK", "MAK HUSEYNI", "MAK HICAZ", "MAQ RAST", "MAQ BAYATI", "MAQ SIKAH", "USER 1", "USER 2", "USER 3", "USER 4", "USER 5", "USER 6", "USER 7", "USER 8" };
 static const char* const kRootOptions[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
 // cents per key from the root (C, C# ... B above Tuning Root)
-inline constexpr double kCents[kTables][12] = {
+inline constexpr double kCents[kFixed][12] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },  // Equal
     { 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },  // Dromos Soft 2nd
     { 0, 0, 3.8, 0, -15.1, -1.9, 0, 1.9, 0, 5.7, 0, -13.2 },  // Makam Rast
@@ -28,11 +34,163 @@ inline constexpr double kCents[kTables][12] = {
     { 0, 0, -50, 0, -50, 0, -50, 0, 0, -50, 0, -50 },  // Maqam Sikah
 };
 
+// the folders where the user slots are looked for: REAPER's Data/null_jsfx_tuning (where the
+// JSFX finds them), then null_jsfx_tuning in the home folder
+inline std::vector<std::string> userFolders()
+{
+    std::vector<std::string> dirs;
+#ifdef _WIN32
+    if (const char* a = std::getenv("APPDATA"))
+        dirs.push_back(std::string(a) + "\\REAPER\\Data\\null_jsfx_tuning\\");
+    if (const char* h = std::getenv("USERPROFILE"))
+        dirs.push_back(std::string(h) + "\\null_jsfx_tuning\\");
+#else
+    const char* h = std::getenv("HOME");
+    const std::string home = h ? h : "";
+# ifdef __APPLE__
+    dirs.push_back(home + "/Library/Application Support/REAPER/Data/null_jsfx_tuning/");
+# else
+    const char* x = std::getenv("XDG_CONFIG_HOME");
+    dirs.push_back((x && x[0] ? std::string(x) : home + "/.config") + "/REAPER/Data/null_jsfx_tuning/");
+# endif
+    dirs.push_back(home + "/null_jsfx_tuning/");
+#endif
+    return dirs;
+}
+
+// as tun_num in the JSFX: the number at the start of a line (after spaces); x its value, dot true
+// with a dot, den the denominator after / (0 none); false when there is none
+inline bool parseNum(const std::string& ln, double& x, bool& dot, double& den)
+{
+    const size_t n = ln.size();
+    size_t i = 0;
+    auto at = [&](size_t j) { return j < n ? double(static_cast<unsigned char>(ln[j])) : 0.0; };
+    double c = at(0);
+    while (i < n && (c == 32 || c == 9))
+        c = at(++i);
+    double sg = 1;
+    if (c == 45)
+    {
+        sg = -1;
+        c = at(++i);
+    }
+    x = 0;
+    dot = false;
+    den = 0;
+    double d = 0;
+    while (i < n && c >= 48 && c <= 57)
+    {
+        x = x * 10 + c - 48;
+        d += 1;
+        c = at(++i);
+    }
+    if (c == 46)
+    {
+        dot = true;
+        double fi = 0, fk = 0;
+        c = at(++i);
+        while (i < n && c >= 48 && c <= 57)
+        {
+            fi = fi * 10 + c - 48;
+            fk += 1;
+            c = at(++i);
+        }
+        x += fi / std::pow(10.0, fk);
+    }
+    else if (c == 47 && d > 0)
+    {
+        c = at(++i);
+        while (i < n && c >= 48 && c <= 57)
+        {
+            den = den * 10 + c - 48;
+            c = at(++i);
+        }
+    }
+    x *= sg;
+    return d > 0 || dot;
+}
+
+// as tun_user in the JSFX: user slot k (1-8) into out (cents per key), Equal unless its file is
+// a good 12-note scale. Not real-time safe: reads a file.
+inline void readUser(int k, double* out)
+{
+    for (int i = 0; i < 12; ++i)
+        out[i] = 0;
+    char name[32];
+    std::snprintf(name, sizeof(name), "user-%02d.txt", k);
+    for (const std::string& dir : userFolders())
+    {
+        FILE* f = std::fopen((dir + name).c_str(), "rb");
+        if (!f)
+            continue;
+        int st = 0, j = 0, w = 0;
+        double cnt = 0, u[12] = {};
+        bool ok = true;
+        std::string ln;
+        for (;;)
+        {
+            if (w >= 1000 || j >= 12)
+                break;
+            ln.clear();
+            int ch;
+            while ((ch = std::fgetc(f)) != EOF)
+            {
+                ln.push_back(char(ch));
+                if (ch == '\n')
+                    break;
+            }
+            if (ln.empty())
+                break;
+            w += 1;
+            if (static_cast<unsigned char>(ln[0]) == 33)
+                continue;
+            double x, den;
+            bool dot;
+            if (st == 0)
+                st = 1;
+            else if (st == 1)
+            {
+                if (parseNum(ln, x, dot, den))
+                    cnt = x;
+                else
+                    ok = false;
+                st = 2;
+            }
+            else
+            {
+                if (parseNum(ln, x, dot, den) && (dot || (x > 0 && den >= 0)))
+                {
+                    double v = dot ? x : 1200 * std::log(x / (den > 0 ? den : 1)) / std::log(2.0);
+                    v -= 100 * (j + 1);
+                    if (j < 11)
+                        u[j + 1] = v;
+                }
+                else
+                    ok = false;
+                j += 1;
+            }
+        }
+        std::fclose(f);
+        if (ok && cnt == 12 && j == 12)
+            for (int i = 1; i < 12; ++i)
+                out[i] = u[i];
+        return;
+    }
+}
+
 // as tun_set / tun_s in the JSFX: the semitones key n moves (cents / 100; 0 with Equal)
 struct Tuning
 {
     int table = 0;
     double root = 0;
+    double user[kUsers][12] = {};
+
+    // the user slots' files, read off the audio thread (when the plugin starts)
+    void loadUser()
+    {
+        for (int k = 0; k < kUsers; ++k)
+            readUser(k + 1, user[k]);
+    }
 
     void set(double t, double r)
     {
@@ -48,7 +206,7 @@ struct Tuning
         p -= 12 * std::floor(p / 12);
         const int k = p < 0.5 ? 0 : p < 1.5 ? 1 : p < 2.5 ? 2 : p < 3.5 ? 3 : p < 4.5 ? 4 : p < 5.5 ? 5 :
                       p < 6.5 ? 6 : p < 7.5 ? 7 : p < 8.5 ? 8 : p < 9.5 ? 9 : p < 10.5 ? 10 : 11;
-        return kCents[table][k] / 100;
+        return (table < kFixed ? kCents[table][k] : user[table - kFixed][k]) / 100;
     }
 };
 

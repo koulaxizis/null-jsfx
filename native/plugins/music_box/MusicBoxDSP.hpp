@@ -76,6 +76,7 @@ class MusicBox {
 public:
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         reset();
     }
