@@ -17,6 +17,8 @@ slider8:0<0,2,1{Classic,Wide,Deep}>-Ensemble Mode
 slider9:-6<-24,12,0.1>-Volume (dB)
 slider10:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>-Tuning
 slider11:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Tuning Root
+slider12:0<0,1,1{Off,On}>-MPE
+slider13:48<0,96,1>-MPE Bend Range (st)
 
 in_pin:none
 out_pin:Left
@@ -33,10 +35,17 @@ out_pin:Right
   // slow and a fast LFO 120 degrees apart (Classic 0.6 and 6 Hz, Wide 0.5 and 6.5 Hz with the
   // outer taps spread to the sides, Deep 0.4 and 5.5 Hz, deeper). Ensemble blends it in; the mod
   // wheel (CC 1) deepens it up to twice. Pitch bend: +-2 semitones. All notes off (CC 123/120)
-  // releases every key.
+  // releases every key. MPE (On, 4.4, beta): channel 1 is the master channel as above; on
+  // channels 2-16 the pitch bend (MPE Bend Range) and channel pressure (up to +6 dB, 5 ms) belong
+  // to the keys of that channel, and a note-off ends its key only on the key's own channel. With
+  // MPE on, RPN 0 (CC 101/100 = 0, then CC 6 semitones and CC 38 cents) sets the bend range: on a
+  // member channel the members' (in place of MPE Bend Range, until MPE is turned off), on channel
+  // 1 the master's.
   //
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. keys down, 2176.. gates,
-  // 2304.. envelopes, 2432.. pitch increments (16'), 2560.. phases, 4096.. the delay line.
+  // 2304.. envelopes, 2432.. pitch increments (16'), 2560.. phases, 2688.. the MPE channel of
+  // each key, 2816.. its smoothed pressure, 2944.. MPE channel bend and pressure (16 each),
+  // 2976.. the RPN chosen on each channel (MSB, LSB), 4096.. the delay line.
   // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
@@ -68,14 +77,18 @@ out_pin:Right
   gfx_ext_retina = 1;
   MQ = 0;
   KD = 2048; K_g = 2176; K_e = 2304; K_dt = 2432; K_ph = 2560;
+  K_ch = 2688; K_pp = 2816; CHB = 2944; CHP = 2960; RPM = 2976; RPL = 2992;
   DB = 4096; DL = 16384;
   freembuf(DB + DL);
   tpi = 2 * $pi;
   memset(KD, 0, 128 * 5);
+  memset(K_ch, 0, 128 * 2 + 32);
+  memset(RPM, 127, 32);
   memset(DB, 0, DL);
   k = 0;
   loop(128, K_dt[k] = 440 * 2 ^ ((k + tun_s(k) - 69) / 12) / 2 / srate; k += 1;);
   sus = 0; bend = 1; mod = 0;
+  cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
   klo = 128; khi = -1;               // the range of keys sounding or held
   t_s = 0;                           // samples since @init: the free-running oscillators' clock
   dpos = 0;
@@ -112,8 +125,10 @@ out_pin:Right
   );
 
   // a key starting from silence meets its free-running oscillator
-  function note_on(n) local(p)
+  function note_on(n, ch) local(p)
   (
+    K_ch[n] = mpe ? ch : 0;
+    K_pp[n] = CHP[K_ch[n]];
     KD[n] = 1;
     klo = min(klo, n); khi = max(khi, n);
     K_e[n] <= 0 ? (
@@ -122,10 +137,12 @@ out_pin:Right
     );
     K_g[n] = 1;
   );
-  function note_off(n)
+  function note_off(n, ch)
   (
-    KD[n] = 0;
-    !sus ? K_g[n] = 0;
+    !mpe || K_ch[n] == ch ? (
+      KD[n] = 0;
+      !sus ? K_g[n] = 0;
+    );
   );
   function sus_off() local(k)
   (
@@ -139,16 +156,36 @@ out_pin:Right
     memset(K_g, 0, 128);
     sus = 0;
   );
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
+  // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 ? (
+      c == 6 ? (
+        ch > 0 ? ( rp_r = v; mpe_r = rp_r; ) : mst_r = v;
+      ) : (
+        ch > 0 ? ( rp_r = floor(mpe_r) + v / 100; mpe_r = rp_r; ) : mst_r = floor(mst_r) + v / 100;
+      );
+    );
+  );
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
-    t == 0x90 && d2 > 0 ? note_on(d1) :
-    t == 0x80 || t == 0x90 ? note_off(d1) :
-    t == 0xE0 ? bend = 2 ^ (((d2 * 128 + d1) - 8192) / 8192 * 2 / 12) :
+    cur_ch = st & 0x0F;
+    mpe && cur_ch > 0 && (t == 0xE0 || t == 0xD0) ? (
+      // MPE: a member channel's bend and pressure belong to its keys
+      t == 0xE0 ? CHB[cur_ch] = (d2 * 128 + d1 - 8192) / 8192 : CHP[cur_ch] = d1 / 127;
+    ) :
+    t == 0x90 && d2 > 0 ? note_on(d1, cur_ch) :
+    t == 0x80 || t == 0x90 ? note_off(d1, cur_ch) :
+    t == 0xE0 ? bend = 2 ^ (((d2 * 128 + d1) - 8192) / 8192 * mst_r / 12) :
     t == 0xB0 ? (
       d1 == 64 ? ( d2 >= 64 ? sus = 1 : sus ? sus_off(); ) :
       d1 == 1 ? mod = d2 / 127 :
-      d1 == 123 || d1 == 120 ? all_off();
+      d1 == 123 || d1 == 120 ? all_off() :
+      mpe ? rpn(cur_ch, d1, d2);
     );
   );
 
@@ -177,6 +214,12 @@ out_pin:Right
   (
     tun_set(slider10, slider11);
     tk = 0; loop(128, K_dt[tk] = 440 * 2 ^ ((tk + tun_s(tk) - 69) / 12) / 2 / srate; tk += 1;);
+    mpe = slider12 >= 0.5;
+    mpe_sm = 1 - exp(-1000 / (5 * srate));
+    // MPE turned on or off starts from neutral channels and the default bend ranges
+    mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; );
+    mpe_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider13;
     c4 = slider1 / 100;
     c8 = slider2 / 100;
     c16 = slider3 / 100;
@@ -347,6 +390,7 @@ out_pin:Right
     K_e[k] = e;
     e > 0 ? (
       dt = K_dt[k] * bend;
+      mpe && K_ch[k] > 0 ? dt *= 2 ^ (mpe_r * CHB[K_ch[k]] / 12);
       p = K_ph[k] + dt;
       p -= floor(p);
       K_ph[k] = p;
@@ -356,7 +400,10 @@ out_pin:Right
       2 * dt < 0.45 ? y += c8 * saw(q, 2 * dt);
       q = 4 * p; q -= floor(q);
       4 * dt < 0.45 ? y += c4 * saw(q, 4 * dt);
-      s += y * e;
+      mpe ? (
+        K_pp[k] += (CHP[K_ch[k]] - K_pp[k]) * mpe_sm;
+        s += y * e * (1 + K_pp[k]);
+      ) : s += y * e;
     );
     e > 0 || K_g[k] > 0 ? ( nlo = min(nlo, k); nhi = k; );
     k += 1;
@@ -494,7 +541,7 @@ out_pin:Right
   slider5 >= 1000 ? sprintf(#se_v5, "%.2f s", slider5 / 1000) : sprintf(#se_v5, "%d ms", slider5);
   ng_knob_ctl_log(5, "RELEASE", #se_v5, 20, 5000, 900, 1) ? update();
 
-  ng_row(6);
+  ng_row(8);
   sprintf(#se_v6, "%d%%", slider6);
   ng_knob_ctl(6, "BRIGHTNESS", #se_v6, 0, 100, 55, 1, 0) ? update();
   sprintf(#se_v7, "%d%%", slider7);
@@ -504,6 +551,9 @@ out_pin:Right
   ng_knob_ctl(9, "VOLUME", #se_v9, -24, 12, -6, 0.1, 0) ? update();
   ng_select_ctl(10, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH", 0) ? update();
   ng_select_ctl(11, "ROOT", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
+  ng_select_ctl(12, "MPE", "OFF|ON", 0) ? update();
+  sprintf(#se_s13, "%d st", slider13);
+  ng_knob_ctl(13, "BEND RANGE", #se_s13, 0, 96, 48, 1, 0) ? update();
 
   ng_end();
 

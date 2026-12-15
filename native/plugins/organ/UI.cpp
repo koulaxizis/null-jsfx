@@ -22,6 +22,8 @@ static const NullKnobsUI::Control kControls[] = {
     { 12, NullKnobsUI::kSelect, "PERC VOLUME", 0, -1, false },
     { 13, NullKnobsUI::kKnob, "KEY CLICK", 0, -1, false },
     { 14, NullKnobsUI::kSelect, "VIBRATO", 0, -1, false },
+    { 23, NullKnobsUI::kSelect, "MPE", 0, -1, false },
+    { 24, NullKnobsUI::kKnob, "BEND RANGE", 0, -1, false },
     { 20, NullKnobsUI::kSelect, "VOICE", 1, -1, false },
     { 15, NullKnobsUI::kKnob, "DRIVE", 1, -1, false },
     { 16, NullKnobsUI::kSelect, "ROTARY", 1, -1, false },
@@ -46,6 +48,7 @@ static const SliderInfo* uiSliders()
     s[16].options = nullorgan::kRotShort;
     s[20].options = nullorgan::kVoiceShort;
     s[21].options = nulltuning::kTuningShort;
+    s[23].options = nullorgan::kMpeShort;
     return s;
 }
 

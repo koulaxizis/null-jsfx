@@ -22,7 +22,7 @@
 namespace nullmallets {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 13;
+static constexpr int kNumSliders = 15;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 24;
 static constexpr int NM = 6;
@@ -103,6 +103,15 @@ public:
         std::fill(pR, pR + NV * NM, 0.0);
         std::fill(KD, KD + 128, 0.0);
         sus = false; age = 0;
+        std::fill(vCh, vCh + NV, 0);
+        std::fill(vPch, vPch + NV, 0);
+        std::fill(vPr, vPr + NV, 0.0);
+        std::fill(vBf, vBf + NV, 0.0);
+        std::fill(CHB, CHB + 16, 0.0);
+        std::fill(CHP, CHP + 16, 0.0);
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        mpeWas = false; rpR = -1; mstR = 2;
         mtPh = 0;
     }
 
@@ -111,6 +120,20 @@ public:
     {
         const double* s = v - 1; // s[n] = slider n
         tun.set(s[12], s[13]);
+        mpe = s[14] >= 0.5;
+        mpeSm = 1 - std::exp(-1000 / (5 * fSr));
+        // MPE turned on or off starts from neutral channels and the default bend ranges
+        if (mpe != mpeWas)
+        {
+            std::fill(CHB, CHB + 16, 0.0);
+            std::fill(CHP, CHP + 16, 0.0);
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+            mstR = 2;
+        }
+        mpeWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[15];
         const double sr = fSr;
         model = std::max(0.0, std::min(5.0, std::floor(s[1] + 0.5)));
         mb = kModels[int(model)];
@@ -169,8 +192,11 @@ public:
     }
 
 private:
-    void vStart(int v, double n, double vel)
+    void vStart(int v, double n, double vel, int ch)
     {
+        vCh[v] = ch;
+        vPr[v] = CHP[ch];
+        vBf[v] = 1;
         const double sr = fSr;
         vNote[v] = n; vPend[v] = -1;
         vGate[v] = KD[int(n)] > 0 || sus ? 1 : 0;
@@ -214,6 +240,7 @@ private:
             {
                 double w = tpi * x;
                 w /= sr;
+                pW[b] = w;
                 t *= dsc;
                 t *= kdec;
                 const double rr = std::exp(-6.907755 / (t * sr));
@@ -237,12 +264,13 @@ private:
         vGr[v] = 1 + 0.6 * t;
     }
 
-    void noteOn(double n, double vel)
+    void noteOn(double n, double vel, int ch)
     {
+        const int c = mpe ? ch : 0;
         KD[int(n)] = 1;
         int f = -1;
         for (int v = 0; v < NV; ++v)
-            if (vPend[v] == n)
+            if (vPend[v] == n && (!mpe || vPch[v] == c))
             {
                 f = v;
                 vPvel[v] = vel;
@@ -250,7 +278,7 @@ private:
         if (f >= 0)
             return;
         for (int v = 0; v < NV; ++v)
-            if (vPend[v] < 0 && vNote[v] == n)
+            if (vPend[v] < 0 && vNote[v] == n && (!mpe || vCh[v] == c))
                 vGate[v] = 0;
         for (int v = 0; v < NV; ++v)
             if (f < 0 && vNote[v] < 0)
@@ -275,23 +303,24 @@ private:
                 }
         }
         if (vNote[f] < 0)
-            vStart(f, n, vel);
+            vStart(f, n, vel, c);
         else
         {
             vGate[f] = 0;
             vPend[f] = n;
             vPvel[f] = vel;
+            vPch[f] = c;
             age += 1;
             vAge[f] = age;
         }
     }
 
-    void noteOff(double n)
+    void noteOff(double n, int ch)
     {
         KD[int(n)] = 0;
         if (!sus)
             for (int v = 0; v < NV; ++v)
-                if (vPend[v] < 0 && vNote[v] == n)
+                if (vPend[v] < 0 && vNote[v] == n && (!mpe || vCh[v] == ch))
                     vGate[v] = 0;
     }
 
@@ -314,13 +343,45 @@ private:
         }
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0)
+        {
+            if (c == 6)
+            {
+                if (ch > 0)
+                    mpeR = rpR = v;
+                else
+                    mstR = v;
+            }
+            else if (ch > 0)
+                mpeR = rpR = std::floor(mpeR) + v / 100;
+            else
+                mstR = std::floor(mstR) + v / 100;
+        }
+    }
+
     void midiEv(double st, double d1, double d2)
     {
         const int t = int(st) & 0xF0;
-        if (t == 0x90 && d2 > 0)
-            noteOn(d1, d2);
+        const int ch = int(st) & 0x0F;
+        if (mpe && (t == 0xE0 || (t == 0xD0 && ch > 0)))
+        {
+            // MPE: the master channel's bend moves every voice, a member channel's its own
+            if (t == 0xE0)
+                CHB[ch] = (d2 * 128 + d1 - 8192) / 8192;
+            else
+                CHP[ch] = d1 / 127;
+        }
+        else if (t == 0x90 && d2 > 0)
+            noteOn(d1, d2, ch);
         else if (t == 0x80 || t == 0x90)
-            noteOff(d1);
+            noteOff(d1, ch);
         else if (t == 0xB0)
         {
             if (d1 == 64)
@@ -332,6 +393,8 @@ private:
             }
             else if (d1 == 123 || d1 == 120)
                 allOff();
+            else if (mpe)
+                rpn(ch, d1, d2);
         }
     }
 
@@ -349,6 +412,19 @@ private:
         {
             if (vNote[v] < 0)
                 continue;
+            if (mpe)
+            {
+                // MPE: the master bend and the voice's own retune its modes when they change
+                const double bf = std::pow(2.0, (mstR * CHB[0] + (vCh[v] > 0 ? mpeR * CHB[vCh[v]] : 0)) / 12);
+                if (bf != vBf[v])
+                {
+                    vBf[v] = bf;
+                    for (int k = 0, b = v * NM; k < NM; ++k, ++b)
+                        if (pE[b] > 0)
+                            pCf[b] = 2 * pR[b] * std::cos(std::min(pW[b] * bf, 0.45 * tpi));
+                }
+                vPr[v] += (CHP[vCh[v]] - vPr[v]) * mpeSm;
+            }
             double y = 0;
             double life = 0;
             int b = v * NM;
@@ -380,12 +456,14 @@ private:
             }
             y *= e;
             y *= q;
+            if (mpe)
+                y *= 1 + vPr[v];
             sl += y * vGl[v];
             sr += y * vGr[v];
             if (vPend[v] >= 0)
             {
                 if (e <= 0)
-                    vStart(v, vPend[v], vPvel[v]);
+                    vStart(v, vPend[v], vPvel[v], vPch[v]);
             }
             else if (q < 0.0001 || life < 0.00002)
                 vNote[v] = -1;
@@ -413,7 +491,13 @@ private:
     double vNote[NV] = {}, vGate[NV] = {}, vEnv[NV] = {}, vPend[NV] = {}, vPvel[NV] = {}, vAge[NV] = {};
     double vGl[NV] = {}, vGr[NV] = {}, vRel[NV] = {}, vAi[NV] = {};
     double pS1[NV * NM] = {}, pS2[NV * NM] = {}, pCf[NV * NM] = {}, pDf[NV * NM] = {}, pE[NV * NM] = {}, pR[NV * NM] = {};
-    double KD[128] = {};
+    double KD[128] = {}, pW[NV * NM] = {};
+    // MPE (4.4): each voice's channel, smoothed pressure, last bend and waiting note's channel, the
+    // channels' bend and pressure, the RPN chosen on each channel, the member and master bend ranges
+    int vCh[NV] = {}, vPch[NV] = {};
+    double vPr[NV] = {}, vBf[NV] = {}, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};
+    bool mpe = false, mpeWas = false;
+    double mpeR = 48, mpeSm = 0, rpR = -1, mstR = 2;
     bool sus = false, damp = false;
     double age = 0, mtPh = 0;
     double model = 0;

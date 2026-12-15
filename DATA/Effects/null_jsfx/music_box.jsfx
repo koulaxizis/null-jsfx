@@ -15,6 +15,8 @@ slider8:50<0,100,1>Width (%)
 slider9:0<-24,12,0.1>Volume (dB)
 slider10:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>Tuning
 slider11:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
+slider12:0<0,1,1{Off,On}>MPE
+slider13:48<0,96,1>MPE Bend Range (st)
 
 in_pin:none
 out_pin:Left
@@ -35,9 +37,18 @@ out_pin:Right
   // (10 ms more plus 10% of the delay so far, at 100%), and the governor slows, until the
   // delay passes 3 s and the box stops; 1.5 s without a note winds it up again. The tines are
   // spread by pitch over Width. Noise is exact Park-Miller.
+  // MPE (On, 4.4, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
+  // pitch bend (+-2 semitones) moves every tine; on channels 2-16 the pitch bend (MPE Bend
+  // Range) and channel pressure (up to +6 dB, 5 ms) belong to the tines last plucked from that
+  // channel. A bent mode stays below 0.45 x srate. RPN 0 (CC 101/100 = 0, then CC 6 semitones
+  // and CC 38 cents) sets the bend range: on a member channel the members' (in place of MPE
+  // Bend Range, until MPE is turned off), on channel 1 the master's.
   //
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. the wind-down queue (3 per note),
-  // 2304.. per-tine values (32 each), 3072.. the modes (4 per tine, 128 each).
+  // 2240.. the channel of each queued note, 2304.. per-tine values (32 each; 2560.. MPE:
+  // channel, smoothed pressure, last bend), 2656.. MPE channel bend and pressure (16 each),
+  // 2688.. the RPN chosen on each channel (MSB, LSB), 3072.. the modes (4 per tine, 128 each;
+  // 3840.. their unbent frequency).
   // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
@@ -71,6 +82,8 @@ out_pin:Right
   WQ = 2048;
   v_note = 2304; v_f = 2336; v_buzz = 2368; v_bph = 2400; v_gl = 2432; v_gr = 2464; v_dmp = 2496; v_lf = 2528;
   p_s1 = 3072; p_s2 = 3200; p_cf = 3328; p_df = 3456; p_e = 3584; p_r = 3712;
+  WQC = 2240; v_ch = 2560; v_pr = 2592; v_bf = 2624; CHB = 2656; CHP = 2672; RPM = 2688; RPL = 2704;
+  p_w = 3840;
   tpi = 2 * $pi;
 
   // one Park-Miller step (x * 16807 mod 2^31 - 1, exact in doubles)
@@ -106,7 +119,7 @@ out_pin:Right
   );
 
   // pluck the tine for note n at velocity vel
-  function strike(n, vel) local(v, f, ba, ring, oc, vn, g, k, b, fr, t, rr, w, a)
+  function strike(n, vel, ch) local(v, f, ba, ring, oc, vn, g, k, b, fr, t, rr, w, a)
   (
     f = -1;
     v = 0;
@@ -133,6 +146,7 @@ out_pin:Right
     );
     v_note[v] = n;
     v_dmp[v] = 0;
+    v_ch[v] = ch; v_pr[v] = CHP[ch]; v_bf[v] = 1;
     f = 440 * 2 ^ ((n + tun_s(n) - 69) / 12);
     v_f[v] = f;
     oc = (n - 72) / 12;
@@ -147,6 +161,7 @@ out_pin:Right
         t = min(t, 30);
         rr = exp(-6.907755 / (t * srate));
         w = tpi * fr / srate;
+        p_w[b] = w;
         a = (k == 0 ? 1 : k == 1 ? 0.32 : k == 2 ? 0.12 : 0.05) * bri ^ k * g * (1 + 0.15 * k * vn);
         p_cf[b] = 2 * rr * cos(w);
         p_df[b] = rr * rr;
@@ -167,11 +182,12 @@ out_pin:Right
   );
 
   // a key: at once, or later as the spring runs down
-  function key(n, vel)
+  function key(n, vel, ch)
   (
     wd_amt > 0 ? (
       !wd_dead ? (
-        wd_d < 0.5 ? strike(n, vel) : wq_n < 64 ? (
+        wd_d < 0.5 ? strike(n, vel, ch) : wq_n < 64 ? (
+          WQC[wq_n] = ch;
           WQ[wq_n * 3] = cnt + wd_d;
           WQ[wq_n * 3 + 1] = n;
           WQ[wq_n * 3 + 2] = vel;
@@ -180,7 +196,7 @@ out_pin:Right
         wd_d = wd_d * (1 + 0.1 * wd_amt) + 0.01 * wd_amt * srate;
         wd_d > 3 * srate ? wd_dead = 1;
       );
-    ) : strike(n, vel);
+    ) : strike(n, vel, ch);
     wd_idle = 0;
   );
 
@@ -192,17 +208,41 @@ out_pin:Right
     wd_d = 0; wd_dead = 0;
   );
 
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
+  // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 ? (
+      c == 6 ? (
+        ch > 0 ? ( rp_r = v; mpe_r = rp_r; ) : mst_r = v;
+      ) : (
+        ch > 0 ? ( rp_r = floor(mpe_r) + v / 100; mpe_r = rp_r; ) : mst_r = floor(mst_r) + v / 100;
+      );
+    );
+  );
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
-    t == 0x90 && d2 > 0 ? key(d1, d2) :
-    t == 0xB0 && (d1 == 123 || d1 == 120) ? all_off();
+    cur_ch = st & 0x0F;
+    mpe && (t == 0xE0 || (t == 0xD0 && cur_ch > 0)) ? (
+      // MPE: the master channel's bend moves every tine, a member channel's bend and pressure
+      // its own tines
+      t == 0xE0 ? CHB[cur_ch] = (d2 * 128 + d1 - 8192) / 8192 : CHP[cur_ch] = d1 / 127;
+    ) :
+    t == 0x90 && d2 > 0 ? key(d1, d2, mpe ? cur_ch : 0) :
+    t == 0xB0 && (d1 == 123 || d1 == 120) ? all_off() :
+    t == 0xB0 && mpe ? rpn(cur_ch, d1, d2);
   );
 
   v = 0;
   loop(NV, v_note[v] = -1; v_buzz[v] = 0; v_bph[v] = 0; v_dmp[v] = 0; v_lf[v] = 0; v += 1;);
   memset(p_s1, 0, NV * NM); memset(p_s2, 0, NV * NM); memset(p_e, 0, NV * NM);
   wq_n = 0; wd_d = 0; wd_dead = 0; wd_idle = 0; cnt = 0;
+  memset(v_ch, 0, 160);
+  memset(RPM, 127, 32);
+  cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
   st_idle = 1000000000;
   ck = 0; gov = 0; wh_g = 0;
   seed_c = 12345; seed_w = 67890;
@@ -219,6 +259,12 @@ out_pin:Right
 
 @slider
   tun_set(slider10, slider11);
+  mpe = slider12 >= 0.5;
+  mpe_sm = 1 - exp(-1000 / (5 * srate));
+  // MPE turned on or off starts from neutral channels and the default bend ranges
+  mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; );
+  mpe_was = mpe;
+  mpe_r = rp_r >= 0 ? rp_r : slider13;
   dsc = slider1 / 100;
   bri = 2 ^ ((slider2 - 50) / 50);
   body = slider3 / 100;
@@ -260,8 +306,9 @@ out_pin:Right
     q = 0;
     while (q < wq_n) (
       WQ[q * 3] <= cnt ? (
-        strike(WQ[q * 3 + 1], WQ[q * 3 + 2]);
+        strike(WQ[q * 3 + 1], WQ[q * 3 + 2], WQC[q]);
         wq_n -= 1;
+        WQC[q] = WQC[wq_n];
         WQ[q * 3] = WQ[wq_n * 3];
         WQ[q * 3 + 1] = WQ[wq_n * 3 + 1];
         WQ[q * 3 + 2] = WQ[wq_n * 3 + 2];
@@ -278,6 +325,16 @@ out_pin:Right
   v = 0;
   loop(NV,
     v_note[v] >= 0 ? (
+      mpe ? (
+        // MPE: the master bend and the tine's own retune its modes when they change
+        bf = 2 ^ ((mst_r * CHB[0] + (v_ch[v] > 0 ? mpe_r * CHB[v_ch[v]] : 0)) / 12);
+        bf != v_bf[v] ? (
+          v_bf[v] = bf;
+          b = v * NM;
+          loop(NM, p_e[b] > 0 ? p_cf[b] = 2 * p_r[b] * cos(min(p_w[b] * bf, 0.45 * tpi)); b += 1;);
+        );
+        v_pr[v] += (CHP[v_ch[v]] - v_pr[v]) * mpe_sm;
+      );
       y = 0;
       life = 0;
       b = v * NM;
@@ -297,12 +354,13 @@ out_pin:Right
         b += 1;
       );
       v_buzz[v] > 0.0001 ? (
-        v_bph[v] += 2 * v_f[v] / srate;
+        mpe ? v_bph[v] += 2 * v_f[v] * v_bf[v] / srate : v_bph[v] += 2 * v_f[v] / srate;
         v_bph[v] -= floor(v_bph[v]);
         y += v_buzz[v] * 0.25 * (v_bph[v] < 0.5 ? 1 : -1) * abs(p_s1[v * NM]);
         v_buzz[v] *= bz_c;
       );
       v_lf[v] = life;
+      mpe ? y *= 1 + v_pr[v];
       sl += y * v_gl[v];
       sr += y * v_gr[v];
       life < 0.00002 ? (

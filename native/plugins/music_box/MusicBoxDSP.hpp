@@ -24,7 +24,7 @@
 namespace nullmusicbox {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 11;
+static constexpr int kNumSliders = 13;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 32;
 static constexpr int NM = 4;
@@ -95,6 +95,14 @@ public:
         std::fill(pDf, pDf + NV * NM, 0.0);
         std::fill(pR, pR + NV * NM, 0.0);
         wqN = 0; wdD = 0; wdDead = false; wdIdle = 0; cnt = 0;
+        std::fill(vCh, vCh + NV, 0);
+        std::fill(vPr, vPr + NV, 0.0);
+        std::fill(vBf, vBf + NV, 0.0);
+        std::fill(CHB, CHB + 16, 0.0);
+        std::fill(CHP, CHP + 16, 0.0);
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        mpeWas = false; rpR = -1; mstR = 2;
         stIdle = 1000000000;
         ck = 0; gov = 0; whG = 0;
         seedC = 12345; seedW = 67890;
@@ -117,6 +125,20 @@ public:
     {
         const double* s = v - 1; // s[n] = slider n
         tun.set(s[10], s[11]);
+        mpe = s[12] >= 0.5;
+        mpeSm = 1 - std::exp(-1000 / (5 * fSr));
+        // MPE turned on or off starts from neutral channels and the default bend ranges
+        if (mpe != mpeWas)
+        {
+            std::fill(CHB, CHB + 16, 0.0);
+            std::fill(CHP, CHP + 16, 0.0);
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+            mstR = 2;
+        }
+        mpeWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[13];
         const double sr = fSr;
         dsc = s[1] / 100;
         bri = std::pow(2.0, (s[2] - 50) / 50);
@@ -176,7 +198,7 @@ public:
     double spring() const { return wdDead ? -1.0 : 1.0 - std::min(1.0, wdD / (3 * fSr)); }
 
 private:
-    void strike(double n, double vel)
+    void strike(double n, double vel, int ch)
     {
         const double sr = fSr;
         int f = -1;
@@ -212,6 +234,9 @@ private:
         }
         vNote[v] = n;
         vDmp[v] = 0;
+        vCh[v] = ch;
+        vPr[v] = CHP[ch];
+        vBf[v] = 1;
         const double fq = 440 * std::pow(2.0, (n + tun.semis(n) - 69) / 12);
         vF[v] = fq;
         const double oc = (n - 72) / 12;
@@ -226,6 +251,7 @@ private:
                 t = std::min(t, 30.0);
                 const double rr = std::exp(-6.907755 / (t * sr));
                 const double w = tpi * (fr / sr);
+                pW[b] = w;
                 const double a = kLevel[k] * std::pow(bri, double(k)) * g * (1 + 0.15 * k * vn);
                 pCf[b] = 2 * rr * std::cos(w);
                 pDf[b] = rr * rr;
@@ -245,16 +271,17 @@ private:
         stIdle = 0;
     }
 
-    void key(double n, double vel)
+    void key(double n, double vel, int ch)
     {
         if (wdAmt > 0)
         {
             if (!wdDead)
             {
                 if (wdD < 0.5)
-                    strike(n, vel);
+                    strike(n, vel, ch);
                 else if (wqN < kQueue)
                 {
+                    wqc[wqN] = ch;
                     wq[wqN][0] = cnt + wdD;
                     wq[wqN][1] = n;
                     wq[wqN][2] = vel;
@@ -266,7 +293,7 @@ private:
             }
         }
         else
-            strike(n, vel);
+            strike(n, vel, ch);
         wdIdle = 0;
     }
 
@@ -280,13 +307,47 @@ private:
         wdDead = false;
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0)
+        {
+            if (c == 6)
+            {
+                if (ch > 0)
+                    mpeR = rpR = v;
+                else
+                    mstR = v;
+            }
+            else if (ch > 0)
+                mpeR = rpR = std::floor(mpeR) + v / 100;
+            else
+                mstR = std::floor(mstR) + v / 100;
+        }
+    }
+
     void midiEv(double st, double d1, double d2)
     {
         const int t = int(st) & 0xF0;
-        if (t == 0x90 && d2 > 0)
-            key(d1, d2);
+        const int ch = int(st) & 0x0F;
+        if (mpe && (t == 0xE0 || (t == 0xD0 && ch > 0)))
+        {
+            // MPE: the master channel's bend moves every tine, a member channel's its own
+            if (t == 0xE0)
+                CHB[ch] = (d2 * 128 + d1 - 8192) / 8192;
+            else
+                CHP[ch] = d1 / 127;
+        }
+        else if (t == 0x90 && d2 > 0)
+            key(d1, d2, mpe ? ch : 0);
         else if (t == 0xB0 && (d1 == 123 || d1 == 120))
             allOff();
+        else if (t == 0xB0 && mpe)
+            rpn(ch, d1, d2);
     }
 
     void sample(double& outL, double& outR)
@@ -306,8 +367,9 @@ private:
             {
                 if (wq[q][0] <= cnt)
                 {
-                    strike(wq[q][1], wq[q][2]);
+                    strike(wq[q][1], wq[q][2], wqc[q]);
                     wqN -= 1;
+                    wqc[q] = wqc[wqN];
                     wq[q][0] = wq[wqN][0];
                     wq[q][1] = wq[wqN][1];
                     wq[q][2] = wq[wqN][2];
@@ -330,6 +392,19 @@ private:
         {
             if (vNote[v] < 0)
                 continue;
+            if (mpe)
+            {
+                // MPE: the master bend and the tine's own retune its modes when they change
+                const double bf = std::pow(2.0, (mstR * CHB[0] + (vCh[v] > 0 ? mpeR * CHB[vCh[v]] : 0)) / 12);
+                if (bf != vBf[v])
+                {
+                    vBf[v] = bf;
+                    for (int k = 0, b = v * NM; k < NM; ++k, ++b)
+                        if (pE[b] > 0)
+                            pCf[b] = 2 * pR[b] * std::cos(std::min(pW[b] * bf, 0.45 * tpi));
+                }
+                vPr[v] += (CHP[vCh[v]] - vPr[v]) * mpeSm;
+            }
             double y = 0;
             double life = 0;
             for (int k = 0, b = v * NM; k < NM; ++k, ++b)
@@ -352,12 +427,17 @@ private:
             }
             if (vBuzz[v] > 0.0001)
             {
-                vBph[v] += 2 * (vF[v] / sr);
+                if (mpe)
+                    vBph[v] += 2 * vF[v] * vBf[v] / sr;
+                else
+                    vBph[v] += 2 * (vF[v] / sr);
                 vBph[v] -= std::floor(vBph[v]);
                 y += vBuzz[v] * 0.25 * (vBph[v] < 0.5 ? 1 : -1) * std::fabs(pS1[v * NM]);
                 vBuzz[v] *= bzC;
             }
             vLf[v] = life;
+            if (mpe)
+                y *= 1 + vPr[v];
             sl += y * vGl[v];
             sR += y * vGr[v];
             if (life < 0.00002)
@@ -392,7 +472,13 @@ private:
     nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double vNote[NV] = {}, vF[NV] = {}, vBuzz[NV] = {}, vBph[NV] = {}, vGl[NV] = {}, vGr[NV] = {}, vDmp[NV] = {}, vLf[NV] = {};
     double pS1[NV * NM] = {}, pS2[NV * NM] = {}, pCf[NV * NM] = {}, pDf[NV * NM] = {}, pE[NV * NM] = {}, pR[NV * NM] = {};
-    double wq[kQueue][3] = {};
+    double wq[kQueue][3] = {}, pW[NV * NM] = {};
+    // MPE (4.4): each voice's channel, smoothed pressure, last bend, each queued note's channel, the
+    // channels' bend and pressure, the RPN chosen on each channel, the member and master bend ranges
+    int vCh[NV] = {}, wqc[kQueue] = {};
+    double vPr[NV] = {}, vBf[NV] = {}, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};
+    bool mpe = false, mpeWas = false;
+    double mpeR = 48, mpeSm = 0, rpR = -1, mstR = 2;
     int wqN = 0;
     double wdD = 0, wdIdle = 0, cnt = 0, stIdle = 0;
     bool wdDead = false;

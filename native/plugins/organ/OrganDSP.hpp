@@ -24,7 +24,7 @@
 namespace nullorgan {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 23;
+static constexpr int kNumSliders = 25;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 16;
 
@@ -49,7 +49,13 @@ public:
             VN[v] = -1; VG[v] = 0; VE[v] = 0; VPEND[v] = -1;
             VPH[v] = VDT[v] = VPE[v] = VPK[v] = VCE[v] = VAGE[v] = VKP[v] = VPP[v] = 0;
             VKM[v] = 0;
+            VCH[v] = 0; VPR[v] = 0; VPCH[v] = 0;
         }
+        std::fill(CHB, CHB + 16, 0.0);
+        std::fill(CHP, CHP + 16, 0.0);
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        mpeWas = false; rpR = -1; mstR = 2;
         std::fill(KE, KE + NV * 9, 0.0);
         std::fill(H, H + 17, 0.0);
         std::fill(KD, KD + 128, 0.0);
@@ -74,6 +80,20 @@ public:
     {
         const double* s = v - 1; // s[n] = slider n
         tun.set(s[22], s[23]);
+        mpe = s[24] >= 0.5;
+        mpeSm = 1 - std::exp(-1000 / (5 * fSr));
+        // MPE turned on or off starts from neutral channels and the default bend ranges
+        if (mpe != mpeWas)
+        {
+            std::fill(CHB, CHB + 16, 0.0);
+            std::fill(CHP, CHP + 16, 0.0);
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+            mstR = 2;
+        }
+        mpeWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[25];
         const double sr = fSr;
         for (int d = 0; d < 9; ++d)
         {
@@ -213,8 +233,10 @@ private:
         VKM[v] = km;
     }
 
-    void vStart(int v, double n, double perc)
+    void vStart(int v, double n, double perc, int ch)
     {
+        VCH[v] = ch;
+        VPR[v] = CHP[ch];
         VN[v] = n; VG[v] = 1; VPEND[v] = -1;
         VE[v] = 0; VPH[v] = 0;
         VDT[v] = 440 * (std::pow(2.0, (n + tun.semis(n) - 81) / 12) / fSr);
@@ -225,8 +247,9 @@ private:
         vkeys(v);
     }
 
-    void noteOn(double n)
+    void noteOn(double n, int ch)
     {
+        const int c = mpe ? ch : 0;
         const int ni = int(n);
         const double perc = kdN == 0 ? 1 : 0;
         if (KD[ni] == 0)
@@ -234,7 +257,7 @@ private:
         KD[ni] = 1;
         int f = -1;
         for (int v = 0; v < NV; ++v)
-            if (f < 0 && ((VPEND[v] < 0 && VN[v] == n) || VPEND[v] == n))
+            if (f < 0 && ((VPEND[v] < 0 && VN[v] == n && (!mpe || VCH[v] == c)) || (VPEND[v] == n && (!mpe || VPCH[v] == c))))
                 f = v;
         if (f >= 0)
         {
@@ -264,16 +287,17 @@ private:
                     ba = VAGE[v];
                 }
         if (VN[f] < 0 || VE[f] <= 0)
-            vStart(f, n, perc);
+            vStart(f, n, perc, c);
         else
         {
             VG[f] = 0;
             VPEND[f] = n;
             VPP[f] = perc;
+            VPCH[f] = c;
         }
     }
 
-    void noteOff(double n)
+    void noteOff(double n, int ch)
     {
         const int ni = int(n);
         if (KD[ni] > 0)
@@ -283,13 +307,13 @@ private:
         }
         for (int v = 0; v < NV; ++v)
         {
-            if (VPEND[v] < 0 && VN[v] == n && VG[v] > 0)
+            if (VPEND[v] < 0 && VN[v] == n && VG[v] > 0 && (!mpe || VCH[v] == ch))
             {
                 VG[v] = 0;
                 if (!pipe)
                     VCE[v] = 0.5;
             }
-            if (VPEND[v] == n)
+            if (VPEND[v] == n && (!mpe || VPCH[v] == ch))
                 VPEND[v] = -1;
         }
     }
@@ -315,13 +339,45 @@ private:
         drumTarget = m == 2 ? 5.8 : m == 1 ? 0.7 : 0;
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0)
+        {
+            if (c == 6)
+            {
+                if (ch > 0)
+                    mpeR = rpR = v;
+                else
+                    mstR = v;
+            }
+            else if (ch > 0)
+                mpeR = rpR = std::floor(mpeR) + v / 100;
+            else
+                mstR = std::floor(mstR) + v / 100;
+        }
+    }
+
     void midiEv(double st, double d1, double d2)
     {
         const int t = int(st) & 0xF0;
-        if (t == 0x90 && d2 > 0)
-            noteOn(d1);
+        const int ch = int(st) & 0x0F;
+        if (mpe && (t == 0xE0 || (t == 0xD0 && ch > 0)))
+        {
+            // MPE: the master channel's bend moves every voice, a member channel's its own
+            if (t == 0xE0)
+                CHB[ch] = (d2 * 128 + d1 - 8192) / 8192;
+            else
+                CHP[ch] = d1 / 127;
+        }
+        else if (t == 0x90 && d2 > 0)
+            noteOn(d1, ch);
         else if (t == 0x80 || t == 0x90)
-            noteOff(d1);
+            noteOff(d1, ch);
         else if (t == 0xB0)
         {
             if (d1 == 11)
@@ -333,6 +389,8 @@ private:
             }
             else if (d1 == 123 || d1 == 120)
                 allOff();
+            else if (mpe)
+                rpn(ch, d1, d2);
         }
     }
 
@@ -363,7 +421,14 @@ private:
         {
             if (VN[v] < 0)
                 continue;
-            double ph = VPH[v] + VDT[v];
+            double dt = VDT[v];
+            if (mpe)
+            {
+                // MPE: the master bend and the voice's own, kept below 0.45 x srate
+                dt *= std::min(std::pow(2.0, (mstR * CHB[0] + (VCH[v] > 0 ? mpeR * CHB[VCH[v]] : 0)) / 12), 0.45 / (VDT[v] * VKM[v]));
+                VPR[v] += (CHP[VCH[v]] - VPR[v]) * mpeSm;
+            }
+            double ph = VPH[v] + dt;
             ph -= std::floor(ph);
             VPH[v] = ph;
             const double a = 2 * kPi * ph;
@@ -396,7 +461,10 @@ private:
                 if (VPE[v] < 0.000000000000001)
                     VPE[v] = 0;
             }
-            sum += y * VE[v];
+            if (mpe)
+                sum += y * VE[v] * (1 + VPR[v]);
+            else
+                sum += y * VE[v];
             csum += VCE[v];
             VCE[v] *= cC;
             if (VCE[v] < 0.000000000000001)
@@ -408,7 +476,7 @@ private:
             if (VG[v] <= 0 && VE[v] <= 0)
             {
                 if (VPEND[v] >= 0)
-                    vStart(v, VPEND[v], VPP[v]);
+                    vStart(v, VPEND[v], VPP[v], VPCH[v]);
                 else
                     VN[v] = -1;
             }
@@ -498,6 +566,12 @@ private:
     double VAGE[NV] = {}, VKM[NV] = {}, VPEND[NV] = {}, VKP[NV] = {}, VPP[NV] = {};
     double KE[NV * 9] = {}, H[17] = {}, DG[9] = {}, KD[128] = {}, PG[NV * 17] = {};
     double kdN = 0, age = 0, exT = 1;
+    // MPE (4.4): each voice's channel, smoothed pressure and waiting note's channel, the channels'
+    // bend and pressure, the RPN chosen on each channel, the member and master bend ranges
+    int VCH[NV] = {}, VPCH[NV] = {};
+    double VPR[NV] = {}, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};
+    bool mpe = false, mpeWas = false;
+    double mpeR = 48, mpeSm = 0, rpR = -1, mstR = 2;
     bool wheel = false, percOn = false, pipe = false;
     double percK = 6, pC = 0, percG = 1, click = 0, cC = 0, vib = 0, vibD = 0, lfoDt = 0;
     double drive = 1, drvN = 1, rotMode = 1, acc = 1, hornC = 0, drumC = 0, bal = 0.5, hornG = 1, drumG = 1, vol = 1;

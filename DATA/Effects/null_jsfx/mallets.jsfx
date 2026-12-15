@@ -17,6 +17,8 @@ slider10:50<0,100,1>Width (%)
 slider11:0<-24,12,0.1>Volume (dB)
 slider12:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>Tuning
 slider13:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
+slider14:0<0,1,1{Off,On}>MPE
+slider15:48<0,96,1>MPE Bend Range (st)
 
 in_pin:none
 out_pin:Left
@@ -37,9 +39,19 @@ out_pin:Right
   // keeps ringing; a 25th voice takes the oldest released one after a 2 ms fade. Motor is the
   // vibraphone's rotating discs, a level tremolo at that rate (0 = off). The voices are spread
   // by pitch over Width. All notes off (CC 123/120) releases every key.
+  // MPE (On, 4.4, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
+  // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
+  // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
+  // note-off ends only its own channel's voice. RPN 0 (CC 101/100 = 0, then CC 6 semitones and
+  // CC 38 cents) sets the bend range: on a member channel the members' (in place of MPE Bend
+  // Range, until MPE is turned off), on channel 1 the master's.
+  // A bent mode stays below 0.45 x srate.
   //
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. keys down, 2304.. per-voice
-  // values (32 each), 3072.. the modes (6 per voice, 144 each), 4096.. the models.
+  // values (32 each; 2624.. MPE: channel, smoothed pressure, last bend, waiting note's channel),
+  // 2752.. MPE channel bend and pressure (16 each), 2784.. the RPN chosen on each channel (MSB,
+  // LSB), 3072.. the modes (6 per voice, 144 each; 3936.. their unbent frequency), 4096.. the
+  // models.
   // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
@@ -73,6 +85,8 @@ out_pin:Right
   KD = 2048;
   v_note = 2304; v_gate = 2336; v_env = 2368; v_pend = 2400; v_pvel = 2432; v_age = 2464;
   v_gl = 2496; v_gr = 2528; v_rel = 2560; v_ai = 2592;
+  v_ch = 2624; v_pr = 2656; v_bf = 2688; v_pch = 2720; CHB = 2752; CHP = 2768; RPM = 2784; RPL = 2800;
+  p_w = 3936;
   p_s1 = 3072; p_s2 = 3216; p_cf = 3360; p_df = 3504; p_e = 3648; p_r = 3792;
   MT = 4096;
   tpi = 2 * $pi;
@@ -104,8 +118,9 @@ out_pin:Right
   // Timpani
   mrow(1, 1.5, 1.98, 2.44, 2.94, 0.63); mrow(1, 0.5, 0.35, 0.2, 0.12, 0.6); mrow(2.2, 1.5, 1.2, 0.9, 0.7, 0.15); mend(0.55, 0.7, 1);
 
-  function v_start(v, n, vel) local(f, oc, kdec, vn, g, h, tc, x, w0, b, k, r, a, t, w, rr)
+  function v_start(v, n, vel, ch) local(f, oc, kdec, vn, g, h, tc, x, w0, b, k, r, a, t, w, rr)
   (
+    v_ch[v] = ch; v_pr[v] = CHP[ch]; v_bf[v] = 1;
     v_note[v] = n; v_pend[v] = -1;
     v_gate[v] = KD[n] > 0 || sus ? 1 : 0;
     v_env[v] = 0;
@@ -143,6 +158,7 @@ out_pin:Right
       r > 0 && a > 0 && x < 0.45 * srate ? (
         w = tpi * x;
         w /= srate;
+        p_w[b] = w;
         t *= dsc;
         t *= kdec;
         rr = exp(-6.907755 / (t * srate));
@@ -166,20 +182,21 @@ out_pin:Right
     v_gr[v] = 1 + 0.6 * t;
   );
 
-  function note_on(n, vel) local(v, f, ba)
+  function note_on(n, vel, ch) local(v, f, ba, c)
   (
+    c = mpe ? ch : 0;
     KD[n] = 1;
     f = -1;
     v = 0;
     loop(NV,
       // the same key waiting for its voice: a new velocity only
-      v_pend[v] == n ? ( f = v; v_pvel[v] = vel; );
+      v_pend[v] == n && (!mpe || v_pch[v] == c) ? ( f = v; v_pvel[v] = vel; );
       v += 1;
     );
     f < 0 ? (
       // the same key still held lets go of its voice, which keeps ringing (or damps)
       v = 0;
-      loop(NV, v_pend[v] < 0 && v_note[v] == n ? v_gate[v] = 0; v += 1;);
+      loop(NV, v_pend[v] < 0 && v_note[v] == n && (!mpe || v_ch[v] == c) ? v_gate[v] = 0; v += 1;);
       // a free voice, else the oldest released one, else the oldest
       v = 0;
       loop(NV, f < 0 && v_note[v] < 0 ? f = v; v += 1;);
@@ -198,22 +215,23 @@ out_pin:Right
           v += 1;
         );
       );
-      v_note[f] < 0 ? v_start(f, n, vel) : (
+      v_note[f] < 0 ? v_start(f, n, vel, c) : (
         // fade the old note out first
         v_gate[f] = 0;
         v_pend[f] = n;
         v_pvel[f] = vel;
+        v_pch[f] = c;
         age += 1;
         v_age[f] = age;
       );
     );
   );
-  function note_off(n) local(v)
+  function note_off(n, ch) local(v)
   (
     KD[n] = 0;
     !sus ? (
       v = 0;
-      loop(NV, v_pend[v] < 0 && v_note[v] == n ? v_gate[v] = 0; v += 1;);
+      loop(NV, v_pend[v] < 0 && v_note[v] == n && (!mpe || v_ch[v] == ch) ? v_gate[v] = 0; v += 1;);
     );
   );
   function sus_off() local(v)
@@ -229,14 +247,35 @@ out_pin:Right
     v = 0;
     loop(NV, v_gate[v] = 0; v_rel[v] = min(v_rel[v], 0.999); v += 1;);
   );
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
+  // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 ? (
+      c == 6 ? (
+        ch > 0 ? ( rp_r = v; mpe_r = rp_r; ) : mst_r = v;
+      ) : (
+        ch > 0 ? ( rp_r = floor(mpe_r) + v / 100; mpe_r = rp_r; ) : mst_r = floor(mst_r) + v / 100;
+      );
+    );
+  );
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
-    t == 0x90 && d2 > 0 ? note_on(d1, d2) :
-    t == 0x80 || t == 0x90 ? note_off(d1) :
+    cur_ch = st & 0x0F;
+    mpe && (t == 0xE0 || (t == 0xD0 && cur_ch > 0)) ? (
+      // MPE: the master channel's bend moves every voice, a member channel's bend and pressure
+      // its own voices
+      t == 0xE0 ? CHB[cur_ch] = (d2 * 128 + d1 - 8192) / 8192 : CHP[cur_ch] = d1 / 127;
+    ) :
+    t == 0x90 && d2 > 0 ? note_on(d1, d2, cur_ch) :
+    t == 0x80 || t == 0x90 ? note_off(d1, cur_ch) :
     t == 0xB0 ? (
       d1 == 64 ? ( d2 >= 64 ? sus = 1 : sus ? sus_off(); ) :
-      d1 == 123 || d1 == 120 ? all_off();
+      d1 == 123 || d1 == 120 ? all_off() :
+      mpe ? rpn(cur_ch, d1, d2);
     );
   );
 
@@ -244,11 +283,20 @@ out_pin:Right
   loop(NV, v_note[v] = -1; v_gate[v] = 0; v_env[v] = 0; v_pend[v] = -1; v_rel[v] = 1; v += 1;);
   memset(KD, 0, 128);
   sus = 0; age = 0;
+  memset(v_ch, 0, 192);
+  memset(RPM, 127, 32);
+  cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
   mt_ph = 0;
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
   tun_set(slider12, slider13);
+  mpe = slider14 >= 0.5;
+  mpe_sm = 1 - exp(-1000 / (5 * srate));
+  // MPE turned on or off starts from neutral channels and the default bend ranges
+  mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; );
+  mpe_was = mpe;
+  mpe_r = rp_r >= 0 ? rp_r : slider15;
   model = max(0, min(5, floor(slider1 + 0.5)));
   mb = MT + model * 24;
   m_gain = mb[18]; m_kt = mb[19]; m_res = mb[20];
@@ -294,6 +342,16 @@ out_pin:Right
   v = 0;
   loop(NV,
     v_note[v] >= 0 ? (
+      mpe ? (
+        // MPE: the master bend and the voice's own retune its modes when they change
+        bf = 2 ^ ((mst_r * CHB[0] + (v_ch[v] > 0 ? mpe_r * CHB[v_ch[v]] : 0)) / 12);
+        bf != v_bf[v] ? (
+          v_bf[v] = bf;
+          b = v * NM;
+          loop(NM, p_e[b] > 0 ? p_cf[b] = 2 * p_r[b] * cos(min(p_w[b] * bf, 0.45 * tpi)); b += 1;);
+        );
+        v_pr[v] += (CHP[v_ch[v]] - v_pr[v]) * mpe_sm;
+      );
       y = 0;
       life = 0;
       b = v * NM;
@@ -316,10 +374,11 @@ out_pin:Right
       (damp && v_gate[v] <= 0) || q < 1 ? ( q *= r_c; v_rel[v] = q; );
       y *= e;
       y *= q;
+      mpe ? y *= 1 + v_pr[v];
       sl += y * v_gl[v];
       sr += y * v_gr[v];
       v_pend[v] >= 0 ? (
-        e <= 0 ? v_start(v, v_pend[v], v_pvel[v]);
+        e <= 0 ? v_start(v, v_pend[v], v_pvel[v], v_pch[v]);
       ) : (
         q < 0.0001 || life < 0.00002 ? v_note[v] = -1;
       );
