@@ -18,10 +18,12 @@
 #include <cmath>
 #include <cstdint>
 
+#include "NullTuning.hpp"
+
 namespace nullbass {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 19;
+static constexpr int kNumSliders = 21;
 static constexpr int kMaxEvents = 512;
 static constexpr int kNumPhrases = 8;
 
@@ -125,6 +127,7 @@ public:
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[20], s[21]);
         const double sr = fSr;
         osc = std::floor(s[1] + 0.5);
         oct = std::floor(s[2] + 0.5);
@@ -308,10 +311,10 @@ private:
             vGc = gc;
         else
         {
-            vCur = n;
+            vCur = n + tun.semis(n);
             vGc = 1;
         }
-        vTgt = n;
+        vTgt = n + tun.semis(n);
         vHas = true;
         if (retrig || vStage == 0 || vStage == 3)
         {
@@ -441,7 +444,7 @@ private:
             }
             else if (phOn)
             {
-                vTgt = n + phIval;
+                vTgt = n + phIval + tun.semis(n + phIval);
                 vGc = glC;
             }
         }
@@ -475,7 +478,7 @@ private:
                 phRoot = HS[hn - 1];
                 if (phOn)
                 {
-                    vTgt = phRoot + phIval;
+                    vTgt = phRoot + phIval + tun.semis(phRoot + phIval);
                     vGc = glC;
                 }
             }
@@ -511,6 +514,7 @@ private:
     }
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double PN[(kNumPhrases + 1) * 16] = {}, PA[(kNumPhrases + 1) * 16] = {}, PS[(kNumPhrases + 1) * 16] = {}, PG[kNumPhrases + 1] = {};
 
     // @slider

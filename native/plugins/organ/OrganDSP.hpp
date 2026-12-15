@@ -19,10 +19,12 @@
 #include <cstdint>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullorgan {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 21;
+static constexpr int kNumSliders = 23;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 16;
 
@@ -71,6 +73,7 @@ public:
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[22], s[23]);
         const double sr = fSr;
         for (int d = 0; d < 9; ++d)
         {
@@ -158,7 +161,7 @@ private:
 
     void vkeys(int v)
     {
-        const double f0 = 440 * std::pow(2.0, (VN[v] - 81) / 12);
+        const double f0 = 440 * std::pow(2.0, (VN[v] + tun.semis(VN[v]) - 81) / 12);
         double km = 1;
         for (int d = 0; d < 9; ++d)
         {
@@ -214,7 +217,7 @@ private:
     {
         VN[v] = n; VG[v] = 1; VPEND[v] = -1;
         VE[v] = 0; VPH[v] = 0;
-        VDT[v] = 440 * (std::pow(2.0, (n - 81) / 12) / fSr);
+        VDT[v] = 440 * (std::pow(2.0, (n + tun.semis(n) - 81) / 12) / fSr);
         VPK[v] = perc; VPE[v] = 1;
         VCE[v] = 1;
         age += 1;
@@ -490,6 +493,7 @@ private:
     static constexpr double kHK[9] = { 1, 3, 2, 4, 6, 8, 10, 12, 16 };
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double VE[NV] = {}, VPH[NV] = {}, VDT[NV] = {}, VPE[NV] = {}, VPK[NV] = {}, VCE[NV] = {};
     double VAGE[NV] = {}, VKM[NV] = {}, VPEND[NV] = {}, VKP[NV] = {}, VPP[NV] = {};
     double KE[NV * 9] = {}, H[17] = {}, DG[9] = {}, KD[128] = {}, PG[NV * 17] = {};

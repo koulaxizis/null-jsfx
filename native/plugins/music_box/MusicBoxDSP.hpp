@@ -19,10 +19,12 @@
 #include <cmath>
 #include <cstdint>
 
+#include "NullTuning.hpp"
+
 namespace nullmusicbox {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 9;
+static constexpr int kNumSliders = 11;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 32;
 static constexpr int NM = 4;
@@ -114,6 +116,7 @@ public:
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[10], s[11]);
         const double sr = fSr;
         dsc = s[1] / 100;
         bri = std::pow(2.0, (s[2] - 50) / 50);
@@ -209,7 +212,7 @@ private:
         }
         vNote[v] = n;
         vDmp[v] = 0;
-        const double fq = 440 * std::pow(2.0, (n - 69) / 12);
+        const double fq = 440 * std::pow(2.0, (n + tun.semis(n) - 69) / 12);
         vF[v] = fq;
         const double oc = (n - 72) / 12;
         const double vn = vel / 127;
@@ -386,6 +389,7 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double vNote[NV] = {}, vF[NV] = {}, vBuzz[NV] = {}, vBph[NV] = {}, vGl[NV] = {}, vGr[NV] = {}, vDmp[NV] = {}, vLf[NV] = {};
     double pS1[NV * NM] = {}, pS2[NV * NM] = {}, pCf[NV * NM] = {}, pDf[NV * NM] = {}, pE[NV * NM] = {}, pR[NV * NM] = {};
     double wq[kQueue][3] = {};

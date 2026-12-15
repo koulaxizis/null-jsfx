@@ -19,6 +19,8 @@ slider12:0<-24,12,0.1>Volume (dB)
 slider13:0<0,2,1{Off,Violins,Cellos}>Pizzicato
 slider14:0<0,1,1{Off,On}>MPE
 slider15:48<0,96,1>MPE Bend Range (st)
+slider16:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>Tuning
+slider17:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
 
 in_pin:none
 out_pin:Left
@@ -50,6 +52,31 @@ out_pin:Right
   // (with the pedal), 2304.. per-voice values, 2656.. MPE per voice, channel bend and pressure
   // and the channel of each key, 3072.. the models, 3584.. the strum patterns,
   // 8192.. the strings' delay lines, then the plucks.
+  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; );  // Maqam Sikah
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 12;
@@ -128,7 +155,7 @@ out_pin:Right
     v_env[v] = 0; v_rel[v] = 1; v_fast[v] = 0;
     age += 1;
     v_age[v] = age;
-    f = 440 * 2 ^ ((n - 69) / 12);
+    f = 440 * 2 ^ ((n + tun_s(n) - 69) / 12);
     f = max(30, min(srate / 8, f));
     d0 = srate / f;
     w0 = tpi * f;
@@ -368,6 +395,7 @@ out_pin:Right
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
+  tun_set(slider16, slider17);
   pz = max(0, min(2, floor(slider13 + 0.5)));
   model = pz > 0 ? 7 + pz : max(0, min(7, floor(slider1 + 0.5)));
   mb = MT + model * 24;

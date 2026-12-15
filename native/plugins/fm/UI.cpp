@@ -21,7 +21,7 @@ using K = NullKnobsUI;
 
 static const char* const kAlgNames[] = { "STACK", "DUAL MOD", "BRANCH", "PAIR STACK", "TWO PAIRS", "TRIPLE", "ONE PAIR", "ADDITIVE" };
 
-static constexpr uint32_t kNumControls = 4 * 7 + 6 + 5;
+static constexpr uint32_t kNumControls = 4 * 7 + 6 + 7;
 
 static const NullKnobsUI::Control* controls()
 {
@@ -49,6 +49,8 @@ static const NullKnobsUI::Control* controls()
     c[n++] = { 30, K::kKnob, "BRIGHTNESS", 1, -1, true };
     c[n++] = { 31, K::kKnob, "CHORUS", 1, -1, false };
     c[n++] = { 32, K::kKnob, "REVERB", 1, -1, false };
+    c[n++] = { 39, K::kSelect, "TUNING", 1, -1, false };
+    c[n++] = { 40, K::kSelect, "ROOT", 1, -1, false };
     return c;
 }
 
@@ -59,6 +61,7 @@ static const SliderInfo* uiSliders()
         s[i] = nullfm::kSliders[i];
     s[0].options = nullfm::kAlgorithmShort;
     s[37].options = nullfm::kMpeShort;
+    s[39].options = nulltuning::kTuningShort;
     return s;
 }
 

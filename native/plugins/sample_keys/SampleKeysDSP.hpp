@@ -24,6 +24,7 @@
 #pragma once
 
 #include "../drum_kit/DrumKitDSP.hpp"
+#include "NullTuning.hpp"
 
 namespace nullsk {
 
@@ -124,6 +125,7 @@ public:
     // slider1..slider11 (the JSFX @slider after the instrument; Source and Set File choose the set)
     void setParams(const double* s)
     {
+        tun.set(s[12], s[13]); // Tuning, Tuning Root (slider14, slider15)
         fVol = std::pow(10.0, s[1] / 20);
         fVsens = s[2] / 100;
         fTransp = std::floor(s[3] + 0.5);
@@ -415,7 +417,7 @@ private:
         vb.zs = zb[6];
         vb.ze = zb[6] + zb[7];
         vb.pos = zb[6];
-        vb.rate = std::pow(2.0, (t - zb[2]) / 12 + fFine / 1200) * fBaseR;
+        vb.rate = std::pow(2.0, (t + tun.semis(t) - zb[2]) / 12 + fFine / 1200) * fBaseR;
         vb.gl = g;
         vb.gr = g;
         vb.env = 1;
@@ -501,7 +503,7 @@ private:
         vb.zs = zb[6];
         vb.ze = zb[6] + zb[7];
         vb.pos = zb[6];
-        vb.rate = std::pow(2.0, ((t - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fFine) / 1200) * fBaseR;
+        vb.rate = std::pow(2.0, ((t + tun.semis(t) - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fFine) / 1200) * fBaseR;
         vb.gl = g;
         vb.gr = g;
         vb.env = 0;
@@ -673,6 +675,7 @@ private:
     }
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     Kit fSet;
     Voice fV[kVoices];
     double fRrc[kZoneMax] = {};

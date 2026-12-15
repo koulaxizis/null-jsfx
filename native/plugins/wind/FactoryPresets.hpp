@@ -8,31 +8,31 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[12];
+    float values[14];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f } },
-    { "Concert Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 200.0f, 30.0f, 100.0f, 40.0f, 0.0f } },
-    { "Breathy Flute", { 0.0f, 0.0f, 90.0f, 100.0f, 80.0f, 25.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f } },
-    { "Pan Flute Air", { 0.0f, 0.0f, 90.0f, 90.0f, 70.0f, 0.0f, 5.3f, 250.0f, 60.0f, 300.0f, 40.0f, 0.0f } },
-    { "Soft Clarinet", { 1.0f, 0.0f, 70.0f, 50.0f, 70.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 3.0f } },
-    { "Jazz Clarinet", { 1.0f, 0.0f, 90.0f, 50.0f, 100.0f, 45.0f, 5.8f, 250.0f, 30.0f, 100.0f, 70.0f, 0.0f } },
-    { "Tenor Sax", { 2.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 300.0f, 30.0f, 100.0f, 50.0f, 0.0f } },
-    { "Smooth Sax", { 2.0f, 0.0f, 75.0f, 50.0f, 65.0f, 40.0f, 5.3f, 250.0f, 60.0f, 200.0f, 40.0f, 2.0f } },
-    { "Growl Sax", { 2.0f, 0.0f, 100.0f, 100.0f, 100.0f, 15.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f } },
-    { "Trumpet", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 20.0f, 5.3f, 400.0f, 20.0f, 100.0f, 40.0f, 0.0f } },
-    { "Muted Brass", { 3.0f, 0.0f, 70.0f, 50.0f, 45.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 4.0f } },
-    { "Brass Swell", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 25.0f, 5.3f, 250.0f, 600.0f, 300.0f, 40.0f, 0.0f } },
-    { "Mod Wheel Breath", { 0.0f, 1.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 60.0f, 40.0f, 0.0f } },
-    { "Breath Controller", { 0.0f, 2.0f, 100.0f, 50.0f, 100.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 40.0f, 0.0f } },
-    { "Aftertouch Swell", { 1.0f, 3.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f } },
-    { "Expression Pedal", { 2.0f, 4.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f } },
-    { "Legato Lead", { 2.0f, 0.0f, 90.0f, 50.0f, 85.0f, 50.0f, 5.3f, 150.0f, 30.0f, 100.0f, 120.0f, 0.0f } },
-    { "Dark Pad Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 40.0f, 20.0f, 5.3f, 250.0f, 400.0f, 1200.0f, 40.0f, 4.0f } },
+    { "Default", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Concert Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 200.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Breathy Flute", { 0.0f, 0.0f, 90.0f, 100.0f, 80.0f, 25.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Pan Flute Air", { 0.0f, 0.0f, 90.0f, 90.0f, 70.0f, 0.0f, 5.3f, 250.0f, 60.0f, 300.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Soft Clarinet", { 1.0f, 0.0f, 70.0f, 50.0f, 70.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 3.0f, 0.0f, 0.0f } },
+    { "Jazz Clarinet", { 1.0f, 0.0f, 90.0f, 50.0f, 100.0f, 45.0f, 5.8f, 250.0f, 30.0f, 100.0f, 70.0f, 0.0f, 0.0f, 0.0f } },
+    { "Tenor Sax", { 2.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 300.0f, 30.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f } },
+    { "Smooth Sax", { 2.0f, 0.0f, 75.0f, 50.0f, 65.0f, 40.0f, 5.3f, 250.0f, 60.0f, 200.0f, 40.0f, 2.0f, 0.0f, 0.0f } },
+    { "Growl Sax", { 2.0f, 0.0f, 100.0f, 100.0f, 100.0f, 15.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Trumpet", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 20.0f, 5.3f, 400.0f, 20.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Muted Brass", { 3.0f, 0.0f, 70.0f, 50.0f, 45.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 4.0f, 0.0f, 0.0f } },
+    { "Brass Swell", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 25.0f, 5.3f, 250.0f, 600.0f, 300.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Mod Wheel Breath", { 0.0f, 1.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 60.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Breath Controller", { 0.0f, 2.0f, 100.0f, 50.0f, 100.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Aftertouch Swell", { 1.0f, 3.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Expression Pedal", { 2.0f, 4.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f } },
+    { "Legato Lead", { 2.0f, 0.0f, 90.0f, 50.0f, 85.0f, 50.0f, 5.3f, 150.0f, 30.0f, 100.0f, 120.0f, 0.0f, 0.0f, 0.0f } },
+    { "Dark Pad Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 40.0f, 20.0f, 5.3f, 250.0f, 400.0f, 1200.0f, 40.0f, 4.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 12;
+static constexpr uint32_t kNumValues = 14;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -49,6 +49,8 @@ static const char* const kHints[] = {
     "How quickly the breath stops after the last key is let go",
     "Time to slide to a key played while another is held",
     "Output level",
+    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -70,6 +72,8 @@ static const DiceParam kDice[] = {
     { 8, 1.0f, 1000.0f, 1.0f, true },
     { 9, 5.0f, 2000.0f, 1.0f, true },
     { 10, 0.0f, 500.0f, 1.0f, false },
+    { 12, 0.0f, 8.0f, 1.0f, false },
+    { 13, 0.0f, 11.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

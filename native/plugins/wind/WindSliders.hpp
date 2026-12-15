@@ -7,6 +7,7 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullwind {
 
@@ -15,7 +16,7 @@ static const char* const kModelShort[] = { "FLUTE", "CLARINET", "SAX", "BRASS" }
 static const char* const kSourceOptions[] = { "Velocity", "Mod Wheel", "Breath CC 2", "Aftertouch", "Expression CC 11" };
 static const char* const kSourceShort[] = { "VELOCITY", "MOD WHEEL", "BREATH CC", "AFTERTOUCH", "EXPRESSION" };
 
-// slider1..slider12 of wind.jsfx, in order
+// slider1..slider14 of wind.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Model", "model", 0.0f, 3.0f, 0.0f, "", 1.0f, kModelOptions },
     { "Breath Source", "breath_source", 0.0f, 4.0f, 0.0f, "", 1.0f, kSourceOptions },
@@ -29,6 +30,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Release", "release", 5.0f, 2000.0f, 100.0f, "ms", 1.0f },
     { "Glide", "glide", 0.0f, 500.0f, 40.0f, "ms", 1.0f },
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

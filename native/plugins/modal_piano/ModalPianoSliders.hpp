@@ -7,10 +7,11 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullpiano {
 
-// slider1..slider10 of modal_piano.jsfx, in order
+// slider1..slider12 of modal_piano.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Hardness", "hardness", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Decay", "decay", 25.0f, 400.0f, 100.0f, "%", 1.0f },
@@ -22,6 +23,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Body", "body", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Width", "width", 0.0f, 100.0f, 60.0f, "%", 1.0f },
     { "Volume", "volume", -24.0f, 12.0f, -6.0f, "dB", 0.1f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

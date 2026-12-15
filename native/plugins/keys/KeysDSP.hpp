@@ -18,10 +18,12 @@
 #include <cstdint>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullkeys {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 14;
+static constexpr int kNumSliders = 16;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 16;
 static constexpr int kNumModels = 9;
@@ -86,10 +88,11 @@ public:
         cbW = 0;
     }
 
-    // @slider, from the 14 slider values in order
+    // @slider, from the 16 slider values in order
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[15], s[16]);
         const double sr = fSr;
         model = std::max(0.0, std::min(8.0, std::floor(s[1] + 0.5)));
         mb = kModels[int(model)];
@@ -183,7 +186,7 @@ private:
         vRel[v] = 1;
         age += 1;
         vAge[v] = age;
-        const double f = 440 * std::pow(2.0, (n - 69) / 12);
+        const double f = 440 * std::pow(2.0, (n + tun.semis(n) - 69) / 12);
         const double oc = (n - 60) / 12;
         const double kdec = std::pow(mKt, oc);
         const double vn = vel / 127;
@@ -523,6 +526,7 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double vNote[NV] = {}, vGate[NV] = {}, vEnv[NV] = {}, vPend[NV] = {}, vPvel[NV] = {}, vAge[NV] = {};
     double vPc[NV] = {}, vDc[NV] = {}, vPm[NV] = {}, vDm[NV] = {}, vIx[NV] = {}, vIxc[NV] = {};
     double vA1[NV] = {}, vA1c[NV] = {}, vA2[NV] = {}, vA2c[NV] = {}, vNz[NV] = {}, vGl[NV] = {}, vGr[NV] = {}, vRel[NV] = {};

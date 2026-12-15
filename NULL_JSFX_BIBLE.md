@@ -170,7 +170,7 @@ Rule numbers are stable. A retired rule keeps its number, marked *retired*, and 
 | # | Rule |
 |---|---|
 | R14 | Generated files are never edited by hand: change the source, then regenerate. See the table in Part II.9. CI runs the `--check` of each generator. |
-| R15 | After a change, run the matching generators. Plugin added or sliders changed: `tools/build_site.py`, `tools/build_remote.py`, `tools/build_bible.py`, `tools/build_catalog.py --check`. Anything in `DATA/` changed: `node web/tools/build.js`. Presets: `tools/build_presets.py`. Chains or Rack presets: `tools/build_chains.py`, then `tools/site_visuals/chain_shots.py` and `tools/build_site.py` for the chain pages and `/rack/`. The rules of the Assisted plugins (`tools/assisted_targets.json`): `tools/build_assisted.py`. |
+| R15 | After a change, run the matching generators. Plugin added or sliders changed: `tools/build_site.py`, `tools/build_remote.py`, `tools/build_bible.py`, `tools/build_catalog.py --check`. Anything in `DATA/` changed: `node web/tools/build.js`. Presets: `tools/build_presets.py`. Chains or Rack presets: `tools/build_chains.py`, then `tools/site_visuals/chain_shots.py` and `tools/build_site.py` for the chain pages and `/rack/`. The rules of the Assisted plugins (`tools/assisted_targets.json`): `tools/build_assisted.py`. The tuning tables (`tools/tuning.json`): `tools/build_tuning.py`. |
 
 **Presets and chains**
 
@@ -327,6 +327,7 @@ The sounds of Drum Kit and Sample Keys (2026-12-08, B31 b) are an extra of every
 | `hub_profiles.json` | the Hub's starter profiles (data, read by `build_catalog.py`) |
 | `build_bible.py` | Part III of this Bible (the registry); `--check` in CI |
 | `build_assisted.py` | the rule tables of the Assisted plugins from `assisted_targets.json`: the generated block in each Assisted JSFX and GFX file and `native/common/AssistedTargets.hpp`; since 4.3 also the `// BEGIN learn` block (the `detect` numbers, then `tools/assisted_learn.eel`), every table extended by `more_targets` (Extra Target) and `details` (Source Detail; a detail a table leaves out takes its source's number, `as_par` / `kSourceParent` name the source), `"@Name"` values read from the shared `"loudness"` section, and that section's `kLoudness*` / `kAcx*` constants (its `order` is append-only; the Rack's Master Assistant reads it too); checks the Target, Source, Extra Target and Source Detail sliders against the JSON; `--check` in CI |
+| `build_tuning.py` | the Tuning tables of the 14 pitched instruments (4.4, B38) from `tools/tuning.json`: the `// BEGIN tuning` block (`tun_set`, `tun_s`) in each instrument JSFX and GFX file and `native/common/NullTuning.hpp` (`nulltuning::Tuning`); it also checks that each file's Tuning slider lists the tables in order; `--check` in CI |
 | `media_kit/build.py` | the media kits of NULL JSFX, orOS, noxpress and Waymark and the combined family kit of all four (10 zips: `<Name>-Media-Kit.zip`, `<Name>-Wallpapers.zip`; the family kit keeps the name `NULL-JSFX-orOS-noxpress` so the sites' links hold), rendered with Playwright from `media_kit/*.html`; `--previews DIR` writes the page previews. Run by `media-kit.yml`. The press releases in `media_kit/text/press/` carry facts (versions, counts, formats) that the monthly media kit task checks against the projects (Waymark: its status and facts against `llms.txt` in the waymark repo) |
 | `make_social_preview.py` | `assets/img/social-preview.jpg` (run it again when the plugin count changes) |
 | `video/` | the presentation videos ([tools/video/README.md](tools/video/README.md)); `video/orbit_intro.py` puts the 4 s orbit of a plugin's 3D render in front of its video (tagged `comment=orbit-intro`, so a second run changes nothing), and `make_videos.py` calls it after every render |
@@ -385,6 +386,7 @@ The data files are `site_content.json` (texts per plugin), `site_content_next.js
 | Part III of this Bible (between the REGISTRY markers) | `tools/build_bible.py` |
 | `native/common/fonts/embedded/*.ttf` (the Noto Sans every native interface embeds) | `tools/subset_fonts.py` (fontTools 4.69.1; `test.yml` runs `--check`) |
 | the `// BEGIN tables` and `// BEGIN learn` blocks in `assisted_*.jsfx` and `gfx/assisted_*_gfx.jsfx`, `native/common/AssistedTargets.hpp` | `tools/build_assisted.py` (from `assisted_targets.json` and `assisted_learn.eel`) |
+| the `// BEGIN tuning` blocks in the 14 instrument JSFX and GFX files, `native/common/NullTuning.hpp` | `tools/build_tuning.py` (from `tuning.json`) |
 
 ### II.10 `android/` — Android remotes
 
@@ -702,25 +704,25 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 
 | Plugin | File | Site slug | Unique ID | Rack | GFX | Sliders |
 |---|---|---|---|---|---|---|
-| Bass | `bass` | `bass` | `NBas` | no | 560x502 | 19 |
-| Choir | `choir` | `choir` | `NChr` | no | 560x502 | 15 |
+| Bass | `bass` | `bass` | `NBas` | no | 560x502 | 21 |
+| Choir | `choir` | `choir` | `NChr` | no | 560x502 | 17 |
 | Drum Kit | `drum_kit` | `drum-kit` | `NDKt` | no | 640x420 | 56 |
 | Drum Machine | `drum_machine` | `drum-machine` | `NDrm` | no | 640x614 | 64 |
-| FM | `fm` | `fm` | `NFMs` | no | 600x438 | 39 |
+| FM | `fm` | `fm` | `NFMs` | no | 600x438 | 41 |
 | Granular | `granular` | `granular` | `NGrn` | no | 560x496 | 14 |
-| Keys | `keys` | `keys` | `NKey` | no | 560x502 | 14 |
+| Keys | `keys` | `keys` | `NKey` | no | 560x502 | 16 |
 | Kick | `kick` | `kick` | `NKik` | no | 560x410 | 10 |
-| Mallets | `mallets` | `mallets` | `NMlt` | no | 560x416 | 11 |
-| Modal Piano | `modal_piano` | `modal-piano` | `NMPn` | no | 560x416 | 10 |
-| Music Box | `music_box` | `music-box` | `NMBx` | no | 560x416 | 9 |
-| Organ | `organ` | `organ` | `NOrg` | no | 560x430 | 21 |
+| Mallets | `mallets` | `mallets` | `NMlt` | no | 560x416 | 13 |
+| Modal Piano | `modal_piano` | `modal-piano` | `NMPn` | no | 560x416 | 12 |
+| Music Box | `music_box` | `music-box` | `NMBx` | no | 560x416 | 11 |
+| Organ | `organ` | `organ` | `NOrg` | no | 560x430 | 23 |
 | Percussion | `percussion` | `percussion` | `NPrc` | no | 640x494 | 53 |
-| Pluck | `pluck` | `pluck` | `NPlk` | no | 560x502 | 15 |
-| Sample Keys | `sample_keys` | `sample-keys` | `NSKy` | no | 640x420 | 13 |
-| Sampler | `sampler` | `sampler` | `NSmp` | no | 640x448 | 23 |
-| String Ensemble | `string_ensemble` | `string-ensemble` | `NStE` | no | 560x416 | 9 |
-| Synth | `synth` | `synth` | `NSyn` | no | 600x438 | 48 |
-| Wind | `wind` | `wind` | `NWnd` | no | 560x416 | 12 |
+| Pluck | `pluck` | `pluck` | `NPlk` | no | 560x502 | 17 |
+| Sample Keys | `sample_keys` | `sample-keys` | `NSKy` | no | 640x420 | 15 |
+| Sampler | `sampler` | `sampler` | `NSmp` | no | 640x448 | 25 |
+| String Ensemble | `string_ensemble` | `string-ensemble` | `NStE` | no | 560x416 | 11 |
+| Synth | `synth` | `synth` | `NSyn` | no | 600x438 | 50 |
+| Wind | `wind` | `wind` | `NWnd` | no | 560x416 | 14 |
 
 ### MIDI (14)
 
@@ -1202,7 +1204,7 @@ None open. The ones found on 2026-10-26 (README.md said only One Slider had GFX/
 - **B36 Monitor Correction, phase 2** (approved 2026-12-11, Part VII): headphones as a source to correct, and a measurement-microphone calibration file (the 3D render and video are done, 2026-12-13).
 
 
-- **B38 Microtonal tuning in the instruments** (approved 2026-12-15, Part VII): PR 2 of the Greek rhythms, dromoi and microtonal plan: P6 Tuning (11 tables of cents per pitch class: Equal, Dromos Usak, Dromos Hijaz, Makam Rast, Ussak, Huseyni, Hicaz (53-comma steps), Maqam Rast, Bayati, Saba, Sikah (quarter tones)) and Tuning Root, appended in Synth, FM, Keys, Pluck, Bass, Organ, String Ensemble, Wind, Choir, Modal Piano, Mallets, Music Box, Sample Keys and Sampler, through a shared `tools/null_tuning.eel` and `native/common/NullTuning.hpp` (Equal bit for bit as now); P7 Tuning File (a Scala `.scl` of 12 notes from `Data/null_jsfx_tuning`); P8 MPE and MPE Bend Range in Bass, Wind, String Ensemble, Organ, Sample Keys, Mallets and Music Box, and RPN 0 (pitch-bend range) per channel in every MPE instrument. All beta.
+- **B38 Microtonal tuning in the instruments** (approved 2026-12-15, Part VII): PR 2 of the Greek rhythms, dromoi and microtonal plan. **P6 done** (2026-12-15, Part X): Tuning (9 tables of cents per pitch class: Equal, Dromos Soft 2nd, Makam Rast, Ussak, Huseyni, Hicaz (53-comma values), Maqam Rast, Bayati, Sikah (quarter tones); the approved 11 became 9 because Dromos Usak and Dromos Hijaz, and Maqam Bayati and Maqam Saba, are the same table once folded to 12 keys) and Tuning Root, appended in the 14 pitched instruments, generated by `tools/build_tuning.py` from `tools/tuning.json` (Equal bit for bit as before). **Open:** P7 Tuning File (a Scala `.scl` of 12 notes from `Data/null_jsfx_tuning`, a File option of Tuning; natively a state, so the native interfaces need a file cell); P8 MPE and MPE Bend Range in Bass, Wind, String Ensemble, Organ, Sample Keys, Mallets and Music Box, and RPN 0 (pitch-bend range) per channel in every MPE instrument. All beta.
 
 ### VIII.C Open items waiting on someone
 
@@ -3482,3 +3484,13 @@ entry and the Bible delta.
 - **Bug found (not fixed here, rule 9):** in `gfx/chords_gfx.jsfx` the display buffers (`GT` 45000 .. `GS` 45700) lie inside `VEL` (44500..46547), so the GFX overwrites the remembered velocities of keys on MIDI channels 4..10 (Auto Advance). Handed to a fix thread.
 - **Files:** `DATA/Effects/null_jsfx/{percussion,drum_machine,scale,chords,riff,pitch_correction,harmonizer}.jsfx` and their `gfx/*_gfx.jsfx`, `.rpl` (generated), `native/plugins/{percussion,drum_machine,scale,chords,riff,pitch_correction,harmonizer}/*` (`FactoryPresets.hpp` generated), `native/plugins/rack/modules/pitch_correction.hpp`, `native/param_symbols.json` (generated), `tools/presets/*.json`, `tools/param_migrations.json`, `tools/build_chains.py`, `tools/site_chains.json`, `tools/site_content.json`, the generated chains, site pages, `llms.txt`, remote and web files, this Bible (Parts III, VII, VIII B38, X).
 - **Version:** v4.3 (no change; merges after the 4.4 release queue, so it ships with the next release).
+
+### 2026-12-15 — Synth, FM, Keys, Pluck, Bass, Organ, String Ensemble, Wind, Choir, Modal Piano, Mallets, Music Box, Sample Keys, Sampler (no version change) — Tuning and Tuning Root (beta, B38 P6)
+- **Why:** shared inbox audioworks-20261215-4 item 4 (microtonal tuning in the instruments). P6 of the plan Christos approved on 2026-12-15 (Part VII); P7 (Scala Tuning File) and P8 (MPE where missing, RPN 0) stay open in B38.
+- **Changes:** two sliders appended to each of the 14 pitched instruments (R11): Tuning (Equal, Dromos Soft 2nd, Makam Rast, Makam Ussak, Makam Huseyni, Makam Hicaz, Maqam Rast, Maqam Bayati, Maqam Sikah) and Tuning Root (C..B). Each key moves by its pitch class's cents from the root, the same in every octave: the oscillator pitch of Synth, FM, Keys, Pluck, Mallets, Music Box and Modal Piano, Bass's glide and phrase targets, Organ's key frequencies, the per-key increments of String Ensemble and Choir (recomputed on a change), Wind's glide target, Sample Keys' playback rate (keytracked zones only) and Sampler's chromatic key offset. Equal adds exactly 0, so the old sound is unchanged. GFX: TUNING and ROOT selectors; native sliders, DSP and interfaces the same.
+- **Tables:** `tools/tuning.json` (cents per pitch class; makam values from the 53-comma Arel-Ezgi-Uzdilek steps, maqam values in quarter tones). The design's 11 tables became 9: Dromos Usak and Dromos Hijaz, and Maqam Bayati and Maqam Saba, are the same table once folded to 12 keys, so each pair is one entry (Dromos Soft 2nd, Maqam Bayati).
+- **Shared code:** new generator `tools/build_tuning.py` writes the `// BEGIN tuning` block (`tun_set`, `tun_s`) into the 28 instrument JSFX and GFX files and `native/common/NullTuning.hpp` (`nulltuning::Tuning`), checks the Tuning slider's options, and has `--check` (in `test.yml`). II.7, II.9 and R15 name it.
+- **Sound (R17):** the old (main) and new plain JSFX of all 14 render bit for bit the same (`native/build/test/compare old new --tol 0 --changes 1`): max difference 0 in all 14 (Sample Keys has no instrument files in the test checkout, so its run is silent; its `setfile_` tests below play an SFZ set). A control run with Tuning forced to Maqam Rast differs from Equal (0.76 peak), so the tables do reach the sound.
+- **Tests:** run: `tests/run.sh` on the 28 files (26 pass; Sample Keys plain and GFX fail "silent output" exactly as on main, because the instrument files are not in this checkout); `native/scripts/build.sh --test --plugins` for the 14 (210 ctests; `setfile_sample_keys` needed the two new values in its `--sets`, `test/CMakeLists.txt` now gives them plus a set with Makam Huseyni from D; then all pass, `param_symbols` after `param_symbols.py --write`); `sample_keys/compare_args.txt` extended the same way; `web/test/run.sh` on the 14; `node web/tools/build.js`; `build_tuning.py --check`, `build_presets.py`, `build_site.py`, `build_remote.py`, `build_bible.py`, `build_catalog.py --check`, `build_chains.py`, `tools/site_visuals/chain_shots.py` (the pictures of «Laiko Groove», missing since PR 1, where CI's `remote` job found them, and of the chains whose instruments gained the two sliders; `--check` passes), `tests/lint.py` (0 of 378), `tests/param_stability.py`, `tests/bible_order.py`. Not tried in REAPER or a DAW, and the tables not checked by ear: beta (rule 32).
+- **Files:** `DATA/Effects/null_jsfx/{synth,fm,keys,pluck,bass,organ,string_ensemble,wind,choir,modal_piano,mallets,music_box,sample_keys,sampler}.jsfx` and their `gfx/*_gfx.jsfx`, `.rpl` (generated), `native/plugins/<the 14>/*` (`FactoryPresets.hpp` generated), `native/common/NullTuning.hpp` (generated), `native/test/CMakeLists.txt`, `native/plugins/sample_keys/compare_args.txt`, `native/param_symbols.json` (generated), `tools/tuning.json`, `tools/build_tuning.py`, `tools/site_content.json`, `.github/workflows/test.yml`, the generated chains, chain pictures (`assets/img/chains/**`), site pages, `llms.txt`, remote and web files, this Bible (Parts II.7, II.9, R15, III, VIII B38, X).
+- **Version:** v4.3 (no change; merges with PR #289 after the 4.4 release queue).

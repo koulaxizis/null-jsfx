@@ -16,13 +16,15 @@
 
 #include <algorithm>
 #include <cmath>
+
+#include "NullTuning.hpp"
 #include <cstdint>
 #include <vector>
 
 namespace nullfm {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 39;
+static constexpr int kNumSliders = 41;
 static constexpr int kMaxEvents = 256;
 static constexpr int kVoices = 8;
 
@@ -94,9 +96,10 @@ public:
         vib_ph = 0; ch_ph = 0;
     }
 
-    // @slider (s: slider1..slider39 on the JSFX grid)
+    // @slider (s: slider1..slider41 on the JSFX grid)
     void setParams(const double* s)
     {
+        tun.set(s[39], s[40]);
         alg = int(std::floor(s[0] + 0.5));
         fb_k = s[1] / 100 * 1.5;
         bright = std::pow(2.0, s[30] / 100 * (s[30] < 0 ? 2 : 1));
@@ -198,7 +201,7 @@ private:
         v.ch = mpe ? kch[n] : 0;
         v.pp = chp[v.ch];
         v.tt = cht[v.ch];
-        v.pt = n + oct;
+        v.pt = n + oct + tun.semis(n);
         v.gate = true; v.sus = false;
         v.st = 1;
         ord_n += 1; v.ord = ord_n;
@@ -452,6 +455,7 @@ private:
     }
 
     double srate = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     Voice voices[kVoices];
 
     int alg = 0;

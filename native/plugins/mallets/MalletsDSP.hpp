@@ -17,10 +17,12 @@
 #include <cmath>
 #include <cstdint>
 
+#include "NullTuning.hpp"
+
 namespace nullmallets {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 11;
+static constexpr int kNumSliders = 13;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 24;
 static constexpr int NM = 6;
@@ -108,6 +110,7 @@ public:
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[12], s[13]);
         const double sr = fSr;
         model = std::max(0.0, std::min(5.0, std::floor(s[1] + 0.5)));
         mb = kModels[int(model)];
@@ -175,7 +178,7 @@ private:
         vRel[v] = 1;
         age += 1;
         vAge[v] = age;
-        const double f = 440 * std::pow(2.0, (n - 69) / 12);
+        const double f = 440 * std::pow(2.0, (n + tun.semis(n) - 69) / 12);
         const double oc = (n - 60) / 12;
         const double kdec = std::pow(mKt, oc);
         const double vn = vel / 127;
@@ -406,6 +409,7 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double vNote[NV] = {}, vGate[NV] = {}, vEnv[NV] = {}, vPend[NV] = {}, vPvel[NV] = {}, vAge[NV] = {};
     double vGl[NV] = {}, vGr[NV] = {}, vRel[NV] = {}, vAi[NV] = {};
     double pS1[NV * NM] = {}, pS2[NV * NM] = {}, pCf[NV * NM] = {}, pDf[NV * NM] = {}, pE[NV * NM] = {}, pR[NV * NM] = {};

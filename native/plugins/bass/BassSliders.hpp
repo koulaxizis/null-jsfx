@@ -7,6 +7,7 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullbass {
 
@@ -17,7 +18,7 @@ static const char* const kGlideShort[] = { "LEGATO", "ALWAYS" };
 static const char* const kPhraseOptions[] = { "Off", "Eighths", "Octaves", "Offbeat", "Gallop", "Funk", "Acid", "Tresillo", "Trap" };
 static const char* const kPhraseShort[] = { "OFF", "EIGHTHS", "OCTAVES", "OFFBEAT", "GALLOP", "FUNK", "ACID", "TRESILLO", "TRAP" };
 
-// slider1..slider19 of bass.jsfx, in order
+// slider1..slider21 of bass.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Oscillator", "oscillator", 0.0f, 3.0f, 1.0f, "", 1.0f, kOscOptions },
     { "Octave", "octave", -2.0f, 2.0f, 0.0f, "", 1.0f },
@@ -38,6 +39,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Velocity", "velocity", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Phrase", "phrase", 0.0f, 8.0f, 0.0f, "", 1.0f, kPhraseOptions },
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

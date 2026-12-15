@@ -19,6 +19,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullstrings {
 
 static constexpr int kMaxEvents = 512;
@@ -93,7 +95,7 @@ public:
         std::fill(fKph, fKph + 128, 0.0);
         std::fill(fDB.begin(), fDB.end(), 0.0);
         for (int k = 0; k < 128; ++k)
-            fKdt[k] = 440.0 * (std::pow(2.0, (k - 69) / 12.0) / 2.0 / sr);
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / 2.0 / sr);
         fSus = false;
         fBend = 1.0;
         fMod = 0.0;
@@ -112,6 +114,9 @@ public:
     // @slider (values as the JSFX sliders hold them)
     void setParams(const double* v)
     {
+        tun.set(v[9], v[10]);
+        for (int k = 0; k < 128; ++k)
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / 2.0 / fSr);
         fC4 = v[0] / 100.0;
         fC8 = v[1] / 100.0;
         fC16 = v[2] / 100.0;
@@ -364,6 +369,7 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double fKD[128] = {}, fKg[128] = {}, fKe[128] = {}, fKdt[128] = {}, fKph[128] = {};
     std::vector<double> fDB;
     bool fSus = false;

@@ -20,6 +20,8 @@
 #include <cstdint>
 #include <cstring>
 
+#include "NullTuning.hpp"
+
 namespace nullchoir {
 
 static constexpr int kMaxEvents = 512;
@@ -127,7 +129,7 @@ public:
         std::memset(fCHB, 0, sizeof(fCHB)); std::memset(fCHP, 0, sizeof(fCHP)); std::memset(fCHT, 0, sizeof(fCHT));
         std::memset(fPanL, 0, sizeof(fPanL)); std::memset(fPanR, 0, sizeof(fPanR));
         for (int k = 0; k < 128; ++k)
-            fKdt[k] = 440.0 * (std::pow(2.0, (k - 69) / 12.0) / sr);
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / sr);
         fSus = false;
         fBendv = 0.0; fMwheel = 0.0; fVw = 0.0; fCurCh = 0; fMpeWas = false;
         fKlo = 128; fKhi = -1;
@@ -139,6 +141,9 @@ public:
     // @slider (values as the JSFX sliders hold them)
     void setParams(const double* v)
     {
+        tun.set(v[15], v[16]);
+        for (int k = 0; k < 128; ++k)
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / fSr);
         fVowel = std::max(0.0, std::min(4.0, v[0]));
         fNv = int(std::max(1.0, std::min(8.0, std::floor(v[1] + 0.5))));
         fDetune = v[2];
@@ -475,6 +480,7 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     double fKD[128], fKg[128], fKe[128], fKv[128], fKt[128], fKtl[128], fKtr[128], fKta[128];
     double fKs0[128], fKsf[128], fKdt[128], fKpp[128], fKtt[128];
     int fKch[128];

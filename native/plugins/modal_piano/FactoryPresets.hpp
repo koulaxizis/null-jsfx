@@ -8,29 +8,29 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[10];
+    float values[12];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 50.0f, 100.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f } },
-    { "Concert Grand", { 55.0f, 110.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 55.0f, 60.0f, -6.0f } },
-    { "Soft Felt", { 15.0f, 100.0f, 1.2f, 100.0f, 50.0f, 50.0f, 400.0f, 40.0f, 40.0f, -6.0f } },
-    { "Bright Pop", { 85.0f, 80.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 70.0f, 60.0f, -6.0f } },
-    { "Honky Tonk", { 70.0f, 70.0f, 4.0f, 140.0f, 30.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f } },
-    { "Upright", { 50.0f, 60.0f, 1.2f, 160.0f, 50.0f, 70.0f, 250.0f, 70.0f, 30.0f, -6.0f } },
-    { "Long Sustain", { 50.0f, 250.0f, 1.2f, 100.0f, 30.0f, 70.0f, 600.0f, 50.0f, 60.0f, -6.0f } },
-    { "Ballad Grand", { 40.0f, 150.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 55.0f, 70.0f, -6.0f } },
-    { "Rock Piano", { 80.0f, 90.0f, 1.2f, 100.0f, 40.0f, 70.0f, 250.0f, 60.0f, 60.0f, -6.0f } },
-    { "Lo-Fi Keys", { 25.0f, 70.0f, 3.0f, 100.0f, 60.0f, 70.0f, 250.0f, 50.0f, 30.0f, -6.0f } },
-    { "Detuned Saloon", { 65.0f, 80.0f, 3.5f, 180.0f, 30.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f } },
-    { "Pure Tone Piano", { 45.0f, 100.0f, 0.5f, 20.0f, 10.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f } },
-    { "Staccato Keys", { 60.0f, 50.0f, 1.2f, 100.0f, 30.0f, 70.0f, 60.0f, 50.0f, 60.0f, -6.0f } },
-    { "Ambient Grand", { 30.0f, 350.0f, 1.2f, 100.0f, 30.0f, 70.0f, 900.0f, 45.0f, 100.0f, -6.0f } },
-    { "Even Velocity", { 50.0f, 100.0f, 1.2f, 100.0f, 30.0f, 0.0f, 250.0f, 50.0f, 60.0f, -6.0f } },
-    { "Wide Stage Piano", { 60.0f, 100.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 50.0f, 100.0f, -6.0f } },
+    { "Default", { 50.0f, 100.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Concert Grand", { 55.0f, 110.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 55.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Soft Felt", { 15.0f, 100.0f, 1.2f, 100.0f, 50.0f, 50.0f, 400.0f, 40.0f, 40.0f, -6.0f, 0.0f, 0.0f } },
+    { "Bright Pop", { 85.0f, 80.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 70.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Honky Tonk", { 70.0f, 70.0f, 4.0f, 140.0f, 30.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Upright", { 50.0f, 60.0f, 1.2f, 160.0f, 50.0f, 70.0f, 250.0f, 70.0f, 30.0f, -6.0f, 0.0f, 0.0f } },
+    { "Long Sustain", { 50.0f, 250.0f, 1.2f, 100.0f, 30.0f, 70.0f, 600.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Ballad Grand", { 40.0f, 150.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 55.0f, 70.0f, -6.0f, 0.0f, 0.0f } },
+    { "Rock Piano", { 80.0f, 90.0f, 1.2f, 100.0f, 40.0f, 70.0f, 250.0f, 60.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Lo-Fi Keys", { 25.0f, 70.0f, 3.0f, 100.0f, 60.0f, 70.0f, 250.0f, 50.0f, 30.0f, -6.0f, 0.0f, 0.0f } },
+    { "Detuned Saloon", { 65.0f, 80.0f, 3.5f, 180.0f, 30.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Pure Tone Piano", { 45.0f, 100.0f, 0.5f, 20.0f, 10.0f, 70.0f, 250.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Staccato Keys", { 60.0f, 50.0f, 1.2f, 100.0f, 30.0f, 70.0f, 60.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Ambient Grand", { 30.0f, 350.0f, 1.2f, 100.0f, 30.0f, 70.0f, 900.0f, 45.0f, 100.0f, -6.0f, 0.0f, 0.0f } },
+    { "Even Velocity", { 50.0f, 100.0f, 1.2f, 100.0f, 30.0f, 0.0f, 250.0f, 50.0f, 60.0f, -6.0f, 0.0f, 0.0f } },
+    { "Wide Stage Piano", { 60.0f, 100.0f, 1.2f, 100.0f, 30.0f, 70.0f, 250.0f, 50.0f, 100.0f, -6.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 10;
+static constexpr uint32_t kNumValues = 12;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -45,6 +45,8 @@ static const char* const kHints[] = {
     "The soundboard's low resonance and presence",
     "How far the keys spread from left to right, as seen from the player",
     "Output level",
+    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -64,6 +66,8 @@ static const DiceParam kDice[] = {
     { 6, 30.0f, 1000.0f, 1.0f, true },
     { 7, 0.0f, 100.0f, 1.0f, false },
     { 8, 0.0f, 100.0f, 1.0f, false },
+    { 10, 0.0f, 8.0f, 1.0f, false },
+    { 11, 0.0f, 11.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

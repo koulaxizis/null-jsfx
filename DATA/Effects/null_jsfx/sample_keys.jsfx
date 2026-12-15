@@ -17,6 +17,8 @@ slider10:1<0,1,1{Off,CC 11}>Expression
 slider11:0<0,1,1{Off,Dynamics}>Mod Wheel
 slider12:0<0,1,1{Instrument,Set File}>Source
 slider13:/null_jsfx_keys/studio:none:Set File
+slider14:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>Tuning
+slider15:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
 
 in_pin:none
 out_pin:Left
@@ -132,6 +134,31 @@ filename:63,null_jsfx_keys/user-16.txt
   // round robin counters, 41100.. each zone's round robin group, 42200.. the groups counted by
   // this note, 43300.. the zones a note plays, 44400.. the velocity of each key, 65536.. the
   // notes (interleaved).
+  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; );  // Maqam Sikah
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 64;
@@ -334,7 +361,7 @@ filename:63,null_jsfx_keys/user-16.txt
     vb[V_ON] = 1; vb[V_KEY] = n;
     vb[V_ZS] = zb[6]; vb[V_ZE] = zb[6] + zb[7];
     vb[V_POS] = zb[6];
-    vb[V_RATE] = 2 ^ (((t - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fine) / 1200) * base_r;
+    vb[V_RATE] = 2 ^ (((t + tun_s(t) - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fine) / 1200) * base_r;
     vb[V_GL] = g; vb[V_GR] = g;
     vb[V_ENV] = 0; vb[V_AGE] = age;
     vb[V_ST] = 1;
@@ -493,7 +520,7 @@ filename:63,null_jsfx_keys/user-16.txt
       vb[V_ON] = 1; vb[V_KEY] = n;
       vb[V_ZS] = zb[6]; vb[V_ZE] = zb[6] + zb[7];
       vb[V_POS] = zb[6];
-      vb[V_RATE] = 2 ^ ((t - zb[2]) / 12 + fine / 1200) * base_r;
+      vb[V_RATE] = 2 ^ ((t + tun_s(t) - zb[2]) / 12 + fine / 1200) * base_r;
       vb[V_GL] = g; vb[V_GR] = g;
       vb[V_ENV] = 1; vb[V_AGE] = age;
       vb[V_ST] = 1;
@@ -537,6 +564,7 @@ filename:63,null_jsfx_keys/user-16.txt
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
+  tun_set(slider14, slider15);
   // a new instrument (or the first @slider after @init): read it, the voices stop; Source Set
   // File reads the set chosen on Set File (32 + its number)
   k = floor(slider1 + 0.5);

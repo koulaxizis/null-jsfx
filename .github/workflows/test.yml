@@ -50,6 +50,8 @@ jobs:
       - run: python3 tools/build_chains.py --check
       - run: python3 tools/build_presets.py --check
       - run: python3 tools/build_assisted.py --check
+      # the tuning tables of the 14 pitched instruments (B38): JSFX blocks and NullTuning.hpp
+      - run: python3 tools/build_tuning.py --check
       - run: python3 tools/build_bible.py --check
       # the Noto Sans the native interfaces embed is the subset tools/subset_fonts.py writes (B33);
       # the same fontTools version, since another one may write other bytes

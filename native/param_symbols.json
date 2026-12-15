@@ -532,7 +532,9 @@
     {"symbol": "glide", "name": "Glide", "min": 0, "max": 1000, "def": 30, "int": true},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "phrase", "name": "Phrase", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Off", "Eighths", "Octaves", "Offbeat", "Gallop", "Funk", "Acid", "Tresillo", "Trap"]},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "bass_management": {
@@ -713,7 +715,9 @@
     {"symbol": "stereo", "name": "Stereo", "min": 0, "max": 100, "def": 100, "int": true},
     {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "chords": {
@@ -1305,7 +1309,9 @@
     {"symbol": "bend_range", "name": "Bend Range", "min": 0, "max": 24, "def": 2, "int": true},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
-    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true}
+    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "formant_filter": {
@@ -1520,7 +1526,9 @@
     {"symbol": "chorus", "name": "Chorus", "min": 0, "max": 100, "def": 0, "int": true},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
-    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true}
+    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "kick": {
@@ -1622,7 +1630,9 @@
     {"symbol": "motor", "name": "Motor", "min": 0, "max": 12, "def": 0},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 60, "int": true},
     {"symbol": "width", "name": "Width", "min": 0, "max": 100, "def": 50, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "master_eq": {
@@ -1747,7 +1757,9 @@
     {"symbol": "damper", "name": "Damper", "min": 30, "max": 1000, "def": 250, "int": true},
     {"symbol": "body", "name": "Body", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "width", "name": "Width", "min": 0, "max": 100, "def": 60, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "mono_maker": {
@@ -1828,7 +1840,9 @@
     {"symbol": "wind_down", "name": "Wind Down", "min": 0, "max": 100, "def": 0, "int": true},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 60, "int": true},
     {"symbol": "width", "name": "Width", "min": 0, "max": 100, "def": 50, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "noise_generator": {
@@ -1923,7 +1937,9 @@
     {"symbol": "acceleration", "name": "Acceleration", "min": 10, "max": 400, "def": 100, "int": true},
     {"symbol": "horn_drum_balance", "name": "Horn/Drum Balance", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
-    {"symbol": "voice", "name": "Voice", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Tonewheel", "Pipe"]}
+    {"symbol": "voice", "name": "Voice", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Tonewheel", "Pipe"]},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "oscilloscope": {
@@ -2184,7 +2200,9 @@
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "pizzicato", "name": "Pizzicato", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Off", "Violins", "Cellos"]},
     {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
-    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true}
+    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "pressure": {
@@ -2721,7 +2739,9 @@
     {"symbol": "width", "name": "Width", "min": 0, "max": 150, "def": 100, "int": true},
     {"symbol": "expression", "name": "Expression", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "CC 11"]},
     {"symbol": "mod_wheel", "name": "Mod Wheel", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "Dynamics"]},
-    {"symbol": "source", "name": "Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Instrument", "Set File"]}
+    {"symbol": "source", "name": "Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Instrument", "Set File"]},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "sampler": {
@@ -2749,7 +2769,9 @@
     {"symbol": "bend_range", "name": "Bend Range", "min": 0, "max": 24, "def": 2, "int": true},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "slices", "name": "Slices", "min": 0, "max": 5, "def": 0, "int": true, "enums": ["Off", "4", "8", "16", "32", "64"]},
-    {"symbol": "slice_key", "name": "Slice Key", "min": 0, "max": 127, "def": 36, "int": true}
+    {"symbol": "slice_key", "name": "Slice Key", "min": 0, "max": 127, "def": 36, "int": true},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "saturation": {
@@ -3081,7 +3103,9 @@
     {"symbol": "brightness", "name": "Brightness", "min": 0, "max": 100, "def": 55, "int": true},
     {"symbol": "ensemble", "name": "Ensemble", "min": 0, "max": 100, "def": 70, "int": true},
     {"symbol": "ensemble_mode", "name": "Ensemble Mode", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Classic", "Wide", "Deep"]},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "strum": {
@@ -3237,7 +3261,9 @@
     {"symbol": "octave", "name": "Octave", "min": -3, "max": 3, "def": 0, "int": true},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
-    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true}
+    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
   "tape": {
@@ -3544,7 +3570,9 @@
     {"symbol": "attack", "name": "Attack", "min": 1, "max": 1000, "def": 30, "int": true},
     {"symbol": "release", "name": "Release", "min": 5, "max": 2000, "def": 100, "int": true},
     {"symbol": "glide", "name": "Glide", "min": 0, "max": 500, "def": 40, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 8, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   }
  }

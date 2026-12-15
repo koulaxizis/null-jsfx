@@ -8,29 +8,29 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[14];
+    float values[16];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 50.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Stereo Tine", { 0.0f, 50.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 40.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Bright Tine", { 0.0f, 75.0f, 70.0f, 100.0f, 250.0f, 70.0f, 4.5f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Mellow Tine", { 0.0f, 25.0f, 30.0f, 100.0f, 250.0f, 70.0f, 4.5f, 0.0f, 1.0f, 0.0f, 20.0f, 0.0f, 0.0f, 48.0f } },
-    { "Reed Bark", { 1.0f, 65.0f, 50.0f, 100.0f, 250.0f, 60.0f, 5.5f, 30.0f, 0.0f, 35.0f, 0.0f, -2.0f, 0.0f, 48.0f } },
-    { "Soft Reed", { 1.0f, 35.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 30.0f, 0.0f, 0.0f, 48.0f } },
-    { "FM Ballad EP", { 2.0f, 50.0f, 50.0f, 100.0f, 400.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 45.0f, 0.0f, 0.0f, 48.0f } },
-    { "FM Glass EP", { 2.0f, 75.0f, 80.0f, 100.0f, 250.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 25.0f, 0.0f, 0.0f, 48.0f } },
-    { "Music Box", { 3.0f, 50.0f, 50.0f, 120.0f, 1500.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 20.0f, 0.0f, 0.0f, 48.0f } },
-    { "Celesta", { 4.0f, 50.0f, 50.0f, 100.0f, 800.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Dream Bells", { 4.0f, 50.0f, 80.0f, 250.0f, 2000.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 60.0f, -2.0f, 0.0f, 48.0f } },
-    { "Glockenspiel", { 5.0f, 50.0f, 50.0f, 100.0f, 1200.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Vibes Motor", { 6.0f, 50.0f, 50.0f, 100.0f, 400.0f, 60.0f, 5.5f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Soft Vibes", { 6.0f, 30.0f, 50.0f, 100.0f, 1200.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 15.0f, 0.0f, 0.0f, 48.0f } },
-    { "Marimba", { 7.0f, 45.0f, 50.0f, 100.0f, 300.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 6.4f, 0.0f, 48.0f } },
-    { "Kalimba", { 8.0f, 50.0f, 50.0f, 100.0f, 600.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 15.0f, 0.0f, 0.0f, 48.0f } },
+    { "Default", { 0.0f, 50.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Stereo Tine", { 0.0f, 50.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 40.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Bright Tine", { 0.0f, 75.0f, 70.0f, 100.0f, 250.0f, 70.0f, 4.5f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Mellow Tine", { 0.0f, 25.0f, 30.0f, 100.0f, 250.0f, 70.0f, 4.5f, 0.0f, 1.0f, 0.0f, 20.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Reed Bark", { 1.0f, 65.0f, 50.0f, 100.0f, 250.0f, 60.0f, 5.5f, 30.0f, 0.0f, 35.0f, 0.0f, -2.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Soft Reed", { 1.0f, 35.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 30.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "FM Ballad EP", { 2.0f, 50.0f, 50.0f, 100.0f, 400.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 45.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "FM Glass EP", { 2.0f, 75.0f, 80.0f, 100.0f, 250.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 25.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Music Box", { 3.0f, 50.0f, 50.0f, 120.0f, 1500.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 20.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Celesta", { 4.0f, 50.0f, 50.0f, 100.0f, 800.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Dream Bells", { 4.0f, 50.0f, 80.0f, 250.0f, 2000.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 60.0f, -2.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Glockenspiel", { 5.0f, 50.0f, 50.0f, 100.0f, 1200.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Vibes Motor", { 6.0f, 50.0f, 50.0f, 100.0f, 400.0f, 60.0f, 5.5f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Soft Vibes", { 6.0f, 30.0f, 50.0f, 100.0f, 1200.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 15.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Marimba", { 7.0f, 45.0f, 50.0f, 100.0f, 300.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 6.4f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Kalimba", { 8.0f, 50.0f, 50.0f, 100.0f, 600.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 15.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 14;
+static constexpr uint32_t kNumValues = 16;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -49,6 +49,8 @@ static const char* const kHints[] = {
     "The output level (-24 to +12 dB)",
     "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the partials follow)",
     "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)",
+    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -72,6 +74,8 @@ static const DiceParam kDice[] = {
     { 10, 0.0f, 100.0f, 1.0f, false },
     { 12, 0.0f, 1.0f, 1.0f, false },
     { 13, 0.0f, 96.0f, 1.0f, false },
+    { 14, 0.0f, 8.0f, 1.0f, false },
+    { 15, 0.0f, 11.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

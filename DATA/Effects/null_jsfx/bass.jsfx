@@ -23,6 +23,8 @@ slider16:30<0,1000,1>Glide (ms)
 slider17:50<0,100,1>Velocity (%)
 slider18:0<0,8,1{Off,Eighths,Octaves,Offbeat,Gallop,Funk,Acid,Tresillo,Trap}>Phrase
 slider19:0<-24,12,0.1>Volume (dB)
+slider20:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>Tuning
+slider21:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
 
 in_pin:none
 out_pin:Left
@@ -49,6 +51,31 @@ out_pin:Right
   //
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. the keys held (last = newest),
   // 2100.. the phrase steps (16 per phrase), 2300.. accents, 2500.. slides, 2700.. gates.
+  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; );  // Maqam Sikah
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
   ext_noinit = 1;
   ext_tail_size = -1;
   MQ = 0; HS = 2048; PN = 2100; PA = 2300; PS = 2500; PG = 2700;
@@ -104,8 +131,8 @@ out_pin:Right
   // rate gc (else it jumps)
   function v_note(n, vel, retrig, glide, gc)
   (
-    v_has && glide ? v_gc = gc : ( v_cur = n; v_gc = 1; );
-    v_tgt = n;
+    v_has && glide ? v_gc = gc : ( v_cur = n + tun_s(n); v_gc = 1; );
+    v_tgt = n + tun_s(n);
     v_has = 1;
     retrig || v_stage == 0 || v_stage == 3 ? (
       v_env < 0.001 ? ( v_ph = 0; v_ph2 = 0.37; v_phs = 0; );
@@ -195,7 +222,7 @@ out_pin:Right
           ph_s = -1000;
           ph_clock = 0;
         ) : ph_on ? (
-          v_tgt = n + ph_ival;
+          v_tgt = n + ph_ival + tun_s(n + ph_ival);
           v_gc = gl_c;
         );
       ) : (
@@ -216,7 +243,7 @@ out_pin:Right
           ph_s = -1000;
         ) : (
           ph_root = HS[hn - 1];
-          ph_on ? ( v_tgt = ph_root + ph_ival; v_gc = gl_c; );
+          ph_on ? ( v_tgt = ph_root + ph_ival + tun_s(ph_root + ph_ival); v_gc = gl_c; );
         );
       ) : n == v_key ? (
         hn > 0 ? ( v_key = HS[hn - 1]; v_note(v_key, lk_vel, 0, 1, gl_c); ) : v_release();
@@ -242,6 +269,7 @@ out_pin:Right
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
+  tun_set(slider20, slider21);
   osc = floor(slider1 + 0.5);
   oct = floor(slider2 + 0.5);
   det_on = slider3 > 0;

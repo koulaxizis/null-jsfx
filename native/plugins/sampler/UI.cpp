@@ -49,6 +49,8 @@ static const NullKnobsUI::Control kControls[] = {
     { 11, NullKnobsUI::kKnob, "FILTER DECAY", 1, 1, false, true },
     { 20, NullKnobsUI::kSelect, "SLICES", 1, 1, false },
     { 21, NullKnobsUI::kKnob, "SLICE KEY", 1, 1, false },
+    { 22, NullKnobsUI::kSelect, "TUNING", 1, 0, false },
+    { 23, NullKnobsUI::kSelect, "ROOT", 1, 0, false },
 };
 
 // the sliders with the selectors' upper-case names
@@ -61,6 +63,7 @@ static const SliderInfo* uiSliders()
     s[12].options = nullsmp::kOffOnShort;
     s[16].options = nullsmp::kOffOnShort;
     s[20].options = nullsmp::kSlicesShort;
+    s[22].options = nulltuning::kTuningShort;
     return s;
 }
 

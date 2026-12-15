@@ -605,7 +605,7 @@
   },
   "bass": {
     "card_desc": "Synth Bass & 808 with Phrase Player",
-    "keywords": "bass synth bass 808 sub bass saw square reese acid mono glide portamento slide drive distortion low-pass filter resonance punch phrase player key switch trap house funk midi instrument",
+    "keywords": "bass synth bass 808 sub bass saw square reese acid mono glide portamento slide drive distortion low-pass filter resonance punch phrase player key switch trap house funk midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The oscillator: Sub (a sine with a little second harmonic), Saw and Square (band-limited), or 808 (a sine that drops in pitch at every new note, by more as Punch rises).",
       "Shifts the whole bass by -2 to +2 octaves.",
@@ -625,7 +625,9 @@
       "The glide time (0 to 1000 ms); 0 jumps straight to the new pitch. Phrase slides use at least 60 ms.",
       "How much the velocity changes the level and the filter envelope (0% = every note the same).",
       "The phrase the bass plays while a key from C2 up is held, in 16ths at the host's tempo (Eighths, Octaves, Offbeat, Gallop, Funk, Acid, Tresillo, Trap); the keys C1 (Off) to G#1 choose it too. Off plays the keys as they are.",
-      "The output level (-24 to +12 dB)."
+      "The output level (-24 to +12 dB).",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Sub and 808 bass lines for trap, hip-hop and pop, with glides between notes",
@@ -885,7 +887,7 @@
   },
   "choir": {
     "card_desc": "A Synthetic Choir With Vowels",
-    "keywords": "instrument choir vocal voices aah ooh formant vowel morph ensemble pad soprano alto tenor bass breath vibrato mpe synth",
+    "keywords": "instrument choir vocal voices aah ooh formant vowel morph ensemble pad soprano alto tenor bass breath vibrato mpe synth microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The vowel sung: A, E, I, O, U and every blend between (the mod wheel moves it towards U)",
       "How many singers each key has, from a soloist to a section of eight",
@@ -901,7 +903,9 @@
       "How far the singers spread across the stereo field",
       "On: pitch bend, pressure and CC74 timbre of channels 2-16 belong to the key played there",
       "Pitch bend range of the MPE channels",
-      "Output level"
+      "Output level",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Aah and Ooh pads under a song or a film cue",
@@ -1758,7 +1762,7 @@
   },
   "fm": {
     "card_desc": "4-Operator FM Synth",
-    "keywords": "fm synth synthesizer frequency modulation 4-operator operator algorithm ratio feedback electric piano ep bells tubular glass bass slap brass pad mallets marimba vibraphone organ clav pluck chorus reverb polyphonic midi instrument",
+    "keywords": "fm synth synthesizer frequency modulation 4-operator operator algorithm ratio feedback electric piano ep bells tubular glass bass slap brass pad mallets marimba vibraphone organ clav pluck chorus reverb polyphonic midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "Who modulates whom: Stack (4>3>2>1), Dual Mod (3+4>2>1), Branch (3>2>1 and 4>1), Pair Stack (4>3>1 and 2>1), Two Pairs (2>1 and 4>3), Triple (4 into 1, 2 and 3), One Pair (4>3 with 1 and 2) or Additive (all four heard).",
       "Operator 4 modulating itself (0 to 100%): from a pure sine toward a bright saw and noise.",
@@ -1798,7 +1802,9 @@
       "The pitch bend range in semitones (0 to 24).",
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each note gets its own pitch bend, pressure (louder, up to +6 dB) and CC74 timbre (every modulator's index, half to double); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)."
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Electric pianos with chorus, from soft to barking",
@@ -2130,7 +2136,7 @@
   },
   "keys": {
     "card_desc": "Electric Piano, Music Box and Mallets",
-    "keywords": "keys electric piano ep tine reed fm music box celesta glockenspiel vibraphone vibes marimba kalimba mallets bells fm synthesis modal synthesis tremolo autopan chorus drive sustain pedal midi instrument",
+    "keywords": "keys electric piano ep tine reed fm music box celesta glockenspiel vibraphone vibes marimba kalimba mallets bells fm synthesis modal synthesis tremolo autopan chorus drive sustain pedal midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The instrument: Tine EP, Reed EP and FM EP (electric pianos), Music Box, Celesta, Glockenspiel, Vibraphone, Marimba or Kalimba, each with its own overtones, decay and strike.",
       "How hard the strike is (0 to 100%): more FM brightness, stronger overtones and a brighter mallet click towards the top; 50% is the model's natural tone.",
@@ -2145,7 +2151,9 @@
       "The amount of the built-in stereo chorus (0 to 100%).",
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the partials follow) and pressure (louder, up to +6 dB); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)."
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Classic tine electric piano with stereo autopan for soul, R&B and neo-soul",
@@ -2306,7 +2314,7 @@
   },
   "mallets": {
     "card_desc": "Marimba, Vibes, Bells & Timpani",
-    "keywords": "mallets marimba xylophone vibraphone vibes glockenspiel tubular bells chimes timpani kettle drum orchestral percussion modal synthesis mallet hardness strike position resonator damper motor sustain pedal midi instrument",
+    "keywords": "mallets marimba xylophone vibraphone vibes glockenspiel tubular bells chimes timpani kettle drum orchestral percussion modal synthesis mallet hardness strike position resonator damper motor sustain pedal midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The instrument: Marimba, Xylophone, Vibraphone, Glockenspiel, Tubular Bells or Timpani.",
       "How hard the mallet is: soft yarn gives a round, dark tone, hard plastic a bright, clicky one.",
@@ -2318,7 +2326,9 @@
       "The vibraphone's motor: a tremolo at this rate (0 = off).",
       "How much the velocity changes the level and the mallet's hardness (0 % = every note the same).",
       "How far the notes spread across the stereo field by pitch.",
-      "The output level (-24 to +12 dB)."
+      "The output level (-24 to +12 dB).",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Marimba and xylophone for film, games, pop and world grooves",
@@ -2452,7 +2462,7 @@
   },
   "modal_piano": {
     "card_desc": "Physically Modelled Piano",
-    "keywords": "modal piano acoustic piano grand piano physical model modelled piano hammer strings inharmonic sustain pedal una corda instrument no samples",
+    "keywords": "modal piano acoustic piano grand piano physical model modelled piano hammer strings inharmonic sustain pedal una corda instrument no samples microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "Felt of the hammers, from soft and dark to hard and bright",
       "How long the strings ring, against a real grand",
@@ -2463,7 +2473,9 @@
       "How quickly a key let go falls silent",
       "The soundboard's low resonance and presence",
       "How far the keys spread from left to right, as seen from the player",
-      "Output level"
+      "Output level",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Play piano parts without a sample library or a download",
@@ -2576,7 +2588,7 @@
   },
   "music_box": {
     "card_desc": "Steel Comb, Wooden Box, Wind-Down",
-    "keywords": "music box musicbox comb tines pins lullaby toy celesta bell mechanism clockwork wind down spring modal synthesis midi instrument",
+    "keywords": "music box musicbox comb tines pins lullaby toy celesta bell mechanism clockwork wind down spring modal synthesis midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "How long the tines ring (100% = 3.2 s for the lowest mode at C5)",
       "Level of the upper modes (bright and glassy up, soft and round down)",
@@ -2586,7 +2598,9 @@
       "The spring running out: every note comes a little later until the box stops (0% = off); 1.5 s without a note winds it again",
       "How much the velocity changes the level and the brightness",
       "How far the tines are spread by pitch",
-      "Output level"
+      "Output level",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Lullabies, film and game cues",
@@ -2711,7 +2725,7 @@
   },
   "organ": {
     "card_desc": "Tonewheel Organ with Rotary Speaker",
-    "keywords": "organ tonewheel drawbar drawbars percussion key click vibrato chorus scanner rotary speaker horn drum overdrive drive gospel jazz rock blues reggae expression mod wheel midi instrument",
+    "keywords": "organ tonewheel drawbar drawbars percussion key click vibrato chorus scanner rotary speaker horn drum overdrive drive gospel jazz rock blues reggae expression mod wheel midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The 16' drawbar (0 to 8): the sub-octave, one octave below the key; every step is about 3 dB.",
       "The 5 1/3' drawbar (0 to 8): the fifth above the 16', which adds a deep, hollow body.",
@@ -2733,7 +2747,9 @@
       "How long the rotors take to change speed (10 to 400% of the natural time; the light horn is always quicker than the heavy drum).",
       "The mix of the horn (highs) and the drum (lows) of the rotary speaker; 50% is even.",
       "The output level (-24 to +12 dB).",
-      "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops (each a rank with its own overtones), the wind starts and stops softly, Key Click becomes the pipes' chiff and there is no percussion."
+      "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops (each a rank with its own overtones), the wind starts and stops softly, Key Click becomes the pipes' chiff and there is no percussion.",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Gospel, soul and blues organ with fast rotary swells on the mod wheel",
@@ -3099,7 +3115,7 @@
   },
   "pluck": {
     "card_desc": "Plucked Strings with Strummer",
-    "keywords": "pluck plucked strings karplus strong physical model guitar nylon steel acoustic harp koto pipa lute banjo dulcimer strum strummer chords rhythm guitar body resonance sustain pedal midi instrument",
+    "keywords": "pluck plucked strings karplus strong physical model guitar nylon steel acoustic harp koto pipa lute banjo dulcimer strum strummer chords rhythm guitar body resonance sustain pedal midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The string instrument: Nylon Guitar, Steel Guitar, Harp, Koto, Pipa, Banjo, Muted Guitar or Dulcimer, each with its own decay, brightness, attack and body.",
       "Where the string is plucked, as a share of its length (5 to 50%): near the bridge it is thin and bright, at the middle round and hollow.",
@@ -3115,7 +3131,9 @@
       "The output level (-24 to +12 dB).",
       "Pizzicato: plays plucked violins or cellos instead of the Model: a finger's soft pluck, a short decay and the instrument's wooden body; Off uses the Model.",
       "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the string's length, down to 30 Hz) and pressure (louder, up to +6 dB); Off treats every channel alike.",
-      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)."
+      "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Strummed acoustic rhythm guitar from held chords, synced to the song",
@@ -3397,7 +3415,7 @@
   },
   "sample_keys": {
     "card_desc": "Recorded Pianos, Strings, Winds, Guitars, Bass",
-    "keywords": "sampler multisample sample keys piano grand piano upright piano strings string ensemble french horn brass flute woodwind saxophone sax electric bass electric guitar acoustic guitar double bass pizzicato pipe organ voice vocal choir vibraphone marimba recorded velocity layers round robin sustain pedal expression cc11 mod wheel dynamics free cc0 cc-by sfz midi instrument",
+    "keywords": "sampler multisample sample keys piano grand piano upright piano strings string ensemble french horn brass flute woodwind saxophone sax electric bass electric guitar acoustic guitar double bass pizzicato pipe organ voice vocal choir vibraphone marimba recorded velocity layers round robin sustain pedal expression cc11 mod wheel dynamics free cc0 cc-by sfz midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys).",
       "The output level (-24 to +12 dB).",
@@ -3411,7 +3429,9 @@
       "CC 11: the level of every note follows the expression controller (CC 11; 0 is silent). Off: CC 11 is ignored.",
       "Dynamics: the mod wheel (CC 1) picks the recorded layer of each new note instead of its velocity and sets the level, from -30 dB (0) to full (127), as orchestral libraries do for strings and winds. Off: the mod wheel is ignored.",
       "Instrument plays the instrument chosen above. Set File plays the set chosen on Set File: an SFZ instrument converted with sfz2null (beta).",
-      "The converted SFZ instrument (a .txt map in REAPER's Data/null_jsfx_keys/studio, its audio in studio/audio), played with Source on Set File. tools/sfz2null.js converts an SFZ file and its samples; orOS Studio's sample instruments use the same converter, so they sound the same in REAPER."
+      "The converted SFZ instrument (a .txt map in REAPER's Data/null_jsfx_keys/studio, its audio in studio/audio), played with Source on Set File. tools/sfz2null.js converts an SFZ file and its samples; orOS Studio's sample instruments use the same converter, so they sound the same in REAPER.",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "A real recorded grand or upright piano for any song, free to use",
@@ -3427,7 +3447,7 @@
   },
   "sampler": {
     "card_desc": "Sample Player for WAV & FLAC",
-    "keywords": "sampler sample player wav flac one-shot chromatic multisample root key loop reverse start offset adsr envelope low-pass filter resonance filter envelope pitch bend sustain pedal polyphonic 16 voices midi instrument",
+    "keywords": "sampler sample player wav flac one-shot chromatic multisample root key loop reverse start offset adsr envelope low-pass filter resonance filter envelope pitch bend sustain pedal polyphonic 16 voices midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The WAV or FLAC file to play, from REAPER's Data/null_jsfx_samples folder; without a file a built-in soft electric-piano sound at C4 plays (the VST3/CLAP pick any file with their file browser).",
       "One-shot plays every key at the sample's own pitch to its end (note-offs and Loop are ignored); Chromatic transposes it from Root Key and plays while the key or the sustain pedal is held.",
@@ -3451,7 +3471,9 @@
       "Pitch-bend range (0 to 24 semitones).",
       "The output level (-24 to +12 dB).",
       "Cuts the sample into 4 to 64 equal slices, one per key, for chopping beats and phrases (Off: the whole sample, as before).",
-      "The key that plays the first slice; each key above it plays the next one."
+      "The key that plays the first slice; each key above it plays the next one.",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Play your own one-shots (hits, stabs, vocal chops) from a keyboard or pads",
@@ -3973,7 +3995,7 @@
   },
   "string_ensemble": {
     "card_desc": "70s String Machine",
-    "keywords": "string ensemble string machine strings pad divide down chorus ensemble vintage 70s polyphonic instrument",
+    "keywords": "string ensemble string machine strings pad divide down chorus ensemble vintage 70s polyphonic instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "Level of the 4' register, an octave above the key",
       "Level of the 8' register, at the key's pitch",
@@ -3983,7 +4005,9 @@
       "Low-pass of the whole section, from dark to bright",
       "How much of the three-tap ensemble chorus is heard",
       "Classic, Wide (the taps spread to the sides) or Deep (slower and deeper)",
-      "Output level"
+      "Output level",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Lay a warm string bed under a song",
@@ -4142,7 +4166,7 @@
   },
   "synth": {
     "card_desc": "Polyphonic Analog & Wavetable Synth",
-    "keywords": "synth synthesizer polyphonic virtual analog wavetable oscillator saw square pulse sub noise filter resonance envelope adsr lfo glide portamento mono legato unison detune supersaw macro character chorus delay reverb pad lead keys pluck bass strings string machine bells midi instrument",
+    "keywords": "synth synthesizer polyphonic virtual analog wavetable oscillator saw square pulse sub noise filter resonance envelope adsr lfo glide portamento mono legato unison detune supersaw macro character chorus delay reverb pad lead keys pluck bass strings string machine bells midi instrument microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "Engine: Analog (two classic oscillators) or Wavetable (both oscillators read the selected table).",
       "Osc 1's wave in the Analog engine: Saw, Square (both band-limited), Triangle or Sine.",
@@ -4191,7 +4215,9 @@
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each note gets its own pitch bend, pressure (louder, up to +6 dB) and CC74 timbre (the cutoff, ±2 octaves); Off treats every channel alike.",
       "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default).",
-      "Your own wavetable for the Wavetable engine, in place of Table: a WAV or FLAC file in REAPER's Data/null_jsfx_wavetables folder (frames of 2048 samples, as most wavetable synths save them, or 1024, 512, 256, or one single cycle up to 4096 samples). Position moves through eight frames picked evenly across the file."
+      "Your own wavetable for the Wavetable engine, in place of Table: a WAV or FLAC file in REAPER's Data/null_jsfx_wavetables folder (frames of 2048 samples, as most wavetable synths save them, or 1024, 512, 256, or one single cycle up to 4096 samples). Position moves through eight frames picked evenly across the file.",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Warm pads and evolving wavetable pads with chorus and a long reverb",
@@ -4661,7 +4687,7 @@
   },
   "wind": {
     "card_desc": "Flute, Clarinet, Sax and Brass by Physics",
-    "keywords": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical modelling waveguide breath controller aftertouch expression mono legato synth",
+    "keywords": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical modelling waveguide breath controller aftertouch expression mono legato synth microtonal tuning makam maqam quarter tones",
     "slider_desc": [
       "The instrument: Flute, Clarinet, Saxophone or Brass, each a waveguide model with its own range",
       "What drives the breath: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression CC 11)",
@@ -4674,7 +4700,9 @@
       "How quickly the breath comes in at a key",
       "How quickly the breath stops after the last key is let go",
       "Time to slide to a key played while another is held",
-      "Output level"
+      "Output level",
+      "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
       "Solo flute, clarinet, sax or trumpet lines from a keyboard",

@@ -18,13 +18,15 @@
 
 #include <algorithm>
 #include <cmath>
+
+#include "NullTuning.hpp"
 #include <cstdint>
 #include <cstring>
 #include <vector>
 
 namespace nullsynth {
 
-static constexpr int kNumSliders = 47;
+static constexpr int kNumSliders = 49;
 static constexpr int kMaxEvents = 256;
 static constexpr int kVoices = 8;
 
@@ -145,7 +147,7 @@ public:
         seed = 22222;
     }
 
-    // @slider (v: slider1..slider47 on the JSFX grid)
+    // @slider (v: slider1..slider47, then slider49..slider50, on the JSFX grid)
     void setParams(const double* s)
     {
         engine = s[0] >= 0.5;
@@ -214,6 +216,7 @@ public:
         vol = std::pow(10.0, s[44] / 20);
         mpe = s[45] >= 0.5;
         mpe_r = s[46];
+        tun.set(s[47], s[48]); // Tuning, Tuning Root (slider49, slider50: slider48 is the Wavetable File)
         mpe_sm = 1 - std::exp(-1000 / (5 * srate));
         // MPE turned on starts from neutral channels
         if (mpe && !mpe_was)
@@ -309,7 +312,7 @@ private:
         v.ch = mpe ? kch[n] : 0;
         v.pp = chp[v.ch];
         v.tt = cht[v.ch];
-        v.pt = n + oct;
+        v.pt = n + oct + tun.semis(n);
         v.pc = glide_from >= 0 && glide_on ? glide_from : v.pt;
         v.vg = 1 - vs + vs * vel;
         v.gate = true; v.sus = false;
@@ -321,7 +324,7 @@ private:
     {
         v.note = n;
         v.ch = mpe ? kch[n] : 0;
-        v.pt = n + oct;
+        v.pt = n + oct + tun.semis(n);
         if (!glide || !glide_on)
             v.pc = v.pt;
     }
@@ -728,6 +731,7 @@ private:
 
     const std::vector<double>& fWt;
     double srate = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     Voice voices[kVoices];
     double keys[128] = {};
 

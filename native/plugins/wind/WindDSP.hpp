@@ -21,6 +21,8 @@
 #include <cstring>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullwind {
 
 static constexpr int kMaxEvents = 512;
@@ -65,6 +67,7 @@ public:
     // @slider (values as the JSFX sliders hold them)
     void setParams(const double* v)
     {
+        tun.set(v[12], v[13]);
         fModel = int(std::max(0.0, std::min(3.0, std::floor(v[0] + 0.5))));
         fSrc = int(std::max(0.0, std::min(4.0, std::floor(v[1] + 0.5))));
         fAmt = v[2] / 100.0;
@@ -162,6 +165,7 @@ private:
         fKH[n] = fKorder;
         fHeld += 1.0;
         fNtgt = fold(n);
+        fNtgt += tun.semis(fNtgt);
         if (fSrc == 0)
             fLev = v;
         if (!fGate || fNcur < 0.0)
@@ -188,7 +192,10 @@ private:
                 best = i;
             }
         if (best >= 0)
+        {
             fNtgt = fold(best);
+            fNtgt += tun.semis(fNtgt);
+        }
         else if (!fSus)
             fGate = false;
     }
@@ -374,6 +381,7 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
     int fDL = 2896;
     std::vector<double> fA, fB;
     double fKH[128] = {};

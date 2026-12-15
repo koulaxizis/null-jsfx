@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: MIT
  *
  * slider1 of the JSFX (Sample File, a file slider) is not a parameter here: the file is the
- * "sample" state (a path, picked in the interface). The parameters are slider2..slider21, in
+ * "sample" state (a path, picked in the interface). The parameters are slider2..slider25, in
  * order.
  */
 
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullsmp {
 
@@ -44,6 +45,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "Slices", "slices", 0.0f, 5.0f, 0.0f, "", 1.0f, kSlicesOptions },
     { "Slice Key", "slice_key", 0.0f, 127.0f, 36.0f, "", 1.0f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

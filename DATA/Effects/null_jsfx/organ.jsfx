@@ -25,6 +25,8 @@ slider18:100<10,400,1>Acceleration (%)
 slider19:50<0,100,1>Horn/Drum Balance (%)
 slider20:0<-24,12,0.1>Volume (dB)
 slider21:0<0,1,1{Tonewheel,Pipe}>Voice
+slider22:0<0,8,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah}>Tuning
+slider23:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
 
 in_pin:none
 out_pin:Left
@@ -55,6 +57,31 @@ out_pin:Right
   // drawbar harmonic of each voice, 2600.. the harmonics of a voice, 2640.. keys down,
   // 3000.. the vibrato delay, 6000.. the rotary delays, 100000.. the pipe harmonics of each
   // voice (17 per voice).
+  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; );  // Maqam Sikah
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 16;
@@ -77,7 +104,7 @@ out_pin:Right
   // voice v: the harmonic of every drawbar and of the percussion, the highest one it needs
   function vkeys(v) local(f0, d, k, km, b)
   (
-    f0 = 440 * 2 ^ ((VN[v] - 81) / 12);
+    f0 = 440 * 2 ^ ((VN[v] + tun_s(VN[v]) - 81) / 12);
     km = 1;
     d = 0;
     loop(9,
@@ -112,7 +139,7 @@ out_pin:Right
   (
     VN[v] = n; VG[v] = 1; VPEND[v] = -1;
     VE[v] = 0; VPH[v] = 0;
-    VDT[v] = 440 * 2 ^ ((n - 81) / 12) / srate;
+    VDT[v] = 440 * 2 ^ ((n + tun_s(n) - 81) / 12) / srate;
     VPK[v] = perc; VPE[v] = 1;
     VCE[v] = 1;
     age += 1;
@@ -234,6 +261,7 @@ out_pin:Right
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
+  tun_set(slider22, slider23);
   DG[0] = db_gain(slider1); DG[1] = db_gain(slider2); DG[2] = db_gain(slider3);
   DG[3] = db_gain(slider4); DG[4] = db_gain(slider5); DG[5] = db_gain(slider6);
   DG[6] = db_gain(slider7); DG[7] = db_gain(slider8); DG[8] = db_gain(slider9);
