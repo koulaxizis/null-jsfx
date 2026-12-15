@@ -43,7 +43,9 @@ case " ${opts[*]-} " in
   *" --no-cost "*) ;;
   *) for f in "$@"; do "$build/stress_test" --no-numerics --no-memory "${opts[@]}" "$f" >> "$out" || true; done ;;
 esac
-grep -v -e '^$' -e 'plugins failed$' "$out" | awk '/^(FAIL|ok  |warn) /{name=$2} {print name "\t" $0}' | sort -s -k1,1 | cut -f2-
+# a MIDI plugin alone is skipped by stress_test (no audio to stress): no lines to print, which
+# grep reports with exit 1 and pipefail would turn into a failure
+{ grep -v -e '^$' -e 'plugins failed$' "$out" || true; } | awk '/^(FAIL|ok  |warn) /{name=$2} {print name "\t" $0}' | sort -s -k1,1 | cut -f2-
 failed="$(grep -c '^FAIL' "$out" || true)"
 echo
 echo "$failed failing result(s) over $# plugins"
