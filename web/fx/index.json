@@ -1832,8 +1832,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 7,
-   "bytes": 75449
+   "sliders": 5,
+   "bytes": 74884
   },
   {
    "id": "spectral_freeze",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 119524
+   "bytes": 124125
   },
   {
    "id": "string_ensemble",

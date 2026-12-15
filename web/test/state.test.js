@@ -85,6 +85,18 @@ test("Spectral Edit: the native edits text (%.17g) reads as the JSFX's @serializ
   assert.deepStrictEqual(S.fromDpf("spectral_edit", { edits: "1 2 3;" }), [1313, 1, 0]);
 });
 
+test("Sampler: the dropped file's path, byte by byte as the JSFX saves it, and back", function () {
+  var path = "C:/Ήχοι/kick 1.wav", bytes = Array.from(Buffer.from(path, "utf8"));
+  var a = [7351, 1, bytes.length].concat(bytes);
+  assert.deepStrictEqual(S.toDpf("sampler", a), { sample: path });
+  assert.deepStrictEqual(S.fromDpf("sampler", { sample: path }), a);
+  assert.deepStrictEqual(S.fromDpf("sampler", { sample: "" }), [7351, 1, 0]);
+  assert.strictEqual(S.toDpf("sampler", [7351, 1, 0]), null);
+  var e = new HOST.Effect(fx("sampler"), R, { srate: 48000, blockSize: 256 });
+  e.setState(a);
+  assert.deepStrictEqual(e.getState(), a);
+});
+
 test("a state set through fromDpf(toDpf()) sounds like the state itself (web, tolerance 0)", function () {
   var sr = 48000, n = sr, id = "noise_reduction", FX = fx(id);
   var x = [new Float64Array(n), new Float64Array(n)], s = 1;

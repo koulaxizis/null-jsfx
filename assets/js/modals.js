@@ -2919,9 +2919,7 @@ const guides = {
       { name: 'Amount', range: '0 to 200%', desc: 'How much of every edit\'s gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB.' },
       { name: 'Edits', range: 'Off / On', desc: 'On plays the edits; Off plays the input itself (delayed by the latency), to compare.' },
       { name: 'Time Base', range: 'Source (Item) / Project', desc: 'Item: an edit\'s times are seconds of the item\'s source file, so it stays on the sound when the item moves (as a take FX, with the Follow items action or orOS Studio). Project: they are project seconds (on a track).' },
-      { name: 'Item Position', range: '−86400 to +86400 s', desc: 'Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio.' },
-      { name: 'Start Offset', range: '0 to 86400 s', desc: 'Hidden: the item\'s start offset into its source, in seconds.' },
-      { name: 'Playrate', range: '0.01 to 100', desc: 'Hidden: the item\'s playrate.' },
+      { name: 'Playrate', range: '0.01 to 100', desc: 'Hidden: the item\'s playrate. REAPER gives a take FX its position in the source divided by the playrate; this multiplies it back. Written by the Follow items action or orOS Studio.' },
       { name: 'Solo Edit', range: '0 to 256', desc: 'Off, or one edit\'s number: only what that edit covers plays (a soft-edged mask, whatever its gain), the rest is silent. A listening aid.' }
     ],
     uses: ['Take out a cough, a chair creak, a phone ring or a squeak from a dialogue or a vocal take', 'Tame one harsh note, a string squeak or a hum burst without touching the rest', 'Lift a buried detail: a few dB more in one place of the spectrum, for a moment', 'Hear exactly what a rectangle covers with Solo Edit before you cut it', 'The same edits in orOS Studio and in REAPER: they are kept with the plugin'],
@@ -4273,7 +4271,7 @@ const guides = {
     subtitle: 'Recorded Pianos, Strings, Winds, Guitars, Bass',
     category: 'Instruments',
     sliders: [
-      { name: 'Instrument', range: 'Concert Grand / Salamander Grand / Upright Piano / Scary Piano / Green Guitar / Pizz Bass / Vibraphone / Marimba / Strings / French Horn / Flute / Sax / Electric Bass / Electric Guitar / Organ / Voice Ah / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_keys).' },
+      { name: 'Instrument', range: 'Concert Grand / Salamander Grand / Upright Piano / Scary Piano / Green Guitar / Pizz Bass / Vibraphone / Marimba / Strings / French Horn / Flute / Sax / Electric Bass / Electric Guitar / Organ / Voice Ah / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_keys). Sample Keys plays these instruments only; to play a single sample of your own from anywhere, use Sampler.' },
       { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' },
       { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level (0% plays every note the same; the velocity always picks the recorded layer).' },
       { name: 'Transpose', range: '−24 to +24 st', desc: 'Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch.' },
@@ -4300,7 +4298,7 @@ const guides = {
     subtitle: 'Sample Player for WAV & FLAC',
     category: 'Instruments',
     sliders: [
-      { name: 'Sample File', range: 'WAV file in REAPER/Data/null_jsfx_samples', desc: 'The WAV or FLAC file to play, from REAPER\'s Data/null_jsfx_samples folder; without a file a built-in soft electric-piano sound at C4 plays (the VST3/CLAP pick any file with their file browser).' },
+      { name: 'Sample File', range: 'WAV file in REAPER/Data/null_jsfx_samples', desc: 'The WAV or FLAC file to play. VST3/CLAP: click the FILE box for a file browser (any file, wherever it is). GFX JSFX: drop a WAV or FLAC on the window from wherever it is, and it is saved with the project (beta); a click on the FILE box goes back to the folder. Plain JSFX and the FILE arrows: the files in REAPER\'s Data/null_jsfx_samples folder. Without a file a built-in soft electric-piano sound at C4 plays.' },
       { name: 'Mode', range: 'One-shot / Chromatic', desc: 'One-shot plays every key at the sample\'s own pitch to its end (note-offs and Loop are ignored); Chromatic transposes it from Root Key and plays while the key or the sustain pedal is held.' },
       { name: 'Root Key', range: '0 to 127', desc: 'The key at which the sample plays at its original pitch in Chromatic mode (0 to 127, C4 = 60).' },
       { name: 'Transpose', range: '−24 to +24 st', desc: 'Transposes every note (-24 to +24 semitones).' },

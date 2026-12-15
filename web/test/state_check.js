@@ -10,6 +10,8 @@
 "use strict";
 var path = require("path");
 var cp = require("child_process");
+var fs = require("fs");
+var os = require("os");
 var R = require("../runtime/eel-rt.js");
 var HOST = require("../runtime/null-fx.js");
 var NULLState = require("../runtime/null-state.js");
@@ -67,11 +69,30 @@ var CASES = {
     },
     args: []
   },
+  sampler: {
+    // a dropped file outside every Data folder: a short 16-bit stereo WAV written here, with a
+    // non-ASCII name so the UTF-8 bytes of the path are checked too
+    state: function () {
+      var dir = fs.mkdtempSync(path.join(os.tmpdir(), "null-state-")), file = path.join(dir, "δείγμα 1.wav");
+      var sr = 44100, n = sr / 2, b = Buffer.alloc(44 + 4 * n), s = 7;
+      b.write("RIFF", 0); b.writeUInt32LE(36 + 4 * n, 4); b.write("WAVEfmt ", 8);
+      b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(sr, 24);
+      b.writeUInt32LE(4 * sr, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(4 * n, 40);
+      for (var i = 0; i < n; i++) {
+        s = s * 16807 % 2147483647;
+        var env = Math.exp(-6 * i / n), v = Math.sin(2 * Math.PI * 220 * i / sr) * env + (s / 2147483647 - 0.5) * 0.2 * env;
+        b.writeInt16LE(Math.round(v * 20000), 44 + 4 * i); b.writeInt16LE(Math.round(-v * 15000), 46 + 4 * i);
+      }
+      fs.writeFileSync(file, b);
+      return NULLState.fromDpf("sampler", { sample: file });
+    },
+    args: []
+  },
   spectral_edit: {
     state: function () {
       return [1313, 1, 3, 1, 0.5, 1, 0.75, 200, 2000, -18, 2, 0.25, 2, 0.875, 4000, 12000, 6, 0, 0.125, 3, 0, 50, 400, -60];
     },
-    args: ["--play", "1", "--sets", "100,1,0,0,0,1,0;100,1,0,0.5,0.25,1.5,0;200,1,0,0,0,1,2"]
+    args: ["--play", "1", "--sets", "100,1,0,1,0;100,1,0,1.5,0;200,1,0,1,2;100,1,1,1,0"]
   }
 };
 

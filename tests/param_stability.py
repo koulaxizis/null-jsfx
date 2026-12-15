@@ -80,7 +80,8 @@ def compare(base, cur, migs):
         for k, bp in enumerate(b["params"]):
             sym = bp["symbol"]
             if k >= len(c["params"]):
-                if (pid, sym, "remove") not in covered:
+                # gone from the end: removed, or moved to an earlier place
+                if (pid, sym, "remove") not in covered and (pid, sym, "order") not in covered:
                     errors.append(f"{pid}: parameter {k} {sym!r} was removed")
                 continue
             cp = c["params"][k]
@@ -112,6 +113,8 @@ def self_test():
          [{"plugin": "x", "symbol": "a", "change": "rename", "to": "z"}], 0),
         ("moved", plug(p("b", int=True, max=2, enums=["1", "2", "3"]), p("a")), [], 2),
         ("removed", plug(p("a")), [], 1),
+        ("removed and moved up with migrations", plug(p("b", int=True, max=2, enums=["1", "2", "3"])),
+         [{"plugin": "x", "symbol": "a", "change": "remove"}, {"plugin": "x", "symbol": "b", "change": "order"}], 0),
         ("range", plug(p("a", max=2), p("b", int=True, max=2, enums=["1", "2", "3"])), [], 1),
         ("option added", plug(p("a"), p("b", int=True, max=3, enums=["1", "2", "3", "4"])), [], 2),
         ("option added with migration", plug(p("a"), p("b", int=True, max=3, enums=["1", "2", "3", "4"])),

@@ -3392,7 +3392,7 @@
     "card_desc": "Recorded Pianos, Strings, Winds, Guitars, Bass",
     "keywords": "sampler multisample sample keys piano grand piano upright piano strings string ensemble french horn brass flute woodwind saxophone sax electric bass electric guitar acoustic guitar double bass pizzicato pipe organ voice vocal choir vibraphone marimba recorded velocity layers round robin sustain pedal expression cc11 mod wheel dynamics free cc0 cc-by sfz midi instrument",
     "slider_desc": [
-      "The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys).",
+      "The instrument: 16 recorded instruments from NULL JSFX Sounds (free, CC0 and CC-BY): Concert Grand, Salamander Grand, Upright Piano, Scary Piano, Green Guitar, Pizz Bass, Vibraphone, Marimba, Strings, French Horn, Flute, Sax, Electric Bass, Electric Guitar, Organ and Voice Ah; and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_keys). Sample Keys plays these instruments only; to play a single sample of your own from anywhere, use Sampler.",
       "The output level (-24 to +12 dB).",
       "How much the key velocity changes the level (0% plays every note the same; the velocity always picks the recorded layer).",
       "Moves the keys by whole semitones (-24 to +24): the recorded note of the moved key plays, at its pitch.",
@@ -3422,7 +3422,7 @@
     "card_desc": "Sample Player for WAV & FLAC",
     "keywords": "sampler sample player wav flac one-shot chromatic multisample root key loop reverse start offset adsr envelope low-pass filter resonance filter envelope pitch bend sustain pedal polyphonic 16 voices midi instrument",
     "slider_desc": [
-      "The WAV or FLAC file to play, from REAPER's Data/null_jsfx_samples folder; without a file a built-in soft electric-piano sound at C4 plays (the VST3/CLAP pick any file with their file browser).",
+      "The WAV or FLAC file to play. VST3/CLAP: click the FILE box for a file browser (any file, wherever it is). GFX JSFX: drop a WAV or FLAC on the window from wherever it is, and it is saved with the project (beta); a click on the FILE box goes back to the folder. Plain JSFX and the FILE arrows: the files in REAPER's Data/null_jsfx_samples folder. Without a file a built-in soft electric-piano sound at C4 plays.",
       "One-shot plays every key at the sample's own pitch to its end (note-offs and Loop are ignored); Chromatic transposes it from Root Key and plays while the key or the sustain pedal is held.",
       "The key at which the sample plays at its original pitch in Chromatic mode (0 to 127, C4 = 60).",
       "Transposes every note (-24 to +24 semitones).",
@@ -3732,9 +3732,7 @@
       "How much of every edit's gain is used, 0-200 %: 100 % is the gain you drew, 200 % twice it in dB.",
       "On plays the edits; Off plays the input itself (delayed by the latency), to compare.",
       "Item: an edit's times are seconds of the item's source file, so it stays on the sound when the item moves (as a take FX, with the Follow items action or orOS Studio). Project: they are project seconds (on a track).",
-      "Hidden: where the item starts in the project, in seconds. Written by the Follow items action or orOS Studio.",
-      "Hidden: the item's start offset into its source, in seconds.",
-      "Hidden: the item's playrate.",
+      "Hidden: the item's playrate. REAPER gives a take FX its position in the source divided by the playrate; this multiplies it back. Written by the Follow items action or orOS Studio.",
       "Off, or one edit's number: only what that edit covers plays (a soft-edged mask, whatever its gain), the rest is silent. A listening aid."
     ],
     "uses": [

@@ -52,6 +52,7 @@
   var MARK = 1312;         // @serialize mark of Noise Reduction and Room Tone
   var DM_TRACKS = 10, DM_STEPS = 16, DM_PATTERN = DM_TRACKS * DM_STEPS + DM_TRACKS, DM_SONG = 16, DM_SECTIONS = 8;
   var SE_MARK = 1313, SE_MAX = 256;
+  var SM_MARK = 7351, SM_MAX = 4096;
 
   var conv = {
     // JSFX: 1312, 1, source (0 none, 1 file, 2 Learn), rate, length, Use Noise File, cut, then NB
@@ -153,6 +154,28 @@
       }
     },
 
+    // JSFX (after 4.3): 7351, 1, length, then one value per byte (UTF-8) of the full path of a
+    // file dropped on the GFX (0 = none: the Sample File slider plays). Native "sample": the path.
+    // No dropped path means nothing to carry: the file slider has no native counterpart.
+    sampler: {
+      keys: ["sample"],
+      toDpf: function (a) {
+        if (!a || a.length < 3 || +a[0] !== SM_MARK || +a[1] !== 1) return null;
+        var n = Math.floor(num(a, 2));
+        if (n < 1 || n > SM_MAX || a.length < 3 + n) return null;
+        var b = new Uint8Array(n);
+        for (var i = 0; i < n; i++) b[i] = clampInt(num(a, 3 + i), 0, 255);
+        return { sample: utf8decode(b) };
+      },
+      fromDpf: function (st) {
+        var s = st && st.sample;
+        if (typeof s !== "string") return null;
+        var b = utf8encode(s);
+        if (b.length > SM_MAX) return null;
+        return [SM_MARK, 1, b.length].concat(Array.prototype.slice.call(b));
+      }
+    },
+
     // JSFX: 1313, 1, count, then per edit a and b each as whole seconds plus the fraction, lo, hi,
     // g. Native "edits": "a b lo hi g;" per edit (SpectralEditPlugin.hpp encodeEdits, %.17g;
     // here the shortest text that reads back as the same double).
@@ -188,6 +211,33 @@
       }
     }
   };
+
+  // UTF-8 without TextEncoder, so it also runs in an AudioWorklet scope or an old browser
+  function utf8encode(s) {
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xD800 && c < 0xDC00 && i + 1 < s.length) {
+        var d = s.charCodeAt(i + 1);
+        if (d >= 0xDC00 && d < 0xE000) { c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00); i++; }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | c >> 6, 0x80 | c & 63);
+      else if (c < 0x10000) out.push(0xE0 | c >> 12, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+      else out.push(0xF0 | c >> 18, 0x80 | c >> 12 & 63, 0x80 | c >> 6 & 63, 0x80 | c & 63);
+    }
+    return new Uint8Array(out);
+  }
+  function utf8decode(b) {
+    var s = "";
+    for (var i = 0; i < b.length;) {
+      var c = b[i++], n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+      if (n) c &= 0x3F >> n;
+      while (n-- > 0 && i < b.length) c = c << 6 | b[i++] & 63;
+      s += c >= 0x10000 ? String.fromCharCode(0xD800 + (c - 0x10000 >> 10), 0xDC00 + (c - 0x10000 & 1023)) : String.fromCharCode(c);
+    }
+    return s;
+  }
 
   // n integers separated by spaces, as strtol reads them, or null
   function ints(s, n) {

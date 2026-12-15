@@ -21,6 +21,34 @@
    "symbol": "compare",
    "change": "options",
    "note": "Compare gained a third option, Reference (the song on the new sidechain input), before the Rack's first release with Compare; Off (0) and On (1, now named Input) keep their meaning, so no value moves."
+  },
+  {
+   "plugin": "spectral_edit",
+   "version": "4.4",
+   "symbol": "item_position",
+   "change": "remove",
+   "note": "REAPER's probe (2026-12-14) showed that a take FX's play_position already is the source time divided by the playrate, so the item's anchor shrank to Playrate alone before Spectral Edit's first release: Item Position (3) and Start Offset (4) were removed, Playrate moved from 5 to 3 and Solo Edit from 6 to 4. Nothing was released with the old layout, so no saved value moves."
+  },
+  {
+   "plugin": "spectral_edit",
+   "version": "4.4",
+   "symbol": "start_offset",
+   "change": "remove",
+   "note": "REAPER's probe (2026-12-14) showed that a take FX's play_position already is the source time divided by the playrate, so the item's anchor shrank to Playrate alone before Spectral Edit's first release: Item Position (3) and Start Offset (4) were removed, Playrate moved from 5 to 3 and Solo Edit from 6 to 4. Nothing was released with the old layout, so no saved value moves."
+  },
+  {
+   "plugin": "spectral_edit",
+   "version": "4.4",
+   "symbol": "playrate",
+   "change": "order",
+   "note": "REAPER's probe (2026-12-14) showed that a take FX's play_position already is the source time divided by the playrate, so the item's anchor shrank to Playrate alone before Spectral Edit's first release: Item Position (3) and Start Offset (4) were removed, Playrate moved from 5 to 3 and Solo Edit from 6 to 4. Nothing was released with the old layout, so no saved value moves."
+  },
+  {
+   "plugin": "spectral_edit",
+   "version": "4.4",
+   "symbol": "solo_edit",
+   "change": "order",
+   "note": "REAPER's probe (2026-12-14) showed that a take FX's play_position already is the source time divided by the playrate, so the item's anchor shrank to Playrate alone before Spectral Edit's first release: Item Position (3) and Start Offset (4) were removed, Playrate moved from 5 to 3 and Solo Edit from 6 to 4. Nothing was released with the old layout, so no saved value moves."
   }
  ]
 }
