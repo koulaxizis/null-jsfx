@@ -917,7 +917,7 @@ From the legal compliance check of 2026-11-23 (report: Claude Doc https://claude
 
 ### VI.1 Where the version lives
 
-This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28], the 4.2.2 bump [verified 2026-11-30] and the 4.3 bump [verified 2026-12-12]. `tools/build_site.py` also writes the version into `hub/index.html`, `rack/index.html` and every `chains/<slug>/index.html`. Change everything in it in one PR (R19).
+This list was checked against the 2.6 bump (`bc60d15`, PR #47) and its follow-up (#48, llms.txt) [verified 2026-10-26], and again against the 2.7 bump [verified 2026-10-28] the 2.9 bump [verified 2026-10-31], the 3.0 bump [verified 2026-11-01], the 3.1 bump [verified 2026-11-02], the 3.3 bump [verified 2026-11-05], the 3.3.1 bump [verified 2026-11-14], the 4.0 bump [verified 2026-11-17], the 4.1 bump [verified 2026-11-18], the 4.1.1 bump [verified 2026-11-19], the 4.2 bump [verified 2026-11-21], the 4.2.1 bump [verified 2026-11-28], the 4.2.2 bump [verified 2026-11-30], the 4.3 bump [verified 2026-12-12] and the 4.4 bump [verified 2026-12-15], which also changed the footer of `DATA/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua`. `tools/build_site.py` also writes the version into `hub/index.html`, `rack/index.html` and every `chains/<slug>/index.html`. Change everything in it in one PR (R19).
 
 | Place | What to change |
 |---|---|
@@ -3512,3 +3512,11 @@ entry and the Bible delta.
 - **Files:** `.github/workflows/native.yml`, `.github/workflows/hub.yml`, this Bible (R28, V.2, VI.2, VII, Part X).
 - **Tests:** run locally: actionlint 1.7.7 on both workflows (no new findings; its one complaint, the `windows-11-arm` label it does not know, was there before); every new matrix expanded by script for a PR and for a push: PR without macOS, push with it (`native.yml` build 4/5 legs, installer-unix 2/3, validate 4/5; `hub.yml` core 2/3, build 2/3). In CI: this PR's own `native.yml` and `hub.yml` runs show no macOS jobs. The push run on main after the merge is the first to show them back.
 - **Version:** v4.3 (no change).
+
+### 2026-12-15 — release 4.4 — the version bump and the release notes
+- **Why:** Christos approved 4.4 on the digest card (2026-12-14) and asked to merge what is ready and release. 4.4 carries everything merged since 4.3: Ambi Rotator, Decoder and Mic (#265), Assisted Monitor Correction (#262), Spectral Edit (#263, #284, #283), SFZ in Sample Keys (#264), Learn Reference from a WAV file (#268), Auto Source rules (#269), Sampler fixes (#274, #279), preset levels (#273), Android AGP 9.5 and targetSdk 36 (#254), the Hub's serde_json and Tauri updates (#276, #277), NULLState (#281), site fixes (#280, #282), media (#275, #278) and CI (#290).
+- **Version (VI.1):** the footer of every `.jsfx`, `null_gfx.jsfx-inc` and the Spectral Edit Follow items script, `FOOTER` in `tests/lint.py`, `web/tools/eel2js.js` (then `node web/tools/build.js`), the remote bridge and page, `native/CMakeLists.txt` 4.4.0, `hub/Cargo.toml` and `hub/Cargo.lock` 4.4.0, `hub/core/src/lib.rs`, `llms.txt`, `index.html` (4.4 changelog section, "Released: 16/12/26"); `tools/build_site.py` regenerated the plugin, chain, Hub and Rack pages and `sitemap.xml`.
+- **Release notes:** `release-notes/4.4.md` (read by `release.yml`). The Android remotes take 4.4 as their version name and code from the release; F-Droid follows on publish.
+- **Tests:** `tests/lint.py` on all 378 files, `node web/tools/build.js --check`, and `--check` of `build_site`, `build_catalog`, `build_chains`, `build_presets`, `build_assisted`, `build_bible`; `tests/bible_order.py`. The rest in CI.
+- **Sound (R17):** only the version line changes.
+- **Version:** 4.4.
