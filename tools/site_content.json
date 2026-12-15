@@ -915,7 +915,7 @@
   },
   "chords": {
     "card_desc": "One-Key Chords & Progressions (MIDI)",
-    "keywords": "midi chords chord generator one finger triad seventh ninth sus2 sus4 power chord inversion voicing drop 2 strum progression key scale diatonic songwriting",
+    "keywords": "midi chords chord generator one finger triad seventh ninth sus2 sus4 power chord inversion voicing drop 2 strum progression key scale diatonic songwriting greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
     "slider_desc": [
       "Chord plays a chord on every key; Progression lets the white keys from C play the steps of the chosen chord progression.",
       "The key the chords (or the progression) are in.",
@@ -932,7 +932,8 @@
       "Picks a different generated progression; the same seed always gives the same chords",
       "How many chords the generated progression has: 4 or 8 (the last one always leads home)",
       "Major or minor harmony for the generated progression",
-      "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys (Off = every new key press advances)"
+      "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys (Off = every new key press advances)",
+      "Beta (4.4): builds the chords of Chord mode in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
     ],
     "uses": [
       "Play full chords with one finger on any MIDI instrument, always in key",
@@ -1456,9 +1457,9 @@
   },
   "drum_machine": {
     "card_desc": "Drum Synth with 16-Step Sequencer",
-    "keywords": "drum machine drums beat sequencer 16 step pattern kick snare clap rim hats cymbal toms cowbell 808 909 house techno boom bap trap swing accent flam roll probability generator multi-out midi instrument synthesized no samples",
+    "keywords": "drum machine drums beat sequencer 16 step pattern kick snare clap rim hats cymbal toms cowbell 808 909 house techno boom bap trap swing accent flam roll probability generator multi-out midi instrument synthesized no samples greek laiko chasapiko zeibekiko tsifteteli kalamatianos syrtos karsilamas tsamiko ballos 9/8 7/8",
     "slider_desc": [
-      "The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX version, saved with the project) or one of 18 factory patterns from House, Techno and Boom Bap to Bossa, Jungle, Afrobeat and Footwork.",
+      "The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX version, saved with the project) or one of 27 factory patterns from House, Techno and Boom Bap to Bossa, Jungle, Afrobeat and Footwork, and (beta, 4.4) nine Greek ones: chasapiko, chasaposerviko, zeibekiko (9/8), tsifteteli, kalamatianos (7/8), syrtos, karsilamas (9/8), tsamiko and ballos. The Greek patterns were added at the end of the list, so saved projects keep their pattern; automation of Pattern written before 4.4 must be redrawn, because the longer list moves its normalised values.",
       "Swing of the off-beat sixteenths (50% = straight, up to 75%).",
       "How much louder the accented steps are than the normal ones (0 to 100%).",
       "Soft clipping of the whole kit (0 to 100%), for weight and glue.",
@@ -1528,7 +1529,8 @@
       "Classic 808 and 909 style grooves that follow the song's tempo",
       "Generate fresh patterns from a seed and keep the ones you like",
       "Play the kit from MIDI pads or a drum track (General MIDI notes)",
-      "Send kick, snare, hats and percussion to their own tracks with Groups"
+      "Send kick, snare, hats and percussion to their own tracks with Groups",
+      "Greek patterns (beta): chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8, syrtos and more"
     ],
     "properties": "An instrument: MIDI in, stereo out (or four stereo pairs with Outputs Groups), no samples. Ten synthesized voices after the classic drum machines: a sine kick with click and pitch sweep, a two-tone snare with noise, a three-burst clap, rim/clave, closed and open hats and a cymbal from six detuned squares (the closed hat chokes the open one), two toms with pitch sweep and a two-square cowbell. A 16-step sequencer locked to the host's beat while it plays: steps are hit, accent, flam, roll or chance (half the time), each track has its own length (1 to 16 steps), with swing up to 75%. Probability and Generate draw from an exact Park-Miller sequence from Seed, so a pattern always comes back the same. General MIDI drum notes (36 kick, 38 snare, 39 clap, 37 rim, 42 closed hat, 46 open hat, toms, 56 cowbell, 49 cymbal) play the voices at any time, with velocity. Drive is a soft clipper and Grit a sample-and-hold with bit reduction on the whole kit. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP. Song mode chains up to 8 sections (a pattern for 1 to 16 bars each), counted from the start of the project.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-drum-machine\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"8\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"21\" y=\"8\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"34\" y=\"8\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"47\" y=\"8\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"8\" y=\"21\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"21\" y=\"21\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"34\" y=\"21\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"47\" y=\"21\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"8\" y=\"34\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"21\" y=\"34\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"34\" y=\"34\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"47\" y=\"34\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"8\" y=\"47\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"21\" y=\"47\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"34\" y=\"47\" width=\"10\" height=\"10\" rx=\"2\" fill=\"url(#icon-drum-machine)\"/><rect x=\"47\" y=\"47\" width=\"10\" height=\"10\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-drum-machine)\" stroke-width=\"1.5\" opacity=\"0.6\"/></svg>"
@@ -2029,7 +2031,7 @@
   },
   "harmonizer": {
     "card_desc": "Two-Voice Pitch Harmonizer",
-    "keywords": "harmonizer harmony pitch shift voices interval thirds fifths octave backing vocals doubler chord",
+    "keywords": "harmonizer harmony pitch shift voices interval thirds fifths octave backing vocals doubler chord greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
     "slider_desc": [
       "Interval of voice 1 in semitones",
       "Interval of voice 2 in semitones",
@@ -2048,7 +2050,8 @@
       "Interval of voice 4 (Voices 4)",
       "Level of voice 3",
       "Level of voice 4",
-      "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal"
+      "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal",
+      "Beta (4.4): in Mode Scale, the voices count the degrees of one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Instant backing vocal harmonies",
@@ -2876,10 +2879,10 @@
   },
   "percussion": {
     "card_desc": "Hand Percussion with Groove Player",
-    "keywords": "percussion latin conga tumba bongo shaker tambourine cowbell claves guiro cabasa triangle groove salsa bossa samba cumbia afrobeat reggaeton pop rhythm loop tempo sync midi instrument synthesized no samples",
+    "keywords": "percussion latin conga tumba bongo shaker tambourine cowbell claves guiro cabasa triangle groove salsa bossa samba cumbia afrobeat reggaeton pop rhythm loop tempo sync midi instrument synthesized no samples greek laiko chasapiko zeibekiko tsifteteli kalamatianos syrtos karsilamas tsamiko ballos 9/8 7/8",
     "slider_desc": [
       "The groove that plays: Off (MIDI only), Salsa, Bossa, Samba, Cumbia, Afro Bell (12/8), Afrobeat, Reggaeton or Pop; each is a pattern for all eleven voices with accents, ghost notes and slaps.",
-      "Transport plays the chosen groove in time with the host while it plays; Keys plays a groove only while you hold C1..G1 (C1 = groove 1 ... G1 = groove 8), on the host's beat while it plays, from the key press while it is stopped.",
+      "Transport plays the chosen groove in time with the host while it plays; Keys plays a groove only while you hold C1..G1 (C1 = groove 1 ... G1 = groove 8), on the host's beat while it plays, from the key press while it is stopped. While Greek Groove is not Off, G#1..E2 also hold the nine Greek grooves (G#1 = chasapiko ... E2 = ballos).",
       "Swing of the off-beat sixteenths (50% = straight, up to 75%).",
       "How much louder the accented steps are than the normal ones, and how soft the ghost notes are (0 to 100%).",
       "Random timing and velocity variation of the groove's hits (0 to 100%), repeatable from play to play.",
@@ -2929,16 +2932,18 @@
       "Level of the triangle (-40 to +6 dB).",
       "Tuning of the triangle in semitones (-12 to +12).",
       "How long the triangle rings (0 to 100%, 50% is its natural length).",
-      "Stereo position of the triangle (L100 to R100)."
+      "Stereo position of the triangle (L100 to R100).",
+      "Beta (4.4): plays one of nine Greek grooves instead of Groove: chasapiko, chasaposerviko, zeibekiko (9/8), tsifteteli, kalamatianos (7/8), syrtos, karsilamas (9/8), tsamiko or ballos, with the doum on the tumba, the tek on the conga slap and the tambourine on the eighths. Off plays Groove as before."
     ],
     "uses": [
       "A full salsa, bossa or samba percussion section that follows the song's tempo",
       "Shaker and tambourine layers over a pop or rock drum track",
       "Switch grooves live from the keyboard by holding C1..G1",
       "Play congas, bongos and cowbell by hand from a MIDI keyboard or pads",
-      "Afrobeat and 12/8 bell patterns for world and film music"
+      "Afrobeat and 12/8 bell patterns for world and film music",
+      "Greek grooves (beta): chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8 and more"
     ],
-    "properties": "An instrument: MIDI in, stereo out, no samples. Eleven synthesized voices: conga, tumba and bongos as tuned membranes (three inharmonic modes with a pitch drop and a noise band; open, muted and slap strokes), shaker, cabasa and tambourine as filtered noise bursts (with jingles), cowbell from two detuned squares, claves and triangle from resonant modes, guiro from rapid noise ticks. GM-like keys: C4/C#4 bongos, D4 conga mute, D#4 conga open, E4 tumba, F4/F#4 slaps, F#3 tambourine, G#3 cowbell, A4 cabasa, A#4/A#5 shaker, C#5/D5 guiro, D#5 claves, G#5/A5 triangle. Eight built-in grooves synced to the host (or held on C1..G1), with swing, accent and humanize from a deterministic generator; a small stereo room (combs and all-passes). Voices retrigger without clicks.",
+    "properties": "An instrument: MIDI in, stereo out, no samples. Eleven synthesized voices: conga, tumba and bongos as tuned membranes (three inharmonic modes with a pitch drop and a noise band; open, muted and slap strokes), shaker, cabasa and tambourine as filtered noise bursts (with jingles), cowbell from two detuned squares, claves and triangle from resonant modes, guiro from rapid noise ticks. GM-like keys: C4/C#4 bongos, D4 conga mute, D#4 conga open, E4 tumba, F4/F#4 slaps, F#3 tambourine, G#3 cowbell, A4 cabasa, A#4/A#5 shaker, C#5/D5 guiro, D#5 claves, G#5/A5 triangle. Eight built-in grooves synced to the host (or held on C1..G1), plus nine Greek grooves (beta, 4.4; held on G#1..E2), with swing, accent and humanize from a deterministic generator; a small stereo room (combs and all-passes). Voices retrigger without clicks.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-percussion\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M10,30 Q22,24 34,30 L31,54 Q22,57 13,54 Z\" stroke=\"url(#icon-percussion)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10,30 Q22,36 34,30\" stroke=\"url(#icon-percussion)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><path d=\"M38,22 Q47,18 56,22 L54,40 Q47,43 40,40 Z\" stroke=\"url(#icon-percussion)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38,22 Q47,26 56,22\" stroke=\"url(#icon-percussion)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><path d=\"M44,48 L56,58\" stroke=\"url(#icon-percussion)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/></svg>"
   },
   "phase_align": {
@@ -3028,7 +3033,7 @@
   },
   "pitch_correction": {
     "card_desc": "Auto-Tune Style Vocal Pitch Correction",
-    "keywords": "pitch correction auto tune autotune vocal tuning key scale retune hard tune t-pain snap note psola formant monophonic",
+    "keywords": "pitch correction auto tune autotune vocal tuning key scale retune hard tune t-pain snap note psola formant monophonic greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
     "slider_desc": [
       "Key (root note) of the scale the voice is tuned to",
       "Scale of allowed notes: Chromatic, Major, Minor, Harmonic Minor, Pentatonic Major/Minor, Blues, Dorian or Mixolydian",
@@ -3039,7 +3044,8 @@
       "Dry/wet blend (the dry signal is delayed to stay in time)",
       "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)",
       "Speed of the added vibrato",
-      "Width of the added vibrato, which fades in on every new note (0 = off)"
+      "Width of the added vibrato, which fades in on every new note (0 = off)",
+      "Beta (4.4): tunes the voice to one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Transparent tuning of lead and backing vocals",
@@ -3266,7 +3272,7 @@
   },
   "riff": {
     "card_desc": "Seeded Riff & Melody Generator (MIDI)",
-    "keywords": "midi riff generator melody generator pattern step sequencer random seed tempo sync arpeggio bassline lead hook key scale pentatonic blues rhythm lock accent",
+    "keywords": "midi riff generator melody generator pattern step sequencer random seed tempo sync arpeggio bassline lead hook key scale pentatonic blues rhythm lock accent greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
     "slider_desc": [
       "The key the riff is in.",
       "The scale the riff's notes come from (major, minor, harmonic or melodic minor, the modes, major or minor pentatonic, blues); the key you hold starts the riff on the scale note at or below it.",
@@ -3283,7 +3289,8 @@
       "How much of the riff is drawn anew every Mutate Every cycles (0% = the riff stays as it is); the same Seed always plays the same variations at the same song position",
       "How often Mutate draws a new variation, in cycles of the riff's Steps",
       "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses",
-      "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords"
+      "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
+      "Beta (4.4): plays the riff in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Hold one key and get basslines, leads or hooks that are always in key",
@@ -3483,13 +3490,14 @@
   },
   "scale": {
     "card_desc": "Force MIDI Notes to Key & Scale (MIDI)",
-    "keywords": "midi scale quantize snap key force to scale white keys transpose octave filter wrong notes pentatonic blues modes dorian harmonic minor",
+    "keywords": "midi scale quantize snap key force to scale white keys transpose octave filter wrong notes pentatonic blues modes dorian harmonic minor greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
     "slider_desc": [
       "The key of the scale.",
       "The scale every note is fitted to: major, natural, harmonic or melodic minor, the modes (Dorian to Locrian), major or minor pentatonic, or blues.",
       "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always Down, dropped (Filter), or White Keys, where C, D, E, F, G, A and B play the scale's degrees from the key and the black keys are silent.",
       "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in White Keys mode it moves what the keys play).",
-      "Moves the result up or down by octaves (-3 to +3)."
+      "Moves the result up or down by octaves (-3 to +3).",
+      "Beta (4.4): one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Never hit a wrong note: every key snaps into the song's key",

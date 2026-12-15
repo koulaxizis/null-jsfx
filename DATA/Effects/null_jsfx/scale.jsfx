@@ -9,6 +9,7 @@ slider2:0<0,11,1{Major,Minor,Harmonic Minor,Melodic Minor,Dorian,Phrygian,Lydian
 slider3:0<0,4,1{Nearest,Up,Down,White Keys,Filter}>Mode
 slider4:0<-12,12,1>Transpose (st)
 slider5:0<-3,3,1>Octave
+slider6:0<0,7,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos}>Dromos
 
 in_pin:Left
 in_pin:Right
@@ -22,6 +23,7 @@ out_pin:Right
   // (then moved by Transpose) and the black keys are silent. The audio passes through untouched. Every note-on that goes out is remembered with
   // the key that made it, so the key's note-off always ends exactly that note, even when the
   // settings change while it is held; a pitch two keys share stays on until both are released.
+  // Dromos (4.4), when not Off, uses one of seven Greek dromoi (tempered) instead of Scale.
   ext_noinit = 1;
   ACT = 0;       // per input channel * 128 + note: 1 while the key is held
   SN = 2048;     // how many notes the key sounds (0 or 1)
@@ -31,8 +33,8 @@ out_pin:Right
   Q = 38912;     // the queue of outgoing messages: time, status, data 1, data 2, key (5 each)
   QMAX = 1024;
   SCL = 44100;   // scales: 8 per scale, [0] = size, then the semitones
-  MSK = 44200;   // per scale 12: 1 for the semitones (from the key) in the scale
-  memset(0, 0, 44400);
+  MSK = 44400;   // per scale 12: 1 for the semitones (from the key) in the scale
+  memset(0, 0, 44700);
   qn = 0;
   bpos = 0;
   last_note = -1;
@@ -58,6 +60,14 @@ out_pin:Right
   sc_scl(9, 5, 0, 2, 4, 7, 9, 0, 0);    // Major Pentatonic
   sc_scl(10, 5, 0, 3, 5, 7, 10, 0, 0);  // Minor Pentatonic
   sc_scl(11, 6, 0, 3, 5, 6, 7, 10, 0);  // Blues
+  // the Greek dromoi (4.4), tempered: Dromos, when not Off, stands in for Scale
+  sc_scl(12, 7, 0, 1, 3, 5, 7, 8, 10);   // Usak (Dromos)
+  sc_scl(13, 7, 0, 1, 4, 5, 7, 8, 10);   // Hijaz (Dromos)
+  sc_scl(14, 7, 0, 1, 4, 5, 7, 8, 11);   // Hijazkiar (Dromos)
+  sc_scl(15, 7, 0, 2, 3, 4, 7, 8, 10);   // Sabah (Dromos)
+  sc_scl(16, 7, 0, 2, 4, 5, 7, 9, 10);   // Rast (Dromos)
+  sc_scl(17, 7, 0, 2, 3, 6, 7, 9, 10);   // Nikriz (Dromos)
+  sc_scl(18, 7, 0, 1, 4, 6, 7, 8, 11);   // Pireotikos (Dromos)
 
   // the note input note n plays, or -1 for none
   function sc_map(n) local(t, oc, pc, w, m, dd, du, r, ok)
@@ -209,7 +219,7 @@ out_pin:Right
 
 @slider
   key = slider1;
-  scale = slider2;
+  scale = slider6 >= 0.5 ? 11 + floor(slider6 + 0.5) : slider2;
   smode = slider3;
   transp = slider4;
   octv = slider5;

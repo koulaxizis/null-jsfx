@@ -13,5 +13,14 @@
   ["Big Room", {"Room": 45, "Room Size": 90, "Volume": -2}],
   ["Tuned Up", {"Conga Tune": 3, "Tumba Tune": 3, "Bongo Hi Tune": 2, "Bongo Lo Tune": 2, "Cowbell Tune": 2, "Claves Tune": 2}],
   ["Deep Drums", {"Conga Tune": -3, "Tumba Tune": -4, "Bongo Hi Tune": -2, "Bongo Lo Tune": -2, "Conga Decay": 70, "Tumba Decay": 75}],
-  ["Loose Feel", {"Humanize": 45, "Swing": 58, "Accent": 70}]
+  ["Loose Feel", {"Humanize": 45, "Swing": 58, "Accent": 70}],
+  ["Chasapiko", {"Greek Groove": "Chasapiko", "Room": 18, "Humanize": 10}],
+  ["Chasaposerviko", {"Greek Groove": "Chasaposerviko", "Room": 15, "Accent": 60}],
+  ["Zeibekiko 9-8", {"Greek Groove": "Zeibekiko", "Room": 25, "Room Size": 60, "Tumba Decay": 65, "Humanize": 15}],
+  ["Tsifteteli", {"Greek Groove": "Tsifteteli", "Room": 18, "Accent": 60, "Humanize": 10}],
+  ["Kalamatianos 7-8", {"Greek Groove": "Kalamatianos", "Room": 20, "Humanize": 10}],
+  ["Syrtos", {"Greek Groove": "Syrtos", "Room": 20, "Humanize": 10}],
+  ["Karsilamas 9-8", {"Greek Groove": "Karsilamas", "Room": 20, "Humanize": 10}],
+  ["Tsamiko", {"Greek Groove": "Tsamiko", "Room": 25, "Tumba Decay": 65}],
+  ["Ballos", {"Greek Groove": "Ballos", "Room": 15, "Accent": 60}]
 ]

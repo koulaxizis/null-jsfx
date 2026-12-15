@@ -8,26 +8,27 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[10];
+    float values[11];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 20.0f, 20.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Natural Vocal Polish", { 0.0f, 0.0f, 60.0f, 50.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Slow Ballad Touch", { 0.0f, 0.0f, 120.0f, 60.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Pop Vocal C Major", { 0.0f, 1.0f, 35.0f, 35.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Hard Tune Effect", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 60.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Hard Tune A Minor", { 9.0f, 2.0f, 0.0f, 0.0f, 0.0f, 60.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Pentatonic Snap A", { 9.0f, 5.0f, 5.0f, 10.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Blues Lead E", { 4.0f, 6.0f, 30.0f, 40.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Octave Up Layer", { 0.0f, 0.0f, 40.0f, 40.0f, 12.0f, 50.0f, 50.0f, 0.0f, 5.0f, 0.0f } },
-    { "Robot Retune", { 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 70.0f, 100.0f, 0.0f, 5.0f, 0.0f } },
-    { "Natural Vibrato", { 0.0f, 1.0f, 50.0f, 0.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.5f, 30.0f } },
-    { "MIDI Hard Tune", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 60.0f, 100.0f, 1.0f, 5.0f, 0.0f } },
-    { "MIDI Melody Guide", { 0.0f, 0.0f, 40.0f, 30.0f, 0.0f, 50.0f, 100.0f, 1.0f, 5.0f, 20.0f } },
+    { "Default", { 0.0f, 0.0f, 20.0f, 20.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Natural Vocal Polish", { 0.0f, 0.0f, 60.0f, 50.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Slow Ballad Touch", { 0.0f, 0.0f, 120.0f, 60.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Pop Vocal C Major", { 0.0f, 1.0f, 35.0f, 35.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Hard Tune Effect", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 60.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Hard Tune A Minor", { 9.0f, 2.0f, 0.0f, 0.0f, 0.0f, 60.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Pentatonic Snap A", { 9.0f, 5.0f, 5.0f, 10.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Blues Lead E", { 4.0f, 6.0f, 30.0f, 40.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Octave Up Layer", { 0.0f, 0.0f, 40.0f, 40.0f, 12.0f, 50.0f, 50.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Robot Retune", { 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 70.0f, 100.0f, 0.0f, 5.0f, 0.0f, 0.0f } },
+    { "Natural Vibrato", { 0.0f, 1.0f, 50.0f, 0.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.5f, 30.0f, 0.0f } },
+    { "MIDI Hard Tune", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 60.0f, 100.0f, 1.0f, 5.0f, 0.0f, 0.0f } },
+    { "MIDI Melody Guide", { 0.0f, 0.0f, 40.0f, 30.0f, 0.0f, 50.0f, 100.0f, 1.0f, 5.0f, 20.0f, 0.0f } },
+    { "D Usak Tune", { 2.0f, 0.0f, 40.0f, 40.0f, 0.0f, 50.0f, 100.0f, 0.0f, 5.0f, 0.0f, 1.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 10;
+static constexpr uint32_t kNumValues = 11;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -42,6 +43,7 @@ static const char* const kHints[] = {
     "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back",
     "Speed of the added vibrato",
     "Width of the added vibrato, which fades in on every new note (0 = off)",
+    "Beta (4.4): tunes the voice to one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -61,6 +63,7 @@ static const DiceParam kDice[] = {
     { 7, 0.0f, 1.0f, 1.0f, false },
     { 8, 0.0f, 10.0f, 0.1f, false },
     { 9, 0.0f, 100.0f, 1.0f, false },
+    { 10, 0.0f, 7.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

@@ -11,7 +11,7 @@
 START_NAMESPACE_DISTRHO
 
 // as chords_gfx.jsfx: CHORDS tab: mode, key, scale, chord, inversion, voicing / octave, strum,
-// direction, velocity, progression; GENERATE tab: generate, seed, length, mood, advance
+// direction, velocity, progression, dromos; GENERATE tab: generate, seed, length, mood, advance
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "MODE", 0, 0, false },
     { 1, NullKnobsUI::kSelect, "KEY", 0, 0, false },
@@ -24,6 +24,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 8, NullKnobsUI::kSelect, "DIRECTION", 1, 0, false },
     { 9, NullKnobsUI::kKnob, "VELOCITY", 1, 0, true },
     { 10, NullKnobsUI::kSelect, "PROGRESSION", 1, 0, false },
+    { 16, NullKnobsUI::kSelect, "DROMOS", 1, 0, false },
     { 11, NullKnobsUI::kSelect, "GENERATE", 0, 1, false },
     { 12, NullKnobsUI::kKnob, "SEED", 0, 1, false },
     { 13, NullKnobsUI::kSelect, "LENGTH", 0, 1, false },
@@ -32,7 +33,8 @@ static const NullKnobsUI::Control kControls[] = {
 };
 
 static const char* const kScaleNames[] = { "MAJOR", "MINOR", "HARMONIC MINOR", "MELODIC MINOR", "DORIAN", "PHRYGIAN",
-                                           "LYDIAN", "MIXOLYDIAN", "LOCRIAN" };
+                                           "LYDIAN", "MIXOLYDIAN", "LOCRIAN",
+                                           "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS" };
 
 class UIChords : public NullKeyboardUI
 {
@@ -47,7 +49,7 @@ protected:
     nullchords::Params params() const
     {
         nullchords::Params p;
-        p.mode = iv(0); p.key = iv(1); p.scale = iv(2); p.type = iv(3); p.inv = iv(4); p.voicing = iv(5);
+        p.mode = iv(0); p.key = iv(1); p.scale = iv(16) >= 1 ? 8 + iv(16) : iv(2); p.type = iv(3); p.inv = iv(4); p.voicing = iv(5);
         p.octave = iv(6); p.strumMs = iv(7); p.dir = iv(8); p.curve = iv(9); p.prog = iv(10);
         p.gen = iv(11) != 0; p.gseed = iv(12); p.glen = iv(13); p.gmood = iv(14); p.aa = iv(15);
         if (p.gen)

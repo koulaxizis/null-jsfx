@@ -4,7 +4,7 @@ tags: instrument drum machine drums beat sequencer synth 808 909 kick snare hats
 //category: Instruments
 //NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
 
-slider1:2<0,19,1{Off,User,House,Techno,Boom Bap,Electro,Breakbeat,Trap,Disco,Synth Pop,Dembow,Bossa,Rock,Funk,UK Garage,Jungle,Afrobeat,Reggae,Footwork,Industrial}>Pattern
+slider1:2<0,28,1{Off,User,House,Techno,Boom Bap,Electro,Breakbeat,Trap,Disco,Synth Pop,Dembow,Bossa,Rock,Funk,UK Garage,Jungle,Afrobeat,Reggae,Footwork,Industrial,Chasapiko,Chasaposerviko,Zeibekiko,Tsifteteli,Kalamatianos,Syrtos,Karsilamas,Tsamiko,Ballos}>Pattern
 slider2:50<50,75,1>Swing (%)
 slider3:50<0,100,1>Accent (%)
 slider4:0<0,100,1>Drive (%)
@@ -130,12 +130,15 @@ out_pin:Perc Right
   // song instead of the Pattern: up to 8 sections in turn (up to the first End), each a pattern
   // for 1 to 16 bars, counted from the start of the project, set in the GFX version and saved
   // with the project. A Chance step plays half the time (times Probability). At their defaults
-  // (100 %, Off, Manual, Main, Off) the kit sounds as before.
+  // (100 %, Off, Manual, Main, Off) the kit sounds as before. Since 4.4 the Pattern list ends
+  // with nine Greek patterns (chasapiko, chasaposerviko, zeibekiko 9/8, tsifteteli, kalamatianos
+  // 7/8, syrtos, karsilamas 9/8, tsamiko, ballos); a 9/8 track is 18 sixteenths long.
   //
   // Memory: 0..169 the User pattern (10 tracks x 16 steps, then 10 lengths), 10000.. the
   // factory patterns (170 each), 4000.. the MIDI notes of the block, 5000.. per-voice values,
   // 9000.. the generated pattern, 9200.. the kits, 9600.. the group outputs, 9610.. their Grit,
-  // 9620.. the song: 8 sections' patterns (0 End, 1 User, 2.. factory), then their bars.
+  // 9620.. the song: 8 sections' patterns (0 End, 1 User, 2.. factory), then their bars;
+  // 20000.. the factory patterns' steps 17..32 (160 each).
   // Step values: 0 off, 1 hit, 2 accent, 3 flam, 4 roll, 5 chance.
   ext_tail_size = -1;
   NT = 10;
@@ -143,18 +146,27 @@ out_pin:Perc Right
   MQ = 4000;
   VL = 5000; VPL = 5010; VPR = 5020; PEND = 5030; PVEL = 5040; HIT = 5050;
   GEN = 9000; KITM = 9200; GO = 9600; GH = 9610; SONG = 9620; SBAR = 9628;
+  OVF = 20000;
   ser_ver = 2;
 
   // pattern k (0 = the User pattern, 1.. the factory ones): track t from a string of 16 steps
-  // ". x X f r" (off, hit, accent, flam, roll) and the track's length
-  function pat_set(k, t, str, len) local(b, i, c)
+  // ". x X f r" (off, hit, accent, flam, roll) and the track's length. A factory track may be
+  // longer (up to 32 steps, 4.4): its steps 17.. go to the pattern's overflow at OVF (160 each)
+  function pat_code(c) ( c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0; );
+  function pat_set(k, t, str, len) local(b, i, o)
   (
     b = k == 0 ? 0 : FACT + (k - 1) * 170;
     i = 0;
     loop(16,
-      c = str_getchar(str, i);
-      b[t * 16 + i] = c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0;
+      b[t * 16 + i] = pat_code(str_getchar(str, i));
       i += 1;
+    );
+    k > 0 && strlen(str) > 16 ? (
+      o = OVF + (k - 1) * 160;
+      loop(min(16, strlen(str) - 16),
+        o[t * 16 + i - 16] = pat_code(str_getchar(str, i));
+        i += 1;
+      );
     );
     b[160 + t] = len;
   );
@@ -281,6 +293,50 @@ out_pin:Perc Right
   pat_set(18, 4, "xxxxxxxxxxxxxxxx", 16);
   pat_set(18, 8, "..x..x..x.......", 9);
   pat_set(18, 9, "X...............", 16);
+  // the Greek patterns (4.4), factory 19..27: kick on the doum, snare on the tek, rim on the weak
+  // tek, closed hat on the eighths; zeibekiko and karsilamas (9/8) are 18 sixteenths, kalamatianos
+  // (7/8) 14, so steps 17 and 18 go to the overflow (starting points, checked by ear)
+  pat_clear(19); // Chasapiko
+  pat_set(19, 0, "X...x...", 8);
+  pat_set(19, 1, "..x...x.", 8);
+  pat_set(19, 4, "x.x.x.x.", 8);
+  pat_clear(20); // Chasaposerviko
+  pat_set(20, 0, "X...x...", 8);
+  pat_set(20, 1, "..X...X.", 8);
+  pat_set(20, 4, "xxxxxxxx", 8);
+  pat_clear(21); // Zeibekiko
+  pat_set(21, 0, "X...x...x...x.....", 18);
+  pat_set(21, 1, "..x...x...x...x.x.", 18);
+  pat_set(21, 4, "x.x.x.x.x.x.x.x.x.", 18);
+  pat_set(21, 9, "X.................", 18);
+  pat_clear(22); // Tsifteteli
+  pat_set(22, 0, "X.......x.......", 16);
+  pat_set(22, 1, "..x...x.....x...", 16);
+  pat_set(22, 3, "....x.....x...x.", 16);
+  pat_set(22, 4, "x.x.x.x.x.x.x.x.", 16);
+  pat_clear(23); // Kalamatianos
+  pat_set(23, 0, "X.............", 14);
+  pat_set(23, 1, "......x...x...", 14);
+  pat_set(23, 3, "..x.x...x...x.", 14);
+  pat_set(23, 4, "x.x.x.x.x.x.x.", 14);
+  pat_clear(24); // Syrtos
+  pat_set(24, 0, "X.......x.......", 16);
+  pat_set(24, 1, "......x.....x...", 16);
+  pat_set(24, 3, "...x.......x....", 16);
+  pat_set(24, 4, "x.x.x.x.x.x.x.x.", 16);
+  pat_clear(25); // Karsilamas
+  pat_set(25, 0, "X...........x.....", 18);
+  pat_set(25, 1, "....x...x.....x...", 18);
+  pat_set(25, 3, "..x...x...x...x.x.", 18);
+  pat_set(25, 4, "x.x.x.x.x.x.x.x.x.", 18);
+  pat_clear(26); // Tsamiko
+  pat_set(26, 0, "X...........", 12);
+  pat_set(26, 1, "......x.x...", 12);
+  pat_set(26, 4, "x.x.x.x.x.x.", 12);
+  pat_clear(27); // Ballos
+  pat_set(27, 0, "X...x...", 8);
+  pat_set(27, 1, "...x..x.", 8);
+  pat_set(27, 4, "xxxxxxxx", 8);
 
   // Kit: per kit k (1..8) and voice t, offsets added to the voice's Level (dB), Tune (st),
   // Decay (%) and Tone (%) sliders, the result kept in the slider's range
@@ -545,7 +601,7 @@ out_pin:Perc Right
   );
 
   // one sequencer step on every track: its value in the track's own length
-  function play_step(s) local(t, len, i, v, vel, b)
+  function play_step(s) local(t, len, i, v, vel, b, po)
   (
     // Song: the section of this bar and its pattern
     song_n > 0 ? (
@@ -555,11 +611,14 @@ out_pin:Perc Right
       loop(song_n - 1, b >= SBAR[song_k] ? ( b -= SBAR[song_k]; song_k += 1; ); );
       pb = SONG[song_k] <= 1 ? 0 : FACT + (SONG[song_k] - 2) * 170;
     );
+    // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
+    po = pb >= FACT ? OVF + (pb - FACT) / 170 * 160 : 0;
     t = 0;
     loop(NT,
       len = max(1, pb[160 + t]);
+      pb < FACT ? len = min(16, len);
       i = s - floor(s / len) * len;
-      v = pb[t * 16 + i];
+      v = i < 16 ? pb[t * 16 + i] : po[t * 16 + i - 16];
       // Probability: an unaccented step plays when the draw is below it
       v > 0 && prob < 1 && v != 2 && v != 5 ? (
         pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );

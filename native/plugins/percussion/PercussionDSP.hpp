@@ -23,7 +23,7 @@
 namespace nullperc {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 52;
+static constexpr int kNumSliders = 53;
 static constexpr int kMaxEvents = 256;
 
 struct MidiEv {
@@ -202,7 +202,7 @@ public:
     {
         cg.on = tu.on = bh.on = bl.on = false;
         shOn = tbOn = cbOn = clOn = guOn = caOn = trOn = false;
-        std::fill(fKh, fKh + 8, 0.0);
+        std::fill(fKh, fKh + 17, 0.0);
         fKGrv = 0;
         fLastS = -1000;
         fFb = 0;
@@ -213,7 +213,7 @@ public:
         std::fill(fRf, fRf + 12, 0.0);
     }
 
-    // @slider, from the 52 slider values in order
+    // @slider, from the 53 slider values in order
     void setParams(const double* v)
     {
         std::copy(v, v + kNumSliders, fSl);
@@ -221,8 +221,9 @@ public:
         auto dcy = [sr](double tau) { return std::exp(-1 / (tau * sr)); };
         const double* s = fSl - 1; // s[n] = slider n
 
-        fGSel = std::floor(s[1] + 0.5);
+        fGSel = s[53] >= 0.5 ? 8 + std::floor(s[53] + 0.5) : std::floor(s[1] + 0.5);
         fKeys = s[2] >= 0.5;
+        fGk = s[53] >= 0.5; // the Greek keys G#1..E2 answer only while Greek Groove is not Off
         if (!fKeys)
             keysOff();
         fSw = s[3] / 100;
@@ -372,7 +373,7 @@ public:
                 const int st = e.st & 0xF0, n = e.d1, v = e.d2;
                 if (st == 0x90 && v > 0)
                     noteOn(n, v / 127.0);
-                else if ((st == 0x80 || st == 0x90) && fKeys && n >= 24 && n <= 31)
+                else if ((st == 0x80 || st == 0x90) && fKeys && n >= 24 && n <= 40)
                     keyOff(n - 24);
                 else if (st == 0xB0 && (n == 120 || n == 123))
                     keysOff();
@@ -570,7 +571,7 @@ private:
 
     void noteOn(int n, double v)
     {
-        if (fKeys && n >= 24 && n <= 31)
+        if (fKeys && n >= 24 && n <= (fGk ? 40 : 31))
         {
             if (fKGrv == 0 && !fPlaying)
             {
@@ -604,7 +605,7 @@ private:
         if (std::fabs(fKGrv - (k + 1)) < 0.00001)
         {
             fKGrv = 0;
-            for (int i = 0; i < 8; ++i)
+            for (int i = 0; i < 17; ++i)
                 if (fKh[i] != 0)
                     fKGrv = i + 1;
         }
@@ -612,7 +613,7 @@ private:
 
     void keysOff()
     {
-        std::fill(fKh, fKh + 8, 0.0);
+        std::fill(fKh, fKh + 17, 0.0);
         fKGrv = 0;
     }
 
@@ -679,7 +680,7 @@ private:
 
     // @slider
     double fGSel = 1, fSw = 0.5, fAcc = 0.5, fHum = 0, fRoomAmt = 0, fVol = 1;
-    bool fKeys = false;
+    bool fKeys = false, fGk = false;
     double rmWet = 0, rmFb = 0, rmD = 0.35;
     double fVl[kTracks] = {}, fVpl[kTracks] = {}, fVpr[kTracks] = {};
 
@@ -689,7 +690,7 @@ private:
     bool fPlaying = false;
     double fInc = 0, fB0 = 0, fLastS = -1000, fFb = 0, fGLen = 16;
     const double* fPb = fGroove[0];
-    double fKh[8] = {}, fKGrv = 0;
+    double fKh[17] = {}, fKGrv = 0;
     double fSeed = 22222, fHx = 12345;
 
     // the room

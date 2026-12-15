@@ -65,7 +65,7 @@ public:
             if (end == c)
                 return false;
             const bool bars = i >= nulldrum::kSongSections;
-            p[i] = double(bars ? std::max(1L, std::min(16L, v)) : std::max(0L, std::min(19L, v)));
+            p[i] = double(bars ? std::max(1L, std::min(16L, v)) : std::max(0L, std::min(28L, v)));
             c = end;
         }
         return true;

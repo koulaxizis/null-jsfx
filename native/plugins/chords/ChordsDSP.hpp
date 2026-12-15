@@ -17,7 +17,7 @@
 namespace nullchords {
 
 // scales: the semitones of the seven degrees (the Scale slider's order)
-static const int kScales[9][7] = {
+static const int kScales[16][7] = {
     { 0, 2, 4, 5, 7, 9, 11 },  // Major
     { 0, 2, 3, 5, 7, 8, 10 },  // Minor
     { 0, 2, 3, 5, 7, 8, 11 },  // Harmonic Minor
@@ -27,6 +27,14 @@ static const int kScales[9][7] = {
     { 0, 2, 4, 6, 7, 9, 11 },  // Lydian
     { 0, 2, 4, 5, 7, 9, 10 },  // Mixolydian
     { 0, 1, 3, 5, 6, 8, 10 },  // Locrian
+    // the Greek dromoi (4.4), tempered: Dromos, when not Off, stands in for Scale in Chord mode
+    { 0, 1, 3, 5, 7, 8, 10 },  // Usak
+    { 0, 1, 4, 5, 7, 8, 10 },  // Hijaz
+    { 0, 1, 4, 5, 7, 8, 11 },  // Hijazkiar
+    { 0, 2, 3, 4, 7, 8, 10 },  // Sabah
+    { 0, 2, 4, 5, 7, 9, 10 },  // Rast
+    { 0, 2, 3, 6, 7, 9, 10 },  // Nikriz
+    { 0, 1, 4, 6, 7, 8, 11 },  // Pireotikos
 };
 
 // progressions: steps of (degree, scale: 0 major, 1 minor, 2 harmonic minor for a major V)

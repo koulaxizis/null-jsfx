@@ -11,9 +11,11 @@
 namespace nulldrum {
 
 static const char* const kPatternOptions[] = { "Off", "User", "House", "Techno", "Boom Bap", "Electro", "Breakbeat", "Trap", "Disco", "Synth Pop", "Dembow", "Bossa",
-                                                "Rock", "Funk", "UK Garage", "Jungle", "Afrobeat", "Reggae", "Footwork", "Industrial" };
+                                                "Rock", "Funk", "UK Garage", "Jungle", "Afrobeat", "Reggae", "Footwork", "Industrial",
+                                                "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos" };
 static const char* const kPatternShort[] = { "OFF", "USER", "HOUSE", "TECHNO", "BOOM BAP", "ELECTRO", "BREAKBEAT", "TRAP", "DISCO", "SYNTH POP", "DEMBOW", "BOSSA",
-                                              "ROCK", "FUNK", "UK GARAGE", "JUNGLE", "AFROBEAT", "REGGAE", "FOOTWORK", "INDUSTRIAL" };
+                                              "ROCK", "FUNK", "UK GARAGE", "JUNGLE", "AFROBEAT", "REGGAE", "FOOTWORK", "INDUSTRIAL",
+                                              "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS" };
 static const char* const kGenerateOptions[] = { "Off", "On" };
 static const char* const kGenerateShort[] = { "OFF", "ON" };
 static const char* const kStyleOptions[] = { "Four Floor", "Breakbeat", "Half Time", "Electro", "Latin", "Random" };
@@ -27,7 +29,7 @@ static const char* const kSongShort[] = { "OFF", "ON" };
 
 // slider1..slider64 of drum_machine.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Pattern", "pattern", 0.0f, 19.0f, 2.0f, "", 1.0f, kPatternOptions },
+    { "Pattern", "pattern", 0.0f, 28.0f, 2.0f, "", 1.0f, kPatternOptions },
     { "Swing", "swing", 50.0f, 75.0f, 50.0f, "%", 1.0f },
     { "Accent", "accent", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Drive", "drive", 0.0f, 100.0f, 0.0f, "%", 1.0f },

@@ -13,6 +13,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "KEY", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SCALE", 0, -1, false },
     { 7, NullKnobsUI::kSelect, "TARGET", 0, -1, false },
+    { 10, NullKnobsUI::kSelect, "DROMOS", 0, -1, false },
     { 2, NullKnobsUI::kKnob, "RETUNE", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "HUMANIZE", 0, -1, false },
     { 4, NullKnobsUI::kKnob, "TRANSPOSE", 1, -1, true },
@@ -92,7 +93,7 @@ protected:
         const int c = cnt > 0 ? int(std::floor(sum / cnt + 0.5)) : 60;
         const float lo = float(c) - 7.5f, hi = float(c) + 7.5f;
         const int key = int(std::lround(value(0)));
-        const int mask = nullpitchcorrection::kScaleMasks[std::max(0, std::min(8, int(std::lround(value(1)))))];
+        const int mask = nullpitchcorrection::kScaleMasks[std::max(0, std::min(15, nullpitchcorrection::scaleIndex(value(1), value(10))))];
         char buf[32];
         for (int k = c - 7; k <= c + 7; ++k)
         {

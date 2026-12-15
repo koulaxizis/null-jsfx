@@ -18,7 +18,11 @@ namespace nulldrum {
 static constexpr int kTracks = 10;
 static constexpr int kSteps = 16;
 static constexpr int kPatternSize = kTracks * kSteps + kTracks; // 170
-static constexpr int kNumFactory = 18;
+static constexpr int kNumFactory = 27;
+// a factory track may be up to 32 steps long (the Greek 9/8 patterns, 4.4): its steps 17..32
+// follow the pattern (kTracks x 16 more), as the JSFX's overflow at OVF
+static constexpr int kOverflow = kTracks * kSteps;
+static constexpr int kFactorySize = kPatternSize + kOverflow; // 330
 
 struct Row {
     int track;
@@ -26,24 +30,34 @@ struct Row {
     int len;
 };
 
-// track t of pattern b from a string of 16 steps
-inline void patSet(double* b, int t, const char* str, int len)
+inline double patCode(char c) { return c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0; }
+
+// track t of pattern b from a string of steps; steps 17.. go to o (the overflow), when given
+inline void patSet(double* b, int t, const char* str, int len, double* o = nullptr)
 {
-    for (int i = 0; i < kSteps; ++i)
+    bool end = false; // a shorter string: the rest of its 16 steps are off
+    int i = 0;
+    for (; i < kSteps; ++i)
     {
-        const char c = str[i];
-        b[t * kSteps + i] = c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0;
+        end = end || !str[i];
+        b[t * kSteps + i] = end ? 0 : patCode(str[i]);
     }
+    if (o && !end)
+        for (; str[i] && i < 2 * kSteps; ++i)
+            o[t * kSteps + i - kSteps] = patCode(str[i]);
     b[kTracks * kSteps + t] = len;
 }
 
 // pattern b: every track off and 16 steps long, then the given rows
-inline void patFill(double* b, const Row* rows, int n)
+inline void patFill(double* b, const Row* rows, int n, double* o = nullptr)
 {
     for (int t = 0; t < kTracks; ++t)
         patSet(b, t, "................", 16);
+    if (o)
+        for (int i = 0; i < kOverflow; ++i)
+            o[i] = 0;
     for (int i = 0; i < n; ++i)
-        patSet(b, rows[i].track, rows[i].steps, rows[i].len);
+        patSet(b, rows[i].track, rows[i].steps, rows[i].len, o);
 }
 
 static const Row kUserRows[] = {
@@ -207,6 +221,74 @@ static const Row kFactory18[] = {
     { 9, "X...............", 16 },
 };
 
+// Chasapiko (4.4)
+static const Row kFactory19[] = {
+    { 0, "X...x...", 8 },
+    { 1, "..x...x.", 8 },
+    { 4, "x.x.x.x.", 8 },
+};
+
+// Chasaposerviko (4.4)
+static const Row kFactory20[] = {
+    { 0, "X...x...", 8 },
+    { 1, "..X...X.", 8 },
+    { 4, "xxxxxxxx", 8 },
+};
+
+// Zeibekiko (4.4)
+static const Row kFactory21[] = {
+    { 0, "X...x...x...x.....", 18 },
+    { 1, "..x...x...x...x.x.", 18 },
+    { 4, "x.x.x.x.x.x.x.x.x.", 18 },
+    { 9, "X.................", 18 },
+};
+
+// Tsifteteli (4.4)
+static const Row kFactory22[] = {
+    { 0, "X.......x.......", 16 },
+    { 1, "..x...x.....x...", 16 },
+    { 3, "....x.....x...x.", 16 },
+    { 4, "x.x.x.x.x.x.x.x.", 16 },
+};
+
+// Kalamatianos (4.4)
+static const Row kFactory23[] = {
+    { 0, "X.............", 14 },
+    { 1, "......x...x...", 14 },
+    { 3, "..x.x...x...x.", 14 },
+    { 4, "x.x.x.x.x.x.x.", 14 },
+};
+
+// Syrtos (4.4)
+static const Row kFactory24[] = {
+    { 0, "X.......x.......", 16 },
+    { 1, "......x.....x...", 16 },
+    { 3, "...x.......x....", 16 },
+    { 4, "x.x.x.x.x.x.x.x.", 16 },
+};
+
+// Karsilamas (4.4)
+static const Row kFactory25[] = {
+    { 0, "X...........x.....", 18 },
+    { 1, "....x...x.....x...", 18 },
+    { 3, "..x...x...x...x.x.", 18 },
+    { 4, "x.x.x.x.x.x.x.x.x.", 18 },
+};
+
+// Tsamiko (4.4)
+static const Row kFactory26[] = {
+    { 0, "X...........", 12 },
+    { 1, "......x.x...", 12 },
+    { 4, "x.x.x.x.x.x.", 12 },
+};
+
+// Ballos (4.4)
+static const Row kFactory27[] = {
+    { 0, "X...x...", 8 },
+    { 1, "...x..x.", 8 },
+    { 4, "xxxxxxxx", 8 },
+};
+
 // Kit k (1..8): per voice, the offsets added to Level (dB), Tune (st), Decay (%), Tone (%)
 static constexpr int kNumKits = 8;
 static const double kKits[kNumKits][kTracks][4] = {
@@ -309,29 +391,39 @@ inline void defaultSong(double* b)
     b[1] = 6; b[kSongSections + 1] = 1;
 }
 
-// factory pattern k (1..kNumFactory: the Pattern slider's value minus 1)
-inline void factory(int k, double* b)
+// factory pattern k (1..kNumFactory: the Pattern slider's value minus 1); o gets steps 17.. of
+// its long tracks (kOverflow values), when given
+inline void factory(int k, double* b, double* o = nullptr)
 {
     switch (k)
     {
-    case 1: patFill(b, kFactory1, int(sizeof(kFactory1) / sizeof(kFactory1[0]))); break;
-    case 2: patFill(b, kFactory2, int(sizeof(kFactory2) / sizeof(kFactory2[0]))); break;
-    case 3: patFill(b, kFactory3, int(sizeof(kFactory3) / sizeof(kFactory3[0]))); break;
-    case 4: patFill(b, kFactory4, int(sizeof(kFactory4) / sizeof(kFactory4[0]))); break;
-    case 5: patFill(b, kFactory5, int(sizeof(kFactory5) / sizeof(kFactory5[0]))); break;
-    case 6: patFill(b, kFactory6, int(sizeof(kFactory6) / sizeof(kFactory6[0]))); break;
-    case 7: patFill(b, kFactory7, int(sizeof(kFactory7) / sizeof(kFactory7[0]))); break;
-    case 8: patFill(b, kFactory8, int(sizeof(kFactory8) / sizeof(kFactory8[0]))); break;
-    case 9: patFill(b, kFactory9, int(sizeof(kFactory9) / sizeof(kFactory9[0]))); break;
-    case 10: patFill(b, kFactory10, int(sizeof(kFactory10) / sizeof(kFactory10[0]))); break;
-    case 11: patFill(b, kFactory11, int(sizeof(kFactory11) / sizeof(kFactory11[0]))); break;
-    case 12: patFill(b, kFactory12, int(sizeof(kFactory12) / sizeof(kFactory12[0]))); break;
-    case 13: patFill(b, kFactory13, int(sizeof(kFactory13) / sizeof(kFactory13[0]))); break;
-    case 14: patFill(b, kFactory14, int(sizeof(kFactory14) / sizeof(kFactory14[0]))); break;
-    case 15: patFill(b, kFactory15, int(sizeof(kFactory15) / sizeof(kFactory15[0]))); break;
-    case 16: patFill(b, kFactory16, int(sizeof(kFactory16) / sizeof(kFactory16[0]))); break;
-    case 17: patFill(b, kFactory17, int(sizeof(kFactory17) / sizeof(kFactory17[0]))); break;
-    case 18: patFill(b, kFactory18, int(sizeof(kFactory18) / sizeof(kFactory18[0]))); break;
+    case 1: patFill(b, kFactory1, int(sizeof(kFactory1) / sizeof(kFactory1[0])), o); break;
+    case 2: patFill(b, kFactory2, int(sizeof(kFactory2) / sizeof(kFactory2[0])), o); break;
+    case 3: patFill(b, kFactory3, int(sizeof(kFactory3) / sizeof(kFactory3[0])), o); break;
+    case 4: patFill(b, kFactory4, int(sizeof(kFactory4) / sizeof(kFactory4[0])), o); break;
+    case 5: patFill(b, kFactory5, int(sizeof(kFactory5) / sizeof(kFactory5[0])), o); break;
+    case 6: patFill(b, kFactory6, int(sizeof(kFactory6) / sizeof(kFactory6[0])), o); break;
+    case 7: patFill(b, kFactory7, int(sizeof(kFactory7) / sizeof(kFactory7[0])), o); break;
+    case 8: patFill(b, kFactory8, int(sizeof(kFactory8) / sizeof(kFactory8[0])), o); break;
+    case 9: patFill(b, kFactory9, int(sizeof(kFactory9) / sizeof(kFactory9[0])), o); break;
+    case 10: patFill(b, kFactory10, int(sizeof(kFactory10) / sizeof(kFactory10[0])), o); break;
+    case 11: patFill(b, kFactory11, int(sizeof(kFactory11) / sizeof(kFactory11[0])), o); break;
+    case 12: patFill(b, kFactory12, int(sizeof(kFactory12) / sizeof(kFactory12[0])), o); break;
+    case 13: patFill(b, kFactory13, int(sizeof(kFactory13) / sizeof(kFactory13[0])), o); break;
+    case 14: patFill(b, kFactory14, int(sizeof(kFactory14) / sizeof(kFactory14[0])), o); break;
+    case 15: patFill(b, kFactory15, int(sizeof(kFactory15) / sizeof(kFactory15[0])), o); break;
+    case 16: patFill(b, kFactory16, int(sizeof(kFactory16) / sizeof(kFactory16[0])), o); break;
+    case 17: patFill(b, kFactory17, int(sizeof(kFactory17) / sizeof(kFactory17[0])), o); break;
+    case 18: patFill(b, kFactory18, int(sizeof(kFactory18) / sizeof(kFactory18[0])), o); break;
+    case 19: patFill(b, kFactory19, int(sizeof(kFactory19) / sizeof(kFactory19[0])), o); break;
+    case 20: patFill(b, kFactory20, int(sizeof(kFactory20) / sizeof(kFactory20[0])), o); break;
+    case 21: patFill(b, kFactory21, int(sizeof(kFactory21) / sizeof(kFactory21[0])), o); break;
+    case 22: patFill(b, kFactory22, int(sizeof(kFactory22) / sizeof(kFactory22[0])), o); break;
+    case 23: patFill(b, kFactory23, int(sizeof(kFactory23) / sizeof(kFactory23[0])), o); break;
+    case 24: patFill(b, kFactory24, int(sizeof(kFactory24) / sizeof(kFactory24[0])), o); break;
+    case 25: patFill(b, kFactory25, int(sizeof(kFactory25) / sizeof(kFactory25[0])), o); break;
+    case 26: patFill(b, kFactory26, int(sizeof(kFactory26) / sizeof(kFactory26[0])), o); break;
+    case 27: patFill(b, kFactory27, int(sizeof(kFactory27) / sizeof(kFactory27[0])), o); break;
     default: patFill(b, nullptr, 0); break;
     }
 }

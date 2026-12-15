@@ -10,5 +10,6 @@
   ["Robot Retune", {"Key": "C", "Scale": "Pentatonic Major", "Retune Speed": 0, "Humanize": 0, "Sensitivity": 70}],
   ["Natural Vibrato", {"Key": "C", "Scale": "Major", "Retune Speed": 50, "Humanize": 0, "Vibrato Rate": 5.5, "Vibrato Depth": 30}],
   ["MIDI Hard Tune", {"Retune Speed": 0, "Humanize": 0, "Sensitivity": 60, "Target": "MIDI"}],
-  ["MIDI Melody Guide", {"Retune Speed": 40, "Humanize": 30, "Target": "MIDI", "Vibrato Rate": 5, "Vibrato Depth": 20}]
+  ["MIDI Melody Guide", {"Retune Speed": 40, "Humanize": 30, "Target": "MIDI", "Vibrato Rate": 5, "Vibrato Depth": 20}],
+  ["D Usak Tune", {"Key": "D", "Dromos": "Usak", "Retune Speed": 40, "Humanize": 40}]
 ]

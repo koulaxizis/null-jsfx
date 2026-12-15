@@ -106,9 +106,11 @@ public:
     void setParams(int key, int scale, double retuneMs, double humanizePct, double transpose, double sensitivityPct,
                    double mixPct, bool targetMidi = false, double vibRateHz = 5.0, double vibDepthCents = 0.0)
     {
-        static constexpr int kMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717 };
+        // the Scale slider's masks, then the seven dromoi (4.4) of the Dromos slider (9..15)
+        static constexpr int kMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717,
+                                          1451, 1459, 2483, 1437, 1717, 1741, 2515 };
         fKey = double(key);
-        fMask = kMasks[std::max(0, std::min(8, scale))];
+        fMask = kMasks[std::max(0, std::min(15, scale))];
         fRk = retuneMs > 0.0 ? 1.0 - std::exp(-fHopS * 1000.0 / retuneMs) : 1.0;
         fHum = humanizePct / 100.0;
         fHumC = 1.0 - std::exp(-fHopS / 0.15);

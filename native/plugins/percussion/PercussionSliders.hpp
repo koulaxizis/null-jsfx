@@ -12,10 +12,17 @@ namespace nullperc {
 
 static const char* const kGrooveOptions[] = { "Off", "Salsa", "Bossa", "Samba", "Cumbia", "Afro Bell", "Afrobeat", "Reggaeton", "Pop" };
 static const char* const kGrooveShort[] = { "OFF", "SALSA", "BOSSA", "SAMBA", "CUMBIA", "AFRO BELL", "AFROBEAT", "REGGAETON", "POP" };
+static const char* const kGreekOptions[] = { "Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos" };
+static const char* const kGreekShort[] = { "OFF", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS" };
+// every groove by number (0 none, 1..8 Groove, 9..17 Greek Groove), for the display
+static const char* const kGrooveNames[] = { "OFF", "SALSA", "BOSSA", "SAMBA", "CUMBIA", "AFRO BELL", "AFROBEAT", "REGGAETON", "POP",
+    "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS" };
+// the meter of a Greek groove (9..17)
+inline const char* greekMeter(int g) { return g == 11 || g == 15 ? "9/8" : g == 13 ? "7/8" : g == 12 || g == 14 ? "4/4" : g == 16 ? "3/4" : "2/4"; }
 static const char* const kGroovePlayOptions[] = { "Transport", "Keys" };
 static const char* const kGroovePlayShort[] = { "TRANSPORT", "KEYS" };
 
-// slider1..slider52 of percussion.jsfx, in order
+// slider1..slider53 of percussion.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Groove", "groove", 0.0f, 8.0f, 1.0f, "", 1.0f, kGrooveOptions },
     { "Groove Play", "groove_play", 0.0f, 1.0f, 0.0f, "", 1.0f, kGroovePlayOptions },
@@ -69,6 +76,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Triangle Tune", "triangle_tune", -12.0f, 12.0f, 0.0f, "st", 0.1f },
     { "Triangle Decay", "triangle_decay", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Triangle Pan", "triangle_pan", -100.0f, 100.0f, -30.0f, "%", 1.0f },
+    { "Greek Groove", "greek_groove", 0.0f, 9.0f, 0.0f, "", 1.0f, kGreekOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

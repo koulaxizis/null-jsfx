@@ -1524,8 +1524,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 18,
-   "bytes": 110453
+   "sliders": 19,
+   "bytes": 114537
   },
   {
    "id": "key_detect",
@@ -1678,8 +1678,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 10,
-   "bytes": 80474
+   "sliders": 11,
+   "bytes": 83352
   },
   {
    "id": "reference",
@@ -2241,7 +2241,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 218442
+   "bytes": 247473
   },
   {
    "id": "fm",
@@ -2366,8 +2366,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 52,
-   "bytes": 182090
+   "sliders": 53,
+   "bytes": 224694
   },
   {
    "id": "pluck",
@@ -2494,8 +2494,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 119039
+   "sliders": 17,
+   "bytes": 123100
   },
   {
    "id": "drum_trigger",
@@ -2620,8 +2620,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 94688
+   "sliders": 17,
+   "bytes": 98782
   },
   {
    "id": "scale",
@@ -2634,8 +2634,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 5,
-   "bytes": 72331
+   "sliders": 6,
+   "bytes": 76598
   },
   {
    "id": "strum",

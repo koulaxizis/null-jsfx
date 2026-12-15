@@ -56,6 +56,7 @@ slider49:0<-40,6,0.1>Triangle Level (dB)
 slider50:0<-12,12,0.1>Triangle Tune (st)
 slider51:50<0,100,1>Triangle Decay (%)
 slider52:-30<-100,100,1>Triangle Pan (%)
+slider53:0<0,9,1{Off,Chasapiko,Chasaposerviko,Zeibekiko,Tsifteteli,Kalamatianos,Syrtos,Karsilamas,Tsamiko,Ballos}>Greek Groove
 
 in_pin:none
 out_pin:Left
@@ -80,6 +81,10 @@ out_pin:Right
   // groove (synced to the host's beat while it plays, else started by the key). Swing moves
   // the odd sixteenths later, Accent sets how much quieter unaccented steps are, Humanize
   // varies the groove's velocities (a Park-Miller draw), Room adds a small room.
+  // Greek Groove (4.4), when not Off, plays one of nine Greek grooves instead of Groove:
+  // chasapiko, chasaposerviko, zeibekiko (9/8), tsifteteli, kalamatianos (7/8), syrtos,
+  // karsilamas (9/8), tsamiko and ballos; with Groove Play Keys the keys G#1..E2 (MIDI 32..40)
+  // hold them while Greek Groove is not Off. At Off it plays as before.
   //
   // Memory: 4000.. the MIDI of the block, 5000.. per-voice values, 10000.. the grooves
   // (GSZ each: 11 tracks x 32 steps, then length and steps per beat), 20000.. the room.
@@ -162,6 +167,54 @@ out_pin:Right
   g_set(8, 4, "xgXgxgXgxgXgxgXg");
   g_set(8, 5, "....X.......X...");
   g_set(8, 10, "x.......m.......");
+  // the Greek grooves (Greek Groove, 4.4), grooves 9..17: doum on the tumba, tek on the conga's
+  // slap, the tambourine (defi) on the eighths with the accents on the groups; 9/8 and 7/8 are
+  // 18 and 14 sixteenths (starting points from the midi-sketch skill, checked by ear)
+  g_def(9, 8, 4); // Chasapiko
+  g_set(9, 0, "..s...s.");
+  g_set(9, 1, "X...x...");
+  g_set(9, 4, ".g.g.g.g");
+  g_set(9, 5, "X.g.x.g.");
+  g_def(10, 8, 4); // Chasaposerviko
+  g_set(10, 0, "..s.m.s.");
+  g_set(10, 1, "X...x...");
+  g_set(10, 4, "gggggggg");
+  g_set(10, 5, "X.x.X.x.");
+  g_def(11, 18, 4); // Zeibekiko
+  g_set(11, 0, "..s...s...s...s.s.");
+  g_set(11, 1, "X...x...x...x.....");
+  g_set(11, 3, ".......g.......g..");
+  g_set(11, 5, "X.g.X.g.X.g.X.g.g.");
+  g_def(12, 16, 4); // Tsifteteli
+  g_set(12, 0, "..s...s.....s...");
+  g_set(12, 1, "X.......x.......");
+  g_set(12, 2, "....g.....g...g.");
+  g_set(12, 5, "X.x.x.x.X.x.x.x.");
+  g_def(13, 14, 4); // Kalamatianos
+  g_set(13, 0, "......s...s...");
+  g_set(13, 1, "X.............");
+  g_set(13, 4, ".g.g.g.g.g.g.g");
+  g_set(13, 5, "X.g.g.X.g.X.g.");
+  g_def(14, 16, 4); // Syrtos
+  g_set(14, 0, "......s.....s...");
+  g_set(14, 1, "X.......x.......");
+  g_set(14, 3, "...g.......g....");
+  g_set(14, 5, "X.g.g.X.X.g.X.g.");
+  g_def(15, 18, 4); // Karsilamas
+  g_set(15, 0, "....s...s.....s...");
+  g_set(15, 1, "X...........x.....");
+  g_set(15, 2, "..g...g...g...g.g.");
+  g_set(15, 5, "X.g.X.g.X.g.X.g.g.");
+  g_def(16, 12, 4); // Tsamiko
+  g_set(16, 0, "......s.s...");
+  g_set(16, 1, "X...........");
+  g_set(16, 3, "..........g.");
+  g_set(16, 5, "X.g.g.x.x.g.");
+  g_def(17, 8, 4); // Ballos
+  g_set(17, 0, "...s..s.");
+  g_set(17, 1, "X...x...");
+  g_set(17, 4, ".g.g.g.g");
+  g_set(17, 5, "X.x.X.x.");
 
   // one Park-Miller step (the same as the noise), for Humanize
   function pm(x)
@@ -315,7 +368,7 @@ out_pin:Right
   // MIDI notes: the General MIDI percussion keys; with Groove Play Keys, C1..G1 hold a groove
   function note_on(n, v)
   (
-    keys && n >= 24 && n <= 31 ? (
+    keys && n >= 24 && n <= (gk ? 40 : 31) ? (
       // the groove starts with the first key held; from the key when the host is stopped
       k_grv == 0 && !playing ? ( fb = 0; last_s = -1000; );
       KH[n - 24] = 1;
@@ -345,10 +398,10 @@ out_pin:Right
     k_grv == k + 1 ? (
       k_grv = 0;
       i = 0;
-      loop(8, KH[i] ? k_grv = i + 1; i += 1;);
+      loop(17, KH[i] ? k_grv = i + 1; i += 1;);
     );
   );
-  function keys_off() ( memset(KH, 0, 8); k_grv = 0; );
+  function keys_off() ( memset(KH, 0, 17); k_grv = 0; );
 
   function pan_set(t, lev, p)
   (
@@ -411,7 +464,7 @@ out_pin:Right
   // all voices quiet, the groove waiting for its next step, the room empty
   cg.on = tu.on = bh.on = bl.on = 0;
   sh_on = tb_on = cb_on = cl_on = gu_on = ca_on = tr_on = 0;
-  memset(KH, 0, 8);
+  memset(KH, 0, 17);
   k_grv = 0;
   last_s = -1000;
   fb = 0;
@@ -424,8 +477,9 @@ out_pin:Right
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
-  g_sel = floor(slider1 + 0.5);
+  g_sel = slider53 >= 0.5 ? 8 + floor(slider53 + 0.5) : floor(slider1 + 0.5);
   keys = slider2 >= 0.5;
+  gk = slider53 >= 0.5;   // the Greek keys G#1..E2 answer only while Greek Groove is not Off
   !keys ? keys_off();
   sw = slider3 / 100;
   acc = slider4 / 100;
@@ -554,7 +608,7 @@ out_pin:Right
     m_n = MQ[mq_i * 4 + 2];
     m_v = MQ[mq_i * 4 + 3];
     m_s == 0x90 && m_v > 0 ? note_on(m_n, m_v / 127) :
-    (m_s == 0x80 || m_s == 0x90) && keys && m_n >= 24 && m_n <= 31 ? key_off(m_n - 24) :
+    (m_s == 0x80 || m_s == 0x90) && keys && m_n >= 24 && m_n <= 40 ? key_off(m_n - 24) :
     m_s == 0xB0 && (m_n == 120 || m_n == 123) ? keys_off();
     mq_i += 1;
   );

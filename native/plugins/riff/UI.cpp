@@ -10,11 +10,12 @@
 
 START_NAMESPACE_DISTRHO
 
-// as riff_gfx.jsfx: PATTERN tab: key, scale, rate, steps, octaves, seed / density, length,
+// as riff_gfx.jsfx: PATTERN tab: key, scale, dromos, rate, steps, octaves, seed / density, length,
 // variation, accent, velocity range, rhythm lock; EVOLVE tab: mutate, every, legato, pitch
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "KEY", 0, 0, false },
     { 1, NullKnobsUI::kSelect, "SCALE", 0, 0, false },
+    { 16, NullKnobsUI::kSelect, "DROMOS", 0, 0, false },
     { 5, NullKnobsUI::kSelect, "RATE", 0, 0, false },
     { 4, NullKnobsUI::kKnob, "STEPS", 0, 0, false },
     { 6, NullKnobsUI::kKnob, "OCTAVES", 0, 0, false },
@@ -34,7 +35,7 @@ static const NullKnobsUI::Control kControls[] = {
 static const char* const kNoteNames[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 static const char* const kScaleNames[] = { "MAJOR", "MINOR", "HARMONIC MINOR", "MELODIC MINOR", "DORIAN", "PHRYGIAN",
                                            "LYDIAN", "MIXOLYDIAN", "LOCRIAN", "MAJOR PENTATONIC", "MINOR PENTATONIC",
-                                           "BLUES" };
+                                           "BLUES", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS" };
 static const char* const kRateNames[] = { "1/8", "1/16", "1/32", "1/8T", "1/16T", "1/32T" };
 
 // the Rhythm Lock switch in the display (design units)
@@ -53,7 +54,7 @@ protected:
     nullriff::Params params() const
     {
         nullriff::Params p;
-        p.key = iv(0); p.scale = iv(1); p.seed = iv(2); p.dens = iv(3) / 100.0; p.steps = iv(4); p.rate = iv(5);
+        p.key = iv(0); p.scale = iv(16) >= 1 ? 11 + iv(16) : iv(1); p.seed = iv(2); p.dens = iv(3) / 100.0; p.steps = iv(4); p.rate = iv(5);
         p.octs = iv(6); p.nlen = iv(7) / 100.0; p.lock = iv(8); p.vrng = iv(9) / 100.0; p.acc = iv(10) / 100.0;
         p.vari = iv(11) / 100.0;
         p.mut = iv(12) / 100.0; p.mevery = nullriff::everyCycles(iv(13)); p.leg = iv(14) != 0; p.chord = iv(15) != 0;

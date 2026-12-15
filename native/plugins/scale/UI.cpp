@@ -10,18 +10,20 @@
 
 START_NAMESPACE_DISTRHO
 
-// as scale_gfx.jsfx: key, scale, mode, transpose, octave
+// as scale_gfx.jsfx: key, scale, mode, dromos, transpose, octave
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "KEY", 0, -1, false },
     { 1, NullKnobsUI::kSelect, "SCALE", 0, -1, false },
     { 2, NullKnobsUI::kSelect, "MODE", 0, -1, false },
+    { 5, NullKnobsUI::kSelect, "DROMOS", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "TRANSPOSE", 0, -1, true },
     { 4, NullKnobsUI::kKnob, "OCTAVE", 0, -1, true },
 };
 
 static const char* const kNames[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-static const char* const kScaleNames[12] = { "MAJOR", "MINOR", "HARMONIC MINOR", "MELODIC MINOR", "DORIAN", "PHRYGIAN",
-                                             "LYDIAN", "MIXOLYDIAN", "LOCRIAN", "MAJOR PENTATONIC", "MINOR PENTATONIC", "BLUES" };
+static const char* const kScaleNames[19] = { "MAJOR", "MINOR", "HARMONIC MINOR", "MELODIC MINOR", "DORIAN", "PHRYGIAN",
+                                             "LYDIAN", "MIXOLYDIAN", "LOCRIAN", "MAJOR PENTATONIC", "MINOR PENTATONIC", "BLUES",
+                                             "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS" };
 static const char* const kDigits[8] = { nullptr, "1", "2", "3", "4", "5", "6", "7" };
 
 class UIScale : public NullKeyboardUI
@@ -44,7 +46,7 @@ protected:
     {
         using namespace nullscale;
         Params p;
-        p.key = iv(0); p.scale = iv(1); p.mode = iv(2); p.transpose = iv(3); p.octave = iv(4);
+        p.key = iv(0); p.scale = iv(5) >= 1 ? 11 + iv(5) : iv(1); p.mode = iv(2); p.transpose = iv(3); p.octave = iv(4);
         const ScaleDef& sc = kScales[p.scale];
         int last = -1, lastOut = -1;
         if (nulljsfx::Taps* t = taps())

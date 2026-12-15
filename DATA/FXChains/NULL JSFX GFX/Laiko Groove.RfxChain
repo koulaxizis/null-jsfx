@@ -1,0 +1,18 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/drum_machine_gfx.jsfx ""
+  23 54 50 0 0 0 0 0 50 50 0 0 0 50 50 0 0 0 50 50 0 0 0 50 0 -15 0 0 50 30 20 0 0 50 30 20 0 0 50 30 -25 0 0 50 30 25 0 0 50 50 -10 0 0 50 50 10 100 1 0 50 0 4 0 0
+>
+FXID {4443DCDA-892A-5E2A-87FF-9EB835BE5C33}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/saturation_gfx.jsfx ""
+  15 0 35 0 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {136E14FB-3B56-52AD-924E-DE60B31ED74A}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""
+  -14 0 4 4 0 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {F0CC5DCE-83E7-5CEE-B81E-EB7AE6BA1F20}
+WAK 0 0
