@@ -52,6 +52,9 @@ out_pin:Right
   //     above it the next (keys outside the slices are ignored), at the pitch of Transpose and
   //     Fine; each slice plays to its own end (One-shot) or until the key is released
   //     (Chromatic), backwards with Reverse; Start and Loop are not used. Off plays as before.
+  // A file dropped on the GFX interface plays in place of Sample File from wherever it is:
+  // its full path is saved with the project (@serialize); a file picked with Sample File in
+  // the interface replaces it. Without a path, Sample File plays as before.
   // The voices read the sample with 4-point Hermite interpolation. When all 16 voices sound,
   // a new note takes the oldest released voice (else the oldest); what the old voice still
   // played fades out over 2 ms, and so does the step at a loop's end, so nothing clicks.
@@ -117,11 +120,12 @@ out_pin:Right
     );
   );
 
-  // read the chosen file; the built-in sound when there is none
+  // read the chosen file (a dropped file's full path, else Sample File's); the built-in sound
+  // when there is none or it cannot be read
   function load_sample() local(h, ch, rt, n)
   (
     file_ok = 0;
-    h = file_open(slider1);
+    h = strlen(#sm_path) > 0 ? file_open(#sm_path) : file_open(slider1);
     h >= 0 ? (
       ch = rt = 0;
       file_riff(h, ch, rt);
@@ -271,16 +275,18 @@ out_pin:Right
   bend = 0;
   tl = tr = 0;
   sm_preview = 0;
+  sm_load = 0;
   m_ofs = m_1 = m_2 = m_3 = 0;
 
   // @slider (also from @block when the rate changed)
   function update()
   (
-    // a new file (or the first @slider after @init): read it, the voices stop
-    slider1 != last_file ? (
+    // a new file (or the first @slider after @init, or a dropped file): read it, the voices stop
+    slider1 != last_file || sm_load ? (
       kill_all();
       load_sample();
       last_file = slider1;
+      sm_load = 0;
     );
     // the built-in sound again when the rate is not the one it was made at
     !file_ok && bi_sr != srate && srate > 0 ? (
@@ -340,7 +346,7 @@ out_pin:Right
 @block
   // REAPER can run @init and @slider before it knows the rate (srate 0): once the rate is
   // known (or changes without a new @init), @slider's values (and the built-in sound) again
-  srate != up_sr ? update();
+  srate != up_sr || sm_load ? update();
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
@@ -458,3 +464,29 @@ out_pin:Right
   tl *= kt; tr *= kt;
   spl0 = outl * vol;
   spl1 = outr * vol;
+
+@serialize
+  // the path of a file dropped on the GFX interface, so it comes back with the project:
+  // a mark (7351), the version (1), the length, then one character code per value (file_var
+  // only, so every form reads it as REAPER saves it); an older state (no mark) changes nothing
+  file_avail(0) >= 0 ? (
+    s_mark = s_ver = s_len = 0;
+    file_var(0, s_mark);
+    s_mark == 7351 ? (
+      file_var(0, s_ver);
+      file_var(0, s_len);
+      s_ver == 1 && s_len >= 0 && s_len <= 4096 ? (
+        str_setlen(#sm_path, s_len);
+        s_i = 0;
+        loop(s_len, s_c = 0; file_var(0, s_c); str_setchar(#sm_path, s_i, s_c); s_i += 1;);
+        sm_load = 1;
+      );
+    );
+  ) : (
+    s_mark = 7351; s_ver = 1; s_len = strlen(#sm_path);
+    file_var(0, s_mark);
+    file_var(0, s_ver);
+    file_var(0, s_len);
+    s_i = 0;
+    loop(s_len, s_c = str_getchar(#sm_path, s_i); file_var(0, s_c); s_i += 1;);
+  );
