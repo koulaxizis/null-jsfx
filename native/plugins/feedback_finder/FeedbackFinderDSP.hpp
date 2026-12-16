@@ -7,8 +7,9 @@
  * N samples of the input (about 5.9 Hz per bin) get a Hann window and an FFT; each bin's level is
  * set against the mean of its 1/3-octave neighbourhood (prominence). Local maxima that stand
  * Threshold dB above it, within Range dB of the loudest bin between the limits, are hits; hits
- * join tracks (one bin apart), and a track seen in at least max(2 frames, 10 %) of the Memory
- * window rings. The list holds up to 8 rings with the nearest ISO 1/3-octave band and a PEQ cut
+ * join tracks (one bin apart), strongest prominence first, and a full table never drops a track
+ * hit in the same frame (near feedback a frame has more hits than the 32 tracks); a track seen
+ * in at least max(2 frames, 30 %) of the Memory window rings. The list holds up to 8 rings with the nearest ISO 1/3-octave band and a PEQ cut
  * (Q 9, -3 dB, -6 dB from 15 dB of prominence). Latch keeps what rang until Clear. The audio
  * passes through untouched (Output Mute silences it, Output Listen plays the analysed input
  * through a band-pass at ring 1), exactly as in the JSFX. The FFT is a plain
@@ -31,6 +32,7 @@ static constexpr int kRing = 65536;
 static constexpr int kTracks = 32;
 static constexpr int kHist = 512;
 static constexpr int kList = 8;
+static constexpr int kHits = kMaxN / 4 + 16; // a frame's hits: local maxima, at most one bin in two (N/4)
 
 static const double kIso[31] = { 20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000,
                                  1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000 };
@@ -74,7 +76,7 @@ public:
     FeedbackFinder()
         : fRing(kRing), fWin(kMaxN), fRe(kMaxN), fIm(kMaxN), fTwR(kMaxN / 2), fTwI(kMaxN / 2), fDb(kMaxN / 2 + 1),
           fCs(kMaxN / 2 + 2), fSpec(kMaxN / 2 + 1), fHHit(kTracks * kHist), fHDb(kTracks * kHist),
-          fHPr(kTracks * kHist), fHF(kTracks * kHist)
+          fHPr(kTracks * kHist), fHF(kTracks * kHist), fCk(kHits), fCp(kHits)
     {
     }
 
@@ -294,14 +296,41 @@ private:
             if (fDb[k] > mx)
                 mx = fDb[k];
 
-        // hits: each joins its track or starts one
-        int tnew[kTracks] = {};
+        // hits: local maxima loud enough and prominent enough
+        int nc = 0;
         for (int k = std::max(1, k0); k <= std::min(fNb - 2, k1); ++k)
         {
             if (!(fDb[k] > fDb[k - 1] && fDb[k] >= fDb[k + 1] && fDb[k] >= mx - fRng))
                 continue;
-            if (!(prom(k) >= fThr))
+            const double pr = prom(k);
+            if (!(pr >= fThr) || nc >= kHits)
                 continue;
+            fCk[nc] = k;
+            fCp[nc] = pr;
+            ++nc;
+        }
+        // strongest prominence first (insertion sort; equal ones stay in bin order)
+        for (int i = 1; i < nc; ++i)
+        {
+            const int k = fCk[i];
+            const double pr = fCp[i];
+            int j = i - 1;
+            while (j >= 0 && fCp[j] < pr)
+            {
+                fCk[j + 1] = fCk[j];
+                fCp[j + 1] = fCp[j];
+                --j;
+            }
+            fCk[j + 1] = k;
+            fCp[j + 1] = pr;
+        }
+        // each hit joins its track or starts one; a full table drops the track with the fewest
+        // hits that is neither latched nor hit in this frame, so a weaker hit never pushes out a
+        // stronger one
+        int tnew[kTracks] = {};
+        for (int ci = 0; ci < nc; ++ci)
+        {
+            const int k = fCk[ci];
             int best = -1;
             double bd = 2.0;
             for (int t = 0; t < kTracks; ++t)
@@ -316,7 +345,7 @@ private:
                 }
             if (best < 0)
             {
-                // a free track, else the one with the fewest hits that is not latched
+                // a free track, else the one with the fewest hits that is not latched or hit now
                 for (int t = 0; best < 0 && t < kTracks; ++t)
                     if (!fTOn[t])
                         best = t;
@@ -324,7 +353,7 @@ private:
                 {
                     double w = 1000000.0;
                     for (int t = 0; t < kTracks; ++t)
-                        if (!fTLat[t] && fTCnt[t] < w)
+                        if (!fTLat[t] && !tnew[t] && fTCnt[t] < w)
                         {
                             w = fTCnt[t];
                             best = t;
@@ -359,7 +388,7 @@ private:
 
         // the window: persistence, mean prominence, frequency of the loudest frame, growth
         const double wn = std::min(fWinN, fFc);
-        const double need = std::max(2.0, 0.1 * fWinN);
+        const double need = std::max(2.0, 0.3 * fWinN);
         for (int t = 0; t < kTracks; ++t)
         {
             fTOk[t] = 0;
@@ -487,6 +516,8 @@ private:
 
     View* fView = nullptr;
     std::vector<double> fRing, fWin, fRe, fIm, fTwR, fTwI, fDb, fCs, fSpec, fHHit, fHDb, fHPr, fHF;
+    std::vector<int> fCk;    // this frame's hits: bin, strongest first
+    std::vector<double> fCp; // this frame's hits: prominence (dB)
     int fTOn[kTracks] = {}, fTBin[kTracks] = {}, fTLat[kTracks] = {}, fTOk[kTracks] = {};
     double fTCnt[kTracks] = {}, fDF[kTracks] = {}, fDP[kTracks] = {}, fDR[kTracks] = {}, fDG[kTracks] = {};
     double fLf[kList] = {}, fLb[kList] = {}, fLc[kList] = {}, fLp[kList] = {}, fLr[kList] = {}, fLg[kList] = {}, fLl[kList] = {};
