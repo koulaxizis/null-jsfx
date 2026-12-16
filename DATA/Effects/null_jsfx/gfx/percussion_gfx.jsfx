@@ -2,7 +2,7 @@ desc:NULL Percussion GFX
 author: Christos Koulaxizis
 tags: instrument percussion latin hand drums conga bongo shaker tambourine cowbell claves guiro cabasa triangle groove synth midi gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -83,7 +83,7 @@ out_pin:Right
   // groove (synced to the host's beat while it plays, else started by the key). Swing moves
   // the odd sixteenths later, Accent sets how much quieter unaccented steps are, Humanize
   // varies the groove's velocities (a Park-Miller draw), Room adds a small room.
-  // Greek Groove (4.4), when not Off, plays one of nine Greek grooves instead of Groove:
+  // Greek Groove (4.5), when not Off, plays one of nine Greek grooves instead of Groove:
   // chasapiko, chasaposerviko, zeibekiko (9/8), tsifteteli, kalamatianos (7/8), syrtos,
   // karsilamas (9/8), tsamiko and ballos; with Groove Play Keys the keys G#1..E2 (MIDI 32..40)
   // hold them while Greek Groove is not Off. At Off it plays as before.
@@ -169,7 +169,7 @@ out_pin:Right
   g_set(8, 4, "xgXgxgXgxgXgxgXg");
   g_set(8, 5, "....X.......X...");
   g_set(8, 10, "x.......m.......");
-  // the Greek grooves (Greek Groove, 4.4), grooves 9..17: doum on the tumba, tek on the conga's
+  // the Greek grooves (Greek Groove, 4.5), grooves 9..17: doum on the tumba, tek on the conga's
   // slap, the tambourine (defi) on the eighths with the accents on the groups; 9/8 and 7/8 are
   // 18 and 14 sixteenths (starting points from the midi-sketch skill, checked by ear)
   g_def(9, 8, 4); // Chasapiko
@@ -803,7 +803,7 @@ out_pin:Right
     i == 50 ? s = "Tuning of the triangle in semitones (-12 to +12)";
     i == 51 ? s = "How long the triangle rings (0 to 100%, 50% is its natural length)";
     i == 52 ? s = "Stereo position of the triangle (L100 to R100)";
-    i == 53 ? s = "Beta (4.4): plays one of nine Greek grooves instead of Groove: chasapiko, chasaposerviko, zeibekiko (9/8)";
+    i == 53 ? s = "Beta (4.5): plays one of nine Greek grooves instead of Groove: chasapiko, chasaposerviko, zeibekiko (9/8)";
     s;
   );
 

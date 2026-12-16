@@ -2,7 +2,7 @@ desc:NULL Wind
 author: Christos Koulaxizis
 tags: instrument wind woodwind brass flute clarinet saxophone sax trumpet physical model waveguide breath controller mono synth midi
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,3,1{Flute,Clarinet,Saxophone,Brass}>Model
 slider2:0<0,4,1{Velocity,Mod Wheel,Breath CC 2,Aftertouch,Expression CC 11}>Breath Source
@@ -40,7 +40,7 @@ out_pin:Right
   // them). Noise is the air in the breath (50%: the model's own), Vibrato a breath vibrato at
   // Vibrato Rate that fades in after Vibrato Delay, Tone a one-pole low-pass on the output (500 Hz
   // to 20 kHz; 100%: about 20 kHz). Pitch bend: +-2 semitones. All notes off (CC 123/120) releases.
-  // MPE (On, 4.4, beta; Off: as before): channel 1 is the master channel, its pitch bend
+  // MPE (On, 4.5, beta; Off: as before): channel 1 is the master channel, its pitch bend
   // (+-2 semitones) moves the note; on channels 2-16 the pitch bend (MPE Bend Range) of the key
   // sounding (the latest held) bends it (within an octave of the model's range) and its channel
   // pressure is the Aftertouch breath, and a note-off releases only the key of its own channel.
@@ -52,7 +52,7 @@ out_pin:Right
   // 2200.. the brass tuning table, 2300.. the channel of each key held (MPE), 2430.. MPE channel
   // bend and pressure (16 each), 2462.. the RPN chosen on each channel (MSB, LSB), 4096.. two
   // delay lines.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)

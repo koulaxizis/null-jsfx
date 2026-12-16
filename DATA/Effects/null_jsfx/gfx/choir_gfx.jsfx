@@ -2,7 +2,7 @@ desc:NULL Choir GFX
 author: Christos Koulaxizis
 tags: instrument choir vocal voices aah ooh formant vowel ensemble pad polyphonic synth mpe midi gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -48,7 +48,7 @@ out_pin:Right
   // bend (MPE Bend Range), channel pressure (up to +6 dB) and CC74 timbre (64 neutral, the tilt
   // +-2 octaves) belong to the key on that channel, and a note-off ends only its own channel's key.
   //
-  // RPN 0 (4.4, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
+  // RPN 0 (4.5, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
   // channel set the members' bend range (in place of MPE Bend Range, until MPE is turned off);
   // the RPN chosen on each channel (MSB, LSB) is kept at 11248.. (16 each).
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. per key (down, gate, envelope,
@@ -58,7 +58,7 @@ out_pin:Right
   // 11136.. the bank inputs, 11152.. the bank run-out counters, 11200.. MPE channel bend,
   // pressure and timbre (16 each), 11300.. singer pans.
   // NULL Choir (../choir.jsfx) with its own interface: same audio code, plus @gfx.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -511,8 +511,8 @@ out_pin:Right
     i == 13 ? s = "On: pitch bend, pressure and CC74 timbre of channels 2-16 belong to the key played there";
     i == 14 ? s = "Pitch bend range of the MPE channels. An RPN 0 message from the controller on a member channel sets it too";
     i == 15 ? s = "Output level";
-    i == 16 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 17 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 16 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 17 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
     s;
   );
 

@@ -2,7 +2,7 @@ desc:NULL Sample Keys GFX
 author: Christos Koulaxizis
 tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -98,7 +98,7 @@ filename:63,null_jsfx_keys/user-16.txt
 
 @init
   // NULL Sample Keys (../sample_keys.jsfx) with its own interface: same audio code, plus @gfx.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -221,7 +221,7 @@ filename:63,null_jsfx_keys/user-16.txt
   // The notes are read with 4-point Hermite interpolation at the set's rate times the pitch.
   // When all 64 voices sound, a new note takes the oldest voice; what it still played fades
   // out over 2 ms.
-  // MPE (On, 4.4, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
+  // MPE (On, 4.5, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
   // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
   // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
   // note-off (or the same key struck again) ends only its own channel's voices. RPN 0 (CC
@@ -255,7 +255,7 @@ filename:63,null_jsfx_keys/user-16.txt
   // (L, R), attack level; format 2 only: stage (0 delay, 1 attack, 2 hold, 3 decay and
   // sustain, 4 release), samples left in the stage, attack step, hold samples, decay
   // coefficient, sustain level, release coefficient, loop mode, off_by, the pan matrix
-  // (left from left, left from right, right from left, right from right); MPE (4.4): channel,
+  // (left from left, left from right, right from left, right from right); MPE (4.5): channel,
   // smoothed pressure
   V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
   V_ENV = 8; V_AGE = 9; V_ST = 10; V_LS = 11; V_LE = 12; V_LL = 13; V_LR = 14; V_ATT = 15;
@@ -904,10 +904,10 @@ filename:63,null_jsfx_keys/user-16.txt
     i == 10 ? s = "CC 11: the level of every note follows the expression controller (CC 11; 0 is silent). Off: CC 11 is ignored";
     i == 11 ? s = "Dynamics: the mod wheel (CC 1) picks the recorded layer of each new note instead of its velocity and sets";
     i == 12 ? s = "Instrument plays the instrument chosen above";
-    i == 14 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 15 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
-    i == 16 ? s = "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
-    i == 17 ? s = "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
+    i == 14 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 15 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 16 ? s = "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
+    i == 17 ? s = "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
     s;
   );
 

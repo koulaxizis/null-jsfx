@@ -2,7 +2,7 @@ desc:NULL Modal Piano
 author: Christos Koulaxizis
 tags: instrument piano acoustic grand modal physical model hammer strings inharmonic sustain pedal una corda polyphonic midi
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:50<0,100,1>Hardness (%)
 slider2:100<25,400,1>Decay (%)
@@ -49,7 +49,7 @@ out_pin:Right
   //
   // CPU: a resonator that has fallen 100 dB is dropped (each voice is looked at every 256
   // samples), so a voice costs less as it dies away and ends when it has none left.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)

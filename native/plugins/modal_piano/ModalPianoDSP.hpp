@@ -442,7 +442,7 @@ private:
     }
 
     double fSr = 48000.0;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double fKD[128] = {};
     int fKV[128] = {};
     int fVkey[kNV] = {}, fVn[kNV] = {};

@@ -566,7 +566,7 @@ private:
     }
 
     double fSr = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     std::vector<double> fBuiltin, fFile;
     const double* fBuf = nullptr;
     int fNch = 1;

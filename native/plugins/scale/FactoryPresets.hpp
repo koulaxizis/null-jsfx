@@ -43,7 +43,7 @@ static const char* const kHints[] = {
     "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always",
     "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in",
     "Moves the result up or down by octaves (-3 to +3)",
-    "Beta (4.4): one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos)",
+    "Beta (4.5): one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

@@ -19,7 +19,7 @@ static constexpr int kTracks = 10;
 static constexpr int kSteps = 16;
 static constexpr int kPatternSize = kTracks * kSteps + kTracks; // 170
 static constexpr int kNumFactory = 27;
-// a factory track may be up to 32 steps long (the Greek 9/8 patterns, 4.4): its steps 17..32
+// a factory track may be up to 32 steps long (the Greek 9/8 patterns, 4.5): its steps 17..32
 // follow the pattern (kTracks x 16 more), as the JSFX's overflow at OVF
 static constexpr int kOverflow = kTracks * kSteps;
 static constexpr int kFactorySize = kPatternSize + kOverflow; // 330
@@ -221,21 +221,21 @@ static const Row kFactory18[] = {
     { 9, "X...............", 16 },
 };
 
-// Chasapiko (4.4)
+// Chasapiko (4.5)
 static const Row kFactory19[] = {
     { 0, "X...x...", 8 },
     { 1, "..x...x.", 8 },
     { 4, "x.x.x.x.", 8 },
 };
 
-// Chasaposerviko (4.4)
+// Chasaposerviko (4.5)
 static const Row kFactory20[] = {
     { 0, "X...x...", 8 },
     { 1, "..X...X.", 8 },
     { 4, "xxxxxxxx", 8 },
 };
 
-// Zeibekiko (4.4)
+// Zeibekiko (4.5)
 static const Row kFactory21[] = {
     { 0, "X...x...x...x.....", 18 },
     { 1, "..x...x...x...x.x.", 18 },
@@ -243,7 +243,7 @@ static const Row kFactory21[] = {
     { 9, "X.................", 18 },
 };
 
-// Tsifteteli (4.4)
+// Tsifteteli (4.5)
 static const Row kFactory22[] = {
     { 0, "X.......x.......", 16 },
     { 1, "..x...x.....x...", 16 },
@@ -251,7 +251,7 @@ static const Row kFactory22[] = {
     { 4, "x.x.x.x.x.x.x.x.", 16 },
 };
 
-// Kalamatianos (4.4)
+// Kalamatianos (4.5)
 static const Row kFactory23[] = {
     { 0, "X.............", 14 },
     { 1, "......x...x...", 14 },
@@ -259,7 +259,7 @@ static const Row kFactory23[] = {
     { 4, "x.x.x.x.x.x.x.", 14 },
 };
 
-// Syrtos (4.4)
+// Syrtos (4.5)
 static const Row kFactory24[] = {
     { 0, "X.......x.......", 16 },
     { 1, "......x.....x...", 16 },
@@ -267,7 +267,7 @@ static const Row kFactory24[] = {
     { 4, "x.x.x.x.x.x.x.x.", 16 },
 };
 
-// Karsilamas (4.4)
+// Karsilamas (4.5)
 static const Row kFactory25[] = {
     { 0, "X...........x.....", 18 },
     { 1, "....x...x.....x...", 18 },
@@ -275,14 +275,14 @@ static const Row kFactory25[] = {
     { 4, "x.x.x.x.x.x.x.x.x.", 18 },
 };
 
-// Tsamiko (4.4)
+// Tsamiko (4.5)
 static const Row kFactory26[] = {
     { 0, "X...........", 12 },
     { 1, "......x.x...", 12 },
     { 4, "x.x.x.x.x.x.", 12 },
 };
 
-// Ballos (4.4)
+// Ballos (4.5)
 static const Row kFactory27[] = {
     { 0, "X...x...", 8 },
     { 1, "...x..x.", 8 },

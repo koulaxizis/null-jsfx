@@ -2,7 +2,7 @@ desc:NULL Music Box GFX
 author: Christos Koulaxizis
 tags: instrument music box musicbox comb tine pin cylinder lullaby celesta toy bell mechanism wind down modal synthesis midi gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -40,7 +40,7 @@ out_pin:Right
   // (10 ms more plus 10% of the delay so far, at 100%), and the governor slows, until the
   // delay passes 3 s and the box stops; 1.5 s without a note winds it up again. The tines are
   // spread by pitch over Width. Noise is exact Park-Miller.
-  // MPE (On, 4.4, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
+  // MPE (On, 4.5, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
   // pitch bend (+-2 semitones) moves every tine; on channels 2-16 the pitch bend (MPE Bend
   // Range) and channel pressure (up to +6 dB, 5 ms) belong to the tines last plucked from that
   // channel. A bent mode stays below 0.45 x srate. RPN 0 (CC 101/100 = 0, then CC 6 semitones
@@ -52,7 +52,7 @@ out_pin:Right
   // channel, smoothed pressure, last bend), 2656.. MPE channel bend and pressure (16 each),
   // 2688.. the RPN chosen on each channel (MSB, LSB), 3072.. the modes (4 per tine, 128 each;
   // 3840.. their unbent frequency).
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -441,10 +441,10 @@ out_pin:Right
     i == 7 ? s = "How much the velocity changes the level and the brightness";
     i == 8 ? s = "How far the tines are spread by pitch";
     i == 9 ? s = "Output level";
-    i == 10 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 11 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
-    i == 12 ? s = "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
-    i == 13 ? s = "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
+    i == 10 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 11 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 12 ? s = "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
+    i == 13 ? s = "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
     s;
   );
 

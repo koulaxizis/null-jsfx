@@ -43,7 +43,7 @@ static const char* const kHints[] = {
     "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back",
     "Speed of the added vibrato",
     "Width of the added vibrato, which fades in on every new note (0 = off)",
-    "Beta (4.4): tunes the voice to one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or",
+    "Beta (4.5): tunes the voice to one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

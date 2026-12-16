@@ -593,7 +593,7 @@ private:
     }
 
     double fSr = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double PN[(kNumPhrases + 1) * 16] = {}, PA[(kNumPhrases + 1) * 16] = {}, PS[(kNumPhrases + 1) * 16] = {}, PG[kNumPhrases + 1] = {};
 
     // @slider
@@ -608,7 +608,7 @@ private:
     double f1s1 = 0, f1s2 = 0, f2s1 = 0, f2s2 = 0;
     double bend = 0, lkVel = 0.8;
 
-    // MPE (4.4): the channels of the keys held and of the sounding key, its smoothed pressure, the
+    // MPE (4.5): the channels of the keys held and of the sounding key, its smoothed pressure, the
     // channels' bend and pressure, the RPN chosen on each channel, the member and master bend ranges
     int HC[32] = {}, vCh = 0;
     double vPr = 0, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};

@@ -140,6 +140,62 @@ fn install_update_remove() {
     for ranges in [false, true] {
         sounds_round(ranges);
     }
+    scripts_round();
+}
+
+/// Spectral Edit's REAPER action (Scripts/null_jsfx/, 4.3) comes with any form REAPER loads and
+/// goes with the last of them; Tilt brings none.
+fn scripts_round() {
+    let os = null_hub_core::paths::os_name();
+    let files: Files = Default::default();
+    let catalog = format!(
+        r#"{{"schema":1,"version":"4.3","repo":"x/y","packages":{{"jsfx":"NULL-JSFX-JSFX.zip","native":{{"{os}":"NULL-JSFX-VST3-CLAP-{os}.zip"}}}},
+        "hub":{{"version":"4.3"}},"previous":[],
+        "plugins":[
+          {{"id":"tilt","name":"Tilt","group":"one-slider","formats":["jsfx","gfx","vst3","clap"]}},
+          {{"id":"spectral_edit","name":"Spectral Edit","group":"advanced","formats":["jsfx","gfx","vst3","clap"]}}]}}"#
+    );
+    let action = "-- NULL Spectral Edit: follow items";
+    let j = make_zip(
+        "NULL-JSFX-JSFX",
+        &[
+            ("null_jsfx/tilt.jsfx", &jsfx("Tilt", "4.3")),
+            ("null_jsfx/spectral_edit.jsfx", &jsfx("Spectral Edit", "4.3")),
+            ("Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua", action),
+        ],
+        false,
+    );
+    let n = make_zip(
+        &format!("NULL-JSFX-VST3-CLAP-{os}"),
+        &[("CLAP/NULL JSFX/null_jsfx_tilt.clap", "4.3"), ("CLAP/NULL JSFX/null_jsfx_spectral_edit.clap", "4.3")],
+        true,
+    );
+    {
+        let mut f = files.lock().unwrap();
+        f.insert("/latest/download/NULL-JSFX-Catalog.json".into(), catalog.into_bytes());
+        f.insert("/download/4.3/NULL-JSFX-JSFX.zip".into(), j);
+        f.insert(format!("/download/4.3/NULL-JSFX-VST3-CLAP-{os}.zip"), n);
+    }
+    std::env::set_var("NULL_JSFX_HUB_RELEASES", serve(files.clone(), true));
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut h = hub(root);
+    let cat: Catalog = h.fetch_catalog().unwrap();
+    let script = root.join("REAPER/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua");
+
+    let only = |id: &str, f: Format| Request { install: vec![(id.into(), f)], ..Default::default() };
+    h.apply(&cat, &only("tilt", Format::Jsfx), &mut |_| {}).unwrap();
+    assert!(!script.exists(), "Tilt brings no action");
+    // the CLAP alone (REAPER loads it as a take FX too) brings it from the JSFX package
+    h.apply(&cat, &only("spectral_edit", Format::Clap), &mut |_| {}).unwrap();
+    assert_eq!(fs::read_to_string(&script).unwrap(), action);
+    h.apply(&cat, &only("spectral_edit", Format::Jsfx), &mut |_| {}).unwrap();
+    let remove = |f: Format| Request { remove: vec![("spectral_edit".into(), f)], ..Default::default() };
+    h.apply(&cat, &remove(Format::Clap), &mut |_| {}).unwrap();
+    assert!(script.is_file(), "the JSFX is still there");
+    h.apply(&cat, &remove(Format::Jsfx), &mut |_| {}).unwrap();
+    assert!(!script.exists(), "it goes with the last form REAPER loads");
+    assert!(root.join("REAPER/Effects/null_jsfx/tilt.jsfx").is_file());
 }
 
 /// A release with the Sounds package (Drum Kit's kits, Sample Keys' instruments) for `id`.

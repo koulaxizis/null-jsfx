@@ -562,12 +562,12 @@ private:
     static constexpr double kHK[9] = { 1, 3, 2, 4, 6, 8, 10, 12, 16 };
 
     double fSr = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double VE[NV] = {}, VPH[NV] = {}, VDT[NV] = {}, VPE[NV] = {}, VPK[NV] = {}, VCE[NV] = {};
     double VAGE[NV] = {}, VKM[NV] = {}, VPEND[NV] = {}, VKP[NV] = {}, VPP[NV] = {};
     double KE[NV * 9] = {}, H[17] = {}, DG[9] = {}, KD[128] = {}, PG[NV * 17] = {};
     double kdN = 0, age = 0, exT = 1;
-    // MPE (4.4): each voice's channel, smoothed pressure and waiting note's channel, the channels'
+    // MPE (4.5): each voice's channel, smoothed pressure and waiting note's channel, the channels'
     // bend and pressure, the RPN chosen on each channel, the member and master bend ranges
     int VCH[NV] = {}, VPCH[NV] = {};
     double VPR[NV] = {}, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};

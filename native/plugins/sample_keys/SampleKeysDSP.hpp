@@ -64,7 +64,7 @@ public:
         // release coefficient, loop mode, off_by, the pan matrix
         double stg = 0, cnt = 0, ai = 0, hn = 0, dc = 0, sl = 0, rc = 0, lm = 0, ob = 0;
         double pll = 1, plr = 0, prl = 0, prr = 1;
-        // MPE (4.4): channel, smoothed pressure
+        // MPE (4.5): channel, smoothed pressure
         int ch = 0;
         double pr = 0;
     };
@@ -766,8 +766,8 @@ private:
     }
 
     double fSr = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
-    // MPE (4.4): the channel of the key being played, the channels' bend, pressure and pitch
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
+    // MPE (4.5): the channel of the key being played, the channels' bend, pressure and pitch
     // factor, the RPN chosen on each channel, the member and master bend ranges
     int kCh = 0;
     double CHB[16] = {}, CHP[16] = {}, CHF[16] = {}, RPM[16] = {}, RPL[16] = {};

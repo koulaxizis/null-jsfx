@@ -2,7 +2,7 @@ desc:NULL Mallets
 author: Christos Koulaxizis
 tags: instrument mallets marimba xylophone vibraphone vibes glockenspiel tubular bells chimes timpani kettle drum orchestral percussion modal synthesis midi
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,5,1{Marimba,Xylophone,Vibraphone,Glockenspiel,Tubular Bells,Timpani}>Model
 slider2:50<0,100,1>Mallet (%)
@@ -39,7 +39,7 @@ out_pin:Right
   // keeps ringing; a 25th voice takes the oldest released one after a 2 ms fade. Motor is the
   // vibraphone's rotating discs, a level tremolo at that rate (0 = off). The voices are spread
   // by pitch over Width. All notes off (CC 123/120) releases every key.
-  // MPE (On, 4.4, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
+  // MPE (On, 4.5, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
   // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
   // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
   // note-off ends only its own channel's voice. RPN 0 (CC 101/100 = 0, then CC 6 semitones and
@@ -52,7 +52,7 @@ out_pin:Right
   // 2752.. MPE channel bend and pressure (16 each), 2784.. the RPN chosen on each channel (MSB,
   // LSB), 3072.. the modes (6 per voice, 144 each; 3936.. their unbent frequency), 4096.. the
   // models.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)

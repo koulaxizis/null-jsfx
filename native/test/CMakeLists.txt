@@ -200,6 +200,25 @@ endif()
 add_test(NAME edits_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args})
 add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args} --changes 1)
 
+# NULLState (web/runtime/null-state.js): the state a plugin saved in the web runtime, turned into
+# DPF state keys, must make the CLAP sound like the JSFX that loads the same @serialize numbers.
+# web/test/state_check.js makes the state (Learn on fixed noise, an edited pattern, edits) and
+# runs compare with --jsfx-state and --clap-state. Needs Node.js; skipped without it.
+find_program(NULL_NODE node)
+if(NULL_NODE)
+  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler)
+    if(TARGET null_jsfx_${_p}-clap)
+      if(APPLE)
+        set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")
+      else()
+        set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap")
+      endif()
+      add_test(NAME statemap_${_p} COMMAND "${NULL_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../web/test/state_check.js"
+        ${_p} $<TARGET_FILE:compare> "${_jsfx_dir}/${_p}.jsfx" "${_sm_bin}")
+    endif()
+  endforeach()
+endif()
+
 # 4.2: Noise Reduction learns its profile from a Noise File. The fixed noise files of
 # tests/make_noise_wavs.py (a: 44.1 kHz stereo 16-bit, b: 48 kHz mono float, c: 65 s at
 # 22.05 kHz) go to the JSFX as slider10 (Data folder --data-root) and to the CLAP as its
@@ -269,7 +288,7 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
   set_tests_properties(setfile_gfx_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set)
 endif()
 
-# 4.4: the Tuning slots User 1-8 read Scala text from Data/null_jsfx_tuning/user-0N.txt. A Data folder
+# 4.5: the Tuning slots User 1-8 read Scala text from Data/null_jsfx_tuning/user-0N.txt. A Data folder
 # of their own holds tuning/user-08.txt (ratios, cents, a comment after a pitch, a blank description),
 # which the JSFX gets with --data-root and the CLAP as $XDG_CONFIG_HOME/REAPER/Data; compare's
 # single-slider runs play Tuning = 16 (User 8) with it, the other slots have no file (Equal).

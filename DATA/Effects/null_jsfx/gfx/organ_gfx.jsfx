@@ -2,7 +2,7 @@ desc:NULL Organ GFX
 author: Christos Koulaxizis
 tags: instrument organ tonewheel drawbar percussion key click vibrato chorus rotary speaker drive gospel jazz rock midi gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -52,7 +52,7 @@ out_pin:Right
   // of NULL Rotary Speaker (horn and drum at 800 Hz, Doppler, tremolo, two microphones; Slow,
   // Fast and Stop with inertia scaled by Acceleration; Off bypasses it). Expression: CC 11.
   // The mod wheel (CC 1) from 64 up switches Slow to Fast, Fast to Slow and Stop to Fast.
-  // MPE (On, 4.4, beta; Off: no pitch bend, as before): channel 1 is the master channel, its
+  // MPE (On, 4.5, beta; Off: no pitch bend, as before): channel 1 is the master channel, its
   // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
   // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
   // note-off ends only its own channel's voice. A bend never takes a voice's highest harmonic
@@ -71,7 +71,7 @@ out_pin:Right
   // (16 each), 2320.. the RPN chosen on each channel (MSB, LSB), 2352.. the channel of a voice's
   // waiting note, 3000.. the vibrato delay, 6000.. the rotary delays, 100000.. the pipe harmonics
   // of each voice (17 per voice).
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -532,10 +532,10 @@ out_pin:Right
     i == 19 ? s = "The mix of the horn (highs) and the drum (lows) of the rotary speaker; 50% is even";
     i == 20 ? s = "The output level (-24 to +12 dB)";
     i == 21 ? s = "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops";
-    i == 22 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 23 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
-    i == 24 ? s = "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
-    i == 25 ? s = "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
+    i == 22 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 23 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 24 ? s = "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
+    i == 25 ? s = "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
     s;
   );
 

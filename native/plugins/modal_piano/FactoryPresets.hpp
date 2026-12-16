@@ -45,8 +45,8 @@ static const char* const kHints[] = {
     "The soundboard's low resonance and presence",
     "How far the keys spread from left to right, as seen from the player",
     "Output level",
-    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
-    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

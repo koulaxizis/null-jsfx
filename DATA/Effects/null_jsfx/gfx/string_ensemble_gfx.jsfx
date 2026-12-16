@@ -2,7 +2,7 @@ desc:NULL String Ensemble GFX
 author: Christos Koulaxizis
 tags: instrument string ensemble string machine strings pad divide down chorus ensemble 70s vintage polyphonic synth midi gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -35,7 +35,7 @@ out_pin:Right
   // slow and a fast LFO 120 degrees apart (Classic 0.6 and 6 Hz, Wide 0.5 and 6.5 Hz with the
   // outer taps spread to the sides, Deep 0.4 and 5.5 Hz, deeper). Ensemble blends it in; the mod
   // wheel (CC 1) deepens it up to twice. Pitch bend: +-2 semitones. All notes off (CC 123/120)
-  // releases every key. MPE (On, 4.4, beta): channel 1 is the master channel as above; on
+  // releases every key. MPE (On, 4.5, beta): channel 1 is the master channel as above; on
   // channels 2-16 the pitch bend (MPE Bend Range) and channel pressure (up to +6 dB, 5 ms) belong
   // to the keys of that channel, and a note-off ends its key only on the key's own channel. With
   // MPE on, RPN 0 (CC 101/100 = 0, then CC 6 semitones and CC 38 cents) sets the bend range: on a
@@ -46,7 +46,7 @@ out_pin:Right
   // 2304.. envelopes, 2432.. pitch increments (16'), 2560.. phases, 2688.. the MPE channel of
   // each key, 2816.. its smoothed pressure, 2944.. MPE channel bend and pressure (16 each),
   // 2976.. the RPN chosen on each channel (MSB, LSB), 4096.. the delay line.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -386,10 +386,10 @@ out_pin:Right
     i == 7 ? s = "How much of the three-tap ensemble chorus is heard";
     i == 8 ? s = "Classic, Wide (the taps spread to the sides) or Deep (slower and deeper)";
     i == 9 ? s = "Output level";
-    i == 10 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 11 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
-    i == 12 ? s = "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
-    i == 13 ? s = "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
+    i == 10 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 11 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 12 ? s = "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones";
+    i == 13 ? s = "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
     s;
   );
 

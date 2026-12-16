@@ -51,8 +51,8 @@ static const char* const kHints[] = {
     "On: pitch bend, pressure and CC74 timbre of channels 2-16 belong to the key played there",
     "Pitch bend range of the MPE channels. An RPN 0 message from the controller on a member channel sets it too",
     "Output level",
-    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
-    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

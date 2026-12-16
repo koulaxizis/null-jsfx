@@ -657,7 +657,7 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double vNote[NV] = {}, vGate[NV] = {}, vEnv[NV] = {}, vRel[NV] = {}, vPend[NV] = {}, vPvel[NV] = {};
     double vAge[NV] = {}, vFast[NV] = {}, vW[NV] = {}, vD0[NV] = {}, vTw[NV] = {}, vTwk[NV] = {};
     double vLp[NV] = {}, vB[NV] = {}, vG[NV] = {}, vEk[NV] = {}, vEn[NV] = {}, vPp[NV] = {}, vAmp[NV] = {};
@@ -666,7 +666,7 @@ private:
     // MPE: v_ch, v_mp, CHB, CHP, KCH, cur_ch
     double vCh[NV] = {}, vMp[NV] = {}, CHB[16] = {}, CHP[16] = {}, KCH[128] = {}, curCh = 0;
     bool mpe = false, mpeWas = false;
-    // RPN 0 (4.4): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    // RPN 0 (4.5): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
     double RPM[16] = {}, RPL[16] = {}, rpR = -1;
     bool rpWas = false;
     double mpeR = 48, mpeSm = 0;

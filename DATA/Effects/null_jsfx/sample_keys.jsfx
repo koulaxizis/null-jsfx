@@ -2,7 +2,7 @@ desc:NULL Sample Keys
 author: Christos Koulaxizis
 tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,31,1{Concert Grand,Salamander Grand,Upright Piano,Scary Piano,Green Guitar,Pizz Bass,Vibraphone,Marimba,Strings,French Horn,Flute,Sax,Electric Bass,Electric Guitar,Organ,Voice Ah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Instrument
 slider2:-6<-24,12,0.1>Volume (dB)
@@ -130,7 +130,7 @@ filename:63,null_jsfx_keys/user-16.txt
   // The notes are read with 4-point Hermite interpolation at the set's rate times the pitch.
   // When all 64 voices sound, a new note takes the oldest voice; what it still played fades
   // out over 2 ms.
-  // MPE (On, 4.4, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
+  // MPE (On, 4.5, beta; Off: as before, no pitch bend): channel 1 is the master channel, its
   // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
   // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
   // note-off (or the same key struck again) ends only its own channel's voices. RPN 0 (CC
@@ -143,7 +143,7 @@ filename:63,null_jsfx_keys/user-16.txt
   // the round robin counters, 41100.. each zone's round robin group, 42200.. the groups counted
   // by this note, 43300.. the zones a note plays, 44400.. the velocity of each key, 65536.. the
   // notes (interleaved).
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -250,7 +250,7 @@ filename:63,null_jsfx_keys/user-16.txt
   // (L, R), attack level; format 2 only: stage (0 delay, 1 attack, 2 hold, 3 decay and
   // sustain, 4 release), samples left in the stage, attack step, hold samples, decay
   // coefficient, sustain level, release coefficient, loop mode, off_by, the pan matrix
-  // (left from left, left from right, right from left, right from right); MPE (4.4): channel,
+  // (left from left, left from right, right from left, right from right); MPE (4.5): channel,
   // smoothed pressure
   V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
   V_ENV = 8; V_AGE = 9; V_ST = 10; V_LS = 11; V_LE = 12; V_LL = 13; V_LR = 14; V_ATT = 15;

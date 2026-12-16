@@ -2,7 +2,7 @@ desc:NULL Bass
 author: Christos Koulaxizis
 tags: instrument bass synth bass 808 sub saw square mono glide portamento acid filter drive phrase player key switch midi
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:1<0,3,1{Sub,Saw,Square,808}>Oscillator
 slider2:0<-2,2,1>Octave
@@ -42,7 +42,7 @@ out_pin:Right
   // held glides to its pitch without a new attack (Glide Mode Legato), or every note glides
   // from the last pitch and starts again (Always); releasing a key goes back to the key still
   // held. Pitch bend: +-2 semitones.
-  // MPE (On, 4.4, beta; Off: as before): channel 1 is the master channel, its pitch bend
+  // MPE (On, 4.5, beta; Off: as before): channel 1 is the master channel, its pitch bend
   // (+-2 semitones) moves the note; on channels 2-16 the pitch bend (MPE Bend Range) and channel
   // pressure (up to +6 dB, 5 ms) of the key sounding (the last one held) shape it, and a
   // note-off releases only the key of its own channel. RPN 0 (CC 101/100 = 0, then CC 6
@@ -61,7 +61,7 @@ out_pin:Right
   // 2100.. the phrase steps (16 per phrase), 2300.. accents, 2500.. slides, 2700.. gates,
   // 2800.. the channels of the keys held (MPE), 2850.. MPE channel bend and pressure (16 each),
   // 2882.. the RPN chosen on each channel (MSB, LSB).
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)

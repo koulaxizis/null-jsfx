@@ -2,7 +2,7 @@ desc:NULL Synth GFX
 author: Christos Koulaxizis
 tags: instrument synth synthesizer polyphonic virtual analog wavetable pad lead keys bass strings bells unison chorus delay reverb midi gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 import null_gfx.jsfx-inc
 
 slider1:0<0,1,1{Analog,Wavetable}>-Engine
@@ -82,7 +82,7 @@ out_pin:Right
   // +6 dB) and CC74 timbre (64 neutral, the cutoff +-2 octaves) belong to the note on that
   // channel, and a note-off ends only the note of its own channel.
   //
-  // RPN 0 (4.4, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
+  // RPN 0 (4.5, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
   // channel set the members' bend range (in place of MPE Bend Range, until MPE is turned off);
   // the RPN chosen on each channel (MSB, LSB) is kept at 3248.. (16 each).
   // Memory: 1000.. the MIDI queue of the block, 2100.. unison tuning and pans, 2200.. voice
@@ -91,7 +91,7 @@ out_pin:Right
   // states, 30000/33000 FFT work, 100000.. the tables (8 tables x 8 frames x 8 octave
   // levels x 1024, then the user table), 40000.. the user table's FFT, 700000.. the chorus,
   // delay and reverb lines, then the Wavetable File.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -933,8 +933,8 @@ out_pin:Right
     i == 45 ? s = "The output level (-24 to +12 dB)";
     i == 46 ? s = "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each";
     i == 47 ? s = "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)";
-    i == 49 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 50 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 49 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 50 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
     s;
   );
 

@@ -28,7 +28,7 @@ static const ScaleDef kScales[19] = {
     { 5, { 0, 2, 4, 7, 9 } },         // Major Pentatonic
     { 5, { 0, 3, 5, 7, 10 } },        // Minor Pentatonic
     { 6, { 0, 3, 5, 6, 7, 10 } },     // Blues
-    // the Greek dromoi (4.4), tempered: the Dromos slider, when not Off, stands in for Scale
+    // the Greek dromoi (4.5), tempered: the Dromos slider, when not Off, stands in for Scale
     { 7, { 0, 1, 3, 5, 7, 8, 10 } },  // Usak
     { 7, { 0, 1, 4, 5, 7, 8, 10 } },  // Hijaz
     { 7, { 0, 1, 4, 5, 7, 8, 11 } },  // Hijazkiar

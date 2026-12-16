@@ -2,7 +2,7 @@ desc:NULL Sampler GFX
 author: Christos Koulaxizis
 tags: instrument sampler sample player one-shot chromatic wav flac loop adsr filter polyphonic midi slice slices chop beat gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -38,7 +38,7 @@ out_pin:Right
 
 @init
   // NULL Sampler (../sampler.jsfx) with its own interface: same audio code, plus @gfx.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
@@ -144,6 +144,9 @@ out_pin:Right
   //     above it the next (keys outside the slices are ignored), at the pitch of Transpose and
   //     Fine; each slice plays to its own end (One-shot) or until the key is released
   //     (Chromatic), backwards with Reverse; Start and Loop are not used. Off plays as before.
+  // A file dropped on the GFX interface plays in place of Sample File from wherever it is:
+  // its full path is saved with the project (@serialize); a file picked with Sample File in
+  // the interface replaces it. Without a path, Sample File plays as before.
   // The voices read the sample with 4-point Hermite interpolation. When all 16 voices sound,
   // a new note takes the oldest released voice (else the oldest); what the old voice still
   // played fades out over 2 ms, and so does the step at a loop's end, so nothing clicks.
@@ -209,11 +212,12 @@ out_pin:Right
     );
   );
 
-  // read the chosen file; the built-in sound when there is none
+  // read the chosen file (a dropped file's full path, else Sample File's); the built-in sound
+  // when there is none or it cannot be read
   function load_sample() local(h, ch, rt, n)
   (
     file_ok = 0;
-    h = file_open(slider1);
+    h = strlen(#sm_path) > 0 ? file_open(#sm_path) : file_open(slider1);
     h >= 0 ? (
       ch = rt = 0;
       file_riff(h, ch, rt);
@@ -363,16 +367,18 @@ out_pin:Right
   bend = 0;
   tl = tr = 0;
   sm_preview = 0;
+  sm_load = 0;
   m_ofs = m_1 = m_2 = m_3 = 0;
 
   function update()
   (
     tun_set(slider24, slider25);
-    // a new file (or the first @slider after @init): read it, the voices stop
-    slider1 != last_file ? (
+    // a new file (or the first @slider after @init, or a dropped file): read it, the voices stop
+    slider1 != last_file || sm_load ? (
       kill_all();
       load_sample();
       last_file = slider1;
+      sm_load = 0;
     );
     // the built-in sound again when the rate is not the one it was made at
     !file_ok && bi_sr != srate && srate > 0 ? (
@@ -459,9 +465,61 @@ out_pin:Right
   // a key's name (C4 = 60) into #str
   function sm_note(str, n) ( sprintf(str, "%s%d", sm_pc(n % 12), floor(n / 12) - 1); );
 
+  // cut a string to at most n bytes, never inside a UTF-8 character
+  function sm_cut(str, n) local(c)
+  (
+    c = (str_getchar(str, n) + 256) % 256;
+    while (n > 0 && c >= 128 && c < 192) ( n -= 1; c = (str_getchar(str, n) + 256) % 256; );
+    str_setlen(str, n);
+  );
+
+  // a dropped file's name for the display: the path without its folder and extension,
+  // upper case, into #sm_nm
+  function sm_name() local(i, n, c, a, b)
+  (
+    n = strlen(#sm_path);
+    a = 0; b = n;
+    i = 0;
+    loop(n,
+      c = str_getchar(#sm_path, i);
+      c == 47 || c == 92 ? (a = i + 1; b = n;);
+      c == 46 ? b = i;
+      i += 1;
+    );
+    strcpy_substr(#sm_nm, #sm_path, a, max(0, b - a));
+    i = 0;
+    loop(strlen(#sm_nm),
+      c = str_getchar(#sm_nm, i);
+      c >= 97 && c <= 122 ? str_setchar(#sm_nm, i, c - 32);
+      i += 1;
+    );
+    strlen(#sm_nm) > 40 ? (sm_cut(#sm_nm, 38); strcat(#sm_nm, ".."));
+  );
+
+  // text like ng_txt; a name with letters beyond ASCII (Greek, accents) is drawn whole, as
+  // ng_txt draws byte by byte, which would split them
+  function sm_txt(str, x, y, align, track) local(i, a)
+  (
+    a = 0;
+    i = 0;
+    loop(strlen(str), (str_getchar(str, i) + 256) % 256 >= 128 ? a = 1; i += 1;);
+    a ? ng_ptxt(str, X(x), Y(y), align) : ng_txt(str, x, y, align, track);
+  );
+
+  // a .wav or .flac file name, any case
+  function sm_audio_name(str)
+  (
+    strcpy_substr(#sm_e, str, -4);
+    stricmp(#sm_e, ".wav") == 0 ? 1 : (
+      strcpy_substr(#sm_e, str, -5);
+      stricmp(#sm_e, ".flac") == 0;
+    );
+  );
+
   // the Sample File cell, like a selector: the left half picks the previous file in
-  // Data/null_jsfx_samples, the right half the next one (wheel steps)
-  function sm_file_ctl() local(cx, ry, pw, hover, v)
+  // Data/null_jsfx_samples, the right half the next one (wheel steps); with a dropped file
+  //, a click or a wheel step goes back to Sample File's choice
+  function sm_file_ctl() local(cx, ry, pw, hover, v, back)
   (
     ng_ctl_id += 1;
     cx = ng_cellx + ng_cw / 2;
@@ -479,15 +537,30 @@ out_pin:Right
     gfx_roundrect(X(cx - pw / 2), Y(ry + 33), pw * ng_s, 22 * ng_s, 4 * ng_s, 1);
     ng_font(1, 8, 1);
     ng_col(file_ok ? NG_TEXT : NG_MUTED, 1);
-    file_ok ? sprintf(#sm_f, "FILE %d", slider1 + 1) : strcpy(#sm_f, "BUILT-IN");
-    ng_txt(#sm_f, cx, ry + 44, 1, 0.5);
+    strlen(#sm_path) > 0 ? (
+      strcpy_substr(#sm_f, #sm_nm, 0, 12);
+      strlen(#sm_nm) > 12 ? (sm_cut(#sm_f, 10); strcat(#sm_f, ".."));
+    ) : (
+      file_ok ? sprintf(#sm_f, "FILE %d", slider1 + 1) : strcpy(#sm_f, "BUILT-IN");
+    );
+    sm_txt(#sm_f, cx, ry + 44, 1, 0.5);
     ng_col(NG_MUTED, 1);
     ng_arrow(cx - pw / 2 + 7, ry + 44, -1);
     ng_arrow(cx + pw / 2 - 7, ry + 44, 1);
+    // the way in for a file from anywhere: drop it on the window
+    ng_font(1, 6.5, 1);
+    ng_txt("DROP A FILE", cx, ry + 77, 1, 1);
     v = slider1;
-    hover && ng_click ? v = mouse_x < X(cx) ? max(0, slider1 - 1) : slider1 + 1;
-    hover && mouse_wheel != 0 ? v = mouse_wheel > 0 ? slider1 + 1 : max(0, slider1 - 1);
-    ng_slider_set(1, v);
+    back = 0;
+    strlen(#sm_path) > 0 && hover && (ng_click || mouse_wheel != 0) ? (
+      #sm_path = "";
+      sm_load = 1;
+      back = 1;
+    ) : (
+      hover && ng_click ? v = mouse_x < X(cx) ? max(0, slider1 - 1) : slider1 + 1;
+      hover && mouse_wheel != 0 ? v = mouse_wheel > 0 ? slider1 + 1 : max(0, slider1 - 1);
+    );
+    ng_slider_set(1, v) || back;
   );
 
   // a time in ms as text: "12 ms", "1.25 s"
@@ -591,8 +664,8 @@ out_pin:Right
     i == 21 ? s = "The output level (-24 to +12 dB)";
     i == 22 ? s = "Cuts the sample into 4 to 64 equal slices, one per key, for chopping beats and phrases (Off: the whole";
     i == 23 ? s = "The key that plays the first slice; each key above it plays the next one";
-    i == 24 ? s = "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
-    i == 25 ? s = "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 24 ? s = "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a";
+    i == 25 ? s = "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
     s;
   );
 
@@ -618,7 +691,7 @@ out_pin:Right
 @block
   // REAPER can run @init and @slider before it knows the rate (srate 0): once the rate is
   // known (or changes without a new @init), @slider's values (and the built-in sound) again
-  srate != up_sr ? update();
+  srate != up_sr || sm_load ? update();
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
@@ -737,20 +810,55 @@ out_pin:Right
   spl0 = outl * vol;
   spl1 = outr * vol;
 
+@serialize
+  // the path of a file dropped on the GFX interface, so it comes back with the project:
+  // a mark (7351), the version (1), the length, then one character code per value (file_var
+  // only, so every form reads it as REAPER saves it); an older state (no mark) changes nothing
+  file_avail(0) >= 0 ? (
+    s_mark = s_ver = s_len = 0;
+    file_var(0, s_mark);
+    s_mark == 7351 ? (
+      file_var(0, s_ver);
+      file_var(0, s_len);
+      s_ver == 1 && s_len >= 0 && s_len <= 4096 ? (
+        str_setlen(#sm_path, s_len);
+        s_i = 0;
+        loop(s_len, s_c = 0; file_var(0, s_c); str_setchar(#sm_path, s_i, s_c); s_i += 1;);
+        sm_load = 1;
+      );
+    );
+  ) : (
+    s_mark = 7351; s_ver = 1; s_len = strlen(#sm_path);
+    file_var(0, s_mark);
+    file_var(0, s_ver);
+    file_var(0, s_len);
+    s_i = 0;
+    loop(s_len, s_c = str_getchar(#sm_path, s_i); file_var(0, s_c); s_i += 1;);
+  );
+
 @gfx 640 448
   ng_knobs_begin("SAMPLER", "INSTRUMENTS", 640, 160, 2, 1);
 
   // display: the sample's waveform, the start (and with Loop the loop) marked, where each
   // voice plays; a click plays the root key
   sm_ov_id != smp_id ? sm_overview();
+  strlen(#sm_path) > 0 ? sm_name();
   file_ok ? (
-    sprintf(#sm_h, "FILE %d: %s, %.1f KHZ, %.2f S", slider1 + 1, nch == 1 ? "MONO" : nch == 2 ? "STEREO" : "MULTI", fsr / 1000, nfr / fsr);
+    strlen(#sm_path) > 0 ? (
+      sprintf(#sm_h, "%s: %s, %.1f KHZ, %.2f S", #sm_nm, nch == 1 ? "MONO" : nch == 2 ? "STEREO" : "MULTI", fsr / 1000, nfr / fsr);
+    ) : (
+      sprintf(#sm_h, "FILE %d: %s, %.1f KHZ, %.2f S", slider1 + 1, nch == 1 ? "MONO" : nch == 2 ? "STEREO" : "MULTI", fsr / 1000, nfr / fsr);
+    );
   ) : (
-    strcpy(#sm_h, "BUILT-IN SOUND: SOFT PIANO, C4, 1.50 S");
+    strlen(#sm_path) > 0 ? (
+      sprintf(#sm_h, "CANNOT READ %s: BUILT-IN SOUND", #sm_nm);
+    ) : (
+      strcpy(#sm_h, "BUILT-IN SOUND: SOFT PIANO, C4, 1.50 S");
+    );
   );
   ng_font(1, 7, 1);
   ng_col(NG_MUTED, 0.6);
-  ng_txt(#sm_h, 28, 71, 0, 1);
+  sm_txt(#sm_h, 28, 71, 0, 1);
   sm_note(#sm_r, root);
   sl_n > 0 ? (
     sm_note(#sm_r, skey);
@@ -828,6 +936,18 @@ out_pin:Right
   ng_txt(#sm_v, 28, 206, 0, 1);
   ng_txt(sl_n > 0 ? "CLICK THE WAVE TO HEAR THE FIRST SLICE" : "CLICK THE WAVE TO HEAR THE ROOT KEY", 612, 206, 2, 1);
   ng_click && mouse_x >= X(sm_x0) && mouse_x < X(sm_x0 + sm_w) && mouse_y >= Y(sm_y0) && mouse_y < Y(sm_y0 + sm_ht) ? sm_preview = 1;
+
+  // a WAV or FLAC file dropped on the window plays from where it is; other files are
+  // ignored. sliderchange() only marks the project as changed, so the path gets saved.
+  gfx_getdropfile(0, #sm_drop) ? (
+    sm_audio_name(#sm_drop) ? (
+      strcpy(#sm_path, #sm_drop);
+      sm_load = 1;
+      update();
+      sliderchange(1);
+    );
+    gfx_getdropfile(-1);
+  );
 
   // controls
   sm_tab = ng_tabs("SAMPLE|SHAPE", sm_tab);

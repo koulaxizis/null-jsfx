@@ -55,7 +55,7 @@ static const char* const kHints[] = {
     "How often Mutate draws a new variation, in cycles of the riff's Steps",
     "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is",
     "Scale: the riff's pitches come from Key and Scale",
-    "Beta (4.4): plays the riff in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or",
+    "Beta (4.5): plays the riff in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

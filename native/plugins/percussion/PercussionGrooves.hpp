@@ -24,7 +24,7 @@ static const Groove kGrooves[] = {
     { "Afrobeat", 16, 4, { "..s...x.m.s...x.", "X.....x.....x...", nullptr, nullptr, "xgxgXgxgxgxgXgxg", "....x.......x...", "x.x.xx.xx.x.xx.x", "x..x..x...x.x...", nullptr, nullptr, nullptr } },
     { "Reggaeton", 16, 4, { "...s..s....s..s.", "X...x...X...x...", nullptr, "......x.......x.", "x.x.x.x.x.x.x.x.", nullptr, nullptr, nullptr, nullptr, "..x...x...x...x.", nullptr } },
     { "Pop", 16, 4, { "......x.m.....x.", "x.........x.....", nullptr, nullptr, "xgXgxgXgxgXgxgXg", "....X.......X...", nullptr, nullptr, nullptr, nullptr, "x.......m......." } },
-    // Greek Groove (4.4)
+    // Greek Groove (4.5)
     { "Chasapiko", 8, 4, { "..s...s.", "X...x...", nullptr, nullptr, ".g.g.g.g", "X.g.x.g.", nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Chasaposerviko", 8, 4, { "..s.m.s.", "X...x...", nullptr, nullptr, "gggggggg", "X.x.X.x.", nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Zeibekiko", 18, 4, { "..s...s...s...s.s.", "X...x...x...x.....", nullptr, ".......g.......g..", nullptr, "X.g.X.g.X.g.X.g.g.", nullptr, nullptr, nullptr, nullptr, nullptr } },

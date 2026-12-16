@@ -246,7 +246,7 @@ CHAINS = [
         ("chorus", {"Rate": 0.5, "Depth": 4, "Mix": 30}),
         ("reverb", {"Room Size": 70, "Decay": 60, "Mix": 25}),
     ]),
-    # 4.4: a Greek groove (Drum Machine's Greek patterns) with tape and glue
+    # 4.5: a Greek groove (Drum Machine's Greek patterns) with tape and glue
     ("Laiko Groove", [
         ("drum_machine", {"Pattern": "Tsifteteli", "Kit": "Pop Studio", "Swing": 54}),
         ("saturation", {"Drive": 15, "Mix": 35, "Mode": "Tape"}),

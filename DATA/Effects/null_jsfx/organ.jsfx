@@ -2,7 +2,7 @@ desc:NULL Organ
 author: Christos Koulaxizis
 tags: instrument organ tonewheel drawbar percussion key click vibrato chorus rotary speaker drive gospel jazz rock midi
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:8<0,8,1>Drawbar 16'
 slider2:8<0,8,1>Drawbar 5 1/3'
@@ -49,7 +49,7 @@ out_pin:Right
   // of NULL Rotary Speaker (horn and drum at 800 Hz, Doppler, tremolo, two microphones; Slow,
   // Fast and Stop with inertia scaled by Acceleration; Off bypasses it). Expression: CC 11.
   // The mod wheel (CC 1) from 64 up switches Slow to Fast, Fast to Slow and Stop to Fast.
-  // MPE (On, 4.4, beta; Off: no pitch bend, as before): channel 1 is the master channel, its
+  // MPE (On, 4.5, beta; Off: no pitch bend, as before): channel 1 is the master channel, its
   // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
   // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
   // note-off ends only its own channel's voice. A bend never takes a voice's highest harmonic
@@ -68,7 +68,7 @@ out_pin:Right
   // (16 each), 2320.. the RPN chosen on each channel (MSB, LSB), 2352.. the channel of a voice's
   // waiting note, 3000.. the vibrato delay, 6000.. the rotary delays, 100000.. the pipe harmonics
   // of each voice (17 per voice).
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)

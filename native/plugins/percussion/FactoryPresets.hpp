@@ -96,7 +96,7 @@ static const char* const kHints[] = {
     "Tuning of the triangle in semitones (-12 to +12)",
     "How long the triangle rings (0 to 100%, 50% is its natural length)",
     "Stereo position of the triangle (L100 to R100)",
-    "Beta (4.4): plays one of nine Greek grooves instead of Groove: chasapiko, chasaposerviko, zeibekiko (9/8)",
+    "Beta (4.5): plays one of nine Greek grooves instead of Groove: chasapiko, chasaposerviko, zeibekiko (9/8)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

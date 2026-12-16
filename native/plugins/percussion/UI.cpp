@@ -5,7 +5,7 @@
  *
  * As percussion_gfx.jsfx: the groove's steps in the display with the voices' names and keys
  * (a click on a name selects the voice and plays it), a tab per voice with its four knobs next
- * to the room's two, and the groove's row (with Greek Groove, 4.4).
+ * to the room's two, and the groove's row (with Greek Groove, 4.5).
  */
 
 #include "NullUI.hpp"

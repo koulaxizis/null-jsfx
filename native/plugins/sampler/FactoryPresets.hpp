@@ -57,8 +57,8 @@ static const char* const kHints[] = {
     "The output level (-24 to +12 dB)",
     "Cuts the sample into 4 to 64 equal slices, one per key, for chopping beats and phrases (Off: the whole",
     "The key that plays the first slice; each key above it plays the next one",
-    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
-    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

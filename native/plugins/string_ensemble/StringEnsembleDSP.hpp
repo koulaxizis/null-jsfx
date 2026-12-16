@@ -8,7 +8,7 @@
  * @init, one attack/release envelope), the sum through a 12 dB/oct TPT low-pass (Brightness) and
  * two RBJ peaking filters (the body), then the ensemble: three taps on one delay line moved by a
  * slow and a fast LFO 120 degrees apart. MIDI: notes, sustain (CC 64), mod wheel (CC 1, ensemble
- * depth), pitch bend (+-2 semitones), all notes off (CC 123/120); MPE (4.4: member-channel bend
+ * depth), pitch bend (+-2 semitones), all notes off (CC 123/120); MPE (4.5: member-channel bend
  * and pressure per key, RPN 0 bend ranges). The delay line is allocated in the constructor, never
  * in process.
  */
@@ -440,9 +440,9 @@ private:
     }
 
     double fSr = 48000.0;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double fKD[128] = {}, fKg[128] = {}, fKe[128] = {}, fKdt[128] = {}, fKph[128] = {};
-    // MPE (4.4): each key's channel and smoothed pressure, the channels' bend and pressure, the RPN
+    // MPE (4.5): each key's channel and smoothed pressure, the channels' bend and pressure, the RPN
     // chosen on each channel, the member and master bend ranges
     int fKch[128] = {};
     double fKpp[128] = {}, fCHB[16] = {}, fCHP[16] = {};

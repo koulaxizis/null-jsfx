@@ -55,7 +55,7 @@ static const char* const kHints[] = {
     "How many chords the generated progression has: 4 or 8 (the last one always leads home)",
     "Major or minor harmony for the generated progression",
     "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys",
-    "Beta (4.4): builds the chords of Chord mode in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah",
+    "Beta (4.5): builds the chords of Chord mode in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

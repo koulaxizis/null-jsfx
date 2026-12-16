@@ -56,10 +56,10 @@ static const char* const kHints[] = {
     "The mix of the horn (highs) and the drum (lows) of the rotary speaker; 50% is even",
     "The output level (-24 to +12 dB)",
     "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops",
-    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
-    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
-    "Beta (4.4): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
-    "Beta (4.4): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
+    "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

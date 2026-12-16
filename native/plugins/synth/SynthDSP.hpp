@@ -760,7 +760,7 @@ private:
 
     const std::vector<double>& fWt;
     double srate = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     Voice voices[kVoices];
     double keys[128] = {};
 
@@ -775,7 +775,7 @@ private:
     double ch_mix = 0, dl_mix = 0, dl_beats = 0.75, dl_fb = 0, rv_mix = 0, rv_dc = 0, RVG[8] = {};
     double vs = 0, bend_r = 2, oct = 0, vol = 1;
     bool mpe = false, mpe_was = false;
-    // RPN 0 (4.4): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    // RPN 0 (4.5): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
     double RPM[16] = {}, RPL[16] = {}, rpR = -1;
     bool rpWas = false;
     double mpe_r = 48, mpe_sm = 0;

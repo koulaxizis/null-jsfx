@@ -44,7 +44,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
     { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
-    // 4.4: MPE (beta), off by default as before
+    // 4.5: MPE (beta), off by default as before
     { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
     { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
 };

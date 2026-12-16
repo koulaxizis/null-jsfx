@@ -264,12 +264,18 @@ protected:
         strokeWidth(1.0f);
         stroke();
         const bool ok = view() && view()->fileOk.load(std::memory_order_relaxed);
+        // with the file browser, an empty cell says how to load one (a user found no way in)
+#if DISTRHO_UI_FILE_BROWSER
+        const char* none = "CLICK TO LOAD";
+#else
+        const char* none = "BUILT-IN";
+#endif
         label(cx, ry + 44.0f, ALIGN_CENTER, 8.0f, 0.5f, ok ? theme::kText : theme::kMuted,
-              fFilePath.empty() ? "BUILT-IN" : fShort.c_str(), true);
+              fFilePath.empty() ? none : fShort.c_str(), true);
         drawArrow(cx - pw * 0.5f + 7.0f, ry + 44.0f, -1.0f);
         drawArrow(cx + pw * 0.5f - 7.0f, ry + 44.0f, 1.0f);
 #if DISTRHO_UI_FILE_BROWSER
-        label(cx, ry + 77.0f, ALIGN_CENTER, 6.5f, 1.0f, theme::kMuted, "CLICK: BROWSE", true);
+        label(cx, ry + 77.0f, ALIGN_CENTER, 6.5f, 1.0f, theme::kMuted, "CLICK: ANY FILE", true);
 #endif
         drawPresetMenu();
     }

@@ -2,7 +2,7 @@ desc:NULL Drum Machine GFX
 author: Christos Koulaxizis
 tags: instrument drum machine drums beat sequencer synth 808 909 kick snare hats midi probability chance song mode generator multi-out gui
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -133,7 +133,7 @@ out_pin:Perc Right
   // song instead of the Pattern: up to 8 sections in turn (up to the first End), each a pattern
   // for 1 to 16 bars, counted from the start of the project, set in the GFX version and saved
   // with the project. A Chance step plays half the time (times Probability). At their defaults
-  // (100 %, Off, Manual, Main, Off) the kit sounds as before. Since 4.4 the Pattern list ends
+  // (100 %, Off, Manual, Main, Off) the kit sounds as before. Since 4.5 the Pattern list ends
   // with nine Greek patterns (chasapiko, chasaposerviko, zeibekiko 9/8, tsifteteli, kalamatianos
   // 7/8, syrtos, karsilamas 9/8, tsamiko, ballos); a 9/8 track is 18 sixteenths long.
   //
@@ -154,7 +154,7 @@ out_pin:Perc Right
 
   // pattern k (0 = the User pattern, 1.. the factory ones): track t from a string of 16 steps
   // ". x X f r" (off, hit, accent, flam, roll) and the track's length. A factory track may be
-  // longer (up to 32 steps, 4.4): its steps 17.. go to the pattern's overflow at OVF (160 each)
+  // longer (up to 32 steps, 4.5): its steps 17.. go to the pattern's overflow at OVF (160 each)
   function pat_code(c) ( c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0; );
   function pat_set(k, t, str, len) local(b, i, o)
   (
@@ -296,7 +296,7 @@ out_pin:Perc Right
   pat_set(18, 4, "xxxxxxxxxxxxxxxx", 16);
   pat_set(18, 8, "..x..x..x.......", 9);
   pat_set(18, 9, "X...............", 16);
-  // the Greek patterns (4.4), factory 19..27: kick on the doum, snare on the tek, rim on the weak
+  // the Greek patterns (4.5), factory 19..27: kick on the doum, snare on the tek, rim on the weak
   // tek, closed hat on the eighths; zeibekiko and karsilamas (9/8) are 18 sixteenths, kalamatianos
   // (7/8) 14, so steps 17 and 18 go to the overflow (starting points, checked by ear)
   pat_clear(19); // Chasapiko

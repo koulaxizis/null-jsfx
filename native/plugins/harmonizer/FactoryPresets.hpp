@@ -54,7 +54,7 @@ static const char* const kHints[] = {
     "Level of voice 3",
     "Level of voice 4",
     "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal",
-    "Beta (4.4): in Mode Scale, the voices count the degrees of one of seven Greek dromoi (Usak, Hijaz",
+    "Beta (4.5): in Mode Scale, the voices count the degrees of one of seven Greek dromoi (Usak, Hijaz",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

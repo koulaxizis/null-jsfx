@@ -444,12 +444,12 @@ private:
     }
 
     double fSr = 48000.0;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     int fDL = 2896;
     std::vector<double> fA, fB;
     double fKH[128] = {};
 
-    // MPE (4.4): the channel of each key held and of the sounding key, the channels' bend and
+    // MPE (4.5): the channel of each key held and of the sounding key, the channels' bend and
     // pressure, the RPN chosen on each channel, the member and master bend ranges
     int KC[128] = {}, wCh = 0;
     double CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};

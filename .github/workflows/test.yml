@@ -72,6 +72,12 @@ jobs:
           git fetch --quiet --no-tags --depth=1 origin main
           git fetch --quiet --depth=1 origin 'refs/tags/*:refs/tags/*'
           python3 tests/param_stability.py
+      # changelog fragments (R29): each PR writes its Part X entry as changelog.d/<date>-<slug>.md;
+      # on a PR, Part X entries and Part VII decisions added to the Bible by hand fail (only a
+      # fold, which deletes fragments, may add them)
+      - run: python3 tools/changelog.py --check
+      - if: github.event_name == 'pull_request'
+        run: python3 tools/changelog.py --check-pr origin/main
 
   remote:
     # the tablet remote (remote/): page in a real browser + bridge script under a REAPER stand-in

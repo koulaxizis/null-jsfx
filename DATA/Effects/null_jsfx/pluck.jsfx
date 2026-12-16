@@ -2,7 +2,7 @@ desc:NULL Pluck
 author: Christos Koulaxizis
 tags: instrument pluck plucked string karplus strong guitar nylon steel harp koto pipa lute banjo dulcimer strum strummer chord rhythm body midi
 //category: Instruments
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,7,1{Nylon Guitar,Steel Guitar,Harp,Koto,Pipa,Banjo,Muted Guitar,Dulcimer}>Model
 slider2:18<5,50,1>Pick Position (%)
@@ -48,14 +48,14 @@ out_pin:Right
   // the string's length; down to 30 Hz) and channel pressure (up to +6 dB) belong to the note
   // on that channel, and a note-off or the same note again acts only on its own channel.
   //
-  // RPN 0 (4.4, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
+  // RPN 0 (4.5, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
   // channel set the members' bend range (in place of MPE Bend Range, until MPE is turned off);
   // the RPN chosen on each channel (MSB, LSB) is kept at 2860.. (16 each).
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. keys down, 2176.. keys held
   // (with the pedal), 2304.. per-voice values, 2656.. MPE per voice, channel bend and pressure
   // and the channel of each key, 3072.. the models, 3584.. the strum patterns,
   // 8192.. the strings' delay lines, then the plucks.
-  // Tuning and Tuning Root (4.4, beta): every key moves by its table's cents (Equal: as before)
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
   // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)

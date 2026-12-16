@@ -470,11 +470,11 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double vNote[NV] = {}, vF[NV] = {}, vBuzz[NV] = {}, vBph[NV] = {}, vGl[NV] = {}, vGr[NV] = {}, vDmp[NV] = {}, vLf[NV] = {};
     double pS1[NV * NM] = {}, pS2[NV * NM] = {}, pCf[NV * NM] = {}, pDf[NV * NM] = {}, pE[NV * NM] = {}, pR[NV * NM] = {};
     double wq[kQueue][3] = {}, pW[NV * NM] = {};
-    // MPE (4.4): each voice's channel, smoothed pressure, last bend, each queued note's channel, the
+    // MPE (4.5): each voice's channel, smoothed pressure, last bend, each queued note's channel, the
     // channels' bend and pressure, the RPN chosen on each channel, the member and master bend ranges
     int vCh[NV] = {}, wqc[kQueue] = {};
     double vPr[NV] = {}, vBf[NV] = {}, CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};

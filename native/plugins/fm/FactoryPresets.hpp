@@ -74,8 +74,8 @@ static const char* const kHints[] = {
     "The output level (-24 to +12 dB)",
     "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each",
     "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)",
-    "Beta (4.4): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
-    "Beta (4.4): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

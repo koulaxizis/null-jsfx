@@ -509,7 +509,7 @@ private:
     }
 
     double fSr = 48000.0;
-    nulltuning::Tuning tun; // Tuning, Tuning Root (4.4)
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double fKD[128], fKg[128], fKe[128], fKv[128], fKt[128], fKtl[128], fKtr[128], fKta[128];
     double fKs0[128], fKsf[128], fKdt[128], fKpp[128], fKtt[128];
     int fKch[128];
@@ -517,7 +517,7 @@ private:
     double fCO[kBanks * 40], fST[kBanks * 40], fBus[kBanks * 2], fSact[kBanks];
     double fCHB[16], fCHP[16], fCHT[16], fPanL[8], fPanR[8];
     bool fSus = false, fMpe = false, fMpeWas = false;
-    // RPN 0 (4.4): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    // RPN 0 (4.5): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
     double RPM[16] = {}, RPL[16] = {}, rpR = -1;
     bool rpWas = false;
     double fBendv = 0.0, fMwheel = 0.0, fVw = 0.0;

@@ -2,7 +2,7 @@ desc:NULL Harmonizer GFX
 author: Christos Koulaxizis
 tags: harmonizer harmony pitch shift voices interval thirds fifths octave backing vocals scale diatonic key midi formant psola four voices choir gui
 //category: Advanced
-//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -78,7 +78,7 @@ out_pin:Right
   // Mode Scale and MIDI and Formant Preserve track the input pitch as pitch_correction.jsfx
   // does (YIN on a band-limited mono copy decimated to about 11 kHz, 70 Hz to 1 kHz, a new
   // estimate every 64 decimated samples). Scale: Voice 1/2 Interval count degrees of Key +
-  // Scale (or Dromos, 4.4: one of seven Greek dromoi, tempered, when not Off) from the sung
+  // Scale (or Dromos, 4.5: one of seven Greek dromoi, tempered, when not Off) from the sung
   // note (snapped to the scale, with hysteresis), so +2 is the third and
   // +4 the fifth above in the key; the voices keep the singer's own intonation, and unpitched
   // sound keeps the last intervals. MIDI: voice 1 sings the latest held MIDI note and voice 2
@@ -386,7 +386,7 @@ out_pin:Right
     hkey = slider10;
     hmask = slider11 == 0 ? 2741 : slider11 == 1 ? 1453 : slider11 == 2 ? 1709 : slider11 == 3 ? 1717 :
             slider11 == 4 ? 2477 : slider11 == 5 ? 661 : 1193;
-    // Dromos (4.4), when not Off, stands in for Scale: seven Greek dromoi (tempered)
+    // Dromos (4.5), when not Off, stands in for Scale: seven Greek dromoi (tempered)
     hdr = floor(slider19 + 0.5);
     hdr >= 1 ? hmask = hdr == 1 ? 1451 : hdr == 2 ? 1459 : hdr == 3 ? 2483 :
                        hdr == 4 ? 1437 : hdr == 5 ? 1717 : hdr == 6 ? 1741 : 2515;
@@ -506,7 +506,7 @@ out_pin:Right
     i == 16 ? s = "Level of voice 3";
     i == 17 ? s = "Level of voice 4";
     i == 18 ? s = "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal";
-    i == 19 ? s = "Beta (4.4): in Mode Scale, the voices count the degrees of one of seven Greek dromoi (Usak, Hijaz";
+    i == 19 ? s = "Beta (4.5): in Mode Scale, the voices count the degrees of one of seven Greek dromoi (Usak, Hijaz";
     s;
   );
 

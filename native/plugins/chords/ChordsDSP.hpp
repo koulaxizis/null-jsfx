@@ -27,7 +27,7 @@ static const int kScales[16][7] = {
     { 0, 2, 4, 6, 7, 9, 11 },  // Lydian
     { 0, 2, 4, 5, 7, 9, 10 },  // Mixolydian
     { 0, 1, 3, 5, 6, 8, 10 },  // Locrian
-    // the Greek dromoi (4.4), tempered: Dromos, when not Off, stands in for Scale in Chord mode
+    // the Greek dromoi (4.5), tempered: Dromos, when not Off, stands in for Scale in Chord mode
     { 0, 1, 3, 5, 7, 8, 10 },  // Usak
     { 0, 1, 4, 5, 7, 8, 10 },  // Hijaz
     { 0, 1, 4, 5, 7, 8, 11 },  // Hijazkiar

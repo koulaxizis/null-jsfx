@@ -35,7 +35,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // pitch classes of each Scale above the Key, bit n = n semitones (the JSFX's smask)
-// then the seven dromoi (4.4): Dromos, when not Off, stands in for Scale as index 8 + Dromos
+// then the seven dromoi (4.5): Dromos, when not Off, stands in for Scale as index 8 + Dromos
 static constexpr int kScaleMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717,
                                        1451, 1459, 2483, 1437, 1717, 1741, 2515 };
 
