@@ -49,6 +49,11 @@ jobs:
           if ! grep -qF "FOOTER = \"//NULL JSFX v$VERSION " tests/lint.py; then
             echo "::error::FOOTER in tests/lint.py is not v$VERSION: merge the version bump first (Bible VI.1)"; exit 1
           fi
+          # the changelog fragments of the merged PRs are folded into the Bible's Part X in the
+          # version bump PR (tools/changelog.py --fold, Bible R29), so the release's Bible is whole
+          if ls changelog.d/*.md 2>/dev/null | grep -qv '/README.md$'; then
+            echo "::error::changelog.d/ still holds fragments: run tools/changelog.py --fold in the version bump PR (Bible R29)"; exit 1
+          fi
           # the release notes, written by Claude in release-notes/<version>.md (Bible VI.2), so
           # publishing is one click
           notes="release-notes/$VERSION.md"
