@@ -14,11 +14,11 @@
 
 namespace nulltuning {
 
-inline constexpr int kFixed = 9;      // the tables below
+inline constexpr int kFixed = 11;      // the tables below
 inline constexpr int kUsers = 8;       // User 1-8: Scala files
 inline constexpr int kTables = kFixed + kUsers; // the Tuning options
-static const char* const kTuningOptions[kTables] = { "Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8" };
-static const char* const kTuningShort[kTables] = { "EQUAL", "SOFT 2ND", "MAK RAST", "MAK USSAK", "MAK HUSEYNI", "MAK HICAZ", "MAQ RAST", "MAQ BAYATI", "MAQ SIKAH", "USER 1", "USER 2", "USER 3", "USER 4", "USER 5", "USER 6", "USER 7", "USER 8" };
+static const char* const kTuningOptions[kTables] = { "Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah", "Dastgah Shur", "Dastgah Segah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8" };
+static const char* const kTuningShort[kTables] = { "EQUAL", "SOFT 2ND", "MAK RAST", "MAK USSAK", "MAK HUSEYNI", "MAK HICAZ", "MAQ RAST", "MAQ BAYATI", "MAQ SIKAH", "DAS SHUR", "DAS SEGAH", "USER 1", "USER 2", "USER 3", "USER 4", "USER 5", "USER 6", "USER 7", "USER 8" };
 static const char* const kRootOptions[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 
 // cents per key from the root (C, C# ... B above Tuning Root)
@@ -32,6 +32,8 @@ inline constexpr double kCents[kFixed][12] = {
     { 0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, -50 },  // Maqam Rast
     { 0, 0, -50, 0, 0, 0, 0, 0, 0, 0, 0, 0 },  // Maqam Bayati
     { 0, 0, -50, 0, -50, 0, -50, 0, 0, -50, 0, -50 },  // Maqam Sikah
+    { 0, 0, -60, 0, 0, 0, 0, 0, 0, 0, 0, 0 },  // Dastgah Shur
+    { 0, 0, -60, 0, 0, 0, 0, -60, 0, 0, 0, 0 },  // Dastgah Segah
 };
 
 // the folders where the user slots are looked for: REAPER's Data/null_jsfx_tuning (where the

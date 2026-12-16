@@ -1,5 +1,5 @@
 {
- "about": "The Tuning tables of the pitched instruments (Bible B38, 4.5). Each table moves the 12 keys of the octave by cents, counted from Tuning Root; a scale degree (degrees, cents above the root, ascending form) sits on its nearest key (a half-flat x50 on the key above, lowered 50 cents). Sources: the koulaxizis-world-music skill's scales.py (Turkish makam in 53-comma steps of Arel-Ezgi-Uzdilek; Arabic maqam in quarter tones; the Greek dromoi's soft 2nd about 20 cents high: one table for usak and hijaz, and one for bayati and saba, whose 12-key tables are the same). Read by tools/build_tuning.py. Equal must stay all zero: it is the default and plays bit for bit as before.",
+ "about": "The Tuning tables of the pitched instruments (Bible B38, 4.5). Each table moves the 12 keys of the octave by cents, counted from Tuning Root; a scale degree (degrees, cents above the root, ascending form) sits on its nearest key (a half-flat x50 on the key above, lowered 50 cents). Sources: the koulaxizis-world-music skill's scales.py (Turkish makam in 53-comma steps of Arel-Ezgi-Uzdilek; Arabic maqam in quarter tones; the Greek dromoi's soft 2nd about 20 cents high: one table for usak and hijaz, and one for bayati and saba, whose 12-key tables are the same). Persian dastgah Shur and Segah: a koron about 60 cents low (LilyPond's Persian tunings, tuning.ableton.com's radif pages). Read by tools/build_tuning.py. Equal must stay all zero: it is the default and plays bit for bit as before.",
  "tables": [
   {
    "name": "Equal",
@@ -223,6 +223,60 @@
     0,
     -50
    ]
+  },
+  {
+   "name": "Dastgah Shur",
+   "degrees": [
+    0,
+    140,
+    300,
+    500,
+    700,
+    800,
+    1000
+   ],
+   "offsets": [
+    0,
+    0,
+    -60,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "Persian dastgah Shur: the koron 2nd about 60 cents under the major 2nd (Farhat, Vaziri's koron is 50; LilyPond's Persian tunings use about 60)"
+  },
+  {
+   "name": "Dastgah Segah",
+   "degrees": [
+    0,
+    140,
+    300,
+    500,
+    640,
+    800,
+    1000
+   ],
+   "offsets": [
+    0,
+    0,
+    -60,
+    0,
+    0,
+    0,
+    0,
+    -60,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "Persian dastgah Segah: Shur's scale with the koron 5th (LilyPond's shurk, the tuning it gives for Segah); the root is Shur's tonic, so Segah's own tonic (the koron note) is the 2nd"
   }
  ]
 }

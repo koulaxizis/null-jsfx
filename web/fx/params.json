@@ -450,7 +450,7 @@
    {"slider":17,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":16,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":18,"name":"Phrase","label":"Phrase","symbol":"phrase","param":17,"unit":"","min":0,"max":8,"def":0,"step":1,"enums":["Off","Eighths","Octaves","Offbeat","Gallop","Funk","Acid","Tresillo","Trap"]},
    {"slider":19,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":18,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
-   {"slider":20,"name":"Tuning","label":"Tuning","symbol":"tuning","param":19,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":20,"name":"Tuning","label":"Tuning","symbol":"tuning","param":19,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":21,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":20,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":22,"name":"MPE","label":"MPE","symbol":"mpe","param":21,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":23,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":22,"unit":"st","min":0,"max":96,"def":48,"step":1}
@@ -591,7 +591,7 @@
    {"slider":13,"name":"MPE","label":"MPE","symbol":"mpe","param":12,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":14,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":13,"unit":"st","min":0,"max":96,"def":48,"step":1},
    {"slider":15,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":14,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
-   {"slider":16,"name":"Tuning","label":"Tuning","symbol":"tuning","param":15,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":16,"name":"Tuning","label":"Tuning","symbol":"tuning","param":15,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":17,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":16,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "chords": {"name":"Chords","category":"MIDI","kind":"midi","jsfx":{"desc":"NULL Chords","path":"null_jsfx/chords.jsfx","gfx":"null_jsfx/gfx/chords_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.chords","reaper":"CLAP: Chords (NULL JSFX)"},"vst3":{"file":"null_jsfx_chords.vst3","reaper":"VST3: Chords (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/chords","states":[], "sliders": [
@@ -611,7 +611,7 @@
    {"slider":14,"name":"Generate Length","label":"Generate Length","symbol":"generate_length","param":13,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["4 Chords","8 Chords"]},
    {"slider":15,"name":"Generate Mood","label":"Generate Mood","symbol":"generate_mood","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Major","Minor"]},
    {"slider":16,"name":"Auto Advance","label":"Auto Advance","symbol":"auto_advance","param":15,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","Every 4 Beats","Every 2 Beats","Every Beat"]},
-   {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos"]}
+   {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
   ]},
   "chorus": {"name":"Chorus","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Chorus","path":"null_jsfx/chorus.jsfx","gfx":"null_jsfx/gfx/chorus_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.chorus","reaper":"CLAP: Chorus (NULL JSFX)"},"vst3":{"file":"null_jsfx_chorus.vst3","reaper":"VST3: Chorus (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/chorus","states":[], "sliders": [
    {"slider":1,"name":"Rate","label":"Rate (Hz)","symbol":"rate","param":0,"unit":"Hz","min":0.1,"max":20,"def":5,"step":0.1},
@@ -1046,7 +1046,7 @@
    {"slider":37,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":36,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
    {"slider":38,"name":"MPE","label":"MPE","symbol":"mpe","param":37,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":39,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":38,"unit":"st","min":0,"max":96,"def":48,"step":1},
-   {"slider":40,"name":"Tuning","label":"Tuning","symbol":"tuning","param":39,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":40,"name":"Tuning","label":"Tuning","symbol":"tuning","param":39,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":41,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":40,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "formant_filter": {"name":"Formant Filter","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Formant Filter","path":"null_jsfx/formant_filter.jsfx","gfx":"null_jsfx/gfx/formant_filter_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.formant_filter","reaper":"CLAP: Formant Filter (NULL JSFX)"},"vst3":{"file":"null_jsfx_formant_filter.vst3","reaper":"VST3: Formant Filter (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/formant_filter","states":[], "sliders": [
@@ -1160,7 +1160,7 @@
    {"slider":16,"name":"Voice 3 Level","label":"Voice 3 Level (dB)","symbol":"level3","param":15,"unit":"dB","min":-48,"max":0,"def":-6,"step":0.5},
    {"slider":17,"name":"Voice 4 Level","label":"Voice 4 Level (dB)","symbol":"level4","param":16,"unit":"dB","min":-48,"max":0,"def":-6,"step":0.5},
    {"slider":18,"name":"Sustain Pedal","label":"Sustain Pedal","symbol":"sustain","param":17,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
-   {"slider":19,"name":"Dromos","label":"Dromos","symbol":"dromos","param":18,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos"]}
+   {"slider":19,"name":"Dromos","label":"Dromos","symbol":"dromos","param":18,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
   ]},
   "hit_layer": {"name":"Hit Layer","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Hit Layer","path":"null_jsfx/hit_layer.jsfx","gfx":"null_jsfx/gfx/hit_layer_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.hit_layer","reaper":"CLAP: Hit Layer (NULL JSFX)"},"vst3":{"file":"null_jsfx_hit_layer.vst3","reaper":"VST3: Hit Layer (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/hit_layer","states":[], "sliders": [
    {"slider":1,"name":"Threshold","label":"Threshold (dB)","symbol":"threshold","param":0,"unit":"dB","min":-60,"max":0,"def":-24,"step":0.1},
@@ -1204,7 +1204,7 @@
    {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":11,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
    {"slider":13,"name":"MPE","label":"MPE","symbol":"mpe","param":12,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":14,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":13,"unit":"st","min":0,"max":96,"def":48,"step":1},
-   {"slider":15,"name":"Tuning","label":"Tuning","symbol":"tuning","param":14,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":15,"name":"Tuning","label":"Tuning","symbol":"tuning","param":14,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":16,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":15,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "kick": {"name":"Kick","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Kick","path":"null_jsfx/kick.jsfx","gfx":"null_jsfx/gfx/kick_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.kick","reaper":"CLAPi: Kick (NULL JSFX)"},"vst3":{"file":"null_jsfx_kick.vst3","reaper":"VST3i: Kick (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/kick","states":[], "sliders": [
@@ -1276,7 +1276,7 @@
    {"slider":9,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":8,"unit":"%","min":0,"max":100,"def":60,"step":1},
    {"slider":10,"name":"Width","label":"Width (%)","symbol":"width","param":9,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":11,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":10,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
-   {"slider":12,"name":"Tuning","label":"Tuning","symbol":"tuning","param":11,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":12,"name":"Tuning","label":"Tuning","symbol":"tuning","param":11,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":13,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":12,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":14,"name":"MPE","label":"MPE","symbol":"mpe","param":13,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":15,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":14,"unit":"st","min":0,"max":96,"def":48,"step":1}
@@ -1377,7 +1377,7 @@
    {"slider":8,"name":"Body","label":"Body (%)","symbol":"body","param":7,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":9,"name":"Width","label":"Width (%)","symbol":"width","param":8,"unit":"%","min":0,"max":100,"def":60,"step":1},
    {"slider":10,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":9,"unit":"dB","min":-24,"max":12,"def":-6,"step":0.1},
-   {"slider":11,"name":"Tuning","label":"Tuning","symbol":"tuning","param":10,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":11,"name":"Tuning","label":"Tuning","symbol":"tuning","param":10,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":12,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":11,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "mono_maker": {"name":"Mono Maker","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Mono Maker","path":"null_jsfx/mono_maker.jsfx","gfx":"null_jsfx/gfx/mono_maker_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.mono_maker","reaper":"CLAP: Mono Maker (NULL JSFX)"},"vst3":{"file":"null_jsfx_mono_maker.vst3","reaper":"VST3: Mono Maker (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/mono_maker","states":[], "sliders": [
@@ -1440,7 +1440,7 @@
    {"slider":7,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":6,"unit":"%","min":0,"max":100,"def":60,"step":1},
    {"slider":8,"name":"Width","label":"Width (%)","symbol":"width","param":7,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":9,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":8,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
-   {"slider":10,"name":"Tuning","label":"Tuning","symbol":"tuning","param":9,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":10,"name":"Tuning","label":"Tuning","symbol":"tuning","param":9,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":11,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":10,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":12,"name":"MPE","label":"MPE","symbol":"mpe","param":11,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":13,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":12,"unit":"st","min":0,"max":96,"def":48,"step":1}
@@ -1516,7 +1516,7 @@
    {"slider":19,"name":"Horn/Drum Balance","label":"Horn/Drum Balance (%)","symbol":"horn_drum_balance","param":18,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":20,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":19,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
    {"slider":21,"name":"Voice","label":"Voice","symbol":"voice","param":20,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Tonewheel","Pipe"]},
-   {"slider":22,"name":"Tuning","label":"Tuning","symbol":"tuning","param":21,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":22,"name":"Tuning","label":"Tuning","symbol":"tuning","param":21,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":23,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":22,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":24,"name":"MPE","label":"MPE","symbol":"mpe","param":23,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":25,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":24,"unit":"st","min":0,"max":96,"def":48,"step":1}
@@ -1699,7 +1699,7 @@
    {"slider":8,"name":"Target","label":"Target","symbol":"target","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Scale","MIDI"]},
    {"slider":9,"name":"Vibrato Rate","label":"Vibrato Rate (Hz)","symbol":"vibrato_rate","param":8,"unit":"Hz","min":0,"max":10,"def":5,"step":0.1},
    {"slider":10,"name":"Vibrato Depth","label":"Vibrato Depth (cents)","symbol":"vibrato_depth","param":9,"unit":"cents","min":0,"max":100,"def":0,"step":1},
-   {"slider":11,"name":"Dromos","label":"Dromos","symbol":"dromos","param":10,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos"]}
+   {"slider":11,"name":"Dromos","label":"Dromos","symbol":"dromos","param":10,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
   ]},
   "pitch_shifter": {"name":"Pitch Shifter","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Pitch Shifter","path":"null_jsfx/pitch_shifter.jsfx","gfx":"null_jsfx/gfx/pitch_shifter_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.pitch_shifter","reaper":"CLAP: Pitch Shifter (NULL JSFX)"},"vst3":{"file":"null_jsfx_pitch_shifter.vst3","reaper":"VST3: Pitch Shifter (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/pitch_shifter","states":[], "sliders": [
    {"slider":1,"name":"Octave","label":"Octave","symbol":"octave","param":0,"unit":"","min":-2,"max":2,"def":0,"step":1},
@@ -1734,7 +1734,7 @@
    {"slider":13,"name":"Pizzicato","label":"Pizzicato","symbol":"pizzicato","param":12,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Off","Violins","Cellos"]},
    {"slider":14,"name":"MPE","label":"MPE","symbol":"mpe","param":13,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":15,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":14,"unit":"st","min":0,"max":96,"def":48,"step":1},
-   {"slider":16,"name":"Tuning","label":"Tuning","symbol":"tuning","param":15,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":16,"name":"Tuning","label":"Tuning","symbol":"tuning","param":15,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":17,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":16,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "pressure": {"name":"Pressure","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Pressure","path":"null_jsfx/pressure.jsfx","gfx":"null_jsfx/gfx/pressure_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.pressure","reaper":"CLAP: Pressure (NULL JSFX)"},"vst3":{"file":"null_jsfx_pressure.vst3","reaper":"VST3: Pressure (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/pressure","states":[], "sliders": [
@@ -1811,7 +1811,7 @@
    {"slider":14,"name":"Mutate Every","label":"Mutate Every","symbol":"mutate_every","param":13,"unit":"","min":0,"max":3,"def":1,"step":1,"enums":["1 Cycle","2 Cycles","4 Cycles","8 Cycles"]},
    {"slider":15,"name":"Legato","label":"Legato","symbol":"legato","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":16,"name":"Pitch Source","label":"Pitch Source","symbol":"pitch_source","param":15,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Scale","Held Chord"]},
-   {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos"]}
+   {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
   ]},
   "ring_mod": {"name":"Ring Mod","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Ring Mod","path":"null_jsfx/ring_mod.jsfx","gfx":"null_jsfx/gfx/ring_mod_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ring_mod","reaper":"CLAP: Ring Mod (NULL JSFX)"},"vst3":{"file":"null_jsfx_ring_mod.vst3","reaper":"VST3: Ring Mod (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ring_mod","states":[], "sliders": [
    {"slider":1,"name":"Rate","label":"Rate (Hz)","symbol":"rate","param":0,"unit":"Hz","min":0.1,"max":20,"def":5,"step":0.1},
@@ -1860,7 +1860,7 @@
    {"slider":11,"name":"Mod Wheel","label":"Mod Wheel","symbol":"mod_wheel","param":10,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Dynamics"]},
    {"slider":12,"name":"Source","label":"Source","symbol":"source","param":11,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Instrument","Set File"]},
    {"slider":13,"name":"Set File","label":"Set File","file":"/null_jsfx_keys/studio","symbol":null,"param":null,"unit":"","min":0,"max":0,"def":0,"step":1},
-   {"slider":14,"name":"Tuning","label":"Tuning","symbol":"tuning","param":12,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":14,"name":"Tuning","label":"Tuning","symbol":"tuning","param":12,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":15,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":13,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":16,"name":"MPE","label":"MPE","symbol":"mpe","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":17,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":15,"unit":"st","min":0,"max":96,"def":48,"step":1}
@@ -1889,7 +1889,7 @@
    {"slider":21,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":19,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
    {"slider":22,"name":"Slices","label":"Slices","symbol":"slices","param":20,"unit":"","min":0,"max":5,"def":0,"step":1,"enums":["Off","4","8","16","32","64"]},
    {"slider":23,"name":"Slice Key","label":"Slice Key","symbol":"slice_key","param":21,"unit":"","min":0,"max":127,"def":36,"step":1},
-   {"slider":24,"name":"Tuning","label":"Tuning","symbol":"tuning","param":22,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":24,"name":"Tuning","label":"Tuning","symbol":"tuning","param":22,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":25,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":23,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "saturation": {"name":"Saturation","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Saturation","path":"null_jsfx/saturation.jsfx","gfx":"null_jsfx/gfx/saturation_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.saturation","reaper":"CLAP: Saturation (NULL JSFX)"},"vst3":{"file":"null_jsfx_saturation.vst3","reaper":"VST3: Saturation (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/saturation","states":[], "sliders": [
@@ -1911,7 +1911,7 @@
    {"slider":3,"name":"Mode","label":"Mode","symbol":"mode","param":2,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Nearest","Up","Down","White Keys","Filter"]},
    {"slider":4,"name":"Transpose","label":"Transpose (st)","symbol":"transpose","param":3,"unit":"st","min":-12,"max":12,"def":0,"step":1},
    {"slider":5,"name":"Octave","label":"Octave","symbol":"octave","param":4,"unit":"","min":-3,"max":3,"def":0,"step":1},
-   {"slider":6,"name":"Dromos","label":"Dromos","symbol":"dromos","param":5,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos"]}
+   {"slider":6,"name":"Dromos","label":"Dromos","symbol":"dromos","param":5,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
   ]},
   "shaper": {"name":"Shaper","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Shaper","path":"null_jsfx/shaper.jsfx","gfx":"null_jsfx/gfx/shaper_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.shaper","reaper":"CLAP: Shaper (NULL JSFX)"},"vst3":{"file":"null_jsfx_shaper.vst3","reaper":"VST3: Shaper (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/shaper","states":[], "sliders": [
    {"slider":1,"name":"Shape","label":"Shape","symbol":"shape","param":0,"unit":"","min":0,"max":7,"def":1,"step":1,"enums":["Custom","Soft","Hard","Tube","Fold","Sine","Steps","Asym"]},
@@ -2131,7 +2131,7 @@
    {"slider":7,"name":"Ensemble","label":"Ensemble (%)","symbol":"ensemble","param":6,"unit":"%","min":0,"max":100,"def":70,"step":1},
    {"slider":8,"name":"Ensemble Mode","label":"Ensemble Mode","symbol":"ensemble_mode","param":7,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Classic","Wide","Deep"]},
    {"slider":9,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":8,"unit":"dB","min":-24,"max":12,"def":-6,"step":0.1},
-   {"slider":10,"name":"Tuning","label":"Tuning","symbol":"tuning","param":9,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":10,"name":"Tuning","label":"Tuning","symbol":"tuning","param":9,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":11,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":10,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":12,"name":"MPE","label":"MPE","symbol":"mpe","param":11,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":13,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":12,"unit":"st","min":0,"max":96,"def":48,"step":1}
@@ -2268,7 +2268,7 @@
    {"slider":46,"name":"MPE","label":"MPE","symbol":"mpe","param":45,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":47,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":46,"unit":"st","min":0,"max":96,"def":48,"step":1},
    {"slider":48,"name":"Wavetable File","label":"Wavetable File","file":"/null_jsfx_wavetables","symbol":null,"param":null,"unit":"","min":0,"max":0,"def":0,"step":1},
-   {"slider":49,"name":"Tuning","label":"Tuning","symbol":"tuning","param":47,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":49,"name":"Tuning","label":"Tuning","symbol":"tuning","param":47,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":50,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":48,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]}
   ]},
   "tape": {"name":"Tape","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Tape","path":"null_jsfx/tape.jsfx","gfx":"null_jsfx/gfx/tape_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.tape","reaper":"CLAP: Tape (NULL JSFX)"},"vst3":{"file":"null_jsfx_tape.vst3","reaper":"VST3: Tape (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/tape","states":[], "sliders": [
@@ -2493,7 +2493,7 @@
    {"slider":10,"name":"Release","label":"Release (ms)","symbol":"release","param":9,"unit":"ms","min":5,"max":2000,"def":100,"step":1,"shape":"log"},
    {"slider":11,"name":"Glide","label":"Glide (ms)","symbol":"glide","param":10,"unit":"ms","min":0,"max":500,"def":40,"step":1},
    {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":11,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
-   {"slider":13,"name":"Tuning","label":"Tuning","symbol":"tuning","param":12,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
+   {"slider":13,"name":"Tuning","label":"Tuning","symbol":"tuning","param":12,"unit":"","min":0,"max":18,"def":0,"step":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"]},
    {"slider":14,"name":"Tuning Root","label":"Tuning Root","symbol":"tuning_root","param":13,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":15,"name":"MPE","label":"MPE","symbol":"mpe","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":16,"name":"MPE Bend Range","label":"MPE Bend Range (st)","symbol":"mpe_bend_range","param":15,"unit":"st","min":0,"max":96,"def":48,"step":1}

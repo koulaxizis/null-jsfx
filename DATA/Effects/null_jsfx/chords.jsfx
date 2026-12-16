@@ -20,7 +20,7 @@ slider13:1<1,999,1>Generate Seed
 slider14:0<0,1,1{4 Chords,8 Chords}>Generate Length
 slider15:0<0,1,1{Major,Minor}>Generate Mood
 slider16:0<0,3,1{Off,Every 4 Beats,Every 2 Beats,Every Beat}>Auto Advance
-slider17:0<0,7,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos}>Dromos
+slider17:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
 
 in_pin:Left
 in_pin:Right
@@ -40,7 +40,7 @@ out_pin:Right
   // keys held on to the next step of the progression every 4, 2 or 1 beats: on the host's beat
   // grid while it plays, from the first key pressed while it is stopped; every key held plays its
   // next chord, and releasing every key starts again from the keys' own steps.
-  // Dromos (4.5), when not Off, builds the chords of Chord mode in one of seven Greek dromoi
+  // Dromos (4.5), when not Off, builds the chords of Chord mode in one of nine Greek dromoi
   // (tempered) instead of Scale.
   ext_noinit = 1;
   ACT = 0;       // per input channel * 128 + note: 1 while the key is held
@@ -91,6 +91,8 @@ out_pin:Right
   cd_scl(13, 0, 2, 4, 5, 7, 9, 10);  // Rast (Dromos)
   cd_scl(14, 0, 2, 3, 6, 7, 9, 10);  // Nikriz (Dromos)
   cd_scl(15, 0, 1, 4, 6, 7, 8, 11);  // Pireotikos (Dromos)
+  cd_scl(16, 0, 1, 3, 5, 7, 9, 10);  // Kiourdi (Dromos)
+  cd_scl(17, 0, 2, 3, 6, 7, 8, 11);  // Niavent (Dromos)
 
   // a progression step: degree (0 = I) in a scale (0 major, 1 minor, 2 harmonic minor for a major V)
   function cd_step(p, k, d, s)

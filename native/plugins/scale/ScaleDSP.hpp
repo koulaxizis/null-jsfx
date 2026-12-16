@@ -15,7 +15,7 @@ namespace nullscale {
 
 // scales: size, then the semitones (the Scale slider's order)
 struct ScaleDef { int size; int semi[7]; };
-static const ScaleDef kScales[19] = {
+static const ScaleDef kScales[21] = {
     { 7, { 0, 2, 4, 5, 7, 9, 11 } },  // Major
     { 7, { 0, 2, 3, 5, 7, 8, 10 } },  // Minor
     { 7, { 0, 2, 3, 5, 7, 8, 11 } },  // Harmonic Minor
@@ -36,6 +36,8 @@ static const ScaleDef kScales[19] = {
     { 7, { 0, 2, 4, 5, 7, 9, 10 } },  // Rast
     { 7, { 0, 2, 3, 6, 7, 9, 10 } },  // Nikriz
     { 7, { 0, 1, 4, 6, 7, 8, 11 } },  // Pireotikos
+    { 7, { 0, 1, 3, 5, 7, 9, 10 } },  // Kiourdi
+    { 7, { 0, 2, 3, 6, 7, 8, 11 } },  // Niavent
 };
 
 static bool inScale(int s, int pc)

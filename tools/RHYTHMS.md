@@ -9,6 +9,8 @@ grooves of NULL Percussion (JSFX, GFX, VST3/CLAP, web), so this table is what th
   host plays, in the host's tempo; with Groove Play = Keys it plays while G#1 (MIDI 32) is held.
   Automate World Groove to change rhythm within a song. Set the project's tempo in the Tempo column
   (quarter notes per minute) and its time signature to the Meter.
+- **NULL Drum Machine:** the rhythms with a kit part are also Pattern options (after Industrial); the
+  Pattern number is given below. Its grid is sixteenths, so a 9/8 rhythm is 18 steps.
 - The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also
   answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),
   defi 51 (closed), 53 and 55 (slap).
@@ -98,6 +100,14 @@ shaker     .g.g.g.g
 tambourine X.g.x.g.
 ```
 
+Drum Machine: Pattern option 20 (Chasapiko), in sixteenths:
+
+```
+kick       X...x...
+snare      ..x...x.
+closed_hat x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
 
 ### 2. Chasaposerviko (Χασαποσέρβικο)
@@ -110,6 +120,14 @@ conga      ..s.m.s.
 tumba      X...x...
 shaker     gggggggg
 tambourine X.x.X.x.
+```
+
+Drum Machine: Pattern option 21 (Chasaposerviko), in sixteenths:
+
+```
+kick       X...x...
+snare      ..X...X.
+closed_hat xxxxxxxx
 ```
 
 Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
@@ -126,6 +144,15 @@ bongo_lo   .......g.......g..
 tambourine X.g.X.g.X.g.X.g.g.
 ```
 
+Drum Machine: Pattern option 22 (Zeibekiko), in sixteenths:
+
+```
+kick       X...x...x...x.....
+snare      ..x...x...x...x.x.
+closed_hat x.x.x.x.x.x.x.x.x.
+cymbal     X.................
+```
+
 Sources: https://en.wikipedia.org/wiki/Zeibekiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
 
 ### 4. Tsifteteli (Τσιφτετέλι)
@@ -138,6 +165,15 @@ conga      ..s...s.....s...
 tumba      X.......x.......
 bongo_hi   ....g.....g...g.
 tambourine X.x.x.x.X.x.x.x.
+```
+
+Drum Machine: Pattern option 23 (Tsifteteli), in sixteenths:
+
+```
+kick       X.......x.......
+snare      ..x...x.....x...
+rim        ....x.....x...x.
+closed_hat x.x.x.x.x.x.x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Tsifteteli; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
@@ -154,6 +190,15 @@ shaker     .g.g.g.g.g.g.g
 tambourine X.g.g.X.g.X.g.
 ```
 
+Drum Machine: Pattern option 24 (Kalamatianos), in sixteenths:
+
+```
+kick       X.............
+snare      ......x...x...
+rim        ..x.x...x...x.
+closed_hat x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Kalamatianos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
 
 ### 6. Syrtos (Συρτός (νησιώτικος))
@@ -166,6 +211,15 @@ conga      ......s.....s...
 tumba      X.......x.......
 bongo_lo   ...g.......g....
 tambourine X.g.g.X.X.g.X.g.
+```
+
+Drum Machine: Pattern option 25 (Syrtos), in sixteenths:
+
+```
+kick       X.......x.......
+snare      ......x.....x...
+rim        ...x.......x....
+closed_hat x.x.x.x.x.x.x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Syrtos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
@@ -182,6 +236,15 @@ bongo_hi   ..g...g...g...g.g.
 tambourine X.g.X.g.X.g.X.g.g.
 ```
 
+Drum Machine: Pattern option 26 (Karsilamas), in sixteenths:
+
+```
+kick       X...........x.....
+snare      ....x...x.....x...
+rim        ..x...x...x...x.x.
+closed_hat x.x.x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Karsilamas; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
 
 ### 8. Tsamiko (Τσάμικο)
@@ -196,6 +259,14 @@ bongo_lo   ..........g.
 tambourine X.g.g.x.x.g.
 ```
 
+Drum Machine: Pattern option 27 (Tsamiko), in sixteenths:
+
+```
+kick       X...........
+snare      ......x.x...
+closed_hat x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Tsamiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
 
 ### 9. Ballos (Μπάλος)
@@ -208,6 +279,14 @@ conga      ...s..s.
 tumba      X...x...
 shaker     .g.g.g.g
 tambourine X.x.X.x.
+```
+
+Drum Machine: Pattern option 28 (Ballos), in sixteenths:
+
+```
+kick       X...x...
+snare      ...x..x.
+closed_hat xxxxxxxx
 ```
 
 Sources: https://en.wikipedia.org/wiki/Ballos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
@@ -269,6 +348,15 @@ bendir     X.x.X.x.
 defi       xgxgxgxg
 ```
 
+Drum Machine: Pattern option 29 (Pentozali), in sixteenths:
+
+```
+kick       X...X...
+snare      ..x...x.
+closed_hat xxxxxxxx
+high_tom   .......x
+```
+
 Sources: https://en.wikipedia.org/wiki/Pentozali; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
 
 ### 15. Maleviziotis (Μαλεβιζιώτης)
@@ -315,6 +403,15 @@ darbuka    X.s.x.s.
 defi       xgxgxgxg
 ```
 
+Drum Machine: Pattern option 30 (Ikariotikos), in sixteenths:
+
+```
+kick       X...x...
+snare      ..x...X.
+rim        .x...x..
+closed_hat x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Ikariotikos; https://www.fortcollinsfolkdance.org/dances/pages/greece/ikariotikos/.
 
 ### 19. Pogonisios (Πωγωνίσιος)
@@ -350,6 +447,14 @@ Tik is a family; 5/8 is the most common, some are 7/16 (see Serra) or 2/4.
 davul      X.s.s.x.s.
 ```
 
+Drum Machine: Pattern option 31 (Tik), in sixteenths:
+
+```
+kick       X.....x...
+snare      ..x.x...x.
+closed_hat x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Pontic_Greek_folk_dance; https://www.researchgate.net/publication/263559786_The_Pontic_dance_'Tik'_Ethnographic_and_rhythmic_element.
 
 ### 22. Serra (Σέρρα (πυρρίχιος))
@@ -382,6 +487,14 @@ Greece: Thrace; 6/8 (3+3); tempo 90-120; World Groove option 24; confidence medi
 davul      X.s.s.x.s.s.
 ```
 
+Drum Machine: Pattern option 32 (Zonaradikos), in sixteenths:
+
+```
+kick       X.....x.....
+snare      ..x.x...x.x.
+closed_hat x.x.x.x.x.x.
+```
+
 Sources: https://socalfolkdance.org/dances/Z/Zonaradikos_D_Greek.pdf.
 
 ### 25. Baintouska (Μπαϊντούσκα)
@@ -405,6 +518,14 @@ davul      X...s.s.x...s.s.
 defi       x.g.x.g.x.g.x.g.
 ```
 
+Drum Machine: Pattern option 33 (Karagouna), in sixteenths:
+
+```
+kick       X.......x.......
+snare      ....x.x.....x.x.
+closed_hat x.x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Music_of_Thessaly; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
 
 ### 27. Duyek
@@ -414,6 +535,14 @@ Turkey (usul); 8/8 (3+1+2+2); tempo 80-110; World Groove option 27; confidence h
 ```
 darbuka    X.ss.xs.
 defi       x.g.x.g.
+```
+
+Drum Machine: Pattern option 34 (Duyek), in sixteenths:
+
+```
+kick       X.........x.....
+snare      ....x.x.....x...
+closed_hat x.x.x.x.x.x.x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Usul_(music).
@@ -438,6 +567,15 @@ darbuka    X.s.xxs..
 defi       x.x.x.x.g
 ```
 
+Drum Machine: Pattern option 35 (Aksak), in sixteenths:
+
+```
+kick       X.......x.x.......
+snare      ....x.......x.....
+closed_hat x.x.x.x.x.x.x.x.x.
+cymbal     X.................
+```
+
 Sources: https://en.wikipedia.org/wiki/Usul_(music).
 
 ### 30. Sofyan
@@ -459,6 +597,14 @@ darbuka    X.s...s.x...s...
 defi       xgxgxgxgxgxgxgxg
 ```
 
+Drum Machine: Pattern option 36 (Maqsum), in sixteenths:
+
+```
+kick       X.......x.......
+snare      ..x...x.....x...
+closed_hat x.x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
 
 ### 32. Baladi
@@ -468,6 +614,14 @@ Arab world (iqa'); 4/4 (D D . T D . T .); tempo 80-110; World Groove option 32; 
 ```
 darbuka    X.x...s.x...s...
 defi       xgxgxgxgxgxgxgxg
+```
+
+Drum Machine: Pattern option 37 (Baladi), in sixteenths:
+
+```
+kick       X.x.....x.......
+snare      ......x.....x...
+closed_hat x.x.x.x.x.x.x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
@@ -481,6 +635,14 @@ darbuka    X.s...x.x...s...
 defi       xgxgxgxgxgxgxgxg
 ```
 
+Drum Machine: Pattern option 38 (Saidi), in sixteenths:
+
+```
+kick       X.....x.x.......
+snare      ..x.........x...
+closed_hat x.x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
 
 ### 34. Malfuf
@@ -490,6 +652,14 @@ Arab world (iqa'); 2/4 (3+3+2); tempo 100-140; World Groove option 34; confidenc
 ```
 darbuka    X..s..s.
 defi       xgxgxgxg
+```
+
+Drum Machine: Pattern option 39 (Malfuf), in sixteenths:
+
+```
+kick       X.......
+snare      ...x..x.
+closed_hat x.x.x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
@@ -523,6 +693,14 @@ Balkans (Bulgaria); 7/8 (2+2+3); tempo 130-160; World Groove option 37; confiden
 davul      X...s...X.s.s.
 ```
 
+Drum Machine: Pattern option 40 (Rachenitsa), in sixteenths:
+
+```
+kick       X.......X.....
+snare      ....x.....x.x.
+closed_hat x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Music_of_Bulgaria; https://en.wikipedia.org/wiki/Ra%C4%8Denica.
 
 ### 38. Kopanitsa
@@ -531,6 +709,14 @@ Balkans (Bulgaria); 11/16 (2+2+3+2+2); tempo 120-150; World Groove option 38; co
 
 ```
 davul      X.s.X..sx.s
+```
+
+Drum Machine: Pattern option 41 (Kopanitsa), in sixteenths:
+
+```
+kick       X...X...x..
+snare      ..x....x..x
+closed_hat x.x.x..x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Music_of_Bulgaria; https://en.wikipedia.org/wiki/Kopanica.
@@ -544,6 +730,15 @@ davul      X.....s...s...
 darbuka    ..m.m...m...m.
 ```
 
+Drum Machine: Pattern option 42 (Lesnoto), in sixteenths:
+
+```
+kick       X.............
+snare      ......x...x...
+rim        ..x.x...x...x.
+closed_hat x.x.x.x.x.x.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Lesnoto.
 
 ### 40. Cocek
@@ -553,6 +748,14 @@ Balkans (Roma); 4/4 (2/4 x 2) (3+3+2); tempo 100-130; World Groove option 40; co
 ```
 davul      X.......X.......
 darbuka    X..s..s.X.s.s...
+```
+
+Drum Machine: Pattern option 43 (Cocek), in sixteenths:
+
+```
+kick       X.......X.......
+snare      ...x..x...x.x...
+closed_hat x.x.x.x.x.x.x.x.
 ```
 
 Sources: https://en.wikipedia.org/wiki/%C4%8Coček.
@@ -566,6 +769,13 @@ tumba      X...x...X...x...
 claves     x..xx.x.x..xx.x.
 ```
 
+Drum Machine: Pattern option 44 (Tango), in sixteenths:
+
+```
+kick       X...x...X...x...
+rim        x..xx.x.x..xx.x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Tango_music.
 
 ### 42. Merengue
@@ -575,6 +785,14 @@ Latin America (Dominican Republic); 2/4 (2+2); tempo 120-160; World Groove optio
 ```
 tumba      X..s.ss.
 guiro      X.xxX.xx
+```
+
+Drum Machine: Pattern option 45 (Merengue), in sixteenths:
+
+```
+kick       X...X...
+rim        ...x.xx.
+closed_hat X.xxX.xx
 ```
 
 Sources: https://en.wikipedia.org/wiki/Merengue_music.
@@ -589,6 +807,15 @@ bongo_hi   XgxgxgxgXgxgxgxg
 guiro      x.xxx.xxx.xxx.xx
 ```
 
+Drum Machine: Pattern option 46 (Bachata), in sixteenths:
+
+```
+kick       X.......X.......
+rim        X.x.x.x.X.x.x.x.
+closed_hat x.xxx.xxx.xxx.xx
+low_tom    ......x.......x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Bachata.
 
 ### 44. Cha-cha-cha
@@ -601,6 +828,16 @@ cowbell    X...x...X...x...
 guiro      l...x.x.l...x.x.
 ```
 
+Drum Machine: Pattern option 47 (Cha-cha-cha), in sixteenths:
+
+```
+kick       X.......X.......
+snare      ..x.......x.....
+closed_hat x...x.x.x...x.x.
+high_tom   ....x.xx....x.xx
+cowbell    X...x...X...x...
+```
+
 Sources: https://en.wikipedia.org/wiki/Cha-cha-ch%C3%A1_(music).
 
 ### 45. Baiao
@@ -610,6 +847,14 @@ Latin America (Brazil); 2/4 (3+3+2); tempo 80-110; World Groove option 45; confi
 ```
 tumba      X..x..x.
 triangle   m.mxm.mx
+```
+
+Drum Machine: Pattern option 48 (Baiao), in sixteenths:
+
+```
+kick       X..x..x.
+rim        ....x...
+closed_hat x.xxx.xx
 ```
 
 Sources: https://en.wikipedia.org/wiki/Bai%C3%A3o_(music).
@@ -670,6 +915,13 @@ conga      ..s...s.
 tumba      X...X...
 ```
 
+Drum Machine: Pattern option 49 (Polka), in sixteenths:
+
+```
+kick       X...X...
+snare      ..x...x.
+```
+
 Sources: https://en.wikipedia.org/wiki/Polka.
 
 ### 51. Waltz
@@ -679,6 +931,14 @@ Europe (Austria); 3/4 (3); tempo 85-180; World Groove option 51; confidence high
 ```
 conga      ....s...s...
 tumba      X...........
+```
+
+Drum Machine: Pattern option 50 (Waltz), in sixteenths:
+
+```
+kick       X...........
+snare      ....x...x...
+closed_hat x...x...x...
 ```
 
 Sources: https://en.wikipedia.org/wiki/Waltz.

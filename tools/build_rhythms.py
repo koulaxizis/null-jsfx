@@ -364,6 +364,8 @@ def doc(rhythms):
            "  host plays, in the host's tempo; with Groove Play = Keys it plays while G#1 (MIDI 32) is held.",
            "  Automate World Groove to change rhythm within a song. Set the project's tempo in the Tempo column",
            "  (quarter notes per minute) and its time signature to the Meter.",
+           "- **NULL Drum Machine:** the rhythms with a kit part are also Pattern options (after Industrial); the",
+           "  Pattern number is given below. Its grid is sixteenths, so a 9/8 rhythm is 18 steps.",
            "- The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also",
            "  answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),",
            "  defi 51 (closed), 53 and 55 (slap).",
@@ -400,6 +402,15 @@ def doc(rhythms):
                 out.append(f"{t:<10} {r['tracks'][t]}")
         out.append("```")
         out.append("")
+        if "kit" in r:
+            out.append(f"Drum Machine: Pattern option {KIT_FIXED + kits(rhythms).index(r)} ({r['name']}), in sixteenths:")
+            out.append("")
+            out.append("```")
+            for t in KIT_TRACKS:
+                if t in r["kit"]:
+                    out.append(f"{t:<10} {r['kit'][t]}")
+            out.append("```")
+            out.append("")
         out.append("Sources: " + "; ".join(r["sources"]) + ".")
         out.append("")
     return "\n".join(out)

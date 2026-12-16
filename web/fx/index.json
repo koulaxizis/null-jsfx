@@ -1525,7 +1525,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 114537
+   "bytes": 114762
   },
   {
    "id": "key_detect",
@@ -1679,7 +1679,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 83352
+   "bytes": 83468
   },
   {
    "id": "reference",
@@ -2199,7 +2199,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 117801
+   "bytes": 118333
   },
   {
    "id": "choir",
@@ -2213,7 +2213,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 122724
+   "bytes": 123248
   },
   {
    "id": "drum_kit",
@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 41,
-   "bytes": 275782
+   "bytes": 276338
   },
   {
    "id": "granular",
@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 16,
-   "bytes": 123621
+   "bytes": 124170
   },
   {
    "id": "kick",
@@ -2311,7 +2311,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 15,
-   "bytes": 111731
+   "bytes": 112256
   },
   {
    "id": "modal_piano",
@@ -2325,7 +2325,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 103910
+   "bytes": 104442
   },
   {
    "id": "music_box",
@@ -2339,7 +2339,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 13,
-   "bytes": 109651
+   "bytes": 110199
   },
   {
    "id": "organ",
@@ -2353,7 +2353,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 136141
+   "bytes": 136689
   },
   {
    "id": "percussion",
@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 131133
+   "bytes": 131679
   },
   {
    "id": "sample_keys",
@@ -2395,7 +2395,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 168694
+   "bytes": 169254
   },
   {
    "id": "sampler",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 136009
+   "bytes": 136533
   },
   {
    "id": "string_ensemble",
@@ -2423,7 +2423,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 13,
-   "bytes": 94871
+   "bytes": 95399
   },
   {
    "id": "synth",
@@ -2437,7 +2437,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 50,
-   "bytes": 276706
+   "bytes": 277257
   },
   {
    "id": "wind",
@@ -2451,7 +2451,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 16,
-   "bytes": 103571
+   "bytes": 104092
   }
  ],
  "midi": [
@@ -2495,7 +2495,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 123100
+   "bytes": 123313
   },
   {
    "id": "drum_trigger",
@@ -2621,7 +2621,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 98782
+   "bytes": 98998
   },
   {
    "id": "scale",
@@ -2635,7 +2635,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 76598
+   "bytes": 76826
   },
   {
    "id": "strum",

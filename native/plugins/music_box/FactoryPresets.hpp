@@ -67,7 +67,7 @@ static const DiceParam kDice[] = {
     { 5, 0.0f, 100.0f, 1.0f, false },
     { 6, 0.0f, 100.0f, 1.0f, false },
     { 7, 0.0f, 100.0f, 1.0f, false },
-    { 9, 0.0f, 16.0f, 1.0f, false },
+    { 9, 0.0f, 18.0f, 1.0f, false },
     { 10, 0.0f, 11.0f, 1.0f, false },
     { 11, 0.0f, 1.0f, 1.0f, false },
     { 12, 0.0f, 96.0f, 1.0f, false },

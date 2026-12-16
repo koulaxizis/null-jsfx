@@ -22,7 +22,7 @@ slider13:1<1,999,1>-Generate Seed
 slider14:0<0,1,1{4 Chords,8 Chords}>-Generate Length
 slider15:0<0,1,1{Major,Minor}>-Generate Mood
 slider16:0<0,3,1{Off,Every 4 Beats,Every 2 Beats,Every Beat}>-Auto Advance
-slider17:0<0,7,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos}>-Dromos
+slider17:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>-Dromos
 
 in_pin:Left
 in_pin:Right
@@ -42,7 +42,7 @@ out_pin:Right
   // keys held on to the next step of the progression every 4, 2 or 1 beats: on the host's beat
   // grid while it plays, from the first key pressed while it is stopped; every key held plays its
   // next chord, and releasing every key starts again from the keys' own steps.
-  // Dromos (4.5), when not Off, builds the chords of Chord mode in one of seven Greek dromoi
+  // Dromos (4.5), when not Off, builds the chords of Chord mode in one of nine Greek dromoi
   // (tempered) instead of Scale.
   ext_noinit = 1;
   ACT = 0;       // per input channel * 128 + note: 1 while the key is held
@@ -93,6 +93,8 @@ out_pin:Right
   cd_scl(13, 0, 2, 4, 5, 7, 9, 10);  // Rast (Dromos)
   cd_scl(14, 0, 2, 3, 6, 7, 9, 10);  // Nikriz (Dromos)
   cd_scl(15, 0, 1, 4, 6, 7, 8, 11);  // Pireotikos (Dromos)
+  cd_scl(16, 0, 1, 3, 5, 7, 9, 10);  // Kiourdi (Dromos)
+  cd_scl(17, 0, 2, 3, 6, 7, 8, 11);  // Niavent (Dromos)
 
   // a progression step: degree (0 = I) in a scale (0 major, 1 minor, 2 harmonic minor for a major V)
   function cd_step(p, k, d, s)
@@ -520,7 +522,7 @@ out_pin:Right
 
   function cd_scale_name(s) ( s == 0 ? "MAJOR" : s == 1 ? "MINOR" : s == 2 ? "HARMONIC MINOR" : s == 3 ? "MELODIC MINOR" :
                               s == 4 ? "DORIAN" : s == 5 ? "PHRYGIAN" : s == 6 ? "LYDIAN" : s == 7 ? "MIXOLYDIAN" : s == 8 ? "LOCRIAN" :
-                              s == 9 ? "USAK" : s == 10 ? "HIJAZ" : s == 11 ? "HIJAZKIAR" : s == 12 ? "SABAH" : s == 13 ? "RAST" : s == 14 ? "NIKRIZ" : "PIREOTIKOS"; );
+                              s == 9 ? "USAK" : s == 10 ? "HIJAZ" : s == 11 ? "HIJAZKIAR" : s == 12 ? "SABAH" : s == 13 ? "RAST" : s == 14 ? "NIKRIZ" : s == 15 ? "PIREOTIKOS" : s == 16 ? "KIOURDI" : "NIAVENT"; );
 
   // Roman numeral of degree d: upper case major, lower case minor, o diminished, + augmented
   function cd_roman(dst, d, mi, di, au)
@@ -559,7 +561,7 @@ out_pin:Right
   strcpy(#ng_h_ix, "");
   ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17);
   ng_hist_init();
-  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 11, 1, 0); ng_dice_add(3, 0, 8, 1, 0); ng_dice_add(4, 0, 5, 1, 0); ng_dice_add(5, 0, 3, 1, 0); ng_dice_add(6, 0, 3, 1, 0); ng_dice_add(7, -2, 2, 1, 0); ng_dice_add(8, 0, 200, 1, 0); ng_dice_add(9, 0, 2, 1, 0); ng_dice_add(10, -100, 100, 1, 0); ng_dice_add(11, 0, 8, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 1, 999, 1, 0); ng_dice_add(14, 0, 1, 1, 0); ng_dice_add(15, 0, 1, 1, 0); ng_dice_add(16, 0, 3, 1, 0); ng_dice_add(17, 0, 7, 1, 0);
+  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 11, 1, 0); ng_dice_add(3, 0, 8, 1, 0); ng_dice_add(4, 0, 5, 1, 0); ng_dice_add(5, 0, 3, 1, 0); ng_dice_add(6, 0, 3, 1, 0); ng_dice_add(7, -2, 2, 1, 0); ng_dice_add(8, 0, 200, 1, 0); ng_dice_add(9, 0, 2, 1, 0); ng_dice_add(10, -100, 100, 1, 0); ng_dice_add(11, 0, 8, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 1, 999, 1, 0); ng_dice_add(14, 0, 1, 1, 0); ng_dice_add(15, 0, 1, 1, 0); ng_dice_add(16, 0, 3, 1, 0); ng_dice_add(17, 0, 9, 1, 0);
 
   function ng_preset_load(p)
   (
@@ -658,7 +660,7 @@ out_pin:Right
     i == 14 ? s = "How many chords the generated progression has: 4 or 8 (the last one always leads home)";
     i == 15 ? s = "Major or minor harmony for the generated progression";
     i == 16 ? s = "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys";
-    i == 17 ? s = "Beta (4.5): builds the chords of Chord mode in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah";
+    i == 17 ? s = "Beta (4.5): builds the chords of Chord mode in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah";
     s;
   );
 
@@ -808,7 +810,7 @@ out_pin:Right
     sprintf(#v10, slider10 > 0 ? "+%d%%" : "%d%%", slider10);
     ng_knob_ctl(10, "VELOCITY", #v10, -100, 100, 0, 1, 1) ? update();
     ng_select_ctl(11, "PROGRESSION", "POP|DOO-WOP|SAD POP|POP 2|JAZZ|CANON|EPIC|SPANISH|MINOR", 0) ? update();
-    ng_select_ctl(17, "DROMOS", "OFF|USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS", 0) ? update();
+    ng_select_ctl(17, "DROMOS", "OFF|USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS|KIOURDI|NIAVENT", 0) ? update();
   ) : (
     // GENERATE tab (appended 2026-11-18)
     ng_row(5);

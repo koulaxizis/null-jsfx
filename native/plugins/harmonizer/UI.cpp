@@ -117,13 +117,13 @@ protected:
         // notes (MIDI); Formant Preserve
         static const char* const kScaleNames[] = { "MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "HARMONIC MINOR",
                                                    "PENTATONIC MAJOR", "PENTATONIC MINOR",
-                                                   "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS" };
+                                                   "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
         const int mode = int(std::lround(value(8)));
         char buf[64], a[16], b[16];
         if (mode == 1)
         {
             const int key = std::max(0, std::min(11, int(std::lround(value(9)))));
-            const int dr = std::max(0, std::min(7, int(std::floor(double(value(18)) + 0.5))));
+            const int dr = std::max(0, std::min(9, int(std::floor(double(value(18)) + 0.5))));
             const int sc = dr >= 1 ? 6 + dr : std::max(0, std::min(6, int(std::lround(value(10)))));
             if (pitched && cur > 0.5f)
             {

@@ -36,7 +36,7 @@ def num(v):
 
 def short(name):
     """The interface's short name (as the GFX selector)."""
-    return name.upper().replace("DROMOS ", "").replace("MAKAM ", "MAK ").replace("MAQAM ", "MAQ ")
+    return name.upper().replace("DROMOS ", "").replace("MAKAM ", "MAK ").replace("MAQAM ", "MAQ ").replace("DASTGAH ", "DAS ")
 
 
 def eel_block(tables, indent):

@@ -17,7 +17,7 @@
 namespace nullchords {
 
 // scales: the semitones of the seven degrees (the Scale slider's order)
-static const int kScales[16][7] = {
+static const int kScales[18][7] = {
     { 0, 2, 4, 5, 7, 9, 11 },  // Major
     { 0, 2, 3, 5, 7, 8, 10 },  // Minor
     { 0, 2, 3, 5, 7, 8, 11 },  // Harmonic Minor
@@ -35,6 +35,8 @@ static const int kScales[16][7] = {
     { 0, 2, 4, 5, 7, 9, 10 },  // Rast
     { 0, 2, 3, 6, 7, 9, 10 },  // Nikriz
     { 0, 1, 4, 6, 7, 8, 11 },  // Pireotikos
+    { 0, 1, 3, 5, 7, 9, 10 },  // Kiourdi
+    { 0, 2, 3, 6, 7, 8, 11 },  // Niavent
 };
 
 // progressions: steps of (degree, scale: 0 major, 1 minor, 2 harmonic minor for a major V)

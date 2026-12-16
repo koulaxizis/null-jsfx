@@ -55,7 +55,7 @@ static const char* const kHints[] = {
     "How many chords the generated progression has: 4 or 8 (the last one always leads home)",
     "Major or minor harmony for the generated progression",
     "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys",
-    "Beta (4.5): builds the chords of Chord mode in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah",
+    "Beta (4.5): builds the chords of Chord mode in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -82,7 +82,7 @@ static const DiceParam kDice[] = {
     { 13, 0.0f, 1.0f, 1.0f, false },
     { 14, 0.0f, 1.0f, 1.0f, false },
     { 15, 0.0f, 3.0f, 1.0f, false },
-    { 16, 0.0f, 7.0f, 1.0f, false },
+    { 16, 0.0f, 9.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

@@ -626,7 +626,7 @@
       "How much the velocity changes the level and the filter envelope (0% = every note the same).",
       "The phrase the bass plays while a key from C2 up is held, in 16ths at the host's tempo (Eighths, Octaves, Offbeat, Gallop, Funk, Acid, Tresillo, Trap); the keys C1 (Off) to G#1 choose it too. Off plays the keys as they are.",
       "The output level (-24 to +12 dB).",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend and pressure (louder, up to +6 dB) of its key's channel. Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
@@ -906,7 +906,7 @@
       "On: pitch bend, pressure and CC74 timbre of channels 2-16 belong to the key played there",
       "Pitch bend range of the MPE channels. An RPN 0 message from the controller on a member channel sets it too (4.5, beta).",
       "Output level",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -939,7 +939,7 @@
       "How many chords the generated progression has: 4 or 8 (the last one always leads home)",
       "Major or minor harmony for the generated progression",
       "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys (Off = every new key press advances)",
-      "Beta (4.5): builds the chords of Chord mode in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
+      "Beta (4.5): builds the chords of Chord mode in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
     ],
     "uses": [
       "Play full chords with one finger on any MIDI instrument, always in key",
@@ -1805,7 +1805,7 @@
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each note gets its own pitch bend, pressure (louder, up to +6 dB) and CC74 timbre (every modulator's index, half to double); Off treats every channel alike.",
       "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.5, beta).",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -2059,7 +2059,7 @@
       "Level of voice 3",
       "Level of voice 4",
       "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal",
-      "Beta (4.5): in Mode Scale, the voices count the degrees of one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): in Mode Scale, the voices count the degrees of one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Instant backing vocal harmonies",
@@ -2154,7 +2154,7 @@
       "The output level (-24 to +12 dB).",
       "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the partials follow) and pressure (louder, up to +6 dB); Off treats every channel alike.",
       "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.5, beta).",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -2329,7 +2329,7 @@
       "How much the velocity changes the level and the mallet's hardness (0 % = every note the same).",
       "How far the notes spread across the stereo field by pitch.",
       "The output level (-24 to +12 dB).",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend (its modes follow) and pressure (louder, up to +6 dB). Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
@@ -2478,7 +2478,7 @@
       "The soundboard's low resonance and presence",
       "How far the keys spread from left to right, as seen from the player",
       "Output level",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -2603,7 +2603,7 @@
       "How much the velocity changes the level and the brightness",
       "How far the tines are spread by pitch",
       "Output level",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend (its modes follow) and pressure (louder, up to +6 dB). Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
@@ -2754,7 +2754,7 @@
       "The mix of the horn (highs) and the drum (lows) of the rotary speaker; 50% is even.",
       "The output level (-24 to +12 dB).",
       "Voice: Tonewheel is the drawbar organ; Pipe turns it into a pipe organ, the drawbars become the stops (each a rank with its own overtones), the wind starts and stops softly, Key Click becomes the pipes' chiff and there is no percussion.",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend and pressure (louder, up to +6 dB). Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
@@ -3079,7 +3079,7 @@
       "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)",
       "Speed of the added vibrato",
       "Width of the added vibrato, which fades in on every new note (0 = off)",
-      "Beta (4.5): tunes the voice to one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Transparent tuning of lead and backing vocals",
@@ -3150,7 +3150,7 @@
       "Pizzicato: plays plucked violins or cellos instead of the Model: a finger's soft pluck, a short decay and the instrument's wooden body; Off uses the Model.",
       "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the string's length, down to 30 Hz) and pressure (louder, up to +6 dB); Off treats every channel alike.",
       "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.5, beta).",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -3326,7 +3326,7 @@
       "How often Mutate draws a new variation, in cycles of the riff's Steps",
       "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses",
       "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
-      "Beta (4.5): plays the riff in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Hold one key and get basslines, leads or hooks that are always in key",
@@ -3448,7 +3448,7 @@
       "Dynamics: the mod wheel (CC 1) picks the recorded layer of each new note instead of its velocity and sets the level, from -30 dB (0) to full (127), as orchestral libraries do for strings and winds. Off: the mod wheel is ignored.",
       "Instrument plays the instrument chosen above. Set File plays the set chosen on Set File: an SFZ instrument converted with sfz2null (beta).",
       "The converted SFZ instrument (a .txt map in REAPER's Data/null_jsfx_keys/studio, its audio in studio/audio), played with Source on Set File. tools/sfz2null.js converts an SFZ file and its samples; orOS Studio's sample instruments use the same converter, so they sound the same in REAPER.",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend and pressure (louder, up to +6 dB). Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
@@ -3492,7 +3492,7 @@
       "The output level (-24 to +12 dB).",
       "Cuts the sample into 4 to 64 equal slices, one per key, for chopping beats and phrases (Off: the whole sample, as before).",
       "The key that plays the first slice; each key above it plays the next one.",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -3539,7 +3539,7 @@
       "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always Down, dropped (Filter), or White Keys, where C, D, E, F, G, A and B play the scale's degrees from the key and the black keys are silent.",
       "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in White Keys mode it moves what the keys play).",
       "Moves the result up or down by octaves (-3 to +3).",
-      "Beta (4.5): one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
+      "Beta (4.5): one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Never hit a wrong note: every key snaps into the song's key",
@@ -4026,7 +4026,7 @@
       "How much of the three-tap ensemble chorus is heard",
       "Classic, Wide (the taps spread to the sides) or Deep (slower and deeper)",
       "Output level",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves every note), and on channels 2-16 each note gets its own pitch bend and pressure (louder, up to +6 dB). Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
@@ -4238,7 +4238,7 @@
       "MPE: On for an MPE controller (lower zone): channel 1 stays the master channel, and on channels 2-16 each note gets its own pitch bend, pressure (louder, up to +6 dB) and CC74 timbre (the cutoff, ±2 octaves); Off treats every channel alike.",
       "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default). An RPN 0 message from the controller on a member channel sets it too (4.5, beta).",
       "Your own wavetable for the Wavetable engine, in place of Table: a WAV or FLAC file in REAPER's Data/null_jsfx_wavetables folder (frames of 2048 samples, as most wavetable synths save them, or 1024, 512, 256, or one single cycle up to 4096 samples). Position moves through eight frames picked evenly across the file.",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
     ],
     "uses": [
@@ -4723,7 +4723,7 @@
       "How quickly the breath stops after the last key is let go",
       "Time to slide to a key played while another is held",
       "Output level",
-      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), or the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones). Every octave moves the same way.",
+      "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend of its key's channel (within an octave of the model's range) and that channel's pressure is the Aftertouch breath. Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."

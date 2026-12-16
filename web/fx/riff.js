@@ -2,8 +2,8 @@
 // NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 (function (g) {
 "use strict";
-var FX = {"id":"riff","name":"Riff","desc":"NULL Riff GFX","category":"MIDI","tags":"midi riff generator melody pattern sequencer step random seed tempo sync key scale bassline lead hold gui","sliders":[{"i":1,"name":"Key","def":0,"min":0,"max":11,"inc":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],"hidden":true},{"i":2,"name":"Scale","def":0,"min":0,"max":11,"inc":1,"enums":["Major","Minor","Harmonic Minor","Melodic Minor","Dorian","Phrygian","Lydian","Mixolydian","Locrian","Major Pentatonic","Minor Pentatonic","Blues"],"hidden":true},{"i":3,"name":"Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true},{"i":4,"name":"Density (%)","def":75,"min":0,"max":100,"inc":1,"hidden":true},{"i":5,"name":"Steps","def":16,"min":4,"max":32,"inc":1,"hidden":true},{"i":6,"name":"Rate","def":1,"min":0,"max":5,"inc":1,"enums":["1/8","1/16","1/32","1/8T","1/16T","1/32T"],"hidden":true},{"i":7,"name":"Octave Range","def":1,"min":1,"max":3,"inc":1,"hidden":true},{"i":8,"name":"Note Length (%)","def":80,"min":10,"max":100,"inc":1,"hidden":true},{"i":9,"name":"Rhythm Lock","def":0,"min":0,"max":999,"inc":1,"hidden":true},{"i":10,"name":"Velocity Range (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":11,"name":"Accent (%)","def":25,"min":0,"max":100,"inc":1,"hidden":true},{"i":12,"name":"Variation (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":13,"name":"Mutate (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":14,"name":"Mutate Every","def":1,"min":0,"max":3,"inc":1,"enums":["1 Cycle","2 Cycles","4 Cycles","8 Cycles"],"hidden":true},{"i":15,"name":"Legato","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":16,"name":"Pitch Source","def":0,"min":0,"max":1,"inc":1,"enums":["Scale","Held Chord"],"hidden":true},{"i":17,"name":"Dromos","def":0,"min":0,"max":7,"inc":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":448},"usesRand":true,"usesFile":false,"usesMidi":true};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","RIFF","MIDI","%s %s","C","C#","D","D#","E","F","F#","G","G#","A#","MAJOR","MINOR","HARMONIC MINOR","MELODIC MINOR","DORIAN","PHRYGIAN","LYDIAN","MIXOLYDIAN","LOCRIAN","MAJOR PENTATONIC","MINOR PENTATONIC","BLUES","USAK","HIJAZ","HIJAZKIAR","SABAH","RAST","NIKRIZ","PIREOTIKOS","ROOT %s%d   STEP %d/%d","%s   %d STEPS   PLAY A KEY","1/8","1/16","1/32","1/8T","1/16T","1/32T","LOCKED %d","LOCK RHYTHM","PATTERN|EVOLVE","KEY","C|C#|D|D#|E|F|F#|G|G#|A|A#|B","SCALE","MAJOR|MINOR|HARM|MELODIC|DORIAN|PHRYG|LYDIAN|MIXO|LOCRIAN|MAJ PENT|MIN PENT|BLUES","DROMOS","OFF|USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS","RATE","1/8|1/16|1/32|1/8T|1/16T|1/32T","%d","STEPS","%d OCT","OCTAVES","SEED","%d%%","DENSITY","LENGTH","VARIATION","ACCENT","VEL RANGE","OFF","RHYTHM LOCK","MUTATE","EVERY","1 CYCLE|2 CYCLES|4 CYCLES|8 CYCLES","LEGATO","OFF|ON","PITCH","SCALE|HELD CHORD","The key the riff is in","The scale the riff's notes come from (major, minor, harmonic or melodic minor, the modes, major or minor","Picks the riff (1 to 999): every seed is a different pattern, and the same seed always plays the same","How many of the steps play a note (0 to 100%)","The length of the pattern in steps (4 to 32) before it repeats; more steps add to the end of the same riff","The step length, synced to the tempo: 1/8, 1/16 or 1/32 notes, or their triplets","How far the riff climbs above the key you hold: 1 to 3 octaves of the scale","How long each note lasts as a share of its step (10 to 100%): short values play staccato, 100% plays legato","Keeps a rhythm while Seed rolls new notes: 0 is Off (the rhythm follows Seed)","How much the step velocities vary below the velocity of the key you hold (0% plays every step at it)","The share of steps that are accented, played well above the others (0 to 100%)","How often a step plays a new note instead of repeating the note one beat earlier (0% repeats a one-beat","How much of the riff is drawn anew every Mutate Every cycles (0% = the riff stays as it is)","How often Mutate draws a new variation, in cycles of the riff's Steps","On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is","Scale: the riff's pitches come from Key and Scale","Beta (4.5): plays the riff in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or","Default","Driving Bassline","Sparse Groove","Acid Line","Pentatonic Lead","Blues Shuffle","Eighth Note Riff","Fast Arp Run","Triplet Rolls","Dorian Funk","Minor Hook","Wide Melody","Staccato Pulse","Steady Repeat","Locked Groove","Ambient Drift","Generative Mutating Riff","Generative Chord Follow","Generative Legato Line","D Hijaz Riff","CUSTOM"];
+var FX = {"id":"riff","name":"Riff","desc":"NULL Riff GFX","category":"MIDI","tags":"midi riff generator melody pattern sequencer step random seed tempo sync key scale bassline lead hold gui","sliders":[{"i":1,"name":"Key","def":0,"min":0,"max":11,"inc":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],"hidden":true},{"i":2,"name":"Scale","def":0,"min":0,"max":11,"inc":1,"enums":["Major","Minor","Harmonic Minor","Melodic Minor","Dorian","Phrygian","Lydian","Mixolydian","Locrian","Major Pentatonic","Minor Pentatonic","Blues"],"hidden":true},{"i":3,"name":"Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true},{"i":4,"name":"Density (%)","def":75,"min":0,"max":100,"inc":1,"hidden":true},{"i":5,"name":"Steps","def":16,"min":4,"max":32,"inc":1,"hidden":true},{"i":6,"name":"Rate","def":1,"min":0,"max":5,"inc":1,"enums":["1/8","1/16","1/32","1/8T","1/16T","1/32T"],"hidden":true},{"i":7,"name":"Octave Range","def":1,"min":1,"max":3,"inc":1,"hidden":true},{"i":8,"name":"Note Length (%)","def":80,"min":10,"max":100,"inc":1,"hidden":true},{"i":9,"name":"Rhythm Lock","def":0,"min":0,"max":999,"inc":1,"hidden":true},{"i":10,"name":"Velocity Range (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":11,"name":"Accent (%)","def":25,"min":0,"max":100,"inc":1,"hidden":true},{"i":12,"name":"Variation (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":13,"name":"Mutate (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":14,"name":"Mutate Every","def":1,"min":0,"max":3,"inc":1,"enums":["1 Cycle","2 Cycles","4 Cycles","8 Cycles"],"hidden":true},{"i":15,"name":"Legato","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":16,"name":"Pitch Source","def":0,"min":0,"max":1,"inc":1,"enums":["Scale","Held Chord"],"hidden":true},{"i":17,"name":"Dromos","def":0,"min":0,"max":9,"inc":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":448},"usesRand":true,"usesFile":false,"usesMidi":true};
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","RIFF","MIDI","%s %s","C","C#","D","D#","E","F","F#","G","G#","A#","MAJOR","MINOR","HARMONIC MINOR","MELODIC MINOR","DORIAN","PHRYGIAN","LYDIAN","MIXOLYDIAN","LOCRIAN","MAJOR PENTATONIC","MINOR PENTATONIC","BLUES","USAK","HIJAZ","HIJAZKIAR","SABAH","RAST","NIKRIZ","PIREOTIKOS","KIOURDI","NIAVENT","ROOT %s%d   STEP %d/%d","%s   %d STEPS   PLAY A KEY","1/8","1/16","1/32","1/8T","1/16T","1/32T","LOCKED %d","LOCK RHYTHM","PATTERN|EVOLVE","KEY","C|C#|D|D#|E|F|F#|G|G#|A|A#|B","SCALE","MAJOR|MINOR|HARM|MELODIC|DORIAN|PHRYG|LYDIAN|MIXO|LOCRIAN|MAJ PENT|MIN PENT|BLUES","DROMOS","OFF|USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS|KIOURDI|NIAVENT","RATE","1/8|1/16|1/32|1/8T|1/16T|1/32T","%d","STEPS","%d OCT","OCTAVES","SEED","%d%%","DENSITY","LENGTH","VARIATION","ACCENT","VEL RANGE","OFF","RHYTHM LOCK","MUTATE","EVERY","1 CYCLE|2 CYCLES|4 CYCLES|8 CYCLES","LEGATO","OFF|ON","PITCH","SCALE|HELD CHORD","The key the riff is in","The scale the riff's notes come from (major, minor, harmonic or melodic minor, the modes, major or minor","Picks the riff (1 to 999): every seed is a different pattern, and the same seed always plays the same","How many of the steps play a note (0 to 100%)","The length of the pattern in steps (4 to 32) before it repeats; more steps add to the end of the same riff","The step length, synced to the tempo: 1/8, 1/16 or 1/32 notes, or their triplets","How far the riff climbs above the key you hold: 1 to 3 octaves of the scale","How long each note lasts as a share of its step (10 to 100%): short values play staccato, 100% plays legato","Keeps a rhythm while Seed rolls new notes: 0 is Off (the rhythm follows Seed)","How much the step velocities vary below the velocity of the key you hold (0% plays every step at it)","The share of steps that are accented, played well above the others (0 to 100%)","How often a step plays a new note instead of repeating the note one beat earlier (0% repeats a one-beat","How much of the riff is drawn anew every Mutate Every cycles (0% = the riff stays as it is)","How often Mutate draws a new variation, in cycles of the riff's Steps","On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is","Scale: the riff's pitches come from Key and Scale","Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz","Default","Driving Bassline","Sparse Groove","Acid Line","Pentatonic Lead","Blues Shuffle","Eighth Note Riff","Fast Arp Run","Triplet Rolls","Dorian Funk","Minor Hook","Wide Melody","Staccato Pulse","Steady Repeat","Locked Groove","Ambient Drift","Generative Mutating Riff","Generative Chord Follow","Generative Legato Line","D Hijaz Riff","CUSTOM"];
 FX.live = ["cur_step","run","stn"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","stk","stv","kmax","pon","pdg","pvr","pac","scl","chd","cyc","mcount","stn","run","cur_note","cur_ch","cur_off","cur_step","bpos","was_play","nk","nst","last_k","never","gfx_ext_retina","__l3.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","key","slider17","slider2","scale","slider3","seed","slider4","dens","slider5","steps","slider6","rate","slider7","octs","slider8","nlen","slider9","lock","slider10","vrng","slider11","acc","slider12","vari","slider13","mut","slider14","mevery","slider15","leg","slider16","src","__l9.i","__l9.g","__l9.v","__l9.a","__l9.p1","__l9.p2","__l9.p3","__l9.p4","__l9.m","__l9.sz","__l9.top","__l9.d","__l9.prev","rs","ps","ms","srate","tempo","spb","sb","sl","play_state","play","beat_position","b0","m_ofs","m_1","m_2","m_3","__l15.to","__l15.ts","__l15.go","__l16.i","__l16.s","__l16.n","__l16.on0","__l16.ch0","__l17.i","__l17.r","__l17.g","__l17.d","__l17.top","__l18.i","__l18.j","__l18.k","__l18.n","__l18.ins","__l18.gg","__l19.s","__l19.pc","__l19.d","__l20.m","__l20.o","__l21.x","__l22.st","__l22.ch","__l22.s","__l22.i","__l23.i","__l23.f","samplesblock","spl0","spl1","__l24.h","__l24.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l28.px","__l28.py","__l28.sz","__l28.k","__l28.n","__l28.th","__l28.i","__l32.w","__l32.h","gfx_texth","__l33.n","__l33.i","__l33.w","__l33.cw","__l33.chh","__l33.tr","gfx_x","gfx_y","__l34.r","__l35.hover","mouse_x","mouse_y","__l36.cx","__l37.y0","__l37.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","g_n","g_hover","__l43.changed","__l45.i","__l46.sz","__l46.top","__l46.nr","__l46.cw","__l46.rh","__l46.i","__l46.d","__l46.yy","__l46.m","__l46.lit","__l46.k","__l47.n","__l47.i","__l47.p","__l47.q","__l47.tw","__l47.tx","__l47.ty","__l47.hover","rf_page","ng_cellx","__l49.cx","__l49.ry","__l49.n","__l49.i","__l49.p","__l49.q","__l49.cur","__l49.pw","__l49.hover","__l49.nv","__l49.tw","__l49.th","ng_drag","__l51.cx","__l51.ry","__l51.v","__l51.hover","__l51.nv","ng_drag_val","__l52.kx","__l52.ky","__l52.kr","__l52.tr","__l52.amax","__l52.ang","__l52.a0","__l52.hover","__l52.i","__l52.n","__l52.px1","__l52.py1","__l52.px2","__l52.py2","__l52.k","__l52.dx","__l52.dy","__l53.k","__l53.n","__l54.sens","__l54.nv","__l54.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l56.i","__l58.w","__l58.h","__l59.s","__l61.ch","__l62.i","__l62.m","__l63.i","__l64.i","__l66.i","__l66.j","__l66.v","__l68.k","__l68.j","__l68.lo","__l68.hi","__l68.st","__l68.lg","__l68.t","__l68.v","__l70.m","__l72.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l73.x","__l73.y","__l73.hover","__l74.s","num_ch","play_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -633,10 +633,10 @@ function f39_kb_name(p0_pc) {
 return (R.t((R.eq(p0_pc, 0) ? 1 : 0)) ? 10012 : (R.t((R.eq(p0_pc, 1) ? 1 : 0)) ? 10013 : (R.t((R.eq(p0_pc, 2) ? 1 : 0)) ? 10014 : (R.t((R.eq(p0_pc, 3) ? 1 : 0)) ? 10015 : (R.t((R.eq(p0_pc, 4) ? 1 : 0)) ? 10016 : (R.t((R.eq(p0_pc, 5) ? 1 : 0)) ? 10017 : (R.t((R.eq(p0_pc, 6) ? 1 : 0)) ? 10018 : (R.t((R.eq(p0_pc, 7) ? 1 : 0)) ? 10019 : (R.t((R.eq(p0_pc, 8) ? 1 : 0)) ? 10020 : (R.t((R.eq(p0_pc, 9) ? 1 : 0)) ? 10005 : (R.t((R.eq(p0_pc, 10) ? 1 : 0)) ? 10021 : 10006)))))))))));
 }
 function f40_rf_scale_name(p0_s) {
-return (R.t((R.eq(p0_s, 0) ? 1 : 0)) ? 10022 : (R.t((R.eq(p0_s, 1) ? 1 : 0)) ? 10023 : (R.t((R.eq(p0_s, 2) ? 1 : 0)) ? 10024 : (R.t((R.eq(p0_s, 3) ? 1 : 0)) ? 10025 : (R.t((R.eq(p0_s, 4) ? 1 : 0)) ? 10026 : (R.t((R.eq(p0_s, 5) ? 1 : 0)) ? 10027 : (R.t((R.eq(p0_s, 6) ? 1 : 0)) ? 10028 : (R.t((R.eq(p0_s, 7) ? 1 : 0)) ? 10029 : (R.t((R.eq(p0_s, 8) ? 1 : 0)) ? 10030 : (R.t((R.eq(p0_s, 9) ? 1 : 0)) ? 10031 : (R.t((R.eq(p0_s, 10) ? 1 : 0)) ? 10032 : (R.t((R.eq(p0_s, 11) ? 1 : 0)) ? 10033 : (R.t((R.eq(p0_s, 12) ? 1 : 0)) ? 10034 : (R.t((R.eq(p0_s, 13) ? 1 : 0)) ? 10035 : (R.t((R.eq(p0_s, 14) ? 1 : 0)) ? 10036 : (R.t((R.eq(p0_s, 15) ? 1 : 0)) ? 10037 : (R.t((R.eq(p0_s, 16) ? 1 : 0)) ? 10038 : (R.t((R.eq(p0_s, 17) ? 1 : 0)) ? 10039 : 10040))))))))))))))))));
+return (R.t((R.eq(p0_s, 0) ? 1 : 0)) ? 10022 : (R.t((R.eq(p0_s, 1) ? 1 : 0)) ? 10023 : (R.t((R.eq(p0_s, 2) ? 1 : 0)) ? 10024 : (R.t((R.eq(p0_s, 3) ? 1 : 0)) ? 10025 : (R.t((R.eq(p0_s, 4) ? 1 : 0)) ? 10026 : (R.t((R.eq(p0_s, 5) ? 1 : 0)) ? 10027 : (R.t((R.eq(p0_s, 6) ? 1 : 0)) ? 10028 : (R.t((R.eq(p0_s, 7) ? 1 : 0)) ? 10029 : (R.t((R.eq(p0_s, 8) ? 1 : 0)) ? 10030 : (R.t((R.eq(p0_s, 9) ? 1 : 0)) ? 10031 : (R.t((R.eq(p0_s, 10) ? 1 : 0)) ? 10032 : (R.t((R.eq(p0_s, 11) ? 1 : 0)) ? 10033 : (R.t((R.eq(p0_s, 12) ? 1 : 0)) ? 10034 : (R.t((R.eq(p0_s, 13) ? 1 : 0)) ? 10035 : (R.t((R.eq(p0_s, 14) ? 1 : 0)) ? 10036 : (R.t((R.eq(p0_s, 15) ? 1 : 0)) ? 10037 : (R.t((R.eq(p0_s, 16) ? 1 : 0)) ? 10038 : (R.t((R.eq(p0_s, 17) ? 1 : 0)) ? 10039 : (R.t((R.eq(p0_s, 18) ? 1 : 0)) ? 10040 : (R.t((R.eq(p0_s, 19) ? 1 : 0)) ? 10041 : 10042))))))))))))))))))));
 }
 function f41_rf_rate_name(p0_r) {
-return (R.t((R.eq(p0_r, 0) ? 1 : 0)) ? 10043 : (R.t((R.eq(p0_r, 1) ? 1 : 0)) ? 10044 : (R.t((R.eq(p0_r, 2) ? 1 : 0)) ? 10045 : (R.t((R.eq(p0_r, 3) ? 1 : 0)) ? 10046 : (R.t((R.eq(p0_r, 4) ? 1 : 0)) ? 10047 : 10048)))));
+return (R.t((R.eq(p0_r, 0) ? 1 : 0)) ? 10045 : (R.t((R.eq(p0_r, 1) ? 1 : 0)) ? 10046 : (R.t((R.eq(p0_r, 2) ? 1 : 0)) ? 10047 : (R.t((R.eq(p0_r, 3) ? 1 : 0)) ? 10048 : (R.t((R.eq(p0_r, 4) ? 1 : 0)) ? 10049 : 10050)))));
 }
 function f42_ng_slider_set(p0_idx, p1_v) {
 var t97, t98;
@@ -952,7 +952,7 @@ t173 = f74_ng_pre_menu_end();
 } else {
 t173 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f73_ng_preset_name(V[14]) : 10117));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f73_ng_preset_name(V[14]) : 10119));
 }
 function f56_ng_hint(p0_str) {
 var t127;
@@ -973,23 +973,23 @@ return G.drawstr(p0_str);
 }
 function f58_ng_hint_text(p0_i) {
 (V[284] = 10001);
-(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[284] = 10080) : 0);
-(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[284] = 10081) : 0);
-(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[284] = 10082) : 0);
-(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[284] = 10083) : 0);
-(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[284] = 10084) : 0);
-(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[284] = 10085) : 0);
-(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[284] = 10086) : 0);
-(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[284] = 10087) : 0);
-(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[284] = 10088) : 0);
-(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[284] = 10089) : 0);
-(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[284] = 10090) : 0);
-(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[284] = 10091) : 0);
-(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[284] = 10092) : 0);
-(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[284] = 10093) : 0);
-(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[284] = 10094) : 0);
-(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[284] = 10095) : 0);
-(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[284] = 10096) : 0);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[284] = 10082) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[284] = 10083) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[284] = 10084) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[284] = 10085) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[284] = 10086) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[284] = 10087) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[284] = 10088) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[284] = 10089) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[284] = 10090) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[284] = 10091) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[284] = 10092) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[284] = 10093) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[284] = 10094) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[284] = 10095) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[284] = 10096) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[284] = 10097) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[284] = 10098) : 0);
 return V[284];
 }
 function f59_ng_preset_load(p0_p) {
@@ -1651,26 +1651,26 @@ return (R.t((R.t((R.t(V[308]) && R.t(V[173]) ? 1 : 0)) && R.t(V[172]) ? 1 : 0)) 
 }
 function f73_ng_preset_name(p0_p) {
 (V[309] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[309] = 10097) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[309] = 10098) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[309] = 10099) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[309] = 10100) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[309] = 10101) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[309] = 10102) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[309] = 10103) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[309] = 10104) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[309] = 10105) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[309] = 10106) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[309] = 10107) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[309] = 10108) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[309] = 10109) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[309] = 10110) : 0);
-(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[309] = 10111) : 0);
-(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[309] = 10112) : 0);
-(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[309] = 10113) : 0);
-(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[309] = 10114) : 0);
-(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[309] = 10115) : 0);
-(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[309] = 10116) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[309] = 10099) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[309] = 10100) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[309] = 10101) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[309] = 10102) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[309] = 10103) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[309] = 10104) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[309] = 10105) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[309] = 10106) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[309] = 10107) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[309] = 10108) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[309] = 10109) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[309] = 10110) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[309] = 10111) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[309] = 10112) : 0);
+(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[309] = 10113) : 0);
+(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[309] = 10114) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[309] = 10115) : 0);
+(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[309] = 10116) : 0);
+(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[309] = 10117) : 0);
+(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[309] = 10118) : 0);
 return V[309];
 }
 function f74_ng_pre_menu_end() {
@@ -1754,6 +1754,8 @@ f0_rf_scl(15, 7, 0, 2, 3, 4, 7, 8, 10);
 f0_rf_scl(16, 7, 0, 2, 4, 5, 7, 9, 10);
 f0_rf_scl(17, 7, 0, 2, 3, 6, 7, 9, 10);
 f0_rf_scl(18, 7, 0, 1, 4, 6, 7, 8, 11);
+f0_rf_scl(19, 7, 0, 1, 3, 5, 7, 9, 10);
+f0_rf_scl(20, 7, 0, 2, 3, 6, 7, 8, 11);
 (V[48] = 1);
 (V[13] = 20);
 S.cpy(90000, 10001);
@@ -1791,7 +1793,7 @@ f6_ng_dice_add(13, 0, 100, 1, 0);
 f6_ng_dice_add(14, 0, 3, 1, 0);
 f6_ng_dice_add(15, 0, 1, 1, 0);
 f6_ng_dice_add(16, 0, 1, 1, 0);
-f6_ng_dice_add(17, 0, 7, 1, 0);
+f6_ng_dice_add(17, 0, 9, 1, 0);
 },
   slider: function () {
 f7_update();
@@ -1840,15 +1842,15 @@ f25_ng_col(V[4], 1);
 f32_ng_txt(90008, 30, 74, 0, 1.2);
 if (R.t((R.t(V[37]) && R.t(((V[36] > 0) ? 1 : 0)) ? 1 : 0))) {
 (V[211] = R.and((t93 = (V[25] + (V[36] - 1)) + 0.00001, t93 > -1 && t93 < 65536 ? M0[t93 | 0] : MEM.rc(t93)), 127));
-t94 = S.sprintf(90008, 10041, f39_kb_name(R.mod(V[211], 12)), (Math.floor((V[211] / 12)) - 1), (V[41] + 1), V[67]);
+t94 = S.sprintf(90008, 10043, f39_kb_name(R.mod(V[211], 12)), (Math.floor((V[211] / 12)) - 1), (V[41] + 1), V[67]);
 } else {
-t94 = S.sprintf(90008, 10042, f41_rf_rate_name(V[69]), V[67]);
+t94 = S.sprintf(90008, 10044, f41_rf_rate_name(V[69]), V[67]);
 }
 f31_ng_font(1, 7.5, 1);
 f25_ng_col(V[5], 1);
 f32_ng_txt(90008, 360, 74, 2, 1.2);
 (V[212] = (R.t((R.t((R.t(((V[197] >= f28_X(372)) ? 1 : 0)) && R.t(((V[197] < f28_X(456)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[198] >= f29_Y(65)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[198] < f29_Y(83)) ? 1 : 0)) ? 1 : 0));
-(R.t(((V[75] > 0) ? 1 : 0)) ? S.sprintf(90009, 10049, V[75]) : S.cpy(90009, 10050));
+(R.t(((V[75] > 0) ? 1 : 0)) ? S.sprintf(90009, 10051, V[75]) : S.cpy(90009, 10052));
 f25_ng_col((R.t(((V[75] > 0) ? 1 : 0)) ? V[7] : V[0]), 1);
 G.roundrect(f28_X(372), f29_Y(65), (84 * V[160]), (18 * V[160]), (4 * V[160]), 1);
 G.rect((f28_X(372) + 1), (f29_Y(65) + 1), ((84 * V[160]) - 1), ((18 * V[160]) - 1));
@@ -1864,39 +1866,39 @@ t99 = f7_update();
 t99 = 0;
 }
 f45_rf_roll(24, 90, 432, 110);
-(V[234] = R.d(f46_ng_tabs(10051, V[234])));
+(V[234] = R.d(f46_ng_tabs(10053, V[234])));
 if (R.t((R.eq(V[234], 0) ? 1 : 0))) {
 f47_ng_row(7);
-(R.t(f48_ng_select_ctl(1, 10052, 10053, 0)) ? f7_update() : 0);
-(R.t(f48_ng_select_ctl(2, 10054, 10055, 0)) ? f7_update() : 0);
-(R.t(f48_ng_select_ctl(17, 10056, 10057, 0)) ? f7_update() : 0);
-(R.t(f48_ng_select_ctl(6, 10058, 10059, 0)) ? f7_update() : 0);
-S.sprintf(90012, 10060, V[66]);
-(R.t(f50_ng_knob_ctl(5, 10061, 90012, 4, 32, 16, 1, 0)) ? f7_update() : 0);
-S.sprintf(90013, 10062, V[70]);
-(R.t(f50_ng_knob_ctl(7, 10063, 90013, 1, 3, 1, 1, 0)) ? f7_update() : 0);
-S.sprintf(90014, 10060, V[62]);
-(R.t(f50_ng_knob_ctl(3, 10064, 90014, 1, 999, 1, 1, 0)) ? f7_update() : 0);
+(R.t(f48_ng_select_ctl(1, 10054, 10055, 0)) ? f7_update() : 0);
+(R.t(f48_ng_select_ctl(2, 10056, 10057, 0)) ? f7_update() : 0);
+(R.t(f48_ng_select_ctl(17, 10058, 10059, 0)) ? f7_update() : 0);
+(R.t(f48_ng_select_ctl(6, 10060, 10061, 0)) ? f7_update() : 0);
+S.sprintf(90012, 10062, V[66]);
+(R.t(f50_ng_knob_ctl(5, 10063, 90012, 4, 32, 16, 1, 0)) ? f7_update() : 0);
+S.sprintf(90013, 10064, V[70]);
+(R.t(f50_ng_knob_ctl(7, 10065, 90013, 1, 3, 1, 1, 0)) ? f7_update() : 0);
+S.sprintf(90014, 10062, V[62]);
+(R.t(f50_ng_knob_ctl(3, 10066, 90014, 1, 999, 1, 1, 0)) ? f7_update() : 0);
 f47_ng_row(6);
-S.sprintf(90015, 10065, V[64]);
-(R.t(f50_ng_knob_ctl(4, 10066, 90015, 0, 100, 75, 1, 0)) ? f7_update() : 0);
-S.sprintf(90016, 10065, V[72]);
-(R.t(f50_ng_knob_ctl(8, 10067, 90016, 10, 100, 80, 1, 0)) ? f7_update() : 0);
-S.sprintf(90017, 10065, V[80]);
-(R.t(f50_ng_knob_ctl(12, 10068, 90017, 0, 100, 50, 1, 0)) ? f7_update() : 0);
-S.sprintf(90018, 10065, V[78]);
-(R.t(f50_ng_knob_ctl(11, 10069, 90018, 0, 100, 25, 1, 0)) ? f7_update() : 0);
-S.sprintf(90019, 10065, V[76]);
-(R.t(f50_ng_knob_ctl(10, 10070, 90019, 0, 100, 30, 1, 0)) ? f7_update() : 0);
-(R.t(((V[74] > 0) ? 1 : 0)) ? S.sprintf(90020, 10060, V[74]) : S.cpy(90020, 10071));
-t126 = (R.t(f50_ng_knob_ctl(9, 10072, 90020, 0, 999, 0, 1, 0)) ? f7_update() : 0);
+S.sprintf(90015, 10067, V[64]);
+(R.t(f50_ng_knob_ctl(4, 10068, 90015, 0, 100, 75, 1, 0)) ? f7_update() : 0);
+S.sprintf(90016, 10067, V[72]);
+(R.t(f50_ng_knob_ctl(8, 10069, 90016, 10, 100, 80, 1, 0)) ? f7_update() : 0);
+S.sprintf(90017, 10067, V[80]);
+(R.t(f50_ng_knob_ctl(12, 10070, 90017, 0, 100, 50, 1, 0)) ? f7_update() : 0);
+S.sprintf(90018, 10067, V[78]);
+(R.t(f50_ng_knob_ctl(11, 10071, 90018, 0, 100, 25, 1, 0)) ? f7_update() : 0);
+S.sprintf(90019, 10067, V[76]);
+(R.t(f50_ng_knob_ctl(10, 10072, 90019, 0, 100, 30, 1, 0)) ? f7_update() : 0);
+(R.t(((V[74] > 0) ? 1 : 0)) ? S.sprintf(90020, 10062, V[74]) : S.cpy(90020, 10073));
+t126 = (R.t(f50_ng_knob_ctl(9, 10074, 90020, 0, 999, 0, 1, 0)) ? f7_update() : 0);
 } else {
 f47_ng_row(4);
-(R.t(((V[82] > 0) ? 1 : 0)) ? S.sprintf(90021, 10065, V[82]) : S.cpy(90021, 10071));
-(R.t(f50_ng_knob_ctl(13, 10073, 90021, 0, 100, 0, 1, 0)) ? f7_update() : 0);
-(R.t(f48_ng_select_ctl(14, 10074, 10075, 0)) ? f7_update() : 0);
-(R.t(f48_ng_select_ctl(15, 10076, 10077, 0)) ? f7_update() : 0);
-t126 = (R.t(f48_ng_select_ctl(16, 10078, 10079, 0)) ? f7_update() : 0);
+(R.t(((V[82] > 0) ? 1 : 0)) ? S.sprintf(90021, 10067, V[82]) : S.cpy(90021, 10073));
+(R.t(f50_ng_knob_ctl(13, 10075, 90021, 0, 100, 0, 1, 0)) ? f7_update() : 0);
+(R.t(f48_ng_select_ctl(14, 10076, 10077, 0)) ? f7_update() : 0);
+(R.t(f48_ng_select_ctl(15, 10078, 10079, 0)) ? f7_update() : 0);
+t126 = (R.t(f48_ng_select_ctl(16, 10080, 10081, 0)) ? f7_update() : 0);
 }
 f54_ng_end();
 f55_ng_presets();

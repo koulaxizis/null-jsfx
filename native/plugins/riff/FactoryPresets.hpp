@@ -55,7 +55,7 @@ static const char* const kHints[] = {
     "How often Mutate draws a new variation, in cycles of the riff's Steps",
     "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is",
     "Scale: the riff's pitches come from Key and Scale",
-    "Beta (4.5): plays the riff in one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or",
+    "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -82,7 +82,7 @@ static const DiceParam kDice[] = {
     { 13, 0.0f, 3.0f, 1.0f, false },
     { 14, 0.0f, 1.0f, 1.0f, false },
     { 15, 0.0f, 1.0f, 1.0f, false },
-    { 16, 0.0f, 7.0f, 1.0f, false },
+    { 16, 0.0f, 9.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

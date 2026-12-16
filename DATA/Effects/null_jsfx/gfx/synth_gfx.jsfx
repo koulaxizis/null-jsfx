@@ -53,7 +53,7 @@ slider45:0<-24,12,0.1>-Volume (dB)
 slider46:0<0,1,1{Off,On}>-MPE
 slider47:48<0,96,1>-MPE Bend Range (st)
 slider48:/null_jsfx_wavetables:none:-Wavetable File
-slider49:0<0,16,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>-Tuning
+slider49:0<0,18,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>-Tuning
 slider50:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Tuning Root
 
 in_pin:none
@@ -167,7 +167,9 @@ out_pin:Right
     t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
     t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
     t < 8.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; ) :  // Maqam Sikah
-    tun_user(floor(t + 0.5) - 8);  // User 1-8
+    t < 9.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Shur
+    t < 10.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = -60; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Segah
+    tun_user(floor(t + 0.5) - 10);  // User 1-8
   );
   function tun_s(n) local(p)
   (
@@ -815,7 +817,7 @@ out_pin:Right
   strcpy(#ng_h_ix, "");
   ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17); ng_hist_add(18); ng_hist_add(19); ng_hist_add(20); ng_hist_add(21); ng_hist_add(22); ng_hist_add(23); ng_hist_add(24); ng_hist_add(25); ng_hist_add(26); ng_hist_add(27); ng_hist_add(28); ng_hist_add(29); ng_hist_add(30); ng_hist_add(31); ng_hist_add(32); ng_hist_add(33); ng_hist_add(34); ng_hist_add(35); ng_hist_add(36); ng_hist_add(37); ng_hist_add(38); ng_hist_add(39); ng_hist_add(40); ng_hist_add(41); ng_hist_add(42); ng_hist_add(43); ng_hist_add(44); ng_hist_add(45); ng_hist_add(46); ng_hist_add(47); ng_hist_add(49); ng_hist_add(50);
   ng_hist_init();
-  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 3, 1, 0); ng_dice_add(3, 0, 3, 1, 0); ng_dice_add(4, -24, 24, 1, 0); ng_dice_add(5, -50, 50, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, 0, 100, 1, 0); ng_dice_add(9, 0, 7, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 2, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 20, 20000, 1, 1); ng_dice_add(14, 0, 100, 1, 0); ng_dice_add(15, -100, 100, 1, 0); ng_dice_add(16, 0, 100, 1, 0); ng_dice_add(17, 1, 10000, 1, 1); ng_dice_add(18, 1, 10000, 1, 1); ng_dice_add(19, 0, 100, 1, 0); ng_dice_add(20, 1, 10000, 1, 1); ng_dice_add(21, 1, 10000, 1, 1); ng_dice_add(22, 1, 10000, 1, 1); ng_dice_add(23, 0, 100, 1, 0); ng_dice_add(24, 1, 10000, 1, 1); ng_dice_add(25, 0, 4, 1, 0); ng_dice_add(26, 0.05, 20, 0.01, 1); ng_dice_add(27, 0, 9, 1, 0); ng_dice_add(28, 0, 12, 0.01, 0); ng_dice_add(29, 0, 4, 0.1, 0); ng_dice_add(30, 0, 100, 1, 0); ng_dice_add(31, 0, 2000, 1, 0); ng_dice_add(32, 0, 2, 1, 0); ng_dice_add(33, 1, 4, 1, 0); ng_dice_add(34, 0, 100, 1, 0); ng_dice_add(35, 0, 100, 1, 0); ng_dice_add(38, 0, 7, 1, 0); ng_dice_add(39, 0, 90, 1, 0); ng_dice_add(41, 0, 100, 1, 0); ng_dice_add(42, 0, 100, 1, 0); ng_dice_add(43, 0, 24, 1, 0); ng_dice_add(44, -3, 3, 1, 0); ng_dice_add(46, 0, 1, 1, 0); ng_dice_add(47, 0, 96, 1, 0); ng_dice_add(49, 0, 16, 1, 0); ng_dice_add(50, 0, 11, 1, 0);
+  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 3, 1, 0); ng_dice_add(3, 0, 3, 1, 0); ng_dice_add(4, -24, 24, 1, 0); ng_dice_add(5, -50, 50, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, 0, 100, 1, 0); ng_dice_add(9, 0, 7, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 2, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 20, 20000, 1, 1); ng_dice_add(14, 0, 100, 1, 0); ng_dice_add(15, -100, 100, 1, 0); ng_dice_add(16, 0, 100, 1, 0); ng_dice_add(17, 1, 10000, 1, 1); ng_dice_add(18, 1, 10000, 1, 1); ng_dice_add(19, 0, 100, 1, 0); ng_dice_add(20, 1, 10000, 1, 1); ng_dice_add(21, 1, 10000, 1, 1); ng_dice_add(22, 1, 10000, 1, 1); ng_dice_add(23, 0, 100, 1, 0); ng_dice_add(24, 1, 10000, 1, 1); ng_dice_add(25, 0, 4, 1, 0); ng_dice_add(26, 0.05, 20, 0.01, 1); ng_dice_add(27, 0, 9, 1, 0); ng_dice_add(28, 0, 12, 0.01, 0); ng_dice_add(29, 0, 4, 0.1, 0); ng_dice_add(30, 0, 100, 1, 0); ng_dice_add(31, 0, 2000, 1, 0); ng_dice_add(32, 0, 2, 1, 0); ng_dice_add(33, 1, 4, 1, 0); ng_dice_add(34, 0, 100, 1, 0); ng_dice_add(35, 0, 100, 1, 0); ng_dice_add(38, 0, 7, 1, 0); ng_dice_add(39, 0, 90, 1, 0); ng_dice_add(41, 0, 100, 1, 0); ng_dice_add(42, 0, 100, 1, 0); ng_dice_add(43, 0, 24, 1, 0); ng_dice_add(44, -3, 3, 1, 0); ng_dice_add(46, 0, 1, 1, 0); ng_dice_add(47, 0, 96, 1, 0); ng_dice_add(49, 0, 18, 1, 0); ng_dice_add(50, 0, 11, 1, 0);
 
   function ng_preset_load(p)
   (
@@ -1259,7 +1261,7 @@ out_pin:Right
     ng_knob_ctl(40, "REVERB", #sy_v40, 0, 100, 15, 1, 0) ? update();
     sprintf(#sy_v41, "%d%%", slider41);
     ng_knob_ctl(41, "SIZE", #sy_v41, 0, 100, 50, 1, 0) ? update();
-    ng_select_ctl(49, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8", 0) ? update();
+    ng_select_ctl(49, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|DAS SHUR|DAS SEGAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8", 0) ? update();
     ng_select_ctl(50, "ROOT", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
   );
 

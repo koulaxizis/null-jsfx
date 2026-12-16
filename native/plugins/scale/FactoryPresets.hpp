@@ -43,7 +43,7 @@ static const char* const kHints[] = {
     "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always",
     "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in",
     "Moves the result up or down by octaves (-3 to +3)",
-    "Beta (4.5): one of seven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz or Pireotikos)",
+    "Beta (4.5): one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -59,7 +59,7 @@ static const DiceParam kDice[] = {
     { 2, 0.0f, 4.0f, 1.0f, false },
     { 3, -12.0f, 12.0f, 1.0f, false },
     { 4, -3.0f, 3.0f, 1.0f, false },
-    { 5, 0.0f, 7.0f, 1.0f, false },
+    { 5, 0.0f, 9.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 
