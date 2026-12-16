@@ -791,7 +791,7 @@ The recipes live in the READMEs. This Part says where they are and lists the ste
 
 | Test | Command | Proves |
 |---|---|---|
-| Lint | `python3 tests/lint.py <files>` (inside `tests/run.sh`) | R4–R6 on every plain and GFX JSFX |
+| Lint | `python3 tests/lint.py <files>` (inside `tests/run.sh`) | R4–R6 on every plain and GFX JSFX; a GFX JSFX whose `@init` puts its display buffers "past what the audio uses" must keep every one of them at or above the end of its `memset(0, 0, n)` (since 2026-12-15) |
 | Render | `tests/run.sh` → `jsfx_test` | every plugin and GFX version compiles and renders at 44.1, 48 and 96 kHz with default, extreme and random settings, without NaN or blow-ups; instruments get a GM note every 1/8 s; MIDI effects get an all notes off at the last sample. `NULL_TEST_RATES=8000,22050,...` replaces the rates |
 | Odd rates | `NULL_TEST_RATES=8000,22050,1234.57,12345.68 tests/run.sh DATA/Effects/null_jsfx/*.jsfx` | R25: the same checks at very low and odd sample rates (the plain JSFX only: the GFX audio code is the same) |
 | Chains | `tests/run.sh` (no arguments) → `chain_test` | every `.RfxChain` loads and renders; a chain that starts with a MIDI effect or an instrument also gets a held C major chord |
