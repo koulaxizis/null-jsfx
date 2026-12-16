@@ -380,6 +380,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   qn = qi = 0;
   while (midirecv(ofs, m1, m2, m3)) (
     qn < QMAX ? (
@@ -393,7 +396,7 @@ out_pin:Right
   playing = play_state & 1;
   run = playing || always;
   b_inc = tempo / (60 * srate);
-  b_0 = playing ? beat_position : fb;
+  b_0 = playing ? qn_pos : fb;
   fb = b_0 + samplesblock * b_inc;
   len = max(1, floor(gate * (1 - 2 * swd) * sb * 60 / tempo * srate));
   si = 0;

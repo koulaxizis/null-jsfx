@@ -5,10 +5,10 @@
 var FX = {"id":"beat_gen","name":"Beat Gen","desc":"NULL Beat Gen GFX","category":"MIDI","tags":"beat generator generative drum pattern midi sequencer random seed mutate polymeter lock kick snare hat gui","sliders":[{"i":1,"name":"Kick Density (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":2,"name":"Snare Density (%)","def":40,"min":0,"max":100,"inc":1,"hidden":true},{"i":3,"name":"Closed Hat Density (%)","def":70,"min":0,"max":100,"inc":1,"hidden":true},{"i":4,"name":"Open Hat Density (%)","def":15,"min":0,"max":100,"inc":1,"hidden":true},{"i":5,"name":"Clap Density (%)","def":15,"min":0,"max":100,"inc":1,"hidden":true},{"i":6,"name":"Tom Density (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":7,"name":"Perc Density (%)","def":10,"min":0,"max":100,"inc":1,"hidden":true},{"i":8,"name":"Cymbal Density (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":9,"name":"Kick Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":10,"name":"Snare Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":11,"name":"Closed Hat Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":12,"name":"Open Hat Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":13,"name":"Clap Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":14,"name":"Tom Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":15,"name":"Perc Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":16,"name":"Cymbal Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":17,"name":"Kick Note","def":36,"min":0,"max":127,"inc":1,"hidden":true},{"i":18,"name":"Snare Note","def":38,"min":0,"max":127,"inc":1,"hidden":true},{"i":19,"name":"Closed Hat Note","def":42,"min":0,"max":127,"inc":1,"hidden":true},{"i":20,"name":"Open Hat Note","def":46,"min":0,"max":127,"inc":1,"hidden":true},{"i":21,"name":"Clap Note","def":39,"min":0,"max":127,"inc":1,"hidden":true},{"i":22,"name":"Tom Note","def":45,"min":0,"max":127,"inc":1,"hidden":true},{"i":23,"name":"Perc Note","def":37,"min":0,"max":127,"inc":1,"hidden":true},{"i":24,"name":"Cymbal Note","def":51,"min":0,"max":127,"inc":1,"hidden":true},{"i":25,"name":"Kick Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":26,"name":"Snare Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":27,"name":"Closed Hat Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":28,"name":"Open Hat Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":29,"name":"Clap Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":30,"name":"Tom Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":31,"name":"Perc Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":32,"name":"Cymbal Lock","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":33,"name":"Style","def":0,"min":0,"max":4,"inc":1,"enums":["Four on Floor","Breakbeat","Hip Hop","Trap","Random"],"hidden":true},{"i":34,"name":"Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true},{"i":35,"name":"Rate","def":1,"min":0,"max":3,"inc":1,"enums":["1/8","1/16","1/32","1/16T"],"hidden":true},{"i":36,"name":"Mutate (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":37,"name":"Mutate Every","def":1,"min":0,"max":3,"inc":1,"enums":["1 Cycle","2 Cycles","4 Cycles","8 Cycles"],"hidden":true},{"i":38,"name":"Velocity","def":100,"min":1,"max":127,"inc":1,"hidden":true},{"i":39,"name":"Velocity Range (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":40,"name":"Swing (%)","def":0,"min":0,"max":75,"inc":1,"hidden":true},{"i":41,"name":"Gate (%)","def":50,"min":5,"max":95,"inc":1,"hidden":true},{"i":42,"name":"Run","def":0,"min":0,"max":1,"inc":1,"enums":["Transport","Always"],"hidden":true},{"i":43,"name":"Channel","def":9,"min":0,"max":15,"inc":1,"enums":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":408},"usesRand":true,"usesFile":false,"usesMidi":true};
 FX.strings = ["Noto Sans","9...9...9...9..3....9.......9...3.9.3.9.3.9.3.93..6...6...6...6.....9.......9..............3..53..3..3....3..3..9...............","9.....6.3.9.........9..3..3.9..59595959595959595.......6.......6....5.......5...............5.533..3..3..3..3..36...............","9......6.39.........9.......9...9.6.9.6.9.6.9.6...............5.....6.......6.................3....3.....3....3.5...............","9.....6...9..3..........9.......9696969696969696...........5............9....................535..3.....3...3...5...............","55555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","BEAT GEN","MIDI","KICK","SNARE","CL HAT","OP HAT","CLAP","TOM","PERC","CYMBAL","FOUR ON FLOOR","BREAKBEAT","HIP HOP","TRAP","RANDOM","%s   SEED %d   CH %d   %s","ALWAYS","PLAYING","WAITS FOR PLAY","PATTERN|DENSITY|STEPS|NOTES|LOCK","STYLE","4 ON FLOOR|BREAKBEAT|HIP HOP|TRAP|RANDOM","%d","SEED","RATE","1/8|1/16|1/32|1/16T","%d%%","OFF","MUTATE","EVERY","1 CYCLE|2 CYCLES|4 CYCLES|8 CYCLES","SWING","VELOCITY","VEL RANGE","GATE","RUN","HOST|ALWAYS","CHANNEL","1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16","OFF|ON","C","C#","D","D#","E","F","F#","G","G#","A#","%s%d","How often the kick plays where the style allows it; a higher value only adds hits","How often the snare plays where the style allows it; a higher value only adds hits","How often the closed hat plays where the style allows it; a higher value only adds hits","How often the open hat plays where the style allows it; a higher value only adds hits","How often the clap plays where the style allows it; a higher value only adds hits","How often the tom plays where the style allows it; a higher value only adds hits","How often the perc plays where the style allows it; a higher value only adds hits","How often the cymbal plays where the style allows it; a higher value only adds hits","Length of the kick lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the snare lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the closed hat lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the open hat lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the clap lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the tom lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the perc lane in steps; lanes of different lengths drift against each other (polymeter)","Length of the cymbal lane in steps; lanes of different lengths drift against each other (polymeter)","MIDI note the kick lane sends (General MIDI drum map by default)","MIDI note the snare lane sends (General MIDI drum map by default)","MIDI note the closed hat lane sends (General MIDI drum map by default)","MIDI note the open hat lane sends (General MIDI drum map by default)","MIDI note the clap lane sends (General MIDI drum map by default)","MIDI note the tom lane sends (General MIDI drum map by default)","MIDI note the perc lane sends (General MIDI drum map by default)","MIDI note the cymbal lane sends (General MIDI drum map by default)","On: Mutate leaves the kick lane as it is","On: Mutate leaves the snare lane as it is","On: Mutate leaves the closed hat lane as it is","On: Mutate leaves the open hat lane as it is","On: Mutate leaves the clap lane as it is","On: Mutate leaves the tom lane as it is","On: Mutate leaves the perc lane as it is","On: Mutate leaves the cymbal lane as it is","The rhythm the lanes follow: Four on Floor, Breakbeat, Hip Hop, Trap or Random","Picks a different pattern; the same Seed always gives the same pattern","Note value of one step at the host tempo","How much of the unlocked lanes is drawn anew every Mutate Every cycles (0% = the pattern stays as it is)","How often Mutate draws a new variation, in cycles of 16 steps","Velocity of the loudest hits","How far the drawn velocities can fall below Velocity","Moves every second step later for a shuffled feel","Length of each note as a share of a step","Transport: plays while the host plays, locked to its beat; Always: also runs while stopped","MIDI channel of the notes (10 = drums)","Default","House Groove","Breakbeat Seed 12","Boom Bap","Trap Rolls","Polymeter Drift","Mutating House","Evolving Breaks","Sparse Percussion","Half Speed Eighths","Free Running Jam","CUSTOM"];
 FX.live = ["cur_s","mb_last"];
-FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","q","qmax","wtab","hits","vels","mhits","offl","onn","onc","qi","qn","last_s","fb","cur_s","was_run","mb_last","mb_cur","st_i","k_i","c","lens","notes","ddef","ndef","gfx_ext_retina","__l2.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider33","st","slider34","seed","slider35","sb","slider36","mut","slider37","mev","slider38","vel","slider39","vr","slider40","swd","slider41","gate","slider42","always","slider43","chan","l_i","__l8.x","__l8.l","__l8.i","__l8.r","ofs","m1","m2","m3","samplesblock","play_state","playing","run","tempo","srate","b_inc","beat_position","b_0","len","si","l_j","bb","u","pp","s","__l12.l","__l12.i","__l12.k","__l12.h","__l13.l","__l13.i","__l13.k","__l14.e","__l14.b","__l14.p","__l15.hi","__l15.r","spl0","spl1","__l16.h","__l16.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l20.px","__l20.py","__l20.sz","__l20.k","__l20.n","__l20.th","__l20.i","__l24.w","__l24.h","gfx_texth","__l25.n","__l25.i","__l25.w","__l25.cw","__l25.chh","__l25.tr","gfx_x","gfx_y","__l26.r","__l27.hover","mouse_x","mouse_y","__l28.cx","__l29.y0","__l29.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","bg_cw","bg_rh","bg_l","bg_y0","bg_lk","__l33.w","__l33.h","__l34.changed","__l36.i","bg_ln","bg_cur","bg_i","bg_k","bg_h","bg_x0","__l37.n","__l37.i","__l37.p","__l37.q","__l37.tw","__l37.tx","__l37.ty","__l37.hover","bg_page","ng_cellx","__l39.cx","__l39.ry","__l39.n","__l39.i","__l39.p","__l39.q","__l39.cur","__l39.pw","__l39.hover","__l39.nv","__l39.tw","__l39.th","ng_drag","__l41.cx","__l41.ry","__l41.v","__l41.hover","__l41.nv","ng_drag_val","__l42.kx","__l42.ky","__l42.kr","__l42.tr","__l42.amax","__l42.ang","__l42.a0","__l42.hover","__l42.i","__l42.n","__l42.px1","__l42.py1","__l42.px2","__l42.py2","__l42.k","__l42.dx","__l42.dy","__l43.k","__l43.n","__l44.sens","__l44.nv","__l44.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","bg_b","bg_j","bg_nn","__l46.i","__l48.s","__l50.ch","__l51.i","__l51.m","__l52.i","__l53.i","__l55.i","__l55.j","__l55.v","__l57.k","__l57.j","__l57.lo","__l57.hi","__l57.st","__l57.lg","__l57.t","__l57.v","__l59.m","slider1","slider2","slider3","slider4","slider5","slider6","slider7","slider8","slider9","slider10","slider11","slider12","slider13","slider14","slider15","slider16","slider17","slider18","slider19","slider20","slider21","slider22","slider23","slider24","slider25","slider26","slider27","slider28","slider29","slider30","slider31","slider32","__l61.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l62.x","__l62.y","__l62.hover","__l63.s","num_ch","play_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
+FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","q","qmax","wtab","hits","vels","mhits","offl","onn","onc","qi","qn","last_s","fb","cur_s","was_run","mb_last","mb_cur","st_i","k_i","c","lens","notes","ddef","ndef","gfx_ext_retina","__l2.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider33","st","slider34","seed","slider35","sb","slider36","mut","slider37","mev","slider38","vel","slider39","vr","slider40","swd","slider41","gate","slider42","always","slider43","chan","l_i","__l8.x","__l8.l","__l8.i","__l8.r","ts_denom","beat_position","qn_pos","ofs","m1","m2","m3","samplesblock","play_state","playing","run","tempo","srate","b_inc","b_0","len","si","l_j","bb","u","pp","s","__l12.l","__l12.i","__l12.k","__l12.h","__l13.l","__l13.i","__l13.k","__l14.e","__l14.b","__l14.p","__l15.hi","__l15.r","spl0","spl1","__l16.h","__l16.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l20.px","__l20.py","__l20.sz","__l20.k","__l20.n","__l20.th","__l20.i","__l24.w","__l24.h","gfx_texth","__l25.n","__l25.i","__l25.w","__l25.cw","__l25.chh","__l25.tr","gfx_x","gfx_y","__l26.r","__l27.hover","mouse_x","mouse_y","__l28.cx","__l29.y0","__l29.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","bg_cw","bg_rh","bg_l","bg_y0","bg_lk","__l33.w","__l33.h","__l34.changed","__l36.i","bg_ln","bg_cur","bg_i","bg_k","bg_h","bg_x0","__l37.n","__l37.i","__l37.p","__l37.q","__l37.tw","__l37.tx","__l37.ty","__l37.hover","bg_page","ng_cellx","__l39.cx","__l39.ry","__l39.n","__l39.i","__l39.p","__l39.q","__l39.cur","__l39.pw","__l39.hover","__l39.nv","__l39.tw","__l39.th","ng_drag","__l41.cx","__l41.ry","__l41.v","__l41.hover","__l41.nv","ng_drag_val","__l42.kx","__l42.ky","__l42.kr","__l42.tr","__l42.amax","__l42.ang","__l42.a0","__l42.hover","__l42.i","__l42.n","__l42.px1","__l42.py1","__l42.px2","__l42.py2","__l42.k","__l42.dx","__l42.dy","__l43.k","__l43.n","__l44.sens","__l44.nv","__l44.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","bg_b","bg_j","bg_nn","__l46.i","__l48.s","__l50.ch","__l51.i","__l51.m","__l52.i","__l53.i","__l55.i","__l55.j","__l55.v","__l57.k","__l57.j","__l57.lo","__l57.hi","__l57.st","__l57.lg","__l57.t","__l57.v","__l59.m","slider1","slider2","slider3","slider4","slider5","slider6","slider7","slider8","slider9","slider10","slider11","slider12","slider13","slider14","slider15","slider16","slider17","slider18","slider19","slider20","slider21","slider22","slider23","slider24","slider25","slider26","slider27","slider28","slider29","slider30","slider31","slider32","__l61.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l62.x","__l62.y","__l62.hover","__l63.s","num_ch","play_position","ts_num","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
 var MEM = R.memory(), M0 = MEM.b[0], S = R.strings(FX.strings), IO;
-var V = new Float64Array(331);
+var V = new Float64Array(332);
 function f0_ng_hist_add(p0_i) {
 return S.setchar(90001, S.len(90001), p0_i, 30067);
 }
@@ -140,116 +140,116 @@ t66 = t65;
 } else {
 t66 = 0;
 }
-(V[105] = 0);
+(V[107] = 0);
 for (t67 = R.loopCount(8); t67 > 0; t67--) {
-(V[106] = R.d((p1_s - (Math.floor((p1_s / (t68 = (V[45] + V[105]) + 0.00001, t68 > -1 && t68 < 65536 ? M0[t68 | 0] : MEM.rc(t68)))) * (t69 = (V[45] + V[105]) + 0.00001, t69 > -1 && t69 < 65536 ? M0[t69 | 0] : MEM.rc(t69))))));
-(V[107] = R.d(((V[105] * 16) + V[106])));
-(V[108] = (R.t(((V[65] > 0) ? 1 : 0)) ? (t70 = (V[30] + V[107]) + 0.00001, t70 > -1 && t70 < 65536 ? M0[t70 | 0] : MEM.rc(t70)) : (t71 = (V[28] + V[107]) + 0.00001, t71 > -1 && t71 < 65536 ? M0[t71 | 0] : MEM.rc(t71))));
-if (R.t(V[108])) {
-f10_bg_off(p0_ofs, V[105]);
-H.midiSend(p0_ofs, R.or(144, V[79]), (t72 = (V[46] + V[105]) + 0.00001, t72 > -1 && t72 < 65536 ? M0[t72 | 0] : MEM.rc(t72)), (t73 = (V[29] + V[107]) + 0.00001, t73 > -1 && t73 < 65536 ? M0[t73 | 0] : MEM.rc(t73)));
-t75 = (V[32] + V[105]) + 0.00001; t75 = t75 > -1 && t75 < 8388608 ? t75 | 0 : -1;
-(t75 >= 0 && t75 < 65536 ? (M0[t75] = (t74 = (V[46] + V[105]) + 0.00001, t74 > -1 && t74 < 65536 ? M0[t74 | 0] : MEM.rc(t74))) : MEM.w(t75, (t74 = (V[46] + V[105]) + 0.00001, t74 > -1 && t74 < 65536 ? M0[t74 | 0] : MEM.rc(t74))));
-t76 = (V[33] + V[105]) + 0.00001; t76 = t76 > -1 && t76 < 8388608 ? t76 | 0 : -1;
+(V[108] = R.d((p1_s - (Math.floor((p1_s / (t68 = (V[45] + V[107]) + 0.00001, t68 > -1 && t68 < 65536 ? M0[t68 | 0] : MEM.rc(t68)))) * (t69 = (V[45] + V[107]) + 0.00001, t69 > -1 && t69 < 65536 ? M0[t69 | 0] : MEM.rc(t69))))));
+(V[109] = R.d(((V[107] * 16) + V[108])));
+(V[110] = (R.t(((V[65] > 0) ? 1 : 0)) ? (t70 = (V[30] + V[109]) + 0.00001, t70 > -1 && t70 < 65536 ? M0[t70 | 0] : MEM.rc(t70)) : (t71 = (V[28] + V[109]) + 0.00001, t71 > -1 && t71 < 65536 ? M0[t71 | 0] : MEM.rc(t71))));
+if (R.t(V[110])) {
+f10_bg_off(p0_ofs, V[107]);
+H.midiSend(p0_ofs, R.or(144, V[79]), (t72 = (V[46] + V[107]) + 0.00001, t72 > -1 && t72 < 65536 ? M0[t72 | 0] : MEM.rc(t72)), (t73 = (V[29] + V[109]) + 0.00001, t73 > -1 && t73 < 65536 ? M0[t73 | 0] : MEM.rc(t73)));
+t75 = (V[32] + V[107]) + 0.00001; t75 = t75 > -1 && t75 < 8388608 ? t75 | 0 : -1;
+(t75 >= 0 && t75 < 65536 ? (M0[t75] = (t74 = (V[46] + V[107]) + 0.00001, t74 > -1 && t74 < 65536 ? M0[t74 | 0] : MEM.rc(t74))) : MEM.w(t75, (t74 = (V[46] + V[107]) + 0.00001, t74 > -1 && t74 < 65536 ? M0[t74 | 0] : MEM.rc(t74))));
+t76 = (V[33] + V[107]) + 0.00001; t76 = t76 > -1 && t76 < 8388608 ? t76 | 0 : -1;
 (t76 >= 0 && t76 < 65536 ? (M0[t76] = V[79]) : MEM.w(t76, V[79]));
-t77 = (V[31] + V[105]) + 0.00001; t77 = t77 > -1 && t77 < 8388608 ? t77 | 0 : -1;
-t78 = (t77 >= 0 && t77 < 65536 ? (M0[t77] = V[98]) : MEM.w(t77, V[98]));
+t77 = (V[31] + V[107]) + 0.00001; t77 = t77 > -1 && t77 < 8388608 ? t77 | 0 : -1;
+t78 = (t77 >= 0 && t77 < 65536 ? (M0[t77] = V[100]) : MEM.w(t77, V[100]));
 } else {
 t78 = 0;
 }
-(V[105] = V[105] + 1);
+(V[107] = V[107] + 1);
 }
 return 0;
 }
 function f12_bg_mut(p0_m) {
 var t57, t58, t59, t60, t62, t63, t64;
-(V[109] = 0);
+(V[111] = 0);
 for (t57 = R.loopCount(8); t57 > 0; t57--) {
-(V[110] = 0);
+(V[112] = 0);
 for (t58 = R.loopCount(16); t58 > 0; t58--) {
-(V[111] = R.d(((V[109] * 16) + V[110])));
-if (R.t((R.t((R.eq(p0_m, 0) ? 1 : 0)) || R.t(((IO.getSlider((25 + V[109])) >= 0.5) ? 1 : 0)) ? 1 : 0))) {
-t60 = (V[30] + V[111]) + 0.00001; t60 = t60 > -1 && t60 < 8388608 ? t60 | 0 : -1;
-t64 = (t60 >= 0 && t60 < 65536 ? (M0[t60] = (t59 = (V[28] + V[111]) + 0.00001, t59 > -1 && t59 < 65536 ? M0[t59 | 0] : MEM.rc(t59))) : MEM.w(t60, (t59 = (V[28] + V[111]) + 0.00001, t59 > -1 && t59 < 65536 ? M0[t59 | 0] : MEM.rc(t59))));
+(V[113] = R.d(((V[111] * 16) + V[112])));
+if (R.t((R.t((R.eq(p0_m, 0) ? 1 : 0)) || R.t(((IO.getSlider((25 + V[111])) >= 0.5) ? 1 : 0)) ? 1 : 0))) {
+t60 = (V[30] + V[113]) + 0.00001; t60 = t60 > -1 && t60 < 8388608 ? t60 | 0 : -1;
+t64 = (t60 >= 0 && t60 < 65536 ? (M0[t60] = (t59 = (V[28] + V[113]) + 0.00001, t59 > -1 && t59 < 65536 ? M0[t59 | 0] : MEM.rc(t59))) : MEM.w(t60, (t59 = (V[28] + V[113]) + 0.00001, t59 > -1 && t59 < 65536 ? M0[t59 | 0] : MEM.rc(t59))));
 } else {
-t63 = (V[30] + V[111]) + 0.00001; t63 = t63 > -1 && t63 < 8388608 ? t63 | 0 : -1;
-t64 = (t63 >= 0 && t63 < 65536 ? (M0[t63] = (R.t(((f13_pm_step(((((p0_m * 1024) + (V[109] * 64)) + (V[110] * 2)) + 7919), V[61]) < V[65]) ? 1 : 0)) ? (R.t(((f13_pm_step(((((p0_m * 1024) + (V[109] * 64)) + (V[110] * 2)) + 7920), V[61]) < f9_bg_prob(V[109], V[110])) ? 1 : 0)) ? 1 : 0) : (t62 = (V[28] + V[111]) + 0.00001, t62 > -1 && t62 < 65536 ? M0[t62 | 0] : MEM.rc(t62)))) : MEM.w(t63, (R.t(((f13_pm_step(((((p0_m * 1024) + (V[109] * 64)) + (V[110] * 2)) + 7919), V[61]) < V[65]) ? 1 : 0)) ? (R.t(((f13_pm_step(((((p0_m * 1024) + (V[109] * 64)) + (V[110] * 2)) + 7920), V[61]) < f9_bg_prob(V[109], V[110])) ? 1 : 0)) ? 1 : 0) : (t62 = (V[28] + V[111]) + 0.00001, t62 > -1 && t62 < 65536 ? M0[t62 | 0] : MEM.rc(t62)))));
+t63 = (V[30] + V[113]) + 0.00001; t63 = t63 > -1 && t63 < 8388608 ? t63 | 0 : -1;
+t64 = (t63 >= 0 && t63 < 65536 ? (M0[t63] = (R.t(((f13_pm_step(((((p0_m * 1024) + (V[111] * 64)) + (V[112] * 2)) + 7919), V[61]) < V[65]) ? 1 : 0)) ? (R.t(((f13_pm_step(((((p0_m * 1024) + (V[111] * 64)) + (V[112] * 2)) + 7920), V[61]) < f9_bg_prob(V[111], V[112])) ? 1 : 0)) ? 1 : 0) : (t62 = (V[28] + V[113]) + 0.00001, t62 > -1 && t62 < 65536 ? M0[t62 | 0] : MEM.rc(t62)))) : MEM.w(t63, (R.t(((f13_pm_step(((((p0_m * 1024) + (V[111] * 64)) + (V[112] * 2)) + 7919), V[61]) < V[65]) ? 1 : 0)) ? (R.t(((f13_pm_step(((((p0_m * 1024) + (V[111] * 64)) + (V[112] * 2)) + 7920), V[61]) < f9_bg_prob(V[111], V[112])) ? 1 : 0)) ? 1 : 0) : (t62 = (V[28] + V[113]) + 0.00001, t62 > -1 && t62 < 65536 ? M0[t62 | 0] : MEM.rc(t62)))));
 }
-(V[110] = V[110] + 1);
+(V[112] = V[112] + 1);
 }
-(V[109] = V[109] + 1);
+(V[111] = V[111] + 1);
 }
 return 0;
 }
 function f13_pm_step(p0_i, p1_sd) {
 var t61;
-(V[112] = ((p0_i - (Math.floor((p0_i / 2147483646)) * 2147483646)) + 8));
-(V[113] = 16807);
-(V[114] = (p1_sd + 1));
+(V[114] = ((p0_i - (Math.floor((p0_i / 2147483646)) * 2147483646)) + 8));
+(V[115] = 16807);
+(V[116] = (p1_sd + 1));
 for (t61 = 1048576; t61 > 0; t61--) {
-if (!R.t(((V[112] > 0) ? 1 : 0))) break;
-(R.t((((V[112] - (Math.floor((V[112] / 2)) * 2)) > 0) ? 1 : 0)) ? (V[114] = R.d(f14_pm_mul(V[114], V[113]))) : 0);
-(V[113] = R.d(f14_pm_mul(V[113], V[113])));
-(V[112] = Math.floor((V[112] / 2)));
+if (!R.t(((V[114] > 0) ? 1 : 0))) break;
+(R.t((((V[114] - (Math.floor((V[114] / 2)) * 2)) > 0) ? 1 : 0)) ? (V[116] = R.d(f14_pm_mul(V[116], V[115]))) : 0);
+(V[115] = R.d(f14_pm_mul(V[115], V[115])));
+(V[114] = Math.floor((V[114] / 2)));
 }
-return (V[114] / 2147483647);
+return (V[116] / 2147483647);
 }
 function f14_pm_mul(p0_x, p1_y) {
-(V[115] = Math.floor((p1_y / 65536)));
-(V[116] = R.d((p0_x * V[115])));
-(V[116] = V[116] - (Math.floor((V[116] / 2147483647)) * 2147483647));
-(V[116] = R.d(((V[116] * 65536) + (p0_x * (p1_y - (V[115] * 65536))))));
-(V[116] = V[116] - (Math.floor((V[116] / 2147483647)) * 2147483647));
-(R.t(((V[116] < 0) ? 1 : 0)) ? (V[116] = V[116] + 2147483647) : 0);
-(R.t(((V[116] >= 2147483647) ? 1 : 0)) ? (V[116] = V[116] - 2147483647) : 0);
-return V[116];
+(V[117] = Math.floor((p1_y / 65536)));
+(V[118] = R.d((p0_x * V[117])));
+(V[118] = V[118] - (Math.floor((V[118] / 2147483647)) * 2147483647));
+(V[118] = R.d(((V[118] * 65536) + (p0_x * (p1_y - (V[117] * 65536))))));
+(V[118] = V[118] - (Math.floor((V[118] / 2147483647)) * 2147483647));
+(R.t(((V[118] < 0) ? 1 : 0)) ? (V[118] = V[118] + 2147483647) : 0);
+(R.t(((V[118] >= 2147483647) ? 1 : 0)) ? (V[118] = V[118] - 2147483647) : 0);
+return V[118];
 }
 function f15_ng_knobs_begin(p0_name, p1_category, p2_w, p3_d, p4_rows, p5_tabs) {
-(V[120] = ((54 + p3_d) + 8));
-(V[119] = (((((V[120] + 8) + (R.t(p5_tabs) ? 28 : 0)) + (p4_rows * 86)) + 4) + 14));
-f16_ng_begin(p2_w, V[119]);
+(V[122] = ((54 + p3_d) + 8));
+(V[121] = (((((V[122] + 8) + (R.t(p5_tabs) ? 28 : 0)) + (p4_rows * 86)) + 4) + 14));
+f16_ng_begin(p2_w, V[121]);
 f18_ng_header(p0_name, p1_category);
 f30_ng_card(14, 54, (p2_w - 28), p3_d);
-(V[169] = 24);
-(V[170] = 62);
-(V[171] = (p2_w - 48));
-(V[172] = (p3_d - 16));
-f30_ng_card(14, V[120], (p2_w - 28), ((V[119] - 14) - V[120]));
-(V[173] = R.d(((p2_w - 44) / 6)));
-(V[174] = V[120]);
-(V[175] = R.d(((V[120] + 8) + ((R.t(p5_tabs) ? 28 : 0) - 86))));
-(V[176] = 100);
-return (V[142] = 1);
+(V[171] = 24);
+(V[172] = 62);
+(V[173] = (p2_w - 48));
+(V[174] = (p3_d - 16));
+f30_ng_card(14, V[122], (p2_w - 28), ((V[121] - 14) - V[122]));
+(V[175] = R.d(((p2_w - 44) / 6)));
+(V[176] = V[122]);
+(V[177] = R.d(((V[122] + 8) + ((R.t(p5_tabs) ? 28 : 0) - 86))));
+(V[178] = 100);
+return (V[144] = 1);
 }
 function f16_ng_begin(p0_dw, p1_dh) {
 var t82;
-(V[121] = p0_dw);
-(V[122] = p1_dh);
-(V[123] = p1_dh);
-(V[126] = R.d(R.min((V[124] / p0_dw), (V[125] / p1_dh))));
-(V[127] = Math.floor(((V[124] - (p0_dw * V[126])) / 2)));
-(V[128] = Math.floor(((V[125] - (p1_dh * V[126])) / 2)));
+(V[123] = p0_dw);
+(V[124] = p1_dh);
+(V[125] = p1_dh);
+(V[128] = R.d(R.min((V[126] / p0_dw), (V[127] / p1_dh))));
+(V[129] = Math.floor(((V[126] - (p0_dw * V[128])) / 2)));
+(V[130] = Math.floor(((V[127] - (p1_dh * V[128])) / 2)));
 f17_ng_col(V[0], 1);
-G.rect(0, 0, V[124], V[125]);
-(V[134] = R.and(V[133], 1));
-(V[136] = (R.t(V[134]) && R.t((R.t(V[135]) ? 0 : 1)) ? 1 : 0));
-(V[137] = R.d(H.timePrecise()));
-(V[138] = V[136]);
-(V[139] = V[15]);
+G.rect(0, 0, V[126], V[127]);
+(V[136] = R.and(V[135], 1));
+(V[138] = (R.t(V[136]) && R.t((R.t(V[137]) ? 0 : 1)) ? 1 : 0));
+(V[139] = R.d(H.timePrecise()));
+(V[140] = V[138]);
+(V[141] = V[15]);
 if (R.t(V[15])) {
-(V[136] = 0);
-t82 = (V[140] = 0);
+(V[138] = 0);
+t82 = (V[142] = 0);
 } else {
 t82 = 0;
 }
-(V[141] = 0);
-return (V[142] = 0);
+(V[143] = 0);
+return (V[144] = 0);
 }
 function f17_ng_col(p0_rgb, p1_a) {
-(V[129] = R.d((R.and(R.shr(p0_rgb, 16), 255) / 255)));
-(V[130] = R.d((R.and(R.shr(p0_rgb, 8), 255) / 255)));
-(V[131] = R.d((R.and(p0_rgb, 255) / 255)));
-return (V[132] = p1_a);
+(V[131] = R.d((R.and(R.shr(p0_rgb, 16), 255) / 255)));
+(V[132] = R.d((R.and(R.shr(p0_rgb, 8), 255) / 255)));
+(V[133] = R.d((R.and(p0_rgb, 255) / 255)));
+return (V[134] = p1_a);
 }
 function f18_ng_header(p0_name, p1_category) {
 var t89;
@@ -262,148 +262,148 @@ f17_ng_col(V[4], 1);
 f24_ng_txt(p0_name, 46, 28, 0, 2);
 f23_ng_font(1, 7, 1);
 f17_ng_col(V[6], 1);
-f24_ng_txt(10009, (V[121] - 14), 15, 2, 2);
+f24_ng_txt(10009, (V[123] - 14), 15, 2, 2);
 (R.t(((V[19] > 0) ? 1 : 0)) ? f25_ng_h_bar() : 0);
 if (R.t(((V[13] > 0) ? 1 : 0))) {
-t89 = f28_ng_pre_box(((V[121] - 14) - V[17]));
+t89 = f28_ng_pre_box(((V[123] - 14) - V[17]));
 } else {
 f23_ng_font(1, 8, 1);
 f17_ng_col(V[5], 1);
-t89 = f24_ng_txt(p1_category, (V[121] - 14), 29, 2, 2);
+t89 = f24_ng_txt(p1_category, (V[123] - 14), 29, 2, 2);
 }
 f17_ng_col(V[3], 1);
-return G.line(f20_X(0), f21_Y(44), f20_X(V[121]), f21_Y(44), 0);
+return G.line(f20_X(0), f21_Y(44), f20_X(V[123]), f21_Y(44), 0);
 }
 function f19_ng_logo(p0_x, p1_y, p2_size) {
 var t83;
-(V[143] = R.d(f20_X(p0_x)));
-(V[144] = R.d(f21_Y(p1_y)));
-(V[145] = R.d((p2_size * V[126])));
+(V[145] = R.d(f20_X(p0_x)));
+(V[146] = R.d(f21_Y(p1_y)));
+(V[147] = R.d((p2_size * V[128])));
 f17_ng_col(V[10], 1);
-G.roundrect(V[143], V[144], V[145], V[145], (V[145] * 0.15), 1);
-G.rect((V[143] + 1), (V[144] + 1), (V[145] - 1), (V[145] - 1));
+G.roundrect(V[145], V[146], V[147], V[147], (V[147] * 0.15), 1);
+G.rect((V[145] + 1), (V[146] + 1), (V[147] - 1), (V[147] - 1));
 f17_ng_col(V[11], 1);
-G.roundrect(V[143], V[144], V[145], V[145], (V[145] * 0.15), 1);
-(V[148] = R.d(R.max(1, (V[145] * 0.075))));
-(V[147] = R.max(1, Math.floor((V[148] * 2))));
-(V[149] = 0);
-for (t83 = R.loopCount((V[147] + 1)); t83 > 0; t83--) {
-(V[146] = R.d((((V[149] / V[147]) - 0.5) * V[148])));
-f22_ng_mix(V[8], V[9], (V[149] / V[147]), 1);
-G.line(((V[143] + (V[145] * 0.3)) + V[146]), (V[144] + (V[145] * 0.25)), ((V[143] + (V[145] * 0.3)) + V[146]), (V[144] + (V[145] * 0.75)), 1);
-G.line(((V[143] + (V[145] * 0.3)) + V[146]), (V[144] + (V[145] * 0.75)), ((V[143] + (V[145] * 0.7)) + V[146]), (V[144] + (V[145] * 0.25)), 1);
-G.line(((V[143] + (V[145] * 0.7)) + V[146]), (V[144] + (V[145] * 0.25)), ((V[143] + (V[145] * 0.7)) + V[146]), (V[144] + (V[145] * 0.75)), 1);
-(V[149] = V[149] + 1);
+G.roundrect(V[145], V[146], V[147], V[147], (V[147] * 0.15), 1);
+(V[150] = R.d(R.max(1, (V[147] * 0.075))));
+(V[149] = R.max(1, Math.floor((V[150] * 2))));
+(V[151] = 0);
+for (t83 = R.loopCount((V[149] + 1)); t83 > 0; t83--) {
+(V[148] = R.d((((V[151] / V[149]) - 0.5) * V[150])));
+f22_ng_mix(V[8], V[9], (V[151] / V[149]), 1);
+G.line(((V[145] + (V[147] * 0.3)) + V[148]), (V[146] + (V[147] * 0.25)), ((V[145] + (V[147] * 0.3)) + V[148]), (V[146] + (V[147] * 0.75)), 1);
+G.line(((V[145] + (V[147] * 0.3)) + V[148]), (V[146] + (V[147] * 0.75)), ((V[145] + (V[147] * 0.7)) + V[148]), (V[146] + (V[147] * 0.25)), 1);
+G.line(((V[145] + (V[147] * 0.7)) + V[148]), (V[146] + (V[147] * 0.25)), ((V[145] + (V[147] * 0.7)) + V[148]), (V[146] + (V[147] * 0.75)), 1);
+(V[151] = V[151] + 1);
 }
 return 0;
 }
 function f20_X(p0_v) {
-return (V[127] + (p0_v * V[126]));
+return (V[129] + (p0_v * V[128]));
 }
 function f21_Y(p0_v) {
-return (V[128] + (p0_v * V[126]));
+return (V[130] + (p0_v * V[128]));
 }
 function f22_ng_mix(p0_c1, p1_c2, p2_k, p3_a) {
-(V[129] = R.d((((R.and(R.shr(p0_c1, 16), 255) * (1 - p2_k)) + (R.and(R.shr(p1_c2, 16), 255) * p2_k)) / 255)));
-(V[130] = R.d((((R.and(R.shr(p0_c1, 8), 255) * (1 - p2_k)) + (R.and(R.shr(p1_c2, 8), 255) * p2_k)) / 255)));
-(V[131] = R.d((((R.and(p0_c1, 255) * (1 - p2_k)) + (R.and(p1_c2, 255) * p2_k)) / 255)));
-return (V[132] = p3_a);
+(V[131] = R.d((((R.and(R.shr(p0_c1, 16), 255) * (1 - p2_k)) + (R.and(R.shr(p1_c2, 16), 255) * p2_k)) / 255)));
+(V[132] = R.d((((R.and(R.shr(p0_c1, 8), 255) * (1 - p2_k)) + (R.and(R.shr(p1_c2, 8), 255) * p2_k)) / 255)));
+(V[133] = R.d((((R.and(p0_c1, 255) * (1 - p2_k)) + (R.and(p1_c2, 255) * p2_k)) / 255)));
+return (V[134] = p3_a);
 }
 function f23_ng_font(p0_slot, p1_size, p2_bold) {
-(R.t(p2_bold) ? G.setfont(p0_slot, V[12], (-R.max(7, Math.floor((p1_size * V[126])))), 98) : G.setfont(p0_slot, V[12], (-R.max(7, Math.floor((p1_size * V[126]))))));
-(G.measurestr(10007), V[150] = G.mw, V[151] = G.mh, 1);
-return (V[152] = V[151]);
+(R.t(p2_bold) ? G.setfont(p0_slot, V[12], (-R.max(7, Math.floor((p1_size * V[128])))), 98) : G.setfont(p0_slot, V[12], (-R.max(7, Math.floor((p1_size * V[128]))))));
+(G.measurestr(10007), V[152] = G.mw, V[153] = G.mh, 1);
+return (V[154] = V[153]);
 }
 function f24_ng_txt(p0_str, p1_x, p2_y, p3_align, p4_track) {
 var t84, t85;
-(V[158] = R.d((p4_track * V[126])));
-(V[153] = S.len(p0_str));
-(V[155] = 0);
-(V[154] = 0);
-for (t84 = R.loopCount(V[153]); t84 > 0; t84--) {
-S.substr(90007, p0_str, V[154], 1);
-(G.measurestr(90007), V[156] = G.mw, V[157] = G.mh, 1);
-(V[155] = V[155] + (V[156] + V[158]));
-(V[154] = V[154] + 1);
+(V[160] = R.d((p4_track * V[128])));
+(V[155] = S.len(p0_str));
+(V[157] = 0);
+(V[156] = 0);
+for (t84 = R.loopCount(V[155]); t84 > 0; t84--) {
+S.substr(90007, p0_str, V[156], 1);
+(G.measurestr(90007), V[158] = G.mw, V[159] = G.mh, 1);
+(V[157] = V[157] + (V[158] + V[160]));
+(V[156] = V[156] + 1);
 }
-(V[155] = V[155] - V[158]);
-(V[159] = R.d((R.t((R.eq(p3_align, 1) ? 1 : 0)) ? (f20_X(p1_x) - (V[155] / 2)) : (R.t((R.eq(p3_align, 2) ? 1 : 0)) ? (f20_X(p1_x) - V[155]) : f20_X(p1_x)))));
-(V[160] = Math.floor(((f21_Y(p2_y) - (V[152] / 2)) + 0.5)));
-(V[154] = 0);
-for (t85 = R.loopCount(V[153]); t85 > 0; t85--) {
-S.substr(90007, p0_str, V[154], 1);
+(V[157] = V[157] - V[160]);
+(V[161] = R.d((R.t((R.eq(p3_align, 1) ? 1 : 0)) ? (f20_X(p1_x) - (V[157] / 2)) : (R.t((R.eq(p3_align, 2) ? 1 : 0)) ? (f20_X(p1_x) - V[157]) : f20_X(p1_x)))));
+(V[162] = Math.floor(((f21_Y(p2_y) - (V[154] / 2)) + 0.5)));
+(V[156] = 0);
+for (t85 = R.loopCount(V[155]); t85 > 0; t85--) {
+S.substr(90007, p0_str, V[156], 1);
 G.drawstr(90007);
-(V[159] = V[159] + V[158]);
-(V[154] = V[154] + 1);
+(V[161] = V[161] + V[160]);
+(V[156] = V[156] + 1);
 }
 return 0;
 }
 function f25_ng_h_bar() {
 var t87;
-(V[161] = (V[121] - 143));
+(V[163] = (V[123] - 143));
 if (R.t(((V[22] > 0) ? 1 : 0))) {
-f26_ng_h_btn((V[161] - 106), 14, 0, 1, 6);
-G.roundrect(f20_X((V[161] - 103)), f21_Y(11.5), (8 * V[126]), (7 * V[126]), (1.5 * V[126]), 1);
-G.circle(f20_X((V[161] - 101)), f21_Y(13.3), (0.75 * V[126]), 1, 1);
-G.circle(f20_X((V[161] - 99)), f21_Y(15), (0.75 * V[126]), 1, 1);
-t87 = G.circle(f20_X((V[161] - 97)), f21_Y(16.7), (0.75 * V[126]), 1, 1);
+f26_ng_h_btn((V[163] - 106), 14, 0, 1, 6);
+G.roundrect(f20_X((V[163] - 103)), f21_Y(11.5), (8 * V[128]), (7 * V[128]), (1.5 * V[128]), 1);
+G.circle(f20_X((V[163] - 101)), f21_Y(13.3), (0.75 * V[128]), 1, 1);
+G.circle(f20_X((V[163] - 99)), f21_Y(15), (0.75 * V[128]), 1, 1);
+t87 = G.circle(f20_X((V[163] - 97)), f21_Y(16.7), (0.75 * V[128]), 1, 1);
 } else {
 t87 = 0;
 }
-f26_ng_h_btn((V[161] - 88), 14, 0, ((V[52] > 0) ? 1 : 0), 1);
-f27_ng_h_arrow((V[161] - 81), (-1));
-f26_ng_h_btn((V[161] - 72), 14, 0, ((V[54] > 0) ? 1 : 0), 2);
-f27_ng_h_arrow((V[161] - 65), 1);
+f26_ng_h_btn((V[163] - 88), 14, 0, ((V[52] > 0) ? 1 : 0), 1);
+f27_ng_h_arrow((V[163] - 81), (-1));
+f26_ng_h_btn((V[163] - 72), 14, 0, ((V[54] > 0) ? 1 : 0), 2);
+f27_ng_h_arrow((V[163] - 65), 1);
 f23_ng_font(1, 6.5, 1);
-f26_ng_h_btn((V[161] - 52), 14, (R.eq(V[56], 0) ? 1 : 0), 1, 3);
-f24_ng_txt(10010, (V[161] - 45), 15, 1, 0);
-f26_ng_h_btn((V[161] - 36), 14, (R.eq(V[56], 1) ? 1 : 0), 1, 4);
-f24_ng_txt(10011, (V[161] - 29), 15, 1, 0);
-f26_ng_h_btn((V[161] - 20), 20, 0, 1, 5);
-return f24_ng_txt((R.t(V[56]) ? 10012 : 10013), (V[161] - 10), 15, 1, 0);
+f26_ng_h_btn((V[163] - 52), 14, (R.eq(V[56], 0) ? 1 : 0), 1, 3);
+f24_ng_txt(10010, (V[163] - 45), 15, 1, 0);
+f26_ng_h_btn((V[163] - 36), 14, (R.eq(V[56], 1) ? 1 : 0), 1, 4);
+f24_ng_txt(10011, (V[163] - 29), 15, 1, 0);
+f26_ng_h_btn((V[163] - 20), 20, 0, 1, 5);
+return f24_ng_txt((R.t(V[56]) ? 10012 : 10013), (V[163] - 10), 15, 1, 0);
 }
 function f26_ng_h_btn(p0_x, p1_w, p2_lit, p3_on, p4_req) {
 var t86;
-(V[162] = (R.t((R.t((R.t((R.t(p3_on) && R.t(((V[163] >= f20_X(p0_x)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[163] < f20_X((p0_x + p1_w))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] >= f21_Y(9.5)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] < f21_Y(20.5)) ? 1 : 0)) ? 1 : 0));
+(V[164] = (R.t((R.t((R.t((R.t(p3_on) && R.t(((V[165] >= f20_X(p0_x)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[165] < f20_X((p0_x + p1_w))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] >= f21_Y(9.5)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] < f21_Y(20.5)) ? 1 : 0)) ? 1 : 0));
 f17_ng_col(V[0], 1);
-G.roundrect(f20_X(p0_x), f21_Y(9.5), (p1_w * V[126]), (11 * V[126]), (3 * V[126]), 1);
-G.rect((f20_X(p0_x) + 1), (f21_Y(9.5) + 1), ((p1_w * V[126]) - 1), ((11 * V[126]) - 1));
-f17_ng_col((R.t(p2_lit) ? V[7] : (R.t(V[162]) ? 4539199 : V[3])), 1);
-G.roundrect(f20_X(p0_x), f21_Y(9.5), (p1_w * V[126]), (11 * V[126]), (3 * V[126]), 1);
-if (R.t((R.t(V[162]) && R.t(V[136]) ? 1 : 0))) {
+G.roundrect(f20_X(p0_x), f21_Y(9.5), (p1_w * V[128]), (11 * V[128]), (3 * V[128]), 1);
+G.rect((f20_X(p0_x) + 1), (f21_Y(9.5) + 1), ((p1_w * V[128]) - 1), ((11 * V[128]) - 1));
+f17_ng_col((R.t(p2_lit) ? V[7] : (R.t(V[164]) ? 4539199 : V[3])), 1);
+G.roundrect(f20_X(p0_x), f21_Y(9.5), (p1_w * V[128]), (11 * V[128]), (3 * V[128]), 1);
+if (R.t((R.t(V[164]) && R.t(V[138]) ? 1 : 0))) {
 (V[20] = p4_req);
-(V[23] = (R.t(R.and(V[133], 8)) ? 1 : 0));
-t86 = (V[136] = 0);
+(V[23] = (R.t(R.and(V[135], 8)) ? 1 : 0));
+t86 = (V[138] = 0);
 } else {
 t86 = 0;
 }
-return f17_ng_col((R.t((R.t(p3_on) ? 0 : 1)) ? V[11] : (R.t((R.t(p2_lit) || R.t(V[162]) ? 1 : 0)) ? V[4] : V[5])), 1);
+return f17_ng_col((R.t((R.t(p3_on) ? 0 : 1)) ? V[11] : (R.t((R.t(p2_lit) || R.t(V[164]) ? 1 : 0)) ? V[4] : V[5])), 1);
 }
 function f27_ng_h_arrow(p0_x, p1_dir) {
-(V[165] = R.d((p0_x - (p1_dir * 1))));
-G.arc(f20_X(V[165]), f21_Y(16), (3.2 * V[126]), (R.t(((p1_dir < 0) ? 1 : 0)) ? 0 : 3.141592653589793), (R.t(((p1_dir < 0) ? 1 : 0)) ? 3.141592653589793 : 6.283185307179586), 1);
-G.line(f20_X(V[165]), f21_Y(12.8), f20_X((V[165] - (p1_dir * 2.2))), f21_Y(11.2), 1);
-return G.line(f20_X(V[165]), f21_Y(12.8), f20_X((V[165] - (p1_dir * 2.2))), f21_Y(14.4), 1);
+(V[167] = R.d((p0_x - (p1_dir * 1))));
+G.arc(f20_X(V[167]), f21_Y(16), (3.2 * V[128]), (R.t(((p1_dir < 0) ? 1 : 0)) ? 0 : 3.141592653589793), (R.t(((p1_dir < 0) ? 1 : 0)) ? 3.141592653589793 : 6.283185307179586), 1);
+G.line(f20_X(V[167]), f21_Y(12.8), f20_X((V[167] - (p1_dir * 2.2))), f21_Y(11.2), 1);
+return G.line(f20_X(V[167]), f21_Y(12.8), f20_X((V[167] - (p1_dir * 2.2))), f21_Y(14.4), 1);
 }
 function f28_ng_pre_box(p0_x0) {
 var t88;
-(V[168] = p0_x0);
-(V[166] = 21);
-(V[167] = (R.t((R.t((R.t(((V[163] >= f20_X(p0_x0)) ? 1 : 0)) && R.t(((V[163] < f20_X((p0_x0 + V[17]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] >= f21_Y(V[166])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] < f21_Y((V[166] + 16))) ? 1 : 0)) ? 1 : 0));
+(V[170] = p0_x0);
+(V[168] = 21);
+(V[169] = (R.t((R.t((R.t(((V[165] >= f20_X(p0_x0)) ? 1 : 0)) && R.t(((V[165] < f20_X((p0_x0 + V[17]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] >= f21_Y(V[168])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] < f21_Y((V[168] + 16))) ? 1 : 0)) ? 1 : 0));
 f17_ng_col(V[0], 1);
-G.roundrect(f20_X(p0_x0), f21_Y(V[166]), (V[17] * V[126]), (16 * V[126]), (4 * V[126]), 1);
-G.rect((f20_X(p0_x0) + 1), (f21_Y(V[166]) + 1), ((V[17] * V[126]) - 1), ((16 * V[126]) - 1));
-f17_ng_col((R.t((R.t(V[167]) || R.t(V[15]) ? 1 : 0)) ? 4539199 : V[3]), 1);
-G.roundrect(f20_X(p0_x0), f21_Y(V[166]), (V[17] * V[126]), (16 * V[126]), (4 * V[126]), 1);
+G.roundrect(f20_X(p0_x0), f21_Y(V[168]), (V[17] * V[128]), (16 * V[128]), (4 * V[128]), 1);
+G.rect((f20_X(p0_x0) + 1), (f21_Y(V[168]) + 1), ((V[17] * V[128]) - 1), ((16 * V[128]) - 1));
+f17_ng_col((R.t((R.t(V[169]) || R.t(V[15]) ? 1 : 0)) ? 4539199 : V[3]), 1);
+G.roundrect(f20_X(p0_x0), f21_Y(V[168]), (V[17] * V[128]), (16 * V[128]), (4 * V[128]), 1);
 f23_ng_font(1, 7.5, 1);
 f17_ng_col((R.t(((V[14] >= 0) ? 1 : 0)) ? V[4] : V[5]), 1);
-f24_ng_txt(90008, (p0_x0 + (V[17] / 2)), (V[166] + 8), 1, 0.3);
+f24_ng_txt(90008, (p0_x0 + (V[17] / 2)), (V[168] + 8), 1, 0.3);
 f17_ng_col(V[5], 1);
-f29_ng_arrow((p0_x0 + 7), (V[166] + 8), (-1));
-f29_ng_arrow((p0_x0 + (V[17] - 7)), (V[166] + 8), 1);
-if (R.t((R.t(V[167]) && R.t(V[136]) ? 1 : 0))) {
-(R.t(((V[163] < f20_X((p0_x0 + 22))) ? 1 : 0)) ? (V[16] = (R.t(((V[14] < 0) ? 1 : 0)) ? (V[13] - 1) : R.mod((V[14] + (V[13] - 1)), V[13]))) : (R.t(((V[163] >= f20_X((p0_x0 + (V[17] - 22)))) ? 1 : 0)) ? (V[16] = R.mod((V[14] + 1), V[13])) : (V[15] = 1)));
-t88 = (V[136] = 0);
+f29_ng_arrow((p0_x0 + 7), (V[168] + 8), (-1));
+f29_ng_arrow((p0_x0 + (V[17] - 7)), (V[168] + 8), 1);
+if (R.t((R.t(V[169]) && R.t(V[138]) ? 1 : 0))) {
+(R.t(((V[165] < f20_X((p0_x0 + 22))) ? 1 : 0)) ? (V[16] = (R.t(((V[14] < 0) ? 1 : 0)) ? (V[13] - 1) : R.mod((V[14] + (V[13] - 1)), V[13]))) : (R.t(((V[165] >= f20_X((p0_x0 + (V[17] - 22)))) ? 1 : 0)) ? (V[16] = R.mod((V[14] + 1), V[13])) : (V[15] = 1)));
+t88 = (V[138] = 0);
 } else {
 t88 = 0;
 }
@@ -415,27 +415,27 @@ return G.line(f20_X((p0_x + (p2_dir * 1.5))), f21_Y(p1_y), f20_X((p0_x - (p2_dir
 }
 function f30_ng_card(p0_x, p1_y, p2_w, p3_h) {
 f17_ng_col(V[2], 1);
-G.roundrect(f20_X(p0_x), f21_Y(p1_y), (p2_w * V[126]), (p3_h * V[126]), (6 * V[126]), 1);
-G.rect((f20_X(p0_x) + 1), (f21_Y(p1_y) + 1), ((p2_w * V[126]) - 1), ((p3_h * V[126]) - 1));
+G.roundrect(f20_X(p0_x), f21_Y(p1_y), (p2_w * V[128]), (p3_h * V[128]), (6 * V[128]), 1);
+G.rect((f20_X(p0_x) + 1), (f21_Y(p1_y) + 1), ((p2_w * V[128]) - 1), ((p3_h * V[128]) - 1));
 f17_ng_col(V[3], 1);
-return G.roundrect(f20_X(p0_x), f21_Y(p1_y), (p2_w * V[126]), (p3_h * V[126]), (6 * V[126]), 1);
+return G.roundrect(f20_X(p0_x), f21_Y(p1_y), (p2_w * V[128]), (p3_h * V[128]), (6 * V[128]), 1);
 }
 function f31_ng_plot(p0_x, p1_y, p2_w, p3_h) {
-(V[177] = R.d(f20_X(p0_x)));
-(V[178] = R.d(f21_Y(p1_y)));
-(V[179] = R.d((p2_w * V[126])));
-return (V[180] = R.d((p3_h * V[126])));
+(V[179] = R.d(f20_X(p0_x)));
+(V[180] = R.d(f21_Y(p1_y)));
+(V[181] = R.d((p2_w * V[128])));
+return (V[182] = R.d((p3_h * V[128])));
 }
 function f32_ng_ptxt(p0_str, p1_x, p2_y, p3_align) {
-(G.measurestr(p0_str), V[186] = G.mw, V[187] = G.mh, 1);
-(V[159] = R.d((R.t((R.eq(p3_align, 1) ? 1 : 0)) ? (p1_x - (V[186] / 2)) : (R.t((R.eq(p3_align, 2) ? 1 : 0)) ? (p1_x - V[186]) : p1_x))));
-(V[160] = Math.floor(((p2_y - (V[152] / 2)) + 0.5)));
+(G.measurestr(p0_str), V[188] = G.mw, V[189] = G.mh, 1);
+(V[161] = R.d((R.t((R.eq(p3_align, 1) ? 1 : 0)) ? (p1_x - (V[188] / 2)) : (R.t((R.eq(p3_align, 2) ? 1 : 0)) ? (p1_x - V[188]) : p1_x))));
+(V[162] = Math.floor(((p2_y - (V[154] / 2)) + 0.5)));
 return G.drawstr(p0_str);
 }
 function f33_ng_slider_set(p0_idx, p1_v) {
 var t93, t94;
-(V[188] = (R.eq(p1_v, IO.getSlider(p0_idx)) ? 0 : 1));
-if (R.t(V[188])) {
+(V[190] = (R.eq(p1_v, IO.getSlider(p0_idx)) ? 0 : 1));
+if (R.t(V[190])) {
 f34_ng_h_touch();
 t93 = p0_idx;
 IO.setSlider(t93, p1_v);
@@ -444,7 +444,7 @@ t94 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (p0_idx - 1)))));
 } else {
 t94 = 0;
 }
-return V[188];
+return V[190];
 }
 function f34_ng_h_touch() {
 var t92;
@@ -458,228 +458,228 @@ return t92;
 }
 function f35_ng_h_store(p0_s, p1_k) {
 var t91;
-(V[189] = 0);
+(V[191] = 0);
 for (t91 = R.loopCount(V[19]); t91 > 0; t91--) {
-f4_ng_h_put(p0_s, ((p1_k * V[19]) + V[189]), IO.getSlider(S.getchar(90001, (V[189] * 2), 30067)));
-(V[189] = V[189] + 1);
+f4_ng_h_put(p0_s, ((p1_k * V[19]) + V[191]), IO.getSlider(S.getchar(90001, (V[191] * 2), 30067)));
+(V[191] = V[191] + 1);
 }
 return 0;
 }
 function f36_ng_tabs(p0_names, p1_sel) {
 var t101, t102, t103;
-(V[196] = 1);
-(V[197] = 0);
+(V[198] = 1);
+(V[199] = 0);
 for (t101 = R.loopCount(S.len(p0_names)); t101 > 0; t101--) {
-(R.t((R.eq(S.getchar(p0_names, V[197]), 124) ? 1 : 0)) ? (V[196] = V[196] + 1) : 0);
-(V[197] = V[197] + 1);
-}
-(V[200] = R.d((((V[121] - 44) - ((V[196] - 1) * 4)) / V[196])));
-(V[202] = (V[174] + 8));
-(V[197] = 0);
-(V[198] = 0);
-for (t102 = R.loopCount(V[196]); t102 > 0; t102--) {
-(V[199] = V[198]);
-for (t103 = 1048576; t103 > 0; t103--) {
-if (!R.t((R.t(((V[199] < S.len(p0_names)) ? 1 : 0)) && R.t((R.eq(S.getchar(p0_names, V[199]), 124) ? 0 : 1)) ? 1 : 0))) break;
+(R.t((R.eq(S.getchar(p0_names, V[199]), 124) ? 1 : 0)) ? (V[198] = V[198] + 1) : 0);
 (V[199] = V[199] + 1);
 }
-S.substr(90012, p0_names, V[198], (V[199] - V[198]));
-(V[201] = (22 + (V[197] * (V[200] + 4))));
-(V[203] = (R.t((R.t((R.t(((V[163] >= f20_X(V[201])) ? 1 : 0)) && R.t(((V[163] < f20_X((V[201] + V[200]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] >= f21_Y(V[202])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] < f21_Y((V[202] + 20))) ? 1 : 0)) ? 1 : 0));
-f17_ng_col((R.t((R.eq(V[197], p1_sel) ? 1 : 0)) ? 2960168 : V[0]), 1);
-G.roundrect(f20_X(V[201]), f21_Y(V[202]), (V[200] * V[126]), (20 * V[126]), (4 * V[126]), 1);
-G.rect((f20_X(V[201]) + 1), (f21_Y(V[202]) + 1), ((V[200] * V[126]) - 1), ((20 * V[126]) - 1));
-f17_ng_col((R.t((R.t((R.eq(V[197], p1_sel) ? 1 : 0)) || R.t(V[203]) ? 1 : 0)) ? 4539199 : V[3]), 1);
-G.roundrect(f20_X(V[201]), f21_Y(V[202]), (V[200] * V[126]), (20 * V[126]), (4 * V[126]), 1);
+(V[202] = R.d((((V[123] - 44) - ((V[198] - 1) * 4)) / V[198])));
+(V[204] = (V[176] + 8));
+(V[199] = 0);
+(V[200] = 0);
+for (t102 = R.loopCount(V[198]); t102 > 0; t102--) {
+(V[201] = V[200]);
+for (t103 = 1048576; t103 > 0; t103--) {
+if (!R.t((R.t(((V[201] < S.len(p0_names)) ? 1 : 0)) && R.t((R.eq(S.getchar(p0_names, V[201]), 124) ? 0 : 1)) ? 1 : 0))) break;
+(V[201] = V[201] + 1);
+}
+S.substr(90012, p0_names, V[200], (V[201] - V[200]));
+(V[203] = (22 + (V[199] * (V[202] + 4))));
+(V[205] = (R.t((R.t((R.t(((V[165] >= f20_X(V[203])) ? 1 : 0)) && R.t(((V[165] < f20_X((V[203] + V[202]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] >= f21_Y(V[204])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] < f21_Y((V[204] + 20))) ? 1 : 0)) ? 1 : 0));
+f17_ng_col((R.t((R.eq(V[199], p1_sel) ? 1 : 0)) ? 2960168 : V[0]), 1);
+G.roundrect(f20_X(V[203]), f21_Y(V[204]), (V[202] * V[128]), (20 * V[128]), (4 * V[128]), 1);
+G.rect((f20_X(V[203]) + 1), (f21_Y(V[204]) + 1), ((V[202] * V[128]) - 1), ((20 * V[128]) - 1));
+f17_ng_col((R.t((R.t((R.eq(V[199], p1_sel) ? 1 : 0)) || R.t(V[205]) ? 1 : 0)) ? 4539199 : V[3]), 1);
+G.roundrect(f20_X(V[203]), f21_Y(V[204]), (V[202] * V[128]), (20 * V[128]), (4 * V[128]), 1);
 f23_ng_font(1, 7.5, 1);
-f17_ng_col((R.t((R.eq(V[197], p1_sel) ? 1 : 0)) ? V[4] : V[5]), 1);
-f24_ng_txt(90012, (V[201] + (V[200] / 2)), (V[202] + 10), 1, 1.5);
-(R.t((R.t(V[136]) && R.t(V[203]) ? 1 : 0)) ? (p1_sel = V[197]) : 0);
-(V[198] = (V[199] + 1));
-(V[197] = V[197] + 1);
+f17_ng_col((R.t((R.eq(V[199], p1_sel) ? 1 : 0)) ? V[4] : V[5]), 1);
+f24_ng_txt(90012, (V[203] + (V[202] / 2)), (V[204] + 10), 1, 1.5);
+(R.t((R.t(V[138]) && R.t(V[205]) ? 1 : 0)) ? (p1_sel = V[199]) : 0);
+(V[200] = (V[201] + 1));
+(V[199] = V[199] + 1);
 }
 return p1_sel;
 }
 function f37_ng_row(p0_n) {
-(V[175] = V[175] + 86);
-(V[173] = R.d(((V[121] - 44) / R.max(6, p0_n))));
-return (V[205] = (22 + ((6 - R.min(6, p0_n)) * (V[173] / 2))));
+(V[177] = V[177] + 86);
+(V[175] = R.d(((V[123] - 44) / R.max(6, p0_n))));
+return (V[207] = (22 + ((6 - R.min(6, p0_n)) * (V[175] / 2))));
 }
 function f38_ng_select_ctl(p0_idx, p1_label, p2_options, p3_lo) {
 var t104, t105, t106, t107;
-(V[176] = V[176] + 1);
-(V[206] = R.d((V[205] + (V[173] / 2))));
-(V[207] = V[175]);
-f39_ng_hint_cell(p0_idx, V[206], V[207]);
-(V[205] = V[205] + V[173]);
-(V[208] = 1);
-(V[209] = 0);
+(V[178] = V[178] + 1);
+(V[208] = R.d((V[207] + (V[175] / 2))));
+(V[209] = V[177]);
+f39_ng_hint_cell(p0_idx, V[208], V[209]);
+(V[207] = V[207] + V[175]);
+(V[210] = 1);
+(V[211] = 0);
 for (t104 = R.loopCount(S.len(p2_options)); t104 > 0; t104--) {
-(R.t((R.eq(S.getchar(p2_options, V[209]), 124) ? 1 : 0)) ? (V[208] = V[208] + 1) : 0);
-(V[209] = V[209] + 1);
-}
-(V[212] = R.max(0, R.min((V[208] - 1), Math.floor(((IO.getSlider(p0_idx) - p3_lo) + 0.5)))));
-(V[209] = 0);
-(V[210] = 0);
-for (t105 = R.loopCount(V[212]); t105 > 0; t105--) {
-for (t106 = 1048576; t106 > 0; t106--) {
-if (!R.t((R.eq(S.getchar(p2_options, V[210]), 124) ? 0 : 1))) break;
-(V[210] = V[210] + 1);
-}
-(V[210] = V[210] + 1);
-}
-(V[211] = V[210]);
-for (t107 = 1048576; t107 > 0; t107--) {
-if (!R.t((R.t(((V[211] < S.len(p2_options)) ? 1 : 0)) && R.t((R.eq(S.getchar(p2_options, V[211]), 124) ? 0 : 1)) ? 1 : 0))) break;
+(R.t((R.eq(S.getchar(p2_options, V[211]), 124) ? 1 : 0)) ? (V[210] = V[210] + 1) : 0);
 (V[211] = V[211] + 1);
 }
-S.substr(90013, p2_options, V[210], (V[211] - V[210]));
+(V[214] = R.max(0, R.min((V[210] - 1), Math.floor(((IO.getSlider(p0_idx) - p3_lo) + 0.5)))));
+(V[211] = 0);
+(V[212] = 0);
+for (t105 = R.loopCount(V[214]); t105 > 0; t105--) {
+for (t106 = 1048576; t106 > 0; t106--) {
+if (!R.t((R.eq(S.getchar(p2_options, V[212]), 124) ? 0 : 1))) break;
+(V[212] = V[212] + 1);
+}
+(V[212] = V[212] + 1);
+}
+(V[213] = V[212]);
+for (t107 = 1048576; t107 > 0; t107--) {
+if (!R.t((R.t(((V[213] < S.len(p2_options)) ? 1 : 0)) && R.t((R.eq(S.getchar(p2_options, V[213]), 124) ? 0 : 1)) ? 1 : 0))) break;
+(V[213] = V[213] + 1);
+}
+S.substr(90013, p2_options, V[212], (V[213] - V[212]));
 f23_ng_font(1, 7.5, 1);
 f17_ng_col(V[5], 1);
-f24_ng_txt(p1_label, V[206], (V[207] + 10), 1, 1.5);
-(V[213] = (V[173] - 10));
-(V[214] = (R.t((R.t(((V[163] >= f20_X((V[206] - (V[213] / 2)))) ? 1 : 0)) && R.t(((V[163] < f20_X((V[206] + (V[213] / 2)))) ? 1 : 0)) ? 1 : 0)) && R.t(((Math.abs((V[164] - f21_Y((V[207] + 44)))) < (14 * V[126])) ? 1 : 0)) ? 1 : 0));
+f24_ng_txt(p1_label, V[208], (V[209] + 10), 1, 1.5);
+(V[215] = (V[175] - 10));
+(V[216] = (R.t((R.t(((V[165] >= f20_X((V[208] - (V[215] / 2)))) ? 1 : 0)) && R.t(((V[165] < f20_X((V[208] + (V[215] / 2)))) ? 1 : 0)) ? 1 : 0)) && R.t(((Math.abs((V[166] - f21_Y((V[209] + 44)))) < (14 * V[128])) ? 1 : 0)) ? 1 : 0));
 f17_ng_col(V[0], 1);
-G.roundrect(f20_X((V[206] - (V[213] / 2))), f21_Y((V[207] + 33)), (V[213] * V[126]), (22 * V[126]), (4 * V[126]), 1);
-G.rect((f20_X((V[206] - (V[213] / 2))) + 1), (f21_Y((V[207] + 33)) + 1), ((V[213] * V[126]) - 1), ((22 * V[126]) - 1));
-f17_ng_col((R.t(V[214]) ? 4539199 : V[3]), 1);
-G.roundrect(f20_X((V[206] - (V[213] / 2))), f21_Y((V[207] + 33)), (V[213] * V[126]), (22 * V[126]), (4 * V[126]), 1);
+G.roundrect(f20_X((V[208] - (V[215] / 2))), f21_Y((V[209] + 33)), (V[215] * V[128]), (22 * V[128]), (4 * V[128]), 1);
+G.rect((f20_X((V[208] - (V[215] / 2))) + 1), (f21_Y((V[209] + 33)) + 1), ((V[215] * V[128]) - 1), ((22 * V[128]) - 1));
+f17_ng_col((R.t(V[216]) ? 4539199 : V[3]), 1);
+G.roundrect(f20_X((V[208] - (V[215] / 2))), f21_Y((V[209] + 33)), (V[215] * V[128]), (22 * V[128]), (4 * V[128]), 1);
 f23_ng_font(1, 8, 1);
-(G.measurestr(90013), V[216] = G.mw, V[217] = G.mh, 1);
-(V[216] = V[216] + ((0.5 * V[126]) * R.max(0, (S.len(90013) - 1))));
-(R.t(((V[216] > ((V[213] - 24) * V[126])) ? 1 : 0)) ? f23_ng_font(1, ((8 * (V[213] - 24)) * (V[126] / V[216])), 1) : 0);
+(G.measurestr(90013), V[218] = G.mw, V[219] = G.mh, 1);
+(V[218] = V[218] + ((0.5 * V[128]) * R.max(0, (S.len(90013) - 1))));
+(R.t(((V[218] > ((V[215] - 24) * V[128])) ? 1 : 0)) ? f23_ng_font(1, ((8 * (V[215] - 24)) * (V[128] / V[218])), 1) : 0);
 f17_ng_col(V[4], 1);
-f24_ng_txt(90013, V[206], (V[207] + 44), 1, 0.5);
+f24_ng_txt(90013, V[208], (V[209] + 44), 1, 0.5);
 f17_ng_col(V[5], 1);
-f29_ng_arrow(((V[206] - (V[213] / 2)) + 7), (V[207] + 44), (-1));
-f29_ng_arrow((V[206] + ((V[213] / 2) - 7)), (V[207] + 44), 1);
-(V[215] = V[212]);
-(R.t((R.t(V[214]) && R.t(V[136]) ? 1 : 0)) ? (V[215] = (R.t(((V[163] < f20_X(V[206])) ? 1 : 0)) ? R.mod((V[212] + (V[208] - 1)), V[208]) : R.mod((V[212] + 1), V[208]))) : 0);
-(R.t((R.t(V[214]) && R.t((R.eq(V[140], 0) ? 0 : 1)) ? 1 : 0)) ? (V[215] = (R.t(((V[140] > 0) ? 1 : 0)) ? R.min((V[208] - 1), (V[212] + 1)) : R.max(0, (V[212] - 1)))) : 0);
-return f33_ng_slider_set(p0_idx, (p3_lo + V[215]));
+f29_ng_arrow(((V[208] - (V[215] / 2)) + 7), (V[209] + 44), (-1));
+f29_ng_arrow((V[208] + ((V[215] / 2) - 7)), (V[209] + 44), 1);
+(V[217] = V[214]);
+(R.t((R.t(V[216]) && R.t(V[138]) ? 1 : 0)) ? (V[217] = (R.t(((V[165] < f20_X(V[208])) ? 1 : 0)) ? R.mod((V[214] + (V[210] - 1)), V[210]) : R.mod((V[214] + 1), V[210]))) : 0);
+(R.t((R.t(V[216]) && R.t((R.eq(V[142], 0) ? 0 : 1)) ? 1 : 0)) ? (V[217] = (R.t(((V[142] > 0) ? 1 : 0)) ? R.min((V[210] - 1), (V[214] + 1)) : R.max(0, (V[214] - 1)))) : 0);
+return f33_ng_slider_set(p0_idx, (p3_lo + V[217]));
 }
 function f39_ng_hint_cell(p0_idx, p1_cx, p2_ry) {
-return (R.t((R.t(V[142]) && R.t((R.t((R.eq(V[218], V[176]) ? 1 : 0)) || R.t((R.t((R.t((R.t(((V[163] >= f20_X((p1_cx - (V[173] / 2)))) ? 1 : 0)) && R.t(((V[163] < f20_X((p1_cx + (V[173] / 2)))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] >= f21_Y(p2_ry)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] < f21_Y((p2_ry + 86))) ? 1 : 0)) ? 1 : 0)) ? 1 : 0)) ? 1 : 0)) ? (V[141] = p0_idx) : 0);
+return (R.t((R.t(V[144]) && R.t((R.t((R.eq(V[220], V[178]) ? 1 : 0)) || R.t((R.t((R.t((R.t(((V[165] >= f20_X((p1_cx - (V[175] / 2)))) ? 1 : 0)) && R.t(((V[165] < f20_X((p1_cx + (V[175] / 2)))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] >= f21_Y(p2_ry)) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] < f21_Y((p2_ry + 86))) ? 1 : 0)) ? 1 : 0)) ? 1 : 0)) ? 1 : 0)) ? (V[143] = p0_idx) : 0);
 }
 function f40_ng_knob_ctl(p0_idx, p1_label, p2_value, p3_lo, p4_hi, p5_def, p6_step, p7_bipolar) {
-(V[176] = V[176] + 1);
-(V[219] = R.d((V[205] + (V[173] / 2))));
-(V[220] = V[175]);
-f39_ng_hint_cell(p0_idx, V[219], V[220]);
-(V[205] = V[205] + V[173]);
-(V[221] = R.d((R.t((R.eq(V[218], V[176]) ? 1 : 0)) ? V[224] : IO.getSlider(p0_idx))));
+(V[178] = V[178] + 1);
+(V[221] = R.d((V[207] + (V[175] / 2))));
+(V[222] = V[177]);
+f39_ng_hint_cell(p0_idx, V[221], V[222]);
+(V[207] = V[207] + V[175]);
+(V[223] = R.d((R.t((R.eq(V[220], V[178]) ? 1 : 0)) ? V[226] : IO.getSlider(p0_idx))));
 f23_ng_font(1, 7.5, 1);
 f17_ng_col(V[5], 1);
-f24_ng_txt(p1_label, V[219], (V[220] + 10), 1, 1.5);
-(V[222] = R.d(f41_ng_knob(V[219], (V[220] + 44), 14, ((V[221] - p3_lo) / (p4_hi - p3_lo)), p7_bipolar, (R.eq(V[218], V[176]) ? 1 : 0))));
+f24_ng_txt(p1_label, V[221], (V[222] + 10), 1, 1.5);
+(V[224] = R.d(f41_ng_knob(V[221], (V[222] + 44), 14, ((V[223] - p3_lo) / (p4_hi - p3_lo)), p7_bipolar, (R.eq(V[220], V[178]) ? 1 : 0))));
 f23_ng_font(3, 8.5, 0);
 f17_ng_col(V[4], 1);
-f24_ng_txt(p2_value, V[219], (V[220] + 77), 1, 0);
-(V[223] = R.d(f43_ng_input(V[176], V[222], IO.getSlider(p0_idx), p3_lo, p4_hi, p5_def, p6_step, 200, 0)));
-return f33_ng_slider_set(p0_idx, R.max(p3_lo, R.min(p4_hi, ((Math.floor((((V[223] - p3_lo) / p6_step) + 0.5)) * p6_step) + p3_lo))));
+f24_ng_txt(p2_value, V[221], (V[222] + 77), 1, 0);
+(V[225] = R.d(f43_ng_input(V[178], V[224], IO.getSlider(p0_idx), p3_lo, p4_hi, p5_def, p6_step, 200, 0)));
+return f33_ng_slider_set(p0_idx, R.max(p3_lo, R.min(p4_hi, ((Math.floor((((V[225] - p3_lo) / p6_step) + 0.5)) * p6_step) + p3_lo))));
 }
 function f41_ng_knob(p0_x, p1_y, p2_r, p3_norm, p4_bipolar, p5_active) {
 var t109, t110, t111, t112;
-(V[225] = R.d(f20_X(p0_x)));
-(V[226] = R.d(f21_Y(p1_y)));
-(V[227] = R.d((p2_r * V[126])));
-(V[228] = R.d(((p2_r + 10) * V[126])));
-(V[229] = 2.356194490192345);
-(V[230] = R.d((((p3_norm * 2) - 1) * V[229])));
-(V[231] = (R.t(p4_bipolar) ? 0 : (-V[229])));
-(V[240] = R.d((V[163] - V[225])));
-(V[241] = R.d((V[164] - V[226])));
-(V[232] = ((R.sqrt(((V[240] * V[240]) + (V[241] * V[241]))) < (V[228] + (6 * V[126]))) ? 1 : 0));
-f17_ng_col((R.t((R.t(V[232]) || R.t(p5_active) ? 1 : 0)) ? 4539199 : V[3]), 1);
-f42_ng_arc(V[225], V[226], V[228], (-V[229]), V[229], (4 * V[126]));
+(V[227] = R.d(f20_X(p0_x)));
+(V[228] = R.d(f21_Y(p1_y)));
+(V[229] = R.d((p2_r * V[128])));
+(V[230] = R.d(((p2_r + 10) * V[128])));
+(V[231] = 2.356194490192345);
+(V[232] = R.d((((p3_norm * 2) - 1) * V[231])));
+(V[233] = (R.t(p4_bipolar) ? 0 : (-V[231])));
+(V[242] = R.d((V[165] - V[227])));
+(V[243] = R.d((V[166] - V[228])));
+(V[234] = ((R.sqrt(((V[242] * V[242]) + (V[243] * V[243]))) < (V[230] + (6 * V[128]))) ? 1 : 0));
+f17_ng_col((R.t((R.t(V[234]) || R.t(p5_active) ? 1 : 0)) ? 4539199 : V[3]), 1);
+f42_ng_arc(V[227], V[228], V[230], (-V[231]), V[231], (4 * V[128]));
 f17_ng_col(V[7], 1);
-(R.t(((Math.abs((V[230] - V[231])) > 0.001) ? 1 : 0)) ? f42_ng_arc(V[225], V[226], V[228], R.min(V[231], V[230]), R.max(V[231], V[230]), (4 * V[126])) : 0);
+(R.t(((Math.abs((V[232] - V[233])) > 0.001) ? 1 : 0)) ? f42_ng_arc(V[227], V[228], V[230], R.min(V[233], V[232]), R.max(V[233], V[232]), (4 * V[128])) : 0);
 if (R.t(p4_bipolar)) {
 f17_ng_col(V[5], 1);
-t109 = G.line(V[225], ((V[226] - V[228]) + (3.5 * V[126])), V[225], ((V[226] - V[228]) + (6.5 * V[126])), 1);
+t109 = G.line(V[227], ((V[228] - V[230]) + (3.5 * V[128])), V[227], ((V[228] - V[230]) + (6.5 * V[128])), 1);
 } else {
 t109 = 0;
 }
 f17_ng_col(0, 0.35);
-G.circle(V[225], (V[226] + (2 * V[126])), (V[227] + (1.5 * V[126])), 1, 1);
-(V[234] = 12);
-(V[233] = 0);
-for (t110 = R.loopCount(V[234]); t110 > 0; t110--) {
-f22_ng_mix(V[8], V[9], (V[233] / (V[234] - 1)), 1);
-G.circle(V[225], (V[226] - (((V[233] / V[234]) * 2) * V[126])), (V[227] * (1 - ((V[233] / V[234]) * 0.06))), 1, 1);
-(V[233] = V[233] + 1);
+G.circle(V[227], (V[228] + (2 * V[128])), (V[229] + (1.5 * V[128])), 1, 1);
+(V[236] = 12);
+(V[235] = 0);
+for (t110 = R.loopCount(V[236]); t110 > 0; t110--) {
+f22_ng_mix(V[8], V[9], (V[235] / (V[236] - 1)), 1);
+G.circle(V[227], (V[228] - (((V[235] / V[236]) * 2) * V[128])), (V[229] * (1 - ((V[235] / V[236]) * 0.06))), 1, 1);
+(V[235] = V[235] + 1);
 }
-(V[234] = 10);
-(V[233] = 0);
-for (t111 = R.loopCount(V[234]); t111 > 0; t111--) {
-f22_ng_mix(V[2], 3420719, (V[233] / (V[234] - 1)), 1);
-G.circle(V[225], (V[226] - (((V[233] / V[234]) * 3) * V[126])), ((V[227] - (3 * V[126])) * (1 - ((V[233] / V[234]) * 0.35))), 1, 1);
-(V[233] = V[233] + 1);
+(V[236] = 10);
+(V[235] = 0);
+for (t111 = R.loopCount(V[236]); t111 > 0; t111--) {
+f22_ng_mix(V[2], 3420719, (V[235] / (V[236] - 1)), 1);
+G.circle(V[227], (V[228] - (((V[235] / V[236]) * 3) * V[128])), ((V[229] - (3 * V[128])) * (1 - ((V[235] / V[236]) * 0.35))), 1, 1);
+(V[235] = V[235] + 1);
 }
-(V[235] = R.d((V[225] + ((Math.sin(V[230]) * V[227]) * 0.25))));
-(V[236] = R.d((V[226] - ((Math.cos(V[230]) * V[227]) * 0.25))));
-(V[237] = R.d((V[225] + ((Math.sin(V[230]) * V[227]) * 0.72))));
-(V[238] = R.d((V[226] - ((Math.cos(V[230]) * V[227]) * 0.72))));
+(V[237] = R.d((V[227] + ((Math.sin(V[232]) * V[229]) * 0.25))));
+(V[238] = R.d((V[228] - ((Math.cos(V[232]) * V[229]) * 0.25))));
+(V[239] = R.d((V[227] + ((Math.sin(V[232]) * V[229]) * 0.72))));
+(V[240] = R.d((V[228] - ((Math.cos(V[232]) * V[229]) * 0.72))));
 f17_ng_col(V[4], 1);
-(V[239] = ((-1.2) * V[126]));
-for (t112 = R.loopCount((Math.floor((4.8 * V[126])) + 1)); t112 > 0; t112--) {
-G.line((V[235] + (Math.cos(V[230]) * V[239])), (V[236] + (Math.sin(V[230]) * V[239])), (V[237] + (Math.cos(V[230]) * V[239])), (V[238] + (Math.sin(V[230]) * V[239])), 1);
-(V[239] = V[239] + 0.5);
+(V[241] = ((-1.2) * V[128]));
+for (t112 = R.loopCount((Math.floor((4.8 * V[128])) + 1)); t112 > 0; t112--) {
+G.line((V[237] + (Math.cos(V[232]) * V[241])), (V[238] + (Math.sin(V[232]) * V[241])), (V[239] + (Math.cos(V[232]) * V[241])), (V[240] + (Math.sin(V[232]) * V[241])), 1);
+(V[241] = V[241] + 0.5);
 }
-return V[232];
+return V[234];
 }
 function f42_ng_arc(p0_x, p1_y, p2_r, p3_a1, p4_a2, p5_th) {
 var t108;
-(V[243] = R.max(1, Math.floor((p5_th * 2))));
-(V[242] = 0);
-for (t108 = R.loopCount((V[243] + 1)); t108 > 0; t108--) {
-G.arc(p0_x, p1_y, ((p2_r - (p5_th / 2)) + (V[242] * (p5_th / V[243]))), p3_a1, p4_a2, 1);
-(V[242] = V[242] + 1);
+(V[245] = R.max(1, Math.floor((p5_th * 2))));
+(V[244] = 0);
+for (t108 = R.loopCount((V[245] + 1)); t108 > 0; t108--) {
+G.arc(p0_x, p1_y, ((p2_r - (p5_th / 2)) + (V[244] * (p5_th / V[245]))), p3_a1, p4_a2, 1);
+(V[244] = V[244] + 1);
 }
 return 0;
 }
 function f43_ng_input(p0_id, p1_hover, p2_v, p3_lo, p4_hi, p5_def, p6_step, p7_px_range, p8_horiz) {
 var t113, t114, t115;
-(V[245] = p2_v);
-if (R.t((R.t(V[136]) && R.t(p1_hover) ? 1 : 0))) {
-if (R.t((R.t((((V[137] - V[247]) < 0.3) ? 1 : 0)) && R.t((R.eq(V[248], p0_id) ? 1 : 0)) ? 1 : 0))) {
-(V[245] = p5_def);
-(V[218] = 0);
-t113 = (V[247] = 0);
+(V[247] = p2_v);
+if (R.t((R.t(V[138]) && R.t(p1_hover) ? 1 : 0))) {
+if (R.t((R.t((((V[139] - V[249]) < 0.3) ? 1 : 0)) && R.t((R.eq(V[250], p0_id) ? 1 : 0)) ? 1 : 0))) {
+(V[247] = p5_def);
+(V[220] = 0);
+t113 = (V[249] = 0);
 } else {
-(V[218] = p0_id);
-(V[224] = p2_v);
-(V[249] = V[163]);
-(V[250] = V[164]);
-(V[247] = V[137]);
-t113 = (V[248] = p0_id);
+(V[220] = p0_id);
+(V[226] = p2_v);
+(V[251] = V[165]);
+(V[252] = V[166]);
+(V[249] = V[139]);
+t113 = (V[250] = p0_id);
 }
 t114 = t113;
 } else {
 t114 = 0;
 }
-(R.t((R.t(V[134]) ? 0 : 1)) ? (V[218] = 0) : 0);
-if (R.t((R.eq(V[218], p0_id) ? 1 : 0))) {
-(V[244] = R.d((((p4_hi - p3_lo) / p7_px_range) * (R.t(R.and(V[133], 4)) ? 0.1 : 1))));
-(V[246] = R.d((R.t(p8_horiz) ? (V[163] - V[249]) : ((V[163] - V[249]) + (V[250] - V[164])))));
-(V[224] = R.d(R.max(p3_lo, R.min(p4_hi, (V[224] + ((V[246] / V[126]) * V[244]))))));
-(V[249] = V[163]);
-(V[250] = V[164]);
-(V[245] = V[224]);
-t115 = (V[133] = R.or(V[133], 65536));
+(R.t((R.t(V[136]) ? 0 : 1)) ? (V[220] = 0) : 0);
+if (R.t((R.eq(V[220], p0_id) ? 1 : 0))) {
+(V[246] = R.d((((p4_hi - p3_lo) / p7_px_range) * (R.t(R.and(V[135], 4)) ? 0.1 : 1))));
+(V[248] = R.d((R.t(p8_horiz) ? (V[165] - V[251]) : ((V[165] - V[251]) + (V[252] - V[166])))));
+(V[226] = R.d(R.max(p3_lo, R.min(p4_hi, (V[226] + ((V[248] / V[128]) * V[246]))))));
+(V[251] = V[165]);
+(V[252] = V[166]);
+(V[247] = V[226]);
+t115 = (V[135] = R.or(V[135], 65536));
 } else {
 t115 = 0;
 }
-(R.t((R.t((R.t(p1_hover) && R.t((R.eq(V[140], 0) ? 0 : 1)) ? 1 : 0)) && R.t((R.t(V[218]) ? 0 : 1)) ? 1 : 0)) ? (V[245] = R.d(R.max(p3_lo, R.min(p4_hi, (p2_v + (R.t(((V[140] > 0) ? 1 : 0)) ? p6_step : (-p6_step))))))) : 0);
-return V[245];
+(R.t((R.t((R.t(p1_hover) && R.t((R.eq(V[142], 0) ? 0 : 1)) ? 1 : 0)) && R.t((R.t(V[220]) ? 0 : 1)) ? 1 : 0)) ? (V[247] = R.d(R.max(p3_lo, R.min(p4_hi, (p2_v + (R.t(((V[142] > 0) ? 1 : 0)) ? p6_step : (-p6_step))))))) : 0);
+return V[247];
 }
 function f44_ng_end() {
-(V[135] = V[134]);
-return (V[140] = 0);
+(V[137] = V[136]);
+return (V[142] = 0);
 }
 function f45_ng_presets() {
 var t136, t158, t161;
-(R.t((R.t(((V[141] > 0) ? 1 : 0)) && R.t((R.t(V[15]) ? 0 : 1)) ? 1 : 0)) ? f46_ng_hint(f47_ng_hint_text(V[141])) : 0);
+(R.t((R.t(((V[143] > 0) ? 1 : 0)) && R.t((R.t(V[15]) ? 0 : 1)) ? 1 : 0)) ? f46_ng_hint(f47_ng_hint_text(V[143])) : 0);
 if (R.t(((V[16] >= 0) ? 1 : 0))) {
 f48_ng_preset_load(V[16]);
 f6_update();
@@ -691,10 +691,10 @@ t136 = 0;
 (V[14] = R.d(f58_ng_preset_match()));
 if (R.t(V[15])) {
 f60_ng_pre_menu_begin();
-(V[254] = 0);
+(V[256] = 0);
 for (t158 = R.loopCount(V[13]); t158 > 0; t158--) {
-f61_ng_pre_item(V[254], f62_ng_preset_name(V[254]));
-(V[254] = V[254] + 1);
+f61_ng_pre_item(V[256], f62_ng_preset_name(V[256]));
+(V[256] = V[256] + 1);
 }
 t161 = f63_ng_pre_menu_end();
 } else {
@@ -707,58 +707,58 @@ var t124;
 if (R.t(((S.len(p0_str) > 0) ? 1 : 0))) {
 f23_ng_font(4, 7, 0);
 f17_ng_col(V[5], 1);
-t124 = f32_ng_ptxt(p0_str, f20_X((V[121] / 2)), f21_Y((V[122] - 7)), 1);
+t124 = f32_ng_ptxt(p0_str, f20_X((V[123] / 2)), f21_Y((V[124] - 7)), 1);
 } else {
 t124 = 0;
 }
 return t124;
 }
 function f47_ng_hint_text(p0_i) {
-(V[255] = 10006);
-(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[255] = 10065) : 0);
-(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[255] = 10066) : 0);
-(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[255] = 10067) : 0);
-(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[255] = 10068) : 0);
-(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[255] = 10069) : 0);
-(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[255] = 10070) : 0);
-(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[255] = 10071) : 0);
-(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[255] = 10072) : 0);
-(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[255] = 10073) : 0);
-(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[255] = 10074) : 0);
-(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[255] = 10075) : 0);
-(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[255] = 10076) : 0);
-(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[255] = 10077) : 0);
-(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[255] = 10078) : 0);
-(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[255] = 10079) : 0);
-(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[255] = 10080) : 0);
-(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[255] = 10081) : 0);
-(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[255] = 10082) : 0);
-(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[255] = 10083) : 0);
-(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[255] = 10084) : 0);
-(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[255] = 10085) : 0);
-(R.t((R.eq(p0_i, 22) ? 1 : 0)) ? (V[255] = 10086) : 0);
-(R.t((R.eq(p0_i, 23) ? 1 : 0)) ? (V[255] = 10087) : 0);
-(R.t((R.eq(p0_i, 24) ? 1 : 0)) ? (V[255] = 10088) : 0);
-(R.t((R.eq(p0_i, 25) ? 1 : 0)) ? (V[255] = 10089) : 0);
-(R.t((R.eq(p0_i, 26) ? 1 : 0)) ? (V[255] = 10090) : 0);
-(R.t((R.eq(p0_i, 27) ? 1 : 0)) ? (V[255] = 10091) : 0);
-(R.t((R.eq(p0_i, 28) ? 1 : 0)) ? (V[255] = 10092) : 0);
-(R.t((R.eq(p0_i, 29) ? 1 : 0)) ? (V[255] = 10093) : 0);
-(R.t((R.eq(p0_i, 30) ? 1 : 0)) ? (V[255] = 10094) : 0);
-(R.t((R.eq(p0_i, 31) ? 1 : 0)) ? (V[255] = 10095) : 0);
-(R.t((R.eq(p0_i, 32) ? 1 : 0)) ? (V[255] = 10096) : 0);
-(R.t((R.eq(p0_i, 33) ? 1 : 0)) ? (V[255] = 10097) : 0);
-(R.t((R.eq(p0_i, 34) ? 1 : 0)) ? (V[255] = 10098) : 0);
-(R.t((R.eq(p0_i, 35) ? 1 : 0)) ? (V[255] = 10099) : 0);
-(R.t((R.eq(p0_i, 36) ? 1 : 0)) ? (V[255] = 10100) : 0);
-(R.t((R.eq(p0_i, 37) ? 1 : 0)) ? (V[255] = 10101) : 0);
-(R.t((R.eq(p0_i, 38) ? 1 : 0)) ? (V[255] = 10102) : 0);
-(R.t((R.eq(p0_i, 39) ? 1 : 0)) ? (V[255] = 10103) : 0);
-(R.t((R.eq(p0_i, 40) ? 1 : 0)) ? (V[255] = 10104) : 0);
-(R.t((R.eq(p0_i, 41) ? 1 : 0)) ? (V[255] = 10105) : 0);
-(R.t((R.eq(p0_i, 42) ? 1 : 0)) ? (V[255] = 10106) : 0);
-(R.t((R.eq(p0_i, 43) ? 1 : 0)) ? (V[255] = 10107) : 0);
-return V[255];
+(V[257] = 10006);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[257] = 10065) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[257] = 10066) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[257] = 10067) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[257] = 10068) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[257] = 10069) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[257] = 10070) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[257] = 10071) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[257] = 10072) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[257] = 10073) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[257] = 10074) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[257] = 10075) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[257] = 10076) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[257] = 10077) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[257] = 10078) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[257] = 10079) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[257] = 10080) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[257] = 10081) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[257] = 10082) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[257] = 10083) : 0);
+(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[257] = 10084) : 0);
+(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[257] = 10085) : 0);
+(R.t((R.eq(p0_i, 22) ? 1 : 0)) ? (V[257] = 10086) : 0);
+(R.t((R.eq(p0_i, 23) ? 1 : 0)) ? (V[257] = 10087) : 0);
+(R.t((R.eq(p0_i, 24) ? 1 : 0)) ? (V[257] = 10088) : 0);
+(R.t((R.eq(p0_i, 25) ? 1 : 0)) ? (V[257] = 10089) : 0);
+(R.t((R.eq(p0_i, 26) ? 1 : 0)) ? (V[257] = 10090) : 0);
+(R.t((R.eq(p0_i, 27) ? 1 : 0)) ? (V[257] = 10091) : 0);
+(R.t((R.eq(p0_i, 28) ? 1 : 0)) ? (V[257] = 10092) : 0);
+(R.t((R.eq(p0_i, 29) ? 1 : 0)) ? (V[257] = 10093) : 0);
+(R.t((R.eq(p0_i, 30) ? 1 : 0)) ? (V[257] = 10094) : 0);
+(R.t((R.eq(p0_i, 31) ? 1 : 0)) ? (V[257] = 10095) : 0);
+(R.t((R.eq(p0_i, 32) ? 1 : 0)) ? (V[257] = 10096) : 0);
+(R.t((R.eq(p0_i, 33) ? 1 : 0)) ? (V[257] = 10097) : 0);
+(R.t((R.eq(p0_i, 34) ? 1 : 0)) ? (V[257] = 10098) : 0);
+(R.t((R.eq(p0_i, 35) ? 1 : 0)) ? (V[257] = 10099) : 0);
+(R.t((R.eq(p0_i, 36) ? 1 : 0)) ? (V[257] = 10100) : 0);
+(R.t((R.eq(p0_i, 37) ? 1 : 0)) ? (V[257] = 10101) : 0);
+(R.t((R.eq(p0_i, 38) ? 1 : 0)) ? (V[257] = 10102) : 0);
+(R.t((R.eq(p0_i, 39) ? 1 : 0)) ? (V[257] = 10103) : 0);
+(R.t((R.eq(p0_i, 40) ? 1 : 0)) ? (V[257] = 10104) : 0);
+(R.t((R.eq(p0_i, 41) ? 1 : 0)) ? (V[257] = 10105) : 0);
+(R.t((R.eq(p0_i, 42) ? 1 : 0)) ? (V[257] = 10106) : 0);
+(R.t((R.eq(p0_i, 43) ? 1 : 0)) ? (V[257] = 10107) : 0);
+return V[257];
 }
 function f48_ng_preset_load(p0_p) {
 var t125, t126, t127, t128, t129, t130, t131, t132, t133, t134, t135;
@@ -1283,9 +1283,9 @@ return t135;
 }
 function f49_ng_hist() {
 var t139, t140, t145, t146, t147, t148, t149, t150, t154, t155, t156, t157;
-(V[256] = 0);
+(V[258] = 0);
 if (R.t(((V[19] > 0) ? 1 : 0))) {
-if (R.t((R.t(V[21]) && R.t((R.t(V[134]) ? 0 : 1)) ? 1 : 0))) {
+if (R.t((R.t(V[21]) && R.t((R.t(V[136]) ? 0 : 1)) ? 1 : 0))) {
 if (R.t((R.t(f50_ng_h_same(90004, 0)) ? 0 : 1))) {
 f51_ng_h_push(90003);
 t139 = (V[54] = 0);
@@ -1301,14 +1301,14 @@ f35_ng_h_store(90004, 0);
 if (R.t((R.t((R.eq(V[20], 1) ? 1 : 0)) && R.t(((V[52] > 0) ? 1 : 0)) ? 1 : 0))) {
 f52_ng_h_push(90005);
 f53_ng_h_pop(90003);
-t145 = (V[256] = 1);
+t145 = (V[258] = 1);
 } else {
 t145 = 0;
 }
 if (R.t((R.t((R.eq(V[20], 2) ? 1 : 0)) && R.t(((V[54] > 0) ? 1 : 0)) ? 1 : 0))) {
 f51_ng_h_push(90003);
 f55_ng_h_pop(90005);
-t146 = (V[256] = 1);
+t146 = (V[258] = 1);
 } else {
 t146 = 0;
 }
@@ -1320,7 +1320,7 @@ f54_ng_h_load(90004, (1 + V[56]));
 if (R.t((R.t(f50_ng_h_same(90004, 0)) ? 0 : 1))) {
 f51_ng_h_push(90003);
 (V[54] = 0);
-t147 = (V[256] = 1);
+t147 = (V[258] = 1);
 } else {
 t147 = 0;
 }
@@ -1343,7 +1343,7 @@ f56_ng_dice_roll();
 if (R.t((R.t(f50_ng_h_same(90004, 0)) ? 0 : 1))) {
 f51_ng_h_push(90003);
 (V[54] = 0);
-t154 = (V[256] = 1);
+t154 = (V[258] = 1);
 } else {
 t154 = 0;
 }
@@ -1360,34 +1360,34 @@ t157 = f57_ng_h_save();
 } else {
 t157 = 0;
 }
-return V[256];
+return V[258];
 }
 function f50_ng_h_same(p0_s, p1_k) {
 var t137;
-(V[258] = 1);
-(V[257] = 0);
+(V[260] = 1);
+(V[259] = 0);
 for (t137 = R.loopCount(V[19]); t137 > 0; t137--) {
-(R.t((R.eq(f2_ng_h_get(p0_s, ((p1_k * V[19]) + V[257])), IO.getSlider(S.getchar(90001, (V[257] * 2), 30067))) ? 0 : 1)) ? (V[258] = 0) : 0);
-(V[257] = V[257] + 1);
+(R.t((R.eq(f2_ng_h_get(p0_s, ((p1_k * V[19]) + V[259])), IO.getSlider(S.getchar(90001, (V[259] * 2), 30067))) ? 0 : 1)) ? (V[260] = 0) : 0);
+(V[259] = V[259] + 1);
 }
-return V[258];
+return V[260];
 }
 function f51_ng_h_push(p0_s) {
 var t138;
-(V[259] = 0);
+(V[261] = 0);
 for (t138 = R.loopCount(V[19]); t138 > 0; t138--) {
-f4_ng_h_put(p0_s, ((V[53] * V[19]) + V[259]), f2_ng_h_get(90004, V[259]));
-(V[259] = V[259] + 1);
+f4_ng_h_put(p0_s, ((V[53] * V[19]) + V[261]), f2_ng_h_get(90004, V[261]));
+(V[261] = V[261] + 1);
 }
 (V[53] = R.mod((V[53] + 1), V[51]));
 return (V[52] = R.min((V[52] + 1), V[51]));
 }
 function f52_ng_h_push(p0_s) {
 var t141;
-(V[260] = 0);
+(V[262] = 0);
 for (t141 = R.loopCount(V[19]); t141 > 0; t141--) {
-f4_ng_h_put(p0_s, ((V[55] * V[19]) + V[260]), f2_ng_h_get(90004, V[260]));
-(V[260] = V[260] + 1);
+f4_ng_h_put(p0_s, ((V[55] * V[19]) + V[262]), f2_ng_h_get(90004, V[262]));
+(V[262] = V[262] + 1);
 }
 (V[55] = R.mod((V[55] + 1), V[51]));
 return (V[54] = R.min((V[54] + 1), V[51]));
@@ -1399,19 +1399,19 @@ return f54_ng_h_load(p0_s, V[53]);
 }
 function f54_ng_h_load(p0_s, p1_k) {
 var t142, t143, t144;
-(V[261] = 0);
+(V[263] = 0);
 for (t142 = R.loopCount(V[19]); t142 > 0; t142--) {
-(V[262] = R.d(S.getchar(90001, (V[261] * 2), 30067)));
-(V[263] = R.d(f2_ng_h_get(p0_s, ((p1_k * V[19]) + V[261]))));
-if (R.t((R.eq(V[263], IO.getSlider(V[262])) ? 0 : 1))) {
-t143 = V[262];
-IO.setSlider(t143, V[263]);
-H.sliderChange(Math.round(Math.abs(R.pow(2, (V[262] - 1)))));
-t144 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[262] - 1)))));
+(V[264] = R.d(S.getchar(90001, (V[263] * 2), 30067)));
+(V[265] = R.d(f2_ng_h_get(p0_s, ((p1_k * V[19]) + V[263]))));
+if (R.t((R.eq(V[265], IO.getSlider(V[264])) ? 0 : 1))) {
+t143 = V[264];
+IO.setSlider(t143, V[265]);
+H.sliderChange(Math.round(Math.abs(R.pow(2, (V[264] - 1)))));
+t144 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[264] - 1)))));
 } else {
 t144 = 0;
 }
-(V[261] = V[261] + 1);
+(V[263] = V[263] + 1);
 }
 return 0;
 }
@@ -1422,27 +1422,27 @@ return f54_ng_h_load(p0_s, V[55]);
 }
 function f56_ng_dice_roll() {
 var t151, t152, t153;
-(V[264] = 0);
+(V[266] = 0);
 for (t151 = R.loopCount(V[22]); t151 > 0; t151--) {
-(V[265] = R.d(S.getchar(90006, (V[264] * 40), 100)));
-(V[266] = R.d(S.getchar(90006, ((V[264] * 40) + 8), 100)));
-(V[267] = R.d(S.getchar(90006, ((V[264] * 40) + 16), 100)));
-(V[268] = R.d(S.getchar(90006, ((V[264] * 40) + 24), 100)));
-(V[269] = R.d(S.getchar(90006, ((V[264] * 40) + 32), 100)));
-(V[270] = R.d((R.t(V[269]) ? (Math.log((R.max(V[266], IO.getSlider(V[265])) / V[266])) / Math.log((V[267] / V[266]))) : ((IO.getSlider(V[265]) - V[266]) / (V[267] - V[266])))));
-(V[270] = R.d((R.t(V[23]) ? R.rand(1) : R.max(0, R.min(1, (V[270] + (((R.rand(1) * 2) - 1) * 0.25)))))));
-(V[271] = R.d((R.t(V[269]) ? (V[266] * Math.exp((V[270] * Math.log((V[267] / V[266]))))) : (V[266] + (V[270] * (V[267] - V[266]))))));
-(R.t(((V[268] > 0) ? 1 : 0)) ? (V[271] = R.d((V[266] + (Math.floor((((V[271] - V[266]) / V[268]) + 0.5)) * V[268])))) : 0);
-(V[271] = R.max(V[266], R.min(V[267], V[271])));
-if (R.t((R.eq(V[271], IO.getSlider(V[265])) ? 0 : 1))) {
-t152 = V[265];
-IO.setSlider(t152, V[271]);
-H.sliderChange(Math.round(Math.abs(R.pow(2, (V[265] - 1)))));
-t153 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[265] - 1)))));
+(V[267] = R.d(S.getchar(90006, (V[266] * 40), 100)));
+(V[268] = R.d(S.getchar(90006, ((V[266] * 40) + 8), 100)));
+(V[269] = R.d(S.getchar(90006, ((V[266] * 40) + 16), 100)));
+(V[270] = R.d(S.getchar(90006, ((V[266] * 40) + 24), 100)));
+(V[271] = R.d(S.getchar(90006, ((V[266] * 40) + 32), 100)));
+(V[272] = R.d((R.t(V[271]) ? (Math.log((R.max(V[268], IO.getSlider(V[267])) / V[268])) / Math.log((V[269] / V[268]))) : ((IO.getSlider(V[267]) - V[268]) / (V[269] - V[268])))));
+(V[272] = R.d((R.t(V[23]) ? R.rand(1) : R.max(0, R.min(1, (V[272] + (((R.rand(1) * 2) - 1) * 0.25)))))));
+(V[273] = R.d((R.t(V[271]) ? (V[268] * Math.exp((V[272] * Math.log((V[269] / V[268]))))) : (V[268] + (V[272] * (V[269] - V[268]))))));
+(R.t(((V[270] > 0) ? 1 : 0)) ? (V[273] = R.d((V[268] + (Math.floor((((V[273] - V[268]) / V[270]) + 0.5)) * V[270])))) : 0);
+(V[273] = R.max(V[268], R.min(V[269], V[273])));
+if (R.t((R.eq(V[273], IO.getSlider(V[267])) ? 0 : 1))) {
+t152 = V[267];
+IO.setSlider(t152, V[273]);
+H.sliderChange(Math.round(Math.abs(R.pow(2, (V[267] - 1)))));
+t153 = H.sliderAutomate(Math.round(Math.abs(R.pow(2, (V[267] - 1)))));
 } else {
 t153 = 0;
 }
-(V[264] = V[264] + 1);
+(V[266] = V[266] + 1);
 }
 return 0;
 }
@@ -1455,84 +1455,84 @@ f4_ng_h_put(90002, 6, V[56]);
 return f4_ng_h_put(90002, 7, V[57]);
 }
 function f58_ng_preset_match() {
-(V[272] = (-1));
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 0) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 60)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 3)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 1) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 60)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 55)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 20)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 12)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 2) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 55)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 2)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 5)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 3) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 90)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 3)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 9)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 4) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 35)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 25)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 12)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 7)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 4)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 21)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 5) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 7)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 6) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 35)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 33)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 7) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 20)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 25)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 4)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 4)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 60)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 8) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 2)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 18)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 80)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 9) : 0);
-(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[272] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[273], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[274], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 64)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 25)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[272] = 10) : 0);
-return V[272];
+(V[274] = (-1));
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 0) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 60)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 3)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 1) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 60)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 55)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 20)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 12)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 2) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 55)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 2)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 5)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 3) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 90)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 3)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 9)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 4) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 35)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 25)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 12)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 7)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 4)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 21)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 5) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 7)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 6) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 35)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 33)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 7) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 20)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 25)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 4)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 4)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 60)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 8) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 2)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 18)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 80)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 9) : 0);
+(R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t((R.t(((V[274] < 0) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[275], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[276], 40)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[277], 70)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[278], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[279], 15)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[280], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[281], 10)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[282], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[283], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[284], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[285], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[286], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[287], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[288], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[289], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[290], 16)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[291], 36)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[292], 38)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[293], 42)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[294], 46)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[295], 39)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[296], 45)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[297], 37)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[298], 51)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[299], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[300], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[301], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[302], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[303], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[304], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[305], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[306], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[58], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[60], 64)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[62], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[64], 25)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[66], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[68], 100)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[70], 30)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[72], 0)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[74], 50)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[76], 1)) ? 1 : 0)) && R.t(f59_ng_pre_eq(V[78], 9)) ? 1 : 0)) ? (V[274] = 10) : 0);
+return V[274];
 }
 function f59_ng_pre_eq(p0_a, p1_b) {
 return ((Math.abs((p0_a - p1_b)) <= (0.0001 * R.max(1, Math.abs(p1_b)))) ? 1 : 0);
 }
 function f60_ng_pre_menu_begin() {
-(V[306] = R.max(1, R.min(V[13], Math.floor(((V[123] - 54) / V[18])))));
-(V[307] = Math.ceil((V[13] / V[306])));
-(V[305] = R.d((V[168] - ((V[307] - 1) * V[17]))));
-(V[308] = V[305]);
+(V[308] = R.max(1, R.min(V[13], Math.floor(((V[125] - 54) / V[18])))));
+(V[309] = Math.ceil((V[13] / V[308])));
+(V[307] = R.d((V[170] - ((V[309] - 1) * V[17]))));
+(V[310] = V[307]);
 f17_ng_col(V[2], 1);
-G.roundrect(f20_X(V[305]), f21_Y(40), ((V[307] * V[17]) * V[126]), (((V[306] * V[18]) + 8) * V[126]), (4 * V[126]), 1);
-G.rect((f20_X(V[305]) + 1), (f21_Y(40) + 1), (((V[307] * V[17]) * V[126]) - 1), ((((V[306] * V[18]) + 8) * V[126]) - 1));
+G.roundrect(f20_X(V[307]), f21_Y(40), ((V[309] * V[17]) * V[128]), (((V[308] * V[18]) + 8) * V[128]), (4 * V[128]), 1);
+G.rect((f20_X(V[307]) + 1), (f21_Y(40) + 1), (((V[309] * V[17]) * V[128]) - 1), ((((V[308] * V[18]) + 8) * V[128]) - 1));
 f17_ng_col(4539199, 1);
-return G.roundrect(f20_X(V[305]), f21_Y(40), ((V[307] * V[17]) * V[126]), (((V[306] * V[18]) + 8) * V[126]), (4 * V[126]), 1);
+return G.roundrect(f20_X(V[307]), f21_Y(40), ((V[309] * V[17]) * V[128]), (((V[308] * V[18]) + 8) * V[128]), (4 * V[128]), 1);
 }
 function f61_ng_pre_item(p0_i, p1_name) {
 var t159, t160;
-(V[309] = R.d((V[308] + (Math.floor((p0_i / V[306])) * V[17]))));
-(V[310] = (44 + (R.mod(p0_i, V[306]) * V[18])));
-(V[311] = (R.t((R.t((R.t(((V[163] >= f20_X(V[309])) ? 1 : 0)) && R.t(((V[163] < f20_X((V[309] + V[17]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] >= f21_Y(V[310])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] < f21_Y((V[310] + V[18]))) ? 1 : 0)) ? 1 : 0));
-if (R.t(V[311])) {
+(V[311] = R.d((V[310] + (Math.floor((p0_i / V[308])) * V[17]))));
+(V[312] = (44 + (R.mod(p0_i, V[308]) * V[18])));
+(V[313] = (R.t((R.t((R.t(((V[165] >= f20_X(V[311])) ? 1 : 0)) && R.t(((V[165] < f20_X((V[311] + V[17]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] >= f21_Y(V[312])) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] < f21_Y((V[312] + V[18]))) ? 1 : 0)) ? 1 : 0));
+if (R.t(V[313])) {
 f17_ng_col(2960168, 1);
-t159 = G.rect(f20_X((V[309] + 2)), f21_Y(V[310]), ((V[17] - 4) * V[126]), (V[18] * V[126]));
+t159 = G.rect(f20_X((V[311] + 2)), f21_Y(V[312]), ((V[17] - 4) * V[128]), (V[18] * V[128]));
 } else {
 t159 = 0;
 }
 f23_ng_font(1, 7.5, 1);
-f17_ng_col((R.t((R.t((R.eq(p0_i, V[14]) ? 1 : 0)) || R.t(V[311]) ? 1 : 0)) ? V[4] : V[5]), 1);
-f24_ng_txt(p1_name, (V[309] + 12), (V[310] + (V[18] / 2)), 0, 0.3);
+f17_ng_col((R.t((R.t((R.eq(p0_i, V[14]) ? 1 : 0)) || R.t(V[313]) ? 1 : 0)) ? V[4] : V[5]), 1);
+f24_ng_txt(p1_name, (V[311] + 12), (V[312] + (V[18] / 2)), 0, 0.3);
 if (R.t((R.eq(p0_i, V[14]) ? 1 : 0))) {
 f17_ng_col(V[7], 1);
-t160 = G.rect(f20_X((V[309] + 4)), f21_Y((V[310] + ((V[18] / 2) - 1.5))), (3 * V[126]), (3 * V[126]));
+t160 = G.rect(f20_X((V[311] + 4)), f21_Y((V[312] + ((V[18] / 2) - 1.5))), (3 * V[128]), (3 * V[128]));
 } else {
 t160 = 0;
 }
-return (R.t((R.t((R.t(V[311]) && R.t(V[139]) ? 1 : 0)) && R.t(V[138]) ? 1 : 0)) ? (V[16] = p0_i) : 0);
+return (R.t((R.t((R.t(V[313]) && R.t(V[141]) ? 1 : 0)) && R.t(V[140]) ? 1 : 0)) ? (V[16] = p0_i) : 0);
 }
 function f62_ng_preset_name(p0_p) {
-(V[312] = 10006);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[312] = 10108) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[312] = 10109) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[312] = 10110) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[312] = 10111) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[312] = 10112) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[312] = 10113) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[312] = 10114) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[312] = 10115) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[312] = 10116) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[312] = 10117) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[312] = 10118) : 0);
-return V[312];
+(V[314] = 10006);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[314] = 10108) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[314] = 10109) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[314] = 10110) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[314] = 10111) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[314] = 10112) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[314] = 10113) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[314] = 10114) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[314] = 10115) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[314] = 10116) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[314] = 10117) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[314] = 10118) : 0);
+return V[314];
 }
 function f63_ng_pre_menu_end() {
-return (R.t((R.t(V[139]) && R.t(V[138]) ? 1 : 0)) ? (V[15] = 0) : 0);
+return (R.t((R.t(V[141]) && R.t(V[140]) ? 1 : 0)) ? (V[15] = 0) : 0);
 }
 IO = {
-  getSpl: function (n) { n = Math.floor(n); switch (n) { case 0: return V[117]; case 1: return V[118]; } return 0; },
-  setSpl: function (n, v) { n = Math.floor(n); switch (n) { case 0: V[117] = v; break; case 1: V[118] = v; break; } return v; },
-  getSlider: function (n) { switch (Math.floor(n + 0.00001)) { case 1: return V[273]; case 2: return V[274]; case 3: return V[275]; case 4: return V[276]; case 5: return V[277]; case 6: return V[278]; case 7: return V[279]; case 8: return V[280]; case 9: return V[281]; case 10: return V[282]; case 11: return V[283]; case 12: return V[284]; case 13: return V[285]; case 14: return V[286]; case 15: return V[287]; case 16: return V[288]; case 17: return V[289]; case 18: return V[290]; case 19: return V[291]; case 20: return V[292]; case 21: return V[293]; case 22: return V[294]; case 23: return V[295]; case 24: return V[296]; case 25: return V[297]; case 26: return V[298]; case 27: return V[299]; case 28: return V[300]; case 29: return V[301]; case 30: return V[302]; case 31: return V[303]; case 32: return V[304]; case 33: return V[58]; case 34: return V[60]; case 35: return V[62]; case 36: return V[64]; case 37: return V[66]; case 38: return V[68]; case 39: return V[70]; case 40: return V[72]; case 41: return V[74]; case 42: return V[76]; case 43: return V[78]; } return 0; },
-  setSlider: function (n, v) { switch (Math.floor(n + 0.00001)) { case 1: V[273] = v; break; case 2: V[274] = v; break; case 3: V[275] = v; break; case 4: V[276] = v; break; case 5: V[277] = v; break; case 6: V[278] = v; break; case 7: V[279] = v; break; case 8: V[280] = v; break; case 9: V[281] = v; break; case 10: V[282] = v; break; case 11: V[283] = v; break; case 12: V[284] = v; break; case 13: V[285] = v; break; case 14: V[286] = v; break; case 15: V[287] = v; break; case 16: V[288] = v; break; case 17: V[289] = v; break; case 18: V[290] = v; break; case 19: V[291] = v; break; case 20: V[292] = v; break; case 21: V[293] = v; break; case 22: V[294] = v; break; case 23: V[295] = v; break; case 24: V[296] = v; break; case 25: V[297] = v; break; case 26: V[298] = v; break; case 27: V[299] = v; break; case 28: V[300] = v; break; case 29: V[301] = v; break; case 30: V[302] = v; break; case 31: V[303] = v; break; case 32: V[304] = v; break; case 33: V[58] = v; break; case 34: V[60] = v; break; case 35: V[62] = v; break; case 36: V[64] = v; break; case 37: V[66] = v; break; case 38: V[68] = v; break; case 39: V[70] = v; break; case 40: V[72] = v; break; case 41: V[74] = v; break; case 42: V[76] = v; break; case 43: V[78] = v; break; } return v; }
+  getSpl: function (n) { n = Math.floor(n); switch (n) { case 0: return V[119]; case 1: return V[120]; } return 0; },
+  setSpl: function (n, v) { n = Math.floor(n); switch (n) { case 0: V[119] = v; break; case 1: V[120] = v; break; } return v; },
+  getSlider: function (n) { switch (Math.floor(n + 0.00001)) { case 1: return V[275]; case 2: return V[276]; case 3: return V[277]; case 4: return V[278]; case 5: return V[279]; case 6: return V[280]; case 7: return V[281]; case 8: return V[282]; case 9: return V[283]; case 10: return V[284]; case 11: return V[285]; case 12: return V[286]; case 13: return V[287]; case 14: return V[288]; case 15: return V[289]; case 16: return V[290]; case 17: return V[291]; case 18: return V[292]; case 19: return V[293]; case 20: return V[294]; case 21: return V[295]; case 22: return V[296]; case 23: return V[297]; case 24: return V[298]; case 25: return V[299]; case 26: return V[300]; case 27: return V[301]; case 28: return V[302]; case 29: return V[303]; case 30: return V[304]; case 31: return V[305]; case 32: return V[306]; case 33: return V[58]; case 34: return V[60]; case 35: return V[62]; case 36: return V[64]; case 37: return V[66]; case 38: return V[68]; case 39: return V[70]; case 40: return V[72]; case 41: return V[74]; case 42: return V[76]; case 43: return V[78]; } return 0; },
+  setSlider: function (n, v) { switch (Math.floor(n + 0.00001)) { case 1: V[275] = v; break; case 2: V[276] = v; break; case 3: V[277] = v; break; case 4: V[278] = v; break; case 5: V[279] = v; break; case 6: V[280] = v; break; case 7: V[281] = v; break; case 8: V[282] = v; break; case 9: V[283] = v; break; case 10: V[284] = v; break; case 11: V[285] = v; break; case 12: V[286] = v; break; case 13: V[287] = v; break; case 14: V[288] = v; break; case 15: V[289] = v; break; case 16: V[290] = v; break; case 17: V[291] = v; break; case 18: V[292] = v; break; case 19: V[293] = v; break; case 20: V[294] = v; break; case 21: V[295] = v; break; case 22: V[296] = v; break; case 23: V[297] = v; break; case 24: V[298] = v; break; case 25: V[299] = v; break; case 26: V[300] = v; break; case 27: V[301] = v; break; case 28: V[302] = v; break; case 29: V[303] = v; break; case 30: V[304] = v; break; case 31: V[305] = v; break; case 32: V[306] = v; break; case 33: V[58] = v; break; case 34: V[60] = v; break; case 35: V[62] = v; break; case 36: V[64] = v; break; case 37: V[66] = v; break; case 38: V[68] = v; break; case 39: V[70] = v; break; case 40: V[72] = v; break; case 41: V[74] = v; break; case 42: V[76] = v; break; case 43: V[78] = v; break; } return v; }
 };
 var inst = {
   FX: FX,
   init: function () {
-V[317] = 0; V[318] = 0; V[319] = 0;
+V[318] = 0; V[319] = 0; V[320] = 0;
 var t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18;
 (V[0] = 1776152);
 (V[1] = 1249809);
@@ -1718,86 +1718,87 @@ f6_update();
 },
   block: function () {
 var t30, t31, t32, t33, t34, t35;
+(V[87] = R.d((R.t(((V[85] > 0) ? 1 : 0)) ? (V[86] * (4 / V[85])) : V[86])));
 (V[35] = (V[34] = 0));
 for (t30 = 1048576; t30 > 0; t30--) {
-if (!R.t((H.midiRecv() ? (V[85] = H.mo, V[86] = H.m1, V[87] = H.m2, V[88] = H.m3, 1) : 0))) break;
+if (!R.t((H.midiRecv() ? (V[88] = H.mo, V[89] = H.m1, V[90] = H.m2, V[91] = H.m3, 1) : 0))) break;
 if (R.t(((V[35] < V[26]) ? 1 : 0))) {
 t31 = (V[25] + (V[35] * 4)) + 0.00001; t31 = t31 > -1 && t31 < 8388608 ? t31 | 0 : -1;
-(t31 >= 0 && t31 < 65536 ? (M0[t31] = R.min(R.max(V[85], 0), (V[89] - 1))) : MEM.w(t31, R.min(R.max(V[85], 0), (V[89] - 1))));
+(t31 >= 0 && t31 < 65536 ? (M0[t31] = R.min(R.max(V[88], 0), (V[92] - 1))) : MEM.w(t31, R.min(R.max(V[88], 0), (V[92] - 1))));
 t32 = (V[25] + ((V[35] * 4) + 1)) + 0.00001; t32 = t32 > -1 && t32 < 8388608 ? t32 | 0 : -1;
-(t32 >= 0 && t32 < 65536 ? (M0[t32] = V[86]) : MEM.w(t32, V[86]));
+(t32 >= 0 && t32 < 65536 ? (M0[t32] = V[89]) : MEM.w(t32, V[89]));
 t33 = (V[25] + ((V[35] * 4) + 2)) + 0.00001; t33 = t33 > -1 && t33 < 8388608 ? t33 | 0 : -1;
-(t33 >= 0 && t33 < 65536 ? (M0[t33] = V[87]) : MEM.w(t33, V[87]));
+(t33 >= 0 && t33 < 65536 ? (M0[t33] = V[90]) : MEM.w(t33, V[90]));
 t34 = (V[25] + ((V[35] * 4) + 3)) + 0.00001; t34 = t34 > -1 && t34 < 8388608 ? t34 | 0 : -1;
-(t34 >= 0 && t34 < 65536 ? (M0[t34] = V[88]) : MEM.w(t34, V[88]));
+(t34 >= 0 && t34 < 65536 ? (M0[t34] = V[91]) : MEM.w(t34, V[91]));
 t35 = (V[35] = V[35] + 1);
 } else {
 t35 = 0;
 }
 }
-(V[91] = R.and(V[90], 1));
-(V[92] = (R.t(V[91]) || R.t(V[77]) ? 1 : 0));
-(V[95] = R.d((V[93] / (60 * V[94]))));
-(V[97] = (R.t(V[91]) ? V[96] : V[37]));
-(V[37] = R.d((V[97] + (V[89] * V[95]))));
-(V[98] = R.max(1, Math.floor(((((V[75] * (1 - (2 * V[73]))) * V[63]) * (60 / V[93])) * V[94]))));
-(V[99] = 0);
+(V[94] = R.and(V[93], 1));
+(V[95] = (R.t(V[94]) || R.t(V[77]) ? 1 : 0));
+(V[98] = R.d((V[96] / (60 * V[97]))));
+(V[99] = (R.t(V[94]) ? V[87] : V[37]));
+(V[37] = R.d((V[99] + (V[92] * V[98]))));
+(V[100] = R.max(1, Math.floor(((((V[75] * (1 - (2 * V[73]))) * V[63]) * (60 / V[96])) * V[97]))));
+(V[101] = 0);
 },
   // I: input channels (arrays), O: output channels; nin: how many inputs carry signal
   sample: function (I, O, n, nin) {
 var i;
 var t36, t37, t38, t39, t40, t46, t47, t48, t49, t50, t51, t52, t53, t54, t55, t56, t79, t80, t81;
 for (i = 0; i < n; i++) {
-V[117] = (0 < nin ? I[0][i] : 0); V[118] = (1 < nin ? I[1][i] : 0);
+V[119] = (0 < nin ? I[0][i] : 0); V[120] = (1 < nin ? I[1][i] : 0);
 for (t37 = 1048576; t37 > 0; t37--) {
-if (!R.t((R.t(((V[34] < V[35]) ? 1 : 0)) && R.t((((t36 = (V[25] + (V[34] * 4)) + 0.00001, t36 > -1 && t36 < 65536 ? M0[t36 | 0] : MEM.rc(t36)) <= V[99]) ? 1 : 0)) ? 1 : 0))) break;
-(V[86] = (t38 = (V[25] + ((V[34] * 4) + 1)) + 0.00001, t38 > -1 && t38 < 65536 ? M0[t38 | 0] : MEM.rc(t38)));
-(V[87] = (t39 = (V[25] + ((V[34] * 4) + 2)) + 0.00001, t39 > -1 && t39 < 65536 ? M0[t39 | 0] : MEM.rc(t39)));
-if (R.t((R.t((R.eq(R.and(V[86], 240), 176) ? 1 : 0)) && R.t((R.t((R.eq(V[87], 120) ? 1 : 0)) || R.t((R.eq(V[87], 123) ? 1 : 0)) ? 1 : 0)) ? 1 : 0))) {
-(V[100] = 0);
+if (!R.t((R.t(((V[34] < V[35]) ? 1 : 0)) && R.t((((t36 = (V[25] + (V[34] * 4)) + 0.00001, t36 > -1 && t36 < 65536 ? M0[t36 | 0] : MEM.rc(t36)) <= V[101]) ? 1 : 0)) ? 1 : 0))) break;
+(V[89] = (t38 = (V[25] + ((V[34] * 4) + 1)) + 0.00001, t38 > -1 && t38 < 65536 ? M0[t38 | 0] : MEM.rc(t38)));
+(V[90] = (t39 = (V[25] + ((V[34] * 4) + 2)) + 0.00001, t39 > -1 && t39 < 65536 ? M0[t39 | 0] : MEM.rc(t39)));
+if (R.t((R.t((R.eq(R.and(V[89], 240), 176) ? 1 : 0)) && R.t((R.t((R.eq(V[90], 120) ? 1 : 0)) || R.t((R.eq(V[90], 123) ? 1 : 0)) ? 1 : 0)) ? 1 : 0))) {
+(V[102] = 0);
 for (t40 = R.loopCount(8); t40 > 0; t40--) {
-f10_bg_off(V[99], V[100]);
-(V[100] = V[100] + 1);
+f10_bg_off(V[101], V[102]);
+(V[102] = V[102] + 1);
 }
 t46 = 0;
 } else {
 t46 = 0;
 }
-H.midiSend(V[99], V[86], V[87], (t47 = (V[25] + ((V[34] * 4) + 3)) + 0.00001, t47 > -1 && t47 < 65536 ? M0[t47 | 0] : MEM.rc(t47)));
+H.midiSend(V[101], V[89], V[90], (t47 = (V[25] + ((V[34] * 4) + 3)) + 0.00001, t47 > -1 && t47 < 65536 ? M0[t47 | 0] : MEM.rc(t47)));
 (V[34] = V[34] + 1);
 }
-(V[100] = 0);
+(V[102] = 0);
 for (t48 = R.loopCount(8); t48 > 0; t48--) {
-if (R.t((((t49 = (V[31] + V[100]) + 0.00001, t49 > -1 && t49 < 65536 ? M0[t49 | 0] : MEM.rc(t49)) > 0) ? 1 : 0))) {
-t50 = (V[31] + V[100]) + 0.00001; t50 = t50 > -1 && t50 < 8388608 ? t50 | 0 : -1;
+if (R.t((((t49 = (V[31] + V[102]) + 0.00001, t49 > -1 && t49 < 65536 ? M0[t49 | 0] : MEM.rc(t49)) > 0) ? 1 : 0))) {
+t50 = (V[31] + V[102]) + 0.00001; t50 = t50 > -1 && t50 < 8388608 ? t50 | 0 : -1;
 (t50 >= 0 && t50 < 65536 ? (M0[t50] = (t50 >= 0 && t50 < 65536 ? M0[t50] : MEM.g(t50)) - 1) : MEM.w(t50, (t50 >= 0 && t50 < 65536 ? M0[t50] : MEM.g(t50)) - 1));
-t54 = (R.t((R.eq((t51 = (V[31] + V[100]) + 0.00001, t51 > -1 && t51 < 65536 ? M0[t51 | 0] : MEM.rc(t51)), 0) ? 1 : 0)) ? H.midiSend(V[99], R.or(128, (t52 = (V[33] + V[100]) + 0.00001, t52 > -1 && t52 < 65536 ? M0[t52 | 0] : MEM.rc(t52))), (t53 = (V[32] + V[100]) + 0.00001, t53 > -1 && t53 < 65536 ? M0[t53 | 0] : MEM.rc(t53)), 0) : 0);
+t54 = (R.t((R.eq((t51 = (V[31] + V[102]) + 0.00001, t51 > -1 && t51 < 65536 ? M0[t51 | 0] : MEM.rc(t51)), 0) ? 1 : 0)) ? H.midiSend(V[101], R.or(128, (t52 = (V[33] + V[102]) + 0.00001, t52 > -1 && t52 < 65536 ? M0[t52 | 0] : MEM.rc(t52))), (t53 = (V[32] + V[102]) + 0.00001, t53 > -1 && t53 < 65536 ? M0[t53 | 0] : MEM.rc(t53)), 0) : 0);
 } else {
 t54 = 0;
 }
-(V[100] = V[100] + 1);
+(V[102] = V[102] + 1);
 }
-if (R.t((R.t((R.t(V[92]) ? 0 : 1)) && R.t(V[39]) ? 1 : 0))) {
-(V[100] = 0);
+if (R.t((R.t((R.t(V[95]) ? 0 : 1)) && R.t(V[39]) ? 1 : 0))) {
+(V[102] = 0);
 for (t55 = R.loopCount(8); t55 > 0; t55--) {
-f10_bg_off(V[99], V[100]);
-(V[100] = V[100] + 1);
+f10_bg_off(V[101], V[102]);
+(V[102] = V[102] + 1);
 }
 (V[36] = (-1000));
 t56 = (V[38] = (-1));
 } else {
 t56 = 0;
 }
-(V[39] = V[92]);
-if (R.t(V[92])) {
-(V[101] = R.d((V[97] + (V[99] * V[95]))));
-if (R.t(((V[101] >= 0) ? 1 : 0))) {
-(V[102] = R.d((V[101] / V[63])));
-(V[103] = Math.floor(((V[102] / 2) + 0.000001)));
-(V[104] = R.d(((V[103] * 2) + (R.t((((((V[102] / 2) - V[103]) + 0.000001) >= (0.5 + V[73])) ? 1 : 0)) ? 1 : 0))));
-if (R.t((R.eq(V[104], V[36]) ? 0 : 1))) {
-(R.t((R.t(((V[36] > (-1000)) ? 1 : 0)) || R.t((((V[102] - (R.t(R.and(V[104], 1)) ? (((2 * V[103]) + 1) + (2 * V[73])) : (2 * V[103]))) < 0.004) ? 1 : 0)) ? 1 : 0)) ? f11_bg_step(V[99], V[104]) : 0);
-t79 = (V[36] = V[104]);
+(V[39] = V[95]);
+if (R.t(V[95])) {
+(V[103] = R.d((V[99] + (V[101] * V[98]))));
+if (R.t(((V[103] >= 0) ? 1 : 0))) {
+(V[104] = R.d((V[103] / V[63])));
+(V[105] = Math.floor(((V[104] / 2) + 0.000001)));
+(V[106] = R.d(((V[105] * 2) + (R.t((((((V[104] / 2) - V[105]) + 0.000001) >= (0.5 + V[73])) ? 1 : 0)) ? 1 : 0))));
+if (R.t((R.eq(V[106], V[36]) ? 0 : 1))) {
+(R.t((R.t(((V[36] > (-1000)) ? 1 : 0)) || R.t((((V[104] - (R.t(R.and(V[106], 1)) ? (((2 * V[105]) + 1) + (2 * V[73])) : (2 * V[105]))) < 0.004) ? 1 : 0)) ? 1 : 0)) ? f11_bg_step(V[101], V[106]) : 0);
+t79 = (V[36] = V[106]);
 } else {
 t79 = 0;
 }
@@ -1809,54 +1810,54 @@ t81 = t80;
 } else {
 t81 = 0;
 }
-(V[99] = V[99] + 1);
-(V[117] = V[117]);
-(V[118] = V[118]);
-O[0][i] = V[117]; O[1][i] = V[118];
+(V[101] = V[101] + 1);
+(V[119] = V[119]);
+(V[120] = V[120]);
+O[0][i] = V[119]; O[1][i] = V[120];
 }
 },
   gfx: function () {
 var t90, t95, t96, t97, t98, t99, t100, t116, t117, t118, t119, t120, t121, t122, t123;
 f15_ng_knobs_begin(10014, 10015, 480, 120, 2, 1);
-f31_ng_plot((V[169] + 58), (V[170] + 4), (V[171] - 62), (V[172] - 14));
-(V[181] = R.d((V[179] / 16)));
-(V[182] = R.d((V[180] / 8)));
+f31_ng_plot((V[171] + 58), (V[172] + 4), (V[173] - 62), (V[174] - 14));
+(V[183] = R.d((V[181] / 16)));
+(V[184] = R.d((V[182] / 8)));
 f23_ng_font(4, 7, 0);
-(V[183] = 0);
+(V[185] = 0);
 for (t90 = R.loopCount(8); t90 > 0; t90--) {
-(V[184] = R.d((V[178] + (V[183] * V[182]))));
-S.cpy(90009, (R.t((R.eq(V[183], 0) ? 1 : 0)) ? 10016 : (R.t((R.eq(V[183], 1) ? 1 : 0)) ? 10017 : (R.t((R.eq(V[183], 2) ? 1 : 0)) ? 10018 : (R.t((R.eq(V[183], 3) ? 1 : 0)) ? 10019 : (R.t((R.eq(V[183], 4) ? 1 : 0)) ? 10020 : (R.t((R.eq(V[183], 5) ? 1 : 0)) ? 10021 : (R.t((R.eq(V[183], 6) ? 1 : 0)) ? 10022 : 10023))))))));
-(V[185] = ((IO.getSlider((25 + V[183])) >= 0.5) ? 1 : 0));
-f17_ng_col((R.t(V[185]) ? V[4] : V[5]), 1);
-f32_ng_ptxt(90009, (V[177] - (6 * V[126])), (V[184] + (V[182] / 2)), 2);
-(R.t(V[185]) ? G.rect((V[177] - (54 * V[126])), (V[184] + ((V[182] / 2) - (2 * V[126]))), (4 * V[126]), (4 * V[126])) : 0);
-(R.t((R.t((R.t((R.t((R.t(V[136]) && R.t(((V[163] >= (V[177] - (56 * V[126]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[163] < (V[177] - (2 * V[126]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] >= V[184]) ? 1 : 0)) ? 1 : 0)) && R.t(((V[164] < (V[184] + V[182])) ? 1 : 0)) ? 1 : 0)) ? (R.t(f33_ng_slider_set((25 + V[183]), (R.t(V[185]) ? 0 : 1))) ? f6_update() : 0) : 0);
-(V[190] = (t95 = (V[45] + V[183]) + 0.00001, t95 > -1 && t95 < 65536 ? M0[t95 | 0] : MEM.rc(t95)));
-(V[191] = R.d((R.t(((V[38] >= 0) ? 1 : 0)) ? (V[38] - (Math.floor((V[38] / V[190])) * V[190])) : (-1))));
-(V[192] = 0);
+(V[186] = R.d((V[180] + (V[185] * V[184]))));
+S.cpy(90009, (R.t((R.eq(V[185], 0) ? 1 : 0)) ? 10016 : (R.t((R.eq(V[185], 1) ? 1 : 0)) ? 10017 : (R.t((R.eq(V[185], 2) ? 1 : 0)) ? 10018 : (R.t((R.eq(V[185], 3) ? 1 : 0)) ? 10019 : (R.t((R.eq(V[185], 4) ? 1 : 0)) ? 10020 : (R.t((R.eq(V[185], 5) ? 1 : 0)) ? 10021 : (R.t((R.eq(V[185], 6) ? 1 : 0)) ? 10022 : 10023))))))));
+(V[187] = ((IO.getSlider((25 + V[185])) >= 0.5) ? 1 : 0));
+f17_ng_col((R.t(V[187]) ? V[4] : V[5]), 1);
+f32_ng_ptxt(90009, (V[179] - (6 * V[128])), (V[186] + (V[184] / 2)), 2);
+(R.t(V[187]) ? G.rect((V[179] - (54 * V[128])), (V[186] + ((V[184] / 2) - (2 * V[128]))), (4 * V[128]), (4 * V[128])) : 0);
+(R.t((R.t((R.t((R.t((R.t(V[138]) && R.t(((V[165] >= (V[179] - (56 * V[128]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[165] < (V[179] - (2 * V[128]))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] >= V[186]) ? 1 : 0)) ? 1 : 0)) && R.t(((V[166] < (V[186] + V[184])) ? 1 : 0)) ? 1 : 0)) ? (R.t(f33_ng_slider_set((25 + V[185]), (R.t(V[187]) ? 0 : 1))) ? f6_update() : 0) : 0);
+(V[192] = (t95 = (V[45] + V[185]) + 0.00001, t95 > -1 && t95 < 65536 ? M0[t95 | 0] : MEM.rc(t95)));
+(V[193] = R.d((R.t(((V[38] >= 0) ? 1 : 0)) ? (V[38] - (Math.floor((V[38] / V[192])) * V[192])) : (-1))));
+(V[194] = 0);
 for (t96 = R.loopCount(16); t96 > 0; t96--) {
-(V[193] = R.d(((V[183] * 16) + V[192])));
-(V[194] = (R.t(((V[65] > 0) ? 1 : 0)) ? (t97 = (V[30] + V[193]) + 0.00001, t97 > -1 && t97 < 65536 ? M0[t97 | 0] : MEM.rc(t97)) : (t98 = (V[28] + V[193]) + 0.00001, t98 > -1 && t98 < 65536 ? M0[t98 | 0] : MEM.rc(t98))));
-(V[195] = R.d(((V[177] + (V[192] * V[181])) + V[126])));
-(R.t(((V[192] >= V[190]) ? 1 : 0)) ? f17_ng_col(V[0], 0.4) : (R.t(V[194]) ? f17_ng_col(V[7], (0.25 + (0.75 * ((t99 = (V[29] + V[193]) + 0.00001, t99 > -1 && t99 < 65536 ? M0[t99 | 0] : MEM.rc(t99)) / 127)))) : f17_ng_col(V[0], 1)));
-G.rect(V[195], (V[184] + V[126]), (V[181] - (2 * V[126])), (V[182] - (2 * V[126])));
-if (R.t((R.eq(V[192], V[191]) ? 1 : 0))) {
+(V[195] = R.d(((V[185] * 16) + V[194])));
+(V[196] = (R.t(((V[65] > 0) ? 1 : 0)) ? (t97 = (V[30] + V[195]) + 0.00001, t97 > -1 && t97 < 65536 ? M0[t97 | 0] : MEM.rc(t97)) : (t98 = (V[28] + V[195]) + 0.00001, t98 > -1 && t98 < 65536 ? M0[t98 | 0] : MEM.rc(t98))));
+(V[197] = R.d(((V[179] + (V[194] * V[183])) + V[128])));
+(R.t(((V[194] >= V[192]) ? 1 : 0)) ? f17_ng_col(V[0], 0.4) : (R.t(V[196]) ? f17_ng_col(V[7], (0.25 + (0.75 * ((t99 = (V[29] + V[195]) + 0.00001, t99 > -1 && t99 < 65536 ? M0[t99 | 0] : MEM.rc(t99)) / 127)))) : f17_ng_col(V[0], 1)));
+G.rect(V[197], (V[186] + V[128]), (V[183] - (2 * V[128])), (V[184] - (2 * V[128])));
+if (R.t((R.eq(V[194], V[193]) ? 1 : 0))) {
 f17_ng_col(V[4], 1);
-t100 = G.rect(V[195], (V[184] + V[126]), (V[181] - (2 * V[126])), (V[182] - (2 * V[126])), 0);
+t100 = G.rect(V[197], (V[186] + V[128]), (V[183] - (2 * V[128])), (V[184] - (2 * V[128])), 0);
 } else {
 t100 = 0;
 }
-(V[192] = V[192] + 1);
+(V[194] = V[194] + 1);
 }
-(V[183] = V[183] + 1);
+(V[185] = V[185] + 1);
 }
 f23_ng_font(1, 7, 1);
 f17_ng_col(V[5], 1);
 S.cpy(90010, (R.t((R.eq(V[59], 0) ? 1 : 0)) ? 10024 : (R.t((R.eq(V[59], 1) ? 1 : 0)) ? 10025 : (R.t((R.eq(V[59], 2) ? 1 : 0)) ? 10026 : (R.t((R.eq(V[59], 3) ? 1 : 0)) ? 10027 : 10028)))));
-S.sprintf(90011, 10029, 90010, V[61], (V[79] + 1), (R.t(V[77]) ? 10030 : (R.t(R.and(V[90], 1)) ? 10031 : 10032)));
-f24_ng_txt(90011, (V[169] + (V[171] / 2)), (V[170] + (V[172] - 3)), 1, 1);
-(V[204] = R.d(f36_ng_tabs(10033, V[204])));
-if (R.t((R.eq(V[204], 0) ? 1 : 0))) {
+S.sprintf(90011, 10029, 90010, V[61], (V[79] + 1), (R.t(V[77]) ? 10030 : (R.t(R.and(V[93], 1)) ? 10031 : 10032)));
+f24_ng_txt(90011, (V[171] + (V[173] / 2)), (V[172] + (V[174] - 3)), 1, 1);
+(V[206] = R.d(f36_ng_tabs(10033, V[206])));
+if (R.t((R.eq(V[206], 0) ? 1 : 0))) {
 f37_ng_row(6);
 (R.t(f38_ng_select_ctl(33, 10034, 10035, 0)) ? f6_update() : 0);
 S.sprintf(90014, 10036, V[60]);
@@ -1877,28 +1878,28 @@ S.sprintf(90019, 10040, V[74]);
 (R.t(f38_ng_select_ctl(42, 10049, 10050, 0)) ? f6_update() : 0);
 t123 = (R.t(f38_ng_select_ctl(43, 10051, 10052, 0)) ? f6_update() : 0);
 } else {
-(V[251] = (R.t((R.eq(V[204], 1) ? 1 : 0)) ? 0 : (R.t((R.eq(V[204], 2) ? 1 : 0)) ? 8 : (R.t((R.eq(V[204], 3) ? 1 : 0)) ? 16 : 24))));
-(V[252] = 0);
+(V[253] = (R.t((R.eq(V[206], 1) ? 1 : 0)) ? 0 : (R.t((R.eq(V[206], 2) ? 1 : 0)) ? 8 : (R.t((R.eq(V[206], 3) ? 1 : 0)) ? 16 : 24))));
+(V[254] = 0);
 for (t116 = R.loopCount(2); t116 > 0; t116--) {
 f37_ng_row(4);
 for (t117 = R.loopCount(4); t117 > 0; t117--) {
-(V[252] = V[252] + 1);
-S.cpy(90020, (R.t((R.eq(V[252], 1) ? 1 : 0)) ? 10016 : (R.t((R.eq(V[252], 2) ? 1 : 0)) ? 10017 : (R.t((R.eq(V[252], 3) ? 1 : 0)) ? 10018 : (R.t((R.eq(V[252], 4) ? 1 : 0)) ? 10019 : (R.t((R.eq(V[252], 5) ? 1 : 0)) ? 10020 : (R.t((R.eq(V[252], 6) ? 1 : 0)) ? 10021 : (R.t((R.eq(V[252], 7) ? 1 : 0)) ? 10022 : 10023))))))));
-if (R.t((R.eq(V[204], 4) ? 1 : 0))) {
-t122 = (R.t(f38_ng_select_ctl((V[251] + V[252]), 90020, 10053, 0)) ? f6_update() : 0);
+(V[254] = V[254] + 1);
+S.cpy(90020, (R.t((R.eq(V[254], 1) ? 1 : 0)) ? 10016 : (R.t((R.eq(V[254], 2) ? 1 : 0)) ? 10017 : (R.t((R.eq(V[254], 3) ? 1 : 0)) ? 10018 : (R.t((R.eq(V[254], 4) ? 1 : 0)) ? 10019 : (R.t((R.eq(V[254], 5) ? 1 : 0)) ? 10020 : (R.t((R.eq(V[254], 6) ? 1 : 0)) ? 10021 : (R.t((R.eq(V[254], 7) ? 1 : 0)) ? 10022 : 10023))))))));
+if (R.t((R.eq(V[206], 4) ? 1 : 0))) {
+t122 = (R.t(f38_ng_select_ctl((V[253] + V[254]), 90020, 10053, 0)) ? f6_update() : 0);
 } else {
-if (R.t((R.eq(V[204], 3) ? 1 : 0))) {
-(V[253] = R.mod(IO.getSlider((V[251] + V[252])), 12));
-S.cpy(90021, (R.t((R.eq(V[253], 0) ? 1 : 0)) ? 10054 : (R.t((R.eq(V[253], 1) ? 1 : 0)) ? 10055 : (R.t((R.eq(V[253], 2) ? 1 : 0)) ? 10056 : (R.t((R.eq(V[253], 3) ? 1 : 0)) ? 10057 : (R.t((R.eq(V[253], 4) ? 1 : 0)) ? 10058 : (R.t((R.eq(V[253], 5) ? 1 : 0)) ? 10059 : (R.t((R.eq(V[253], 6) ? 1 : 0)) ? 10060 : (R.t((R.eq(V[253], 7) ? 1 : 0)) ? 10061 : (R.t((R.eq(V[253], 8) ? 1 : 0)) ? 10062 : (R.t((R.eq(V[253], 9) ? 1 : 0)) ? 10010 : (R.t((R.eq(V[253], 10) ? 1 : 0)) ? 10063 : 10011))))))))))));
-S.sprintf(90022, 10064, 90021, (Math.floor((IO.getSlider((V[251] + V[252])) / 12)) - 1));
-t121 = (R.t(f40_ng_knob_ctl((V[251] + V[252]), 90020, 90022, 0, 127, (t118 = (V[48] + (V[252] - 1)) + 0.00001, t118 > -1 && t118 < 65536 ? M0[t118 | 0] : MEM.rc(t118)), 1, 0)) ? f6_update() : 0);
+if (R.t((R.eq(V[206], 3) ? 1 : 0))) {
+(V[255] = R.mod(IO.getSlider((V[253] + V[254])), 12));
+S.cpy(90021, (R.t((R.eq(V[255], 0) ? 1 : 0)) ? 10054 : (R.t((R.eq(V[255], 1) ? 1 : 0)) ? 10055 : (R.t((R.eq(V[255], 2) ? 1 : 0)) ? 10056 : (R.t((R.eq(V[255], 3) ? 1 : 0)) ? 10057 : (R.t((R.eq(V[255], 4) ? 1 : 0)) ? 10058 : (R.t((R.eq(V[255], 5) ? 1 : 0)) ? 10059 : (R.t((R.eq(V[255], 6) ? 1 : 0)) ? 10060 : (R.t((R.eq(V[255], 7) ? 1 : 0)) ? 10061 : (R.t((R.eq(V[255], 8) ? 1 : 0)) ? 10062 : (R.t((R.eq(V[255], 9) ? 1 : 0)) ? 10010 : (R.t((R.eq(V[255], 10) ? 1 : 0)) ? 10063 : 10011))))))))))));
+S.sprintf(90022, 10064, 90021, (Math.floor((IO.getSlider((V[253] + V[254])) / 12)) - 1));
+t121 = (R.t(f40_ng_knob_ctl((V[253] + V[254]), 90020, 90022, 0, 127, (t118 = (V[48] + (V[254] - 1)) + 0.00001, t118 > -1 && t118 < 65536 ? M0[t118 | 0] : MEM.rc(t118)), 1, 0)) ? f6_update() : 0);
 } else {
-if (R.t((R.eq(V[204], 2) ? 1 : 0))) {
-S.sprintf(90022, 10036, IO.getSlider((V[251] + V[252])));
-t120 = (R.t(f40_ng_knob_ctl((V[251] + V[252]), 90020, 90022, 1, 16, 16, 1, 0)) ? f6_update() : 0);
+if (R.t((R.eq(V[206], 2) ? 1 : 0))) {
+S.sprintf(90022, 10036, IO.getSlider((V[253] + V[254])));
+t120 = (R.t(f40_ng_knob_ctl((V[253] + V[254]), 90020, 90022, 1, 16, 16, 1, 0)) ? f6_update() : 0);
 } else {
-S.sprintf(90022, 10040, IO.getSlider((V[251] + V[252])));
-t120 = (R.t(f40_ng_knob_ctl((V[251] + V[252]), 90020, 90022, 0, 100, (t119 = (V[47] + (V[252] - 1)) + 0.00001, t119 > -1 && t119 < 65536 ? M0[t119 | 0] : MEM.rc(t119)), 1, 0)) ? f6_update() : 0);
+S.sprintf(90022, 10040, IO.getSlider((V[253] + V[254])));
+t120 = (R.t(f40_ng_knob_ctl((V[253] + V[254]), 90020, 90022, 0, 100, (t119 = (V[47] + (V[254] - 1)) + 0.00001, t119 > -1 && t119 < 65536 ? M0[t119 | 0] : MEM.rc(t119)), 1, 0)) ? f6_update() : 0);
 }
 t121 = t120;
 }
@@ -1914,17 +1915,17 @@ f45_ng_presets();
   serialize: function () {
 },
   getSlider: IO.getSlider, setSlider: IO.setSlider,
-  setHost: function (k, v) { switch (k) { case "srate": V[94] = v; break; case "samplesblock": V[89] = v; break; case "num_ch": V[313] = v; break; case "tempo": V[93] = v; break; case "play_state": V[90] = v; break; case "play_position": V[314] = v; break; case "beat_position": V[96] = v; break; case "ts_num": V[315] = v; break; case "ts_denom": V[316] = v; break; case "pdc_delay": V[317] = v; break; case "pdc_bot_ch": V[318] = v; break; case "pdc_top_ch": V[319] = v; break; case "trigger": V[321] = v; break; case "ext_noinit": V[24] = v; break; } },
-  getHost: function (k) { switch (k) { case "srate": return V[94]; case "samplesblock": return V[89]; case "num_ch": return V[313]; case "tempo": return V[93]; case "play_state": return V[90]; case "play_position": return V[314]; case "beat_position": return V[96]; case "ts_num": return V[315]; case "ts_denom": return V[316]; case "pdc_delay": return V[317]; case "pdc_bot_ch": return V[318]; case "pdc_top_ch": return V[319]; case "trigger": return V[321]; case "ext_noinit": return V[24]; } return 0; },
-  setGfx: function (k, v) { switch (k) { case "gfx_r": V[129] = v; break; case "gfx_g": V[130] = v; break; case "gfx_b": V[131] = v; break; case "gfx_a": V[132] = v; break; case "gfx_x": V[159] = v; break; case "gfx_y": V[160] = v; break; case "gfx_w": V[124] = v; break; case "gfx_h": V[125] = v; break; case "gfx_texth": V[152] = v; break; case "gfx_ext_retina": V[49] = v; break; case "gfx_mode": V[326] = v; break; case "gfx_clear": V[327] = v; break; case "mouse_x": V[163] = v; break; case "mouse_y": V[164] = v; break; case "mouse_cap": V[133] = v; break; case "mouse_wheel": V[140] = v; break; } },
-  getGfx: function (k) { switch (k) { case "gfx_r": return V[129]; case "gfx_g": return V[130]; case "gfx_b": return V[131]; case "gfx_a": return V[132]; case "gfx_x": return V[159]; case "gfx_y": return V[160]; case "gfx_w": return V[124]; case "gfx_h": return V[125]; case "gfx_texth": return V[152]; case "gfx_ext_retina": return V[49]; case "gfx_mode": return V[326]; case "gfx_clear": return V[327]; case "mouse_x": return V[163]; case "mouse_y": return V[164]; case "mouse_cap": return V[133]; case "mouse_wheel": return V[140]; } return 0; },
+  setHost: function (k, v) { switch (k) { case "srate": V[97] = v; break; case "samplesblock": V[92] = v; break; case "num_ch": V[315] = v; break; case "tempo": V[96] = v; break; case "play_state": V[93] = v; break; case "play_position": V[316] = v; break; case "beat_position": V[86] = v; break; case "ts_num": V[317] = v; break; case "ts_denom": V[85] = v; break; case "pdc_delay": V[318] = v; break; case "pdc_bot_ch": V[319] = v; break; case "pdc_top_ch": V[320] = v; break; case "trigger": V[322] = v; break; case "ext_noinit": V[24] = v; break; } },
+  getHost: function (k) { switch (k) { case "srate": return V[97]; case "samplesblock": return V[92]; case "num_ch": return V[315]; case "tempo": return V[96]; case "play_state": return V[93]; case "play_position": return V[316]; case "beat_position": return V[86]; case "ts_num": return V[317]; case "ts_denom": return V[85]; case "pdc_delay": return V[318]; case "pdc_bot_ch": return V[319]; case "pdc_top_ch": return V[320]; case "trigger": return V[322]; case "ext_noinit": return V[24]; } return 0; },
+  setGfx: function (k, v) { switch (k) { case "gfx_r": V[131] = v; break; case "gfx_g": V[132] = v; break; case "gfx_b": V[133] = v; break; case "gfx_a": V[134] = v; break; case "gfx_x": V[161] = v; break; case "gfx_y": V[162] = v; break; case "gfx_w": V[126] = v; break; case "gfx_h": V[127] = v; break; case "gfx_texth": V[154] = v; break; case "gfx_ext_retina": V[49] = v; break; case "gfx_mode": V[327] = v; break; case "gfx_clear": V[328] = v; break; case "mouse_x": V[165] = v; break; case "mouse_y": V[166] = v; break; case "mouse_cap": V[135] = v; break; case "mouse_wheel": V[142] = v; break; } },
+  getGfx: function (k) { switch (k) { case "gfx_r": return V[131]; case "gfx_g": return V[132]; case "gfx_b": return V[133]; case "gfx_a": return V[134]; case "gfx_x": return V[161]; case "gfx_y": return V[162]; case "gfx_w": return V[126]; case "gfx_h": return V[127]; case "gfx_texth": return V[154]; case "gfx_ext_retina": return V[49]; case "gfx_mode": return V[327]; case "gfx_clear": return V[328]; case "mouse_x": return V[165]; case "mouse_y": return V[166]; case "mouse_cap": return V[135]; case "mouse_wheel": return V[142]; } return 0; },
   getLive: function (out) { out[0] = V[38]; out[1] = V[40]; return out; },
   setLive: function (a) { V[38] = a[0]; V[40] = a[1]; },
   mem: MEM, str: S,
   getVar: function (name) { var k = FX.vars.indexOf(String(name).toLowerCase()); return k < 0 ? 0 : V[k]; },
   setVar: function (name, v) { var k = FX.vars.indexOf(String(name).toLowerCase()); if (k >= 0) V[k] = v; }
 };
-if (G.bind) G.bind(V, {"gfx_r":129,"gfx_g":130,"gfx_b":131,"gfx_a":132,"gfx_x":159,"gfx_y":160,"gfx_w":124,"gfx_h":125,"gfx_texth":152,"gfx_ext_retina":49,"gfx_mode":326,"gfx_clear":327,"mouse_x":163,"mouse_y":164,"mouse_cap":133,"mouse_wheel":140}, S);
+if (G.bind) G.bind(V, {"gfx_r":131,"gfx_g":132,"gfx_b":133,"gfx_a":134,"gfx_x":161,"gfx_y":162,"gfx_w":126,"gfx_h":127,"gfx_texth":154,"gfx_ext_retina":49,"gfx_mode":327,"gfx_clear":328,"mouse_x":165,"mouse_y":166,"mouse_cap":135,"mouse_wheel":142}, S);
 return inst;
 };
 (g.NULLFX || (g.NULLFX = {}))[FX.id] = FX;

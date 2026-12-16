@@ -254,11 +254,14 @@ out_pin:Right
   update();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   sync ? (
     bpm = tempo > 0 ? tempo : 120;
     phase_inc = 6.28318530717958 * (bpm / 60 / sync_beats) / srate;
     play_state & 1 ? (
-      ph_b = beat_position / sync_beats;
+      ph_b = qn_pos / sync_beats;
       phase = 6.28318530717958 * (ph_b - floor(ph_b));
     );
     tr_edges();

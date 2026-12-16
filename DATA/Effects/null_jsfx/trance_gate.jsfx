@@ -177,6 +177,9 @@ out_pin:Right
   mb_last = -0.5;
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   bpm = tempo > 0 ? tempo : 120;
   free_mode ? (
     step_inc = free_rate / srate;
@@ -184,7 +187,7 @@ out_pin:Right
     step_inc = bpm / 60 * steps_per_beat / srate;
     // lock to the host grid while playing
     play_state & 1 ? (
-      step_pos = beat_position * steps_per_beat;
+      step_pos = qn_pos * steps_per_beat;
       rnd_pos = step_pos;
     );
   );

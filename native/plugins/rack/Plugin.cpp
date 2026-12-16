@@ -238,8 +238,7 @@ protected:
         if (tp.playing)
         {
             if (tp.bbt.valid && tp.bbt.ticksPerBeat > 0.0)
-                t.beat = (tp.bbt.bar - 1) * double(tp.bbt.beatsPerBar) + (tp.bbt.beat - 1) +
-                         tp.bbt.tick / tp.bbt.ticksPerBeat;
+                t.beat = nullQuarterPosition(tp.bbt);
             else
                 t.beat = double(tp.frame) / getSampleRate() * t.tempo / 60.0;
         }

@@ -183,13 +183,16 @@ out_pin:Right
   update();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   // the first block sets the pedal without a glide
   ps_first ? ( ps = pedal; ps_first = 0; );
   bpm = tempo > 0 ? tempo : 120;
   sync > 0 ? (
     lfo_i = bpm / 60 / bpc / srate;
     // lock to the host grid while playing
-    play_state & 1 ? lfo_p = beat_position / bpc - floor(beat_position / bpc);
+    play_state & 1 ? lfo_p = qn_pos / bpc - floor(qn_pos / bpc);
   ) : (
     lfo_i = rate / srate;
   );

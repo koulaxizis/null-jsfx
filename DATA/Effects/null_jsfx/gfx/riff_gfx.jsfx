@@ -526,6 +526,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   spb = srate * 60 / max(tempo, 1);
   sb = rate == 0 ? 0.5 : rate == 1 ? 0.25 : rate == 2 ? 0.125 : rate == 3 ? 1 / 3 : rate == 4 ? 1 / 6 : 1 / 12;
   sl = sb * spb;
@@ -535,7 +538,7 @@ out_pin:Right
   play && !was_play ? last_k = -1000000000;
   was_play = play;
   play ? (
-    b0 = beat_position;
+    b0 = qn_pos;
     nk = ceil(b0 / sb - 0.000001);
     nk == last_k ? nk += 1;
     nst = bpos + (nk * sb - b0) * spb;

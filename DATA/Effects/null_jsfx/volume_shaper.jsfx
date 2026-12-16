@@ -149,10 +149,13 @@ out_pin:Right
   os_end = 1 - os_x <= 0.05 ? os_x : 1;
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   bpm = tempo > 0 ? tempo : 120;
   inc = bpm / 60 / cyc / srate;
   // lock to the host grid while playing
-  play_state & 1 ? pos = beat_position / cyc - floor(beat_position / cyc);
+  play_state & 1 ? pos = qn_pos / cyc - floor(qn_pos / cyc);
   // MIDI: every message passes through; the note-ons are queued for Trigger MIDI
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

@@ -1,0 +1,49 @@
+--- a/distrho/src/DistrhoPluginCLAP.cpp
++++ b/distrho/src/DistrhoPluginCLAP.cpp
+@@ -924,7 +924,24 @@
+ 
+             if ((transport->flags & (CLAP_TRANSPORT_HAS_BEATS_TIMELINE|CLAP_TRANSPORT_HAS_TIME_SIGNATURE)) == (CLAP_TRANSPORT_HAS_BEATS_TIMELINE|CLAP_TRANSPORT_HAS_TIME_SIGNATURE))
+             {
+-                if (transport->song_pos_beats >= 0)
++                // NULL JSFX: CLAP counts song_pos_beats in quarter notes, and bar/beat/tick count the
++                // time signature's beats, as in VST3 and LV2: in 9/8 a beat is an eighth note. In x/4
++                // the quarter is the beat, and the values stay as they were.
++                if (transport->song_pos_beats >= 0 && transport->tsig_denom > 0 && transport->tsig_denom != 4)
++                {
++                    const int64_t clapPos  = transport->song_pos_beats;
++                    const double  quarters = static_cast<double>(clapPos >> 31) +
++                                             static_cast<double>(clapPos & 0x7fffffff) / CLAP_BEATTIME_FACTOR;
++                    const double  beats    = quarters * transport->tsig_denom / 4.0;
++                    const double  bars     = std::floor(beats / transport->tsig_num);
++                    const double  inBar    = beats - bars * transport->tsig_num;
++                    const double  whole    = std::floor(inBar);
++
++                    fTimePosition.bbt.bar  = static_cast<int32_t>(bars) + 1;
++                    fTimePosition.bbt.beat = static_cast<int32_t>(whole) + 1;
++                    fTimePosition.bbt.tick = (inBar - whole) * fTimePosition.bbt.ticksPerBeat;
++                }
++                else if (transport->song_pos_beats >= 0)
+                 {
+                     const int64_t clapPos   = std::abs(transport->song_pos_beats);
+                     const int64_t clapBeats = clapPos >> 31;
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -1421,13 +1421,16 @@
+ 
+             if ((ctx->state & (V3_PROCESS_CTX_PROJECT_TIME_VALID|V3_PROCESS_CTX_TIME_SIG_VALID)) == (V3_PROCESS_CTX_PROJECT_TIME_VALID|V3_PROCESS_CTX_TIME_SIG_VALID))
+             {
++                // NULL JSFX: a bar holds numerator * 4 / denominator quarter notes, 4.5 in 9/8 and 3.5
++                // in 7/8; as an int it was cut to 4 and 3, and bar and beat ran at the wrong pace.
++                // The same values as before wherever the bar holds a whole number of quarters.
+                 const double ppqPos    = std::abs(ctx->project_time_quarters);
+-                const int    ppqPerBar = ctx->time_sig_numerator * 4 / ctx->time_sig_denom;
++                const double ppqPerBar = ctx->time_sig_numerator * 4.0 / ctx->time_sig_denom;
+                 const double barBeats  = (std::fmod(ppqPos, ppqPerBar) / ppqPerBar) * ctx->time_sig_numerator;
+                 const double rest      =  std::fmod(barBeats, 1.0);
+ 
+                 fTimePosition.bbt.valid       = true;
+-                fTimePosition.bbt.bar         = static_cast<int32_t>(ppqPos) / ppqPerBar + 1;
++                fTimePosition.bbt.bar         = static_cast<int32_t>(ppqPos / ppqPerBar) + 1;
+                 fTimePosition.bbt.beat        = static_cast<int32_t>(barBeats - rest) + 1;
+                 fTimePosition.bbt.tick        = rest * fTimePosition.bbt.ticksPerBeat;
+                 fTimePosition.bbt.beatsPerBar = ctx->time_sig_numerator;

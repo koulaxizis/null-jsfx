@@ -73,11 +73,14 @@ out_pin:Right
   dim = slider9 >= 0.5;
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   sync > 0 ? (
     bpm = tempo > 0 ? tempo : 120;
     phase_inc = 6.28318530717958 * bpm / 60 / cyc / srate;
     // lock to the host grid while playing
-    play_state & 1 ? phase = 6.28318530717958 * (beat_position / cyc - floor(beat_position / cyc));
+    play_state & 1 ? phase = 6.28318530717958 * (qn_pos / cyc - floor(qn_pos / cyc));
   );
 
 @sample
