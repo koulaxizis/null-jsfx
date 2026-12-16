@@ -1455,7 +1455,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 86095
+   "bytes": 87145
   },
   {
    "id": "formant_filter",
@@ -2423,7 +2423,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 119524
+   "bytes": 124125
   },
   {
    "id": "string_ensemble",

@@ -7,7 +7,7 @@ Header (first lines of every file, in this order):
     author: Christos Koulaxizis
     tags: <lowercase keywords>
     //category: One Slider | Essentials | Advanced | Instruments | MIDI | Assisted
-    //NULL JSFX v4.3 • https://nulljsfx.tech • MIT License
+    //NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
 followed by a blank line, the sliders, a blank line and the four pins
 (in_pin:Left, in_pin:Right, out_pin:Left, out_pin:Right); sidechain plugins add
@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 AUTHOR = "author: Christos Koulaxizis"
-FOOTER = "//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License"
+FOOTER = "//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License"
 CATEGORIES = ("One Slider", "Essentials", "Advanced", "Instruments", "MIDI", "Assisted")
 PINS = ["in_pin:Left", "in_pin:Right", "out_pin:Left", "out_pin:Right"]
 SIDECHAIN_PINS = ["in_pin:Left", "in_pin:Right", "in_pin:Sidechain Left", "in_pin:Sidechain Right",
@@ -72,7 +72,7 @@ pdc_delay pdc_bot_ch pdc_top_ch ext_noinit ext_tail_size ext_nodenorm slider_aut
 gfx_r gfx_g gfx_b gfx_a gfx_x gfx_y gfx_w gfx_h gfx_texth gfx_set gfx_rect gfx_line gfx_lineto gfx_circle gfx_arc
 gfx_drawstr gfx_drawnumber gfx_measurestr gfx_setfont gfx_roundrect gfx_triangle gfx_getchar gfx_clienttoscreen
 mouse_x mouse_y mouse_cap mouse_wheel gfx_ext_retina time_precise sprintf strcpy strlen strcpy_substr
-midirecv midisend str_getchar str_setchar strcat
+midirecv midisend str_getchar str_setchar str_setlen strcat stricmp gfx_getdropfile
 """.split())
 
 

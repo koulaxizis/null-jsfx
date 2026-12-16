@@ -21,7 +21,10 @@
 #   9. tests/monitor_correction_test - Assisted Monitor Correction in simulated rooms: what Learn
 #                           measures and corrects, the GFX JSFX and the native DSP (when no plugins
 #                           are given, or assisted_monitor_correction is)
-#  10. tests/feedback_finder_test - Feedback Finder on synthetic ring-outs: the rings it lists,
+#  10. tests/sampler_path_test - Sampler's dropped file: a full path in the saved state plays
+#                           as Sample File does, round-trips, and the GFX JSFX matches (when no
+#                           plugins are given, or sampler is)
+#  11. tests/feedback_finder_test - Feedback Finder on synthetic ring-outs: the rings it lists,
 #                           Latch, Clear, Listen, the GFX JSFX and the native DSP (when no plugins
 #                           are given, or feedback_finder is)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
@@ -107,6 +110,10 @@ if [ $mc_new -eq 1 ]; then
     "$here/monitor_correction_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/monitor_correction_test"
 fi
 
+if [ ! -x "$build/sampler_path_test" ] || [ "$here/sampler_path_test.cpp" -nt "$build/sampler_path_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/sampler_path_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/sampler_path_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/sampler_path_test"
+fi
+
 # the Feedback Finder test compiles the native DSP it compares against
 ff_src=("$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/feedback_finder/FeedbackFinderDSP.hpp)
 ff_new=0
@@ -140,6 +147,12 @@ rt=$chains
 for f in "$@"; do case "$f" in */room_tone.jsfx|*/room_tone_gfx.jsfx) rt=1 ;; esac; done
 if [ $rt -eq 1 ]; then
   "$build/room_tone_state_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+fi
+sp=$chains
+for f in "$@"; do case "$f" in */sampler.jsfx|*/sampler_gfx.jsfx) sp=1 ;; esac; done
+if [ $sp -eq 1 ]; then
+  rm -rf "$build/sampler_path"
+  "$build/sampler_path_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_path" 2>/dev/null | grep -v '^ok ' || status=1
 fi
 mc=$chains
 for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done

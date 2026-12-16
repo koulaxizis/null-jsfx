@@ -54,6 +54,11 @@ CHAIN_JS = re.compile(r"^<JS null_jsfx/(?:gfx/)?(\w+?)(?:_gfx)?\.jsfx\b", re.M)
 SOUNDS = "NULL-JSFX-Sounds.zip"
 # the plugins that read the sounds (REAPER's Data/null_jsfx_kits and null_jsfx_keys)
 SOUND_PLUGINS = ("drum_kit", "sample_keys")
+# REAPER actions that go with a plugin (the JSFX package's Scripts/null_jsfx/, from DATA/Scripts):
+# installed into REAPER's Scripts/null_jsfx with any form of the plugin REAPER loads (JSFX, GFX,
+# VST3, CLAP); the Hub (hub/core/src/paths.rs, plugin_scripts) and install.sh do the same
+PLUGIN_SCRIPTS = {"spectral_edit": ("null_jsfx_spectral_edit_follow_items.lua",)}
+REAPER_FORMATS = ("jsfx", "gfx", "vst3", "clap")
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
@@ -152,6 +157,10 @@ def windows(args, plugs, chain_list):
             files += preset_file(jsfx, f"null_jsfx/gfx/{stem}_gfx.jsfx", f"fmt\\gfx and {c}")
         if nat:
             files += native_files(native, f"null_jsfx_{stem}", f"({c})")
+        for script in PLUGIN_SCRIPTS.get(stem, ()):
+            when = " or ".join(f"fmt\\{f}" for f in REAPER_FORMATS)
+            files.append(f"Source: {src(jsfx / 'Scripts/null_jsfx' / script)}; DestDir: {q(R + 'Scripts' + BS + 'null_jsfx')}; "
+                         f"Components: {c} and ({when}); Flags: ignoreversion")
     files.append(f"Source: {src(jsfx / 'null_jsfx/gfx/null_gfx.jsfx-inc')}; DestDir: {q(G)}; "
                  "Components: fmt\\gfx; Flags: ignoreversion")
     files += native_files(native, "null_jsfx_rack", "extra\\rack")
@@ -306,6 +315,8 @@ def pkg_parts(args, plugs, chain_list, base):
             part = Part(base, f"{fmt}.{gkey}", f"{gtitle} ({len(members)})",
                         f"{ftitle}: " + ", ".join(p[1] for p in members))
             for stem, *_ in members:
+                for script in PLUGIN_SCRIPTS.get(stem, ()) if fmt in REAPER_FORMATS else ():
+                    part.put(jsfx / "Scripts/null_jsfx" / script, f"{REAPER_REL}/Scripts/null_jsfx/{script}")
                 if fmt == "jsfx":
                     part.put(jsfx / "null_jsfx" / f"{stem}.jsfx", f"{REAPER_REL}/Effects/null_jsfx/{stem}.jsfx")
                     effect = f"null_jsfx/{stem}.jsfx"
