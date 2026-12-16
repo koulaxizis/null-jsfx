@@ -2096,7 +2096,16 @@
     {"symbol": "triangle_tune", "name": "Triangle Tune", "min": -12, "max": 12, "def": 0},
     {"symbol": "triangle_decay", "name": "Triangle Decay", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "triangle_pan", "name": "Triangle Pan", "min": -100, "max": 100, "def": -30, "int": true},
-    {"symbol": "greek_groove", "name": "Greek Groove", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos"]}
+    {"symbol": "world_groove", "name": "World Groove", "min": 0, "max": 59, "def": 0, "int": true, "enums": ["Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Kamilierikos", "Antikrystos", "Aptaliko", "Syrtos Chaniotikos", "Pentozali", "Maleviziotis", "Sousta", "Siganos", "Ikariotikos", "Pogonisios", "Fisouni", "Tik", "Serra", "Omal", "Zonaradikos", "Baintouska", "Karagouna", "Duyek", "Curcuna", "Aksak", "Sofyan", "Maqsum", "Baladi", "Saidi", "Malfuf", "Wahda", "Ayyub", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Guaguanco", "Maracatu", "Buleria", "Solea", "Polka", "Waltz", "Jig", "Reel", "Keherwa", "Dadra", "Rupak", "Jhaptaal", "Teentaal", "Gutgeori"]},
+    {"symbol": "davul_level", "name": "Davul Level", "min": -40, "max": 6, "def": 0},
+    {"symbol": "davul_tune", "name": "Davul Tune", "min": -12, "max": 12, "def": 0},
+    {"symbol": "darbuka_level", "name": "Darbuka Level", "min": -40, "max": 6, "def": 0},
+    {"symbol": "darbuka_tune", "name": "Darbuka Tune", "min": -12, "max": 12, "def": 0},
+    {"symbol": "bendir_level", "name": "Bendir Level", "min": -40, "max": 6, "def": 0},
+    {"symbol": "bendir_tune", "name": "Bendir Tune", "min": -12, "max": 12, "def": 0},
+    {"symbol": "defi_level", "name": "Defi Level", "min": -40, "max": 6, "def": 0},
+    {"symbol": "defi_tune", "name": "Defi Tune", "min": -12, "max": 12, "def": 0},
+    {"symbol": "folk_drum_keys", "name": "Folk Drum Keys", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]}
    ]
   },
   "phase_align": {

@@ -2903,10 +2903,10 @@
   },
   "percussion": {
     "card_desc": "Hand Percussion with Groove Player",
-    "keywords": "percussion latin conga tumba bongo shaker tambourine cowbell claves guiro cabasa triangle groove salsa bossa samba cumbia afrobeat reggaeton pop rhythm loop tempo sync midi instrument synthesized no samples greek laiko chasapiko zeibekiko tsifteteli kalamatianos syrtos karsilamas tsamiko ballos 9/8 7/8",
+    "keywords": "percussion latin conga tumba bongo shaker tambourine cowbell claves guiro cabasa triangle groove salsa bossa samba cumbia afrobeat reggaeton pop rhythm loop tempo sync midi instrument synthesized no samples greek laiko chasapiko zeibekiko tsifteteli kalamatianos syrtos karsilamas tsamiko ballos 9/8 7/8 world rhythm usul iqa maqsum baladi saidi aksak rachenitsa kopanitsa tala teentaal tango merengue bachata flamenco buleria jig reel polka waltz pentozali sousta ikariotikos pogonisios tik serra pontic davul daouli darbuka toumbeleki bendir defi riq",
     "slider_desc": [
       "The groove that plays: Off (MIDI only), Salsa, Bossa, Samba, Cumbia, Afro Bell (12/8), Afrobeat, Reggaeton or Pop; each is a pattern for all eleven voices with accents, ghost notes and slaps.",
-      "Transport plays the chosen groove in time with the host while it plays; Keys plays a groove only while you hold C1..G1 (C1 = groove 1 ... G1 = groove 8), on the host's beat while it plays, from the key press while it is stopped. While Greek Groove is not Off, G#1..E2 also hold the nine Greek grooves (G#1 = chasapiko ... E2 = ballos).",
+      "Transport plays the chosen groove in time with the host while it plays; Keys plays a groove only while you hold C1..G1 (C1 = groove 1 ... G1 = groove 8), on the host's beat while it plays, from the key press while it is stopped. While World Groove is not Off, G#1 holds the World Groove.",
       "Swing of the off-beat sixteenths (50% = straight, up to 75%).",
       "How much louder the accented steps are than the normal ones, and how soft the ghost notes are (0 to 100%).",
       "Random timing and velocity variation of the groove's hits (0 to 100%), repeatable from play to play.",
@@ -2957,7 +2957,16 @@
       "Tuning of the triangle in semitones (-12 to +12).",
       "How long the triangle rings (0 to 100%, 50% is its natural length).",
       "Stereo position of the triangle (L100 to R100).",
-      "Beta (4.5): plays one of nine Greek grooves instead of Groove: chasapiko, chasaposerviko, zeibekiko (9/8), tsifteteli, kalamatianos (7/8), syrtos, karsilamas (9/8), tsamiko or ballos, with the doum on the tumba, the tek on the conga slap and the tambourine on the eighths. Off plays Groove as before."
+      "Beta (4.5): plays one of 59 rhythms of the world instead of Groove, by region: Greece (laiko, Crete, Epirus, the islands, Pontus, Thrace, Thessaly: chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, pogonisios, tik 5/8, serra 7/16 and more), Turkey, the Arab world, the Balkans, Latin America, flamenco, Europe, India and Korea. Set the project's meter and tempo to the rhythm's (see the rhythm reference). Off plays Groove as before.",
+      "Beta (4.5): the level of the davul (daouli, tapan): a big two-headed drum, the beater on the low head and a thin stick on the other. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.",
+      "Beta (4.5): the pitch of the davul, in semitones.",
+      "Beta (4.5): the level of the darbuka (toumbeleki): dum, tek and ka strokes. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.",
+      "Beta (4.5): the pitch of the darbuka, in semitones.",
+      "Beta (4.5): the level of the bendir: a low frame drum. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.",
+      "Beta (4.5): the pitch of the bendir, in semitones.",
+      "Beta (4.5): the level of the defi (riq): a small frame drum with a ring of jingles. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.",
+      "Beta (4.5): the pitch of the defi, in semitones.",
+      "Beta (4.5): On lets MIDI keys play the folk drums: davul F2 (41) and G2 (43, stick), darbuka A2 (45, dum), B2 (47, tek) and C3 (48, ka), bendir D3 (50) and E3 (52, slap), defi D#3 (51, closed), F3 (53) and G3 (55, slap). Off (as before) leaves those keys silent."
     ],
     "uses": [
       "A full salsa, bossa or samba percussion section that follows the song's tempo",
@@ -2965,9 +2974,10 @@
       "Switch grooves live from the keyboard by holding C1..G1",
       "Play congas, bongos and cowbell by hand from a MIDI keyboard or pads",
       "Afrobeat and 12/8 bell patterns for world and film music",
-      "Greek grooves (beta): chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8 and more"
+      "World rhythms (beta): 26 Greek ones by region, plus Turkish usul, Arab iqa'at, Balkan, Latin, flamenco, Irish, Indian tala and Korean jangdan",
+      "Davul, darbuka, bendir and defi for Greek, Turkish, Arab and Balkan grooves"
     ],
-    "properties": "An instrument: MIDI in, stereo out, no samples. Eleven synthesized voices: conga, tumba and bongos as tuned membranes (three inharmonic modes with a pitch drop and a noise band; open, muted and slap strokes), shaker, cabasa and tambourine as filtered noise bursts (with jingles), cowbell from two detuned squares, claves and triangle from resonant modes, guiro from rapid noise ticks. GM-like keys: C4/C#4 bongos, D4 conga mute, D#4 conga open, E4 tumba, F4/F#4 slaps, F#3 tambourine, G#3 cowbell, A4 cabasa, A#4/A#5 shaker, C#5/D5 guiro, D#5 claves, G#5/A5 triangle. Eight built-in grooves synced to the host (or held on C1..G1), plus nine Greek grooves (beta, 4.5; held on G#1..E2), with swing, accent and humanize from a deterministic generator; a small stereo room (combs and all-passes). Voices retrigger without clicks.",
+    "properties": "An instrument: MIDI in, stereo out, no samples. Fifteen synthesized voices: conga, tumba and bongos as tuned membranes (three inharmonic modes with a pitch drop and a noise band; open, muted and slap strokes), shaker, cabasa and tambourine as filtered noise bursts (with jingles), cowbell from two detuned squares, claves and triangle from resonant modes, guiro from rapid noise ticks, and four folk drums (davul, darbuka and bendir as membranes, the defi a membrane with jingles). GM-like keys: C4/C#4 bongos, D4 conga mute, D#4 conga open, E4 tumba, F4/F#4 slaps, F#3 tambourine, G#3 cowbell, A4 cabasa, A#4/A#5 shaker, C#5/D5 guiro, D#5 claves, G#5/A5 triangle. Eight built-in grooves synced to the host (or held on C1..G1), plus World Groove (beta, 4.5): 59 rhythms of Greece and the world (held on G#1), with four folk drums (davul, darbuka, bendir, defi; their keys with Folk Drum Keys On), with swing, accent and humanize from a deterministic generator; a small stereo room (combs and all-passes). Voices retrigger without clicks.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-percussion\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M10,30 Q22,24 34,30 L31,54 Q22,57 13,54 Z\" stroke=\"url(#icon-percussion)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M10,30 Q22,36 34,30\" stroke=\"url(#icon-percussion)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><path d=\"M38,22 Q47,18 56,22 L54,40 Q47,43 40,40 Z\" stroke=\"url(#icon-percussion)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38,22 Q47,26 56,22\" stroke=\"url(#icon-percussion)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.6\"/><path d=\"M44,48 L56,58\" stroke=\"url(#icon-percussion)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/></svg>"
   },
   "phase_align": {

@@ -2362,12 +2362,12 @@
    "tags": "instrument percussion latin hand drums conga bongo shaker tambourine cowbell claves guiro cabasa triangle groove synth midi gui",
    "gfx": [
     640,
-    494
+    554
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 53,
-   "bytes": 224694
+   "sliders": 62,
+   "bytes": 307758
   },
   {
    "id": "pluck",

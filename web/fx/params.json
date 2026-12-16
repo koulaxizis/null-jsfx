@@ -1644,7 +1644,16 @@
    {"slider":50,"name":"Triangle Tune","label":"Triangle Tune (st)","symbol":"triangle_tune","param":49,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
    {"slider":51,"name":"Triangle Decay","label":"Triangle Decay (%)","symbol":"triangle_decay","param":50,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":52,"name":"Triangle Pan","label":"Triangle Pan (%)","symbol":"triangle_pan","param":51,"unit":"%","min":-100,"max":100,"def":-30,"step":1},
-   {"slider":53,"name":"Greek Groove","label":"Greek Groove","symbol":"greek_groove","param":52,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Chasapiko","Chasaposerviko","Zeibekiko","Tsifteteli","Kalamatianos","Syrtos","Karsilamas","Tsamiko","Ballos"]}
+   {"slider":53,"name":"World Groove","label":"World Groove","symbol":"world_groove","param":52,"unit":"","min":0,"max":59,"def":0,"step":1,"enums":["Off","Chasapiko","Chasaposerviko","Zeibekiko","Tsifteteli","Kalamatianos","Syrtos","Karsilamas","Tsamiko","Ballos","Kamilierikos","Antikrystos","Aptaliko","Syrtos Chaniotikos","Pentozali","Maleviziotis","Sousta","Siganos","Ikariotikos","Pogonisios","Fisouni","Tik","Serra","Omal","Zonaradikos","Baintouska","Karagouna","Duyek","Curcuna","Aksak","Sofyan","Maqsum","Baladi","Saidi","Malfuf","Wahda","Ayyub","Rachenitsa","Kopanitsa","Lesnoto","Cocek","Tango","Merengue","Bachata","Cha-cha-cha","Baiao","Guaguanco","Maracatu","Buleria","Solea","Polka","Waltz","Jig","Reel","Keherwa","Dadra","Rupak","Jhaptaal","Teentaal","Gutgeori"]},
+   {"slider":54,"name":"Davul Level","label":"Davul Level (dB)","symbol":"davul_level","param":53,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
+   {"slider":55,"name":"Davul Tune","label":"Davul Tune (st)","symbol":"davul_tune","param":54,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":56,"name":"Darbuka Level","label":"Darbuka Level (dB)","symbol":"darbuka_level","param":55,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
+   {"slider":57,"name":"Darbuka Tune","label":"Darbuka Tune (st)","symbol":"darbuka_tune","param":56,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":58,"name":"Bendir Level","label":"Bendir Level (dB)","symbol":"bendir_level","param":57,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
+   {"slider":59,"name":"Bendir Tune","label":"Bendir Tune (st)","symbol":"bendir_tune","param":58,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":60,"name":"Defi Level","label":"Defi Level (dB)","symbol":"defi_level","param":59,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
+   {"slider":61,"name":"Defi Tune","label":"Defi Tune (st)","symbol":"defi_tune","param":60,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":62,"name":"Folk Drum Keys","label":"Folk Drum Keys","symbol":"folk_drum_keys","param":61,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
   ]},
   "phase_align": {"name":"Phase Align","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Phase Align","path":"null_jsfx/phase_align.jsfx","gfx":"null_jsfx/gfx/phase_align_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.phase_align","reaper":"CLAP: Phase Align (NULL JSFX)"},"vst3":{"file":"null_jsfx_phase_align.vst3","reaper":"VST3: Phase Align (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/phase_align","states":[], "sliders": [
    {"slider":1,"name":"Source","label":"Source","symbol":"source","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Right to Left","Track to Sidechain"]},
