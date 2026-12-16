@@ -114,11 +114,14 @@ out_pin:Right
   fmax = min(20000, srate * 0.45);
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   lfo_sync > 0 ? (
     lfo_bpm = tempo > 0 ? tempo : 120;
     lfo_inc = lfo_bpm / (lfo_bpc * srate * 60);
     // lock to the host grid while playing
-    play_state & 1 ? ( lfo_ph = beat_position / lfo_bpc; lfo_ph -= floor(lfo_ph); );
+    play_state & 1 ? ( lfo_ph = qn_pos / lfo_bpc; lfo_ph -= floor(lfo_ph); );
   ) : (
     lfo_inc = slider7 / srate;
   );

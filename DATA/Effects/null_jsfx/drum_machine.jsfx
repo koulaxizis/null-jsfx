@@ -710,6 +710,9 @@ out_pin:Perc Right
   y_mx = 0.15 + 0.6 * o;
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   // MIDI note-ons of this block, played at their offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
@@ -740,7 +743,7 @@ out_pin:Perc Right
   !seq_on ? ( last_s = -1000; song_k = 0; );
   pb = gen_on && pat > 0 ? GEN : pat <= 1 ? 0 : FACT + (pat - 2) * 170;
   b_inc = tempo / (60 * srate);
-  b_0 = beat_position;
+  b_0 = qn_pos;
   flam_n = max(1, floor(0.018 * srate));
   roll_n = max(1, floor(7.5 / tempo * srate));
   si = 0;

@@ -493,3 +493,27 @@ test("Drum Machine interface: a step edit is state to save, a name click a voice
   assert.strictEqual(view.takeState(), null, "and is not state to save again");
   view.destroy();
 });
+
+// REAPER gives beat_position in the time signature's beats (eighths in 9/8) and the tempo in
+// quarter notes; the worklet does the same, and the effects count quarter notes (2026-12-16)
+test("Drum Machine in 9/8 and 7/8 plays at the speed it has in 4/4", function () {
+  var FX = fx("drum_machine"), sr = 48000, n = 48000 * 3;
+  function render(num, denom) {
+    var e = new HOST.Effect(FX, R, { srate: sr, blockSize: 128 });
+    var out = [new Float64Array(n), new Float64Array(n)];
+    for (var o = 0; o < n; o += 128) {
+      var q = 2 + o / sr * 2; // quarter notes at 120 bpm, from beat 2
+      e.setTime({ tempo: 120, playing: true, position: o / sr, beat: q * denom / 4, num: num, denom: denom });
+      e.process([], [out[0].subarray(o, o + 128), out[1].subarray(o, o + 128)], 128, 0, null);
+    }
+    return out;
+  }
+  var ref = render(4, 4), peak = 0;
+  for (var i = 0; i < n; i++) peak = Math.max(peak, Math.abs(ref[0][i]));
+  assert.ok(peak > 0.05, "the pattern plays");
+  [[9, 8], [7, 8], [2, 2]].forEach(function (s) {
+    var y = render(s[0], s[1]);
+    for (var i = 0; i < n; i++)
+      if (y[0][i] !== ref[0][i] || y[1][i] !== ref[1][i]) assert.fail(s[0] + "/" + s[1] + " differs from 4/4 at sample " + i);
+  });
+});

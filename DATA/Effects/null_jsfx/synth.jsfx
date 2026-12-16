@@ -622,6 +622,9 @@ out_pin:Right
   ch_on = ch_mix > 0; dl_on = dl_mix > 0; rv_on = rv_mix > 0;
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
@@ -644,7 +647,7 @@ out_pin:Right
     lfo_inc = bpm / (lfo_bpc * srate * 60);
     // (a hair past the beat, so a host position a rounding error short of a cycle's start
     // does not land just before it)
-    play_state & 1 ? ( lfo_ph = beat_position / lfo_bpc + 0.000000001; lfo_ph -= floor(lfo_ph); );
+    play_state & 1 ? ( lfo_ph = qn_pos / lfo_bpc + 0.000000001; lfo_ph -= floor(lfo_ph); );
   ) : lfo_inc = slider26 / srate;
   lfo_sm = 1 - exp(-1000 / (2 * srate));
   dl_len = max(1, min(DLN - 2, floor(dl_beats * 60 / bpm * srate)));
