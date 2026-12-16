@@ -56,18 +56,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-22.04, name: Linux, test: "--test", arch: x64 }
-          - { os: macos-15, name: macOS, test: "--test", arch: universal }
-          - { os: windows-2022, name: Windows, test: "", arch: x64 }
-          # ARM64 (Bible B17): Windows on Arm and Linux arm64, each on its own runner, built without
-          # the comparison tests: ysfx on Linux arm64 rounds a few results by one float ulp, so the
-          # exact (tolerance 0) checks fail there; the sound is checked on an ARM CPU by macOS
-          # (Apple Silicon), which runs every test
-          # arch: the CPU the package is for, passed to build.sh on Windows (Git Bash runs emulated as
-          # x64 on windows-11-arm, 2026-12-08) and checked in every binary after the build
-          - { os: ubuntu-22.04-arm, name: Linux-ARM64, test: "", arch: arm64 }
-          - { os: windows-11-arm, name: Windows-ARM64, test: "", arch: arm64 }
+        # One leg per OS: { os, name, test, arch }. ARM64 (Bible B17): Windows on Arm and Linux arm64,
+        # each on its own runner, built without the comparison tests: ysfx on Linux arm64 rounds a
+        # few results by one float ulp, so the exact (tolerance 0) checks fail there; the sound is
+        # checked on an ARM CPU by macOS (Apple Silicon), which runs every test.
+        # arch: the CPU the package is for, passed to build.sh on Windows (Git Bash runs emulated as
+        # x64 on windows-11-arm, 2026-12-08) and checked in every binary after the build.
+        # macOS legs never run on pull requests (Bible R28): GitHub often has no macOS runner for
+        # hours, which held every PR back. They run on every push to main, in the Release workflow
+        # and in a run by hand (Actions > VST3 and CLAP > Run workflow, on any branch).
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "ubuntu-22.04", "name": "Linux", "test": "--test", "arch": "x64"},
+             {"os": "windows-2022", "name": "Windows", "test": "", "arch": "x64"},
+             {"os": "ubuntu-22.04-arm", "name": "Linux-ARM64", "test": "", "arch": "arm64"},
+             {"os": "windows-11-arm", "name": "Windows-ARM64", "test": "", "arch": "arm64"}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "test": "--test", "arch": "universal"}' || '')) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -427,10 +432,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-22.04, name: Linux, os_name: Linux, arch: x64 }
-          - { os: macos-15, name: macOS, os_name: macOS, arch: universal }
-          - { os: ubuntu-22.04-arm, name: Linux-ARM64, os_name: Linux, arch: arm64 }
+        # { os, name, os_name, arch }; macOS not on pull requests (see job build, Bible R28)
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "ubuntu-22.04", "name": "Linux", "os_name": "Linux", "arch": "x64"},
+             {"os": "ubuntu-22.04-arm", "name": "Linux-ARM64", "os_name": "Linux", "arch": "arm64"}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "os_name": "macOS", "arch": "universal"}' || '')) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -526,18 +534,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # 24.04: pluginval 2 needs glibc 2.38; the plugins built on 22.04 load there too
-          - { os: ubuntu-24.04, name: Linux, exe: "", python: python3, pluginval: true, report_only: false,
-              pluginval_sha256: 2e23d311c8c2664457b11be8f6cf4ed29cfdc08765c71c43934a1ed3360f118f }
-          - { os: windows-2022, name: Windows, exe: ".exe", python: python, pluginval: true, report_only: false,
-              pluginval_sha256: da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523 }
-          # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build)
-          - { os: ubuntu-24.04-arm, name: Linux-ARM64, exe: "", python: python3, pluginval: false, report_only: false }
-          - { os: windows-11-arm, name: Windows-ARM64, exe: ".exe", python: python, pluginval: false, report_only: false }
-          # macOS (universal) VST3/CLAP: all three validators, beside auval in job build
-          - { os: macos-15, name: macOS, exe: "", python: python3, pluginval: true, report_only: true,
-              pluginval_sha256: d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3 }
+        # { os, name, exe, python, pluginval, report_only, pluginval_sha256 }
+        # Linux on 24.04: pluginval 2 needs glibc 2.38; the plugins built on 22.04 load there too.
+        # ARM64 packages: clap-validator and Steinberg's validator only (pluginval has no ARM build).
+        # macOS (universal) VST3/CLAP: all three validators, beside auval in job build; not on pull
+        # requests (see job build, Bible R28).
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "ubuntu-24.04", "name": "Linux", "exe": "", "python": "python3", "pluginval": true, "report_only": false,
+              "pluginval_sha256": "2e23d311c8c2664457b11be8f6cf4ed29cfdc08765c71c43934a1ed3360f118f"},
+             {"os": "windows-2022", "name": "Windows", "exe": ".exe", "python": "python", "pluginval": true, "report_only": false,
+              "pluginval_sha256": "da158e918b60430c6a5223cd99cc2e746bda604e583258c400898caf4e95c523"},
+             {"os": "ubuntu-24.04-arm", "name": "Linux-ARM64", "exe": "", "python": "python3", "pluginval": false, "report_only": false},
+             {"os": "windows-11-arm", "name": "Windows-ARM64", "exe": ".exe", "python": "python", "pluginval": false, "report_only": false}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "exe": "", "python": "python3", "pluginval": true, "report_only": true,
+                    "pluginval_sha256": "d13c260110e9a1d375e9130e79d20439dcdc9f7d0cfcad74a29197dd78d84ac3"}' || '')) }}
     runs-on: ${{ matrix.os }}
     # report-only while a leg's first results are reviewed (B6); then false (ARM64: required since
     # 2026-12-09, Christos, once both passed 178/178 with real ARM64 Windows builds)
