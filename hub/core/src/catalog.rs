@@ -23,6 +23,12 @@ pub enum Format {
 impl Format {
     pub const ALL: [Format; 6] = [Format::Jsfx, Format::Gfx, Format::Vst3, Format::Clap, Format::Lv2, Format::Au];
 
+    /// A form REAPER loads (the JSFX, the GFX, the VST3, the CLAP): a REAPER action that goes
+    /// with the plugin (`paths::plugin_scripts`) comes with any of them.
+    pub fn in_reaper(self) -> bool {
+        matches!(self, Format::Jsfx | Format::Gfx | Format::Vst3 | Format::Clap)
+    }
+
     pub fn key(self) -> &'static str {
         match self {
             Format::Jsfx => "jsfx",

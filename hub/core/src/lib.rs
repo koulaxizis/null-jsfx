@@ -398,6 +398,18 @@ impl Hub {
             None => catalog.version.clone(),
         };
         let mut plan = if req.from.is_some() { ExtrasPlan::default() } else { self.plan_extras(catalog, req) };
+        // the REAPER actions of the plugins coming in a form REAPER loads (not when rolling back:
+        // an earlier release may lack them)
+        let mut scripts: Vec<(PathBuf, String)> = Vec::new();
+        for (id, f) in &req.install {
+            if f.in_reaper() {
+                for s in paths::plugin_scripts(&t, id) {
+                    if !scripts.contains(&s) {
+                        scripts.push(s);
+                    }
+                }
+            }
+        }
         // the factory presets that were added, kept to take them back out without the package
         let kept = self.data.join("factory-presets");
         let kept_copy = |dest: &Path| kept.join(dest.file_name().unwrap_or_default());
@@ -411,6 +423,9 @@ impl Hub {
                 req.install.iter().filter(|(_, f)| f.is_native() == native).map(|(id, f)| paths::plugin_paths(&t, id, *f).1).collect();
             if !native && req.install.iter().any(|(_, f)| *f == Format::Gfx) {
                 v.push(paths::gfx_include(&t).1);
+            }
+            if !native && req.from.is_none() {
+                v.extend(scripts.iter().map(|(_, src)| src.clone()));
             }
             if !native {
                 v.extend(plan.copies.iter().chain(&plan.merges).map(|(_, src)| src.clone()));
@@ -474,6 +489,16 @@ impl Hub {
             stage(&mut ops, jsfx.as_mut().unwrap(), &src, dest, req.install.len())?;
         }
         let mut n = req.install.len() + 1;
+        if req.from.is_none() {
+            for (dest, src) in &scripts {
+                n += 1;
+                let tmp = staging.join(n.to_string()).join(dest.file_name().unwrap_or_default());
+                // a release from before the action: the plugin comes without it
+                if jsfx.as_mut().unwrap().extract(src, &tmp)? {
+                    ops.push(Op::Copy { from: tmp, to: dest.clone() });
+                }
+            }
+        }
         for (dest, src) in &plan.copies {
             n += 1;
             stage(&mut ops, jsfx.as_mut().unwrap(), src, dest.clone(), n)?;
@@ -665,6 +690,17 @@ impl Hub {
         let (inc, _) = paths::gfx_include(&t);
         if !any_gfx && inc.exists() {
             let _ = fileops::apply(&[Op::Remove { path: inc, keep: Some(t.reaper.join("Effects")) }]);
+        }
+        // a plugin's REAPER actions go with the last form of it that REAPER loads
+        for (id, _) in paths::PLUGIN_SCRIPTS {
+            let in_reaper = state.plugins.get(*id).is_some_and(|m| m.iter().any(|(f, s)| f.in_reaper() && s.installed));
+            if !in_reaper {
+                for (dest, _) in paths::plugin_scripts(&t, id) {
+                    if dest.exists() {
+                        let _ = fileops::apply(&[Op::Remove { path: dest, keep: Some(t.reaper.join("Scripts")) }]);
+                    }
+                }
+            }
         }
         if let Some(e) = refused {
             return Err(e);
@@ -1040,7 +1076,7 @@ pub fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// The release in a JSFX's footer line ("//NULL JSFX v4.3 • https://nulljsfx.tech • MIT License").
+/// The release in a JSFX's footer line ("//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License").
 pub fn jsfx_version(path: &Path) -> Option<String> {
     let text = fs::read_to_string(path).ok()?;
     let rest = &text[text.find("NULL JSFX v")? + "NULL JSFX v".len()..];

@@ -54,6 +54,8 @@ fi
 [ -f "$h/$reaper/reaper_www_root/null_jsfx.html" ] || fail "all: remote page missing"
 [ -f "$h/$reaper/Scripts/null_jsfx_remote_bridge.lua" ] || fail "all: remote bridge missing"
 cmp -s "$h/$reaper/Scripts/__startup.lua" "$(dirname "$0")/../remote/startup.lua" || fail "all: __startup.lua is not our block"
+fu="Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua"
+cmp -s "$h/$reaper/$fu" "$(dirname "$0")/../DATA/$fu" || fail "all: Spectral Edit's Follow items action missing"
 echo "ok   all: the bridge starts with REAPER (__startup.lua)"
 chains=$(count "$h/$reaper/FXChains/NULL JSFX" '*.RfxChain')
 expect "all: GFX chains" "$(count "$h/$reaper/FXChains/NULL JSFX GFX" '*.RfxChain')" "$chains"
@@ -73,6 +75,16 @@ run noremote --formats jsfx --plugins tilt --yes
 [ -e "$h/$reaper/Scripts/null_jsfx_remote_bridge.lua" ] && fail "noremote: the remote bridge was installed"
 [ -e "$h/$reaper/Scripts/__startup.lua" ] && fail "noremote: the bridge starts with REAPER"
 echo "ok   noremote: --yes leaves the tablet remote out unless asked for"
+
+# Spectral Edit's Follow items action comes with any form REAPER loads, not with LV2 alone, and
+# goes again with --uninstall
+run follow --formats clap --plugins spectral_edit --extras none --yes
+[ -f "$h/$reaper/$fu" ] || fail "follow: the action did not come with the CLAP"
+HOME="$h" bash "$installer" --uninstall > /dev/null
+[ -e "$h/$reaper/Scripts/null_jsfx" ] && fail "follow: --uninstall left Scripts/null_jsfx"
+run followtilt --formats jsfx,gfx,vst3,clap --plugins tilt --extras none --yes
+[ -e "$h/$reaper/$fu" ] && fail "followtilt: the action came without Spectral Edit"
+echo "ok   follow: Spectral Edit's action comes with it and goes again"
 
 # presets the user saved stay, ours are added after them, and they stay after --uninstall
 h="$work/merge" ini="js-null_jsfx_tilt_jsfx.ini"
