@@ -2326,6 +2326,7 @@ const guides = {
     properties: 'Display only: it never notches, the audio passes through untouched (Mute silences it, Listen plays a band-pass at ring 1). The real-time form of the ring_finder.py method: Hann window and FFT of about 5.9 Hz per bin (8192 points at 44.1 and 48 kHz, 16384 at 88.2 and 96 kHz) every quarter frame, each bin\'s level against the mean of its 1/3-octave neighbourhood, narrow peaks at least Threshold dB above it and within Range dB of the loudest bin, tracked over time. A ring is seen in at least max(2 frames, 10 %) of the Memory window; up to 8 are listed with frequency (parabolic interpolation), nearest note, nearest ISO 1/3-octave GEQ band, a PEQ cut (Q 9, -3 dB, -6 dB from 15 dB of prominence), how often it was seen, how far it stands out and its growth in dB/s (a growing ring is marked). A held note or a steady test tone looks like a ring too: use it on speech mics during a ring-out. No latency, no Rack module. The plain JSFX only analyses; the GFX, VST3 and CLAP versions show the spectrum and the list.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/feedback_finder.png',
+    video: 'assets/video/feedback_finder.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/feedback-finder/'
