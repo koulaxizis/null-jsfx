@@ -1455,7 +1455,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 87145
+   "bytes": 89676
   },
   {
    "id": "formant_filter",

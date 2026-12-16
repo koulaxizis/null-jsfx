@@ -18,6 +18,14 @@
 //   - the GFX version lists the same rings (tolerance 0);
 //   - the native DSP (native/plugins/feedback_finder) lists the same rings (frequency 1e-6 Hz,
 //     the rest 1e-6), and passes the audio the same way.
+// And a closed-loop ring-out at 48 kHz in four rooms (mic, gain rising from -15 to -0.5 dB over
+// 20 s, held for 4 s, speaker, room, back into the mic; 0 dB is the edge of feedback): at the
+// end, with Memory Latch, the strongest resonance of the loop (+21 to +25 dB there) and every
+// other one of +20 dB or more is listed (within 3 Hz) by the plain JSFX, and the GFX JSFX (room
+// 1, tolerance 0) and the native DSP (1e-6) list the same. Before the fix of 2026-12-16 the
+// strongest was listed in none of the rooms.
+// And speech alone (a voice of 110 Hz and one of 210 Hz: harmonics through vowel formants, pitch
+// gliding within each syllable, syllables and pauses), 30 s with Memory Latch: nothing is listed.
 // With --wav it also writes the 48 kHz signal, for a check against ring_finder.py of the
 // koulaxizis-live-sound skill (not part of CI).
 // Exit code 0 when every check passes.
@@ -29,7 +37,9 @@
 
 #include "FeedbackFinderDSP.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -88,6 +98,153 @@ static std::vector<float> makeSignal(double sr, double seconds, const Talk& tk)
         if (tk.burst && t >= 3.0 && t < 3.2)
             v += std::pow(10.0, -30.0 / 20.0) * std::sin(2 * 3.141592653589793 * 2500.0 * t);
         x[i] = float(v);
+    }
+    return x;
+}
+
+// ---- a closed-loop ring-out ------------------------------------------------------------------
+//
+// A talker's mic feeds a speaker in a room, and the room feeds the mic again: mic = talker +
+// room(speaker(gain * mic)). The room is a direct sound plus 340 reflections (2000 a second over
+// 170 ms, RT60 0.6 s), the speaker a 120 Hz high-pass and a 9 kHz low-pass, and the loop is
+// scaled so that a gain of 0 dB is the edge of feedback (its largest real gain where its phase
+// crosses zero). theory() gives the peaks
+// of the closed loop 1 / |1 - g H| that a ring-out has to find; near feedback a real room gives
+// 20 to 90 peaks a frame, more than the 32 tracks (the reason for this test, 2026-12-16).
+struct Room {
+    std::vector<int> tap; std::vector<double> amp; // sparse room IR
+    double sr;
+    // speaker: RBJ high-pass 120 Hz, low-pass 9 kHz (Q 0.7071)
+    double hb[3], ha[3], lb[3], la[3];
+};
+static void rbj(double sr, double f, bool hp, double* b, double* a)
+{
+    const double w = 2 * 3.141592653589793 * f / sr, c = std::cos(w), al = std::sin(w) / (2 * 0.7071067811865476);
+    const double a0 = 1 + al;
+    b[0] = (hp ? (1 + c) / 2 : (1 - c) / 2) / a0; b[1] = (hp ? -(1 + c) : 1 - c) / a0; b[2] = b[0];
+    a[0] = 1; a[1] = -2 * c / a0; a[2] = (1 - al) / a0;
+}
+static std::complex<double> bqH(const double* b, const double* a, double w)
+{
+    const std::complex<double> z1 = std::polar(1.0, -w), z2 = z1 * z1;
+    return (b[0] + b[1] * z1 + b[2] * z2) / (a[0] + a[1] * z1 + a[2] * z2);
+}
+static std::complex<double> loopH(const Room& r, double f)
+{
+    const double w = 2 * 3.141592653589793 * f / r.sr;
+    std::complex<double> h = 0;
+    for (size_t i = 0; i < r.tap.size(); ++i) h += r.amp[i] * std::polar(1.0, -w * r.tap[i]);
+    return h * bqH(r.hb, r.ha, w) * bqH(r.lb, r.la, w);
+}
+static uint32_t lcg(uint32_t& s) { s = s * 1664525u + 1013904223u; return s; }
+static double uni(uint32_t& s) { return (lcg(s) >> 8) / 16777216.0; } // 0..1
+static Room makeRoom(double sr, uint32_t seed, double dist, double rt60, double len, int density)
+{
+    Room r; r.sr = sr;
+    rbj(sr, 120, true, r.hb, r.ha); rbj(sr, 9000, false, r.lb, r.la);
+    const int d = int(dist / 343 * sr);
+    r.tap.push_back(d); r.amp.push_back(1.0);
+    const int n = int(density * len);
+    for (int i = 0; i < n; ++i) {
+        const double t = 0.001 + (len - 0.001) * uni(seed);
+        const int k = d + int(t * sr);
+        r.tap.push_back(k);
+        r.amp.push_back((uni(seed) < 0.5 ? -1 : 1) * (0.3 + 0.7 * uni(seed)) * 0.9 * std::exp(-6.907755 * t / rt60));
+    }
+    // the edge of feedback: the largest real gain where the loop's phase crosses zero, so that
+    // a loop gain of 0 dB is exactly where it starts to howl
+    double edge = 0;
+    std::complex<double> prev = loopH(r, 60);
+    for (double f = 60.5; f < 16000; f += 0.5)
+    {
+        const std::complex<double> h = loopH(r, f);
+        if ((prev.imag() < 0) != (h.imag() < 0))
+        {
+            const double u = prev.imag() / (prev.imag() - h.imag());
+            edge = std::max(edge, prev.real() + u * (h.real() - prev.real()));
+        }
+        prev = h;
+    }
+    for (auto& a : r.amp) a /= edge;
+    return r;
+}
+// the closed-loop peaks |1/(1 - g H)| between 80 Hz and 12 kHz, strongest first
+static std::vector<std::pair<double,double>> theory(const Room& r, double g)
+{
+    std::vector<std::pair<double,double>> pk; double p2 = 0, p1 = 0, fp = 0;
+    for (double f = 80; f < 12000; f += 0.5) {
+        const double m = 1 / std::abs(1.0 - g * loopH(r, f));
+        if (p1 > p2 && p1 >= m) pk.push_back({ 20 * std::log10(p1), fp });
+        p2 = p1; p1 = m; fp = f;
+    }
+    std::sort(pk.rbegin(), pk.rend());
+    return pk;
+}
+// the mic signal of a ring-out: gain from g0 dB up to g1 dB over ramp s, then held, total s
+static std::vector<float> ringOut(const Room& r, double g0, double g1, double ramp, double total, uint32_t seed)
+{
+    const double sr = r.sr; const size_t N = size_t(total * sr);
+    int L = 0; for (int k : r.tap) L = std::max(L, k + 1);
+    std::vector<double> sp(N, 0.0); std::vector<float> mic(N);
+    double hx1 = 0, hx2 = 0, hy1 = 0, hy2 = 0, lx1 = 0, lx2 = 0, ly1 = 0, ly2 = 0, b0 = 0, b1 = 0, b2 = 0;
+    for (size_t n = 0; n < N; ++n) {
+        const double t = n / sr;
+        const double w = uni(seed) * 2 - 1;
+        b0 = 0.99765 * b0 + w * 0.0990460; b1 = 0.96300 * b1 + w * 0.2965164; b2 = 0.57000 * b2 + w * 1.0526913;
+        const double env = 0.35 + 0.65 * std::fabs(std::sin(3.141592653589793 * 4.1 * t));
+        double m = (b0 + b1 + b2 + w * 0.1848) * 0.11 * env * 0.0632;
+        for (size_t i = 0; i < r.tap.size(); ++i) if (size_t(r.tap[i]) <= n) m += r.amp[i] * sp[n - r.tap[i]];
+        m = 0.9 * std::tanh(m / 0.9);
+        mic[n] = float(m);
+        const double gdb = t < ramp ? g0 + (g1 - g0) * t / ramp : g1;
+        const double x = std::pow(10.0, gdb / 20) * m;
+        double y = r.hb[0] * x + r.hb[1] * hx1 + r.hb[2] * hx2 - r.ha[1] * hy1 - r.ha[2] * hy2; hx2 = hx1; hx1 = x; hy2 = hy1; hy1 = y;
+        double z = r.lb[0] * y + r.lb[1] * lx1 + r.lb[2] * lx2 - r.la[1] * ly1 - r.la[2] * ly2; lx2 = lx1; lx1 = y; ly2 = ly1; ly1 = z;
+        sp[n] = z;
+    }
+    return mic;
+}
+
+// A voice, alone (2026-12-16): its harmonics are narrow peaks too, and must not be listed.
+// a voice: harmonics of a moving pitch through vowel formants, syllables and pauses
+static std::vector<float> makeVoice(double sr, double seconds, double f0base, uint32_t seed)
+{
+    const size_t n = size_t(sr * seconds);
+    std::vector<float> x(n);
+    static const double F[5][3] = { { 730, 1090, 2440 }, { 270, 2290, 3010 }, { 300, 870, 2240 }, { 530, 1840, 2480 }, { 570, 840, 2410 } };
+    double ph[64] = {}, f0 = f0base, target = f0base, env = 0, fa[3] = { 730, 1090, 2440 };
+    int vowel = 0; double nextSyl = 0, sylEnd = 0, sylStart = 0, glide = 0, jit = 0;
+    for (size_t i = 0; i < n; ++i)
+    {
+        const double t = i / sr;
+        if (t >= nextSyl)
+        {
+            // a syllable of 120 to 300 ms, then 40 to 200 ms (now and then 600 ms) before the next
+            const double len = 0.12 + 0.18 * uni(seed);
+            sylStart = t;
+            sylEnd = t + len;
+            glide = (uni(seed) - 0.5) * 0.3; // the pitch rises or falls up to 15 % over the syllable
+            nextSyl = sylEnd + (uni(seed) < 0.15 ? 0.6 : 0.04 + 0.16 * uni(seed));
+            vowel = int(uni(seed) * 5) % 5;
+            target = f0base * (0.8 + 0.5 * uni(seed));
+        }
+        const double on = t < sylEnd ? 1.0 : 0.0;
+        env += (on - env) * (on > env ? 0.004 : 0.002) * 48000.0 / sr;
+        jit += ((uni(seed) - 0.5) * 0.02 - jit) * 0.001; // a little jitter
+        const double want = target * (1.0 + glide * std::min(1.0, (t - sylStart) / 0.3) + jit);
+        f0 += (want - f0) * 0.0005 * 48000.0 / sr;
+        for (int k = 0; k < 3; ++k) fa[k] += (F[vowel][k] - fa[k]) * 0.002 * 48000.0 / sr;
+        double v = 0;
+        for (int h = 1; h < 64 && h * f0 < 5000; ++h)
+        {
+            const double f = h * f0;
+            double g = 0;
+            for (int k = 0; k < 3; ++k) { const double d = (f - fa[k]) / (60.0 + 0.05 * fa[k]); g += std::exp(-0.5 * d * d) / (k + 1); }
+            ph[h] += 2 * 3.141592653589793 * f / sr;
+            if (ph[h] > 6.283185307179586) ph[h] -= 6.283185307179586;
+            v += (g + 0.02) / h * std::sin(ph[h]);
+        }
+        x[i] = float(v * env * 0.1);
     }
     return x;
 }
@@ -382,6 +539,69 @@ int main(int argc, char** argv)
             check(j4.list().empty(), "silence lists nothing" + at);
         }
     }
+    // the closed-loop ring-out
+    for (uint32_t room = 1; room <= 4; ++room)
+    {
+        const double sr = 48000;
+        const std::string at = " in room " + std::to_string(room);
+        const Room r = makeRoom(sr, room * 7919u, 2.0 + 0.5 * room, 0.6, 0.17, 2000);
+        const std::vector<std::pair<double, double>> th = theory(r, std::pow(10.0, -0.5 / 20.0));
+        const std::vector<float> mic = ringOut(r, -15, -0.5, 20, 24, room);
+        ysfx_t* fp = load(plain, sr);
+        if (!fp)
+            return 1;
+        JsfxRunner jp(fp);
+        NativeRunner nat(sr);
+        play(jp, mic, 0, mic.size());
+        play(nat, mic, 0, mic.size());
+        const std::vector<RingOut> l = jp.list();
+        std::string want;
+        int strong = 0, found = 0;
+        for (size_t j = 0; j < th.size(); ++j)
+        {
+            if (j < 3)
+                want += " " + fmt(th[j].second, "%.1f") + " Hz (+" + fmt(th[j].first, "%.0f") + " dB)";
+            if (th[j].first >= 20.0)
+            {
+                ++strong;
+                found += near(l, th[j].second, 3.0) ? 1 : 0;
+            }
+        }
+        std::printf("     loop%s:%s\n     JSFX%s\n", at.c_str(), want.c_str(), show(l).c_str());
+        check(!th.empty() && th[0].first >= 20.0 && near(l, th[0].second, 3.0),
+              "the strongest resonance of the loop is listed" + at + (th.empty() ? "" : " (+" + fmt(th[0].first, "%.0f") + " dB)"));
+        check(found == strong, "every resonance of +20 dB or more is listed" + at + " (" + std::to_string(found) + " of " +
+                                   std::to_string(strong) + ")");
+        check(same(l, nat.list(), 1e-6), "the native DSP lists the same" + at);
+        if (room == 1)
+        {
+            ysfx_t* fg = load(gfx, sr);
+            if (!fg)
+                return 1;
+            JsfxRunner jg(fg);
+            play(jg, mic, 0, mic.size());
+            check(same(l, jg.list(), 0.0), "the GFX version lists the same" + at);
+        }
+    }
+
+    // speech alone, no feedback: the harmonics of a voice move with its pitch and never stay long
+    // enough to ring (with the 10 % of 4.4's design the list was full within 2 s)
+    for (double f0 : { 110.0, 210.0 })
+    {
+        const double sr = 48000;
+        const std::string at = " (a voice at " + fmt(f0, "%.0f") + " Hz, 30 s, Latch)";
+        const std::vector<float> v = makeVoice(sr, 30, f0, f0 < 150 ? 11 : 22);
+        ysfx_t* fp = load(plain, sr);
+        if (!fp)
+            return 1;
+        JsfxRunner jp(fp);
+        NativeRunner nat(sr);
+        play(jp, v, 0, v.size());
+        play(nat, v, 0, v.size());
+        check(jp.list().empty(), "speech alone lists nothing" + at + show(jp.list()));
+        check(nat.list().empty(), "the native DSP lists nothing either" + at);
+    }
+
     std::printf("%s\n", g_fail ? "feedback_finder_test: FAILED" : "feedback_finder_test: all checks passed");
     return g_fail ? 1 : 0;
 }
