@@ -55,14 +55,14 @@
    "version": "4.5",
    "symbol": "pattern",
    "change": "range",
-   "note": "Pattern grew from 20 to 29 choices: nine Greek patterns (Chasapiko, Chasaposerviko, Zeibekiko, Tsifteteli, Kalamatianos, Syrtos, Karsilamas, Tsamiko, Ballos) were appended after Industrial, as Chris decided on 2026-12-15. Every existing pattern keeps its index (0..19), so saved projects, presets, the Song string and Rack state keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different pattern, because the range is longer: automation of Pattern written before 4.5 must be redrawn."
+   "note": "Pattern grew from 20 to 51 choices: 31 rhythms of the world that suit a drum kit (nine Greek laiko and folk patterns first: Chasapiko, Chasaposerviko, Zeibekiko, Tsifteteli, Kalamatianos, Syrtos, Karsilamas, Tsamiko, Ballos; then more Greek, Turkish, Arab, Balkan, Latin and European ones, from tools/rhythms.json) were appended after Industrial, as Chris decided on 2026-12-15 and 2026-12-16. Every existing pattern keeps its index (0..19), so saved projects, presets, the Song string and Rack state keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different pattern, because the range is longer: automation of Pattern written before 4.5 must be redrawn."
   },
   {
    "plugin": "drum_machine",
    "version": "4.5",
    "symbol": "pattern",
    "change": "options",
-   "note": "Pattern grew from 20 to 29 choices: nine Greek patterns (Chasapiko, Chasaposerviko, Zeibekiko, Tsifteteli, Kalamatianos, Syrtos, Karsilamas, Tsamiko, Ballos) were appended after Industrial, as Chris decided on 2026-12-15. Every existing pattern keeps its index (0..19), so saved projects, presets, the Song string and Rack state keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different pattern, because the range is longer: automation of Pattern written before 4.5 must be redrawn."
+   "note": "Pattern grew from 20 to 51 choices: 31 rhythms of the world that suit a drum kit (nine Greek laiko and folk patterns first: Chasapiko, Chasaposerviko, Zeibekiko, Tsifteteli, Kalamatianos, Syrtos, Karsilamas, Tsamiko, Ballos; then more Greek, Turkish, Arab, Balkan, Latin and European ones, from tools/rhythms.json) were appended after Industrial, as Chris decided on 2026-12-15 and 2026-12-16. Every existing pattern keeps its index (0..19), so saved projects, presets, the Song string and Rack state keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different pattern, because the range is longer: automation of Pattern written before 4.5 must be redrawn."
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "about": "World Groove of NULL Percussion (and kit patterns of NULL Drum Machine): one entry per rhythm. Source for tools/build_rhythms.py, which writes the groove tables into percussion.jsfx, its GFX version and native PercussionGrooves.hpp, and the rhythm reference docs/RHYTHMS.md and docs/rhythms.json for Claude's skills and the orOS Assistant. Tracks are step strings over the length: . off, x hit, X accent, g ghost, m mute, s slap, l long (articulations per voice in the reference). steps_per_beat: 4 sixteenths, 3 triplet eighths, 2 eighths (a beat is a quarter note of the host's tempo). tempo: usual range in quarter notes per minute. confidence: how far the meter and grouping are backed by sources (high, medium, low); every pattern is a starting point to be checked by ear (beta).",
+ "about": "World Groove of NULL Percussion (and kit patterns of NULL Drum Machine): one entry per rhythm. Source for tools/build_rhythms.py, which writes the groove tables into percussion.jsfx, its GFX version and native PercussionGrooves.hpp, the kit patterns (kit) into drum_machine.jsfx, its GFX version and native DrumMachineKitPatterns.hpp, and the rhythm reference tools/RHYTHMS.md for Claude's skills and the orOS Assistant. Tracks are step strings over the length: . off, x hit, X accent, g ghost, m mute, s slap, l long (articulations per voice in the reference). steps_per_beat: 4 sixteenths, 3 triplet eighths, 2 eighths (a beat is a quarter note of the host's tempo). tempo: usual range in quarter notes per minute. confidence: how far the meter and grouping are backed by sources (high, medium, low); every pattern is a starting point to be checked by ear (beta). kit: optional, the rhythm as a NULL Drum Machine pattern, one string per kit_tracks voice in sixteenths (. off, x hit, X accent, f flam, r roll), up to 32 steps; the rhythms with a kit are appended to Drum Machine's Pattern list in this order.",
  "tracks": [
   "conga",
   "tumba",
@@ -16,6 +16,18 @@
   "darbuka",
   "bendir",
   "defi"
+ ],
+ "kit_tracks": [
+  "kick",
+  "snare",
+  "clap",
+  "rim",
+  "closed_hat",
+  "open_hat",
+  "low_tom",
+  "high_tom",
+  "cowbell",
+  "cymbal"
  ],
  "rhythms": [
   {
@@ -42,7 +54,12 @@
     "shaker": ".g.g.g.g",
     "tambourine": "X.g.x.g."
    },
-   "name_el": "Χασάπικο"
+   "name_el": "Χασάπικο",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "..x...x.",
+    "closed_hat": "x.x.x.x."
+   }
   },
   {
    "id": "chasaposerviko",
@@ -68,7 +85,12 @@
     "shaker": "gggggggg",
     "tambourine": "X.x.X.x."
    },
-   "name_el": "Χασαποσέρβικο"
+   "name_el": "Χασαποσέρβικο",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "..X...X.",
+    "closed_hat": "xxxxxxxx"
+   }
   },
   {
    "id": "zeibekiko",
@@ -94,7 +116,13 @@
     "bongo_lo": ".......g.......g..",
     "tambourine": "X.g.X.g.X.g.X.g.g."
    },
-   "name_el": "Ζεϊμπέκικο"
+   "name_el": "Ζεϊμπέκικο",
+   "kit": {
+    "kick": "X...x...x...x.....",
+    "snare": "..x...x...x...x.x.",
+    "closed_hat": "x.x.x.x.x.x.x.x.x.",
+    "cymbal": "X................."
+   }
   },
   {
    "id": "tsifteteli",
@@ -120,7 +148,13 @@
     "bongo_hi": "....g.....g...g.",
     "tambourine": "X.x.x.x.X.x.x.x."
    },
-   "name_el": "Τσιφτετέλι"
+   "name_el": "Τσιφτετέλι",
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "..x...x.....x...",
+    "rim": "....x.....x...x.",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   }
   },
   {
    "id": "kalamatianos",
@@ -146,7 +180,13 @@
     "shaker": ".g.g.g.g.g.g.g",
     "tambourine": "X.g.g.X.g.X.g."
    },
-   "name_el": "Καλαματιανός"
+   "name_el": "Καλαματιανός",
+   "kit": {
+    "kick": "X.............",
+    "snare": "......x...x...",
+    "rim": "..x.x...x...x.",
+    "closed_hat": "x.x.x.x.x.x.x."
+   }
   },
   {
    "id": "syrtos",
@@ -172,7 +212,13 @@
     "bongo_lo": "...g.......g....",
     "tambourine": "X.g.g.X.X.g.X.g."
    },
-   "name_el": "Συρτός (νησιώτικος)"
+   "name_el": "Συρτός (νησιώτικος)",
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "......x.....x...",
+    "rim": "...x.......x....",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   }
   },
   {
    "id": "karsilamas",
@@ -198,7 +244,13 @@
     "bongo_hi": "..g...g...g...g.g.",
     "tambourine": "X.g.X.g.X.g.X.g.g."
    },
-   "name_el": "Καρσιλαμάς"
+   "name_el": "Καρσιλαμάς",
+   "kit": {
+    "kick": "X...........x.....",
+    "snare": "....x...x.....x...",
+    "rim": "..x...x...x...x.x.",
+    "closed_hat": "x.x.x.x.x.x.x.x.x."
+   }
   },
   {
    "id": "tsamiko",
@@ -224,7 +276,12 @@
     "bongo_lo": "..........g.",
     "tambourine": "X.g.g.x.x.g."
    },
-   "name_el": "Τσάμικο"
+   "name_el": "Τσάμικο",
+   "kit": {
+    "kick": "X...........",
+    "snare": "......x.x...",
+    "closed_hat": "x.x.x.x.x.x."
+   }
   },
   {
    "id": "ballos",
@@ -250,7 +307,12 @@
     "shaker": ".g.g.g.g",
     "tambourine": "X.x.X.x."
    },
-   "name_el": "Μπάλος"
+   "name_el": "Μπάλος",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "...x..x.",
+    "closed_hat": "xxxxxxxx"
+   }
   },
   {
    "id": "kamilierikos",
@@ -370,7 +432,13 @@
     "bendir": "X.x.X.x.",
     "defi": "xgxgxgxg"
    },
-   "name_el": "Πεντοζάλι"
+   "name_el": "Πεντοζάλι",
+   "kit": {
+    "kick": "X...X...",
+    "snare": "..x...x.",
+    "closed_hat": "xxxxxxxx",
+    "high_tom": ".......x"
+   }
   },
   {
    "id": "maleviziotis",
@@ -465,7 +533,13 @@
     "darbuka": "X.s.x.s.",
     "defi": "xgxgxgxg"
    },
-   "name_el": "Ικαριώτικος"
+   "name_el": "Ικαριώτικος",
+   "kit": {
+    "kick": "X...x...",
+    "snare": "..x...X.",
+    "rim": ".x...x..",
+    "closed_hat": "x.x.x.x."
+   }
   },
   {
    "id": "pogonisios",
@@ -535,7 +609,12 @@
    "tracks": {
     "davul": "X.s.s.x.s."
    },
-   "name_el": "Τικ"
+   "name_el": "Τικ",
+   "kit": {
+    "kick": "X.....x...",
+    "snare": "..x.x...x.",
+    "closed_hat": "x.x.x.x.x."
+   }
   },
   {
    "id": "serra",
@@ -601,7 +680,12 @@
    "tracks": {
     "davul": "X.s.s.x.s.s."
    },
-   "name_el": "Ζωναράδικος"
+   "name_el": "Ζωναράδικος",
+   "kit": {
+    "kick": "X.....x.....",
+    "snare": "..x.x...x.x.",
+    "closed_hat": "x.x.x.x.x.x."
+   }
   },
   {
    "id": "baintouska",
@@ -647,7 +731,12 @@
     "davul": "X...s.s.x...s.s.",
     "defi": "x.g.x.g.x.g.x.g."
    },
-   "name_el": "Καραγκούνα"
+   "name_el": "Καραγκούνα",
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "....x.x.....x.x.",
+    "closed_hat": "x.x.x.x.x.x.x.x."
+   }
   },
   {
    "id": "duyek",
@@ -669,6 +758,11 @@
    "tracks": {
     "darbuka": "X.ss.xs.",
     "defi": "x.g.x.g."
+   },
+   "kit": {
+    "kick": "X.........x.....",
+    "snare": "....x.x.....x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
    }
   },
   {
@@ -713,6 +807,12 @@
    "tracks": {
     "darbuka": "X.s.xxs..",
     "defi": "x.x.x.x.g"
+   },
+   "kit": {
+    "kick": "X.......x.x.......",
+    "snare": "....x.......x.....",
+    "closed_hat": "x.x.x.x.x.x.x.x.x.",
+    "cymbal": "X................."
    }
   },
   {
@@ -756,6 +856,11 @@
    "tracks": {
     "darbuka": "X.s...s.x...s...",
     "defi": "xgxgxgxgxgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.......x.......",
+    "snare": "..x...x.....x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
    }
   },
   {
@@ -778,6 +883,11 @@
    "tracks": {
     "darbuka": "X.x...s.x...s...",
     "defi": "xgxgxgxgxgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.x.....x.......",
+    "snare": "......x.....x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
    }
   },
   {
@@ -800,6 +910,11 @@
    "tracks": {
     "darbuka": "X.s...x.x...s...",
     "defi": "xgxgxgxgxgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.....x.x.......",
+    "snare": "..x.........x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
    }
   },
   {
@@ -822,6 +937,11 @@
    "tracks": {
     "darbuka": "X..s..s.",
     "defi": "xgxgxgxg"
+   },
+   "kit": {
+    "kick": "X.......",
+    "snare": "...x..x.",
+    "closed_hat": "x.x.x.x."
    }
   },
   {
@@ -887,6 +1007,11 @@
    "note": "",
    "tracks": {
     "davul": "X...s...X.s.s."
+   },
+   "kit": {
+    "kick": "X.......X.....",
+    "snare": "....x.....x.x.",
+    "closed_hat": "x.x.x.x.x.x.x."
    }
   },
   {
@@ -909,6 +1034,11 @@
    "note": "",
    "tracks": {
     "davul": "X.s.X..sx.s"
+   },
+   "kit": {
+    "kick": "X...X...x..",
+    "snare": "..x....x..x",
+    "closed_hat": "x.x.x..x.x."
    }
   },
   {
@@ -931,6 +1061,12 @@
    "tracks": {
     "davul": "X.....s...s...",
     "darbuka": "..m.m...m...m."
+   },
+   "kit": {
+    "kick": "X.............",
+    "snare": "......x...x...",
+    "rim": "..x.x...x...x.",
+    "closed_hat": "x.x.x.x.x.x.x."
    }
   },
   {
@@ -953,6 +1089,11 @@
    "tracks": {
     "darbuka": "X..s..s.X.s.s...",
     "davul": "X.......X......."
+   },
+   "kit": {
+    "kick": "X.......X.......",
+    "snare": "...x..x...x.x...",
+    "closed_hat": "x.x.x.x.x.x.x.x."
    }
   },
   {
@@ -975,6 +1116,10 @@
    "tracks": {
     "tumba": "X...x...X...x...",
     "claves": "x..xx.x.x..xx.x."
+   },
+   "kit": {
+    "kick": "X...x...X...x...",
+    "rim": "x..xx.x.x..xx.x."
    }
   },
   {
@@ -997,6 +1142,11 @@
    "tracks": {
     "guiro": "X.xxX.xx",
     "tumba": "X..s.ss."
+   },
+   "kit": {
+    "kick": "X...X...",
+    "rim": "...x.xx.",
+    "closed_hat": "X.xxX.xx"
    }
   },
   {
@@ -1020,6 +1170,12 @@
     "bongo_hi": "XgxgxgxgXgxgxgxg",
     "guiro": "x.xxx.xxx.xxx.xx",
     "tumba": "......x.......x."
+   },
+   "kit": {
+    "kick": "X.......X.......",
+    "rim": "X.x.x.x.X.x.x.x.",
+    "closed_hat": "x.xxx.xxx.xxx.xx",
+    "low_tom": "......x.......x."
    }
   },
   {
@@ -1043,6 +1199,13 @@
     "cowbell": "X...x...X...x...",
     "conga": "m.s.x.xxm.s.x.xx",
     "guiro": "l...x.x.l...x.x."
+   },
+   "kit": {
+    "kick": "X.......X.......",
+    "snare": "..x.......x.....",
+    "closed_hat": "x...x.x.x...x.x.",
+    "high_tom": "....x.xx....x.xx",
+    "cowbell": "X...x...X...x..."
    }
   },
   {
@@ -1065,6 +1228,11 @@
    "tracks": {
     "tumba": "X..x..x.",
     "triangle": "m.mxm.mx"
+   },
+   "kit": {
+    "kick": "X..x..x.",
+    "rim": "....x...",
+    "closed_hat": "x.xxx.xx"
    }
   },
   {
@@ -1176,6 +1344,10 @@
    "tracks": {
     "tumba": "X...X...",
     "conga": "..s...s."
+   },
+   "kit": {
+    "kick": "X...X...",
+    "snare": "..x...x."
    }
   },
   {
@@ -1198,6 +1370,11 @@
    "tracks": {
     "tumba": "X...........",
     "conga": "....s...s..."
+   },
+   "kit": {
+    "kick": "X...........",
+    "snare": "....x...x...",
+    "closed_hat": "x...x...x..."
    }
   },
   {

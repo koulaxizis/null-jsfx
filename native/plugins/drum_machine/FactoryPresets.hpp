@@ -114,7 +114,7 @@ struct DiceParam {
     bool log;
 };
 static const DiceParam kDice[] = {
-    { 0, 0.0f, 28.0f, 1.0f, false },
+    { 0, 0.0f, 50.0f, 1.0f, false },
     { 1, 50.0f, 75.0f, 1.0f, false },
     { 2, 0.0f, 100.0f, 1.0f, false },
     { 3, 0.0f, 100.0f, 1.0f, false },

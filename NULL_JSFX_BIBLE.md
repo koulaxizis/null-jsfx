@@ -170,7 +170,7 @@ Rule numbers are stable. A retired rule keeps its number, marked *retired*, and 
 | # | Rule |
 |---|---|
 | R14 | Generated files are never edited by hand: change the source, then regenerate. See the table in Part II.9. CI runs the `--check` of each generator. |
-| R15 | After a change, run the matching generators. Plugin added or sliders changed: `tools/build_site.py`, `tools/build_remote.py`, `tools/build_bible.py`, `tools/build_catalog.py --check`. Anything in `DATA/` changed: `node web/tools/build.js`. Presets: `tools/build_presets.py`. Chains or Rack presets: `tools/build_chains.py`, then `tools/site_visuals/chain_shots.py` and `tools/build_site.py` for the chain pages and `/rack/`. The rules of the Assisted plugins (`tools/assisted_targets.json`): `tools/build_assisted.py`. The tuning tables (`tools/tuning.json`): `tools/build_tuning.py`. |
+| R15 | After a change, run the matching generators. Plugin added or sliders changed: `tools/build_site.py`, `tools/build_remote.py`, `tools/build_bible.py`, `tools/build_catalog.py --check`. Anything in `DATA/` changed: `node web/tools/build.js`. Presets: `tools/build_presets.py`. Chains or Rack presets: `tools/build_chains.py`, then `tools/site_visuals/chain_shots.py` and `tools/build_site.py` for the chain pages and `/rack/`. The rules of the Assisted plugins (`tools/assisted_targets.json`): `tools/build_assisted.py`. The tuning tables (`tools/tuning.json`): `tools/build_tuning.py`. The rhythms (`tools/rhythms.json`): `tools/build_rhythms.py`. |
 
 **Presets and chains**
 
@@ -337,6 +337,7 @@ The sounds of Drum Kit and Sample Keys (2026-12-08, B31 b) are an extra of every
 | `build_bible.py` | Part III of this Bible (the registry); `--check` in CI |
 | `build_assisted.py` | the rule tables of the Assisted plugins from `assisted_targets.json`: the generated block in each Assisted JSFX and GFX file and `native/common/AssistedTargets.hpp`; since 4.3 also the `// BEGIN learn` block (the `detect` numbers, then `tools/assisted_learn.eel`), every table extended by `more_targets` (Extra Target) and `details` (Source Detail; a detail a table leaves out takes its source's number, `as_par` / `kSourceParent` name the source), `"@Name"` values read from the shared `"loudness"` section, and that section's `kLoudness*` / `kAcx*` constants (its `order` is append-only; the Rack's Master Assistant reads it too); checks the Target, Source, Extra Target and Source Detail sliders against the JSON; `--check` in CI |
 | `build_tuning.py` | the Tuning tables of the 14 pitched instruments (4.5, B38) from `tools/tuning.json`: the `// BEGIN tuning` block (`tun_set`, `tun_s`) in each instrument JSFX and GFX file and `native/common/NullTuning.hpp` (`nulltuning::Tuning`); it also rewrites each file's Tuning slider (the tables in order, then User 1–8) and its GFX TUNING selector, and writes the User slots' Scala reader (`tun_num`, `tun_user`; natively `nulltuning::readUser`, read in `setSampleRate`); `--check` in CI |
+| `build_rhythms.py` | the rhythms of the world (4.5, B38) from `tools/rhythms.json`: Percussion's World Groove (the `// BEGIN rhythms` block of `g_def` / `g_set` for grooves 9.., slider53 and the GFX WORLD selector, names and meters; `native/plugins/percussion/PercussionGrooves.hpp`), Drum Machine's kit rhythms (the rhythms with a `kit`: the `// BEGIN kit rhythms` block of `pat_clear` / `pat_set` for factory patterns 19.., slider1 Pattern, the GFX PATTERN selector, song names and range; `native/plugins/drum_machine/DrumMachineKitPatterns.hpp`) and the rhythm reference `tools/RHYTHMS.md` (for people, Claude's skills and the orOS Assistant); `--check` in CI |
 | `media_kit/build.py` | the media kits of NULL JSFX, orOS, noxpress and Waymark and the combined family kit of all four (10 zips: `<Name>-Media-Kit.zip`, `<Name>-Wallpapers.zip`; the family kit keeps the name `NULL-JSFX-orOS-noxpress` so the sites' links hold), rendered with Playwright from `media_kit/*.html`; `--previews DIR` writes the page previews. Run by `media-kit.yml`. The press releases in `media_kit/text/press/` carry facts (versions, counts, formats) that the monthly media kit task checks against the projects (Waymark: its status and facts against `llms.txt` in the waymark repo) |
 | `make_social_preview.py` | `assets/img/social-preview.jpg` (run it again when the plugin count changes) |
 | `video/` | the presentation videos ([tools/video/README.md](tools/video/README.md)); `video/orbit_intro.py` puts the 4 s orbit of a plugin's 3D render in front of its video (tagged `comment=orbit-intro`, so a second run changes nothing), and `make_videos.py` calls it after every render |
@@ -396,6 +397,7 @@ The data files are `site_content.json` (texts per plugin), `site_content_next.js
 | `native/common/fonts/embedded/*.ttf` (the Noto Sans every native interface embeds) | `tools/subset_fonts.py` (fontTools 4.69.1; `test.yml` runs `--check`) |
 | the `// BEGIN tables` and `// BEGIN learn` blocks in `assisted_*.jsfx` and `gfx/assisted_*_gfx.jsfx`, `native/common/AssistedTargets.hpp` | `tools/build_assisted.py` (from `assisted_targets.json` and `assisted_learn.eel`) |
 | the `// BEGIN tuning` blocks in the 14 instrument JSFX and GFX files, `native/common/NullTuning.hpp` | `tools/build_tuning.py` (from `tuning.json`) |
+| the `// BEGIN rhythms` blocks in `percussion.jsfx` and `gfx/percussion_gfx.jsfx`, the `// BEGIN kit rhythms` blocks in `drum_machine.jsfx` and `gfx/drum_machine_gfx.jsfx`, their World Groove and Pattern sliders, `native/plugins/percussion/PercussionGrooves.hpp`, `native/plugins/drum_machine/DrumMachineKitPatterns.hpp`, `tools/RHYTHMS.md` | `tools/build_rhythms.py` (from `rhythms.json`) |
 
 ### II.10 `android/` — Android remotes
 
@@ -526,7 +528,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 - 189 plugins: 27 One Slider, 61 Essentials, 58 Advanced, 10 Assisted, 19 Instruments, 14 MIDI.
 - 124 Rack modules.
 - 111 FX chains in `NULL JSFX` and 111 in `NULL JSFX GFX`.
-- 2,274 factory presets, Default included.
+- 2,281 factory presets, Default included.
 - 131 Rack presets, Init included.
 
 **Exceptions:**
@@ -725,7 +727,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 | Modal Piano | `modal_piano` | `modal-piano` | `NMPn` | no | 560x416 | 12 |
 | Music Box | `music_box` | `music-box` | `NMBx` | no | 560x416 | 13 |
 | Organ | `organ` | `organ` | `NOrg` | no | 560x430 | 25 |
-| Percussion | `percussion` | `percussion` | `NPrc` | no | 640x494 | 53 |
+| Percussion | `percussion` | `percussion` | `NPrc` | no | 640x554 | 62 |
 | Pluck | `pluck` | `pluck` | `NPlk` | no | 560x502 | 17 |
 | Sample Keys | `sample_keys` | `sample-keys` | `NSKy` | no | 640x420 | 17 |
 | Sampler | `sampler` | `sampler` | `NSmp` | no | 640x448 | 25 |
@@ -1218,6 +1220,7 @@ None open. The ones found on 2026-10-26 (README.md said only One Slider had GFX/
 
 
 - **B38 Microtonal tuning in the instruments** (approved 2026-12-15, Part VII): PR 2 of the Greek rhythms, dromoi and microtonal plan, built (Part X, 2026-12-15): P6 Tuning (9 tables of cents per pitch class: Equal, Dromos Soft 2nd, Makam Rast, Ussak, Huseyni, Hicaz (53-comma values), Maqam Rast, Bayati, Sikah (quarter tones); the approved 11 became 9 because Dromos Usak and Dromos Hijaz, and Maqam Bayati and Maqam Saba, are the same table once folded to 12 keys) and Tuning Root in the 14 pitched instruments; P7 Tuning User 1–8 (Scala text of 12 notes in `Data/null_jsfx_tuning/user-01.txt` … `user-08.txt`); P8 MPE and MPE Bend Range in Bass, Wind, String Ensemble, Organ, Sample Keys, Mallets and Music Box, RPN 0 in all 12 MPE instruments. **Open:** try it with a real MPE controller and REAPER (all beta); the five older MPE instruments take RPN 0 on member channels only (their master range stays Bend Range or ±2); the web page has no way yet to hand a User file over (it plays Equal).
+- **B38 Rhythms of the world** (approved 2026-12-16, Part VII): one source `tools/rhythms.json` (59 rhythms: 26 Greek, 33 Turkish, Arab, Balkan, Latin, flamenco, European, Indian and Korean) writes Percussion's World Groove (it replaced the unreleased Greek Groove) with four folk drums (davul, darbuka, bendir, defi) and Drum Machine's 31 kit rhythms. **Open:** Christos checks the feel by ear (all beta); a groove starting on the "one" of the bar where it is placed (Π14) waits for the x/8 `beat_position` fix; the meters of syrtos sta tria, zagorisios, berati, kotsari, mandilatos, sygkathistos and leventikos are not in the list until a source or Christos confirms them; new tunings and dromoi (Shur, Segah, Kiourdi, Houzam, Niavent) follow in this PR.
 
 ### VIII.C Open items waiting on someone
 

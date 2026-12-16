@@ -13,22 +13,20 @@
 #include <algorithm>
 #include <cmath>
 
+#include "DrumMachineKitPatterns.hpp"
+
 namespace nulldrum {
 
 static constexpr int kTracks = 10;
 static constexpr int kSteps = 16;
 static constexpr int kPatternSize = kTracks * kSteps + kTracks; // 170
-static constexpr int kNumFactory = 27;
+static constexpr int kNumFactory = 18 + kNumKitPatterns; // 1..18 here, then the kit rhythms
 // a factory track may be up to 32 steps long (the Greek 9/8 patterns, 4.5): its steps 17..32
 // follow the pattern (kTracks x 16 more), as the JSFX's overflow at OVF
 static constexpr int kOverflow = kTracks * kSteps;
 static constexpr int kFactorySize = kPatternSize + kOverflow; // 330
 
-struct Row {
-    int track;
-    const char* steps; // ". x X f r"
-    int len;
-};
+using Row = KitRow; // track, steps (". x X f r"), length
 
 inline double patCode(char c) { return c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0; }
 
@@ -221,74 +219,6 @@ static const Row kFactory18[] = {
     { 9, "X...............", 16 },
 };
 
-// Chasapiko (4.5)
-static const Row kFactory19[] = {
-    { 0, "X...x...", 8 },
-    { 1, "..x...x.", 8 },
-    { 4, "x.x.x.x.", 8 },
-};
-
-// Chasaposerviko (4.5)
-static const Row kFactory20[] = {
-    { 0, "X...x...", 8 },
-    { 1, "..X...X.", 8 },
-    { 4, "xxxxxxxx", 8 },
-};
-
-// Zeibekiko (4.5)
-static const Row kFactory21[] = {
-    { 0, "X...x...x...x.....", 18 },
-    { 1, "..x...x...x...x.x.", 18 },
-    { 4, "x.x.x.x.x.x.x.x.x.", 18 },
-    { 9, "X.................", 18 },
-};
-
-// Tsifteteli (4.5)
-static const Row kFactory22[] = {
-    { 0, "X.......x.......", 16 },
-    { 1, "..x...x.....x...", 16 },
-    { 3, "....x.....x...x.", 16 },
-    { 4, "x.x.x.x.x.x.x.x.", 16 },
-};
-
-// Kalamatianos (4.5)
-static const Row kFactory23[] = {
-    { 0, "X.............", 14 },
-    { 1, "......x...x...", 14 },
-    { 3, "..x.x...x...x.", 14 },
-    { 4, "x.x.x.x.x.x.x.", 14 },
-};
-
-// Syrtos (4.5)
-static const Row kFactory24[] = {
-    { 0, "X.......x.......", 16 },
-    { 1, "......x.....x...", 16 },
-    { 3, "...x.......x....", 16 },
-    { 4, "x.x.x.x.x.x.x.x.", 16 },
-};
-
-// Karsilamas (4.5)
-static const Row kFactory25[] = {
-    { 0, "X...........x.....", 18 },
-    { 1, "....x...x.....x...", 18 },
-    { 3, "..x...x...x...x.x.", 18 },
-    { 4, "x.x.x.x.x.x.x.x.x.", 18 },
-};
-
-// Tsamiko (4.5)
-static const Row kFactory26[] = {
-    { 0, "X...........", 12 },
-    { 1, "......x.x...", 12 },
-    { 4, "x.x.x.x.x.x.", 12 },
-};
-
-// Ballos (4.5)
-static const Row kFactory27[] = {
-    { 0, "X...x...", 8 },
-    { 1, "...x..x.", 8 },
-    { 4, "xxxxxxxx", 8 },
-};
-
 // Kit k (1..8): per voice, the offsets added to Level (dB), Tune (st), Decay (%), Tone (%)
 static constexpr int kNumKits = 8;
 static const double kKits[kNumKits][kTracks][4] = {
@@ -415,16 +345,12 @@ inline void factory(int k, double* b, double* o = nullptr)
     case 16: patFill(b, kFactory16, int(sizeof(kFactory16) / sizeof(kFactory16[0])), o); break;
     case 17: patFill(b, kFactory17, int(sizeof(kFactory17) / sizeof(kFactory17[0])), o); break;
     case 18: patFill(b, kFactory18, int(sizeof(kFactory18) / sizeof(kFactory18[0])), o); break;
-    case 19: patFill(b, kFactory19, int(sizeof(kFactory19) / sizeof(kFactory19[0])), o); break;
-    case 20: patFill(b, kFactory20, int(sizeof(kFactory20) / sizeof(kFactory20[0])), o); break;
-    case 21: patFill(b, kFactory21, int(sizeof(kFactory21) / sizeof(kFactory21[0])), o); break;
-    case 22: patFill(b, kFactory22, int(sizeof(kFactory22) / sizeof(kFactory22[0])), o); break;
-    case 23: patFill(b, kFactory23, int(sizeof(kFactory23) / sizeof(kFactory23[0])), o); break;
-    case 24: patFill(b, kFactory24, int(sizeof(kFactory24) / sizeof(kFactory24[0])), o); break;
-    case 25: patFill(b, kFactory25, int(sizeof(kFactory25) / sizeof(kFactory25[0])), o); break;
-    case 26: patFill(b, kFactory26, int(sizeof(kFactory26) / sizeof(kFactory26[0])), o); break;
-    case 27: patFill(b, kFactory27, int(sizeof(kFactory27) / sizeof(kFactory27[0])), o); break;
-    default: patFill(b, nullptr, 0); break;
+    default:
+        if (k >= kKitFirst && k <= kNumFactory)
+            patFill(b, kKitPatterns[k - kKitFirst].rows, kKitPatterns[k - kKitFirst].n, o);
+        else
+            patFill(b, nullptr, 0);
+        break;
     }
 }
 
