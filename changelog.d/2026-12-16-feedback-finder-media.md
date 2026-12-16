@@ -1,0 +1,6 @@
+### 2026-12-16 — Feedback Finder media — 3D render and presentation video
+- **Why:** rule 24: every new plugin's delivery includes its 3D hardware render, and its video opens with the orbit (Christos, «Κάνε το Render», 2026-12-16).
+- **Changes:** `assets/hardware/feedback_finder{.webp,_og.jpg,.mp4,_thumb.webp}` rendered on Christos's PC (hero 73 s, orbit 172 s) from the native interface captured with two rings on screen (`tools/hardware/capture.sh`, with a ring-out WAV from `feedback_finder_test --wav` played into the JACK standalone); `assets/video/feedback_finder.mp4` and `.jpg` from `make_videos.py`, which gains an input `rings` (the loop plus a steady 315 Hz ring and a 1250 Hz ring growing by 22 dB) and a `videos.json` entry (Speech and Conference, Quick Look, Listen Ring 1); the plugin page shows the orbit and the video. The music's own steady tones are listed too, as the plugin's page says a held note does.
+- **Files:** `assets/hardware/feedback_finder*`, `assets/video/feedback_finder.*`, `tools/video/make_videos.py`, `tools/video/videos.json`, `plugins/feedback-finder/index.html`, `assets/js/modals.js` (generated).
+- **Tests:** the still and six orbit frames looked at on the PC, five video frames looked at here; `tools/media_check.py` (Feedback Finder not stale or missing); `tools/build_site.py --check`.
+- **Version:** no change.

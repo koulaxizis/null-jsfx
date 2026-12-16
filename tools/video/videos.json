@@ -42,6 +42,7 @@
   "echo_one": {"presets": ["Vocal Slap", "Dotted Lead", "Dub Throw"], "sweep": ["Amount", 0, 100]},
   "envelope_follower": {"sweep": ["Sensitivity", -12, 18]},
   "euclid": {"play": ["drum_machine", "MIDI Kit"], "presets": ["Tresillo 3 of 8", "Four on the Floor", "Hats 7 of 12"], "sweep": ["Pulses", 1, 15], "sweep_base": "Four on the Floor"},
+  "feedback_finder": {"input": "rings", "input_label": "The loop with two rings building up", "presets": ["Speech and Conference", "Quick Look", "Listen Ring 1"], "sweep": null},
   "fm": {"midi": "keys", "presets": ["Electric Piano", "Glass Bells", "Brass"], "sweep": ["Brightness", -80, 80], "sweep_base": "Electric Piano"},
   "glitch_fx": {"presets": ["Beat Repeat", "Reverse Glitch", "Chopped Pad Gate"]},
   "glue_comp": {"presets": ["Mix Bus Glue", "Drum Bus Punch", "Pumping Bus"], "sweep": ["Threshold", -30, 0], "sweep_base": "Mix Bus Glue"},
