@@ -245,12 +245,15 @@ out_pin:Right
   slider26 >= 0.5 ? gen_make();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   bpm = tempo > 0 ? tempo : 120;
   step_inc = bpm / 60 * spb / srate;
   step_n = srate * 60 / bpm / spb;                                // samples per step
   slice_n = max(16, floor(srate * 60 / bpm * rep_beats));
   // lock to the host grid while playing
-  play_state & 1 ? step_pos = beat_position * spb;
+  play_state & 1 ? step_pos = qn_pos * spb;
 
   // MIDI: every message passes through; notes are applied at their offsets in @sample
   mq_n = 0;

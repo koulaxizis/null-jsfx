@@ -135,7 +135,8 @@
     this.open[handle] = { channels: src.channels, srate: src.srate, data: src.data, pos: 0 };
     return handle;
   };
-  // tempo, playing, position (s), beat position, ts num/denom
+  // tempo (quarter notes per minute), playing, position (s), beat position (REAPER's beat_position:
+  // the time signature's beats, eighths in 9/8), ts num/denom
   Effect.prototype.setTime = function (t) {
     // REAPER re-runs @init at transport start, unless @init set ext_noinit
     if (t.playing && !this.playing && !this.inst.getHost("ext_noinit")) this.mustInit = true;

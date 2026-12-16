@@ -5,7 +5,9 @@
 # presets_<name> does the same with each factory preset (<name>.jsfx.rpl), gfx_<name> runs it
 # against DATA/Effects/null_jsfx/gfx/<name>_gfx.jsfx, state_<name> checks its state round trip
 # (state_test.cpp, needs no ysfx), vst3params_<name> its parameters set while the host calls no
-# process() (vst3_param_test.cpp, needs no ysfx). A plugin can pass
+# process() (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
+# also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8) and
+# vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). A plugin can pass
 # extra arguments (e.g. --tol 1e-4) in plugins/<name>/compare_args.txt.
 
 set(YSFX_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/.build/ysfx" CACHE PATH "ysfx source tree with build/libysfx.a")
@@ -129,6 +131,23 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   endif()
   if(EXISTS "${_jsfx_dir}/gfx/${_p}_gfx.jsfx")
     add_test(NAME gfx_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_jsfx_dir}/gfx/${_p}_gfx.jsfx" --tol 0)
+  endif()
+  # plugins that follow the host's beat position: in 9/8 and 7/8 the CLAP still sounds like the
+  # JSFX (REAPER's beat_position counts eighths there), and the VST3 like itself in 4/4 at the
+  # same quarter-note position (2026-12-16, common/NullBeatClock.hpp nullQuarterPosition)
+  set(_src "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${_p}/Plugin.cpp")
+  if(EXISTS "${_src}")
+    file(READ "${_src}" _code)
+    string(FIND "${_code}" "nullQuarterPosition" _beat)
+    if(NOT _beat EQUAL -1)
+      if(TARGET null_jsfx_${_p}-clap AND EXISTS "${_jsfx_dir}/${_p}.jsfx")
+        add_test(NAME tsig98_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 9/8)
+        add_test(NAME tsig78_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 7/8)
+      endif()
+      if(TARGET null_jsfx_${_p}-vst3)
+        add_test(NAME vst3tsig_${_p} COMMAND vst3_param_test "${_vst3}" --tsig)
+      endif()
+    endif()
   endif()
 endforeach()
 

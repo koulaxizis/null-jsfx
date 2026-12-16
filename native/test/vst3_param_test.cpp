@@ -12,6 +12,12 @@
  * instance that loads the first one's component state must read the same values. Then one
  * 64-frame block runs with no parameter changes, and the values must still be there.
  * Exit code 0 when everything matches.
+ *
+ * usage: vst3_param_test <plugin.so> --tsig
+ * checks the transport instead (2026-12-16): the host plays the same quarter-note positions at
+ * 120 bpm in 4/4, 9/8, 7/8, 6/8, 5/8 and 2/2 (project_time_quarters, as REAPER hands them over),
+ * and every render must match the 4/4 one within 1e-6: the plugin's beat clock counts quarter
+ * notes whatever the time signature (DPF patch time-signature.patch, nullQuarterPosition).
  */
 
 #include "travesty/audio_processor.h"
@@ -136,10 +142,98 @@ struct Instance {
     }
 };
 
+// renders 3 s of a test signal (and, for instruments, notes) with the transport playing in the
+// time signature num/den; the outputs, all channels one after the other
+static std::vector<float> renderTsig(v3_plugin_factory** factory, const v3_tuid cid, int32_t num, int32_t den)
+{
+    Instance a;
+    std::vector<float> res;
+    if (!a.create(factory, cid))
+        return res;
+    a.activate();
+    a.P()->p.set_processing(a.proc, 1);
+    const int32_t block = 256;
+    const double sr = 48000.0;
+    struct Bus { std::vector<std::vector<float>> mem; std::vector<float*> ptr; };
+    std::vector<Bus> buses[2];
+    std::vector<v3_audio_bus_buffers> bufs[2];
+    for (int dir = 0; dir < 2; ++dir) {
+        const int32_t n = a.C()->c.get_bus_count(a.comp, V3_AUDIO, dir == 0 ? V3_INPUT : V3_OUTPUT);
+        buses[dir].resize(size_t(n));
+        bufs[dir].resize(size_t(n));
+        for (int32_t k = 0; k < n; ++k) {
+            v3_bus_info info {};
+            a.C()->c.get_bus_info(a.comp, V3_AUDIO, dir == 0 ? V3_INPUT : V3_OUTPUT, k, &info);
+            Bus& bus = buses[dir][size_t(k)];
+            bus.mem.assign(size_t(info.channel_count), std::vector<float>(size_t(block), 0.0f));
+            for (auto& m : bus.mem)
+                bus.ptr.push_back(m.data());
+            bufs[dir][size_t(k)].num_channels = info.channel_count;
+            bufs[dir][size_t(k)].channel_buffers_32 = bus.ptr.data();
+        }
+    }
+    v3_process_context ctx {};
+    ctx.state = V3_PROCESS_CTX_PLAYING | V3_PROCESS_CTX_PROJECT_TIME_VALID | V3_PROCESS_CTX_TEMPO_VALID |
+                V3_PROCESS_CTX_TIME_SIG_VALID;
+    ctx.sample_rate = sr;
+    ctx.bpm = 120.0;
+    ctx.time_sig_numerator = num;
+    ctx.time_sig_denom = den;
+    v3_process_data data {};
+    data.nframes = block;
+    data.num_input_buses = int32_t(bufs[0].size());
+    data.num_output_buses = int32_t(bufs[1].size());
+    data.inputs = bufs[0].data();
+    data.outputs = bufs[1].data();
+    data.ctx = &ctx;
+    // starts inside a bar (11.3 quarters), so bar and beat both count
+    const int64_t start = int64_t(11.3 * sr / 2.0);
+    for (int64_t pos = 0; pos < int64_t(3 * sr); pos += block) {
+        ctx.project_time_in_samples = start + pos;
+        ctx.continuous_time_in_samples = pos;
+        ctx.project_time_quarters = double(start + pos) / sr * 2.0;
+        for (Bus& bus : buses[0])
+            for (size_t c = 0; c < bus.mem.size(); ++c)
+                for (int32_t i = 0; i < block; ++i)
+                    bus.mem[c][size_t(i)] = float(0.5 * std::sin(0.0571 * double(pos + i) * double(c + 1)));
+        a.P()->p.process(a.proc, &data);
+        for (Bus& bus : buses[1])
+            for (auto& m : bus.mem)
+                res.insert(res.end(), m.begin(), m.end());
+    }
+    a.P()->p.set_processing(a.proc, 0);
+    return res;
+}
+
+static int tsigCheck(v3_plugin_factory** factory, const v3_tuid cid)
+{
+    const std::vector<float> ref = renderTsig(factory, cid, 4, 4);
+    if (ref.empty()) {
+        std::fprintf(stderr, "cannot render\n");
+        return 2;
+    }
+    double peak = 0.0;
+    for (float v : ref)
+        peak = std::max(peak, double(std::fabs(v)));
+    int failures = 0;
+    const int32_t sigs[][2] = { { 9, 8 }, { 7, 8 }, { 6, 8 }, { 5, 8 }, { 2, 2 } };
+    for (const auto& s : sigs) {
+        const std::vector<float> got = renderTsig(factory, cid, s[0], s[1]);
+        double diff = got.size() == ref.size() ? 0.0 : 1e9;
+        for (size_t i = 0; i < ref.size() && i < got.size(); ++i)
+            diff = std::max(diff, double(std::fabs(got[i] - ref[i])));
+        std::printf("%d/%d against 4/4: max diff %.3g%s\n", s[0], s[1], diff, diff > 1e-6 ? "  FAIL" : "");
+        if (diff > 1e-6)
+            ++failures;
+    }
+    std::printf("peak %.3f, %d failure(s)\n", peak, failures);
+    return failures == 0 ? 0 : 1;
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: vst3_param_test <plugin.so>\n");
+        std::fprintf(stderr, "usage: vst3_param_test <plugin.so> [--tsig]\n");
         return 2;
     }
     void* lib = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
@@ -176,6 +270,9 @@ int main(int argc, char** argv)
         std::fprintf(stderr, "no Audio Module Class\n");
         return 2;
     }
+
+    if (argc > 2 && std::strcmp(argv[2], "--tsig") == 0)
+        return tsigCheck(reinterpret_cast<v3_plugin_factory**>(factory), cid);
 
     Instance a;
     if (!a.create(reinterpret_cast<v3_plugin_factory**>(factory), cid)) {
