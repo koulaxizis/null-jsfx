@@ -18,6 +18,7 @@ the web version always follows the JSFX in `DATA/`. The first user is the Studio
 | `runtime/null-fx.js` | Runs one effect the way REAPER does (`@init` on load and at transport start unless `ext_noinit` is set, `@slider` on change, latency) |
 | `runtime/null-worklet.js` | AudioWorklet processor `null-fx-chain`: a chain of effects with bypass, sliders, tempo/transport and IR files |
 | `runtime/null-node.js` | Page side of the worklet: loads the files into an `AudioContext` and wraps the node |
+| `runtime/null-state.js` | `NULLState.toDpf(id, state)` / `fromDpf(id, keys)`: a plugin's saved state (`getState`) to the DPF state keys of its CLAP/VST3 and back (`STATE_FORMATS.md` 7). Pure functions, no dependencies; `require()` or `globalThis.NULLState` |
 | `runtime/null-gfx.js` | Draws `@gfx` on a `<canvas>` like REAPER's LICE, and `View`: the interface of an effect with mouse and wheel |
 | `test/` | Null test against ysfx, runtime tests, `run.sh` |
 

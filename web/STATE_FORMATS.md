@@ -60,8 +60,8 @@ without a migration (`tests/param_stability.py`, Bible R27).
 | Form | How REAPER names it in a project | Status |
 |---|---|---|
 | CLAP | `<CLAP "CLAP: Glue Comp (NULL JSFX)" tech.nulljsfx.glue_comp ""`. Instruments show `CLAPi:`. Match on the id (`clap.id`), not on the display name. Five released ids use a hyphen (`tech.nulljsfx.warped-delay`, Bible R3), and `clap.id` has them. | verified (REAPER 7.86, Kithares3.rpp; a fresh instance in a test project, 2026-12-12) |
-| VST3 | `<VST "VST3: Glue Comp (NULL JSFX)" null_jsfx_glue_comp.vst3 0 "" …`. Instruments show `VST3i:`. Match on the file name (`vst3.file`). | unverified |
-| JSFX | `<JS null_jsfx/glue_comp.jsfx ""`, GFX `<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""`, as paths under REAPER's Effects folder (`jsfx.path`, `jsfx.gfx`). REAPER quotes a path that has spaces. | written by our own chains (`tools/build_chains.py`); a JSFX in a project of Christos's is unverified |
+| VST3 | `<VST "VST3: Glue Comp (NULL JSFX)" null_jsfx_glue_comp.vst3 0 "" 68739271{445046206173636C756C474E4A6C754E} ""`. Instruments show `VST3i:`, and a plugin with more than two outputs adds them, e.g. `VST3i: Drum Machine (NULL JSFX) (8 out)`. Match on the file name (`vst3.file`). The class id in braces is DPF's, in hex (`DPF asclulGNJluN`: it holds the unique id `NGlu` reversed, `ulGN`, and the maker id reversed); match on the file name, not on it. | verified (REAPER 7.86/win64, orOS portable test, 2026-12-14) |
+| JSFX | `<JS null_jsfx/glue_comp.jsfx ""`, GFX `<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""`, as paths under REAPER's Effects folder (`jsfx.path`, `jsfx.gfx`). REAPER quotes a path that has spaces. | verified (REAPER 7.86/win64, orOS portable test, 2026-12-14) |
 | LV2 | the URI `https://nulljsfx.tech/plugins/<kebab-name>` (`lv2`) | from `DistrhoPluginInfo.h` |
 
 ## 3. The DPF state (CLAP and VST3)
@@ -130,11 +130,12 @@ map does not have, or one listed in `migrations`, goes through section 5.
 Paths are the paths on the computer that saved the project. An importer looks for the file
 there, then next to the project, then asks the user.
 
-**VST3** (unverified). DPF writes the same bytes as the component state. REAPER wraps the VST3
-state in its own base64 chunk, which also holds the controller state, so the DPF blob starts
-after REAPER's header. Find `__dpf_` in the decoded bytes rather than trusting an offset. VST3
-parameter ids are **not** `param`: DPF adds its own parameters (latency, MIDI CC for plugins with
-MIDI input), so match VST3 automation by parameter name until this is checked in a real project.
+**VST3** (**verified**: REAPER 7.86/win64, orOS portable test, 2026-12-14: Glue Comp, Noise
+Reduction, Synth, Drum Machine). The DPF text is byte for byte the same as in a CLAP, state
+section included. REAPER's base64 lines hold its own header, then the component state as a
+32-bit little-endian length and a 32-bit `1` followed by the DPF bytes (Glue Comp: `dQAAAAEAAAB…`,
+117 bytes), then the controller state (`AAAAAAAA` for ours). Find `__dpf_` in the decoded bytes
+rather than trusting an offset.
 
 ## 4. The JSFX chunk
 
@@ -150,18 +151,37 @@ MIDI input), so match VST3 automation by parameter name until this is checked in
 - A file slider stores the **position of the file in its folder's listing**, not a name. That
   depends on the computer's files, so an importer cannot rebuild it. Report the slider and ask
   for the file.
-- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral Edit) also save `@serialize` data.
-  REAPER writes it as further lines in the same chunk. **Unverified**: the exact layout. Keep the
-  lines and tell the user about them until a real project shows them.
+- A file slider whose folder holds no file is written `ERR` (Noise Reduction's Noise File with
+  no `null_jsfx_noise` folder: `0 0 18 3 50 10 150 0 100 ERR 0 - …`). Read `ERR` as «no file»
+  (the slider's default), and write back what was read.
+- Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral
+  Edit, Sampler since the release after 4.3) also save `@serialize` data in a separate `<JS_SER` block right after the `<JS …>` block
+  (before `MULTIFXLINK`): base64 of the values as 32-bit little-endian floats, in lines of up to
+  128 characters. Noise Reduction with nothing learnt: `AACkRAAAgD8AAAAAAIA7RwAAAAAAAAAAAAAAAA==`,
+  that is 1312, 1, 0, 48000, 0, 0, 0. Its values are those of `chain.getState(uid)` (**verified**:
+  REAPER 7.86/win64, orOS portable test, 2026-12-14). The GFX JSFX chunk is the same.
 - Spectral Edit's `@serialize` data (4.3) is a list of 32-bit floats: 1313 (a mark), 1 (the
   version), the number of edits, then per edit `a` and `b` each as whole seconds and the
   fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
   `edits`; data without the mark changes nothing.
+- Sampler's `@serialize` data (since the release after 4.3) is a list of 32-bit floats: 7351 (a mark), 1 (the version),
+  the length of the path of a file dropped on the GFX interface (0 = none: the Sample File
+  slider plays), then one value per byte of the path (`str_getchar`, UTF-8). A path, when there
+  is one, plays in place of the file slider's file; data without the mark changes nothing. The
+  native forms keep their own path in the DPF state `sample`.
 - Automation of a CLAP: `<PARMENV param:param min max centre "Name / Plugin / symbol"`, for
   example `<PARMENV 0:0 -40 0 -20 "Threshold / Glue Comp / threshold"` (**verified**: Kithares3.rpp
   and the orOS test project, REAPER 7.86, 2026-12-12; match on `symbol` when the id disagrees).
-  For a JSFX the index is expected to be slider number − 1, and for a VST3 it is not `param`
-  (section 3) (both unverified, C30).
+- Automation of a JSFX or GFX JSFX: `<PARMENV n min max centre "Name / <desc>"`, with `n` = slider
+  number − 1 and the slider's real range, e.g. `<PARMENV 1 0 2 1 "Ratio / NULL Glue Comp"` (GFX:
+  `"Ratio / NULL Glue Comp GFX"`).
+- Automation of a VST3: `<PARMENV n:n 0 1 0.5 "Name / Plugin"`, range normalised to 0..1 and no
+  symbol, e.g. `<PARMENV 1:1 0 1 0.5 "Ratio / Glue Comp"`; `n` was `param` for Glue Comp (an
+  effect with no MIDI input). For an instrument or MIDI effect DPF adds MIDI CC parameters, so
+  match by name there until one is seen.
+- All three: **verified**, REAPER 7.86/win64, orOS portable test, 2026-12-14. ReaScript's
+  `TrackFX_SetParam` with the audio device stopped changed neither a CLAP nor a VST3; loading a
+  state does. LV2 is still unseen (C30).
 
 ## 5. Migrations
 
@@ -193,7 +213,7 @@ the sound.
 | Assisted Comp, EQ, Delay, Reverb | what Learn and Learn Reference measured | hidden `-Learned …` and `-Reference …` sliders, so parameters only | as above |
 | Noise Reduction | the profile in use, learnt or read from the Noise File | JSFX `@serialize`; native state `noiseprofile`, and `noisefile` for the file's path | `chain.getState(uid)` / `setState` |
 | Drum Machine | the user pattern and the song | JSFX `@serialize`; native state `pattern`, `song` | `chain.getState(uid)` / `setState` |
-| Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
+| Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4), and for Sampler since the release after 4.3 the full path of a file dropped on its GFX (JSFX `@serialize`, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
 | Drum Kit, Sample Keys | the chosen kit or instrument | a parameter (slider1); the sound is a file `null_jsfx_kits/…` or `null_jsfx_keys/…` in the host's Data folder, never in the project | factory slots: `NULLFXNode.fetchFiles` from NULL JSFX Sounds (`web/README.md`). `User 1`..`User 16` are the user's own files (`user-01.flac` + `.txt` …) on the computer that made the project: copy both with the project, or the slot is silent |
 | Reference | nothing | the reference arrives live on input pins 3/4 (a send or a second item), so the routing must travel, not a file | sidechain input |
 | Room Tone | the learnt room-tone profile (since 4.3) | JSFX `@serialize`; native state `roomtoneprofile` | `chain.getState(uid)` / `setState` |
@@ -202,3 +222,30 @@ the sound.
 Noise Reduction, Drum Machine and Room Tone (`jsfx.serialize` true in the map). Files are the page's job
 in every form, and the parameters carry the rest.
 
+## 7. Converting a saved state: `NULLState`
+
+`web/runtime/null-state.js` turns the numbers `chain.getState(uid)` returns (the JSFX's
+`@serialize` data, as the `<JS_SER` block holds them) into the DPF state keys of section 3, and
+back. The same keys serve the CLAP and the VST3.
+
+```js
+var keys = NULLState.toDpf("noise_reduction", state, { noisefile: path }); // {noiseprofile: "…", noisefile: path}
+var state = NULLState.fromDpf("noise_reduction", keys);                     // the numbers, for setState
+```
+
+| Plugin | `@serialize` numbers | DPF keys |
+|---|---|---|
+| Noise Reduction | 1312, 1, source, rate, length, Use Noise File, cut, 1025 averages (with a source) | `noiseprofile` (base64, `""` = none); `noisefile` only from `opts.noisefile` |
+| Room Tone | 1312, 1, rate, frames learnt, 4 × 1025 sums (with frames) | `roomtoneprofile` (base64, `""` = none) |
+| Drum Machine | version, 170 pattern values, then (version 2) 16 song values | `pattern`, `song` (integers separated by spaces) |
+| Spectral Edit | 1313, 1, count, then per edit whole and fraction of `a` and `b`, `lo`, `hi`, `g` | `edits` (`a b lo hi g;` per edit) |
+| Sampler | 7351, 1, length, one value per UTF-8 byte of a dropped file's path | `sample` (the path); no dropped path gives `null`, since the Sample File slider has no native counterpart |
+
+- `null` means nothing to carry: an unknown plugin, nothing learnt (`fromDpf` of an empty profile),
+  or a value it cannot read. A key `toDpf` leaves out stays as the host has it.
+- The JSFX keeps a Noise File as a position in its folder, so the path comes from the page.
+- Values are held to the ranges the native plugins hold them to, and numbers are single precision
+  as REAPER stores them, so `fromDpf(toDpf(state))` gives `state` back exactly.
+- Checked by `web/test/state.test.js` and, against the built CLAPs, by the native ctests
+  `statemap_*` (`web/test/state_check.js`): a state the web runtime saved, converted by `toDpf`,
+  makes the CLAP sound like the JSFX that loads the same numbers (compare, 1e-5).

@@ -3,7 +3,7 @@
 Instructions for AI assistants working in this repository. The owner is Christos Koulaxizis.
 
 ## Read the Bible first
-`NULL_JSFX_BIBLE.md` is the single source of truth for this project and its changelog. At the start of every session read its Part 0 (working agreement), Part I (rules R1–R26) and Part VIII (open items) before you touch anything. Every delivery updates it: a changelog entry in Part X and the delta in its own Part.
+`NULL_JSFX_BIBLE.md` is the single source of truth for this project and its changelog. At the start of every session read its Part 0 (working agreement), Part I (rules R1–R29) and Part VIII (open items) before you touch anything. Every delivery updates it: its changelog entry as a fragment `changelog.d/<YYYY-MM-DD>-<slug>.md` (never Part X itself; the release folds them in, R29) and the delta in its own Part. Unreleased entries live in `changelog.d/`: read them too.
 
 Never guess the contents of a file. Read it from the repo, or ask for it.
 
@@ -23,4 +23,4 @@ Never guess the contents of a file. Read it from the repo, or ask for it.
 ## Every delivery ends with
 1. What changed, and why.
 2. How it was verified: what was actually run and what was only read.
-3. A changelog entry in the Bible's Part X, plus the Bible delta.
+3. The changelog entry as a fragment in `changelog.d/` (Bible R29), plus the Bible delta.
