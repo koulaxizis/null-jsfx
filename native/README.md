@@ -274,7 +274,12 @@ but kept reporting the old one, which failed pluginval's discrete state test at 
 `ambisonic-bus.patch`: a VST3 bus of four ports whose port group has the symbol `ambix_foa`
 (Ambi Encoder's outputs, Ambi Binaural's inputs) is first-order Ambisonics in ACN order
 (`kAmbi1stOrderACN`); DPF called every 4-port bus quadraphonic. CLAP and LV2 see four plain
-channels in one port.
+channels in one port. `vst3-idle-params.patch`: a parameter the host sets through the VST3 edit
+controller (`setParamNormalized`) reaches the plugin at once. Our plugins are one VST3 component
+(`DISTRHO_PLUGIN_WANT_DIRECT_ACCESS`), and DPF applied such a value only in its separate-controller
+build, so a host that calls no `process()` (REAPER with its audio engine stopped, a script's
+`TrackFX_SetParamNormalized`) saw, showed and saved the old value until audio ran. The ctest
+`vst3params_<name>` (`test/vst3_param_test.cpp`) checks it for every plugin.
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git

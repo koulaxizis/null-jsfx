@@ -976,6 +976,16 @@
   "exciter": {"name":"Exciter","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Exciter","path":"null_jsfx/exciter.jsfx","gfx":"null_jsfx/gfx/exciter_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.exciter","reaper":"CLAP: Exciter (NULL JSFX)"},"vst3":{"file":"null_jsfx_exciter.vst3","reaper":"VST3: Exciter (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/exciter","states":[], "sliders": [
    {"slider":1,"name":"Amount","label":"Amount","symbol":"amount","param":0,"unit":"","min":0,"max":100,"def":30,"step":1}
   ]},
+  "feedback_finder": {"name":"Feedback Finder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Feedback Finder","path":"null_jsfx/feedback_finder.jsfx","gfx":"null_jsfx/gfx/feedback_finder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.feedback_finder","reaper":"CLAP: Feedback Finder (NULL JSFX)"},"vst3":{"file":"null_jsfx_feedback_finder.vst3","reaper":"VST3: Feedback Finder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/feedback_finder","states":[], "sliders": [
+   {"slider":1,"name":"Low Limit","label":"Low Limit (Hz)","symbol":"low_limit","param":0,"unit":"Hz","min":20,"max":1000,"def":80,"step":1},
+   {"slider":2,"name":"High Limit","label":"High Limit (Hz)","symbol":"high_limit","param":1,"unit":"Hz","min":2000,"max":20000,"def":12000,"step":10},
+   {"slider":3,"name":"Threshold","label":"Threshold (dB)","symbol":"threshold","param":2,"unit":"dB","min":6,"max":20,"def":10,"step":0.5},
+   {"slider":4,"name":"Range","label":"Range (dB)","symbol":"range","param":3,"unit":"dB","min":10,"max":60,"def":30,"step":1},
+   {"slider":5,"name":"Memory","label":"Memory","symbol":"memory","param":4,"unit":"","min":0,"max":3,"def":3,"step":1,"enums":["2 s","5 s","10 s","Latch"]},
+   {"slider":6,"name":"Clear","label":"Clear","symbol":"clear","param":5,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Clear"]},
+   {"slider":7,"name":"Input","label":"Input","symbol":"input","param":6,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Stereo","Left","Right"]},
+   {"slider":8,"name":"Output","label":"Output","symbol":"output","param":7,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Thru","Mute","Listen"]}
+  ]},
   "filter": {"name":"Filter","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Filter","path":"null_jsfx/filter.jsfx","gfx":"null_jsfx/gfx/filter_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.filter","reaper":"CLAP: Filter (NULL JSFX)"},"vst3":{"file":"null_jsfx_filter.vst3","reaper":"VST3: Filter (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/filter","states":[], "sliders": [
    {"slider":1,"name":"Cutoff","label":"Cutoff (Hz)","symbol":"cutoff","param":0,"unit":"Hz","min":20,"max":20000,"def":1000,"step":1,"shape":"log"},
    {"slider":2,"name":"Resonance","label":"Resonance","symbol":"resonance","param":1,"unit":"","min":0.1,"max":10,"def":1,"step":0.1},

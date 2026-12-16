@@ -83,6 +83,35 @@ def strip_comments(code):
     return re.sub(r"//[^\n]*", "", code)
 
 
+DISPLAY_MARK = "memory past what the audio uses"
+
+
+def check_display_memory(text):
+    """A GFX plugin whose @init says its display buffers lie "past what the audio uses" must keep
+    them there: every constant buffer address set after that line must be at or above the end of
+    the audio memory (the highest memset(0, 0, n) end before it). The @gfx section runs every
+    frame, so a display buffer inside the audio memory overwrites audio state (Chords GFX, 4.3)."""
+    if DISPLAY_MARK not in text:
+        return []
+    init = text.split("@init", 1)[1].split("\n@", 1)[0]
+    audio, display = init.split(DISPLAY_MARK, 1)
+    audio, display = strip_comments(audio), strip_comments(display)
+    consts = {n: float(v) for n, v in re.findall(r"\b([A-Za-z_]\w*)\s*=\s*(\d+(?:\.\d+)?)\s*;", audio)}
+    end = 0
+    for expr in re.findall(r"\bmemset\s*\(\s*0\s*,\s*0\s*,\s*([^;]*?)\)\s*;", audio):
+        if not re.fullmatch(r"[\w\s+*()]+", expr):
+            return [f"display memory: cannot read memset(0, 0, {expr})"]
+        try:
+            end = max(end, eval(expr, {"__builtins__": {}}, consts))
+        except Exception:
+            return [f"display memory: cannot read memset(0, 0, {expr})"]
+    if not end:
+        return ["display memory: no memset(0, 0, n) clears the audio memory before the display buffers"]
+    return [f"display buffer {n} = {v} lies inside the audio memory (0..{int(end) - 1})"
+            for n, v in re.findall(r"^\s*([A-Z][A-Z0-9_]*)\s*=\s*(\d+)\s*;", display, flags=re.M)
+            if int(v) < end]
+
+
 def check(path):
     errors = []
     text = path.read_text(encoding="utf-8")
@@ -176,6 +205,7 @@ def check(path):
         if re.fullmatch(r"slider\d+|spl\d+|function|local|instance|static|global", name):
             continue
         errors.append(f"'{name}' is read but never assigned (EEL2 treats it as 0)")
+    errors += check_display_memory(text)
     for name in sorted(called - functions - BUILTINS):
         if name in ("function", "local", "instance", "static", "global", "loop", "while"):
             continue

@@ -452,11 +452,12 @@ out_pin:Right
   );
 
   // ---- the display (memory past what the audio uses) -----------------------------------------
-  GT = 45000;   // the chord shown (as cd_build's o[])
-  GK = 45100;   // per note: 1 while it sounds (any channel)
-  GH = 45300;   // per note: 1 while its key is held (any channel)
-  GP = 45500;   // per note: 1 in the chord shown
-  GS = 45700;   // per semitone from the key: 1 in the scale shown
+  // (the audio clears 0..46599 and VEL alone reaches 46547: keep the display at 47000 and up)
+  GT = 47000;   // the chord shown (as cd_build's o[])
+  GK = 47100;   // per note: 1 while it sounds (any channel)
+  GH = 47300;   // per note: 1 while its key is held (any channel)
+  GP = 47500;   // per note: 1 in the chord shown
+  GS = 47700;   // per semitone from the key: 1 in the scale shown
 
   function kb_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
 
@@ -684,6 +685,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   st_samp = floor(slider8 * srate / 1000 + 0.5);
   // Auto Advance's clock: on the host's beat grid while it plays
   aa_on = aa > 0;
@@ -695,7 +699,7 @@ out_pin:Right
   !play && was_play ? ( aa_run = cd_any(); aa_nk = 0; aa_nst = bpos + aa_pb * aa_spb; );
   was_play = play;
   play ? (
-    aa_b0 = beat_position;
+    aa_b0 = qn_pos;
     aa_nk = ceil(aa_b0 / aa_pb - 0.000001);
     aa_nk == aa_last ? aa_nk += 1;
     aa_nst = bpos + (aa_nk * aa_pb - aa_b0) * aa_spb;

@@ -51,8 +51,7 @@ protected:
         if (tp.playing)
         {
             if (tp.bbt.valid && tp.bbt.ticksPerBeat > 0.0)
-                beatPos = (tp.bbt.bar - 1) * double(tp.bbt.beatsPerBar) + (tp.bbt.beat - 1) +
-                          tp.bbt.tick / tp.bbt.ticksPerBeat;
+                beatPos = nullQuarterPosition(tp.bbt);
             else
                 beatPos = double(tp.frame) / getSampleRate() * tempo / 60.0;
         }

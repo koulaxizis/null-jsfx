@@ -28,6 +28,7 @@ static const FactoryPreset kPresets[] = {
     { "Chapel", { 0.0f, 0.0f, 6.0f, 6.0f, 6.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 0.0f, 0.0f, 100.0f, 50.0f, 4.9f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
     { "Rotor Brake", { 8.0f, 8.0f, 8.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 6.0f, 35.0f, 3.0f, 150.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
     { "Church Pipes", { 6.0f, 0.0f, 8.0f, 7.0f, 0.0f, 6.0f, 0.0f, 4.0f, 3.0f, 0.0f, 1.0f, 0.0f, 0.0f, 25.0f, 0.0f, 0.0f, 0.0f, 100.0f, 50.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Organ Pad", { 0.0f, 8.0f, 8.0f, 6.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 30.0f, 6.0f, 15.0f, 1.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 static constexpr uint32_t kNumValues = 25;

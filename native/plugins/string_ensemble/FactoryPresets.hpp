@@ -28,6 +28,7 @@ static const FactoryPreset kPresets[] = {
     { "Deep Choir Like", { 30.0f, 100.0f, 70.0f, 800.0f, 900.0f, 30.0f, 70.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
     { "Synthwave Pad", { 80.0f, 100.0f, 50.0f, 300.0f, 2000.0f, 70.0f, 100.0f, 1.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
     { "Low Cello Swell", { 0.0f, 30.0f, 100.0f, 800.0f, 2000.0f, 30.0f, 70.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Soft Ensemble Pad", { 70.0f, 100.0f, 40.0f, 350.0f, 1200.0f, 50.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 static constexpr uint32_t kNumValues = 13;

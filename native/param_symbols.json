@@ -1231,6 +1231,20 @@
     {"symbol": "amount", "name": "Amount", "min": 0, "max": 100, "def": 30}
    ]
   },
+  "feedback_finder": {
+   "clap": "tech.nulljsfx.feedback_finder", "name": "Feedback Finder",
+   "states": [],
+   "params": [
+    {"symbol": "low_limit", "name": "Low Limit", "min": 20, "max": 1000, "def": 80, "int": true},
+    {"symbol": "high_limit", "name": "High Limit", "min": 2000, "max": 20000, "def": 12000, "int": true},
+    {"symbol": "threshold", "name": "Threshold", "min": 6, "max": 20, "def": 10},
+    {"symbol": "range", "name": "Range", "min": 10, "max": 60, "def": 30, "int": true},
+    {"symbol": "memory", "name": "Memory", "min": 0, "max": 3, "def": 3, "int": true, "enums": ["2 S", "5 S", "10 S", "LATCH"]},
+    {"symbol": "clear", "name": "Clear", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "CLEAR"]},
+    {"symbol": "input", "name": "Input", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["STEREO", "LEFT", "RIGHT"]},
+    {"symbol": "output", "name": "Output", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["THRU", "MUTE", "LISTEN"]}
+   ]
+  },
   "filter": {
    "clap": "tech.nulljsfx.filter", "name": "Filter",
    "states": [],

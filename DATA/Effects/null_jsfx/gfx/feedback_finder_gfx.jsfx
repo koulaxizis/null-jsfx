@@ -1,0 +1,666 @@
+desc:NULL Feedback Finder GFX
+author: Christos Koulaxizis
+tags: feedback finder ring out ringing frequencies live sound analyzer analyser fft notch geq peq howl speech conference monitor wedge meter gui
+//category: Advanced
+//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:80<20,1000,1>-Low Limit (Hz)
+slider2:12000<2000,20000,10>-High Limit (Hz)
+slider3:10<6,20,0.5>-Threshold (dB)
+slider4:30<10,60,1>-Range (dB)
+slider5:3<0,3,1{2 s,5 s,10 s,Latch}>-Memory
+slider6:0<0,1,1{Off,Clear}>-Clear
+slider7:0<0,2,1{Stereo,Left,Right}>-Input
+slider8:0<0,2,1{Thru,Mute,Listen}>-Output
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // NULL Feedback Finder (../feedback_finder.jsfx) with its own interface: same audio code, plus @gfx.
+  // Finds the frequencies that start to ring during a ring-out: the real-time form of
+  // ring_finder.py (koulaxizis-live-sound skill), with the same thresholds. It never notches:
+  // it lists the rings and what to cut on the console. The audio passes through untouched
+  // (Output Mute silences it; Output Listen plays only the analysed input through a band-pass at
+  // ring 1, Q 9, to confirm it by ear, and silence while nothing rings). This file shows nothing: the GFX version
+  // (gfx/feedback_finder_gfx.jsfx) and the VST3/CLAP draw the spectrum and the list.
+  //
+  // Every hop (N/4 samples) the last N samples of the input (about 5.9 Hz per bin: N = 8192 up
+  // to 66.15 kHz, 16384 up to 132.3 kHz, 32768 above) get a Hann window and an FFT. Each bin's
+  // level in dB is set against the mean of its 1/3-octave neighbourhood (prominence). A bin that
+  // is a local maximum, stands Threshold dB or more above its neighbourhood, lies no more than
+  // Range dB below the loudest bin between Low and High Limit and inside them is a hit. A hit
+  // joins the track within one bin of it, or starts a new one (32 tracks; a full table drops the
+  // track with the fewest hits that is not latched). Over the Memory window (2, 5 or 10 s; 5 s
+  // in Latch) a track's hits give its persistence (the share of frames), its mean prominence,
+  // its frequency (a parabola through its loudest frame) and its growth in dB/s (a line through
+  // its levels of the last 2 s). A track seen in at least max(2 frames, 10 %) of the window
+  // (of the whole window, also in its first seconds, so a stray peak of the noise never rings)
+  // rings: it is listed with the nearest ISO 1/3-octave GEQ band and a PEQ at its frequency,
+  // Q 9, -3 dB (-6 dB from 15 dB of prominence). Latch keeps every ring found since the last
+  // Clear, held when it no longer rings. The list: up to 8, ringing first, then by persistence
+  // and prominence, none within 3 bins of one listed before it.
+  ext_noinit = 1;
+  FF_H = 512;                  // frames of history per track
+  FF_T = 32;                   // tracks
+  ff_ring = 0;                 // input ring, 65536
+  ff_win = 65536;              // Hann window, N
+  ff_buf = 131072;             // FFT buffer, 2N, does not cross a 65536 boundary
+  ff_db = 196608;              // level of each bin (dB), N/2 + 1
+  ff_cs = 217088;              // running sum of ff_db, N/2 + 2
+  ff_spec = 237568;            // smoothed power for the display, N/2 + 1
+  ff_ton = 258048;             // per track: in use
+  ff_tbin = ff_ton + 64;       // centre bin
+  ff_tlat = ff_tbin + 64;      // latched (Latch: it rang once)
+  ff_tcnt = ff_tlat + 64;      // hits in the window
+  ff_tnew = ff_tcnt + 64;      // hit in this frame
+  ff_tok = ff_tnew + 64;       // rings now
+  ff_df_ = ff_tok + 64;        // shown: frequency (Hz)
+  ff_dp_ = ff_df_ + 64;        // shown: persistence (0..1)
+  ff_dr_ = ff_dp_ + 64;        // shown: mean prominence (dB)
+  ff_dg_ = ff_dr_ + 64;        // shown: growth (dB/s)
+  ff_hhit = 262144;            // history: hit (FF_T x FF_H)
+  ff_hdb = ff_hhit + 16384;    // history: level at the centre bin (dB)
+  ff_hpr = ff_hdb + 16384;     // history: prominence at the centre bin (dB)
+  ff_hf = ff_hpr + 16384;      // history: interpolated frequency (Hz)
+  ff_ord = 327680;             // sort order
+  ff_lf = 327744;              // the list: frequency (Hz)
+  ff_lb = ff_lf + 8;           // GEQ band (Hz)
+  ff_lc = ff_lb + 8;           // cut (dB)
+  ff_lp = ff_lc + 8;           // persistence (0..1)
+  ff_lr = ff_lp + 8;           // prominence (dB)
+  ff_lg = ff_lr + 8;           // growth (dB/s)
+  ff_ll = ff_lg + 8;           // 1 rings now, 0 held
+  ff_lk = ff_ll + 8;           // centre bin
+  ff_iso = 327872;             // the 31 ISO 1/3-octave bands
+  freembuf(ff_iso + 32);
+  memset(0, 0, ff_iso + 32);
+  ff_i = 0;
+  loop(31,
+    ff_iso[ff_i] = ff_i == 0 ? 20 : ff_i == 1 ? 25 : ff_i == 2 ? 31.5 : ff_i == 3 ? 40 : ff_i == 4 ? 50 :
+      ff_i == 5 ? 63 : ff_i == 6 ? 80 : ff_i == 7 ? 100 : ff_i == 8 ? 125 : ff_i == 9 ? 160 : ff_i == 10 ? 200 :
+      ff_i == 11 ? 250 : ff_i == 12 ? 315 : ff_i == 13 ? 400 : ff_i == 14 ? 500 : ff_i == 15 ? 630 :
+      ff_i == 16 ? 800 : ff_i == 17 ? 1000 : ff_i == 18 ? 1250 : ff_i == 19 ? 1600 : ff_i == 20 ? 2000 :
+      ff_i == 21 ? 2500 : ff_i == 22 ? 3150 : ff_i == 23 ? 4000 : ff_i == 24 ? 5000 : ff_i == 25 ? 6300 :
+      ff_i == 26 ? 8000 : ff_i == 27 ? 10000 : ff_i == 28 ? 12500 : ff_i == 29 ? 16000 : 20000;
+    ff_i += 1;
+  );
+  ff_n = srate > 132300 ? 32768 : srate > 66150 ? 16384 : 8192;
+  ff_nb = ff_n / 2 + 1;
+  ff_hop = ff_n / 4;
+  ff_df = srate / ff_n;
+  ff_norm = 16 / (ff_n * ff_n);
+  ff_rc = exp(-ff_hop / (srate * 0.3));
+  ff_t2 = max(3, floor(2 * srate / ff_hop + 0.5));
+  ff_i = 0;
+  loop(ff_n, ff_win[ff_i] = 0.5 - 0.5 * cos(2 * $pi * ff_i / ff_n); ff_i += 1;);
+  ff_wp = 0;
+  ff_hc = 0;
+  ff_fc = 0;                   // frames since Clear
+  ff_hp = 0;                   // history write position
+  ff_ln = 0;                   // rings listed
+  ff_mem = -1;
+  ff_lon = 0;                  // Listen: a ring to play
+  ff_x1 = ff_x2 = ff_y1 = ff_y2 = 0;
+  ff_b0 = ff_a1 = ff_a2 = 0;
+
+  // a track's history, emptied
+  function ff_track_clear(s) local(b)
+  (
+    b = s * FF_H;
+    memset(ff_hhit + b, 0, FF_H);
+    memset(ff_hdb + b, 0, FF_H);
+    memset(ff_hpr + b, 0, FF_H);
+    memset(ff_hf + b, 0, FF_H);
+    ff_tcnt[s] = 0;
+    ff_tlat[s] = 0;
+    ff_tok[s] = 0;
+  );
+
+  // everything found, forgotten
+  function ff_clear() local(s)
+  (
+    s = 0;
+    loop(FF_T, ff_ton[s] = 0; ff_track_clear(s); s += 1;);
+    ff_fc = 0;
+    ff_ln = 0;
+  );
+  ff_clear();
+
+  // prominence of bin k: its level minus the mean of its 1/3-octave neighbourhood
+  function ff_prom(k) local(h, a, b)
+  (
+    h = max(3, floor(k * 0.12246204830937));
+    a = max(0, k - h);
+    b = min(ff_nb - 1, k + h);
+    ff_db[k] - (ff_cs[b + 1] - ff_cs[a]) / (b - a + 1);
+  );
+
+  // nearest ISO 1/3-octave band of f (by octaves; the lower one on a tie)
+  function ff_band(f) local(i, b, d, bd)
+  (
+    b = ff_iso[0];
+    bd = abs(log(f / b));
+    i = 1;
+    loop(30,
+      d = abs(log(f / ff_iso[i]));
+      d < bd ? ( bd = d; b = ff_iso[i]; );
+      i += 1;
+    );
+    b;
+  );
+
+  function ff_frame() local(i, p, k, re, im, pw, s, k0, k1, mx, t, best, bd, w, lo, hi, c, a, b, cc, den, off,
+                              wn, j, e, cnt, ps, bdb, bf, n2, st, sy, sty, stt, need, m, q, ok, d)
+  (
+    // the spectrum of the last N samples
+    i = 0;
+    p = ff_wp - ff_n;
+    p < 0 ? p += 65536;
+    loop(ff_n,
+      ff_buf[2 * i] = ff_ring[p] * ff_win[i];
+      ff_buf[2 * i + 1] = 0;
+      p += 1;
+      p >= 65536 ? p = 0;
+      i += 1;
+    );
+    fft(ff_buf, ff_n);
+    fft_permute(ff_buf, ff_n);
+    k = 0;
+    ff_cs[0] = 0;
+    loop(ff_nb,
+      re = ff_buf[2 * k];
+      im = ff_buf[2 * k + 1];
+      pw = (re * re + im * im) * ff_norm;
+      ff_db[k] = 10 * log10(pw + 0.00000000000000000001);
+      ff_cs[k + 1] = ff_cs[k] + ff_db[k];
+      s = ff_spec[k];
+      ff_spec[k] = pw > s ? pw : s * ff_rc + pw * (1 - ff_rc);
+      k += 1;
+    );
+    ff_fc += 1;
+
+    // the loudest bin between the limits
+    k0 = max(0, ceil(ff_lo / ff_df));
+    k1 = min(ff_nb - 1, floor(ff_hi / ff_df));
+    mx = -1000;
+    k = k0;
+    while (k <= k1) ( ff_db[k] > mx ? mx = ff_db[k]; k += 1; );
+
+    // hits: each joins its track or starts one
+    t = 0;
+    loop(FF_T, ff_tnew[t] = 0; t += 1;);
+    k = max(1, k0);
+    while (k <= min(ff_nb - 2, k1)) (
+      ff_db[k] > ff_db[k - 1] && ff_db[k] >= ff_db[k + 1] && ff_db[k] >= mx - ff_rng ? (
+        ff_prom(k) >= ff_thr ? (
+          best = -1;
+          bd = 2;
+          t = 0;
+          loop(FF_T,
+            ff_ton[t] ? (
+              d = abs(ff_tbin[t] - k);
+              d < bd ? ( bd = d; best = t; );
+            );
+            t += 1;
+          );
+          best < 0 ? (
+            // a free track, else the one with the fewest hits that is not latched
+            t = 0;
+            while (best < 0 && t < FF_T) ( ff_ton[t] == 0 ? best = t; t += 1; );
+            best < 0 ? (
+              w = 1000000;
+              t = 0;
+              loop(FF_T,
+                ff_tlat[t] == 0 && ff_tcnt[t] < w ? ( w = ff_tcnt[t]; best = t; );
+                t += 1;
+              );
+            );
+            best >= 0 ? (
+              ff_track_clear(best);
+              ff_ton[best] = 1;
+              ff_tbin[best] = k;
+            );
+          );
+          best >= 0 ? ff_tnew[best] = 1;
+        );
+      );
+      k += 1;
+    );
+
+    // each track's frame: hit, level, prominence and frequency at its centre bin
+    t = 0;
+    loop(FF_T,
+      ff_ton[t] ? (
+        c = ff_tbin[t];
+        a = ff_db[c - 1];
+        b = ff_db[c];
+        cc = ff_db[c + 1];
+        den = a - 2 * b + cc;
+        off = den < 0 ? max(-1, min(1, 0.5 * (a - cc) / den)) : 0;
+        i = t * FF_H + ff_hp;
+        ff_hhit[i] = ff_tnew[t];
+        ff_hdb[i] = b;
+        ff_hpr[i] = ff_prom(c);
+        ff_hf[i] = (c + off) * ff_df;
+      );
+      t += 1;
+    );
+
+    // the window: persistence, mean prominence, frequency of the loudest frame, growth
+    wn = min(ff_win_n, ff_fc);
+    need = max(2, 0.1 * ff_win_n);
+    t = 0;
+    loop(FF_T,
+      ff_tok[t] = 0;
+      ff_ton[t] ? (
+        cnt = 0; ps = 0; bdb = -1000; bf = 0;
+        n2 = 0; st = 0; sy = 0; sty = 0; stt = 0;
+        j = 0;
+        loop(wn,
+          e = ff_hp - j;
+          e < 0 ? e += FF_H;
+          i = t * FF_H + e;
+          ff_hhit[i] ? (
+            cnt += 1;
+            ps += ff_hpr[i];
+            ff_hdb[i] > bdb ? ( bdb = ff_hdb[i]; bf = ff_hf[i]; );
+            j < ff_t2 ? (
+              // a line through the levels of the last 2 s (x = frames ago, so the slope is minus)
+              n2 += 1; st += j; sy += ff_hdb[i]; sty += j * ff_hdb[i]; stt += j * j;
+            );
+          );
+          j += 1;
+        );
+        ff_tcnt[t] = cnt;
+        cnt >= need ? (
+          ff_tok[t] = 1;
+          ff_tlat[t] = ff_mode == 3;
+          ff_df_[t] = bf;
+          ff_dp_[t] = cnt / wn;
+          ff_dr_[t] = ps / cnt;
+          d = n2 * stt - st * st;
+          ff_dg_[t] = n2 > 2 && d > 0 ? -(n2 * sty - st * sy) / d * srate / ff_hop : 0;
+        ) : cnt == 0 && ff_tlat[t] == 0 ? (
+          ff_ton[t] = 0;
+        );
+      );
+      t += 1;
+    );
+    ff_hp += 1;
+    ff_hp >= FF_H ? ff_hp = 0;
+
+    // the list: ringing first, then persistence, then prominence; none within 3 bins of one before
+    m = 0;
+    t = 0;
+    loop(FF_T,
+      ff_ton[t] && (ff_tok[t] || ff_tlat[t]) ? ( ff_ord[m] = t; m += 1; );
+      t += 1;
+    );
+    i = 0;
+    loop(m,
+      j = i + 1;
+      loop(m - i - 1,
+        a = ff_ord[i]; b = ff_ord[j];
+        ff_tok[b] > ff_tok[a] || (ff_tok[b] == ff_tok[a] && (ff_dp_[b] > ff_dp_[a] ||
+          (ff_dp_[b] == ff_dp_[a] && ff_dr_[b] > ff_dr_[a]))) ? ( ff_ord[i] = b; ff_ord[j] = a; );
+        j += 1;
+      );
+      i += 1;
+    );
+    ff_ln = 0;
+    i = 0;
+    loop(m,
+      t = ff_ord[i];
+      ok = ff_ln < 8;
+      q = 0;
+      loop(ff_ln, abs(ff_lk[q] - ff_tbin[t]) <= 3 ? ok = 0; q += 1;);
+      ok ? (
+        ff_lf[ff_ln] = ff_df_[t];
+        ff_lb[ff_ln] = ff_band(max(1, ff_df_[t]));
+        ff_lc[ff_ln] = ff_dr_[t] >= 15 ? -6 : -3;
+        ff_lp[ff_ln] = ff_dp_[t];
+        ff_lr[ff_ln] = ff_dr_[t];
+        ff_lg[ff_ln] = ff_dg_[t];
+        ff_ll[ff_ln] = ff_tok[t];
+        ff_lk[ff_ln] = ff_tbin[t];
+        ff_ln += 1;
+      );
+      i += 1;
+    );
+
+    // Listen: a band-pass (RBJ, 0 dB at its centre) at ring 1, Q 9
+    ff_lon = ff_ln > 0;
+    ff_lon ? (
+      w = 2 * $pi * min(ff_lf[0], 0.45 * srate) / srate;
+      a = sin(w) / 18;
+      ff_b0 = a / (1 + a);
+      ff_a1 = (-2 * cos(w)) / (1 + a);
+      ff_a2 = (1 - a) / (1 + a);
+    );
+  );
+
+  function update()
+  (
+    ff_lo = slider1;
+    ff_hi = max(slider1, slider2);
+    ff_thr = slider3;
+    ff_rng = slider4;
+    ff_mode = max(0, min(3, floor(slider5 + 0.5)));
+    ff_mode != ff_mem ? (
+      // leaving Latch forgets what it held
+      ff_mode != 3 ? ( ff_i = 0; loop(FF_T, ff_tlat[ff_i] = 0; ff_i += 1;); );
+      ff_mem = ff_mode;
+    );
+    ff_win_n = min(FF_H - 1, floor((ff_mode == 0 ? 2 : ff_mode == 2 ? 10 : 5) * srate / ff_hop + 0.5));
+    ff_in = floor(slider7 + 0.5);
+    ff_out = floor(slider8 + 0.5);
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 13;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(7); ng_hist_add(8);
+  ng_hist_init();
+  ng_dice_add(1, 20, 1000, 1, 0); ng_dice_add(2, 2000, 20000, 10, 0); ng_dice_add(3, 6, 20, 0.5, 0); ng_dice_add(4, 10, 60, 1, 0); ng_dice_add(5, 0, 3, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 80); ng_slider_set(2, 12000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 1 ? ( ng_slider_set(1, 100); ng_slider_set(2, 8000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 2 ? ( ng_slider_set(1, 200); ng_slider_set(2, 10000); ng_slider_set(3, 8); ng_slider_set(4, 30); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 3 ? ( ng_slider_set(1, 120); ng_slider_set(2, 12000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 4 ? ( ng_slider_set(1, 100); ng_slider_set(2, 12000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 1); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 5 ? ( ng_slider_set(1, 80); ng_slider_set(2, 16000); ng_slider_set(3, 12); ng_slider_set(4, 30); ng_slider_set(5, 1); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 6 ? ( ng_slider_set(1, 100); ng_slider_set(2, 12000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 7 ? ( ng_slider_set(1, 150); ng_slider_set(2, 8000); ng_slider_set(3, 9); ng_slider_set(4, 30); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 8 ? ( ng_slider_set(1, 100); ng_slider_set(2, 10000); ng_slider_set(3, 8); ng_slider_set(4, 40); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 9 ? ( ng_slider_set(1, 40); ng_slider_set(2, 2000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 10 ? ( ng_slider_set(1, 60); ng_slider_set(2, 16000); ng_slider_set(3, 10); ng_slider_set(4, 40); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 11 ? ( ng_slider_set(1, 80); ng_slider_set(2, 12000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 12 ? ( ng_slider_set(1, 80); ng_slider_set(2, 12000); ng_slider_set(3, 10); ng_slider_set(4, 30); ng_slider_set(5, 3); ng_slider_set(7, 0); ng_slider_set(8, 2); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 80) && ng_pre_eq(slider2, 12000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 8000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 200) && ng_pre_eq(slider2, 10000) && ng_pre_eq(slider3, 8) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 120) && ng_pre_eq(slider2, 12000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 12000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 80) && ng_pre_eq(slider2, 16000) && ng_pre_eq(slider3, 12) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 12000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 150) && ng_pre_eq(slider2, 8000) && ng_pre_eq(slider3, 9) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 10000) && ng_pre_eq(slider3, 8) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 40) && ng_pre_eq(slider2, 2000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 60) && ng_pre_eq(slider2, 16000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 80) && ng_pre_eq(slider2, 12000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 80) && ng_pre_eq(slider2, 12000) && ng_pre_eq(slider3, 10) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 2) ? m = 12;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Speech and Conference";
+    p == 2 ? s = "Lavalier";
+    p == 3 ? s = "Handheld Vocal";
+    p == 4 ? s = "Wedges";
+    p == 5 ? s = "In-Ear Mix";
+    p == 6 ? s = "Band Vocal";
+    p == 7 ? s = "Lectern Gooseneck";
+    p == 8 ? s = "Choir and Ambient Mics";
+    p == 9 ? s = "Low End Rumble";
+    p == 10 ? s = "Dialogue Recording";
+    p == 11 ? s = "Quick Look";
+    p == 12 ? s = "Listen Ring 1";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Lowest frequency searched for rings (20 to 1000 Hz)";
+    i == 2 ? s = "Highest frequency searched for rings (2 to 20 kHz)";
+    i == 3 ? s = "How far, in dB, a narrow peak must stand above its 1/3-octave neighbourhood to count";
+    i == 4 ? s = "How far below the loudest frequency a peak may be and still count: 30 dB keeps quiet peaks of the room out";
+    i == 5 ? s = "How long a peak must keep coming back to ring: a ring is seen in at least 10 % of the last 2, 5 or 10 s";
+    i == 6 ? s = "Forgets every ring found and starts again; it goes back to Off by itself";
+    i == 7 ? s = "What is analysed: both channels summed, or only the left or right input";
+    i == 8 ? s = "Thru passes the audio untouched. Mute silences it";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // Clear: forget everything found, and set Clear back to Off
+  slider6 >= 0.5 ? (
+    ff_clear();
+    slider6 = 0;
+    sliderchange(slider6);
+  );
+
+@sample
+  ff_x = ff_in == 1 ? spl0 : ff_in == 2 ? spl1 : (spl0 + spl1) * 0.5;
+  ff_ring[ff_wp] = ff_x;
+  ff_wp += 1;
+  ff_wp >= 65536 ? ff_wp = 0;
+  ff_hc += 1;
+  ff_hc >= ff_hop ? (
+    ff_hc = 0;
+    ff_frame();
+  );
+  ff_out == 1 ? (
+    spl0 = 0;
+    spl1 = 0;
+  ) : ff_out == 2 ? (
+    ff_y = ff_lon ? ff_b0 * (ff_x - ff_x2) - (ff_a1 * ff_y1 + ff_a2 * ff_y2) : 0;
+    ff_x2 = ff_x1; ff_x1 = ff_x;
+    ff_y2 = ff_y1; ff_y1 = ff_y;
+    spl0 = ff_y;
+    spl1 = ff_y;
+  );
+
+@gfx 640 560
+  ng_knobs_begin("FEEDBACK FINDER", "ADVANCED", 640, 300, 2, 0);
+
+  // the spectrum: 20 Hz to 20 kHz (log), 0 to -100 dB; the faint line is where a peak becomes a
+  // hit (its neighbourhood's mean + Threshold); the shaded parts are outside the limits
+  ng_plot(52, 66, 558, 118);
+  ng_font(4, 8, 0);
+  ff_gd = 10;
+  loop(4,
+    ff_gm = 1;
+    loop(9,
+      ff_gf = ff_gm * ff_gd;
+      ff_gf >= 20 && ff_gf <= 20000 ? (
+        ff_gx = floor(ng_freq_x(ff_gf)) + 0.5;
+        ng_col(NG_BORDER, ff_gm == 1 ? 1 : 0.5);
+        gfx_line(ff_gx, ng_py, ff_gx, ng_py + ng_ph, 0);
+        ff_gm == 1 || ff_gm == 2 || ff_gm == 5 ? (
+          ng_col(NG_MUTED, 1);
+          ff_gf >= 1000 ? sprintf(#ff_t, "%dk", ff_gf / 1000) : sprintf(#ff_t, "%d", ff_gf);
+          ng_ptxt(#ff_t, ff_gx, ng_py + ng_ph + 9 * ng_s, ff_gf == 20 ? 0 : ff_gf == 20000 ? 2 : 1);
+        );
+      );
+      ff_gm += 1;
+    );
+    ff_gd *= 10;
+  );
+  ff_gdb = 0;
+  while (ff_gdb >= -100) (
+    ff_gy = floor(ng_lin_y(ff_gdb, -100, 0)) + 0.5;
+    ng_col(ff_gdb == 0 ? 0x45433f : NG_BORDER, ff_gdb == 0 ? 1 : 0.6);
+    gfx_line(ng_px, ff_gy, ng_px + ng_pw, ff_gy, 0);
+    ng_col(NG_MUTED, 1);
+    sprintf(#ff_t, "%d", ff_gdb);
+    ng_ptxt(#ff_t, ng_px - 5 * ng_s, ff_gy, 2);
+    ff_gdb -= 20;
+  );
+  ng_col(NG_BG, 0.55);
+  ff_gx = ng_freq_x(slider1);
+  ff_gx > ng_px ? gfx_rect(ng_px, ng_py, ff_gx - ng_px, ng_ph);
+  ff_gx = ng_freq_x(min(20000, max(slider1, slider2)));
+  ff_gx < ng_px + ng_pw ? gfx_rect(ff_gx, ng_py, ng_px + ng_pw - ff_gx, ng_ph);
+
+  // one point per design unit: the loudest bin under it, or the two nearest bins interpolated;
+  // pass 0 the hit line (mean + Threshold), pass 1 the spectrum
+  ff_gcols = 558;
+  ff_gpass = 0;
+  loop(2,
+    ff_gc = 0;
+    loop(ff_gcols,
+      ff_gf0 = 20 * 1000 ^ (ff_gc / ff_gcols);
+      ff_gf1 = 20 * 1000 ^ ((ff_gc + 1) / ff_gcols);
+      ff_gk0 = ff_gf0 / ff_df;
+      ff_gk1 = min(ff_nb - 1, ff_gf1 / ff_df);
+      ff_ga = ceil(ff_gk0);
+      ff_gb = floor(ff_gk1);
+      ff_gpass == 0 ? (
+        ff_gk = min(ff_nb - 2, max(1, floor((ff_gk0 + ff_gk1) / 2 + 0.5)));
+        ff_gh = max(3, floor(ff_gk * 0.12246204830937));
+        ff_ga = max(0, ff_gk - ff_gh);
+        ff_gb = min(ff_nb - 1, ff_gk + ff_gh);
+        ff_gdb = (ff_cs[ff_gb + 1] - ff_cs[ff_ga]) / (ff_gb - ff_ga + 1) + slider3;
+      ) : (
+        ff_ga <= ff_gb ? (
+          ff_gp = 0;
+          while (ff_ga <= ff_gb) ( ff_gp = max(ff_gp, ff_spec[ff_ga]); ff_ga += 1; );
+        ) : (
+          ff_gkc = min(ff_nb - 2, (ff_gk0 + ff_gk1) / 2);
+          ff_gci = floor(ff_gkc);
+          ff_gp = ff_spec[ff_gci] + (ff_spec[ff_gci + 1] - ff_spec[ff_gci]) * (ff_gkc - ff_gci);
+        );
+        ff_gdb = 10 * log10(ff_gp + 0.00000000000000000001);
+      );
+      ff_gcx = ng_px + ng_pw * (ff_gc + 0.5) / ff_gcols;
+      ff_gy = ng_lin_y(ff_gdb, -100, 0);
+      ff_gpass ? (
+        ng_col(NG_ACCENT, 0.10);
+        ff_gxl = floor(ng_px + ng_pw * ff_gc / ff_gcols);
+        ff_gxr = floor(ng_px + ng_pw * (ff_gc + 1) / ff_gcols);
+        ff_gy < ng_py + ng_ph ? gfx_rect(ff_gxl, ff_gy, ff_gxr - ff_gxl, ng_py + ng_ph - ff_gy);
+        ng_col(NG_ACCENT, 1);
+        ff_gc == 0 ? ng_line_start(ff_gcx, ff_gy) : ng_line_to(ff_gcx, ff_gy);
+      ) : (
+        ng_col(NG_MUTED, 0.45);
+        ff_gc > 0 ? gfx_line(ff_glx, ff_gly, ff_gcx, ff_gy, 1);
+      );
+      ff_glx = ff_gcx; ff_gly = ff_gy;
+      ff_gc += 1;
+    );
+    ff_gpass += 1;
+  );
+
+  // the rings on the spectrum: a numbered mark, filled while it rings, outlined while held;
+  // a growing ring is drawn brightest (and bold in the list)
+  ff_gi = 0;
+  loop(ff_ln,
+    ff_gx = floor(ng_freq_x(ff_lf[ff_gi])) + 0.5;
+    ng_col(ff_lg[ff_gi] > 1 && ff_ll[ff_gi] ? NG_TEXT : ff_ll[ff_gi] ? NG_ACCENT : NG_MUTED, 1);
+    gfx_line(ff_gx, ng_py + 12 * ng_s, ff_gx, ng_py + ng_ph, 0);
+    ff_ll[ff_gi] ? gfx_circle(ff_gx, ng_py + 6 * ng_s, 6 * ng_s, 1, 1) : gfx_circle(ff_gx, ng_py + 6 * ng_s, 6 * ng_s, 0, 1);
+    ng_font(1, 7.5, 1);
+    ng_col(ff_ll[ff_gi] ? NG_BG : NG_TEXT, 1);
+    sprintf(#ff_t, "%d", ff_gi + 1);
+    ng_ptxt(#ff_t, ff_gx, ng_py + 6 * ng_s, 1);
+    ff_gi += 1;
+  );
+
+  // the list
+  ff_gty = 208;
+  ng_font(1, 7.5, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("#", 34, ff_gty, 1, 1.5);
+  ng_txt("FREQUENCY", 54, ff_gty, 0, 1.5);
+  ng_txt("NOTE", 142, ff_gty, 0, 1.5);
+  ng_txt("GEQ BAND", 214, ff_gty, 0, 1.5);
+  ng_txt("PEQ CUT", 292, ff_gty, 0, 1.5);
+  ng_txt("SEEN", 430, ff_gty, 2, 1.5);
+  ng_txt("ABOVE", 490, ff_gty, 2, 1.5);
+  ng_txt("TREND", 560, ff_gty, 2, 1.5);
+  ng_txt("STATE", 606, ff_gty, 2, 1.5);
+  ng_col(NG_BORDER, 1);
+  gfx_line(X(24), Y(ff_gty + 8), X(616), Y(ff_gty + 8), 0);
+  ff_ln == 0 ? (
+    ng_font(3, 8.5, 0);
+    ng_col(NG_MUTED, 1);
+    ng_txt("NOTHING RINGS. RAISE THE GAIN SLOWLY; RINGS APPEAR HERE.", 320, ff_gty + 60, 1, 0.5);
+  );
+  ff_gi = 0;
+  loop(ff_ln,
+    ff_gry = ff_gty + 22 + ff_gi * 16;
+    ff_gf = ff_lf[ff_gi];
+    ff_gup = ff_lg[ff_gi] > 1 && ff_ll[ff_gi];
+    ng_font(3, 8.5, ff_gup);
+    ng_col(ff_gup ? NG_TEXT : ff_ll[ff_gi] ? NG_ACCENT : NG_MUTED, 1);
+    sprintf(#ff_t, "%d", ff_gi + 1);
+    ng_txt(#ff_t, 34, ff_gry, 1, 0);
+    sprintf(#ff_t, "%.1f Hz", ff_gf);
+    ng_txt(#ff_t, 54, ff_gry, 0, 0);
+    // the nearest note (A4 = 440 Hz) and how far from it, in cents
+    ff_gn = 12 * log(ff_gf / 440) / log(2) + 69;
+    ff_gnr = floor(ff_gn + 0.5);
+    ff_gpc = ff_gnr - 12 * floor(ff_gnr / 12);
+    strcpy(#ff_gnm, ff_gpc == 0 ? "C" : ff_gpc == 1 ? "C#" : ff_gpc == 2 ? "D" : ff_gpc == 3 ? "D#" : ff_gpc == 4 ? "E" :
+      ff_gpc == 5 ? "F" : ff_gpc == 6 ? "F#" : ff_gpc == 7 ? "G" : ff_gpc == 8 ? "G#" : ff_gpc == 9 ? "A" : ff_gpc == 10 ? "A#" : "B");
+    sprintf(#ff_t, "%s%d %+d", #ff_gnm, floor(ff_gnr / 12) - 1, floor((ff_gn - ff_gnr) * 100 + 0.5));
+    ng_txt(#ff_t, 142, ff_gry, 0, 0);
+    ff_lb[ff_gi] >= 1000 ? sprintf(#ff_t, "%.3g kHz", ff_lb[ff_gi] / 1000) : sprintf(#ff_t, "%g Hz", ff_lb[ff_gi]);
+    ng_txt(#ff_t, 214, ff_gry, 0, 0);
+    sprintf(#ff_t, "%d Hz  Q 9  %d dB", floor(ff_gf + 0.5), ff_lc[ff_gi]);
+    ng_txt(#ff_t, 292, ff_gry, 0, 0);
+    sprintf(#ff_t, "%d%%", floor(ff_lp[ff_gi] * 100 + 0.5));
+    ng_txt(#ff_t, 430, ff_gry, 2, 0);
+    sprintf(#ff_t, "%.1f dB", ff_lr[ff_gi]);
+    ng_txt(#ff_t, 490, ff_gry, 2, 0);
+    sprintf(#ff_t, "%+.1f dB/s", ff_lg[ff_gi]);
+    ng_txt(#ff_t, 560, ff_gry, 2, 0);
+    ng_txt(ff_ll[ff_gi] ? (ff_gup ? "GROWS" : "RINGS") : "HELD", 606, ff_gry, 2, 0);
+    ff_gi += 1;
+  );
+
+  ng_row(4);
+  sprintf(#v1, "%d Hz", slider1);
+  ng_knob_ctl(1, "LOW LIMIT", #v1, 20, 1000, 80, 1, 0) ? update();
+  slider2 >= 10000 ? sprintf(#v2, "%.1f kHz", slider2 / 1000) : sprintf(#v2, "%d Hz", slider2);
+  ng_knob_ctl(2, "HIGH LIMIT", #v2, 2000, 20000, 12000, 10, 0) ? update();
+  sprintf(#v3, "%.1f dB", slider3);
+  ng_knob_ctl(3, "THRESHOLD", #v3, 6, 20, 10, 0.5, 0) ? update();
+  sprintf(#v4, "%d dB", slider4);
+  ng_knob_ctl(4, "RANGE", #v4, 10, 60, 30, 1, 0) ? update();
+  ng_row(4);
+  ng_select_ctl(5, "MEMORY", "2 S|5 S|10 S|LATCH", 0) ? update();
+  ng_select_ctl(6, "CLEAR", "OFF|CLEAR", 0) ? update();
+  ng_select_ctl(7, "INPUT", "STEREO|LEFT|RIGHT", 0) ? update();
+  ng_select_ctl(8, "OUTPUT", "THRU|MUTE|LISTEN", 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

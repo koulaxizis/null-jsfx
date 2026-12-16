@@ -32,7 +32,7 @@ BYPASS 0 0
 <JS null_jsfx/gfx/passive_eq_gfx.jsfx ""
   1 1.5 1 5 2.5 5 2 0.5 15 0 0 0 -24 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 >
-FXID {F1B3812C-04EA-5870-A14C-4FB2D5B00832}
+FXID {F1B3912C-04EA-5870-A14C-4FB2D5B00832}
 <PROGRAMENV 1 0
   PARAMBASE 0.15
   LFO 0

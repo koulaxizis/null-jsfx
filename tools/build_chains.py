@@ -1046,6 +1046,97 @@ RACK_PRESETS = [
         slot("step_filter", {"Step Length": "1/16", "Low": 300, "High": 6000, "Resonance": 40, "Glide": 30}),
         slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/8", "Feedback": 40, "Mix": 100}, lane="B"),
     ], [], {"lane_mix": 25}),
+    # ---- 2026-12-15: Christos's guitar trio (inbox chat-20261214-1, built in REAPER from the CLAPs on
+    # his song «Γκρίνια και κακό» and kept by ear), with the echo and delay synced to the tempo
+    # (they were 489 and 652 ms at 92 BPM). Meant as an L-C-R trio panned about -35 / 0 / +35.
+    # Macros: 1 Gain, 2 Space.
+    ("Old Studio Guitar", "Chain", [
+        slot("amp_simulator", {"Model": "Crunch", "Gain": 6, "Bass": 4.5, "Mid": 6.5, "Treble": 5.5,
+                               "Presence": 5.5, "Master": 5, "Sag": 35, "Oversampling": "4x"}),
+        slot("cabinet_simulator", {"Cabinet": "4x12 Closed Back", "Mic Position": 35, "Low Cut": 90,
+                                   "Mic 2 Position": 70, "Mic Blend": 30}),
+        slot("tape_echo", {"Repeat Time": 489, "Tempo Sync": "1/8D", "Heads": "1+2", "Intensity": 35,
+                           "Bass": -4, "Treble": -3, "Wow/Flutter": 20, "Saturation": 35, "Mix": 22}),
+        slot("spring_reverb", {"Decay": 2.2, "Tension": 55, "Tone": 3500, "Drip": 30, "Mix": 18}),
+    ], [("macro1", 1, "Gain", 0.25), ("macro2", 3, "Mix", 0.2), ("macro2", 4, "Mix", 0.2)], {}),
+    ("Dirty Lead Guitar", "Chain", [
+        slot("crunch", {"Amount": 60}),
+        slot("amp_simulator", {"Model": "Lead", "Gain": 7.5, "Bass": 4.5, "Mid": 6.5, "Treble": 5.5,
+                               "Presence": 5.5, "Master": 5, "Sag": 40, "Oversampling": "4x"}),
+        slot("cabinet_simulator", {"Cabinet": "1x12 Open Back", "Mic Position": 30, "Low Cut": 100}),
+        slot("reverb", {"Room Size": 20, "Decay": 25, "Damping": 50, "Mix": 10, "Pre-Delay": 10, "Low Cut": 200,
+                        "High Cut": 8000, "Width": 80, "Character": "Classic"}),
+    ], [("macro1", 1, "Amount", 0.3), ("macro1", 2, "Gain", 0.2), ("macro2", 4, "Mix", 0.25)], {}),
+    ("Open Guitar", "Chain", [
+        slot("amp_simulator", {"Model": "British", "Gain": 5.5, "Bass": 4.5, "Mid": 6, "Treble": 6,
+                               "Presence": 5, "Master": 5, "Sag": 30, "Oversampling": "4x"}),
+        slot("cabinet_simulator", {"Cabinet": "2x12 Combo", "Mic Position": 45, "Low Cut": 90, "Mic Blend": 20}),
+        slot("delay", {"Time": 652, "Tempo Sync": "ON", "Subdivision": "1/4", "Feedback": 30, "Mix": 20,
+                       "Mode": "Stereo",
+                       "Low Cut": 300, "High Cut": 4500, "Modulation": 15, "Ducking": 40}),
+        slot("reverb", {"Room Size": 70, "Decay": 55, "Damping": 45, "Mix": 22, "Pre-Delay": 30, "Low Cut": 250,
+                        "High Cut": 7000, "Width": 120, "Ducking": 20, "Character": "Classic"}),
+    ], [("macro1", 1, "Gain", 0.25), ("macro2", 3, "Mix", 0.2), ("macro2", 4, "Mix", 0.2)], {}),
+    # ---- 2026-12-15: vocal chains by voice (inbox chat-20261215-20 item 3, from the mix-master skill's
+    # vocal-chain.md): subtractive EQ, de-esser, a fast then a slow compressor, additive EQ. No gate
+    # (a hard gate cuts the ornaments of laiko); space goes on the send chains below. Starting points.
+    # Macros: 1 Compression, 2 Presence.
+    ("Electronic Vocal", "Chain", [
+        slot("parametric_eq", {"Low Freq": 95, "Low Type": "High Pass", "Low Q": 0.7,
+                               "Low Mid Freq": 300, "Low Mid Gain": -2.5, "Low Mid Q": 1}),
+        slot("deesser", {"Target": 6500, "Reduction": -5}),
+        slot("dynamics", {"Threshold": -22, "Ratio": 4, "Knee": 3, "Attack": 4, "Release": 50, "Makeup": 4,
+                          "Style": "FET"}),
+        slot("dynamics", {"Threshold": -18, "Ratio": 2, "Knee": 6, "Attack": 30, "Release": 200, "Makeup": 1.5,
+                          "Style": "Opto"}),
+        slot("parametric_eq", {"Mid High Freq": 4000, "Mid High Gain": 2, "Mid High Q": 0.8,
+                               "High Freq": 11000, "High Gain": 1.5, "High Type": "High Shelf"}),
+    ], [("macro1", 3, "Threshold", -0.12), ("macro1", 3, "Makeup", 0.1),
+        ("macro2", 5, "Mid High Gain", 0.08), ("macro2", 5, "High Gain", 0.08)], {}),
+    ("Greek Pop Vocal", "Chain", [
+        slot("parametric_eq", {"Low Freq": 80, "Low Type": "High Pass", "Low Q": 0.7,
+                               "Low Mid Freq": 500, "Low Mid Gain": -2.5, "Low Mid Q": 3}),
+        slot("deesser", {"Target": 6000, "Reduction": -5}),
+        slot("dynamics", {"Threshold": -22, "Ratio": 4, "Knee": 3, "Attack": 4, "Release": 60, "Makeup": 4,
+                          "Style": "FET"}),
+        slot("dynamics", {"Threshold": -18, "Ratio": 2, "Knee": 6, "Attack": 30, "Release": 200, "Makeup": 1.5,
+                          "Style": "Opto"}),
+        slot("parametric_eq", {"Mid High Freq": 3000, "Mid High Gain": 2, "Mid High Q": 0.8,
+                               "High Freq": 12000, "High Gain": 1.5, "High Type": "High Shelf"}),
+    ], [("macro1", 3, "Threshold", -0.12), ("macro1", 3, "Makeup", 0.1),
+        ("macro2", 5, "Mid High Gain", 0.08), ("macro2", 5, "High Gain", 0.08)], {}),
+    ("Laiko Vocal", "Chain", [
+        slot("parametric_eq", {"Low Freq": 80, "Low Type": "High Pass", "Low Q": 0.7}),
+        slot("deesser", {"Target": 7000, "Reduction": -3}),
+        slot("dynamics", {"Threshold": -22, "Ratio": 3, "Knee": 6, "Attack": 5, "Release": 150, "Makeup": 3,
+                          "Style": "Clean"}),
+        slot("dynamics", {"Threshold": -18, "Ratio": 2, "Knee": 6, "Attack": 30, "Release": 250, "Makeup": 1.5,
+                          "Style": "Opto"}),
+        slot("parametric_eq", {"Mid High Freq": 2500, "Mid High Gain": 1.5, "Mid High Q": 0.8}),
+    ], [("macro1", 3, "Threshold", -0.12), ("macro1", 3, "Makeup", 0.1),
+        ("macro2", 5, "Mid High Gain", 0.08)], {}),
+    ("Narration Voice", "Chain", [
+        slot("parametric_eq", {"Low Freq": 75, "Low Type": "High Pass", "Low Q": 0.7,
+                               "Low Mid Freq": 300, "Low Mid Gain": -2, "Low Mid Q": 1,
+                               "Mid High Freq": 3000, "Mid High Gain": 1, "Mid High Q": 0.8}),
+        slot("deesser", {"Target": 6000, "Reduction": -3}),
+        slot("dynamics", {"Threshold": -24, "Ratio": 3, "Knee": 6, "Attack": 10, "Release": 120, "Makeup": 4,
+                          "Style": "Clean"}),
+        slot("limiter", {"Mode": "Limiter", "Threshold": -3, "Ceiling": -3, "True Peak": "On"}),
+    ], [("macro1", 3, "Threshold", -0.12), ("macro1", 3, "Makeup", 0.1),
+        ("macro2", 1, "Mid High Gain", 0.08)], {}),
+    # sends for those vocals: fully wet, on a send track
+    ("Vocal Plate Send", "Chain", [
+        slot("reverb", {"Room Size": 50, "Decay": 45, "Damping": 40, "Mix": 100, "Pre-Delay": 40, "Low Cut": 200,
+                        "High Cut": 8000, "Character": "Plate"}),
+    ], [("macro1", 1, "Decay", 0.3)], {}),
+    ("Vocal Delay Send", "Chain", [
+        slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/8D", "Feedback": 25, "Mix": 100, "Low Cut": 300,
+                       "High Cut": 5000}),
+    ], [("macro1", 1, "Feedback", 0.3)], {}),
+    ("Slap Send", "Chain", [
+        slot("delay", {"Time": 110, "Feedback": 0, "Mix": 100, "Low Cut": 200, "High Cut": 6000}),
+    ], [("macro1", 1, "Feedback", 0.2)], {}),
 ]
 
 

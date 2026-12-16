@@ -8,9 +8,9 @@ grooves of NULL Percussion (JSFX, GFX, VST3/CLAP, web), so this table is what th
 - **NULL Percussion:** set **World Groove** to the rhythm. With Groove Play = Transport it plays while the
   host plays, in the host's tempo; with Groove Play = Keys it plays while G#1 (MIDI 32) is held.
   Automate World Groove to change rhythm within a song. Set the project's tempo in the Tempo column
-  (quarter notes per minute) and its time signature to the Meter. Known issue (beta): until the x/8 fix
-  ships, REAPER counts an x/8 signature in eighths and the groove plays twice as fast; meanwhile use the
-  x/4 signature with the same count (7/8 as 7/4) at the Tempo column's quarter-note tempo.
+  (quarter notes per minute) and its time signature to the Meter (x/8 signatures play at the right speed
+  since the time-signature fix, PR #295). The groove counts its cycle from the project start: in a project
+  whose meter changes, place the rhythm where a cycle starts (a whole number of cycles from bar 1).
 - **NULL Drum Machine:** the rhythms with a kit part are also Pattern options (after Industrial); the
   Pattern number is given below. Its grid is sixteenths, so a 9/8 rhythm is 18 steps.
 - The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also
@@ -110,7 +110,7 @@ snare      ..x...x.
 closed_hat x.x.x.x.
 ```
 
-Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 2. Chasaposerviko (Χασαποσέρβικο)
 
@@ -132,7 +132,7 @@ snare      ..X...X.
 closed_hat xxxxxxxx
 ```
 
-Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 3. Zeibekiko (Ζεϊμπέκικο)
 
@@ -155,7 +155,7 @@ closed_hat x.x.x.x.x.x.x.x.x.
 cymbal     X.................
 ```
 
-Sources: https://en.wikipedia.org/wiki/Zeibekiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Zeibekiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 4. Tsifteteli (Τσιφτετέλι)
 
@@ -178,7 +178,7 @@ rim        ....x.....x...x.
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
-Sources: https://en.wikipedia.org/wiki/Tsifteteli; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Tsifteteli; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 5. Kalamatianos (Καλαματιανός)
 
@@ -201,7 +201,7 @@ rim        ..x.x...x...x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
-Sources: https://en.wikipedia.org/wiki/Kalamatianos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Kalamatianos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 6. Syrtos (Συρτός (νησιώτικος))
 
@@ -224,7 +224,7 @@ rim        ...x.......x....
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
-Sources: https://en.wikipedia.org/wiki/Syrtos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Syrtos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 7. Karsilamas (Καρσιλαμάς)
 
@@ -247,7 +247,7 @@ rim        ..x...x...x...x.x.
 closed_hat x.x.x.x.x.x.x.x.x.
 ```
 
-Sources: https://en.wikipedia.org/wiki/Karsilamas; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Karsilamas; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 8. Tsamiko (Τσάμικο)
 
@@ -269,7 +269,7 @@ snare      ......x.x...
 closed_hat x.x.x.x.x.x.
 ```
 
-Sources: https://en.wikipedia.org/wiki/Tsamiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Tsamiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 9. Ballos (Μπάλος)
 
@@ -291,7 +291,7 @@ snare      ...x..x.
 closed_hat xxxxxxxx
 ```
 
-Sources: https://en.wikipedia.org/wiki/Ballos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B38 design).
+Sources: https://en.wikipedia.org/wiki/Ballos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 10. Kamilierikos (Καμηλιέρικο)
 

@@ -121,8 +121,11 @@ out_pin:Right
   update();
 
 @block
+  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
+  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
   // while playing, lock the phase to the host at the start of every block
-  play_state & 1 ? ph = beat_position - floor(beat_position);
+  play_state & 1 ? ph = qn_pos - floor(qn_pos);
 
 @sample
   ph += tempo / 60 / srate; ph >= 1 ? ph -= 1;

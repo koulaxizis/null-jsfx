@@ -8,7 +8,7 @@ BYPASS 0 0
 <JS null_jsfx/dynamic_eq.jsfx ""
   250 -2 1 -28 3500 -1.5 1.5 -34 7000 -2 2 -36 12000 0 1 -36 5 120 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 >
-FXID {773F33C2-3A48-5CCB-9DBC-24B38A6DDC2E}
+FXID {773F33C2-3A48-5CCB-9DBC-24B39A6DDC2E}
 WAK 0 0
 BYPASS 0 0
 <JS null_jsfx/glue_comp.jsfx ""

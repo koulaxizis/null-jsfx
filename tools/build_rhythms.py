@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes NULL Percussion's World Groove from tools/rhythms.json (Bible B38, 4.5).
+"""Writes NULL Percussion's World Groove from tools/rhythms.json (Bible B39, 4.5).
 
 Into:
   * the generated block of percussion.jsfx and gfx/percussion_gfx.jsfx, between the lines
@@ -363,9 +363,9 @@ def doc(rhythms):
            "- **NULL Percussion:** set **World Groove** to the rhythm. With Groove Play = Transport it plays while the",
            "  host plays, in the host's tempo; with Groove Play = Keys it plays while G#1 (MIDI 32) is held.",
            "  Automate World Groove to change rhythm within a song. Set the project's tempo in the Tempo column",
-           "  (quarter notes per minute) and its time signature to the Meter. Known issue (beta): until the x/8 fix",
-           "  ships, REAPER counts an x/8 signature in eighths and the groove plays twice as fast; meanwhile use the",
-           "  x/4 signature with the same count (7/8 as 7/4) at the Tempo column's quarter-note tempo.",
+           "  (quarter notes per minute) and its time signature to the Meter (x/8 signatures play at the right speed",
+           "  since the time-signature fix, PR #295). The groove counts its cycle from the project start: in a project",
+           "  whose meter changes, place the rhythm where a cycle starts (a whole number of cycles from bar 1).",
            "- **NULL Drum Machine:** the rhythms with a kit part are also Pattern options (after Industrial); the",
            "  Pattern number is given below. Its grid is sixteenths, so a 9/8 rhythm is 18 steps.",
            "- The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also",

@@ -36,6 +36,11 @@
  * state (32-bit floats, as REAPER stores them) before its sliders, and --play 1 plays the
  * transport for effects too (120 bpm, 4/4, from 0 s, like the instruments): Spectral Edit's
  * edits (its JSFX state, the CLAP's "edits" state) act only while the transport plays.
+ * --tsig <num>/<den> (2026-12-16) plays in that time signature instead of 4/4: the JSFX gets
+ * beat_position in the signature's beats as REAPER gives it (eighths in 9/8), the CLAP the same
+ * quarter-note position in song_pos_beats as a CLAP host does; both must still sound the same.
+ * The JSFX then gets the CLAP's quarter-note position, rounded to song_pos_beats' fixed point
+ * (2^-31 of a quarter), so a step on a grid point falls on the same sample in both.
  *
  * Surround beds (a JSFX with more than four input pins, up to twelve): pins 5-12 get eight more
  * channels made from the program and the key (delayed, scaled, some inverted), so every pin of
@@ -271,6 +276,8 @@ static bool g_midiin = false;
 static bool g_noMidi = false; // set while rendering against a Rack module, which has no MIDI
 static std::vector<float> g_jsfxState;                         // --jsfx-state v1,v2,...
 static bool g_play = false;   // --play 1: effects get a playing transport too
+static int g_tsigNum = 4, g_tsigDen = 4; // --tsig num/den: the transport's time signature
+static bool g_tsig = false;
 static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
 
 // the MIDI a plugin gets, in time order: a MIDI effect the stream above, an instrument its notes
@@ -351,8 +358,8 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
     ysfx_time_info_t ti {};
     ti.tempo = 120;
     ti.playback_state = ysfx_playback_paused;
-    ti.time_signature[0] = 4;
-    ti.time_signature[1] = 4;
+    ti.time_signature[0] = uint32_t(g_tsigNum);
+    ti.time_signature[1] = uint32_t(g_tsigDen);
     ysfx_set_time_info(fx, &ti);
     if (!g_jsfxState.empty()) {
         // --jsfx-state: the @serialize data as REAPER hands it over, the sliders as they were
@@ -393,6 +400,15 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
             ti.playback_state = ysfx_playback_playing;
             ti.time_position = pos / sr;
             ti.beat_position = pos / sr * 2.0;
+            if (g_tsig) {
+                // the quarter-note position the CLAP gets (song_pos_beats is fixed point, 2^-31
+                // of a quarter), so a step that falls on a grid point falls on the same sample in
+                // both; then in the time signature's beats, as REAPER counts beat_position
+                ti.beat_position = double(std::llround(ti.beat_position * double(CLAP_BEATTIME_FACTOR))) /
+                                   double(CLAP_BEATTIME_FACTOR);
+                if (g_tsigDen != 4)
+                    ti.beat_position = ti.beat_position * g_tsigDen / 4;
+            }
             ysfx_set_time_info(fx, &ti);
         }
         const float* ins[12] = { in.l.data() + pos, in.r.data() + pos, sc.l.data() + pos, sc.r.data() + pos };
@@ -615,8 +631,8 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
             transport.song_pos_beats = clap_beattime(std::llround(pos / sr * 2.0 * double(CLAP_BEATTIME_FACTOR)));
             transport.song_pos_seconds = clap_sectime(std::llround(pos / sr * double(CLAP_SECTIME_FACTOR)));
             transport.tempo = 120.0;
-            transport.tsig_num = 4;
-            transport.tsig_denom = 4;
+            transport.tsig_num = uint16_t(g_tsigNum);
+            transport.tsig_denom = uint16_t(g_tsigDen);
         }
         float* srcs[12] = { const_cast<float*>(in.l.data()) + pos, const_cast<float*>(in.r.data()) + pos,
                             const_cast<float*>(sc.l.data()) + pos, const_cast<float*>(sc.r.data()) + pos };
@@ -808,6 +824,13 @@ int main(int argc, char** argv)
         }
         else if (!std::strcmp(argv[i], "--play"))
             g_play = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--tsig")) {
+            g_tsig = true;
+            if (std::sscanf(argv[i + 1], "%d/%d", &g_tsigNum, &g_tsigDen) != 2 || g_tsigNum < 1 || g_tsigDen < 1) {
+                std::fprintf(stderr, "--tsig needs num/den, e.g. 9/8\n");
+                return 2;
+            }
+        }
         else if (!std::strcmp(argv[i], "--jsfx-state")) {
             for (const char* p = argv[i + 1]; *p;) {
                 char* end = nullptr;

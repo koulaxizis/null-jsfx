@@ -25,6 +25,17 @@ for f in "$root"/DATA/Effects/null_jsfx/gfx/*_gfx.jsfx; do
     echo "$name (three edits, playing)"
     continue
   fi
+  if [ "$name" = feedback_finder ]; then
+    # the synthetic ring-out of tests/feedback_finder_test (talk, a steady ring at 315 Hz and a
+    # growing one at 1250 Hz), 10 s at 48 kHz
+    wav="$(mktemp --suffix=.wav)"
+    [ -x "$root/tests/.build/feedback_finder_test" ] || "$root/tests/run.sh" --build-only
+    "$root/tests/.build/feedback_finder_test" "$root/DATA/Effects/null_jsfx" --wav "$wav" >/dev/null
+    NULL_GFX_WAV="$wav" "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) >/dev/null
+    rm -f "$wav"
+    echo "$name (a ring-out)"
+    continue
+  fi
   if [ "$(grep -c '^slider[0-9]*:' "$f")" -gt 1 ]; then
     "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) >/dev/null
     echo "$name (defaults)"

@@ -1,0 +1,14 @@
+[
+  ["Speech and Conference", {"Low Limit": 100, "High Limit": 8000}],
+  ["Lavalier", {"Low Limit": 200, "High Limit": 10000, "Threshold": 8}],
+  ["Handheld Vocal", {"Low Limit": 120, "High Limit": 12000}],
+  ["Wedges", {"Low Limit": 100, "High Limit": 12000, "Memory": "5 s"}],
+  ["In-Ear Mix", {"Low Limit": 80, "High Limit": 16000, "Memory": "5 s", "Threshold": 12}],
+  ["Band Vocal", {"Low Limit": 100, "High Limit": 12000, "Memory": "10 s"}],
+  ["Lectern Gooseneck", {"Low Limit": 150, "High Limit": 8000, "Threshold": 9}],
+  ["Choir and Ambient Mics", {"Low Limit": 100, "High Limit": 10000, "Threshold": 8, "Range": 40}],
+  ["Low End Rumble", {"Low Limit": 40, "High Limit": 2000, "Memory": "10 s"}],
+  ["Dialogue Recording", {"Low Limit": 60, "High Limit": 16000, "Range": 40}],
+  ["Quick Look", {"Memory": "2 s"}],
+  ["Listen Ring 1", {"Output": "Listen"}]
+]

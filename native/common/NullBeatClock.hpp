@@ -21,6 +21,16 @@
 
 START_NAMESPACE_DISTRHO
 
+// The host's position in quarter notes, as the JSFX reads it: beat_position * 4 / ts_denom. REAPER
+// counts beat_position, and DPF counts bar/beat/tick, in the time signature's beats (eighths in 9/8
+// or 7/8; third_party/dpf/time-signature.patch makes CLAP count so too), while the tempo is in
+// quarter notes. In x/4 it is the bar/beat position itself, bit for bit.
+inline double nullQuarterPosition(const TimePosition::BarBeatTick& b)
+{
+    const double beats = (b.bar - 1) * double(b.beatsPerBar) + (b.beat - 1) + b.tick / b.ticksPerBeat;
+    return b.beatType > 0.0f ? beats * 4 / b.beatType : beats;
+}
+
 class NullBeatClock
 {
 public:

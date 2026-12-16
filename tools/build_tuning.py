@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the Tuning tables of the pitched instruments from tools/tuning.json (Bible B38, 4.5).
+"""Writes the Tuning tables of the pitched instruments from tools/tuning.json (Bible B39, 4.5).
 
 Into:
   * the generated block of each instrument JSFX and its GFX version, between the lines

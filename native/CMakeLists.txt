@@ -78,6 +78,10 @@ endif()
 #   state-load.patch  CLAP/VST3 state load: a string cut by a short stream read is not ended early
 #   state-reject.patch  CLAP state load: a state with none of the wrapper's sections is rejected
 #   surround-bus.patch  a 12-channel VST3 bus is a 7.1.4 speaker arrangement
+#   time-signature.patch  bar/beat/tick count the time signature's beats in VST3 (a 9/8 bar is 4.5
+#                     quarters, not 4) and in CLAP (song_pos_beats is in quarters), as in LV2
+#   vst3-idle-params.patch  VST3 setParamNormalized reaches the plugin without a process() call
+#                     (REAPER with its audio engine stopped), as DPF's separate controller already did
 file(GLOB _dpf_patches "${CMAKE_CURRENT_SOURCE_DIR}/third_party/dpf/*.patch")
 list(SORT _dpf_patches)
 set(_dpf_patch_command PATCH_COMMAND git reset -q --hard ${DPF_GIT_SHA})
