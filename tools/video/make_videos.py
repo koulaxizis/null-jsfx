@@ -154,6 +154,11 @@ def make_input(kind, loop):
             saw = 2 * (t * f % 1) - 1
             env = np.minimum(1, t / 0.005) * np.minimum(1, (m - a - np.arange(m - a)) / (0.01 * SR))
             x[a:m] += (saw * env * 0.35 * vel / 127)[:, None]
+    elif kind == "rings":  # feedback building up over the loop: 315 Hz steady, 1250 Hz growing
+        t = np.arange(n) / SR
+        on = np.clip((t - 1.0) / 0.3, 0, 1)
+        grow = 10 ** ((-46 + 22 * np.clip((t - 2.0) / max(1.0, n / SR - 3.0), 0, 1)) / 20) * (t > 2.0)
+        x = x * 0.8 + (0.035 * on * np.sin(2 * np.pi * 315 * t) + grow * np.sin(2 * np.pi * 1250 * t))[:, None]
     if kind == "sidechain":
         k = kick_track(n)
         main = loop * 0.9
