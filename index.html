@@ -62,10 +62,10 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span class="btn-text">Download</span>
                     <div class="download-meta">
-                        <span><b id="release-version">v4.3</b></span>
+                        <span><b id="release-version">v4.4</b></span>
                         <span class="release-new" id="release-new" hidden>NEW</span>
                         <span class="sep">&bull;</span>
-                        <span id="last-update">Released: 12/12/26</span>
+                        <span id="last-update">Released: 16/12/26</span>
                     </div>
                 </div>
             </a>
@@ -278,7 +278,7 @@
             <div class="modal-content modal-download">
                 <button class="modal-close" onclick="closeDownload()">&times;</button>
                 <div class="changelog-header">
-                    <h3>Download NULL JSFX v4.3</h3>
+                    <h3>Download NULL JSFX v4.4</h3>
                     <p class="changelog-date">Free and open source. Pick what you need.</p>
                 </div>
                 <div class="download-support" id="download-support" hidden>
@@ -346,10 +346,20 @@
             <div class="modal-content modal-changelog">
                 <button class="modal-close" onclick="closeChangelog()">&times;</button>
                 <div class="changelog-header">
-                    <h3>Release Notes v4.3</h3>
+                    <h3>Release Notes v4.4</h3>
                     <p class="changelog-date">December 2026</p>
                 </div>
                 <div class="changelog-body">
+                    <div class="changelog-section">
+                        <h4 class="changelog-title">4.4: AMBISONICS, SPECTRAL EDIT, SFZ AND ROOM CORRECTION</h4>
+                        <ul>
+                            <li><strong>NEW PLUGINS</strong> (beta): <strong>AMBI ROTATOR</strong>, <strong>AMBI DECODER</strong> (Stereo to 7.1.4) and <strong>AMBI MIC</strong> (A-format to AmbiX) complete first-order Ambisonics; <strong>SPECTRAL EDIT</strong> (gain on rectangles of time and frequency, drawn on a live spectrogram, the same edits as in orOS Studio); <strong>ASSISTED MONITOR CORRECTION</strong> (measures your speakers with a microphone and fits a correction EQ for Monitoring FX)</li>
+                            <li><strong>NEW FEATURES</strong>: Sample Keys plays SFZ instruments converted with <code>sfz2null</code>; Sampler takes a WAV or FLAC dropped on its GFX window from any folder; six Assisted plugins learn a reference from a WAV file; Spectral Edit's Follow items action comes with the installers and the Hub (all beta)</li>
+                            <li><strong>FX CHAINS</strong>: Ambisonics Headphones, Ambisonics 7.1.4 and A-Format to Headphones</li>
+                            <li><strong>FIXES</strong>: Sampler's built-in sound when REAPER loads it before it knows the rate; three presets that peaked above 0 dBTP are quieter; Hub security update; the Android remotes target Android 16</li>
+                            <li>With their default settings the existing plugins sound as in 4.3; the new options are off until you turn them on</li>
+                        </ul>
+                    </div>
                     <div class="changelog-section">
                         <h4 class="changelog-title">4.3: RECORDED INSTRUMENTS, MASTERING, ASSISTED GROWS UP</h4>
                         <ul>

@@ -88,7 +88,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-2022, macos-15]
+        # macOS never on pull requests (Bible R28): it runs on pushes to main, releases and runs by hand
+        os: >-
+          ${{ fromJSON(github.event_name != 'pull_request'
+            && '["ubuntu-22.04", "windows-2022", "macos-15"]' || '["ubuntu-22.04", "windows-2022"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -153,10 +156,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-2022, name: Windows, args: "--bundles nsis" }
-          - { os: ubuntu-22.04, name: Linux, args: "--bundles appimage,deb" }
-          - { os: macos-15, name: macOS, args: "--bundles dmg --target universal-apple-darwin" }
+        # { os, name, args }; macOS never on pull requests (Bible R28)
+        include: >-
+          ${{ fromJSON(format('[{0}{1}]',
+            '{"os": "windows-2022", "name": "Windows", "args": "--bundles nsis"},
+             {"os": "ubuntu-22.04", "name": "Linux", "args": "--bundles appimage,deb"}',
+            github.event_name != 'pull_request'
+              && ', {"os": "macos-15", "name": "macOS", "args": "--bundles dmg --target universal-apple-darwin"}' || '')) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
