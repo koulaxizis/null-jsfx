@@ -51,8 +51,10 @@ FX chains (REAPER), from NULL-JSFX-JSFX.zip
 REAPER actions, from NULL-JSFX-JSFX.zip (beta)
     Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua keeps Spectral
     Edit's edits on the sound when you move, trim or speed up an item that has
-    it as a take FX (the JSFX, the GFX or the VST3/CLAP in REAPER). Copy the
-    null_jsfx folder inside Scripts into REAPER's Scripts folder, then Actions >
+    it as a take FX (the JSFX, the GFX or the VST3/CLAP in REAPER). The
+    installers and the Hub put it in REAPER's Scripts/null_jsfx with Spectral
+    Edit; by hand, copy the null_jsfx folder inside Scripts into REAPER's
+    Scripts folder. Then Actions >
     Show action list > New action > Load ReaScript... and pick the file. Run
     it once to start it, again to stop it.
 

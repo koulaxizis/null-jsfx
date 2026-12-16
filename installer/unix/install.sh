@@ -172,7 +172,7 @@ if [ "$uninstall" = 1 ]; then
     if [ -e "$path" ] || [ -L "$path" ]; then rm -rf "$path"; n=$((n + 1)); fi
   done < "$MANIFEST"
   if [ -f "$STARTUP_NOTE" ]; then startup_out "$(cat "$STARTUP_NOTE")"; rm -f "$STARTUP_NOTE"; fi
-  for d in "$REAPER_DIR/Effects/null_jsfx/gfx" "$REAPER_DIR/Effects/null_jsfx" \
+  for d in "$REAPER_DIR/Effects/null_jsfx/gfx" "$REAPER_DIR/Effects/null_jsfx" "$REAPER_DIR/Scripts/null_jsfx" \
            "$REAPER_DIR/FXChains/NULL JSFX" "$REAPER_DIR/FXChains/NULL JSFX GFX" \
            "$VST3_DIR/NULL JSFX" "$CLAP_DIR/NULL JSFX" ${LV2_DIR:+"$LV2_DIR/NULL JSFX"} \
            "$REAPER_DIR/Data/null_jsfx_kits" "$REAPER_DIR/Data/null_jsfx_keys"; do
@@ -528,6 +528,11 @@ for stem in $SELECTED; do
   if has "$FORMATS" lv2; then put "$L/null_jsfx_$stem.lv2" "$LV2_DIR/NULL JSFX/null_jsfx_$stem.lv2"; fi
   # a plugin that auval rejects has no Audio Unit in the package (native/scripts/au_skip.txt): put skips it
   if has "$FORMATS" au; then put "$A/null_jsfx_$stem.component" "$AU_DIR/null_jsfx_$stem.component"; fi
+  # a REAPER action that goes with the plugin (Spectral Edit's "Follow items"), with any form
+  # REAPER can load: the JSFX, the GFX, the VST3 or the CLAP
+  if [ "$stem" = spectral_edit ] && { has "$FORMATS" jsfx || has "$FORMATS" gfx || has "$FORMATS" vst3 || has "$FORMATS" clap; }; then
+    put "$tmp/jsfx/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua" "$REAPER_DIR/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua"
+  fi
 done
 if has "$FORMATS" gfx && [ -n "$SELECTED" ]; then
   put "$J/gfx/null_gfx.jsfx-inc" "$E/gfx/null_gfx.jsfx-inc"
