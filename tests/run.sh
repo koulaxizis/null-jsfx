@@ -24,6 +24,9 @@
 #  10. tests/sampler_path_test - Sampler's dropped file: a full path in the saved state plays
 #                           as Sample File does, round-trips, and the GFX JSFX matches (when no
 #                           plugins are given, or sampler is)
+#  11. tests/feedback_finder_test - Feedback Finder on synthetic ring-outs: the rings it lists,
+#                           Latch, Clear, Listen, the GFX JSFX and the native DSP (when no plugins
+#                           are given, or feedback_finder is)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
@@ -111,6 +114,16 @@ if [ ! -x "$build/sampler_path_test" ] || [ "$here/sampler_path_test.cpp" -nt "$
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/sampler_path_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/sampler_path_test"
 fi
 
+# the Feedback Finder test compiles the native DSP it compares against
+ff_src=("$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/feedback_finder/FeedbackFinderDSP.hpp)
+ff_new=0
+[ -x "$build/feedback_finder_test" ] || ff_new=1
+for f in "${ff_src[@]}"; do [ "$f" -nt "$build/feedback_finder_test" ] && ff_new=1; done
+if [ $ff_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/plugins/feedback_finder" \
+    "$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/feedback_finder_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 chains=0
@@ -145,6 +158,11 @@ mc=$chains
 for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done
 if [ $mc -eq 1 ]; then
   "$build/monitor_correction_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
+fi
+ff=$chains
+for f in "$@"; do case "$f" in */feedback_finder.jsfx|*/feedback_finder_gfx.jsfx) ff=1 ;; esac; done
+if [ $ff -eq 1 ]; then
+  "$build/feedback_finder_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
 fi
 # the presets of the plain JSFX given (the GFX versions carry the same ones), ten plugins per process;
 # not again in a run at other sample rates (NULL_TEST_RATES), which tests the same presets at 48 kHz
