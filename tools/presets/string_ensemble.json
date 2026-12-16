@@ -13,5 +13,6 @@
   ["Dry Section", {"Ensemble (%)": 0, "Brightness (%)": 50}],
   ["Deep Choir Like", {"Ensemble Mode": "Deep", "Violins 4' (%)": 30, "Violas 8' (%)": 100, "Cellos 16' (%)": 70, "Brightness (%)": 30, "Attack (ms)": 800, "Volume (dB)": 0}],
   ["Synthwave Pad", {"Ensemble Mode": "Wide", "Ensemble (%)": 100, "Brightness (%)": 70, "Attack (ms)": 300, "Release (ms)": 2000}],
-  ["Low Cello Swell", {"Violins 4' (%)": 0, "Violas 8' (%)": 30, "Cellos 16' (%)": 100, "Attack (ms)": 800, "Release (ms)": 2000, "Brightness (%)": 30, "Volume (dB)": 6}]
+  ["Low Cello Swell", {"Violins 4' (%)": 0, "Violas 8' (%)": 30, "Cellos 16' (%)": 100, "Attack (ms)": 800, "Release (ms)": 2000, "Brightness (%)": 30, "Volume (dB)": 6}],
+  ["Soft Ensemble Pad", {"Violins 4'": 70, "Cellos 16'": 40, "Attack": 350, "Release": 1200, "Brightness": 50}]
 ]

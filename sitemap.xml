@@ -1327,6 +1327,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/dirty-lead-guitar/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/distorted-throw/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
@@ -1363,6 +1369,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/electronic-vocal/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/ensemble/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
@@ -1394,6 +1406,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/generative-riff/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/greek-pop-vocal/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -1436,6 +1454,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/kick-fertilizer/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/laiko-vocal/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -1627,7 +1651,25 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/narration-voice/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/old-radio/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/old-studio-guitar/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/open-guitar/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -1717,6 +1759,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/slap-send/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/small-speaker-check/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
@@ -1789,7 +1837,19 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/vocal-delay-send/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/vocal-leveler/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/vocal-plate-send/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>

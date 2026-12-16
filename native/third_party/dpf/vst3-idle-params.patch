@@ -1,0 +1,30 @@
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 352c5b31..7a5e363b 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -2108,16 +2108,23 @@ public:
+ 
+         DISTRHO_SAFE_ASSERT_UINT2_RETURN(rindex >= kVst3InternalParameterCount, rindex, kVst3InternalParameterCount, V3_INVALID_ARG);
+ 
+-       #if DPF_VST3_USES_SEPARATE_CONTROLLER
++        // NULL JSFX: a single component (DISTRHO_PLUGIN_WANT_DIRECT_ACCESS) also applies the value
++        // here, as the separate controller does. A host that sets a parameter while it calls no
++        // process() (REAPER with its audio engine stopped) would otherwise never reach the plugin,
++        // and getParamNormalized, the shown value and the saved state would keep the old value.
+         const uint32_t index = static_cast<uint32_t>(rindex - kVst3InternalParameterCount);
+         DISTRHO_SAFE_ASSERT_UINT2_RETURN(index < fParameterCount, index, fParameterCount, V3_INVALID_ARG);
+ 
++       #if DPF_VST3_USES_SEPARATE_CONTROLLER
+         if (fIsComponent) {
+             DISTRHO_SAFE_ASSERT_RETURN(!fPlugin.isParameterOutputOrTrigger(index), V3_INVALID_ARG);
+         }
++       #else
++        if (fPlugin.isParameterOutputOrTrigger(index))
++            return V3_OK;
++       #endif
+ 
+         _setNormalizedPluginParameterValue(index, normalized);
+-       #endif
+ 
+         return V3_OK;
+     }

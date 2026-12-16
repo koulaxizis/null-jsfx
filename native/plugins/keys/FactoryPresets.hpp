@@ -28,6 +28,7 @@ static const FactoryPreset kPresets[] = {
     { "Soft Vibes", { 6.0f, 30.0f, 50.0f, 100.0f, 1200.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 15.0f, 0.0f, 0.0f, 48.0f } },
     { "Marimba", { 7.0f, 45.0f, 50.0f, 100.0f, 300.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 0.0f, 6.4f, 0.0f, 48.0f } },
     { "Kalimba", { 8.0f, 50.0f, 50.0f, 100.0f, 600.0f, 60.0f, 4.5f, 0.0f, 1.0f, 0.0f, 15.0f, 0.0f, 0.0f, 48.0f } },
+    { "Studio Tine", { 0.0f, 50.0f, 50.0f, 100.0f, 250.0f, 60.0f, 4.5f, 20.0f, 1.0f, 0.0f, 25.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 static constexpr uint32_t kNumValues = 14;
