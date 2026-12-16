@@ -28,6 +28,7 @@ static const FactoryPreset kPresets[] = {
     { "Eighths Driver", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 30.0f, 1100.0f, 20.0f, 30.0f, 250.0f, 2.0f, 400.0f, 80.0f, 50.0f, 0.0f, 30.0f, 50.0f, 1.0f, 0.0f } },
     { "Soft Square", { 2.0f, 0.0f, 0.0f, 30.0f, 0.0f, 0.0f, 500.0f, 20.0f, 10.0f, 250.0f, 30.0f, 400.0f, 100.0f, 300.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f } },
     { "Growl", { 1.0f, -1.0f, 12.0f, 20.0f, 30.0f, 80.0f, 1500.0f, 50.0f, 40.0f, 250.0f, 2.0f, 400.0f, 90.0f, 80.0f, 0.0f, 30.0f, 50.0f, 0.0f, -2.0f } },
+    { "Harmonic Saw", { 1.0f, 0.0f, 0.0f, 55.0f, 30.0f, 15.0f, 650.0f, 15.0f, 25.0f, 250.0f, 2.0f, 600.0f, 75.0f, 80.0f, 0.0f, 30.0f, 60.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 static constexpr uint32_t kNumValues = 19;

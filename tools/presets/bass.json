@@ -13,5 +13,6 @@
   ["Tresillo Pop", {"Oscillator": "Sub", "Punch": 40, "Decay": 600, "Sustain": 50, "Release": 100, "Phrase": "Tresillo"}],
   ["Eighths Driver", {"Oscillator": "Saw", "Drive": 30, "Cutoff": 1100, "Env Amount": 30, "Sustain": 80, "Release": 50, "Phrase": "Eighths"}],
   ["Soft Square", {"Oscillator": "Square", "Sub Level": 30, "Punch": 0, "Drive": 0, "Cutoff": 500, "Env Amount": 10, "Attack": 30, "Sustain": 100, "Release": 300}],
-  ["Growl", {"Oscillator": "Saw", "Octave": -1, "Detune": 12, "Sub Level": 20, "Drive": 80, "Cutoff": 1500, "Resonance": 50, "Env Amount": 40, "Sustain": 90, "Volume": -2}]
+  ["Growl", {"Oscillator": "Saw", "Octave": -1, "Detune": 12, "Sub Level": 20, "Drive": 80, "Cutoff": 1500, "Resonance": 50, "Env Amount": 40, "Sustain": 90, "Volume": -2}],
+  ["Harmonic Saw", {"Oscillator": "Saw", "Sub Level": 55, "Drive": 15, "Cutoff": 650, "Resonance": 15, "Env Amount": 25, "Decay": 600, "Sustain": 75, "Velocity": 60}]
 ]

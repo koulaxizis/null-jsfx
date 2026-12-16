@@ -12,7 +12,7 @@
   "plugins": ["studio_eq", "passive_eq", "multiband_compressor", "glue_comp", "tape", "mid_side_matrix", "stereo_width", "maximizer", "limiter", "loudness_meter", "spectrum_analyzer", "reference", "rack"],
   "extras": ["chains", "presets"]},
  {"id": "guitar", "name": "Guitar", "desc": "A guitar rig: tuner, gate, drive, amp and cabinet, and the classic pedals.",
-  "plugins": ["tuner", "gate", "driver", "crunch", "amp_simulator", "cabinet_simulator", "octaver", "wah", "chorus", "phaser", "flanger", "tremolo", "tape_echo", "spring_reverb"],
+  "plugins": ["tuner", "gate", "driver", "crunch", "amp_simulator", "cabinet_simulator", "octaver", "wah", "chorus", "phaser", "flanger", "tremolo", "tape_echo", "spring_reverb", "reverb", "delay"],
   "extras": ["chains", "presets"]},
  {"id": "sound-design", "name": "Sound Design", "desc": "Turn sounds into new ones: granular, spectral, pitch and frequency tricks, resonators and long spaces.",
   "plugins": ["granular", "spectral_freeze", "spectral_blur", "frequency_shifter", "ring_mod", "resonator", "pitch_shifter", "reverser", "glitch_fx", "phase_distortion", "convolution", "shimmer_reverb", "bloom_delay", "noise_generator", "rack"],

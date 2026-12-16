@@ -2199,7 +2199,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 19,
-   "bytes": 97526
+   "bytes": 99138
   },
   {
    "id": "choir",
@@ -2241,7 +2241,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 218442
+   "bytes": 223498
   },
   {
    "id": "fm",
@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 110206
+   "bytes": 111448
   },
   {
    "id": "kick",
@@ -2353,7 +2353,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 21,
-   "bytes": 114304
+   "bytes": 116039
   },
   {
    "id": "percussion",
@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 15,
-   "bytes": 117796
+   "bytes": 120423
   },
   {
    "id": "sample_keys",
@@ -2423,7 +2423,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 9,
-   "bytes": 74150
+   "bytes": 75027
   },
   {
    "id": "synth",
@@ -2437,7 +2437,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 48,
-   "bytes": 263069
+   "bytes": 266876
   },
   {
    "id": "wind",
