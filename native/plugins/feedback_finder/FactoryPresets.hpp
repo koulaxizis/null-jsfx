@@ -36,7 +36,7 @@ static const char* const kHints[] = {
     "Highest frequency searched for rings (2 to 20 kHz)",
     "How far, in dB, a narrow peak must stand above its 1/3-octave neighbourhood to count",
     "How far below the loudest frequency a peak may be and still count: 30 dB keeps quiet peaks of the room out",
-    "How long a peak must keep coming back to ring: a ring is seen in at least 10 % of the last 2, 5 or 10 s",
+    "How long a peak must keep coming back to ring: a ring is seen in at least 30 % of the last 2, 5 or 10 s",
     "Forgets every ring found and starts again; it goes back to Off by itself",
     "What is analysed: both channels summed, or only the left or right input",
     "Thru passes the audio untouched. Mute silences it",

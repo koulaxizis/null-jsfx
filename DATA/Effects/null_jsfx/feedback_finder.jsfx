@@ -32,10 +32,12 @@ out_pin:Right
   // is a local maximum, stands Threshold dB or more above its neighbourhood, lies no more than
   // Range dB below the loudest bin between Low and High Limit and inside them is a hit. A hit
   // joins the track within one bin of it, or starts a new one (32 tracks; a full table drops the
-  // track with the fewest hits that is not latched). Over the Memory window (2, 5 or 10 s; 5 s
+  // track with the fewest hits that is not latched and not hit in this frame). The hits are
+  // taken strongest prominence first, so near feedback, when a frame has more hits than there
+  // are tracks, the strongest rings always keep theirs. Over the Memory window (2, 5 or 10 s; 5 s
   // in Latch) a track's hits give its persistence (the share of frames), its mean prominence,
   // its frequency (a parabola through its loudest frame) and its growth in dB/s (a line through
-  // its levels of the last 2 s). A track seen in at least max(2 frames, 10 %) of the window
+  // its levels of the last 2 s). A track seen in at least max(2 frames, 30 %) of the window
   // (of the whole window, also in its first seconds, so a stray peak of the noise never rings)
   // rings: it is listed with the nearest ISO 1/3-octave GEQ band and a PEQ at its frequency,
   // Q 9, -3 dB (-6 dB from 15 dB of prominence). Latch keeps every ring found since the last
@@ -74,8 +76,10 @@ out_pin:Right
   ff_ll = ff_lg + 8;           // 1 rings now, 0 held
   ff_lk = ff_ll + 8;           // centre bin
   ff_iso = 327872;             // the 31 ISO 1/3-octave bands
-  freembuf(ff_iso + 32);
-  memset(0, 0, ff_iso + 32);
+  ff_ck = 327936;              // this frame's hits: bin, N/4 + 16
+  ff_cp = ff_ck + 8208;        // this frame's hits: prominence (dB)
+  freembuf(ff_cp + 8208);
+  memset(0, 0, ff_cp + 8208);
   ff_i = 0;
   loop(31,
     ff_iso[ff_i] = ff_i == 0 ? 20 : ff_i == 1 ? 25 : ff_i == 2 ? 31.5 : ff_i == 3 ? 40 : ff_i == 4 ? 50 :
@@ -152,7 +156,7 @@ out_pin:Right
   );
 
   function ff_frame() local(i, p, k, re, im, pw, s, k0, k1, mx, t, best, bd, w, lo, hi, c, a, b, cc, den, off,
-                              wn, j, e, cnt, ps, bdb, bf, n2, st, sy, sty, stt, need, m, q, ok, d)
+                              wn, j, e, cnt, ps, bdb, bf, n2, st, sy, sty, stt, need, m, q, ok, d, nc, ci, pr)
   (
     // the spectrum of the last N samples
     i = 0;
@@ -188,45 +192,69 @@ out_pin:Right
     k = k0;
     while (k <= k1) ( ff_db[k] > mx ? mx = ff_db[k]; k += 1; );
 
-    // hits: each joins its track or starts one
-    t = 0;
-    loop(FF_T, ff_tnew[t] = 0; t += 1;);
+    // hits: local maxima loud enough and prominent enough
+    nc = 0;
     k = max(1, k0);
     while (k <= min(ff_nb - 2, k1)) (
       ff_db[k] > ff_db[k - 1] && ff_db[k] >= ff_db[k + 1] && ff_db[k] >= mx - ff_rng ? (
-        ff_prom(k) >= ff_thr ? (
-          best = -1;
-          bd = 2;
-          t = 0;
-          loop(FF_T,
-            ff_ton[t] ? (
-              d = abs(ff_tbin[t] - k);
-              d < bd ? ( bd = d; best = t; );
-            );
-            t += 1;
-          );
-          best < 0 ? (
-            // a free track, else the one with the fewest hits that is not latched
-            t = 0;
-            while (best < 0 && t < FF_T) ( ff_ton[t] == 0 ? best = t; t += 1; );
-            best < 0 ? (
-              w = 1000000;
-              t = 0;
-              loop(FF_T,
-                ff_tlat[t] == 0 && ff_tcnt[t] < w ? ( w = ff_tcnt[t]; best = t; );
-                t += 1;
-              );
-            );
-            best >= 0 ? (
-              ff_track_clear(best);
-              ff_ton[best] = 1;
-              ff_tbin[best] = k;
-            );
-          );
-          best >= 0 ? ff_tnew[best] = 1;
+        pr = ff_prom(k);
+        pr >= ff_thr ? (
+          ff_ck[nc] = k;
+          ff_cp[nc] = pr;
+          nc += 1;
         );
       );
       k += 1;
+    );
+    // strongest prominence first (insertion sort; equal ones stay in bin order)
+    i = 1;
+    while (i < nc) (
+      k = ff_ck[i];
+      pr = ff_cp[i];
+      j = i - 1;
+      while (j >= 0 && ff_cp[j] < pr) ( ff_ck[j + 1] = ff_ck[j]; ff_cp[j + 1] = ff_cp[j]; j -= 1; );
+      ff_ck[j + 1] = k;
+      ff_cp[j + 1] = pr;
+      i += 1;
+    );
+    // each hit joins its track or starts one; a full table drops the track with the fewest
+    // hits that is neither latched nor hit in this frame, so a weaker hit never pushes out a
+    // stronger one
+    t = 0;
+    loop(FF_T, ff_tnew[t] = 0; t += 1;);
+    ci = 0;
+    loop(nc,
+      k = ff_ck[ci];
+      best = -1;
+      bd = 2;
+      t = 0;
+      loop(FF_T,
+        ff_ton[t] ? (
+          d = abs(ff_tbin[t] - k);
+          d < bd ? ( bd = d; best = t; );
+        );
+        t += 1;
+      );
+      best < 0 ? (
+        // a free track, else the one with the fewest hits that is not latched or hit now
+        t = 0;
+        while (best < 0 && t < FF_T) ( ff_ton[t] == 0 ? best = t; t += 1; );
+        best < 0 ? (
+          w = 1000000;
+          t = 0;
+          loop(FF_T,
+            ff_tlat[t] == 0 && ff_tnew[t] == 0 && ff_tcnt[t] < w ? ( w = ff_tcnt[t]; best = t; );
+            t += 1;
+          );
+        );
+        best >= 0 ? (
+          ff_track_clear(best);
+          ff_ton[best] = 1;
+          ff_tbin[best] = k;
+        );
+      );
+      best >= 0 ? ff_tnew[best] = 1;
+      ci += 1;
     );
 
     // each track's frame: hit, level, prominence and frequency at its centre bin
@@ -250,7 +278,7 @@ out_pin:Right
 
     // the window: persistence, mean prominence, frequency of the loudest frame, growth
     wn = min(ff_win_n, ff_fc);
-    need = max(2, 0.1 * ff_win_n);
+    need = max(2, 0.3 * ff_win_n);
     t = 0;
     loop(FF_T,
       ff_tok[t] = 0;
