@@ -24,6 +24,11 @@ grooves of NULL Percussion (JSFX, GFX, VST3/CLAP, web), so this table is what th
 One character per step: `.` off, `x` hit, `X` accent, `g` ghost, `m` mute, `s` slap, `l` long. Steps per
 beat: 4 sixteenths, 3 triplet eighths, 2 eighths. Voices: `conga` conga (x open, m mute, s slap); `tumba` tumba, low conga (x open, m mute, s slap); `bongo_hi` high bongo (x open, m mute, s slap); `bongo_lo` low bongo (x open, m mute, s slap); `shaker` shaker; `tambourine` tambourine; `cowbell` cowbell; `claves` claves; `guiro` guiro (x short, l long); `cabasa` cabasa; `triangle` triangle (x open, m muted); `davul` davul, daouli, tapan (x the beater, s the thin stick, m muted); `darbuka` darbuka, toumbeleki (x dum, s tek, m ka); `bendir` bendir, frame drum (x open, s slap, m muted); `defi` defi, riq (x open jingles, s slap, m closed).
 
+Parts (beta): `bass` uses the Bass Phrase steps (`.` rest, `-` tie, `r` root, `o` octave, `f` fifth,
+`l` fifth below, `d` octave below, `m` minor third, `q` fourth, `s` minor seventh, `n` second); `strum`
+the strokes of the chords (`D` accented down, `d` down, `U` up, `.` rest). Both run on the rhythm's own
+steps, so they line up with its percussion.
+
 ## The rhythms
 
 | # | Rhythm | Region | Meter | Grouping | Steps | Tempo | Confidence |
@@ -110,6 +115,13 @@ snare      ..x...x.
 closed_hat x.x.x.x.
 ```
 
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...
+strum      D.U.d.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 2. Chasaposerviko (Χασαποσέρβικο)
@@ -130,6 +142,13 @@ Drum Machine: Pattern option 21 (Chasaposerviko), in sixteenths:
 kick       X...x...
 snare      ..X...X.
 closed_hat xxxxxxxx
+```
+
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...
+strum      D.U.D.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Hasapiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
@@ -155,6 +174,13 @@ closed_hat x.x.x.x.x.x.x.x.x.
 cymbal     X.................
 ```
 
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...r...l.f...
+strum      D...d...D...d.U.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Zeibekiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 4. Tsifteteli (Τσιφτετέλι)
@@ -176,6 +202,13 @@ kick       X.......x.......
 snare      ..x...x.....x...
 rim        ....x.....x...x.
 closed_hat x.x.x.x.x.x.x.x.
+```
+
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..r..r.l..l..l.
+strum      D..d..d.D..d..U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Tsifteteli; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
@@ -201,6 +234,13 @@ rim        ..x.x...x...x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
+Band: Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....l...f...
+strum      D...U.d.U.d.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Kalamatianos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 6. Syrtos (Συρτός (νησιώτικος))
@@ -222,6 +262,13 @@ kick       X.......x.......
 snare      ......x.....x...
 rim        ...x.......x....
 closed_hat x.x.x.x.x.x.x.x.
+```
+
+Band: Aegean islands (nisiotika) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..r..r.l..l..l.
+strum      D..d..d.D..d..d.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Syrtos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
@@ -247,6 +294,13 @@ rim        ..x...x...x...x.x.
 closed_hat x.x.x.x.x.x.x.x.x.
 ```
 
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...r...f.l...
+strum      D.U.d.U.D.U.d...U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Karsilamas; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 8. Tsamiko (Τσάμικο)
@@ -267,6 +321,13 @@ Drum Machine: Pattern option 27 (Tsamiko), in sixteenths:
 kick       X...........
 snare      ......x.x...
 closed_hat x.x.x.x.x.x.
+```
+
+Band: Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....l.....
+strum      D...U.d.....
 ```
 
 Sources: https://en.wikipedia.org/wiki/Tsamiko; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
@@ -291,6 +352,13 @@ snare      ...x..x.
 closed_hat xxxxxxxx
 ```
 
+Band: Aegean islands (nisiotika) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...
+strum      D.U.d.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Ballos; midi-sketch FORMS 1.3.0 (Greek forms, Bible B39 design).
 
 ### 10. Kamilierikos (Καμηλιέρικο)
@@ -300,6 +368,13 @@ Greece: Asia Minor, urban; 9/8 (2+2+2+3); tempo 100-130; World Groove option 10;
 ```
 darbuka    X.m.s.m.x.m.s.m.s.
 defi       X.g.X.g.X.g.X.g.g.
+```
+
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...r...f.l...
+strum      D...d...D...d.U.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Karsilamas; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
@@ -314,6 +389,13 @@ darbuka    X.......s...x.s.s.
 defi       x.g.x.g.x.g.x.g.g.
 ```
 
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...r...f.l...
+strum      D.U.d.U.D.U.d...U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Antikristos; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
 
 ### 12. Aptaliko (Απτάλικο)
@@ -326,6 +408,13 @@ darbuka    X.m.s.mmx.m.s.ms.m
 defi       x...x...x...x.x...
 ```
 
+Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.f.r.f.r.f.r.f.f.
+strum      D.d.D.d.D.d.D.d.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Zeibekiko; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
 
 ### 13. Syrtos Chaniotikos (Συρτός χανιώτικος)
@@ -336,6 +425,13 @@ Cretan dances are led by lyra and laouto; the frame drums only mark the pulse.
 ```
 bendir     X...x...
 defi       X.gxx.g.
+```
+
+Band: Crete (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...
+strum      D.U.d.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Music_of_Crete; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
@@ -359,6 +455,13 @@ closed_hat xxxxxxxx
 high_tom   .......x
 ```
 
+Band: Crete (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.l.r.l.
+strum      DUdUDUdU
+```
+
 Sources: https://en.wikipedia.org/wiki/Pentozali; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
 
 ### 15. Maleviziotis (Μαλεβιζιώτης)
@@ -368,6 +471,13 @@ Greece: Crete; 2/4 (2+2); tempo 130-150; World Groove option 15; confidence medi
 ```
 bendir     X..xX.x.
 defi       x.gxx.gx
+```
+
+Band: Crete (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..rl.l.
+strum      D.UdD.Ud
 ```
 
 Sources: https://en.wikipedia.org/wiki/Music_of_Crete; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
@@ -381,6 +491,13 @@ bendir     X..x.x..
 defi       X.g.x.gx
 ```
 
+Band: Crete (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..fr.f.
+strum      D.UdD.U.
+```
+
 Sources: web search 2026-12-16 (summaries; the pages themselves could not be fetched here); Greek Styles drum manual (CRETA: Sousta, 2/4).
 
 ### 17. Siganos (Σιγανός)
@@ -391,6 +508,13 @@ Meter not confirmed by a source; slow Cretan dance.
 ```
 bendir     X...x...
 defi       x.g.x.g.
+```
+
+Band: Crete (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...
+strum      D...d...
 ```
 
 Sources: web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
@@ -414,6 +538,13 @@ rim        .x...x..
 closed_hat x.x.x.x.
 ```
 
+Band: Aegean islands (nisiotika) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.l.r.l.
+strum      DUdUDUdU
+```
+
 Sources: https://en.wikipedia.org/wiki/Ikariotikos; https://www.fortcollinsfolkdance.org/dances/pages/greece/ikariotikos/.
 
 ### 19. Pogonisios (Πωγωνίσιος)
@@ -426,6 +557,13 @@ davul      X.....s.x...s.s.
 defi       x...g...x...g...
 ```
 
+Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.......l.......
+strum      D...U...d...U...
+```
+
 Sources: https://en.wikipedia.org/wiki/Music_of_Epirus_(Greece); https://domnasamiou.gr/song/dance-from-pogoni/?lang=en.
 
 ### 20. Fisouni (Φυσούνι)
@@ -436,6 +574,13 @@ One aggregator source; check by ear.
 ```
 davul      X...s...x...s...s.
 defi       x...g...x...g...g.
+```
+
+Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...r...f.l...
+strum      D...d...D...d.U.U.
 ```
 
 Sources: https://grokipedia.com/page/fisounis.
@@ -457,6 +602,13 @@ snare      ..x.x...x.
 closed_hat x.x.x.x.x.
 ```
 
+Band: Pontus (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....l...
+strum      D...U.d.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Pontic_Greek_folk_dance; https://www.researchgate.net/publication/263559786_The_Pontic_dance_'Tik'_Ethnographic_and_rhythmic_element.
 
 ### 22. Serra (Σέρρα (πυρρίχιος))
@@ -468,6 +620,13 @@ Starts in 7/16 and becomes even as it speeds up.
 davul      X.sx.xs
 ```
 
+Band: Pontus (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..l.f.
+strum      D.Ud.d.
+```
+
 Sources: https://en.wikipedia.org/wiki/Serra_(dance).
 
 ### 23. Omal (Ομάλ)
@@ -477,6 +636,13 @@ Omal of Trapezounta is 9/8; other omal are 2/4.
 
 ```
 davul      X...s...x...s.s.s.
+```
+
+Band: Pontus (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...r...f.l...
+strum      D...d...D...d.U.U.
 ```
 
 Sources: https://www.socalfolkdance.org/articles/pontian_music_and_dance_boxell.htm.
@@ -497,6 +663,13 @@ snare      ..x.x...x.x.
 closed_hat x.x.x.x.x.x.
 ```
 
+Band: Thrace (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....l.....
+strum      D...U.d...U.
+```
+
 Sources: https://socalfolkdance.org/dances/Z/Zonaradikos_D_Greek.pdf.
 
 ### 25. Baintouska (Μπαϊντούσκα)
@@ -506,6 +679,13 @@ Meter not confirmed by a source.
 
 ```
 davul      X.sXs.s.
+```
+
+Band: Thrace (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.l.r.l.
+strum      D.UdD.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Macedonian_lyra.
@@ -528,6 +708,13 @@ snare      ....x.x.....x.x.
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Band: Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.......l.......
+strum      D...U...d...U...
+```
+
 Sources: https://en.wikipedia.org/wiki/Music_of_Thessaly; web search 2026-12-16 (summaries; the pages themselves could not be fetched here).
 
 ### 27. Duyek
@@ -547,6 +734,13 @@ snare      ....x.x.....x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Band: Turkish usul (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..ff.l.
+strum      D..dd.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Usul_(music).
 
 ### 28. Curcuna
@@ -556,6 +750,13 @@ Turkey (usul); 10/8 (3+2+2+3); tempo 90-120; World Groove option 28; confidence 
 ```
 darbuka    X..s.x.s..
 defi       x.gx.gx.g.
+```
+
+Band: Turkish usul (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..f.l.r..
+strum      D..d.U.d..
 ```
 
 Sources: https://en.wikipedia.org/wiki/Usul_(music).
@@ -578,6 +779,13 @@ closed_hat x.x.x.x.x.x.x.x.x.
 cymbal     X.................
 ```
 
+Band: Turkish usul (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.f.r.f..
+strum      D.d.D.d.U
+```
+
 Sources: https://en.wikipedia.org/wiki/Usul_(music).
 
 ### 30. Sofyan
@@ -586,6 +794,13 @@ Turkey (usul); 4/4 (2+1+1); tempo 70-100; World Groove option 30; confidence med
 
 ```
 darbuka    X...s.m.
+```
+
+Band: Turkish usul (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f.l.
+strum      D...d.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Usul_(music).
@@ -607,6 +822,13 @@ snare      ..x...x.....x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..l..r.r...l...
+strum      D..U..d.D...U...
+```
+
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
 
 ### 32. Baladi
@@ -624,6 +846,13 @@ Drum Machine: Pattern option 37 (Baladi), in sixteenths:
 kick       X.x.....x.......
 snare      ......x.....x...
 closed_hat x.x.x.x.x.x.x.x.
+```
+
+Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.r...l.r...l...
+strum      D.D...U.d...U...
 ```
 
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
@@ -645,6 +874,13 @@ snare      ..x.........x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..lr...r...l...
+strum      D..dD...d...U...
+```
+
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
 
 ### 34. Malfuf
@@ -664,6 +900,13 @@ snare      ...x..x.
 closed_hat x.x.x.x.
 ```
 
+Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..l..f.
+strum      D..U..d.
+```
+
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
 
 ### 35. Wahda
@@ -675,6 +918,13 @@ darbuka    X...m...s...m...
 defi       x.g.x.g.x.g.x.g.
 ```
 
+Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.......l.......
+strum      D.......d.......
+```
+
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
 
 ### 36. Ayyub
@@ -683,6 +933,13 @@ Arab world (iqa', zar); 2/4 (D k D T); tempo 90-130; World Groove option 36; con
 
 ```
 darbuka    X.mxs.m.
+```
+
+Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..lr.l.
+strum      D..dD.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Iqa%27.
@@ -703,6 +960,13 @@ snare      ....x.....x.x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
+Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...r.....
+strum      D.U.d.U.D...U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Music_of_Bulgaria; https://en.wikipedia.org/wiki/Ra%C4%8Denica.
 
 ### 38. Kopanitsa
@@ -719,6 +983,13 @@ Drum Machine: Pattern option 41 (Kopanitsa), in sixteenths:
 kick       X...X...x..
 snare      ..x....x..x
 closed_hat x.x.x..x.x.
+```
+
+Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.f.r..f.l.
+strum      D.d.D.Ud.d.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Music_of_Bulgaria; https://en.wikipedia.org/wiki/Kopanica.
@@ -741,6 +1012,13 @@ rim        ..x.x...x...x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
+Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....f...l...
+strum      D.....d...d...
+```
+
 Sources: https://en.wikipedia.org/wiki/Lesnoto.
 
 ### 40. Cocek
@@ -760,6 +1038,13 @@ snare      ...x..x...x.x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..r..l.r..r..l.
+strum      D..d..U.D..d..U.
+```
+
 Sources: https://en.wikipedia.org/wiki/%C4%8Coček.
 
 ### 41. Tango
@@ -776,6 +1061,13 @@ Drum Machine: Pattern option 44 (Tango), in sixteenths:
 ```
 kick       X...x...X...x...
 rim        x..xx.x.x..xx.x.
+```
+
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..ff.l.r..ff.l.
+strum      D..dd.d.D..dd.d.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Tango_music.
@@ -797,6 +1089,13 @@ rim        ...x.xx.
 closed_hat X.xxX.xx
 ```
 
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.f.r.f.
+strum      DUdUDUdU
+```
+
 Sources: https://en.wikipedia.org/wiki/Merengue_music.
 
 ### 43. Bachata
@@ -816,6 +1115,13 @@ kick       X.......X.......
 rim        X.x.x.x.X.x.x.x.
 closed_hat x.xxx.xxx.xxx.xx
 low_tom    ......x.......x.
+```
+
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...l...f...
+strum      D.d.dUd.D.d.dUd.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Bachata.
@@ -840,6 +1146,13 @@ high_tom   ....x.xx....x.xx
 cowbell    X...x...X...x...
 ```
 
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....f.l.f.f...
+strum      D...d...d.dU....
+```
+
 Sources: https://en.wikipedia.org/wiki/Cha-cha-ch%C3%A1_(music).
 
 ### 45. Baiao
@@ -859,6 +1172,13 @@ rim        ....x...
 closed_hat x.xxx.xx
 ```
 
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..f..l.
+strum      D..d..U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Bai%C3%A3o_(music).
 
 ### 46. Guaguanco
@@ -869,6 +1189,13 @@ Latin America (Cuba, rumba); 4/4 (rumba clave 3-2); tempo 90-120; World Groove o
 conga      m.s.m.x.m.s..x.x
 tumba      ......X.......X.
 claves     x..x...x..x.x...
+```
+
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..f...l..f.r...
+strum      D..d...d..d.D...
 ```
 
 Sources: https://en.wikipedia.org/wiki/Guaguanc%C3%B3.
@@ -883,6 +1210,13 @@ cowbell    x.x..x.x..x.x...
 davul      X..x..x.X.x.x...
 ```
 
+Band: Latin America (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..f..l.r.f.l...
+strum      D..d..d.D.d.d...
+```
+
 Sources: https://en.wikipedia.org/wiki/Maracatu.
 
 ### 48. Buleria
@@ -895,6 +1229,13 @@ tumba      ..X..X.X.X.X
 claves     xxXxxXxXxXxX
 ```
 
+Band: Flamenco (see Bands and styles). Parts, on the same steps:
+
+```
+bass       ..r..f.l.r.f
+strum      ..D..d.D.d.D
+```
+
 Sources: https://en.wikipedia.org/wiki/Palo_(flamenco).
 
 ### 49. Solea
@@ -904,6 +1245,13 @@ Spain (flamenco); 12 beats (3+3+2+2+2 (accents 3 6 8 10 12)); tempo 60-80; World
 ```
 tumba      x.X..X.X.X.X
 claves     ..X..X.X.X.X
+```
+
+Band: Flamenco (see Bands and styles). Parts, on the same steps:
+
+```
+bass       ..r..f.l.r.f
+strum      ..D..d.D.d.D
 ```
 
 Sources: https://en.wikipedia.org/wiki/Palo_(flamenco).
@@ -922,6 +1270,13 @@ Drum Machine: Pattern option 49 (Polka), in sixteenths:
 ```
 kick       X...X...
 snare      ..x...x.
+```
+
+Band: Central European dance (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...
+strum      ..d...d.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Polka.
@@ -943,6 +1298,13 @@ snare      ....x...x...
 closed_hat x...x...x...
 ```
 
+Band: Central European dance (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...........
+strum      ....d...d...
+```
+
 Sources: https://en.wikipedia.org/wiki/Waltz.
 
 ### 52. Jig
@@ -954,6 +1316,13 @@ Bodhran played by the bendir voice.
 bendir     X.xX.x
 ```
 
+Band: Irish and Scottish (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..l..
+strum      D.UD.U
+```
+
 Sources: https://en.wikipedia.org/wiki/Jig.
 
 ### 53. Reel
@@ -963,6 +1332,13 @@ Bodhran played by the bendir voice.
 
 ```
 bendir     X.x.x.x.X.x.x.x.
+```
+
+Band: Irish and Scottish (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...r...f...
+strum      D.U.d.U.D.U.d.U.
 ```
 
 Sources: https://en.wikipedia.org/wiki/Reel_(dance).
@@ -977,6 +1353,13 @@ tumba      Xx....X.
 bongo_hi   x.sssmxs
 ```
 
+Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..fr.l.
+strum      D..dD.U.
+```
+
 Sources: https://en.wikipedia.org/wiki/Tala_(music).
 
 ### 55. Dadra
@@ -987,6 +1370,13 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 ```
 tumba      Xx.X..
 bongo_hi   xxsxss
+```
+
+Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..l..
+strum      D.UD.U
 ```
 
 Sources: https://en.wikipedia.org/wiki/Tala_(music).
@@ -1001,6 +1391,13 @@ tumba      ...x.x.
 bongo_hi   sssxsxs
 ```
 
+Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r..l.f.
+strum      D..d.d.
+```
+
 Sources: https://en.wikipedia.org/wiki/Tala_(music).
 
 ### 57. Jhaptaal
@@ -1011,6 +1408,13 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 ```
 tumba      X.xx...xx.
 bongo_hi   xsxxsssxxs
+```
+
+Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.l..r.f..
+strum      D.d..D.d..
 ```
 
 Sources: https://en.wikipedia.org/wiki/Tala_(music).
@@ -1025,6 +1429,13 @@ tumba      XxxxXxxxX....xxx
 bongo_hi   xxxxxxxxxssssxxx
 ```
 
+Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...l...r...f...
+strum      D.d.D.d.D.d.d.d.
+```
+
 Sources: https://en.wikipedia.org/wiki/Tala_(music).
 
 ### 59. Gutgeori
@@ -1037,4 +1448,195 @@ tumba      X.....x.....
 bongo_hi   x..x.sx..s..
 ```
 
+Band: Korean jangdan (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....l.....
+strum      D..d.UD..d.U
+```
+
 Sources: https://en.wikipedia.org/wiki/Jangdan.
+
+## Bands and styles
+
+Who plays these rhythms and how: a starting point for writing a whole band (midi-sketch, the orOS
+Assistant) and for building it with NULL JSFX. Every rhythm above names its style. Beta: written
+from the sources named, to be checked by ear.
+
+### Epirus kompania (Ηπειρώτικη κομπανία)
+
+- **Region:** Greece: Epirus.
+- **Instruments:** klarino (lead); violin (lead, answers the klarino); laouto (chords and bass); defi (frame drum).
+- **Roles:** The klarino leads with long held notes, glides between them and dense grace-note ornaments; the violin doubles or answers it. The laouto keeps the meter with a bass note on the strong beats and short chords between, and the defi marks the dance steps. Slow songs and laments (mirologi) and the shepherd tune skaros are in free rhythm: the klarino improvises over a held drone (ison) from the laouto or violin.
+- **Melody:** Mostly pentatonic (anhemitonic) melodies, often polyphonic in the villages (iso-polyphony); wide vibrato and slides on the klarino; phrases end on a long held note.
+- **With NULL JSFX:** Wind (Epirus Klarino preset) as lead, String Ensemble or a second Wind (Flute model) as violin, Pluck or Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with defi; Dromos Usak or a pentatonic Scale for the melody.
+- **Rhythms here:** Pogonisios, Fisouni.
+- **Sources:** https://en.wikipedia.org/wiki/Music_of_Epirus_(Greece); https://folkworks.org/?p=938; https://www.nybooks.com/articles/2018/06/28/christopher-king-epirus-danse-macabre/.
+
+### Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (Κομπανία της Στερεάς, της Θεσσαλίας και του Μοριά)
+
+- **Region:** Greece: mainland.
+- **Instruments:** klarino (lead); violin; laouto; santouri (sometimes); defi or toumbeleki.
+- **Roles:** As in Epirus but brighter and faster, with more diatonic (major and minor) melodies. The klarino plays the tune and long improvised taximia between verses; the laouto plays bass notes on the group starts and chords on the rest (in 7/8 kalamatianos: long first group, then two short).
+- **Melody:** Diatonic and dromos melodies (Usak, Hijaz), ornamented with grace notes and slides.
+- **With NULL JSFX:** Wind (Epirus Klarino or Mainland Klarino preset), Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion (defi, darbuka).
+- **Rhythms here:** Kalamatianos, Tsamiko, Karagouna.
+- **Sources:** https://en.wikipedia.org/wiki/Greek_folk_music; https://en.wikipedia.org/wiki/Kalamatianos; https://en.wikipedia.org/wiki/Tsamiko.
+
+### Macedonian brass band (Florina, Kozani, Pella, Kilkis) (Χάλκινα της Μακεδονίας)
+
+- **Region:** Greece: Western and Central Macedonia.
+- **Instruments:** clarinet or saxophone (lead); trumpets (lead and harmony); trombone or baritone (counter-melody, offbeats); tuba (bass); daouli (big drum); snare.
+- **Roles:** The clarinet or trumpet plays the tune with fast ornaments; a second trumpet harmonises in thirds; the trombone and baritone play offbeat chords and short counter-lines; the tuba plays root and fifth on the strong beats; the daouli plays the dance pattern in the odd meters (7/8, 9/8, 11/16).
+- **Melody:** Balkan modes and dromoi (Hijaz, Usak), fast runs, vibrato on held notes.
+- **With NULL JSFX:** Wind (Brass Trumpet, Brass Trombone, Brass Tuba presets) on three tracks with the FX chain Brass Band, Wind (Clarinet) as lead, Percussion with davul; the rhythm's bass part for the tuba.
+- **Sources:** https://en.wikipedia.org/wiki/Music_of_Macedonia_(Greece); https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/.
+
+### Zournas and daouli (Ζουρνάδες και νταούλι)
+
+- **Region:** Greece: Central and Eastern Macedonia, Thrace (also Anatolia).
+- **Instruments:** zournas x2 (one plays the tune, one holds a drone, the ison); daouli (davul).
+- **Roles:** Two zournas and one daouli: the first zournas plays the tune with circular breathing and ornaments, the second holds the drone on the tonic; the daouli plays the dance with the big beater on the strong beats and the thin stick on the others. Outdoor music for processions, weddings and dances.
+- **Melody:** Narrow-range modal tunes, many grace notes, very loud.
+- **With NULL JSFX:** Wind (Zournas preset) twice, the second holding the tonic, Percussion with davul.
+- **Sources:** https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/; https://en.wikipedia.org/wiki/Zurna; https://en.wikipedia.org/wiki/Davul.
+
+### Thrace (Θράκη)
+
+- **Region:** Greece: Thrace.
+- **Instruments:** gaida (bagpipe, with a drone); kaval (rim-blown flute); zournas; lyra (Thracian); daouli; toumbeleki.
+- **Roles:** The gaida or kaval leads; the gaida's drone sounds the whole time; the daouli or toumbeleki keeps the dance (zonaradikos 6/8, baintouska 2/4, the 7/8 and 9/8 dances).
+- **Melody:** Modal tunes over a drone, fast ornamentation (gaida), breathy low register (kaval).
+- **With NULL JSFX:** Wind (Gaida preset) plus a held drone (Wind Flogera or a Pluck/Organ note on the tonic), Wind (Kaval preset), Percussion with davul.
+- **Rhythms here:** Zonaradikos, Baintouska.
+- **Sources:** https://en.wikipedia.org/wiki/Gaida; https://en.wikipedia.org/wiki/Kaval; https://en.wikipedia.org/wiki/Greek_folk_music.
+
+### Crete (Κρήτη)
+
+- **Region:** Greece: Crete.
+- **Instruments:** Cretan lyra (lead); laouto (one or two); mandolin; boulgari.
+- **Roles:** The lyra plays the tune, often with bells on its bow for the beat; the laouto plays chords and bass on the beat and doubles the tune in octaves in the fast dances (pentozali, maleviziotis); the second laouto plays the melody.
+- **Melody:** Modal (Usak-like minor, Hijaz), short repeated phrases in the dances; slow songs (mantinades, rizitika) are freer.
+- **With NULL JSFX:** String Ensemble (solo) or Wind (Flute, high) as lyra, Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with bendir.
+- **Rhythms here:** Syrtos Chaniotikos, Pentozali, Maleviziotis, Sousta, Siganos.
+- **Sources:** https://en.wikipedia.org/wiki/Cretan_lyra; https://en.wikipedia.org/wiki/Music_of_Crete; https://en.wikipedia.org/wiki/Pentozali.
+
+### Aegean islands (nisiotika) (Νησιώτικα)
+
+- **Region:** Greece: Aegean islands.
+- **Instruments:** violin (lead); laouto; santouri; lyra and tsabouna (on some islands); toumbaki.
+- **Roles:** The violin plays the tune; the laouto plays bass and chords on the beat (ballos, syrtos); the santouri plays arpeggiated chords and doubles the tune.
+- **Melody:** Major and minor diatonic tunes, dromos Usak and Hijaz, quick turns and trills.
+- **With NULL JSFX:** String Ensemble (solo violin) or Wind (Flute), Strum + Pluck for laouto, Mallets or Music Box for a santouri colour, Bass playing the rhythm's bass part.
+- **Rhythms here:** Syrtos, Ballos, Ikariotikos.
+- **Sources:** https://en.wikipedia.org/wiki/Nisiotika; https://www.umbc.edu/MA/index/number10/holst/holst_1.htm.
+
+### Pontus (Πόντος)
+
+- **Region:** Pontic Greek (Black Sea).
+- **Instruments:** Pontic lyra (kemenche, lead); daouli; touloum (bagpipe); zournas.
+- **Roles:** The kemenche plays the tune on two strings at once (melody and a moving drone) with quick bow strokes; the daouli keeps the dance (tik 5/8, serra 7/16, omal 9/8).
+- **Melody:** Narrow-range repeated phrases, parallel fourths on the kemenche, fast tempo.
+- **With NULL JSFX:** String Ensemble (short bows) or Wind as kemenche with a second voice a fourth below, Percussion with davul.
+- **Rhythms here:** Tik, Serra, Omal.
+- **Sources:** https://en.wikipedia.org/wiki/Pontic_Greek_music; https://en.wikipedia.org/wiki/Kemen%C3%A7e_of_the_Black_Sea.
+
+### Laiko and rebetiko (Λαϊκό και ρεμπέτικο)
+
+- **Region:** Greece: urban.
+- **Instruments:** bouzouki (lead); baglamas; guitar (chords); bass; percussion or drum kit.
+- **Roles:** The bouzouki plays the tune and taximia in dromoi; the guitar plays the rhythm in chords (down strokes on the strong beats); the bass plays root and fifth; in zeibekiko the guitar marks the 9 with a long last group.
+- **Melody:** Dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos), trills and slides.
+- **With NULL JSFX:** Pluck (bouzouki colour) with a Dromos Scale, Strum + Pluck for the guitar, Bass playing the rhythm's bass part, Drum Machine or Percussion with the rhythm; FX chain Laiko Groove.
+- **Rhythms here:** Chasapiko, Chasaposerviko, Zeibekiko, Tsifteteli, Karsilamas, Kamilierikos, Antikrystos, Aptaliko.
+- **Sources:** https://en.wikipedia.org/wiki/Rebetiko; https://en.wikipedia.org/wiki/Laiko; midi-sketch FORMS 1.3.0.
+
+### Turkish usul (Τουρκικά usul)
+
+- **Region:** Turkey.
+- **Instruments:** ney, kanun, ud, violin, clarinet (melody); darbuka, bendir, def, kudum (usul).
+- **Roles:** The usul (rhythmic cycle) is kept by the percussion (düm on the low strokes, tek on the high); the melody instruments play the makam heterophonically.
+- **Melody:** Makam (Rast, Hicaz, Uşşak, Hüseyni) with microtones: use the Tuning tables.
+- **With NULL JSFX:** Percussion with darbuka and bendir, Tuning Makam tables in the instruments, Bass playing the rhythm's bass part.
+- **Rhythms here:** Duyek, Curcuna, Aksak, Sofyan.
+- **Sources:** https://en.wikipedia.org/wiki/Usul_(music); https://en.wikipedia.org/wiki/Makam.
+
+### Arab iqa'at (Αραβικά iqa'at)
+
+- **Region:** Arab world.
+- **Instruments:** oud, qanun, nay, violin (melody); darbuka (tabla), riq, daf.
+- **Roles:** The iqa' (rhythmic mode) is kept by the darbuka (dum low, tek high) and the riq; the bass and the chords follow the dum strokes.
+- **Melody:** Maqam (Rast, Bayati, Sikah, Hijaz) with quarter tones: use the Tuning tables.
+- **With NULL JSFX:** Percussion with darbuka and defi, Tuning Maqam tables, Bass playing the rhythm's bass part on the dum strokes.
+- **Rhythms here:** Maqsum, Baladi, Saidi, Malfuf, Wahda, Ayyub.
+- **Sources:** https://en.wikipedia.org/wiki/Iqa%27; https://en.wikipedia.org/wiki/Arabic_maqam.
+
+### Balkan (Bulgaria, North Macedonia, Roma brass) (Βαλκάνια)
+
+- **Region:** Balkans.
+- **Instruments:** clarinet, saxophone, kaval, gaida (melody); trumpets, tenor horns, tuba (Roma brass); tapan (davul), darbuka.
+- **Roles:** Odd meters (7/8, 11/16) are felt as long and short beats; the tuba plays the long-short pattern, the horns play offbeat chords, the clarinet or trumpet leads with fast ornaments.
+- **Melody:** Modal and Hijaz-like tunes, fast runs.
+- **With NULL JSFX:** As the Macedonian brass band: Wind Brass presets with the FX chain Brass Band, Percussion with davul.
+- **Rhythms here:** Rachenitsa, Kopanitsa, Lesnoto, Cocek.
+- **Sources:** https://en.wikipedia.org/wiki/Music_of_Bulgaria; https://en.wikipedia.org/wiki/%C4%8Coček.
+
+### Latin America (Λατινική Αμερική)
+
+- **Region:** Latin America.
+- **Instruments:** bass (tumbao); guitar, piano or tres (montuno); percussion (clave, congas, bongos, guiro, cowbell).
+- **Roles:** The bass anticipates the beat (tumbao), the chords repeat a short pattern (montuno, guajeo), the clave sets the two-bar frame.
+- **Melody:** Diatonic, call and response.
+- **With NULL JSFX:** Bass playing the rhythm's bass part, Strum + Pluck or Keys, Percussion or Drum Machine with the rhythm.
+- **Rhythms here:** Tango, Merengue, Bachata, Cha-cha-cha, Baiao, Guaguanco, Maracatu.
+- **Sources:** https://en.wikipedia.org/wiki/Tumbao; https://en.wikipedia.org/wiki/Clave_(rhythm).
+
+### Flamenco (Φλαμένκο)
+
+- **Region:** Spain.
+- **Instruments:** flamenco guitar (rasgueado and falsetas); palmas (hand claps); cajón; voice.
+- **Roles:** The 12-beat compás accents 3, 6, 8, 10 and 12 (buleria, solea); the guitar strums rasgueados on the accents.
+- **Melody:** Phrygian (por arriba E, por medio A), the Andalusian cadence.
+- **With NULL JSFX:** Strum + Pluck playing the rhythm's strum part, Percussion with claves and tumba.
+- **Rhythms here:** Buleria, Solea.
+- **Sources:** https://en.wikipedia.org/wiki/Comp%C3%A1s; https://en.wikipedia.org/wiki/Buler%C3%ADas.
+
+### Irish and Scottish (Ιρλανδικά και σκωτσέζικα)
+
+- **Region:** Ireland, Scotland.
+- **Instruments:** fiddle, flute, tin whistle, uilleann pipes (tune); guitar or bouzouki (chords); bodhrán.
+- **Roles:** The tune is played in unison with cuts and rolls; the guitar strums on the beat with off-beat ups; the bodhrán keeps jig (6/8) or reel (4/4) time.
+- **Melody:** Major and modal (Dorian, Mixolydian) tunes in AABB form.
+- **With NULL JSFX:** Wind (Flogera or Flute) for the tune, Strum + Pluck for chords, Percussion with bendir.
+- **Rhythms here:** Jig, Reel.
+- **Sources:** https://en.wikipedia.org/wiki/Jig; https://en.wikipedia.org/wiki/Reel_(dance).
+
+### Central European dance (Ευρωπαϊκοί χοροί)
+
+- **Region:** Europe.
+- **Instruments:** accordion, clarinet, brass (tune); tuba or bass (oom); guitar or brass (pah).
+- **Roles:** Oom-pah: the bass on the strong beats, the chords on the weak ones (polka 2/4, waltz 3/4).
+- **Melody:** Major, simple harmony (I, IV, V).
+- **With NULL JSFX:** Bass playing the rhythm's bass part, Strum for the off-beat chords, Wind Brass presets.
+- **Rhythms here:** Polka, Waltz.
+- **Sources:** https://en.wikipedia.org/wiki/Polka; https://en.wikipedia.org/wiki/Waltz.
+
+### Hindustani tala (Ινδικά tala)
+
+- **Region:** India (North).
+- **Instruments:** tabla (tala); tanpura (drone); sitar, sarod, bansuri, voice (melody).
+- **Roles:** The tabla plays the theka of the tala; the tanpura holds the drone (Sa and Pa); no chords or bass line in the classical music.
+- **Melody:** Raga, over the drone.
+- **With NULL JSFX:** Percussion with the rhythm, a held drone (Organ or Wind on Sa and Pa), Wind (Flute) for a bansuri line; the bass and strum parts here are for fusion.
+- **Rhythms here:** Keherwa, Dadra, Rupak, Jhaptaal, Teentaal.
+- **Sources:** https://en.wikipedia.org/wiki/Tala_(music); https://en.wikipedia.org/wiki/Tanpura.
+
+### Korean jangdan (Κορεατικά jangdan)
+
+- **Region:** Korea.
+- **Instruments:** janggu (hourglass drum); buk; gayageum, daegeum, piri (melody).
+- **Roles:** The janggu keeps the jangdan (gutgeori: 12/8 in four beats of three).
+- **Melody:** Pentatonic modes.
+- **With NULL JSFX:** Percussion with the rhythm, Wind (Flute) for daegeum lines.
+- **Rhythms here:** Gutgeori.
+- **Sources:** https://en.wikipedia.org/wiki/Jangdan.

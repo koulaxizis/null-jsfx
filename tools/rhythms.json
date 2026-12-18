@@ -1,5 +1,5 @@
 {
- "about": "World Groove of NULL Percussion (and kit patterns of NULL Drum Machine): one entry per rhythm. Source for tools/build_rhythms.py, which writes the groove tables into percussion.jsfx, its GFX version and native PercussionGrooves.hpp, the kit patterns (kit) into drum_machine.jsfx, its GFX version and native DrumMachineKitPatterns.hpp, and the rhythm reference tools/RHYTHMS.md for Claude's skills and the orOS Assistant. Tracks are step strings over the length: . off, x hit, X accent, g ghost, m mute, s slap, l long (articulations per voice in the reference). steps_per_beat: 4 sixteenths, 3 triplet eighths, 2 eighths (a beat is a quarter note of the host's tempo). tempo: usual range in quarter notes per minute. confidence: how far the meter and grouping are backed by sources (high, medium, low); every pattern is a starting point to be checked by ear (beta). kit: optional, the rhythm as a NULL Drum Machine pattern, one string per kit_tracks voice in sixteenths (. off, x hit, X accent, f flam, r roll), up to 32 steps; the rhythms with a kit are appended to Drum Machine's Pattern list in this order.",
+ "about": "World Groove of NULL Percussion (and kit patterns of NULL Drum Machine): one entry per rhythm. Source for tools/build_rhythms.py, which writes the groove tables into percussion.jsfx, its GFX version and native PercussionGrooves.hpp, the kit patterns (kit) into drum_machine.jsfx, its GFX version and native DrumMachineKitPatterns.hpp, and the rhythm reference tools/RHYTHMS.md for Claude's skills and the orOS Assistant. Tracks are step strings over the length: . off, x hit, X accent, g ghost, m mute, s slap, l long (articulations per voice in the reference). steps_per_beat: 4 sixteenths, 3 triplet eighths, 2 eighths (a beat is a quarter note of the host's tempo). tempo: usual range in quarter notes per minute. confidence: how far the meter and grouping are backed by sources (high, medium, low); every pattern is a starting point to be checked by ear (beta). kit: optional, the rhythm as a NULL Drum Machine pattern, one string per kit_tracks voice in sixteenths (. off, x hit, X accent, f flam, r roll), up to 32 steps; the rhythms with a kit are appended to Drum Machine's Pattern list in this order. Each rhythm also has parts (bass: a line in Bass Phrase steps; strum: the strokes of the chords, both on the rhythm's own steps) and a style: the band that plays it, from styles (instruments, roles, melody, how to build it with NULL JSFX, sources), for midi-sketch and the orOS Assistant to write a whole band (4.5, beta).",
  "tracks": [
   "conga",
   "tumba",
@@ -29,6 +29,336 @@
   "cowbell",
   "cymbal"
  ],
+ "part_codes": {
+  "bass": "Bass Phrase steps: . rest, - tie, r root, o octave, f fifth, l fifth below, d octave below, m minor third, q fourth, s minor seventh, n second",
+  "strum": "Strum strokes: D accented down, d down, U up, . rest"
+ },
+ "styles": {
+  "epirus": {
+   "name": "Epirus kompania",
+   "name_el": "Ηπειρώτικη κομπανία",
+   "region": "Greece: Epirus",
+   "instruments": [
+    "klarino (lead)",
+    "violin (lead, answers the klarino)",
+    "laouto (chords and bass)",
+    "defi (frame drum)"
+   ],
+   "roles": "The klarino leads with long held notes, glides between them and dense grace-note ornaments; the violin doubles or answers it. The laouto keeps the meter with a bass note on the strong beats and short chords between, and the defi marks the dance steps. Slow songs and laments (mirologi) and the shepherd tune skaros are in free rhythm: the klarino improvises over a held drone (ison) from the laouto or violin.",
+   "melody": "Mostly pentatonic (anhemitonic) melodies, often polyphonic in the villages (iso-polyphony); wide vibrato and slides on the klarino; phrases end on a long held note.",
+   "null_jsfx": "Wind (Epirus Klarino preset) as lead, String Ensemble or a second Wind (Flute model) as violin, Pluck or Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with defi; Dromos Usak or a pentatonic Scale for the melody.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Epirus_(Greece)",
+    "https://folkworks.org/?p=938",
+    "https://www.nybooks.com/articles/2018/06/28/christopher-king-epirus-danse-macabre/"
+   ]
+  },
+  "mainland": {
+   "name": "Mainland klarino kompania (Roumeli, Thessaly, Peloponnese)",
+   "name_el": "Κομπανία της Στερεάς, της Θεσσαλίας και του Μοριά",
+   "region": "Greece: mainland",
+   "instruments": [
+    "klarino (lead)",
+    "violin",
+    "laouto",
+    "santouri (sometimes)",
+    "defi or toumbeleki"
+   ],
+   "roles": "As in Epirus but brighter and faster, with more diatonic (major and minor) melodies. The klarino plays the tune and long improvised taximia between verses; the laouto plays bass notes on the group starts and chords on the rest (in 7/8 kalamatianos: long first group, then two short).",
+   "melody": "Diatonic and dromos melodies (Usak, Hijaz), ornamented with grace notes and slides.",
+   "null_jsfx": "Wind (Epirus Klarino or Mainland Klarino preset), Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion (defi, darbuka).",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Greek_folk_music",
+    "https://en.wikipedia.org/wiki/Kalamatianos",
+    "https://en.wikipedia.org/wiki/Tsamiko"
+   ]
+  },
+  "macedonia_brass": {
+   "name": "Macedonian brass band (Florina, Kozani, Pella, Kilkis)",
+   "name_el": "Χάλκινα της Μακεδονίας",
+   "region": "Greece: Western and Central Macedonia",
+   "instruments": [
+    "clarinet or saxophone (lead)",
+    "trumpets (lead and harmony)",
+    "trombone or baritone (counter-melody, offbeats)",
+    "tuba (bass)",
+    "daouli (big drum)",
+    "snare"
+   ],
+   "roles": "The clarinet or trumpet plays the tune with fast ornaments; a second trumpet harmonises in thirds; the trombone and baritone play offbeat chords and short counter-lines; the tuba plays root and fifth on the strong beats; the daouli plays the dance pattern in the odd meters (7/8, 9/8, 11/16).",
+   "melody": "Balkan modes and dromoi (Hijaz, Usak), fast runs, vibrato on held notes.",
+   "null_jsfx": "Wind (Brass Trumpet, Brass Trombone, Brass Tuba presets) on three tracks with the FX chain Brass Band, Wind (Clarinet) as lead, Percussion with davul; the rhythm's bass part for the tuba.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Macedonia_(Greece)",
+    "https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/"
+   ]
+  },
+  "zournas": {
+   "name": "Zournas and daouli",
+   "name_el": "Ζουρνάδες και νταούλι",
+   "region": "Greece: Central and Eastern Macedonia, Thrace (also Anatolia)",
+   "instruments": [
+    "zournas x2 (one plays the tune, one holds a drone, the ison)",
+    "daouli (davul)"
+   ],
+   "roles": "Two zournas and one daouli: the first zournas plays the tune with circular breathing and ornaments, the second holds the drone on the tonic; the daouli plays the dance with the big beater on the strong beats and the thin stick on the others. Outdoor music for processions, weddings and dances.",
+   "melody": "Narrow-range modal tunes, many grace notes, very loud.",
+   "null_jsfx": "Wind (Zournas preset) twice, the second holding the tonic, Percussion with davul.",
+   "sources": [
+    "https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/",
+    "https://en.wikipedia.org/wiki/Zurna",
+    "https://en.wikipedia.org/wiki/Davul"
+   ]
+  },
+  "thrace": {
+   "name": "Thrace",
+   "name_el": "Θράκη",
+   "region": "Greece: Thrace",
+   "instruments": [
+    "gaida (bagpipe, with a drone)",
+    "kaval (rim-blown flute)",
+    "zournas",
+    "lyra (Thracian)",
+    "daouli",
+    "toumbeleki"
+   ],
+   "roles": "The gaida or kaval leads; the gaida's drone sounds the whole time; the daouli or toumbeleki keeps the dance (zonaradikos 6/8, baintouska 2/4, the 7/8 and 9/8 dances).",
+   "melody": "Modal tunes over a drone, fast ornamentation (gaida), breathy low register (kaval).",
+   "null_jsfx": "Wind (Gaida preset) plus a held drone (Wind Flogera or a Pluck/Organ note on the tonic), Wind (Kaval preset), Percussion with davul.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Gaida",
+    "https://en.wikipedia.org/wiki/Kaval",
+    "https://en.wikipedia.org/wiki/Greek_folk_music"
+   ]
+  },
+  "crete": {
+   "name": "Crete",
+   "name_el": "Κρήτη",
+   "region": "Greece: Crete",
+   "instruments": [
+    "Cretan lyra (lead)",
+    "laouto (one or two)",
+    "mandolin",
+    "boulgari"
+   ],
+   "roles": "The lyra plays the tune, often with bells on its bow for the beat; the laouto plays chords and bass on the beat and doubles the tune in octaves in the fast dances (pentozali, maleviziotis); the second laouto plays the melody.",
+   "melody": "Modal (Usak-like minor, Hijaz), short repeated phrases in the dances; slow songs (mantinades, rizitika) are freer.",
+   "null_jsfx": "String Ensemble (solo) or Wind (Flute, high) as lyra, Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with bendir.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Cretan_lyra",
+    "https://en.wikipedia.org/wiki/Music_of_Crete",
+    "https://en.wikipedia.org/wiki/Pentozali"
+   ]
+  },
+  "islands": {
+   "name": "Aegean islands (nisiotika)",
+   "name_el": "Νησιώτικα",
+   "region": "Greece: Aegean islands",
+   "instruments": [
+    "violin (lead)",
+    "laouto",
+    "santouri",
+    "lyra and tsabouna (on some islands)",
+    "toumbaki"
+   ],
+   "roles": "The violin plays the tune; the laouto plays bass and chords on the beat (ballos, syrtos); the santouri plays arpeggiated chords and doubles the tune.",
+   "melody": "Major and minor diatonic tunes, dromos Usak and Hijaz, quick turns and trills.",
+   "null_jsfx": "String Ensemble (solo violin) or Wind (Flute), Strum + Pluck for laouto, Mallets or Music Box for a santouri colour, Bass playing the rhythm's bass part.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Nisiotika",
+    "https://www.umbc.edu/MA/index/number10/holst/holst_1.htm"
+   ]
+  },
+  "pontus": {
+   "name": "Pontus",
+   "name_el": "Πόντος",
+   "region": "Pontic Greek (Black Sea)",
+   "instruments": [
+    "Pontic lyra (kemenche, lead)",
+    "daouli",
+    "touloum (bagpipe)",
+    "zournas"
+   ],
+   "roles": "The kemenche plays the tune on two strings at once (melody and a moving drone) with quick bow strokes; the daouli keeps the dance (tik 5/8, serra 7/16, omal 9/8).",
+   "melody": "Narrow-range repeated phrases, parallel fourths on the kemenche, fast tempo.",
+   "null_jsfx": "String Ensemble (short bows) or Wind as kemenche with a second voice a fourth below, Percussion with davul.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pontic_Greek_music",
+    "https://en.wikipedia.org/wiki/Kemen%C3%A7e_of_the_Black_Sea"
+   ]
+  },
+  "laiko": {
+   "name": "Laiko and rebetiko",
+   "name_el": "Λαϊκό και ρεμπέτικο",
+   "region": "Greece: urban",
+   "instruments": [
+    "bouzouki (lead)",
+    "baglamas",
+    "guitar (chords)",
+    "bass",
+    "percussion or drum kit"
+   ],
+   "roles": "The bouzouki plays the tune and taximia in dromoi; the guitar plays the rhythm in chords (down strokes on the strong beats); the bass plays root and fifth; in zeibekiko the guitar marks the 9 with a long last group.",
+   "melody": "Dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos), trills and slides.",
+   "null_jsfx": "Pluck (bouzouki colour) with a Dromos Scale, Strum + Pluck for the guitar, Bass playing the rhythm's bass part, Drum Machine or Percussion with the rhythm; FX chain Laiko Groove.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Rebetiko",
+    "https://en.wikipedia.org/wiki/Laiko",
+    "midi-sketch FORMS 1.3.0"
+   ]
+  },
+  "turkish": {
+   "name": "Turkish usul",
+   "name_el": "Τουρκικά usul",
+   "region": "Turkey",
+   "instruments": [
+    "ney, kanun, ud, violin, clarinet (melody)",
+    "darbuka, bendir, def, kudum (usul)"
+   ],
+   "roles": "The usul (rhythmic cycle) is kept by the percussion (düm on the low strokes, tek on the high); the melody instruments play the makam heterophonically.",
+   "melody": "Makam (Rast, Hicaz, Uşşak, Hüseyni) with microtones: use the Tuning tables.",
+   "null_jsfx": "Percussion with darbuka and bendir, Tuning Makam tables in the instruments, Bass playing the rhythm's bass part.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Usul_(music)",
+    "https://en.wikipedia.org/wiki/Makam"
+   ]
+  },
+  "arab": {
+   "name": "Arab iqa'at",
+   "name_el": "Αραβικά iqa'at",
+   "region": "Arab world",
+   "instruments": [
+    "oud, qanun, nay, violin (melody)",
+    "darbuka (tabla), riq, daf"
+   ],
+   "roles": "The iqa' (rhythmic mode) is kept by the darbuka (dum low, tek high) and the riq; the bass and the chords follow the dum strokes.",
+   "melody": "Maqam (Rast, Bayati, Sikah, Hijaz) with quarter tones: use the Tuning tables.",
+   "null_jsfx": "Percussion with darbuka and defi, Tuning Maqam tables, Bass playing the rhythm's bass part on the dum strokes.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Iqa%27",
+    "https://en.wikipedia.org/wiki/Arabic_maqam"
+   ]
+  },
+  "balkan_brass": {
+   "name": "Balkan (Bulgaria, North Macedonia, Roma brass)",
+   "name_el": "Βαλκάνια",
+   "region": "Balkans",
+   "instruments": [
+    "clarinet, saxophone, kaval, gaida (melody)",
+    "trumpets, tenor horns, tuba (Roma brass)",
+    "tapan (davul), darbuka"
+   ],
+   "roles": "Odd meters (7/8, 11/16) are felt as long and short beats; the tuba plays the long-short pattern, the horns play offbeat chords, the clarinet or trumpet leads with fast ornaments.",
+   "melody": "Modal and Hijaz-like tunes, fast runs.",
+   "null_jsfx": "As the Macedonian brass band: Wind Brass presets with the FX chain Brass Band, Percussion with davul.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Music_of_Bulgaria",
+    "https://en.wikipedia.org/wiki/%C4%8Coček"
+   ]
+  },
+  "latin": {
+   "name": "Latin America",
+   "name_el": "Λατινική Αμερική",
+   "region": "Latin America",
+   "instruments": [
+    "bass (tumbao)",
+    "guitar, piano or tres (montuno)",
+    "percussion (clave, congas, bongos, guiro, cowbell)"
+   ],
+   "roles": "The bass anticipates the beat (tumbao), the chords repeat a short pattern (montuno, guajeo), the clave sets the two-bar frame.",
+   "melody": "Diatonic, call and response.",
+   "null_jsfx": "Bass playing the rhythm's bass part, Strum + Pluck or Keys, Percussion or Drum Machine with the rhythm.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tumbao",
+    "https://en.wikipedia.org/wiki/Clave_(rhythm)"
+   ]
+  },
+  "flamenco": {
+   "name": "Flamenco",
+   "name_el": "Φλαμένκο",
+   "region": "Spain",
+   "instruments": [
+    "flamenco guitar (rasgueado and falsetas)",
+    "palmas (hand claps)",
+    "cajón",
+    "voice"
+   ],
+   "roles": "The 12-beat compás accents 3, 6, 8, 10 and 12 (buleria, solea); the guitar strums rasgueados on the accents.",
+   "melody": "Phrygian (por arriba E, por medio A), the Andalusian cadence.",
+   "null_jsfx": "Strum + Pluck playing the rhythm's strum part, Percussion with claves and tumba.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Comp%C3%A1s",
+    "https://en.wikipedia.org/wiki/Buler%C3%ADas"
+   ]
+  },
+  "celtic": {
+   "name": "Irish and Scottish",
+   "name_el": "Ιρλανδικά και σκωτσέζικα",
+   "region": "Ireland, Scotland",
+   "instruments": [
+    "fiddle, flute, tin whistle, uilleann pipes (tune)",
+    "guitar or bouzouki (chords)",
+    "bodhrán"
+   ],
+   "roles": "The tune is played in unison with cuts and rolls; the guitar strums on the beat with off-beat ups; the bodhrán keeps jig (6/8) or reel (4/4) time.",
+   "melody": "Major and modal (Dorian, Mixolydian) tunes in AABB form.",
+   "null_jsfx": "Wind (Flogera or Flute) for the tune, Strum + Pluck for chords, Percussion with bendir.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jig",
+    "https://en.wikipedia.org/wiki/Reel_(dance)"
+   ]
+  },
+  "european": {
+   "name": "Central European dance",
+   "name_el": "Ευρωπαϊκοί χοροί",
+   "region": "Europe",
+   "instruments": [
+    "accordion, clarinet, brass (tune)",
+    "tuba or bass (oom)",
+    "guitar or brass (pah)"
+   ],
+   "roles": "Oom-pah: the bass on the strong beats, the chords on the weak ones (polka 2/4, waltz 3/4).",
+   "melody": "Major, simple harmony (I, IV, V).",
+   "null_jsfx": "Bass playing the rhythm's bass part, Strum for the off-beat chords, Wind Brass presets.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Polka",
+    "https://en.wikipedia.org/wiki/Waltz"
+   ]
+  },
+  "indian": {
+   "name": "Hindustani tala",
+   "name_el": "Ινδικά tala",
+   "region": "India (North)",
+   "instruments": [
+    "tabla (tala)",
+    "tanpura (drone)",
+    "sitar, sarod, bansuri, voice (melody)"
+   ],
+   "roles": "The tabla plays the theka of the tala; the tanpura holds the drone (Sa and Pa); no chords or bass line in the classical music.",
+   "melody": "Raga, over the drone.",
+   "null_jsfx": "Percussion with the rhythm, a held drone (Organ or Wind on Sa and Pa), Wind (Flute) for a bansuri line; the bass and strum parts here are for fusion.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tala_(music)",
+    "https://en.wikipedia.org/wiki/Tanpura"
+   ]
+  },
+  "korean": {
+   "name": "Korean jangdan",
+   "name_el": "Κορεατικά jangdan",
+   "region": "Korea",
+   "instruments": [
+    "janggu (hourglass drum)",
+    "buk",
+    "gayageum, daegeum, piri (melody)"
+   ],
+   "roles": "The janggu keeps the jangdan (gutgeori: 12/8 in four beats of three).",
+   "melody": "Pentatonic modes.",
+   "null_jsfx": "Percussion with the rhythm, Wind (Flute) for daegeum lines.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jangdan"
+   ]
+  }
+ },
  "rhythms": [
   {
    "id": "chasapiko",
@@ -59,7 +389,12 @@
     "kick": "X...x...",
     "snare": "..x...x.",
     "closed_hat": "x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.d.U."
+   },
+   "style": "laiko"
   },
   {
    "id": "chasaposerviko",
@@ -90,7 +425,12 @@
     "kick": "X...x...",
     "snare": "..X...X.",
     "closed_hat": "xxxxxxxx"
-   }
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.D.U."
+   },
+   "style": "laiko"
   },
   {
    "id": "zeibekiko",
@@ -122,7 +462,12 @@
     "snare": "..x...x...x...x.x.",
     "closed_hat": "x.x.x.x.x.x.x.x.x.",
     "cymbal": "X................."
-   }
+   },
+   "parts": {
+    "bass": "r...l...r...l.f...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "laiko"
   },
   {
    "id": "tsifteteli",
@@ -154,7 +499,12 @@
     "snare": "..x...x.....x...",
     "rim": "....x.....x...x.",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..r..r.l..l..l.",
+    "strum": "D..d..d.D..d..U."
+   },
+   "style": "laiko"
   },
   {
    "id": "kalamatianos",
@@ -186,7 +536,12 @@
     "snare": "......x...x...",
     "rim": "..x.x...x...x.",
     "closed_hat": "x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.....l...f...",
+    "strum": "D...U.d.U.d.U."
+   },
+   "style": "mainland"
   },
   {
    "id": "syrtos",
@@ -218,7 +573,12 @@
     "snare": "......x.....x...",
     "rim": "...x.......x....",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..r..r.l..l..l.",
+    "strum": "D..d..d.D..d..d."
+   },
+   "style": "islands"
   },
   {
    "id": "karsilamas",
@@ -250,7 +610,12 @@
     "snare": "....x...x.....x...",
     "rim": "..x...x...x...x.x.",
     "closed_hat": "x.x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D.U.d.U.D.U.d...U."
+   },
+   "style": "laiko"
   },
   {
    "id": "tsamiko",
@@ -281,7 +646,12 @@
     "kick": "X...........",
     "snare": "......x.x...",
     "closed_hat": "x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.....l.....",
+    "strum": "D...U.d....."
+   },
+   "style": "mainland"
   },
   {
    "id": "ballos",
@@ -312,7 +682,12 @@
     "kick": "X...x...",
     "snare": "...x..x.",
     "closed_hat": "xxxxxxxx"
-   }
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.d.U."
+   },
+   "style": "islands"
   },
   {
    "id": "kamilierikos",
@@ -336,7 +711,12 @@
     "darbuka": "X.m.s.m.x.m.s.m.s.",
     "defi": "X.g.X.g.X.g.X.g.g."
    },
-   "name_el": "Καμηλιέρικο"
+   "name_el": "Καμηλιέρικο",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "laiko"
   },
   {
    "id": "antikrystos",
@@ -360,7 +740,12 @@
     "darbuka": "X.......s...x.s.s.",
     "defi": "x.g.x.g.x.g.x.g.g."
    },
-   "name_el": "Αντικρυστός (Μ. Ασία)"
+   "name_el": "Αντικρυστός (Μ. Ασία)",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D.U.d.U.D.U.d...U."
+   },
+   "style": "laiko"
   },
   {
    "id": "aptaliko",
@@ -384,7 +769,12 @@
     "darbuka": "X.m.s.mmx.m.s.ms.m",
     "defi": "x...x...x...x.x..."
    },
-   "name_el": "Απτάλικο"
+   "name_el": "Απτάλικο",
+   "parts": {
+    "bass": "r.f.r.f.r.f.r.f.f.",
+    "strum": "D.d.D.d.D.d.D.d.U."
+   },
+   "style": "laiko"
   },
   {
    "id": "syrtos_chaniotikos",
@@ -408,7 +798,12 @@
     "bendir": "X...x...",
     "defi": "X.gxx.g."
    },
-   "name_el": "Συρτός χανιώτικος"
+   "name_el": "Συρτός χανιώτικος",
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D.U.d.U."
+   },
+   "style": "crete"
   },
   {
    "id": "pentozali",
@@ -438,7 +833,12 @@
     "snare": "..x...x.",
     "closed_hat": "xxxxxxxx",
     "high_tom": ".......x"
-   }
+   },
+   "parts": {
+    "bass": "r.l.r.l.",
+    "strum": "DUdUDUdU"
+   },
+   "style": "crete"
   },
   {
    "id": "maleviziotis",
@@ -462,7 +862,12 @@
     "bendir": "X..xX.x.",
     "defi": "x.gxx.gx"
    },
-   "name_el": "Μαλεβιζιώτης"
+   "name_el": "Μαλεβιζιώτης",
+   "parts": {
+    "bass": "r..rl.l.",
+    "strum": "D.UdD.Ud"
+   },
+   "style": "crete"
   },
   {
    "id": "sousta",
@@ -486,7 +891,12 @@
     "bendir": "X..x.x..",
     "defi": "X.g.x.gx"
    },
-   "name_el": "Σούστα"
+   "name_el": "Σούστα",
+   "parts": {
+    "bass": "r..fr.f.",
+    "strum": "D.UdD.U."
+   },
+   "style": "crete"
   },
   {
    "id": "siganos",
@@ -509,7 +919,12 @@
     "bendir": "X...x...",
     "defi": "x.g.x.g."
    },
-   "name_el": "Σιγανός"
+   "name_el": "Σιγανός",
+   "parts": {
+    "bass": "r...l...",
+    "strum": "D...d..."
+   },
+   "style": "crete"
   },
   {
    "id": "ikariotikos",
@@ -539,7 +954,12 @@
     "snare": "..x...X.",
     "rim": ".x...x..",
     "closed_hat": "x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.l.r.l.",
+    "strum": "DUdUDUdU"
+   },
+   "style": "islands"
   },
   {
    "id": "pogonisios",
@@ -563,7 +983,12 @@
     "davul": "X.....s.x...s.s.",
     "defi": "x...g...x...g..."
    },
-   "name_el": "Πωγωνίσιος"
+   "name_el": "Πωγωνίσιος",
+   "parts": {
+    "bass": "r.......l.......",
+    "strum": "D...U...d...U..."
+   },
+   "style": "epirus"
   },
   {
    "id": "fisouni",
@@ -586,7 +1011,12 @@
     "davul": "X...s...x...s...s.",
     "defi": "x...g...x...g...g."
    },
-   "name_el": "Φυσούνι"
+   "name_el": "Φυσούνι",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "epirus"
   },
   {
    "id": "tik",
@@ -614,7 +1044,12 @@
     "kick": "X.....x...",
     "snare": "..x.x...x.",
     "closed_hat": "x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.....l...",
+    "strum": "D...U.d.U."
+   },
+   "style": "pontus"
   },
   {
    "id": "serra",
@@ -636,7 +1071,12 @@
    "tracks": {
     "davul": "X.sx.xs"
    },
-   "name_el": "Σέρρα (πυρρίχιος)"
+   "name_el": "Σέρρα (πυρρίχιος)",
+   "parts": {
+    "bass": "r..l.f.",
+    "strum": "D.Ud.d."
+   },
+   "style": "pontus"
   },
   {
    "id": "omal",
@@ -658,7 +1098,12 @@
    "tracks": {
     "davul": "X...s...x...s.s.s."
    },
-   "name_el": "Ομάλ"
+   "name_el": "Ομάλ",
+   "parts": {
+    "bass": "r...f...r...f.l...",
+    "strum": "D...d...D...d.U.U."
+   },
+   "style": "pontus"
   },
   {
    "id": "zonaradikos",
@@ -685,7 +1130,12 @@
     "kick": "X.....x.....",
     "snare": "..x.x...x.x.",
     "closed_hat": "x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.....l.....",
+    "strum": "D...U.d...U."
+   },
+   "style": "thrace"
   },
   {
    "id": "baintouska",
@@ -707,7 +1157,12 @@
    "tracks": {
     "davul": "X.sXs.s."
    },
-   "name_el": "Μπαϊντούσκα"
+   "name_el": "Μπαϊντούσκα",
+   "parts": {
+    "bass": "r.l.r.l.",
+    "strum": "D.UdD.U."
+   },
+   "style": "thrace"
   },
   {
    "id": "karagouna",
@@ -736,7 +1191,12 @@
     "kick": "X.......x.......",
     "snare": "....x.x.....x.x.",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.......l.......",
+    "strum": "D...U...d...U..."
+   },
+   "style": "mainland"
   },
   {
    "id": "duyek",
@@ -763,7 +1223,12 @@
     "kick": "X.........x.....",
     "snare": "....x.x.....x...",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..ff.l.",
+    "strum": "D..dd.U."
+   },
+   "style": "turkish"
   },
   {
    "id": "curcuna",
@@ -785,7 +1250,12 @@
    "tracks": {
     "darbuka": "X..s.x.s..",
     "defi": "x.gx.gx.g."
-   }
+   },
+   "parts": {
+    "bass": "r..f.l.r..",
+    "strum": "D..d.U.d.."
+   },
+   "style": "turkish"
   },
   {
    "id": "aksak",
@@ -813,7 +1283,12 @@
     "snare": "....x.......x.....",
     "closed_hat": "x.x.x.x.x.x.x.x.x.",
     "cymbal": "X................."
-   }
+   },
+   "parts": {
+    "bass": "r.f.r.f..",
+    "strum": "D.d.D.d.U"
+   },
+   "style": "turkish"
   },
   {
    "id": "sofyan",
@@ -834,7 +1309,12 @@
    "note": "",
    "tracks": {
     "darbuka": "X...s.m."
-   }
+   },
+   "parts": {
+    "bass": "r...f.l.",
+    "strum": "D...d.U."
+   },
+   "style": "turkish"
   },
   {
    "id": "maqsum",
@@ -861,7 +1341,12 @@
     "kick": "X.......x.......",
     "snare": "..x...x.....x...",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..l..r.r...l...",
+    "strum": "D..U..d.D...U..."
+   },
+   "style": "arab"
   },
   {
    "id": "baladi",
@@ -888,7 +1373,12 @@
     "kick": "X.x.....x.......",
     "snare": "......x.....x...",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.r...l.r...l...",
+    "strum": "D.D...U.d...U..."
+   },
+   "style": "arab"
   },
   {
    "id": "saidi",
@@ -915,7 +1405,12 @@
     "kick": "X.....x.x.......",
     "snare": "..x.........x...",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..lr...r...l...",
+    "strum": "D..dD...d...U..."
+   },
+   "style": "arab"
   },
   {
    "id": "malfuf",
@@ -942,7 +1437,12 @@
     "kick": "X.......",
     "snare": "...x..x.",
     "closed_hat": "x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..l..f.",
+    "strum": "D..U..d."
+   },
+   "style": "arab"
   },
   {
    "id": "wahda",
@@ -964,7 +1464,12 @@
    "tracks": {
     "darbuka": "X...m...s...m...",
     "defi": "x.g.x.g.x.g.x.g."
-   }
+   },
+   "parts": {
+    "bass": "r.......l.......",
+    "strum": "D.......d......."
+   },
+   "style": "arab"
   },
   {
    "id": "ayyub",
@@ -985,7 +1490,12 @@
    "note": "",
    "tracks": {
     "darbuka": "X.mxs.m."
-   }
+   },
+   "parts": {
+    "bass": "r..lr.l.",
+    "strum": "D..dD.U."
+   },
+   "style": "arab"
   },
   {
    "id": "rachenitsa",
@@ -1012,7 +1522,12 @@
     "kick": "X.......X.....",
     "snare": "....x.....x.x.",
     "closed_hat": "x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r...f...r.....",
+    "strum": "D.U.d.U.D...U."
+   },
+   "style": "balkan_brass"
   },
   {
    "id": "kopanitsa",
@@ -1039,7 +1554,12 @@
     "kick": "X...X...x..",
     "snare": "..x....x..x",
     "closed_hat": "x.x.x..x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.f.r..f.l.",
+    "strum": "D.d.D.Ud.d."
+   },
+   "style": "balkan_brass"
   },
   {
    "id": "lesnoto",
@@ -1067,7 +1587,12 @@
     "snare": "......x...x...",
     "rim": "..x.x...x...x.",
     "closed_hat": "x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r.....f...l...",
+    "strum": "D.....d...d..."
+   },
+   "style": "balkan_brass"
   },
   {
    "id": "cocek",
@@ -1094,7 +1619,12 @@
     "kick": "X.......X.......",
     "snare": "...x..x...x.x...",
     "closed_hat": "x.x.x.x.x.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r..r..l.r..r..l.",
+    "strum": "D..d..U.D..d..U."
+   },
+   "style": "balkan_brass"
   },
   {
    "id": "tango",
@@ -1120,7 +1650,12 @@
    "kit": {
     "kick": "X...x...X...x...",
     "rim": "x..xx.x.x..xx.x."
-   }
+   },
+   "parts": {
+    "bass": "r..ff.l.r..ff.l.",
+    "strum": "D..dd.d.D..dd.d."
+   },
+   "style": "latin"
   },
   {
    "id": "merengue",
@@ -1147,7 +1682,12 @@
     "kick": "X...X...",
     "rim": "...x.xx.",
     "closed_hat": "X.xxX.xx"
-   }
+   },
+   "parts": {
+    "bass": "r.f.r.f.",
+    "strum": "DUdUDUdU"
+   },
+   "style": "latin"
   },
   {
    "id": "bachata",
@@ -1176,7 +1716,12 @@
     "rim": "X.x.x.x.X.x.x.x.",
     "closed_hat": "x.xxx.xxx.xxx.xx",
     "low_tom": "......x.......x."
-   }
+   },
+   "parts": {
+    "bass": "r...f...l...f...",
+    "strum": "D.d.dUd.D.d.dUd."
+   },
+   "style": "latin"
   },
   {
    "id": "chachacha",
@@ -1206,7 +1751,12 @@
     "closed_hat": "x...x.x.x...x.x.",
     "high_tom": "....x.xx....x.xx",
     "cowbell": "X...x...X...x..."
-   }
+   },
+   "parts": {
+    "bass": "r.....f.l.f.f...",
+    "strum": "D...d...d.dU...."
+   },
+   "style": "latin"
   },
   {
    "id": "baiao",
@@ -1233,7 +1783,12 @@
     "kick": "X..x..x.",
     "rim": "....x...",
     "closed_hat": "x.xxx.xx"
-   }
+   },
+   "parts": {
+    "bass": "r..f..l.",
+    "strum": "D..d..U."
+   },
+   "style": "latin"
   },
   {
    "id": "guaguanco",
@@ -1256,7 +1811,12 @@
     "claves": "x..x...x..x.x...",
     "tumba": "......X.......X.",
     "conga": "m.s.m.x.m.s..x.x"
-   }
+   },
+   "parts": {
+    "bass": "r..f...l..f.r...",
+    "strum": "D..d...d..d.D..."
+   },
+   "style": "latin"
   },
   {
    "id": "maracatu",
@@ -1278,7 +1838,12 @@
    "tracks": {
     "davul": "X..x..x.X.x.x...",
     "cowbell": "x.x..x.x..x.x..."
-   }
+   },
+   "parts": {
+    "bass": "r..f..l.r.f.l...",
+    "strum": "D..d..d.D.d.d..."
+   },
+   "style": "latin"
   },
   {
    "id": "buleria",
@@ -1300,7 +1865,12 @@
    "tracks": {
     "claves": "xxXxxXxXxXxX",
     "tumba": "..X..X.X.X.X"
-   }
+   },
+   "parts": {
+    "bass": "..r..f.l.r.f",
+    "strum": "..D..d.D.d.D"
+   },
+   "style": "flamenco"
   },
   {
    "id": "solea",
@@ -1322,7 +1892,12 @@
    "tracks": {
     "claves": "..X..X.X.X.X",
     "tumba": "x.X..X.X.X.X"
-   }
+   },
+   "parts": {
+    "bass": "..r..f.l.r.f",
+    "strum": "..D..d.D.d.D"
+   },
+   "style": "flamenco"
   },
   {
    "id": "polka",
@@ -1348,7 +1923,12 @@
    "kit": {
     "kick": "X...X...",
     "snare": "..x...x."
-   }
+   },
+   "parts": {
+    "bass": "r...l...",
+    "strum": "..d...d."
+   },
+   "style": "european"
   },
   {
    "id": "waltz",
@@ -1375,7 +1955,12 @@
     "kick": "X...........",
     "snare": "....x...x...",
     "closed_hat": "x...x...x..."
-   }
+   },
+   "parts": {
+    "bass": "r...........",
+    "strum": "....d...d..."
+   },
+   "style": "european"
   },
   {
    "id": "jig",
@@ -1396,7 +1981,12 @@
    "note": "Bodhran played by the bendir voice",
    "tracks": {
     "bendir": "X.xX.x"
-   }
+   },
+   "parts": {
+    "bass": "r..l..",
+    "strum": "D.UD.U"
+   },
+   "style": "celtic"
   },
   {
    "id": "reel",
@@ -1417,7 +2007,12 @@
    "note": "Bodhran played by the bendir voice",
    "tracks": {
     "bendir": "X.x.x.x.X.x.x.x."
-   }
+   },
+   "parts": {
+    "bass": "r...l...r...f...",
+    "strum": "D.U.d.U.D.U.d.U."
+   },
+   "style": "celtic"
   },
   {
    "id": "keherwa",
@@ -1439,7 +2034,12 @@
    "tracks": {
     "tumba": "Xx....X.",
     "bongo_hi": "x.sssmxs"
-   }
+   },
+   "parts": {
+    "bass": "r..fr.l.",
+    "strum": "D..dD.U."
+   },
+   "style": "indian"
   },
   {
    "id": "dadra",
@@ -1461,7 +2061,12 @@
    "tracks": {
     "tumba": "Xx.X..",
     "bongo_hi": "xxsxss"
-   }
+   },
+   "parts": {
+    "bass": "r..l..",
+    "strum": "D.UD.U"
+   },
+   "style": "indian"
   },
   {
    "id": "rupak",
@@ -1483,7 +2088,12 @@
    "tracks": {
     "tumba": "...x.x.",
     "bongo_hi": "sssxsxs"
-   }
+   },
+   "parts": {
+    "bass": "r..l.f.",
+    "strum": "D..d.d."
+   },
+   "style": "indian"
   },
   {
    "id": "jhaptaal",
@@ -1505,7 +2115,12 @@
    "tracks": {
     "tumba": "X.xx...xx.",
     "bongo_hi": "xsxxsssxxs"
-   }
+   },
+   "parts": {
+    "bass": "r.l..r.f..",
+    "strum": "D.d..D.d.."
+   },
+   "style": "indian"
   },
   {
    "id": "teentaal",
@@ -1527,7 +2142,12 @@
    "tracks": {
     "tumba": "XxxxXxxxX....xxx",
     "bongo_hi": "xxxxxxxxxssssxxx"
-   }
+   },
+   "parts": {
+    "bass": "r...l...r...f...",
+    "strum": "D.d.D.d.D.d.d.d."
+   },
+   "style": "indian"
   },
   {
    "id": "gutgeori",
@@ -1549,7 +2169,12 @@
    "tracks": {
     "tumba": "X.....x.....",
     "bongo_hi": "x..x.sx..s.."
-   }
+   },
+   "parts": {
+    "bass": "r.....l.....",
+    "strum": "D..d.UD..d.U"
+   },
+   "style": "korean"
   }
  ]
 }
