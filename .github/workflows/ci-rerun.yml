@@ -1,0 +1,61 @@
+name: Re-run jobs that got no runner
+
+# GitHub's hosted macOS arm64 pool (macos-15) is often full since 2026-12-14: a job that waits
+# too long is cancelled by GitHub about 15 minutes after it was queued, with no steps and the
+# annotation "The job was not acquired by Runner of type hosted even after multiple attempts".
+# The code never ran, yet the run on main is red and the release check (Bible VI.2, R28) sees a
+# missing macOS leg. When one of these workflows completes red, tools/ci_rerun_no_runner.py
+# re-runs its failed jobs (and their dependents) only if every failed or cancelled job is such
+# a never-started job, at most until attempt 3. A run with a real failure, or one cancelled by a
+# newer push, is left alone.
+#
+# workflow_run always runs this file from main and checks out main, never the code of the run it
+# looks at, so the write token below never meets a pull request's code.
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs only main's code (above), never the run's
+    workflows: ["VST3 and CLAP", "NULL JSFX Hub", "Release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id to check (the number after /actions/runs/)"
+        required: true
+      dry_run:
+        description: "Only report, re-run nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-rerun-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(fromJSON('["failure", "cancelled", "timed_out"]'), github.event.workflow_run.conclusion)
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: tools/ci_rerun_no_runner.py
+          sparse-checkout-cone-mode: false
+
+      - name: Re-run the jobs that got no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: python3 tools/ci_rerun_no_runner.py "$REPO" "$RUN_ID" $DRY
