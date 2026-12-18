@@ -30,6 +30,14 @@ static const FactoryPreset kPresets[] = {
     { "Expression Pedal", { 2.0f, 4.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
     { "Legato Lead", { 2.0f, 0.0f, 90.0f, 50.0f, 85.0f, 50.0f, 5.3f, 150.0f, 30.0f, 100.0f, 120.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
     { "Dark Pad Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 40.0f, 20.0f, 5.3f, 250.0f, 400.0f, 1200.0f, 40.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Epirus Klarino", { 1.0f, 0.0f, 95.0f, 35.0f, 100.0f, 45.0f, 5.6f, 150.0f, 15.0f, 140.0f, 140.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Zournas", { 2.0f, 0.0f, 100.0f, 70.0f, 100.0f, 12.0f, 6.5f, 250.0f, 8.0f, 60.0f, 60.0f, -4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Gaida Chanter", { 1.0f, 0.0f, 100.0f, 45.0f, 90.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Kaval", { 0.0f, 0.0f, 80.0f, 85.0f, 60.0f, 25.0f, 5.0f, 250.0f, 70.0f, 250.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Flogera", { 0.0f, 0.0f, 90.0f, 60.0f, 85.0f, 30.0f, 5.3f, 120.0f, 25.0f, 120.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Brass Band Trumpet", { 3.0f, 0.0f, 95.0f, 50.0f, 100.0f, 30.0f, 6.0f, 250.0f, 12.0f, 90.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Brass Band Trombone", { 3.0f, 0.0f, 90.0f, 50.0f, 70.0f, 15.0f, 5.3f, 250.0f, 25.0f, 120.0f, 90.0f, 2.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Brass Band Tuba", { 3.0f, 0.0f, 85.0f, 20.0f, 40.0f, 0.0f, 5.3f, 250.0f, 20.0f, 100.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 static constexpr uint32_t kNumValues = 16;

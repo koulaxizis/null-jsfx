@@ -1249,6 +1249,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/brass-band/</loc>
+        <lastmod>2026-12-16</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/broadcast-23-lufs/</loc>
         <lastmod>2026-12-16</lastmod>
         <changefreq>monthly</changefreq>

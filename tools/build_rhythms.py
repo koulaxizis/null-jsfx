@@ -19,7 +19,8 @@ Into:
     version's PATTERN selector, song names and song range (the dice range is tools/build_presets.py's), and
     native/plugins/drum_machine/DrumMachineKitPatterns.hpp (the rows, the Pattern options);
   * tools/RHYTHMS.md: the rhythm reference for people, Claude's skills and the orOS Assistant
-    (name, region, meter, grouping, steps, tempo, how to choose it, sources, confidence).
+    (name, region, meter, grouping, steps, tempo, how to choose it, sources, confidence), with each
+    rhythm's parts (bass line, strum strokes) and the bands and styles that play them (4.5).
 
 Usage: build_rhythms.py [--check]   (--check: exit 1 if a file is not up to date)
 """
@@ -49,6 +50,9 @@ KIT_END = "// END kit rhythms"
 KIT_TRACKS = ["kick", "snare", "clap", "rim", "closed_hat", "open_hat", "low_tom", "high_tom", "cowbell", "cymbal"]
 KIT_FIRST = 19     # the first kit rhythm's factory pattern (1..18 are written by hand)
 KIT_FIXED = 20     # Pattern options before the kit rhythms: Off, User and factory 1..18
+# the parts of a rhythm (4.5): the step codes each may use
+PART_CODES = {"bass": r"[.\-rofldmqsn]+", "strum": r"[.DdU]+"}
+STYLES = {}
 
 
 def load():
@@ -87,10 +91,26 @@ def load():
                 errors.append(f"{where}: unknown kit track {t}")
             if not re.fullmatch(r"[.xXfr]+", steps) or len(steps) > MAX_STEPS:
                 errors.append(f"{where}: kit track {t} must be 1..{MAX_STEPS} of . x X f r")
+        parts = r.get("parts", {})
+        for t, pat in parts.items():
+            if t not in PART_CODES:
+                errors.append(f"{where}: unknown part {t}")
+            elif not re.fullmatch(PART_CODES[t], pat) or n % len(pat):
+                errors.append(f"{where}: part {t} must be {PART_CODES[t]} and its length must divide {n}")
+        if parts.get("bass", ".")[0] == "-":
+            errors.append(f"{where}: the bass part cannot start with a tie")
+        if r.get("style") not in data.get("styles", {}):
+            errors.append(f"{where}: style {r.get('style')} is not in styles")
+    for k, st in data.get("styles", {}).items():
+        for key in ("name", "region", "instruments", "roles", "melody", "null_jsfx", "sources"):
+            if key not in st:
+                errors.append(f"style {k}: no {key}")
     if data.get("kit_tracks") != KIT_TRACKS:
         errors.append("kit_tracks must be " + ",".join(KIT_TRACKS))
     if errors:
         sys.exit("build_rhythms: " + "; ".join(errors))
+    STYLES.clear()
+    STYLES.update(data.get("styles", {}))
     return data["rhythms"]
 
 
@@ -380,6 +400,11 @@ def doc(rhythms):
            "beat: 4 sixteenths, 3 triplet eighths, 2 eighths. Voices: " +
            "; ".join(f"`{k}` {v}" for k, v in VOICE_NOTE.items()) + ".",
            "",
+           "Parts (beta): `bass` uses the Bass Phrase steps (`.` rest, `-` tie, `r` root, `o` octave, `f` fifth,",
+           "`l` fifth below, `d` octave below, `m` minor third, `q` fourth, `s` minor seventh, `n` second); `strum`",
+           "the strokes of the chords (`D` accented down, `d` down, `U` up, `.` rest). Both run on the rhythm's own",
+           "steps, so they line up with its percussion.",
+           "",
            "## The rhythms",
            "",
            "| # | Rhythm | Region | Meter | Grouping | Steps | Tempo | Confidence |",
@@ -413,7 +438,35 @@ def doc(rhythms):
                     out.append(f"{t:<10} {r['kit'][t]}")
             out.append("```")
             out.append("")
+        if r.get("parts"):
+            st = STYLES[r["style"]]
+            out.append(f"Band: {st['name']} (see Bands and styles). Parts, on the same steps:")
+            out.append("")
+            out.append("```")
+            for t in PART_CODES:
+                if t in r["parts"]:
+                    out.append(f"{t:<10} {r['parts'][t]}")
+            out.append("```")
+            out.append("")
         out.append("Sources: " + "; ".join(r["sources"]) + ".")
+        out.append("")
+    out += ["## Bands and styles", "",
+            "Who plays these rhythms and how: a starting point for writing a whole band (midi-sketch, the orOS",
+            "Assistant) and for building it with NULL JSFX. Every rhythm above names its style. Beta: written",
+            "from the sources named, to be checked by ear.", ""]
+    for k, st in STYLES.items():
+        name = st["name"] + (f" ({st['name_el']})" if st.get("name_el") else "")
+        ids = [r["name"] for r in rhythms if r.get("style") == k]
+        out.append(f"### {name}")
+        out.append("")
+        out.append(f"- **Region:** {st['region']}.")
+        out.append(f"- **Instruments:** {'; '.join(st['instruments'])}.")
+        out.append(f"- **Roles:** {st['roles']}")
+        out.append(f"- **Melody:** {st['melody']}")
+        out.append(f"- **With NULL JSFX:** {st['null_jsfx']}")
+        if ids:
+            out.append(f"- **Rhythms here:** {', '.join(ids)}.")
+        out.append("- **Sources:** " + "; ".join(st["sources"]) + ".")
         out.append("")
     return "\n".join(out)
 

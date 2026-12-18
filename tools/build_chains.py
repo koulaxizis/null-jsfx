@@ -252,6 +252,17 @@ CHAINS = [
         ("saturation", {"Drive": 15, "Mix": 35, "Mode": "Tape"}),
         ("glue_comp", {"Threshold": -14, "Ratio": "2"}),
     ]),
+    # a Balkan / Macedonian brass section from one MIDI part (B39, beta): Wind's brass model, two
+    # more voices a third and an octave below in a dromos, a little tape and a room
+    ("Brass Band", [
+        ("wind", {"Model": "Brass", "Breath": 95, "Tone": 100, "Vibrato": 30, "Vibrato Rate": 6,
+                  "Vibrato Delay": 250, "Attack": 12, "Release": 90, "Glide": 30}),
+        ("harmonizer", {"Mode": "Scale", "Key": "D", "Dromos": "Hijaz", "Voice 1 Interval": -2,
+                        "Voice 2 Interval": -7, "Voice 1 Level": -5, "Voice 2 Level": -9, "Detune": 6,
+                        "Delay": 12, "Spread": 60, "Mix": 45}),
+        ("saturation", {"Drive": 12, "Mix": 30, "Mode": "Tape"}),
+        ("reverb", {"Room Size": 45, "Decay": 40, "Damping": 45, "Mix": 14}),
+    ]),
     # first-order Ambisonics (B33): the track carries AmbiX on channels 1-4; Ambi Binaural writes
     # Left and Right on 1/2 (3/4 keep Z and X, which a stereo parent leaves out)
     ("Ambisonics Headphones", [
@@ -275,7 +286,7 @@ CHAINS = [
 # REAPER chains only, no Rack preset
 REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp Pluck", "Chord Pad",
                "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam",
-               "Laiko Groove", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones"}
+               "Laiko Groove", "Brass Band", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones"}
 
 
 # The Rack's own presets: what a REAPER chain cannot do. A slot is (module, {slider: value}) plus

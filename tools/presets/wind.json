@@ -15,5 +15,13 @@
   ["Aftertouch Swell", {"Breath Source": "Aftertouch", "Model": "Clarinet", "Breath": 100, "Attack": 10}],
   ["Expression Pedal", {"Breath Source": "Expression CC 11", "Model": "Saxophone", "Breath": 100, "Attack": 10}],
   ["Legato Lead", {"Model": "Saxophone", "Glide": 120, "Vibrato": 50, "Vibrato Delay": 150, "Tone": 85}],
-  ["Dark Pad Flute", {"Model": "Flute", "Attack": 400, "Release": 1200, "Tone": 40, "Vibrato": 20, "Volume": 4}]
+  ["Dark Pad Flute", {"Model": "Flute", "Attack": 400, "Release": 1200, "Tone": 40, "Vibrato": 20, "Volume": 4}],
+  ["Epirus Klarino", {"Model": "Clarinet", "Breath": 95, "Noise": 35, "Vibrato": 45, "Vibrato Rate": 5.6, "Vibrato Delay": 150, "Attack": 15, "Release": 140, "Glide": 140}],
+  ["Zournas", {"Model": "Saxophone", "Breath": 100, "Noise": 70, "Tone": 100, "Vibrato": 12, "Vibrato Rate": 6.5, "Attack": 8, "Release": 60, "Glide": 60, "Volume": -4}],
+  ["Gaida Chanter", {"Model": "Clarinet", "Breath": 100, "Noise": 45, "Tone": 90, "Vibrato": 0, "Attack": 5, "Release": 40, "Glide": 20}],
+  ["Kaval", {"Model": "Flute", "Breath": 80, "Noise": 85, "Tone": 60, "Vibrato": 25, "Vibrato Rate": 5, "Attack": 70, "Release": 250, "Glide": 60}],
+  ["Flogera", {"Model": "Flute", "Breath": 90, "Noise": 60, "Tone": 85, "Vibrato": 30, "Vibrato Delay": 120, "Attack": 25, "Release": 120, "Glide": 40}],
+  ["Brass Band Trumpet", {"Model": "Brass", "Breath": 95, "Tone": 100, "Vibrato": 30, "Vibrato Rate": 6, "Vibrato Delay": 250, "Attack": 12, "Release": 90, "Glide": 30}],
+  ["Brass Band Trombone", {"Model": "Brass", "Breath": 90, "Tone": 70, "Vibrato": 15, "Attack": 25, "Release": 120, "Glide": 90, "Volume": 2}],
+  ["Brass Band Tuba", {"Model": "Brass", "Breath": 85, "Tone": 40, "Noise": 20, "Vibrato": 0, "Attack": 20, "Release": 100, "Glide": 0, "Volume": 4}]
 ]
