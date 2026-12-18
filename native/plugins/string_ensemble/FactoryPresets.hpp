@@ -8,30 +8,30 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[9];
+    float values[13];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 80.0f, 100.0f, 50.0f, 250.0f, 900.0f, 55.0f, 70.0f, 0.0f, -6.0f } },
-    { "Classic Strings", { 80.0f, 100.0f, 50.0f, 250.0f, 900.0f, 55.0f, 70.0f, 0.0f, -6.0f } },
-    { "Wide Pad", { 80.0f, 100.0f, 50.0f, 600.0f, 1800.0f, 55.0f, 85.0f, 1.0f, -6.0f } },
-    { "Slow Swell", { 80.0f, 100.0f, 50.0f, 2000.0f, 2500.0f, 45.0f, 70.0f, 0.0f, 3.5f } },
-    { "Cello Bed", { 0.0f, 60.0f, 100.0f, 250.0f, 900.0f, 35.0f, 70.0f, 0.0f, -6.0f } },
-    { "Bright Section", { 100.0f, 80.0f, 20.0f, 80.0f, 900.0f, 80.0f, 70.0f, 0.0f, -6.0f } },
-    { "Dark Wash", { 80.0f, 100.0f, 50.0f, 250.0f, 3000.0f, 25.0f, 100.0f, 2.0f, -6.0f } },
-    { "Violins Only", { 100.0f, 0.0f, 0.0f, 250.0f, 900.0f, 65.0f, 70.0f, 0.0f, -6.0f } },
-    { "Viola Section", { 0.0f, 100.0f, 20.0f, 250.0f, 900.0f, 55.0f, 70.0f, 0.0f, -6.0f } },
-    { "Full Orchestra Pad", { 90.0f, 100.0f, 90.0f, 400.0f, 1500.0f, 55.0f, 70.0f, 1.0f, -6.0f } },
-    { "Staccato Strings", { 80.0f, 100.0f, 50.0f, 10.0f, 150.0f, 60.0f, 70.0f, 0.0f, -6.0f } },
-    { "Disco Strings", { 100.0f, 70.0f, 30.0f, 40.0f, 600.0f, 75.0f, 80.0f, 0.0f, -6.0f } },
-    { "Dry Section", { 80.0f, 100.0f, 50.0f, 250.0f, 900.0f, 50.0f, 0.0f, 0.0f, -6.0f } },
-    { "Deep Choir Like", { 30.0f, 100.0f, 70.0f, 800.0f, 900.0f, 30.0f, 70.0f, 2.0f, 0.0f } },
-    { "Synthwave Pad", { 80.0f, 100.0f, 50.0f, 300.0f, 2000.0f, 70.0f, 100.0f, 1.0f, -6.0f } },
-    { "Low Cello Swell", { 0.0f, 30.0f, 100.0f, 800.0f, 2000.0f, 30.0f, 70.0f, 0.0f, 6.0f } },
-    { "Soft Ensemble Pad", { 70.0f, 100.0f, 40.0f, 350.0f, 1200.0f, 50.0f, 70.0f, 0.0f, -6.0f } },
+    { "Default", { 80.0f, 100.0f, 50.0f, 250.0f, 900.0f, 55.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Classic Strings", { 80.0f, 100.0f, 50.0f, 250.0f, 900.0f, 55.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Wide Pad", { 80.0f, 100.0f, 50.0f, 600.0f, 1800.0f, 55.0f, 85.0f, 1.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Slow Swell", { 80.0f, 100.0f, 50.0f, 2000.0f, 2500.0f, 45.0f, 70.0f, 0.0f, 3.5f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Cello Bed", { 0.0f, 60.0f, 100.0f, 250.0f, 900.0f, 35.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Bright Section", { 100.0f, 80.0f, 20.0f, 80.0f, 900.0f, 80.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Dark Wash", { 80.0f, 100.0f, 50.0f, 250.0f, 3000.0f, 25.0f, 100.0f, 2.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Violins Only", { 100.0f, 0.0f, 0.0f, 250.0f, 900.0f, 65.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Viola Section", { 0.0f, 100.0f, 20.0f, 250.0f, 900.0f, 55.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Full Orchestra Pad", { 90.0f, 100.0f, 90.0f, 400.0f, 1500.0f, 55.0f, 70.0f, 1.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Staccato Strings", { 80.0f, 100.0f, 50.0f, 10.0f, 150.0f, 60.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Disco Strings", { 100.0f, 70.0f, 30.0f, 40.0f, 600.0f, 75.0f, 80.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Dry Section", { 80.0f, 100.0f, 50.0f, 250.0f, 900.0f, 50.0f, 0.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Deep Choir Like", { 30.0f, 100.0f, 70.0f, 800.0f, 900.0f, 30.0f, 70.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Synthwave Pad", { 80.0f, 100.0f, 50.0f, 300.0f, 2000.0f, 70.0f, 100.0f, 1.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Low Cello Swell", { 0.0f, 30.0f, 100.0f, 800.0f, 2000.0f, 30.0f, 70.0f, 0.0f, 6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Soft Ensemble Pad", { 70.0f, 100.0f, 40.0f, 350.0f, 1200.0f, 50.0f, 70.0f, 0.0f, -6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 9;
+static constexpr uint32_t kNumValues = 13;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -45,6 +45,10 @@ static const char* const kHints[] = {
     "How much of the three-tap ensemble chorus is heard",
     "Classic, Wide (the taps spread to the sides) or Deep (slower and deeper)",
     "Output level",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
+    "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
+    "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -63,6 +67,10 @@ static const DiceParam kDice[] = {
     { 5, 0.0f, 100.0f, 1.0f, false },
     { 6, 0.0f, 100.0f, 1.0f, false },
     { 7, 0.0f, 2.0f, 1.0f, false },
+    { 9, 0.0f, 18.0f, 1.0f, false },
+    { 10, 0.0f, 11.0f, 1.0f, false },
+    { 11, 0.0f, 1.0f, 1.0f, false },
+    { 12, 0.0f, 96.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

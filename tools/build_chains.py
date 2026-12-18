@@ -246,6 +246,12 @@ CHAINS = [
         ("chorus", {"Rate": 0.5, "Depth": 4, "Mix": 30}),
         ("reverb", {"Room Size": 70, "Decay": 60, "Mix": 25}),
     ]),
+    # 4.5: a Greek groove (Drum Machine's Greek patterns) with tape and glue
+    ("Laiko Groove", [
+        ("drum_machine", {"Pattern": "Tsifteteli", "Kit": "Pop Studio", "Swing": 54}),
+        ("saturation", {"Drive": 15, "Mix": 35, "Mode": "Tape"}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "2"}),
+    ]),
     # first-order Ambisonics (B33): the track carries AmbiX on channels 1-4; Ambi Binaural writes
     # Left and Right on 1/2 (3/4 keep Z and X, which a stereo parent leaves out)
     ("Ambisonics Headphones", [
@@ -269,7 +275,7 @@ CHAINS = [
 # REAPER chains only, no Rack preset
 REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp Pluck", "Chord Pad",
                "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam",
-               "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones"}
+               "Laiko Groove", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones"}
 
 
 # The Rack's own presets: what a REAPER chain cannot do. A slot is (module, {slider: value}) plus

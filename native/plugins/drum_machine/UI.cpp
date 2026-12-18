@@ -260,7 +260,8 @@ protected:
         for (int t = 0; t < nulldrum::kTracks; ++t)
         {
             const float yy = rowY(t);
-            const int len = std::max(1, std::min(16, int(std::lround(pat[nulldrum::kTracks * nulldrum::kSteps + t]))));
+            // a Greek 9/8 track is 18 steps: the grid shows its first 16, the box its length
+            const int len = std::max(1, std::min(pat == fFactory ? 32 : 16, int(std::lround(pat[nulldrum::kTracks * nulldrum::kSteps + t]))));
             const bool sel = t == page();
             if (sel)
                 box(24.0f, yy + 2.0f, 2.0f, 11.0f, theme::kAccent, 1.0f);
@@ -334,7 +335,7 @@ protected:
                 outline(xx + 1.0f, 263.0f, 57.0f, 13.0f, theme::kText);
             }
             const uint32_t c = sp >= 1 ? theme::kText : theme::kMuted;
-            dtext(xx + 29.5f, 269.5f, ALIGN_CENTER, 6.5f, 0.5f, c, a, sp == 0 ? "END" : nulldrum::kPatternShort[std::min(sp, 19)], true);
+            dtext(xx + 29.5f, 269.5f, ALIGN_CENTER, 6.5f, 0.5f, c, a, sp == 0 ? "END" : nulldrum::kPatternShort[std::min(sp, nulldrum::kNumPatternOptions - 1)], true);
             std::snprintf(buf, sizeof(buf), sb == 1 ? "%d BAR" : "%d BARS", sb);
             dtext(xx + 29.5f, 286.5f, ALIGN_CENTER, 7.5f, 0.0f, c, a, buf, false);
             arrow(xx + 6.0f, 286.5f, -1.0f, a);
@@ -410,6 +411,7 @@ protected:
             if (sp >= 2)
             {
                 nulldrum::factory(sp - 1, fUser);
+                userLengths();
                 fSong[k] = 1;
                 sendSong();
             }
@@ -426,8 +428,18 @@ protected:
         if (p == 1)
             return;
         if (p >= 2)
+        {
             nulldrum::factory(p - 1, fUser);
+            userLengths();
+        }
         setGesture(0, 1.0f);
+    }
+
+    // a copy into the User pattern keeps 16 steps per track (a Greek 9/8 track's 18 become 16)
+    void userLengths()
+    {
+        for (int t = 0; t < nulldrum::kTracks; ++t)
+            fUser[nulldrum::kTracks * nulldrum::kSteps + t] = std::min(16.0, fUser[nulldrum::kTracks * nulldrum::kSteps + t]);
     }
 
     void send()
@@ -457,7 +469,7 @@ protected:
     // a song section's pattern and bars
     void setSection(int k, int p, int b)
     {
-        fSong[k] = std::max(0, std::min(19, p));
+        fSong[k] = std::max(0, std::min(nulldrum::kNumPatternOptions - 1, p));
         fSong[nulldrum::kSongSections + k] = std::max(1, std::min(16, b));
         sendSong();
     }

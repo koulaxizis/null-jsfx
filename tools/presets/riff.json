@@ -16,5 +16,6 @@
   ["Ambient Drift", {"Scale": "Major Pentatonic", "Rate": "1/8", "Steps": 16, "Seed": 500, "Density": 40, "Octave Range": 3, "Note Length": 100, "Velocity Range": 60, "Accent": 0, "Variation": 100}],
   ["Generative Mutating Riff", {"Seed": 17, "Mutate": 30, "Mutate Every": "2 Cycles", "Density": 70}],
   ["Generative Chord Follow", {"Seed": 5, "Pitch Source": "Held Chord", "Mutate": 20, "Legato": "On"}],
-  ["Generative Legato Line", {"Seed": 88, "Legato": "On", "Rate": "1/8", "Note Length": 100, "Mutate": 15, "Mutate Every": "4 Cycles"}]
+  ["Generative Legato Line", {"Seed": 88, "Legato": "On", "Rate": "1/8", "Note Length": 100, "Mutate": 15, "Mutate Every": "4 Cycles"}],
+  ["D Hijaz Riff", {"Key": "D", "Dromos": "Hijaz", "Seed": 9, "Density": 70, "Note Length": 70}]
 ]

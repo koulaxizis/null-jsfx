@@ -7,6 +7,7 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullpluck {
 
@@ -21,7 +22,7 @@ static const char* const kPizzShort[] = { "OFF", "VIOLINS", "CELLOS" };
 static const char* const kMpeOptions[] = { "Off", "On" };
 static const char* const kMpeShort[] = { "OFF", "ON" };
 
-// slider1..slider13 of pluck.jsfx, in order
+// slider1..slider15 of pluck.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Model", "model", 0.0f, 7.0f, 0.0f, "", 1.0f, kModelOptions },
     { "Pick Position", "pick_position", 5.0f, 50.0f, 18.0f, "%", 1.0f },
@@ -38,6 +39,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Pizzicato", "pizzicato", 0.0f, 2.0f, 0.0f, "", 1.0f, kPizzOptions },
     { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
     { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

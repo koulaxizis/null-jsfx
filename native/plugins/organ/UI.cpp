@@ -22,12 +22,16 @@ static const NullKnobsUI::Control kControls[] = {
     { 12, NullKnobsUI::kSelect, "PERC VOLUME", 0, -1, false },
     { 13, NullKnobsUI::kKnob, "KEY CLICK", 0, -1, false },
     { 14, NullKnobsUI::kSelect, "VIBRATO", 0, -1, false },
+    { 23, NullKnobsUI::kSelect, "MPE", 0, -1, false },
+    { 24, NullKnobsUI::kKnob, "BEND RANGE", 0, -1, false },
     { 20, NullKnobsUI::kSelect, "VOICE", 1, -1, false },
     { 15, NullKnobsUI::kKnob, "DRIVE", 1, -1, false },
     { 16, NullKnobsUI::kSelect, "ROTARY", 1, -1, false },
     { 17, NullKnobsUI::kKnob, "ACCELERATION", 1, -1, false },
     { 18, NullKnobsUI::kKnob, "HORN/DRUM", 1, -1, true },
     { 19, NullKnobsUI::kKnob, "VOLUME", 1, -1, false },
+    { 21, NullKnobsUI::kSelect, "TUNING", 1, -1, false },
+    { 22, NullKnobsUI::kSelect, "ROOT", 1, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 
@@ -43,6 +47,8 @@ static const SliderInfo* uiSliders()
     s[14].options = nullorgan::kVibShort;
     s[16].options = nullorgan::kRotShort;
     s[20].options = nullorgan::kVoiceShort;
+    s[21].options = nulltuning::kTuningShort;
+    s[23].options = nullorgan::kMpeShort;
     return s;
 }
 

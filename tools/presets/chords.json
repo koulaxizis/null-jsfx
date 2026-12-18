@@ -16,5 +16,6 @@
   ["Spanish Cadence", {"Mode": "Progression", "Progression": "i-VII-VI-V", "Key": "A", "Strum": 40, "Strum Direction": "Down"}],
   ["Generative Major Loop", {"Generate": "On", "Generate Seed": 7, "Generate Mood": "Major", "Auto Advance": "Every 4 Beats"}],
   ["Generative Minor Eight", {"Generate": "On", "Generate Seed": 42, "Generate Length": "8 Chords", "Generate Mood": "Minor", "Auto Advance": "Every 4 Beats", "Chord Type": "7th"}],
-  ["Generative Fast Changes", {"Generate": "On", "Generate Seed": 123, "Auto Advance": "Every 2 Beats", "Voicing": "Open"}]
+  ["Generative Fast Changes", {"Generate": "On", "Generate Seed": 123, "Auto Advance": "Every 2 Beats", "Voicing": "Open"}],
+  ["D Hijaz Chords", {"Key": "D", "Dromos": "Hijaz"}]
 ]

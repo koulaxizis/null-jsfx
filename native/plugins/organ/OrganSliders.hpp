@@ -7,8 +7,12 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullorgan {
+
+static const char* const kMpeOptions[] = { "Off", "On" };
+static const char* const kMpeShort[] = { "OFF", "ON" };
 
 static const char* const kOnOptions[] = { "Off", "On" };
 static const char* const kOnShort[] = { "OFF", "ON" };
@@ -23,7 +27,7 @@ static const char* const kVibShort[] = { "OFF", "V1", "V2", "V3", "C1", "C2", "C
 static const char* const kRotOptions[] = { "Off", "Slow", "Fast", "Stop" };
 static const char* const kRotShort[] = { "OFF", "SLOW", "FAST", "STOP" };
 
-// slider1..slider21 of organ.jsfx, in order
+// slider1..slider25 of organ.jsfx, in order
 static const char* const kVoiceOptions[] = { "Tonewheel", "Pipe" };
 static const char* const kVoiceShort[] = { "TONEWHEEL", "PIPE" };
 
@@ -49,6 +53,11 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Horn/Drum Balance", "horn_drum_balance", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "Voice", "voice", 0.0f, 1.0f, 0.0f, "", 1.0f, kVoiceOptions },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
+    // 4.5: MPE (beta), off by default as before
+    { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
+    { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

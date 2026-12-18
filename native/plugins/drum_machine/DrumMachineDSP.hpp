@@ -138,7 +138,7 @@ public:
         defaultUser(fUser);
         defaultSong(fSong);
         for (int k = 1; k <= kNumFactory; ++k)
-            factory(k, fFactory[k - 1]);
+            factory(k, fFactory[k - 1], fFactory[k - 1] + kPatternSize);
         for (int i = 0; i < kNumSliders; ++i)
             fSl[i] = 0;
     }
@@ -605,11 +605,16 @@ private:
             const int p = int(fSong[songK]);
             fPb = p <= 1 ? fUser : fFactory[p - 2];
         }
+        // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
+        const bool fact = fPb != fUser && fPb != fGen;
+        const double* po = fact ? fPb + kPatternSize : nullptr;
         for (int t = 0; t < kTracks; ++t)
         {
-            const double len = std::max(1.0, fPb[kTracks * kSteps + t]);
+            double len = std::max(1.0, fPb[kTracks * kSteps + t]);
+            if (!fact)
+                len = std::min(16.0, len);
             const double i = s - std::floor(s / len) * len;
-            double v = fPb[t * kSteps + int(i)];
+            double v = i < kSteps ? fPb[t * kSteps + int(i)] : po[t * kSteps + int(i) - kSteps];
             // Probability: an unaccented step plays when the draw is below it
             if (v > 0 && fProb < 1 && v != 2 && v != 5)
             {
@@ -648,7 +653,7 @@ private:
     double fSr = 48000;
     double fSl[kNumSliders];
     double fUser[kPatternSize];
-    double fFactory[kNumFactory][kPatternSize];
+    double fFactory[kNumFactory][kFactorySize];
 
     double fGen[kPatternSize] = {}; // the generated pattern
     double fSong[kSongSize];

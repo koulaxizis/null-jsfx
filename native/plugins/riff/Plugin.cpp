@@ -82,7 +82,8 @@ private:
     {
         nullriff::Params p;
         p.key = iv(0);
-        p.scale = iv(1);
+        // Dromos, when not Off, stands in for Scale (as riff.jsfx)
+        p.scale = value(16) >= 0.5f ? 11 + iv(16) : iv(1);
         p.seed = iv(2);
         p.dens = double(iv(3)) / 100.0;
         p.steps = iv(4);

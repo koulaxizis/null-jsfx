@@ -7,6 +7,7 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullkeys {
 
@@ -17,7 +18,7 @@ static const char* const kTremShort[] = { "MONO", "STEREO" };
 static const char* const kMpeOptions[] = { "Off", "On" };
 static const char* const kMpeShort[] = { "OFF", "ON" };
 
-// slider1..slider12 of keys.jsfx, in order
+// slider1..slider14 of keys.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Model", "model", 0.0f, 8.0f, 0.0f, "", 1.0f, kModelOptions },
     { "Tone", "tone", 0.0f, 100.0f, 50.0f, "%", 1.0f },
@@ -33,6 +34,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
     { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

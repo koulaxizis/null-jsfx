@@ -20,6 +20,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullsmp {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
@@ -70,6 +72,7 @@ public:
     // the JSFX's @init: the voices stop, the built-in sound is made at this rate
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         for (Voice& v : fV)
             v = Voice();
@@ -110,6 +113,7 @@ public:
     // slider2..slider21 (the JSFX @slider, without the file)
     void setParams(const double* s)
     {
+        tun.set(s[22], s[23]); // Tuning, Tuning Root (slider24, slider25)
         std::copy(s, s + kNumParams20, fS);
         fChrom = s[0] >= 0.5;
         fRoot = s[1];
@@ -377,7 +381,7 @@ private:
             v.ll = v.lr = 0;
             v.fc = 0;
             v.in = vs < fLe;
-            v.kst = fChrom && fSlN == 0 ? n - fRoot : 0;
+            v.kst = fChrom && fSlN == 0 ? n + tun.semis(n) - fRoot : 0;
             v.end = ve;
             setRate(v);
         }
@@ -562,6 +566,7 @@ private:
     }
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     std::vector<double> fBuiltin, fFile;
     const double* fBuf = nullptr;
     int fNch = 1;

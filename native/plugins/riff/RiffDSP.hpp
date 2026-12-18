@@ -15,7 +15,7 @@
 namespace nullriff {
 
 // scales: size, then the semitones (the Scale slider's order)
-static const int kScales[12][8] = {
+static const int kScales[21][8] = {
     { 7, 0, 2, 4, 5, 7, 9, 11 },  // Major
     { 7, 0, 2, 3, 5, 7, 8, 10 },  // Minor
     { 7, 0, 2, 3, 5, 7, 8, 11 },  // Harmonic Minor
@@ -28,6 +28,16 @@ static const int kScales[12][8] = {
     { 5, 0, 2, 4, 7, 9, 0, 0 },   // Major Pentatonic
     { 5, 0, 3, 5, 7, 10, 0, 0 },  // Minor Pentatonic
     { 6, 0, 3, 5, 6, 7, 10, 0 },  // Blues
+    // the Greek dromoi (4.5), tempered: Dromos, when not Off, stands in for Scale
+    { 7, 0, 1, 3, 5, 7, 8, 10 },  // Usak
+    { 7, 0, 1, 4, 5, 7, 8, 10 },  // Hijaz
+    { 7, 0, 1, 4, 5, 7, 8, 11 },  // Hijazkiar
+    { 7, 0, 2, 3, 4, 7, 8, 10 },  // Sabah
+    { 7, 0, 2, 4, 5, 7, 9, 10 },  // Rast
+    { 7, 0, 2, 3, 6, 7, 9, 10 },  // Nikriz
+    { 7, 0, 1, 4, 6, 7, 8, 11 },  // Pireotikos
+    { 7, 0, 1, 3, 5, 7, 9, 10 },  // Kiourdi
+    { 7, 0, 2, 3, 6, 7, 8, 11 },  // Niavent
 };
 
 static constexpr int kMaxSteps = 32;

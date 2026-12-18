@@ -15,8 +15,9 @@ static const char* const kKeyOptions[] = { "C", "C#", "D", "D#", "E", "F", "F#",
 static const char* const kScaleOptions[] = { "MAJOR", "MINOR", "DORIAN", "MIXOLYD", "HARM MIN", "PENT MAJ", "PENT MIN" };
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kVoicesOptions[] = { "2", "3", "4" };
+static const char* const kDromosOptions[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
 
-// slider1..slider18 of harmonizer.jsfx, in order
+// slider1..slider19 of harmonizer.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Voice 1 Interval", "interval1", -12.0f, 12.0f, 4.0f, "st", 1.0f },
     { "Voice 2 Interval", "interval2", -12.0f, 12.0f, 7.0f, "st", 1.0f },
@@ -36,6 +37,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Voice 3 Level", "level3", -48.0f, 0.0f, -6.0f, "dB", 0.5f },
     { "Voice 4 Level", "level4", -48.0f, 0.0f, -6.0f, "dB", 0.5f },
     { "Sustain Pedal", "sustain", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },
+    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 

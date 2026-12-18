@@ -8,14 +8,17 @@
 
 #include "NullSliders.hpp"
 
+#include <cmath>
+
 namespace nullpitchcorrection {
 
 static const char* const kKeyOptions[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 static const char* const kScaleOptions[] = { "CHROM", "MAJOR", "MINOR", "HARM MIN", "PENTA MAJ",
                                              "PENTA MIN", "BLUES", "DORIAN", "MIXOLYD" };
 static const char* const kTargetOptions[] = { "SCALE", "MIDI" };
+static const char* const kDromosOptions[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
 
-// slider1..slider10 of pitch_correction.jsfx, in order
+// slider1..slider11 of pitch_correction.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Key", "key", 0.0f, 11.0f, 0.0f, "", 1.0f, kKeyOptions },
     { "Scale", "scale", 0.0f, 8.0f, 0.0f, "", 1.0f, kScaleOptions },
@@ -27,10 +30,20 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Target", "target", 0.0f, 1.0f, 0.0f, "", 1.0f, kTargetOptions },
     { "Vibrato Rate", "vibrato_rate", 0.0f, 10.0f, 5.0f, "Hz", 0.1f },
     { "Vibrato Depth", "vibrato_depth", 0.0f, 100.0f, 0.0f, "ct", 1.0f },
+    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // pitch classes of each Scale above the Key, bit n = n semitones (the JSFX's smask)
-static constexpr int kScaleMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717 };
+// then the nine dromoi (4.5): Dromos, when not Off, stands in for Scale as index 8 + Dromos
+static constexpr int kScaleMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717,
+                                       1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509 };
+
+// the scale index setParams takes: Scale (0..8), or 8 + Dromos (9..17) when Dromos is not Off
+inline int scaleIndex(double scale, double dromos)
+{
+    const int d = int(std::floor(dromos + 0.5));
+    return d >= 1 ? 8 + d : int(std::lround(scale));
+}
 
 } // namespace nullpitchcorrection

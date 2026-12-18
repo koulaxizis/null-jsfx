@@ -80,7 +80,8 @@ private:
         nullchords::Params p;
         p.mode = int(std::lround(value(0)));
         p.key = int(std::lround(value(1)));
-        p.scale = int(std::lround(value(2)));
+        // Dromos, when not Off, stands in for Scale (as chords.jsfx)
+        p.scale = value(16) >= 0.5f ? 8 + int(std::lround(value(16))) : int(std::lround(value(2)));
         p.type = int(std::lround(value(3)));
         p.inv = int(std::lround(value(4)));
         p.voicing = int(std::lround(value(5)));

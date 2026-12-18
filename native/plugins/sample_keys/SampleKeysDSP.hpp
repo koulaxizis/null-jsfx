@@ -24,6 +24,7 @@
 #pragma once
 
 #include "../drum_kit/DrumKitDSP.hpp"
+#include "NullTuning.hpp"
 
 namespace nullsk {
 
@@ -63,11 +64,15 @@ public:
         // release coefficient, loop mode, off_by, the pan matrix
         double stg = 0, cnt = 0, ai = 0, hn = 0, dc = 0, sl = 0, rc = 0, lm = 0, ob = 0;
         double pll = 1, plr = 0, prl = 0, prr = 1;
+        // MPE (4.5): channel, smoothed pressure
+        int ch = 0;
+        double pr = 0;
     };
 
     // the JSFX's @init: every voice stops, the pedal lifts
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         for (Voice& v : fV)
             v = Voice();
@@ -83,6 +88,12 @@ public:
         fRelK = 1;
         fVelK = 1;
         std::fill(fNvel, fNvel + 128, 0.0);
+        std::fill(CHB, CHB + 16, 0.0);
+        std::fill(CHP, CHP + 16, 0.0);
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        kCh = 0; mpeWas = false; rpR = -1; mstR = 2;
+        chfSet();
     }
 
     // a new instrument (or none: k.ok false): the voices stop (with their tail), the round
@@ -124,6 +135,22 @@ public:
     // slider1..slider11 (the JSFX @slider after the instrument; Source and Set File choose the set)
     void setParams(const double* s)
     {
+        tun.set(s[12], s[13]); // Tuning, Tuning Root (slider14, slider15)
+        mpe = s[14] >= 0.5;
+        mpeSm = 1 - std::exp(-1000 / (5 * fSr));
+        // MPE (slider16, slider17) turned on or off starts from neutral channels and the default bend ranges
+        if (mpe != mpeWas)
+        {
+            std::fill(CHB, CHB + 16, 0.0);
+            std::fill(CHP, CHP + 16, 0.0);
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+            mstR = 2;
+        }
+        mpeWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[15];
+        chfSet();
         fVol = std::pow(10.0, s[1] / 20);
         fVsens = s[2] / 100;
         fTransp = std::floor(s[3] + 0.5);
@@ -154,6 +181,7 @@ public:
         fNumEv = std::min<uint32_t>(n, uint32_t(kMaxEvents));
         fEvI = 0;
         fSi = 0;
+        kCh = 0;
         if (previewOff > 0)
             noteOff(double(previewOff - 1));
         if (preview > 0)
@@ -169,7 +197,21 @@ public:
             {
                 const MidiEv& e = fEv[fEvI];
                 const int st = e.st & 0xF0;
-                if (st == 0x90 && e.d2 > 0)
+                const int ch = e.st & 0x0F;
+                kCh = mpe ? ch : 0;
+                if (mpe && (st == 0xE0 || (st == 0xD0 && ch > 0)))
+                {
+                    // MPE: the master channel's bend moves every voice, a member channel's bend
+                    // and pressure its own voices
+                    if (st == 0xE0)
+                    {
+                        CHB[ch] = (double(e.d2) * 128 + double(e.d1) - 8192) / 8192;
+                        chfSet();
+                    }
+                    else
+                        CHP[ch] = double(e.d1) / 127;
+                }
+                else if (st == 0x90 && e.d2 > 0)
                     keyOn(double(e.d1), double(e.d2));
                 else if (st == 0x80 || st == 0x90)
                     noteOff(double(e.d1));
@@ -204,6 +246,11 @@ public:
                         killAll();
                     else if (e.d1 == 123)
                         releaseAll();
+                    else if (mpe)
+                    {
+                        rpn(ch, double(e.d1), double(e.d2));
+                        chfSet();
+                    }
                 }
                 ++fEvI;
             }
@@ -229,6 +276,12 @@ public:
                 xr *= e;
                 xl *= v.gl;
                 xr *= v.gr;
+                if (mpe)
+                {
+                    v.pr += (CHP[v.ch] - v.pr) * mpeSm;
+                    xl *= 1 + v.pr;
+                    xr *= 1 + v.pr;
+                }
                 v.ll = xl;
                 v.lr = xr;
                 o0 += xl;
@@ -238,7 +291,7 @@ public:
                     v.att = std::min(1.0, a + fAttInc);
                 if (v.st == 3)
                     v.env *= fRelC;
-                p += v.rate;
+                p += mpe ? v.rate * CHF[v.ch] : v.rate;
                 // the loop, for as long as the note sounds
                 if (v.le > 0 && p >= v.le)
                     p -= v.le - v.ls;
@@ -335,7 +388,7 @@ private:
     {
         bool hit = false;
         for (Voice& v : fV)
-            if (v.on && v.key == n && v.st == 1)
+            if (v.on && v.key == n && v.st == 1 && (!mpe || v.ch == kCh))
             {
                 v.st = fSus ? 2 : 3;
                 hit = true;
@@ -387,7 +440,7 @@ private:
         const double* zb = fSet.zt + z * kZoneValues;
         // the key struck again: its sounding note is let go
         for (Voice& o : fV)
-            if (o.on && o.key == n)
+            if (o.on && o.key == n && (!mpe || o.ch == kCh))
                 o.st = 3;
         // a free voice, else the oldest
         int b = -1;
@@ -415,7 +468,9 @@ private:
         vb.zs = zb[6];
         vb.ze = zb[6] + zb[7];
         vb.pos = zb[6];
-        vb.rate = std::pow(2.0, (t - zb[2]) / 12 + fFine / 1200) * fBaseR;
+        vb.rate = std::pow(2.0, (t + tun.semis(t) - zb[2]) / 12 + fFine / 1200) * fBaseR;
+        vb.ch = kCh;
+        vb.pr = CHP[kCh];
         vb.gl = g;
         vb.gr = g;
         vb.env = 1;
@@ -501,7 +556,9 @@ private:
         vb.zs = zb[6];
         vb.ze = zb[6] + zb[7];
         vb.pos = zb[6];
-        vb.rate = std::pow(2.0, ((t - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fFine) / 1200) * fBaseR;
+        vb.rate = std::pow(2.0, ((t + tun.semis(t) - zb[2]) * zb[Z_KT] + zb[Z_TUNE] + fFine) / 1200) * fBaseR;
+        vb.ch = kCh;
+        vb.pr = CHP[kCh];
         vb.gl = g;
         vb.gr = g;
         vb.env = 0;
@@ -591,7 +648,7 @@ private:
             return;
         // the key struck again: its sounding note is let go
         for (Voice& o : fV)
-            if (o.on && o.key == n)
+            if (o.on && o.key == n && (!mpe || o.ch == kCh))
                 o.st = 3;
         for (int i = 0; i < cnt; ++i)
             zStart(fZl[i], n, t, v);
@@ -625,6 +682,12 @@ private:
         yr *= e;
         yl *= v.gl;
         yr *= v.gr;
+        if (mpe)
+        {
+            v.pr += (CHP[v.ch] - v.pr) * mpeSm;
+            yl *= 1 + v.pr;
+            yr *= 1 + v.pr;
+        }
         v.ll = yl;
         v.lr = yr;
         o0 += yl;
@@ -662,7 +725,7 @@ private:
         v.env = e;
         // the note starts after its delay
         if (sg > 0)
-            p += v.rate;
+            p += mpe ? v.rate * CHF[v.ch] : v.rate;
         // continuous loops repeat while the voice sounds, sustain loops until the release
         if (v.le > 0 && p >= v.le && (eelEq(v.lm, 2) || v.stg < 4))
             p -= v.le - v.ls;
@@ -672,7 +735,44 @@ private:
             v.on = false;
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0)
+        {
+            if (c == 6)
+            {
+                if (ch > 0)
+                    mpeR = rpR = v;
+                else
+                    mstR = v;
+            }
+            else if (ch > 0)
+                mpeR = rpR = std::floor(mpeR) + v / 100;
+            else
+                mstR = std::floor(mstR) + v / 100;
+        }
+    }
+
+    // MPE: each channel's pitch factor, from the master bend and its own
+    void chfSet()
+    {
+        for (int c = 0; c < 16; ++c)
+            CHF[c] = std::pow(2.0, (mstR * CHB[0] + (c > 0 ? mpeR * CHB[c] : 0)) / 12);
+    }
+
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
+    // MPE (4.5): the channel of the key being played, the channels' bend, pressure and pitch
+    // factor, the RPN chosen on each channel, the member and master bend ranges
+    int kCh = 0;
+    double CHB[16] = {}, CHP[16] = {}, CHF[16] = {}, RPM[16] = {}, RPL[16] = {};
+    bool mpe = false, mpeWas = false;
+    double mpeR = 48, mpeSm = 0, rpR = -1, mstR = 2;
     Kit fSet;
     Voice fV[kVoices];
     double fRrc[kZoneMax] = {};

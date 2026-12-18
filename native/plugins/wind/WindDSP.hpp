@@ -21,6 +21,8 @@
 #include <cstring>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullwind {
 
 static constexpr int kMaxEvents = 512;
@@ -46,11 +48,18 @@ public:
     // @init
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         fDL = int(std::ceil(sr * 0.06)) + 16;
         fA.assign(size_t(fDL), 0.0);
         fB.assign(size_t(fDL), 0.0);
         std::memset(fKH, 0, sizeof(fKH));
+        std::fill(KC, KC + 128, 0);
+        std::fill(CHB, CHB + 16, 0.0);
+        std::fill(CHP, CHP + 16, 0.0);
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        wCh = 0; mpeWas = false; rpR = -1; mstR = 2;
         fSeed = 12345.0;
         fHeld = 0.0; fKorder = 0.0; fSus = false; fGate = false;
         fNcur = -1.0; fNtgt = 60.0; fLev = 0.0; fEnv = 0.0; fBr = 0.0;
@@ -65,6 +74,22 @@ public:
     // @slider (values as the JSFX sliders hold them)
     void setParams(const double* v)
     {
+        tun.set(v[12], v[13]);
+        mpe = v[14] >= 0.5;
+        mpeSm = 1 - std::exp(-1000 / (5 * fSr));
+        // MPE turned on or off starts from neutral channels and the default bend ranges
+        if (mpe != mpeWas)
+        {
+            std::fill(CHB, CHB + 16, 0.0);
+            std::fill(CHP, CHP + 16, 0.0);
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+            mstR = 2;
+            fBendv = 0.0;
+        }
+        mpeWas = mpe;
+        mpeR = rpR >= 0 ? rpR : v[15];
         fModel = int(std::max(0.0, std::min(3.0, std::floor(v[0] + 0.5))));
         fSrc = int(std::max(0.0, std::min(4.0, std::floor(v[1] + 0.5))));
         fAmt = v[2] / 100.0;
@@ -156,12 +181,14 @@ private:
         return n;
     }
 
-    void keyOn(int n, double v)
+    void keyOn(int n, double v, int ch)
     {
+        KC[n] = wCh = mpe ? ch : 0;
         fKorder += 1.0;
         fKH[n] = fKorder;
         fHeld += 1.0;
         fNtgt = fold(n);
+        fNtgt += tun.semis(fNtgt);
         if (fSrc == 0)
             fLev = v;
         if (!fGate || fNcur < 0.0)
@@ -172,9 +199,9 @@ private:
         fGate = true;
     }
 
-    void keyOff(int n)
+    void keyOff(int n, int ch)
     {
-        if (fKH[n] > 0.0)
+        if (fKH[n] > 0.0 && (!mpe || KC[n] == ch))
         {
             fKH[n] = 0.0;
             fHeld -= 1.0;
@@ -188,7 +215,11 @@ private:
                 best = i;
             }
         if (best >= 0)
+        {
             fNtgt = fold(best);
+            fNtgt += tun.semis(fNtgt);
+            wCh = KC[best];
+        }
         else if (!fSus)
             fGate = false;
     }
@@ -201,14 +232,46 @@ private:
         fGate = false;
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0)
+        {
+            if (c == 6)
+            {
+                if (ch > 0)
+                    mpeR = rpR = v;
+                else
+                    mstR = v;
+            }
+            else if (ch > 0)
+                mpeR = rpR = std::floor(mpeR) + v / 100;
+            else
+                mstR = std::floor(mstR) + v / 100;
+        }
+    }
+
     void midiEv(double st, double d1, double d2)
     {
         const int t = int(st) & 0xF0;
         const int n = int(d1) & 127;
-        if (t == 0x90 && d2 > 0.0)
-            keyOn(n, d2 / 127.0);
+        const int ch = int(st) & 0x0F;
+        if (mpe && (t == 0xE0 || (t == 0xD0 && ch > 0)))
+        {
+            // MPE: the master channel's bend moves every voice, a member channel's its own
+            if (t == 0xE0)
+                CHB[ch] = (d2 * 128 + d1 - 8192) / 8192;
+            else
+                CHP[ch] = d1 / 127;
+        }
+        else if (t == 0x90 && d2 > 0.0)
+            keyOn(n, d2 / 127.0, ch);
         else if (t == 0x80 || t == 0x90)
-            keyOff(n);
+            keyOff(n, ch);
         else if (t == 0xE0)
             fBendv = (d2 * 128.0 + (d1 - 8192.0)) / 8192.0;
         else if (t == 0xD0)
@@ -239,6 +302,8 @@ private:
             }
             else if (d1 == 123.0 || d1 == 120.0)
                 allOff();
+            else if (mpe)
+                rpn(ch, d1, d2);
         }
     }
 
@@ -251,6 +316,9 @@ private:
         }
         fSi += 1.0;
 
+        // MPE: the pressure of the sounding key's channel is the Aftertouch breath
+        if (mpe && wCh > 0)
+            fAt = CHP[wCh];
         if (fSrc > 0)
         {
             const double ct = fSrc == 1 ? fCc1 : fSrc == 2 ? fCc2 : fSrc == 3 ? fAt : fCc11;
@@ -272,7 +340,9 @@ private:
         if (fNcur >= 0.0)
         {
             fNcur += (fNtgt - fNcur) * fKg;
-            const double np = fNcur + 2.0 * fBendv;
+            // (with MPE a bend stays within an octave of the model's range, where the bore still plays)
+            const double np = mpe ? std::max(double(fNlo - 12), std::min(double(fNhi + 12), fNcur + mstR * CHB[0] + (wCh > 0 ? mpeR * CHB[wCh] : 0)))
+                                  : fNcur + 2.0 * fBendv;
             const double f = 440.0 * std::pow(2.0, (np - 69.0) / 12.0);
             fNz1 = fNz;
             fNz = noise() * fNf;
@@ -374,9 +444,17 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     int fDL = 2896;
     std::vector<double> fA, fB;
     double fKH[128] = {};
+
+    // MPE (4.5): the channel of each key held and of the sounding key, the channels' bend and
+    // pressure, the RPN chosen on each channel, the member and master bend ranges
+    int KC[128] = {}, wCh = 0;
+    double CHB[16] = {}, CHP[16] = {}, RPM[16] = {}, RPL[16] = {};
+    bool mpe = false, mpeWas = false;
+    double mpeR = 48, mpeSm = 0, rpR = -1, mstR = 2;
     double fSeed = 12345.0, fHeld = 0.0, fKorder = 0.0;
     bool fSus = false, fGate = false;
     double fNcur = -1.0, fNtgt = 60.0, fLev = 0.0, fEnv = 0.0, fBr = 0.0;

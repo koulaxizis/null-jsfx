@@ -18,10 +18,12 @@
 #include <cstdint>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullkeys {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 14;
+static constexpr int kNumSliders = 16;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 16;
 static constexpr int kNumModels = 9;
@@ -50,6 +52,7 @@ class Keys {
 public:
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         reset();
     }
@@ -79,6 +82,9 @@ public:
         std::fill(CHP, CHP + 16, 0.0);
         std::fill(KCH, KCH + 128, 0.0);
         curCh = 0; mpeWas = false;
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        rpR = -1; rpWas = false;
         seed = 31337; nzf = 0;
         trPh = 0; chPh = 0;
         cbSize = int(std::ceil(fSr * 0.025)) + 4;
@@ -86,10 +92,11 @@ public:
         cbW = 0;
     }
 
-    // @slider, from the 14 slider values in order
+    // @slider, from the 16 slider values in order
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[15], s[16]);
         const double sr = fSr;
         model = std::max(0.0, std::min(8.0, std::floor(s[1] + 0.5)));
         mb = kModels[int(model)];
@@ -115,7 +122,15 @@ public:
         chD = 0.0025 * sr;
         vol = std::pow(10.0, s[12] / 20);
         mpe = s[13] >= 0.5;
-        mpeR = s[14];
+        // RPN 0: MPE turned on or off goes back to MPE Bend Range
+        if (mpe != rpWas)
+        {
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+        }
+        rpWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[14];
         mpeSm = 1 - std::exp(-1000 / (5 * sr));
         // MPE turned on starts from neutral channels
         if (mpe && !mpeWas)
@@ -183,7 +198,7 @@ private:
         vRel[v] = 1;
         age += 1;
         vAge[v] = age;
-        const double f = 440 * std::pow(2.0, (n - 69) / 12);
+        const double f = 440 * std::pow(2.0, (n + tun.semis(n) - 69) / 12);
         const double oc = (n - 60) / 12;
         const double kdec = std::pow(mKt, oc);
         const double vn = vel / 127;
@@ -314,6 +329,21 @@ private:
                 vGate[v] = 0;
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets a member channel's bend range in
+    // semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 && ch > 0)
+        {
+            rpR = c == 6 ? v : std::floor(mpeR) + v / 100;
+            mpeR = rpR;
+        }
+    }
+
     void allOff()
     {
         std::fill(KD, KD + 128, 0.0);
@@ -349,6 +379,8 @@ private:
             }
             else if (d1 == 123 || d1 == 120)
                 allOff();
+            else if (mpe)
+                rpn(curCh, d1, d2);
         }
     }
 
@@ -523,6 +555,7 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double vNote[NV] = {}, vGate[NV] = {}, vEnv[NV] = {}, vPend[NV] = {}, vPvel[NV] = {}, vAge[NV] = {};
     double vPc[NV] = {}, vDc[NV] = {}, vPm[NV] = {}, vDm[NV] = {}, vIx[NV] = {}, vIxc[NV] = {};
     double vA1[NV] = {}, vA1c[NV] = {}, vA2[NV] = {}, vA2c[NV] = {}, vNz[NV] = {}, vGl[NV] = {}, vGr[NV] = {}, vRel[NV] = {};
@@ -531,6 +564,9 @@ private:
     // MPE: v_ch, v_pp, v_bw, p_w, CHB, CHP, KCH, cur_ch
     double vCh[NV] = {}, vPp[NV] = {}, vBw[NV] = {}, pW[NV * 3] = {}, CHB[16] = {}, CHP[16] = {}, KCH[128] = {}, curCh = 0;
     bool mpe = false, mpeWas = false;
+    // RPN 0 (4.5): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    double RPM[16] = {}, RPL[16] = {}, rpR = -1;
+    bool rpWas = false;
     double mpeR = 48, mpeSm = 0;
     bool sus = false, trSt = true;
     double age = 0, seed = 31337, nzf = 0, chPh = 0;

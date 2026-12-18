@@ -7,6 +7,7 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullsynth {
 
@@ -33,7 +34,7 @@ static const char* const kDelayTimeShort[] = { "1/16", "1/8T", "1/8", "1/8D", "1
 static const char* const kMpeOptions[] = { "Off", "On" };
 static const char* const kMpeShort[] = { "OFF", "ON" };
 
-// slider1..slider45 of synth.jsfx, in order
+// slider1..slider47 of synth.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Engine", "engine", 0.0f, 1.0f, 0.0f, "", 1.0f, kEngineOptions },
     { "Osc 1 Wave", "osc_1_wave", 0.0f, 3.0f, 0.0f, "", 1.0f, kOsc1WaveOptions },
@@ -82,6 +83,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
     { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

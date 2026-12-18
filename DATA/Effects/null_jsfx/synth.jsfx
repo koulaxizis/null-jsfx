@@ -52,6 +52,8 @@ slider45:0<-24,12,0.1>Volume (dB)
 slider46:0<0,1,1{Off,On}>MPE
 slider47:48<0,96,1>MPE Bend Range (st)
 slider48:/null_jsfx_wavetables:none:Wavetable File
+slider49:0<0,18,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>Tuning
+slider50:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
 
 in_pin:none
 out_pin:Left
@@ -79,12 +81,103 @@ out_pin:Right
   // +6 dB) and CC74 timbre (64 neutral, the cutoff +-2 octaves) belong to the note on that
   // channel, and a note-off ends only the note of its own channel.
   //
+  // RPN 0 (4.5, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
+  // channel set the members' bend range (in place of MPE Bend Range, until MPE is turned off);
+  // the RPN chosen on each channel (MSB, LSB) is kept at 3248.. (16 each).
   // Memory: 1000.. the MIDI queue of the block, 2100.. unison tuning and pans, 2200.. voice
   // info for the allocator, 3000.. held keys (mono), 3200.. MPE channel bend, pressure and
   // timbre (16 each), 3300.. the channel of each key, 2500.. per-voice phases and filter
   // states, 30000/33000 FFT work, 100000.. the tables (8 tables x 8 frames x 8 octave
   // levels x 1024, then the user table), 40000.. the user table's FFT, 700000.. the chorus,
   // delay and reverb lines, then the Wavetable File.
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  // User 1-8: Data/null_jsfx_tuning/user-01.txt ... user-08.txt, a Scala scale (.scl text) of 12
+  // notes: lines starting with ! are comments, then a description, the number of notes and one
+  // pitch per line (cents with a dot, or a ratio such as 9/8 or 2); the 12th is the octave. Key k
+  // moves by its pitch minus 100 k cents. A file missing or not of 12 notes plays Equal. Read
+  // each time tun_set chooses the slot.
+  // tun_num(): the number at the start of #tun_ln (after spaces): tun_x its value, tun_dot 1 with
+  // a dot, tun_den the denominator after / (0 none); 0 when there is none
+  function tun_num() local(i, n, c, sg, d, fi, fk)
+  (
+    i = 0; n = strlen(#tun_ln);
+    c = n > 0 ? str_getchar(#tun_ln, 0) : 0;
+    while (i < n && (c == 32 || c == 9)) ( i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    sg = 1;
+    c == 45 ? ( sg = -1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    tun_x = 0; tun_dot = 0; tun_den = 0; d = 0;
+    while (i < n && c >= 48 && c <= 57) ( tun_x = tun_x * 10 + c - 48; d += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    c == 46 ? (
+      tun_dot = 1; fi = 0; fk = 0; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( fi = fi * 10 + c - 48; fk += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+      tun_x += fi / 10 ^ fk;
+    ) : c == 47 && d > 0 ? (
+      i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( tun_den = tun_den * 10 + c - 48; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    );
+    tun_x *= sg;
+    d > 0 || tun_dot;
+  );
+  // tun_user(k): user slot k (1-8) into tc0..tc11, Equal unless its file is a good 12-note scale
+  function tun_user(k) local(h, st, cnt, j, ok, v, w)
+  (
+    tc0 = tc1 = tc2 = tc3 = tc4 = tc5 = tc6 = tc7 = tc8 = tc9 = tc10 = tc11 = 0;
+    sprintf(#tun_fn, "null_jsfx_tuning/user-%02d.txt", k);
+    h = file_open(#tun_fn);
+    h >= 0 ? (
+      st = 0; cnt = 0; j = 0; ok = 1; w = 0;
+      while (w < 1000 && j < 12 && file_string(h, #tun_ln) > 0) (
+        w += 1;
+        str_getchar(#tun_ln, 0) != 33 ? (
+          st == 0 ? st = 1 : st == 1 ? (
+            tun_num() ? cnt = tun_x : ok = 0;
+            st = 2;
+          ) : (
+            tun_num() && (tun_dot || (tun_x > 0 && tun_den >= 0)) ? (
+              v = tun_dot ? tun_x : 1200 * log(tun_x / (tun_den > 0 ? tun_den : 1)) / log(2);
+              v -= 100 * (j + 1);
+              j == 0 ? tun_u1 = v : j == 1 ? tun_u2 = v : j == 2 ? tun_u3 = v : j == 3 ? tun_u4 = v :
+              j == 4 ? tun_u5 = v : j == 5 ? tun_u6 = v : j == 6 ? tun_u7 = v : j == 7 ? tun_u8 = v :
+              j == 8 ? tun_u9 = v : j == 9 ? tun_u10 = v : j == 10 ? tun_u11 = v;
+            ) : ok = 0;
+            j += 1;
+          );
+        );
+      );
+      file_close(h);
+      ok && cnt == 12 && j == 12 ? (
+        tc1 = tun_u1; tc2 = tun_u2; tc3 = tun_u3; tc4 = tun_u4; tc5 = tun_u5; tc6 = tun_u6;
+        tc7 = tun_u7; tc8 = tun_u8; tc9 = tun_u9; tc10 = tun_u10; tc11 = tun_u11;
+      );
+    );
+  );
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    t < 8.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; ) :  // Maqam Sikah
+    t < 9.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Shur
+    t < 10.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = -60; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Segah
+    tun_user(floor(t + 0.5) - 10);  // User 1-8
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 8;
@@ -93,6 +186,9 @@ out_pin:Right
   VI = 2200;
   KEYS = 3000;
   CHB = 3200; CHP = 3216; CHT = 3232; KCH = 3300;
+  RPM = 3248; RPL = 3264;
+  memset(RPM, 127, 32);
+  rp_was = 0; rp_r = -1;
   VM = 2500;
   WS = 30000; WB = 33000;
   WT = 100000;
@@ -280,7 +376,7 @@ out_pin:Right
     );
     this.note = n;
     this.ch = mpe ? KCH[n] : 0; this.pp = CHP[this.ch]; this.tt = CHT[this.ch];
-    this.pt = n + oct;
+    this.pt = n + oct + tun_s(n);
     this.pc = glide_from >= 0 && glide_on ? glide_from : this.pt;
     this.vg = 1 - vs + vs * v;
     this.gate = 1; this.sus = 0;
@@ -292,7 +388,7 @@ out_pin:Right
   (
     this.note = n;
     this.ch = mpe ? KCH[n] : 0;
-    this.pt = n + oct;
+    this.pt = n + oct + tun_s(n);
     !glide || !glide_on ? this.pc = this.pt;
   );
   function vrelease() ( this.st > 0 ? ( this.st = 4; this.fs = 4; ); this.gate = 0; this.sus = 0; );
@@ -422,6 +518,17 @@ out_pin:Right
     v0.vrelease(); v1.vrelease(); v2.vrelease(); v3.vrelease(); v4.vrelease(); v5.vrelease(); v6.vrelease(); v7.vrelease();
   );
 
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets a member channel's bend
+  // range in semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 && ch > 0 ? (
+      rp_r = c == 6 ? v : floor(mpe_r) + v / 100;
+      mpe_r = rp_r;
+    );
+  );
   function midi_in(st, d1, d2) local(c)
   (
     c = st & 0xF0;
@@ -440,7 +547,8 @@ out_pin:Right
         !sus_on ? ( v0.vpedal(); v1.vpedal(); v2.vpedal(); v3.vpedal(); v4.vpedal(); v5.vpedal(); v6.vpedal(); v7.vpedal(); );
       ) :
       d1 == 1 ? mwheel = d2 / 127 :
-      d1 == 120 || d1 == 123 ? all_off();
+      d1 == 120 || d1 == 123 ? all_off() :
+      mpe ? rpn(cur_ch, d1, d2);
     ) :
     c == 0xE0 ? bend = (d2 * 128 + d1 - 8192) / 8192;
   );
@@ -545,6 +653,7 @@ out_pin:Right
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
+  tun_set(slider49, slider50);
   engine = slider1 >= 0.5;
   w1 = floor(slider2 + 0.5);
   w2 = floor(slider3 + 0.5);
@@ -610,7 +719,10 @@ out_pin:Right
   oct = 12 * floor(slider44 + 0.5);
   vol = 10 ^ (slider45 / 20);
   mpe = slider46 >= 0.5;
-  mpe_r = slider47;
+  // RPN 0: MPE turned on or off goes back to MPE Bend Range
+  mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
+  rp_was = mpe;
+  mpe_r = rp_r >= 0 ? rp_r : slider47;
   mpe_sm = 1 - exp(-1000 / (5 * srate));
   // MPE turned on starts from neutral channels
   mpe && !mpe_was ? memset(CHB, 0, 48);

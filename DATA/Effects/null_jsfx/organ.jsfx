@@ -25,6 +25,10 @@ slider18:100<10,400,1>Acceleration (%)
 slider19:50<0,100,1>Horn/Drum Balance (%)
 slider20:0<-24,12,0.1>Volume (dB)
 slider21:0<0,1,1{Tonewheel,Pipe}>Voice
+slider22:0<0,18,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>Tuning
+slider23:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
+slider24:0<0,1,1{Off,On}>MPE
+slider25:48<0,96,1>MPE Bend Range (st)
 
 in_pin:none
 out_pin:Left
@@ -45,6 +49,13 @@ out_pin:Right
   // of NULL Rotary Speaker (horn and drum at 800 Hz, Doppler, tremolo, two microphones; Slow,
   // Fast and Stop with inertia scaled by Acceleration; Off bypasses it). Expression: CC 11.
   // The mod wheel (CC 1) from 64 up switches Slow to Fast, Fast to Slow and Stop to Fast.
+  // MPE (On, 4.5, beta; Off: no pitch bend, as before): channel 1 is the master channel, its
+  // pitch bend (+-2 semitones) moves every voice; on channels 2-16 the pitch bend (MPE Bend
+  // Range) and channel pressure (up to +6 dB, 5 ms) belong to the voices of that channel, and a
+  // note-off ends only its own channel's voice. A bend never takes a voice's highest harmonic
+  // past 0.45 x srate. RPN 0 (CC 101/100 = 0, then CC 6 semitones and CC 38 cents) sets the bend
+  // range: on a member channel the members' (in place of MPE Bend Range, until MPE is turned
+  // off), on channel 1 the master's.
   // Voice Pipe (appended in 2.8, Tonewheel = as before) makes it a pipe organ: the drawbars
   // are the stops (Bourdon 16' to Sifflet 1'), each one a pipe rank with its 2nd and 3rd
   // harmonic (-12 and -18 dB, up to the 16th harmonic of the 16'), nothing folds back but
@@ -53,14 +64,105 @@ out_pin:Right
   //
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. per-voice values, 2400.. the
   // drawbar harmonic of each voice, 2600.. the harmonics of a voice, 2640.. keys down,
-  // 3000.. the vibrato delay, 6000.. the rotary delays, 100000.. the pipe harmonics of each
-  // voice (17 per voice).
+  // 2256.. MPE per voice (channel, smoothed pressure), 2288.. MPE channel bend and pressure
+  // (16 each), 2320.. the RPN chosen on each channel (MSB, LSB), 2352.. the channel of a voice's
+  // waiting note, 3000.. the vibrato delay, 6000.. the rotary delays, 100000.. the pipe harmonics
+  // of each voice (17 per voice).
+  // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  // User 1-8: Data/null_jsfx_tuning/user-01.txt ... user-08.txt, a Scala scale (.scl text) of 12
+  // notes: lines starting with ! are comments, then a description, the number of notes and one
+  // pitch per line (cents with a dot, or a ratio such as 9/8 or 2); the 12th is the octave. Key k
+  // moves by its pitch minus 100 k cents. A file missing or not of 12 notes plays Equal. Read
+  // each time tun_set chooses the slot.
+  // tun_num(): the number at the start of #tun_ln (after spaces): tun_x its value, tun_dot 1 with
+  // a dot, tun_den the denominator after / (0 none); 0 when there is none
+  function tun_num() local(i, n, c, sg, d, fi, fk)
+  (
+    i = 0; n = strlen(#tun_ln);
+    c = n > 0 ? str_getchar(#tun_ln, 0) : 0;
+    while (i < n && (c == 32 || c == 9)) ( i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    sg = 1;
+    c == 45 ? ( sg = -1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    tun_x = 0; tun_dot = 0; tun_den = 0; d = 0;
+    while (i < n && c >= 48 && c <= 57) ( tun_x = tun_x * 10 + c - 48; d += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    c == 46 ? (
+      tun_dot = 1; fi = 0; fk = 0; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( fi = fi * 10 + c - 48; fk += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+      tun_x += fi / 10 ^ fk;
+    ) : c == 47 && d > 0 ? (
+      i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( tun_den = tun_den * 10 + c - 48; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    );
+    tun_x *= sg;
+    d > 0 || tun_dot;
+  );
+  // tun_user(k): user slot k (1-8) into tc0..tc11, Equal unless its file is a good 12-note scale
+  function tun_user(k) local(h, st, cnt, j, ok, v, w)
+  (
+    tc0 = tc1 = tc2 = tc3 = tc4 = tc5 = tc6 = tc7 = tc8 = tc9 = tc10 = tc11 = 0;
+    sprintf(#tun_fn, "null_jsfx_tuning/user-%02d.txt", k);
+    h = file_open(#tun_fn);
+    h >= 0 ? (
+      st = 0; cnt = 0; j = 0; ok = 1; w = 0;
+      while (w < 1000 && j < 12 && file_string(h, #tun_ln) > 0) (
+        w += 1;
+        str_getchar(#tun_ln, 0) != 33 ? (
+          st == 0 ? st = 1 : st == 1 ? (
+            tun_num() ? cnt = tun_x : ok = 0;
+            st = 2;
+          ) : (
+            tun_num() && (tun_dot || (tun_x > 0 && tun_den >= 0)) ? (
+              v = tun_dot ? tun_x : 1200 * log(tun_x / (tun_den > 0 ? tun_den : 1)) / log(2);
+              v -= 100 * (j + 1);
+              j == 0 ? tun_u1 = v : j == 1 ? tun_u2 = v : j == 2 ? tun_u3 = v : j == 3 ? tun_u4 = v :
+              j == 4 ? tun_u5 = v : j == 5 ? tun_u6 = v : j == 6 ? tun_u7 = v : j == 7 ? tun_u8 = v :
+              j == 8 ? tun_u9 = v : j == 9 ? tun_u10 = v : j == 10 ? tun_u11 = v;
+            ) : ok = 0;
+            j += 1;
+          );
+        );
+      );
+      file_close(h);
+      ok && cnt == 12 && j == 12 ? (
+        tc1 = tun_u1; tc2 = tun_u2; tc3 = tun_u3; tc4 = tun_u4; tc5 = tun_u5; tc6 = tun_u6;
+        tc7 = tun_u7; tc8 = tun_u8; tc9 = tun_u9; tc10 = tun_u10; tc11 = tun_u11;
+      );
+    );
+  );
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    t < 8.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; ) :  // Maqam Sikah
+    t < 9.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Shur
+    t < 10.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = -60; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Segah
+    tun_user(floor(t + 0.5) - 10);  // User 1-8
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 16;
   MQ = 0;
   VN = 2048; VG = 2064; VE = 2080; VPH = 2096; VDT = 2112; VPE = 2128; VPK = 2144; VCE = 2160;
   VAGE = 2176; VKM = 2192; VPEND = 2208; VKP = 2224; VPP = 2240;
+  VCH = 2256; VPR = 2272; CHB = 2288; CHP = 2304; RPM = 2320; RPL = 2336; VPCH = 2352;
   KE = 2400; H = 2600; HK = 2620; DG = 2630; KD = 2640;
   VB = 3000; RB = 6000; PG = 100000;
   HK[0] = 1; HK[1] = 3; HK[2] = 2; HK[3] = 4; HK[4] = 6; HK[5] = 8; HK[6] = 10; HK[7] = 12; HK[8] = 16;
@@ -77,7 +179,7 @@ out_pin:Right
   // voice v: the harmonic of every drawbar and of the percussion, the highest one it needs
   function vkeys(v) local(f0, d, k, km, b)
   (
-    f0 = 440 * 2 ^ ((VN[v] - 81) / 12);
+    f0 = 440 * 2 ^ ((VN[v] + tun_s(VN[v]) - 81) / 12);
     km = 1;
     d = 0;
     loop(9,
@@ -108,11 +210,12 @@ out_pin:Right
     perc_on && VPK[v] > 0 && k > km ? km = k;
     VKM[v] = km;
   );
-  function v_start(v, n, perc)
+  function v_start(v, n, perc, ch)
   (
+    VCH[v] = ch; VPR[v] = CHP[ch];
     VN[v] = n; VG[v] = 1; VPEND[v] = -1;
     VE[v] = 0; VPH[v] = 0;
-    VDT[v] = 440 * 2 ^ ((n - 81) / 12) / srate;
+    VDT[v] = 440 * 2 ^ ((n + tun_s(n) - 81) / 12) / srate;
     VPK[v] = perc; VPE[v] = 1;
     VCE[v] = 1;
     age += 1;
@@ -120,8 +223,9 @@ out_pin:Right
     vkeys(v);
   );
 
-  function note_on(n) local(v, f, perc, ba)
+  function note_on(n, ch) local(v, f, perc, ba, c)
   (
+    c = mpe ? ch : 0;
     perc = kd_n == 0 ? 1 : 0;
     KD[n] == 0 ? kd_n += 1;
     KD[n] = 1;
@@ -129,7 +233,7 @@ out_pin:Right
     f = -1;
     v = 0;
     loop(NV,
-      f < 0 && ((VPEND[v] < 0 && VN[v] == n) || VPEND[v] == n) ? f = v;
+      f < 0 && ((VPEND[v] < 0 && VN[v] == n && (!mpe || VCH[v] == c)) || (VPEND[v] == n && (!mpe || VPCH[v] == c))) ? f = v;
       v += 1;
     );
     f >= 0 ? (
@@ -153,21 +257,22 @@ out_pin:Right
           v += 1;
         );
       );
-      VN[f] < 0 || VE[f] <= 0 ? v_start(f, n, perc) : (
+      VN[f] < 0 || VE[f] <= 0 ? v_start(f, n, perc, c) : (
         // fade the old note out first
         VG[f] = 0;
         VPEND[f] = n;
         VPP[f] = perc;
+        VPCH[f] = c;
       );
     );
   );
-  function note_off(n) local(v)
+  function note_off(n, ch) local(v)
   (
     KD[n] > 0 ? ( KD[n] = 0; kd_n -= 1; );
     v = 0;
     loop(NV,
-      VPEND[v] < 0 && VN[v] == n && VG[v] > 0 ? ( VG[v] = 0; !pipe ? VCE[v] = 0.5; );
-      VPEND[v] == n ? VPEND[v] = -1;
+      VPEND[v] < 0 && VN[v] == n && VG[v] > 0 && (!mpe || VCH[v] == ch) ? ( VG[v] = 0; !pipe ? VCE[v] = 0.5; );
+      VPEND[v] == n && (!mpe || VPCH[v] == ch) ? VPEND[v] = -1;
       v += 1;
     );
   );
@@ -189,15 +294,36 @@ out_pin:Right
     drum_target = m == 2 ? 5.8 : m == 1 ? 0.7 : 0;
   );
 
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
+  // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 ? (
+      c == 6 ? (
+        ch > 0 ? ( rp_r = v; mpe_r = rp_r; ) : mst_r = v;
+      ) : (
+        ch > 0 ? ( rp_r = floor(mpe_r) + v / 100; mpe_r = rp_r; ) : mst_r = floor(mst_r) + v / 100;
+      );
+    );
+  );
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
-    t == 0x90 && d2 > 0 ? note_on(d1) :
-    t == 0x80 || t == 0x90 ? note_off(d1) :
+    cur_ch = st & 0x0F;
+    mpe && (t == 0xE0 || (t == 0xD0 && cur_ch > 0)) ? (
+      // MPE: the master channel's bend moves every voice, a member channel's bend and pressure
+      // its own voices
+      t == 0xE0 ? CHB[cur_ch] = (d2 * 128 + d1 - 8192) / 8192 : CHP[cur_ch] = d1 / 127;
+    ) :
+    t == 0x90 && d2 > 0 ? note_on(d1, cur_ch) :
+    t == 0x80 || t == 0x90 ? note_off(d1, cur_ch) :
     t == 0xB0 ? (
       d1 == 11 ? ex_t = d2 / 127 :
       d1 == 1 ? ( wheel = d2 >= 64; rot_set(); ) :
-      d1 == 123 || d1 == 120 ? all_off();
+      d1 == 123 || d1 == 120 ? all_off() :
+      mpe ? rpn(cur_ch, d1, d2);
     );
   );
 
@@ -218,6 +344,9 @@ out_pin:Right
   loop(NV, VN[v] = -1; VG[v] = 0; VE[v] = 0; VPEND[v] = -1; v += 1;);
   memset(KD, 0, 128);
   kd_n = 0; age = 0;
+  memset(VCH, 0, 112);
+  memset(RPM, 127, 32);
+  cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
   ex = ex_t = 1; wheel = 0; perc_k = 6; perc_on = 0;
   vb_size = ceil(srate * 0.004) + 4;
   memset(VB, 0, vb_size);
@@ -234,6 +363,13 @@ out_pin:Right
   m_ofs = m_1 = m_2 = m_3 = 0;
 
 @slider
+  tun_set(slider22, slider23);
+  mpe = slider24 >= 0.5;
+  mpe_sm = 1 - exp(-1000 / (5 * srate));
+  // MPE turned on or off starts from neutral channels and the default bend ranges
+  mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; );
+  mpe_was = mpe;
+  mpe_r = rp_r >= 0 ? rp_r : slider25;
   DG[0] = db_gain(slider1); DG[1] = db_gain(slider2); DG[2] = db_gain(slider3);
   DG[3] = db_gain(slider4); DG[4] = db_gain(slider5); DG[5] = db_gain(slider6);
   DG[6] = db_gain(slider7); DG[7] = db_gain(slider8); DG[8] = db_gain(slider9);
@@ -300,7 +436,13 @@ out_pin:Right
   v = 0;
   loop(NV,
     VN[v] >= 0 ? (
-      ph = VPH[v] + VDT[v];
+      dt = VDT[v];
+      mpe ? (
+        // MPE: the master bend and the voice's own, kept below 0.45 x srate
+        dt *= min(2 ^ ((mst_r * CHB[0] + (VCH[v] > 0 ? mpe_r * CHB[VCH[v]] : 0)) / 12), 0.45 / (VDT[v] * VKM[v]));
+        VPR[v] += (CHP[VCH[v]] - VPR[v]) * mpe_sm;
+      );
+      ph = VPH[v] + dt;
       ph -= floor(ph);
       VPH[v] = ph;
       a = 2 * $pi * ph;
@@ -326,13 +468,13 @@ out_pin:Right
         VPE[v] *= p_c;
         VPE[v] < 0.000000000000001 ? VPE[v] = 0;
       );
-      sum += y * VE[v];
+      mpe ? sum += y * VE[v] * (1 + VPR[v]) : sum += y * VE[v];
       csum += VCE[v];
       VCE[v] *= c_c;
       VCE[v] < 0.000000000000001 ? VCE[v] = 0;
       VG[v] > 0 ? VE[v] = min(1, VE[v] + a_inc) : VE[v] = max(0, VE[v] - (VPEND[v] >= 0 ? s_inc : r_inc));
       VG[v] <= 0 && VE[v] <= 0 ? (
-        VPEND[v] >= 0 ? v_start(v, VPEND[v], VPP[v]) : VN[v] = -1;
+        VPEND[v] >= 0 ? v_start(v, VPEND[v], VPP[v], VPCH[v]) : VN[v] = -1;
       );
     );
     v += 1;

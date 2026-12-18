@@ -13,5 +13,21 @@
   ["Big Room", {"Room": 45, "Room Size": 90, "Volume": -2}],
   ["Tuned Up", {"Conga Tune": 3, "Tumba Tune": 3, "Bongo Hi Tune": 2, "Bongo Lo Tune": 2, "Cowbell Tune": 2, "Claves Tune": 2}],
   ["Deep Drums", {"Conga Tune": -3, "Tumba Tune": -4, "Bongo Hi Tune": -2, "Bongo Lo Tune": -2, "Conga Decay": 70, "Tumba Decay": 75}],
-  ["Loose Feel", {"Humanize": 45, "Swing": 58, "Accent": 70}]
+  ["Loose Feel", {"Humanize": 45, "Swing": 58, "Accent": 70}],
+  ["Chasapiko", {"World Groove": "Chasapiko", "Room": 18, "Humanize": 10}],
+  ["Chasaposerviko", {"World Groove": "Chasaposerviko", "Room": 15, "Accent": 60}],
+  ["Zeibekiko 9-8", {"World Groove": "Zeibekiko", "Room": 25, "Room Size": 60, "Tumba Decay": 65, "Humanize": 15}],
+  ["Tsifteteli", {"World Groove": "Tsifteteli", "Room": 18, "Accent": 60, "Humanize": 10}],
+  ["Kalamatianos 7-8", {"World Groove": "Kalamatianos", "Room": 20, "Humanize": 10}],
+  ["Syrtos", {"World Groove": "Syrtos", "Room": 20, "Humanize": 10}],
+  ["Karsilamas 9-8", {"World Groove": "Karsilamas", "Room": 20, "Humanize": 10}],
+  ["Tsamiko", {"World Groove": "Tsamiko", "Room": 25, "Tumba Decay": 65}],
+  ["Ballos", {"World Groove": "Ballos", "Room": 15, "Accent": 60}],
+  ["Pentozali", {"World Groove": "Pentozali", "Room": 18, "Humanize": 10}],
+  ["Pogonisios", {"World Groove": "Pogonisios", "Room": 25, "Room Size": 60, "Humanize": 10}],
+  ["Tik 5-8", {"World Groove": "Tik", "Room": 15, "Humanize": 10}],
+  ["Maqsum", {"World Groove": "Maqsum", "Room": 18, "Humanize": 10}],
+  ["Rachenitsa 7-8", {"World Groove": "Rachenitsa", "Room": 15, "Humanize": 10}],
+  ["Buleria", {"World Groove": "Buleria", "Room": 20, "Humanize": 15}],
+  ["Folk Drum Keys", {"Groove": "Off", "Folk Drum Keys": "On"}]
 ]

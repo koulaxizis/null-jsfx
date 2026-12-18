@@ -26,6 +26,10 @@ static const NullKnobsUI::Control kControls[] = {
     { 6, NullKnobsUI::kKnob, "ENSEMBLE", 1, -1, false },
     { 7, NullKnobsUI::kSelect, "MODE", 1, -1, false },
     { 8, NullKnobsUI::kKnob, "VOLUME", 1, -1, false },
+    { 9, NullKnobsUI::kSelect, "TUNING", 1, -1, false },
+    { 10, NullKnobsUI::kSelect, "ROOT", 1, -1, false },
+    { 11, NullKnobsUI::kSelect, "MPE", 1, -1, false },
+    { 12, NullKnobsUI::kKnob, "BEND RANGE", 1, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 
@@ -35,6 +39,8 @@ static const SliderInfo* uiSliders()
     for (uint32_t i = 0; i < nullstrings::kNumParams; ++i)
         s[i] = nullstrings::kSliders[i];
     s[7].options = nullstrings::kModeShort;
+    s[9].options = nulltuning::kTuningShort;
+    s[11].options = nullstrings::kMpeShort;
     return s;
 }
 

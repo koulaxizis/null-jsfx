@@ -35,6 +35,8 @@ static const SliderInfo* uiSliders()
     s[9].options = nullsk::kExprShort;
     s[10].options = nullsk::kWheelShort;
     s[11].options = nullsk::kSourceShort;
+    s[12].options = nulltuning::kTuningShort;
+    s[14].options = nullsk::kMpeShort;
     return s;
 }
 
@@ -45,12 +47,16 @@ static const NullKnobsUI::Control kControls[] = {
     { 3, NullKnobsUI::kKnob, "TRANSPOSE", 0, 0, true },
     { 4, NullKnobsUI::kKnob, "FINE", 0, 0, true },
     { 11, NullKnobsUI::kSelect, "SOURCE", 0, 0, false },
+    { 14, NullKnobsUI::kSelect, "MPE", 0, 0, false },
+    { 15, NullKnobsUI::kKnob, "BEND RANGE", 0, 0, false },
     { 5, NullKnobsUI::kKnob, "ATTACK", 1, 0, false },
     { 6, NullKnobsUI::kKnob, "RELEASE", 1, 0, false, true },
     { 7, NullKnobsUI::kSelect, "SUSTAIN PEDAL", 1, 0, false },
     { 8, NullKnobsUI::kKnob, "WIDTH", 1, 0, false },
     { 9, NullKnobsUI::kSelect, "EXPRESSION", 1, 0, false },
     { 10, NullKnobsUI::kSelect, "MOD WHEEL", 1, 0, false },
+    { 12, NullKnobsUI::kSelect, "TUNING", 1, 0, false },
+    { 13, NullKnobsUI::kSelect, "ROOT", 1, 0, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 

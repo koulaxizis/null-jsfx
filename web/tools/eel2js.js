@@ -941,6 +941,9 @@ BUILTINS.file_var = function (args, scope) {
   var s = plainArgs(this, [args[0]], scope);
   return ex(s.pre, "(" + v + " = H.fileVar(" + s.vals[0] + ", " + v + "), 1)", false);
 };
+// file_string(h, str): a line of a text file the host handed over as { text } (the Tuning slots'
+// Scala files, 4.5); 0 at its end or when the file has no text
+BUILTINS.file_string = fixed(2, "H.fileString(S, $1, $2)");
 BUILTINS.file_text = fixed(1, "0");
 // __denormal_likely(x) etc. are hints only
 BUILTINS.__denormal_likely = fixed(1, "$1");

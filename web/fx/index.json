@@ -1538,8 +1538,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 18,
-   "bytes": 110453
+   "sliders": 19,
+   "bytes": 114762
   },
   {
    "id": "key_detect",
@@ -1692,8 +1692,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 10,
-   "bytes": 80474
+   "sliders": 11,
+   "bytes": 83468
   },
   {
    "id": "reference",
@@ -2212,8 +2212,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 99229
+   "sliders": 23,
+   "bytes": 120342
   },
   {
    "id": "choir",
@@ -2226,8 +2226,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 108579
+   "sliders": 17,
+   "bytes": 123248
   },
   {
    "id": "drum_kit",
@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 223589
+   "bytes": 257238
   },
   {
    "id": "fm",
@@ -2268,8 +2268,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 39,
-   "bytes": 261451
+   "sliders": 41,
+   "bytes": 276338
   },
   {
    "id": "granular",
@@ -2296,8 +2296,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 14,
-   "bytes": 111448
+   "sliders": 16,
+   "bytes": 125561
   },
   {
    "id": "kick",
@@ -2324,8 +2324,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 89010
+   "sliders": 15,
+   "bytes": 112256
   },
   {
    "id": "modal_piano",
@@ -2338,8 +2338,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 10,
-   "bytes": 89079
+   "sliders": 12,
+   "bytes": 104442
   },
   {
    "id": "music_box",
@@ -2352,8 +2352,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 9,
-   "bytes": 83295
+   "sliders": 13,
+   "bytes": 110199
   },
   {
    "id": "organ",
@@ -2366,8 +2366,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 21,
-   "bytes": 116039
+   "sliders": 25,
+   "bytes": 138732
   },
   {
    "id": "percussion",
@@ -2376,12 +2376,12 @@
    "tags": "instrument percussion latin hand drums conga bongo shaker tambourine cowbell claves guiro cabasa triangle groove synth midi gui",
    "gfx": [
     640,
-    494
+    554
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 52,
-   "bytes": 182181
+   "sliders": 62,
+   "bytes": 307849
   },
   {
    "id": "pluck",
@@ -2394,8 +2394,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 120514
+   "sliders": 17,
+   "bytes": 134693
   },
   {
    "id": "sample_keys",
@@ -2408,8 +2408,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 13,
-   "bytes": 141453
+   "sliders": 17,
+   "bytes": 169254
   },
   {
    "id": "sampler",
@@ -2422,8 +2422,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 23,
-   "bytes": 124125
+   "sliders": 25,
+   "bytes": 136533
   },
   {
    "id": "string_ensemble",
@@ -2436,8 +2436,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 9,
-   "bytes": 75027
+   "sliders": 13,
+   "bytes": 96580
   },
   {
    "id": "synth",
@@ -2450,8 +2450,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 48,
-   "bytes": 266967
+   "sliders": 50,
+   "bytes": 281307
   },
   {
    "id": "wind",
@@ -2464,8 +2464,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 12,
-   "bytes": 83766
+   "sliders": 16,
+   "bytes": 104092
   }
  ],
  "midi": [
@@ -2508,8 +2508,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 119130
+   "sliders": 17,
+   "bytes": 123404
   },
   {
    "id": "drum_trigger",
@@ -2634,8 +2634,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 94779
+   "sliders": 17,
+   "bytes": 99089
   },
   {
    "id": "scale",
@@ -2648,8 +2648,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 5,
-   "bytes": 72331
+   "sliders": 6,
+   "bytes": 76826
   },
   {
    "id": "strum",

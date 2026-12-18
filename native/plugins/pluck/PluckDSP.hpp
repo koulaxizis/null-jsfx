@@ -18,10 +18,12 @@
 #include <cstdint>
 #include <vector>
 
+#include "NullTuning.hpp"
+
 namespace nullpluck {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 15;
+static constexpr int kNumSliders = 17;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 12;
 static constexpr int kNumModels = 10;
@@ -61,6 +63,7 @@ class Pluck {
 public:
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         reset();
     }
@@ -83,6 +86,9 @@ public:
         std::fill(CHP, CHP + 16, 0.0);
         std::fill(KCH, KCH + 128, 0.0);
         curCh = 0; mpeWas = false;
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        rpR = -1; rpWas = false;
         seed = 4711;
         lb = int(std::ceil(fSr / 30)) + 8;
         SB.assign(size_t(NV * lb), 0.0);
@@ -97,6 +103,7 @@ public:
     void setParams(const double* v)
     {
         const double* s = v - 1; // s[n] = slider n
+        tun.set(s[16], s[17]);
         const double sr = fSr;
         const double pz = std::max(0.0, std::min(2.0, std::floor(s[13] + 0.5)));
         model = pz > 0 ? 7 + pz : std::max(0.0, std::min(7.0, std::floor(s[1] + 0.5)));
@@ -119,7 +126,15 @@ public:
         spreadS = std::floor(t * sr + 0.5);
         vol = std::pow(10.0, s[12] / 20);
         mpe = s[14] >= 0.5;
-        mpeR = s[15];
+        // RPN 0: MPE turned on or off goes back to MPE Bend Range
+        if (mpe != rpWas)
+        {
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+        }
+        rpWas = mpe;
+        mpeR = rpR >= 0 ? rpR : s[15];
         mpeSm = 1 - std::exp(-1000 / (5 * fSr));
         // MPE turned on starts from neutral channels
         if (mpe && !mpeWas)
@@ -227,7 +242,7 @@ private:
         vEnv[v] = 0; vRel[v] = 1; vFast[v] = 0;
         age += 1;
         vAge[v] = age;
-        double f = 440 * std::pow(2.0, (n - 69) / 12);
+        double f = 440 * std::pow(2.0, (n + tun.semis(n) - 69) / 12);
         f = std::max(30.0, std::min(sr / 8, f));
         const double d0 = sr / f;
         double w0 = tpi * f;
@@ -392,6 +407,21 @@ private:
             }
         countHeld();
     }
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets a member channel's bend range in
+    // semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 && ch > 0)
+        {
+            rpR = c == 6 ? v : std::floor(mpeR) + v / 100;
+            mpeR = rpR;
+        }
+    }
+
     void allOff()
     {
         std::fill(KD, KD + 128, 0.0);
@@ -429,6 +459,8 @@ private:
             }
             else if (d1 == 123 || d1 == 120)
                 allOff();
+            else if (mpe)
+                rpn(curCh, d1, d2);
         }
     }
 
@@ -625,6 +657,7 @@ private:
     static constexpr double tpi = 2 * kPi;
 
     double fSr = 44100;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double vNote[NV] = {}, vGate[NV] = {}, vEnv[NV] = {}, vRel[NV] = {}, vPend[NV] = {}, vPvel[NV] = {};
     double vAge[NV] = {}, vFast[NV] = {}, vW[NV] = {}, vD0[NV] = {}, vTw[NV] = {}, vTwk[NV] = {};
     double vLp[NV] = {}, vB[NV] = {}, vG[NV] = {}, vEk[NV] = {}, vEn[NV] = {}, vPp[NV] = {}, vAmp[NV] = {};
@@ -633,6 +666,9 @@ private:
     // MPE: v_ch, v_mp, CHB, CHP, KCH, cur_ch
     double vCh[NV] = {}, vMp[NV] = {}, CHB[16] = {}, CHP[16] = {}, KCH[128] = {}, curCh = 0;
     bool mpe = false, mpeWas = false;
+    // RPN 0 (4.5): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    double RPM[16] = {}, RPL[16] = {}, rpR = -1;
+    bool rpWas = false;
     double mpeR = 48, mpeSm = 0;
     int nheld = 0;
     bool sus = false, playing = false, stOn = false;

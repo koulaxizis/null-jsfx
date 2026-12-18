@@ -27,14 +27,26 @@ static const NullKnobsUI::Control kControls[] = {
     { 7, NullKnobsUI::kKnob, "BODY", 1, -1, false },
     { 8, NullKnobsUI::kKnob, "WIDTH", 1, -1, false },
     { 9, NullKnobsUI::kKnob, "VOLUME", 1, -1, false },
+    { 10, NullKnobsUI::kSelect, "TUNING", 1, -1, false },
+    { 11, NullKnobsUI::kSelect, "ROOT", 1, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
+
+// the interface's sliders: Tuning with the short names (as the GFX selector)
+static const SliderInfo* uiSliders()
+{
+    static SliderInfo s[nullpiano::kNumParams];
+    for (uint32_t i = 0; i < nullpiano::kNumParams; ++i)
+        s[i] = nullpiano::kSliders[i];
+    s[nullpiano::kNumParams - 2].options = nulltuning::kTuningShort;
+    return s;
+}
 
 class UIModalPiano : public NullKnobsUI
 {
 public:
     UIModalPiano()
-        : NullKnobsUI({ "MODAL PIANO", "INSTRUMENTS", 560, 156, nullptr, 2, nullpiano::kSliders, nullpiano::kNumParams, kControls, kNumControls, true })
+        : NullKnobsUI({ "MODAL PIANO", "INSTRUMENTS", 560, 156, nullptr, 2, uiSliders(), nullpiano::kNumParams, kControls, kNumControls, true })
     {
     }
 

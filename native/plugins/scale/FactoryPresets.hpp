@@ -8,29 +8,32 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[5];
+    float values[6];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "A Minor", { 9.0f, 1.0f, 0.0f, 0.0f, 0.0f } },
-    { "Major Pentatonic", { 0.0f, 9.0f, 0.0f, 0.0f, 0.0f } },
-    { "Minor Pentatonic Solo", { 9.0f, 10.0f, 0.0f, 0.0f, 0.0f } },
-    { "Blues Lead", { 4.0f, 11.0f, 0.0f, 0.0f, 0.0f } },
-    { "Harmonic Minor", { 4.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
-    { "Dorian Groove", { 2.0f, 4.0f, 0.0f, 0.0f, 0.0f } },
-    { "Phrygian Dark", { 4.0f, 5.0f, 0.0f, 0.0f, 0.0f } },
-    { "Lydian Bright", { 5.0f, 6.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mixolydian Rock", { 7.0f, 7.0f, 0.0f, 0.0f, 0.0f } },
-    { "Snap Up", { 0.0f, 0.0f, 1.0f, 0.0f, 0.0f } },
-    { "Snap Down", { 0.0f, 0.0f, 2.0f, 0.0f, 0.0f } },
-    { "Filter Wrong Notes", { 0.0f, 0.0f, 4.0f, 0.0f, 0.0f } },
-    { "White Keys F# Major", { 6.0f, 0.0f, 3.0f, 0.0f, 0.0f } },
-    { "White Keys D# Minor", { 3.0f, 1.0f, 3.0f, 0.0f, 0.0f } },
-    { "Bass Octave Down", { 0.0f, 0.0f, 0.0f, 0.0f, -1.0f } },
+    { "Default", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "A Minor", { 9.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Major Pentatonic", { 0.0f, 9.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Minor Pentatonic Solo", { 9.0f, 10.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Blues Lead", { 4.0f, 11.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Harmonic Minor", { 4.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Dorian Groove", { 2.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Phrygian Dark", { 4.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Lydian Bright", { 5.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Mixolydian Rock", { 7.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Snap Up", { 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f } },
+    { "Snap Down", { 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Filter Wrong Notes", { 0.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f } },
+    { "White Keys F# Major", { 6.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f } },
+    { "White Keys D# Minor", { 3.0f, 1.0f, 3.0f, 0.0f, 0.0f, 0.0f } },
+    { "Bass Octave Down", { 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f } },
+    { "D Usak", { 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f } },
+    { "A Hijaz", { 9.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f } },
+    { "G Rast", { 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 5.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 5;
+static constexpr uint32_t kNumValues = 6;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -40,6 +43,7 @@ static const char* const kHints[] = {
     "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always",
     "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in",
     "Moves the result up or down by octaves (-3 to +3)",
+    "Beta (4.5): one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -55,6 +59,7 @@ static const DiceParam kDice[] = {
     { 2, 0.0f, 4.0f, 1.0f, false },
     { 3, -12.0f, 12.0f, 1.0f, false },
     { 4, -3.0f, 3.0f, 1.0f, false },
+    { 5, 0.0f, 9.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

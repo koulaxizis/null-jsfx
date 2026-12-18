@@ -314,7 +314,7 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
   file(MAKE_DIRECTORY "${_sfz_home}")
   add_test(NAME sfz_set_make COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/sfz_set.js" "${_sfz_dir}")
   set_tests_properties(sfz_set_make PROPERTIES FIXTURES_SETUP sfz_set)
-  set(_sfz_sets "0,-6,70,0,0,0,300,0,100,1,0,1,0;0,-3,100,7,25,40,900,0,80,1,1,1,0;0,-6,30,-12,-40,0,20,1,150,0,0,1,0;0,0,0,0,0,250,5000,0,0,1,1,1,0")
+  set(_sfz_sets "0,-6,70,0,0,0,300,0,100,1,0,1,0,0,0,0,48;0,-3,100,7,25,40,900,0,80,1,1,1,0,0,0,0,48;0,-6,30,-12,-40,0,20,1,150,0,0,1,0,0,0,0,48;0,0,0,0,0,250,5000,0,0,1,1,1,0,0,0,0,48;0,-6,70,0,0,0,300,0,100,1,0,1,0,4,2,0,48;0,-6,70,0,0,0,300,0,100,1,0,1,0,0,0,1,24")
   if(TARGET null_jsfx_sample_keys-clap)
     if(APPLE)
       set(_sk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_sample_keys.clap/Contents/MacOS/null_jsfx_sample_keys")
@@ -331,3 +331,26 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
     "${_jsfx_dir}/gfx/sample_keys_gfx.jsfx" --tol 0 --cc 1 --data-root "${_sfz_dir}" --file 13=0 --sets "${_sfz_sets}")
   set_tests_properties(setfile_gfx_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set)
 endif()
+
+# 4.5: the Tuning slots User 1-8 read Scala text from Data/null_jsfx_tuning/user-0N.txt. A Data folder
+# of their own holds tuning/user-08.txt (ratios, cents, a comment after a pitch, a blank description),
+# which the JSFX gets with --data-root and the CLAP as $XDG_CONFIG_HOME/REAPER/Data; compare's
+# single-slider runs play Tuning = 16 (User 8) with it, the other slots have no file (Equal).
+set(_tun_home "${CMAKE_CURRENT_BINARY_DIR}/tuning_home")
+set(_tun_data "${_tun_home}/REAPER/Data")
+file(MAKE_DIRECTORY "${_tun_data}/null_jsfx_tuning")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/tuning/user-08.txt" "${_tun_data}/null_jsfx_tuning/user-08.txt" COPYONLY)
+foreach(_p bass string_ensemble mallets synth)
+  if(TARGET null_jsfx_${_p}-clap AND NOT APPLE)
+    set(_args)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${_p}/compare_args.txt")
+      file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${_p}/compare_args.txt" _a)
+      string(STRIP "${_a}" _a)
+      separate_arguments(_args UNIX_COMMAND "${_a}")
+    endif()
+    add_test(NAME tuning_user_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap"
+      --data-root "${_tun_data}" ${_args})
+    set_tests_properties(tuning_user_${_p} PROPERTIES
+      ENVIRONMENT "HOME=${_tun_home};XDG_CONFIG_HOME=${_tun_home};APPDATA=${_tun_home};USERPROFILE=${_tun_home}")
+  endif()
+endforeach()

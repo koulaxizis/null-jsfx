@@ -21,18 +21,33 @@ static const NullKnobsUI::Control kControls[] = {
     { 2, NullKnobsUI::kKnob, "BODY", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "BOX SIZE", 0, -1, false },
     { 6, NullKnobsUI::kKnob, "VELOCITY", 0, -1, false },
+    { 11, NullKnobsUI::kSelect, "MPE", 0, -1, false },
+    { 12, NullKnobsUI::kKnob, "BEND RANGE", 0, -1, false },
     { 4, NullKnobsUI::kKnob, "MECHANISM", 1, -1, false },
     { 5, NullKnobsUI::kKnob, "WIND DOWN", 1, -1, false },
     { 7, NullKnobsUI::kKnob, "WIDTH", 1, -1, false },
     { 8, NullKnobsUI::kKnob, "VOLUME", 1, -1, false },
+    { 9, NullKnobsUI::kSelect, "TUNING", 1, -1, false },
+    { 10, NullKnobsUI::kSelect, "ROOT", 1, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
+
+// the interface's sliders: Tuning and MPE with the short names (as the GFX selectors)
+static const SliderInfo* uiSliders()
+{
+    static SliderInfo s[nullmusicbox::kNumParams];
+    for (uint32_t i = 0; i < nullmusicbox::kNumParams; ++i)
+        s[i] = nullmusicbox::kSliders[i];
+    s[9].options = nulltuning::kTuningShort;
+    s[11].options = nullmusicbox::kMpeShort;
+    return s;
+}
 
 class UIMusicBox : public NullKnobsUI
 {
 public:
     UIMusicBox()
-        : NullKnobsUI({ "MUSIC BOX", "INSTRUMENTS", 560, 156, nullptr, 2, nullmusicbox::kSliders, nullmusicbox::kNumParams,
+        : NullKnobsUI({ "MUSIC BOX", "INSTRUMENTS", 560, 156, nullptr, 2, uiSliders(), nullmusicbox::kNumParams,
                         kControls, kNumControls, true })
     {
     }

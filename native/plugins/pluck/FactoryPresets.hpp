@@ -8,31 +8,31 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[15];
+    float values[17];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Nylon Fingerpick", { 0.0f, 25.0f, 40.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Nylon Strum", { 0.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 3.0f, 1.0f, 18.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Steel Picking", { 1.0f, 12.0f, 60.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Steel Folk Strum", { 1.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 4.0f, 1.0f, 22.0f, -2.0f, 0.0f, 0.0f, 48.0f } },
-    { "Funk Sixteenths", { 1.0f, 18.0f, 65.0f, 40.0f, 60.0f, 50.0f, 50.0f, 60.0f, 3.0f, 2.0f, 8.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Reggae Skank", { 1.0f, 18.0f, 65.0f, 30.0f, 60.0f, 50.0f, 50.0f, 60.0f, 5.0f, 1.0f, 6.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Muted Pluck", { 6.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 7.1f, 0.0f, 0.0f, 48.0f } },
-    { "Harp", { 2.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 80.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Harp Rolls", { 2.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 80.0f, 60.0f, 2.0f, 0.0f, 60.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Koto", { 3.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Pipa", { 4.0f, 10.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Banjo", { 5.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Banjo Roll", { 5.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 1.0f, 2.0f, 40.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Dulcimer", { 7.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 70.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Cascade", { 1.0f, 18.0f, 80.0f, 100.0f, 150.0f, 50.0f, 90.0f, 60.0f, 2.0f, 2.0f, 30.0f, -2.0f, 0.0f, 0.0f, 48.0f } },
-    { "Down-Up Strum", { 1.0f, 18.0f, 55.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 3.0f, 1.0f, 14.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Bouzouki", { 1.0f, 10.0f, 80.0f, 70.0f, 150.0f, 30.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Default", { 0.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Nylon Fingerpick", { 0.0f, 25.0f, 40.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Nylon Strum", { 0.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 3.0f, 1.0f, 18.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Steel Picking", { 1.0f, 12.0f, 60.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Steel Folk Strum", { 1.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 4.0f, 1.0f, 22.0f, -2.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Funk Sixteenths", { 1.0f, 18.0f, 65.0f, 40.0f, 60.0f, 50.0f, 50.0f, 60.0f, 3.0f, 2.0f, 8.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Reggae Skank", { 1.0f, 18.0f, 65.0f, 30.0f, 60.0f, 50.0f, 50.0f, 60.0f, 5.0f, 1.0f, 6.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Muted Pluck", { 6.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 7.1f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Harp", { 2.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 80.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Harp Rolls", { 2.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 80.0f, 60.0f, 2.0f, 0.0f, 60.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Koto", { 3.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Pipa", { 4.0f, 10.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Banjo", { 5.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Banjo Roll", { 5.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 1.0f, 2.0f, 40.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Dulcimer", { 7.0f, 18.0f, 50.0f, 100.0f, 150.0f, 50.0f, 70.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Cascade", { 1.0f, 18.0f, 80.0f, 100.0f, 150.0f, 50.0f, 90.0f, 60.0f, 2.0f, 2.0f, 30.0f, -2.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Down-Up Strum", { 1.0f, 18.0f, 55.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 3.0f, 1.0f, 14.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Bouzouki", { 1.0f, 10.0f, 80.0f, 70.0f, 150.0f, 30.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 15;
+static constexpr uint32_t kNumValues = 17;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -52,6 +52,8 @@ static const char* const kHints[] = {
     "Pizzicato: plays plucked violins or cellos instead of the Model: a finger's soft pluck, a short decay and",
     "MPE: On for an MPE controller: on channels 2-16 each note gets its own pitch bend (the string's length",
     "MPE Bend Range: how far a note's own pitch bend goes (48 semitones is the MPE default)",
+    "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a",
+    "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -76,6 +78,8 @@ static const DiceParam kDice[] = {
     { 12, 0.0f, 2.0f, 1.0f, false },
     { 13, 0.0f, 1.0f, 1.0f, false },
     { 14, 0.0f, 96.0f, 1.0f, false },
+    { 15, 0.0f, 18.0f, 1.0f, false },
+    { 16, 0.0f, 11.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

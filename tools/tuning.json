@@ -1,0 +1,282 @@
+{
+ "about": "The Tuning tables of the pitched instruments (Bible B39, 4.5). Each table moves the 12 keys of the octave by cents, counted from Tuning Root; a scale degree (degrees, cents above the root, ascending form) sits on its nearest key (a half-flat x50 on the key above, lowered 50 cents). Sources: the koulaxizis-world-music skill's scales.py (Turkish makam in 53-comma steps of Arel-Ezgi-Uzdilek; Arabic maqam in quarter tones; the Greek dromoi's soft 2nd about 20 cents high: one table for usak and hijaz, and one for bayati and saba, whose 12-key tables are the same). Persian dastgah Shur and Segah: a koron about 60 cents low (LilyPond's Persian tunings, tuning.ableton.com's radif pages). Read by tools/build_tuning.py. Equal must stay all zero: it is the default and plays bit for bit as before.",
+ "tables": [
+  {
+   "name": "Equal",
+   "degrees": [],
+   "offsets": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Dromos Soft 2nd",
+   "degrees": [
+    0,
+    120
+   ],
+   "offsets": [
+    0,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "usak and hijaz: the 2nd about 20 cents above the minor 2nd; the rest tempered"
+  },
+  {
+   "name": "Makam Rast",
+   "degrees": [
+    0,
+    203.8,
+    384.9,
+    498.1,
+    701.9,
+    905.7,
+    1086.8
+   ],
+   "offsets": [
+    0,
+    0,
+    3.8,
+    0,
+    -15.1,
+    -1.9,
+    0,
+    1.9,
+    0,
+    5.7,
+    0,
+    -13.2
+   ]
+  },
+  {
+   "name": "Makam Ussak",
+   "degrees": [
+    0,
+    181.1,
+    294.3,
+    498.1,
+    701.9,
+    792.5,
+    996.2
+   ],
+   "offsets": [
+    0,
+    0,
+    -18.9,
+    -5.7,
+    0,
+    -1.9,
+    0,
+    1.9,
+    -7.5,
+    0,
+    -3.8,
+    0
+   ]
+  },
+  {
+   "name": "Makam Huseyni",
+   "degrees": [
+    0,
+    181.1,
+    294.3,
+    498.1,
+    701.9,
+    883.0,
+    996.2
+   ],
+   "offsets": [
+    0,
+    0,
+    -18.9,
+    -5.7,
+    0,
+    -1.9,
+    0,
+    1.9,
+    0,
+    -17,
+    -3.8,
+    0
+   ]
+  },
+  {
+   "name": "Makam Hicaz",
+   "degrees": [
+    0,
+    113.2,
+    384.9,
+    498.1,
+    701.9,
+    883.0,
+    996.2
+   ],
+   "offsets": [
+    0,
+    13.2,
+    0,
+    0,
+    -15.1,
+    -1.9,
+    0,
+    1.9,
+    0,
+    -17,
+    -3.8,
+    0
+   ]
+  },
+  {
+   "name": "Maqam Rast",
+   "degrees": [
+    0,
+    200,
+    350,
+    500,
+    700,
+    900,
+    1050
+   ],
+   "offsets": [
+    0,
+    0,
+    0,
+    0,
+    -50,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -50
+   ]
+  },
+  {
+   "name": "Maqam Bayati",
+   "degrees": [
+    0,
+    150,
+    300,
+    500,
+    700,
+    800,
+    1000
+   ],
+   "offsets": [
+    0,
+    0,
+    -50,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "also maqam saba: its 12-key table is the same (half-flat 2nd; saba's flat 4th is the tempered major 3rd key)"
+  },
+  {
+   "name": "Maqam Sikah",
+   "degrees": [
+    0,
+    150,
+    350,
+    550,
+    700,
+    850,
+    1050
+   ],
+   "offsets": [
+    0,
+    0,
+    -50,
+    0,
+    -50,
+    0,
+    -50,
+    0,
+    0,
+    -50,
+    0,
+    -50
+   ]
+  },
+  {
+   "name": "Dastgah Shur",
+   "degrees": [
+    0,
+    140,
+    300,
+    500,
+    700,
+    800,
+    1000
+   ],
+   "offsets": [
+    0,
+    0,
+    -60,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "Persian dastgah Shur: the koron 2nd about 60 cents under the major 2nd (Farhat, Vaziri's koron is 50; LilyPond's Persian tunings use about 60)"
+  },
+  {
+   "name": "Dastgah Segah",
+   "degrees": [
+    0,
+    140,
+    300,
+    500,
+    640,
+    800,
+    1000
+   ],
+   "offsets": [
+    0,
+    0,
+    -60,
+    0,
+    0,
+    0,
+    0,
+    -60,
+    0,
+    0,
+    0,
+    0
+   ],
+   "note": "Persian dastgah Segah: Shur's scale with the koron 5th (LilyPond's shurk, the tuning it gives for Segah); the root is Shur's tonic, so Segah's own tonic (the koron note) is the 2nd"
+  }
+ ]
+}

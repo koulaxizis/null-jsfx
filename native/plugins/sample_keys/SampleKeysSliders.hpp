@@ -7,13 +7,18 @@
  * preset can choose an instrument), Volume, Velocity, Transpose, Fine, Attack, Release,
  * Sustain Pedal, Width, Expression, Mod Wheel, Source. slider13, Set File (a file slider), is
  * not a parameter: the plugin's "setfile" state is the set's map (a path).
+ * slider14..slider15 (Tuning, Tuning Root, 4.5) follow as parameters 12 and 13.
  */
 
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullsk {
+
+static const char* const kMpeOptions[] = { "Off", "On" };
+static const char* const kMpeShort[] = { "OFF", "ON" };
 
 static const char* const kSetOptions[] = {
     "Concert Grand", "Salamander Grand", "Upright Piano", "Scary Piano", "Green Guitar", "Pizz Bass", "Vibraphone", "Marimba",
@@ -57,9 +62,14 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Mod Wheel", "mod_wheel", 0.0f, 1.0f, 0.0f, "", 1.0f, kWheelOptions },
     // 4.3: appended (R11), Instrument by default as before
     { "Source", "source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceOptions },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
+    // 4.5: MPE (beta), off by default as before
+    { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
+    { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
-static_assert(kNumParams == 12, "slider1..slider12");
+static_assert(kNumParams == 16, "slider1..slider12, slider14..slider17");
 // the set chosen on Set File, as the DSP's set number (the JSFX's k 32)
 static constexpr int kSetFile = 32;
 

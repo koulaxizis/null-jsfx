@@ -20,6 +20,7 @@ slider13:0<0,100,1>Mutate (%)
 slider14:1<0,3,1{1 Cycle,2 Cycles,4 Cycles,8 Cycles}>Mutate Every
 slider15:0<0,1,1{Off,On}>Legato
 slider16:0<0,1,1{Scale,Held Chord}>Pitch Source
+slider17:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
 
 in_pin:Left
 in_pin:Right
@@ -42,6 +43,7 @@ out_pin:Right
   // the next one starts, sending the new note-on before the old note-off (a repeated pitch is
   // held), for mono synths that glide. Pitch Source Held Chord plays the degrees on the keys held
   // (lowest first, then the octaves above) instead of the scale.
+  // Dromos (4.5), when not Off, plays one of nine Greek dromoi (tempered) instead of Scale.
   ext_noinit = 1;
   STK = 0;      // the keys held, in the order pressed: input channel * 128 + note
   STV = 128;    // their velocities
@@ -50,9 +52,9 @@ out_pin:Right
   PDG = 288;    // its scale degree above the root (0 = the root)
   PVR = 320;    // its velocity draw (0..1)
   PAC = 352;    // 1 when accented
-  SCL = 400;    // scales: 8 per scale, [0] = size, then the semitones
+  SCL = 640;    // scales: 8 per scale, [0] = size, then the semitones (moved from 400 in 4.5 for the dromoi)
   CHD = 500;    // the keys held for Held Chord, lowest first, without repeats
-  memset(0, 0, 640);
+  memset(0, 0, 800);
   cyc = 0;          // pattern cycles counted for Mutate
   mcount = 0;       // mutations made since the pattern was generated (for the display)
   stn = 0;          // keys held
@@ -86,6 +88,16 @@ out_pin:Right
   rf_scl(9, 5, 0, 2, 4, 7, 9, 0, 0);    // Major Pentatonic
   rf_scl(10, 5, 0, 3, 5, 7, 10, 0, 0);  // Minor Pentatonic
   rf_scl(11, 6, 0, 3, 5, 6, 7, 10, 0);  // Blues
+  // the Greek dromoi (4.5), tempered: Dromos, when not Off, stands in for Scale
+  rf_scl(12, 7, 0, 1, 3, 5, 7, 8, 10);  // Usak (Dromos)
+  rf_scl(13, 7, 0, 1, 4, 5, 7, 8, 10);  // Hijaz (Dromos)
+  rf_scl(14, 7, 0, 1, 4, 5, 7, 8, 11);  // Hijazkiar (Dromos)
+  rf_scl(15, 7, 0, 2, 3, 4, 7, 8, 10);  // Sabah (Dromos)
+  rf_scl(16, 7, 0, 2, 4, 5, 7, 9, 10);  // Rast (Dromos)
+  rf_scl(17, 7, 0, 2, 3, 6, 7, 9, 10);  // Nikriz (Dromos)
+  rf_scl(18, 7, 0, 1, 4, 6, 7, 8, 11);  // Pireotikos (Dromos)
+  rf_scl(19, 7, 0, 1, 3, 5, 7, 9, 10);  // Kiourdi (Dromos)
+  rf_scl(20, 7, 0, 2, 3, 6, 7, 8, 11);  // Niavent (Dromos)
 
   // semitones of degree j (0 = the tonic) of scale s, over the octaves
   function rf_semi(s, j) local(m, o)
@@ -326,7 +338,7 @@ out_pin:Right
 
 @slider
   key = slider1;
-  scale = slider2;
+  scale = slider17 >= 0.5 ? 11 + floor(slider17 + 0.5) : slider2;
   seed = slider3;
   dens = slider4 / 100;
   steps = slider5;

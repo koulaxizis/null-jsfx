@@ -7,6 +7,7 @@
 #pragma once
 
 #include "NullSliders.hpp"
+#include "NullTuning.hpp"
 
 namespace nullfm {
 
@@ -15,7 +16,7 @@ static const char* const kAlgorithmShort[] = { "STACK", "DUAL MOD", "BRANCH", "P
 static const char* const kMpeOptions[] = { "Off", "On" };
 static const char* const kMpeShort[] = { "OFF", "ON" };
 
-// slider1..slider37 of fm.jsfx, in order
+// slider1..slider39 of fm.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Algorithm", "algorithm", 0.0f, 7.0f, 0.0f, "", 1.0f, kAlgorithmOptions },
     { "Feedback", "feedback", 0.0f, 100.0f, 0.0f, "%", 1.0f },
@@ -56,6 +57,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
     { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
+    { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
+    { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

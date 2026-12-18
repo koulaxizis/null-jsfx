@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: MIT
  *
  * A port of DATA/Effects/null_jsfx/percussion.jsfx, computed in double like EEL2 and in the
- * same order: eleven synthesized hand-percussion voices, the groove player that follows the
- * host's transport (or the keys C1..G1), the room. Comments name the JSFX variables.
+ * same order: eleven synthesized hand-percussion voices and four folk drums (davul, darbuka,
+ * bendir, defi), the groove player that follows the host's transport (or the keys C1..G1 and
+ * G#1 for the World Groove), the room. Comments name the JSFX variables.
  *
  * Call setSampleRate (the JSFX @init), setParams (@slider), then per block beginBlock (@block)
  * with the block's MIDI, and process.
@@ -23,7 +24,7 @@
 namespace nullperc {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 52;
+static constexpr int kNumSliders = 62;
 static constexpr int kMaxEvents = 256;
 
 struct MidiEv {
@@ -201,8 +202,9 @@ public:
     void reset()
     {
         cg.on = tu.on = bh.on = bl.on = false;
+        dv.on = db.on = bn.on = df.on = dfOn = false;
         shOn = tbOn = cbOn = clOn = guOn = caOn = trOn = false;
-        std::fill(fKh, fKh + 8, 0.0);
+        std::fill(fKh, fKh + 17, 0.0);
         fKGrv = 0;
         fLastS = -1000;
         fFb = 0;
@@ -213,7 +215,7 @@ public:
         std::fill(fRf, fRf + 12, 0.0);
     }
 
-    // @slider, from the 52 slider values in order
+    // @slider, from the 62 slider values in order
     void setParams(const double* v)
     {
         std::copy(v, v + kNumSliders, fSl);
@@ -221,8 +223,11 @@ public:
         auto dcy = [sr](double tau) { return std::exp(-1 / (tau * sr)); };
         const double* s = fSl - 1; // s[n] = slider n
 
-        fGSel = std::floor(s[1] + 0.5);
+        fWSel = std::floor(s[53] + 0.5);
+        fGSel = fWSel > 0 ? 8 + fWSel : std::floor(s[1] + 0.5);
         fKeys = s[2] >= 0.5;
+        fGk = fWSel > 0; // the World Groove key G#1 answers only while World Groove is not Off
+        fFk = s[62] >= 0.5; // the folk drums' keys answer only while Folk Drum Keys is On
         if (!fKeys)
             keysOff();
         fSw = s[3] / 100;
@@ -314,6 +319,23 @@ public:
         trO1 = dcy(t); trO2 = dcy(t * 0.85); trO3 = dcy(t * 0.7); trO4 = dcy(t * 0.55);
         trMc = dcy(0.025);
         trCc = dcy(0.0008);
+
+        // the folk drums (4.5): davul, darbuka and bendir membranes, the defi a small membrane
+        // with a ring of jingles
+        panSet(11, s[54], 0);
+        dv.set(72 * std::pow(2.0, s[55] / 12), 0.5, 0.14, 0.6, sr);
+        panSet(12, s[56], 10);
+        db.set(150 * std::pow(2.0, s[57] / 12), 0.5, 0.07, 0.3, sr);
+        panSet(13, s[58], -10);
+        bn.set(88 * std::pow(2.0, s[59] / 12), 0.5, 0.1, 0.4, sr);
+        panSet(14, s[60], 25);
+        r = std::pow(2.0, s[61] / 12);
+        df.set(320 * r, 0.5, 0.03, 0.08, sr);
+        dfM.set(6.1 * r, sr);
+        dfBp.set(6800 * r, 1.2, sr);
+        dfHp.set(4200 * r, 0.7, sr);
+        dfJo = dcy(0.12);
+        dfJm = dcy(0.025);
     }
 
     // @block: the MIDI of the block (offsets within it), the transport
@@ -356,6 +378,15 @@ public:
             trMute = art == 1;
             trOn = true;
             break;
+        case 11: dv.trig(art, v); break;
+        case 12: db.trig(art, v); break;
+        case 13: bn.trig(art, v); break;
+        case 14:
+            df.trig(art, art == 0 ? 0.35 * v : v);
+            dfJe = art == 2 ? 0.6 * v : v;
+            dfJc = art == 1 ? dfJm : dfJo;
+            dfOn = true;
+            break;
         default: break;
         }
     }
@@ -372,7 +403,7 @@ public:
                 const int st = e.st & 0xF0, n = e.d1, v = e.d2;
                 if (st == 0x90 && v > 0)
                     noteOn(n, v / 127.0);
-                else if ((st == 0x80 || st == 0x90) && fKeys && n >= 24 && n <= 31)
+                else if ((st == 0x80 || st == 0x90) && fKeys && n >= 24 && n <= 32)
                     keyOff(n - 24);
                 else if (st == 0xB0 && (n == 120 || n == 123))
                     keysOff();
@@ -401,6 +432,11 @@ public:
                     {
                         s = std::floor(bb * 3 + 0.000001);
                         s0 = s / 3;
+                    }
+                    else if (spb == 2)
+                    {
+                        s = std::floor(bb * 2 + 0.000001);
+                        s0 = s / 2;
                     }
                     else
                     {
@@ -528,6 +564,20 @@ public:
                 y *= 0.3 * fVl[10]; outl += y * fVpl[10]; outr += y * fVpr[10];
             }
 
+            if (dv.on) { y = dv.run(nz, sr) * 0.45 * fVl[11]; outl += y * fVpl[11]; outr += y * fVpr[11]; }
+            if (db.on) { y = db.run(nz, sr) * 0.38 * fVl[12]; outl += y * fVpl[12]; outr += y * fVpr[12]; }
+            if (bn.on) { y = bn.run(nz, sr) * 0.42 * fVl[13]; outl += y * fVpl[13]; outr += y * fVpr[13]; }
+            if (dfOn)
+            {
+                dfBp.run(0.6 * dfM.run() + 0.4 * nz);
+                dfHp.run(dfBp.bp);
+                y = dfHp.hp * dfJe;
+                dfJe *= dfJc;
+                if (df.on) y += df.run(nz, sr) * 0.3;
+                if (dfJe < 0.000001 && !df.on) dfOn = false;
+                y *= 0.9 * fVl[14]; outl += y * fVpl[14]; outr += y * fVpr[14];
+            }
+
             // Room
             if (fRoomAmt > 0)
             {
@@ -570,7 +620,7 @@ private:
 
     void noteOn(int n, double v)
     {
-        if (fKeys && n >= 24 && n <= 31)
+        if (fKeys && n >= 24 && n <= (fGk ? 32 : 31))
         {
             if (fKGrv == 0 && !fPlaying)
             {
@@ -578,7 +628,7 @@ private:
                 fLastS = -1000;
             }
             fKh[n - 24] = 1;
-            fKGrv = n - 23;
+            fKGrv = kmap(n - 24);
         }
         else if (n == 60) trig(2, 0, v);
         else if (n == 61) trig(3, 0, v);
@@ -596,23 +646,39 @@ private:
         else if (n == 75) trig(7, 0, v);
         else if (n == 80) trig(10, 1, v);
         else if (n == 81) trig(10, 0, v);
+        else if (fFk)
+        {
+            if (n == 41) trig(11, 0, v);
+            else if (n == 43) trig(11, 2, v);
+            else if (n == 45) trig(12, 0, v);
+            else if (n == 47) trig(12, 2, v);
+            else if (n == 48) trig(12, 1, v);
+            else if (n == 50) trig(13, 0, v);
+            else if (n == 52) trig(13, 2, v);
+            else if (n == 51) trig(14, 1, v);
+            else if (n == 53) trig(14, 0, v);
+            else if (n == 55) trig(14, 2, v);
+        }
     }
+
+    // the groove a groove key holds: C1..G1 (0..7) Groove 1..8, G#1 (8) the World Groove chosen
+    double kmap(int k) const { return k == 8 ? 8 + fWSel : k + 1; }
 
     void keyOff(int k)
     {
         fKh[k] = 0;
-        if (std::fabs(fKGrv - (k + 1)) < 0.00001)
+        if (fKGrv == kmap(k))
         {
             fKGrv = 0;
-            for (int i = 0; i < 8; ++i)
+            for (int i = 0; i < 17; ++i)
                 if (fKh[i] != 0)
-                    fKGrv = i + 1;
+                    fKGrv = kmap(i);
         }
     }
 
     void keysOff()
     {
-        std::fill(fKh, fKh + 8, 0.0);
+        std::fill(fKh, fKh + 17, 0.0);
         fKGrv = 0;
     }
 
@@ -678,8 +744,8 @@ private:
     double fGroove[kNumGrooves][kTracks * kMaxSteps];
 
     // @slider
-    double fGSel = 1, fSw = 0.5, fAcc = 0.5, fHum = 0, fRoomAmt = 0, fVol = 1;
-    bool fKeys = false;
+    double fWSel = 0, fGSel = 1, fSw = 0.5, fAcc = 0.5, fHum = 0, fRoomAmt = 0, fVol = 1;
+    bool fKeys = false, fGk = false, fFk = false;
     double rmWet = 0, rmFb = 0, rmD = 0.35;
     double fVl[kTracks] = {}, fVpl[kTracks] = {}, fVpr[kTracks] = {};
 
@@ -689,7 +755,7 @@ private:
     bool fPlaying = false;
     double fInc = 0, fB0 = 0, fLastS = -1000, fFb = 0, fGLen = 16;
     const double* fPb = fGroove[0];
-    double fKh[8] = {}, fKGrv = 0;
+    double fKh[17] = {}, fKGrv = 0;
     double fSeed = 22222, fHx = 12345;
 
     // the room
@@ -716,6 +782,11 @@ private:
     double trO1 = 0, trO2 = 0, trO3 = 0, trO4 = 0, trMc = 0, trCc = 0;
     double trP1 = 0, trP2 = 0, trP3 = 0, trP4 = 0, trE1 = 0, trE2 = 0, trE3 = 0, trE4 = 0, trCk = 0;
     bool trMute = false;
+    Membrane dv, db, bn, df;
+    Metal dfM;
+    Svf dfBp, dfHp;
+    double dfJo = 0, dfJm = 0, dfJe = 0, dfJc = 0;
+    bool dfOn = false;
 };
 
 } // namespace nullperc

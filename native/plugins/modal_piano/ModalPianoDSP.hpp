@@ -18,6 +18,8 @@
 #include <cmath>
 #include <cstdint>
 
+#include "NullTuning.hpp"
+
 namespace nullpiano {
 
 static constexpr int kMaxEvents = 512;
@@ -60,10 +62,11 @@ struct Peak {
 // the model of one key, shared by the DSP and the display
 struct Key {
     double f0, B, T0;
-    static Key of(int n, double inh, double dec)
+    // ts: the semitones Tuning moves the key (0 with Equal)
+    static Key of(int n, double inh, double dec, double ts = 0)
     {
         Key k;
-        k.f0 = 440.0 * std::pow(2.0, (n - 69) / 12.0);
+        k.f0 = 440.0 * std::pow(2.0, (n + ts - 69) / 12.0);
         k.B = 0.00025 * std::pow(10.0, std::max(0.0, double(n - 60)) / 30.0) * inh;
         k.T0 = 22.0 * std::pow(2.0, -(n - 21) / 17.0) * dec;
         return k;
@@ -75,6 +78,7 @@ public:
     // @init
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         std::fill(fKD, fKD + 128, 0.0);
         std::fill(fKV, fKV + 128, -1);
@@ -109,6 +113,7 @@ public:
         fBod = v[7] / 100.0;
         fWid = v[8] / 100.0;
         fVol = std::pow(10.0, v[9] / 20.0);
+        tun.set(v[10], v[11]);
         fBl.set(110.0, 6.0 * fBod, 0.9, fSr);
         fBh.set(2500.0, 3.0 * fBod, 1.1, fSr);
         fThC = std::exp(-2.0 * M_PI * (2500.0 / fSr));
@@ -208,7 +213,7 @@ private:
         const double vn = vel / 127.0;
         double vh = 0.65 + (vn - 0.65) * fVelo;
         vh = std::max(0.05, std::min(1.0, vh));
-        const Key key = Key::of(n, fInh, fDec);
+        const Key key = Key::of(n, fInh, fDec, tun.semis(n));
         const double f0 = key.f0, B = key.B, T0 = key.T0;
         double fh = (900.0 + 7000.0 * vh * vh) * fHard;
         double g = std::pow(vh, 0.6) * (0.25 + 0.75 * vh);
@@ -437,6 +442,7 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double fKD[128] = {};
     int fKV[128] = {};
     int fVkey[kNV] = {}, fVn[kNV] = {};

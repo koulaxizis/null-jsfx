@@ -8,8 +8,9 @@
  * @init, one attack/release envelope), the sum through a 12 dB/oct TPT low-pass (Brightness) and
  * two RBJ peaking filters (the body), then the ensemble: three taps on one delay line moved by a
  * slow and a fast LFO 120 degrees apart. MIDI: notes, sustain (CC 64), mod wheel (CC 1, ensemble
- * depth), pitch bend (+-2 semitones), all notes off (CC 123/120). The delay line is allocated in
- * the constructor, never in process.
+ * depth), pitch bend (+-2 semitones), all notes off (CC 123/120); MPE (4.5: member-channel bend
+ * and pressure per key, RPN 0 bend ranges). The delay line is allocated in the constructor, never
+ * in process.
  */
 
 #pragma once
@@ -18,6 +19,8 @@
 #include <cmath>
 #include <cstdint>
 #include <vector>
+
+#include "NullTuning.hpp"
 
 namespace nullstrings {
 
@@ -86,14 +89,24 @@ public:
     // @init
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         std::fill(fKD, fKD + 128, 0.0);
         std::fill(fKg, fKg + 128, 0.0);
         std::fill(fKe, fKe + 128, 0.0);
         std::fill(fKph, fKph + 128, 0.0);
+        std::fill(fKch, fKch + 128, 0);
+        std::fill(fKpp, fKpp + 128, 0.0);
+        std::fill(fCHB, fCHB + 16, 0.0);
+        std::fill(fCHP, fCHP + 16, 0.0);
+        std::fill(fRPM, fRPM + 16, 127);
+        std::fill(fRPL, fRPL + 16, 127);
+        fMpeWas = false;
+        fRpR = -1.0;
+        fMstR = 2.0;
         std::fill(fDB.begin(), fDB.end(), 0.0);
         for (int k = 0; k < 128; ++k)
-            fKdt[k] = 440.0 * (std::pow(2.0, (k - 69) / 12.0) / 2.0 / sr);
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / 2.0 / sr);
         fSus = false;
         fBend = 1.0;
         fMod = 0.0;
@@ -112,6 +125,23 @@ public:
     // @slider (values as the JSFX sliders hold them)
     void setParams(const double* v)
     {
+        tun.set(v[9], v[10]);
+        for (int k = 0; k < 128; ++k)
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / 2.0 / fSr);
+        fMpe = v[11] >= 0.5;
+        fMpeSm = 1.0 - std::exp(-1000.0 / (5.0 * fSr));
+        // MPE turned on or off starts from neutral channels and the default bend ranges
+        if (fMpe != fMpeWas)
+        {
+            std::fill(fCHB, fCHB + 16, 0.0);
+            std::fill(fCHP, fCHP + 16, 0.0);
+            std::fill(fRPM, fRPM + 16, 127);
+            std::fill(fRPL, fRPL + 16, 127);
+            fRpR = -1.0;
+            fMstR = 2.0;
+        }
+        fMpeWas = fMpe;
+        fMpeR = fRpR >= 0.0 ? fRpR : v[12];
         fC4 = v[0] / 100.0;
         fC8 = v[1] / 100.0;
         fC16 = v[2] / 100.0;
@@ -195,8 +225,10 @@ private:
         return y;
     }
 
-    void noteOn(int n)
+    void noteOn(int n, int ch)
     {
+        fKch[n] = fMpe ? ch : 0;
+        fKpp[n] = fCHP[fKch[n]];
         fKD[n] = 1.0;
         fKlo = std::min(fKlo, n);
         fKhi = std::max(fKhi, n);
@@ -208,11 +240,36 @@ private:
         fKg[n] = 1.0;
     }
 
-    void noteOff(int n)
+    void noteOff(int n, int ch)
     {
+        if (fMpe && fKch[n] != ch)
+            return;
         fKD[n] = 0.0;
         if (!fSus)
             fKg[n] = 0.0;
+    }
+
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets the bend range, CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101.0)
+            fRPM[ch] = int(v);
+        else if (c == 100.0)
+            fRPL[ch] = int(v);
+        else if ((c == 6.0 || c == 38.0) && fRPM[ch] == 0 && fRPL[ch] == 0)
+        {
+            if (c == 6.0)
+            {
+                if (ch > 0)
+                    fMpeR = fRpR = v;
+                else
+                    fMstR = v;
+            }
+            else if (ch > 0)
+                fMpeR = fRpR = std::floor(fMpeR) + v / 100.0;
+            else
+                fMstR = std::floor(fMstR) + v / 100.0;
+        }
     }
 
     void susOff()
@@ -234,12 +291,21 @@ private:
     {
         const int t = int(st) & 0xF0;
         const int n = int(d1) & 127;
-        if (t == 0x90 && d2 > 0.0)
-            noteOn(n);
+        const int ch = int(st) & 0x0F;
+        if (fMpe && ch > 0 && (t == 0xE0 || t == 0xD0))
+        {
+            // MPE: a member channel's bend and pressure belong to its keys
+            if (t == 0xE0)
+                fCHB[ch] = (d2 * 128.0 + d1 - 8192.0) / 8192.0;
+            else
+                fCHP[ch] = d1 / 127.0;
+        }
+        else if (t == 0x90 && d2 > 0.0)
+            noteOn(n, ch);
         else if (t == 0x80 || t == 0x90)
-            noteOff(n);
+            noteOff(n, ch);
         else if (t == 0xE0)
-            fBend = std::pow(2.0, ((d2 * 128.0 + d1) - 8192.0) / 8192.0 * (2.0 / 12.0));
+            fBend = std::pow(2.0, ((d2 * 128.0 + d1) - 8192.0) / 8192.0 * (fMstR / 12.0));
         else if (t == 0xB0)
         {
             if (d1 == 64.0)
@@ -253,6 +319,8 @@ private:
                 fMod = d2 / 127.0;
             else if (d1 == 123.0 || d1 == 120.0)
                 allOff();
+            else if (fMpe)
+                rpn(ch, d1, d2);
         }
     }
 
@@ -299,7 +367,9 @@ private:
             fKe[k] = e;
             if (e > 0.0)
             {
-                const double dt = fKdt[k] * fBend;
+                double dt = fKdt[k] * fBend;
+                if (fMpe && fKch[k] > 0)
+                    dt *= std::pow(2.0, fMpeR * fCHB[fKch[k]] / 12.0);
                 double p = fKph[k] + dt;
                 p -= std::floor(p);
                 fKph[k] = p;
@@ -314,7 +384,13 @@ private:
                 q -= std::floor(q);
                 if (4.0 * dt < 0.45)
                     y += fC4 * saw(q, 4.0 * dt);
-                s += y * e;
+                if (fMpe)
+                {
+                    fKpp[k] += (fCHP[fKch[k]] - fKpp[k]) * fMpeSm;
+                    s += y * e * (1.0 + fKpp[k]);
+                }
+                else
+                    s += y * e;
             }
             if (e > 0.0 || fKg[k] > 0.0)
             {
@@ -364,7 +440,15 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double fKD[128] = {}, fKg[128] = {}, fKe[128] = {}, fKdt[128] = {}, fKph[128] = {};
+    // MPE (4.5): each key's channel and smoothed pressure, the channels' bend and pressure, the RPN
+    // chosen on each channel, the member and master bend ranges
+    int fKch[128] = {};
+    double fKpp[128] = {}, fCHB[16] = {}, fCHP[16] = {};
+    int fRPM[16] = {}, fRPL[16] = {};
+    bool fMpe = false, fMpeWas = false;
+    double fMpeR = 48.0, fMpeSm = 0.0, fRpR = -1.0, fMstR = 2.0;
     std::vector<double> fDB;
     bool fSus = false;
     double fBend = 1.0, fMod = 0.0, fTs = 0.0;

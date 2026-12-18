@@ -66,7 +66,8 @@ private:
     {
         nullscale::Params p;
         p.key = int(std::lround(value(0)));
-        p.scale = int(std::lround(value(1)));
+        // Dromos, when not Off, stands in for Scale (as scale.jsfx)
+        p.scale = value(5) >= 0.5f ? 11 + int(std::lround(value(5))) : int(std::lround(value(1)));
         p.mode = int(std::lround(value(2)));
         p.transpose = int(std::lround(value(3)));
         p.octave = int(std::lround(value(4)));

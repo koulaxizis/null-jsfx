@@ -5,7 +5,8 @@
  *
  * As percussion_gfx.jsfx: the groove's steps in the display with the voices' names and keys
  * (a click on a name selects the voice and plays it), a tab per voice with its four knobs next
- * to the room's two, and the groove's row.
+ * to the room's two (a folk drum: level, tune and its keys), and the groove's row (with World
+ * Groove, 4.5).
  */
 
 #include "NullUI.hpp"
@@ -15,18 +16,22 @@
 START_NAMESPACE_DISTRHO
 
 static const char* const kNames[] = { "CONGA", "TUMBA", "BONGO HI", "BONGO LO", "SHAKER", "TAMBOURINE",
-                                      "COWBELL", "CLAVES", "GUIRO", "CABASA", "TRIANGLE" };
+                                      "COWBELL", "CLAVES", "GUIRO", "CABASA", "TRIANGLE",
+                                      "DAVUL", "DARBUKA", "BENDIR", "DEFI" };
 // each voice's main key (C4 = 60)
-static const char* const kKeys[] = { "D#4", "E4", "C4", "C#4", "A#4", "F#3", "G#3", "D#5", "C#5", "A4", "A5" };
+static const char* const kKeys[] = { "D#4", "E4", "C4", "C#4", "A#4", "F#3", "G#3", "D#5", "C#5", "A4", "A5",
+                                     "F2", "A2", "D3", "F3" };
 
-// per voice: Level, Tune, Decay, Pan on the voice's tab, then Room and Size; the groove's row
-static constexpr uint32_t kNumControls = nullperc::kTracks * 4 + 2 + 6;
+// per hand-percussion voice: Level, Tune, Decay, Pan on the voice's tab; per folk drum: Level,
+// Tune and Folk Drum Keys; then Room and Size; the groove's row
+static constexpr int kHand = 11;
+static constexpr uint32_t kNumControls = kHand * 4 + (nullperc::kTracks - kHand) * 3 + 2 + 7;
 
 static const NullKnobsUI::Control* controls()
 {
     static NullKnobsUI::Control c[kNumControls];
     int n = 0;
-    for (int t = 0; t < nullperc::kTracks; ++t)
+    for (int t = 0; t < kHand; ++t)
     {
         const uint32_t b = 8 + 4 * uint32_t(t);
         c[n++] = { b, NullKnobsUI::kKnob, "LEVEL", 0, t, false };
@@ -34,9 +39,17 @@ static const NullKnobsUI::Control* controls()
         c[n++] = { b + 2, NullKnobsUI::kKnob, "DECAY", 0, t, false };
         c[n++] = { b + 3, NullKnobsUI::kKnob, "PAN", 0, t, true };
     }
+    for (int t = kHand; t < nullperc::kTracks; ++t)
+    {
+        const uint32_t b = 53 + 2 * uint32_t(t - kHand);
+        c[n++] = { b, NullKnobsUI::kKnob, "LEVEL", 0, t, false };
+        c[n++] = { b + 1, NullKnobsUI::kKnob, "TUNE", 0, t, true };
+        c[n++] = { 61, NullKnobsUI::kSelect, "KEYS 41-55", 0, t, false };
+    }
     c[n++] = { 5, NullKnobsUI::kKnob, "ROOM", 0, -1, false };
     c[n++] = { 6, NullKnobsUI::kKnob, "SIZE", 0, -1, false };
     c[n++] = { 0, NullKnobsUI::kSelect, "GROOVE", 1, -1, false };
+    c[n++] = { 52, NullKnobsUI::kSelect, "WORLD", 1, -1, false };
     c[n++] = { 1, NullKnobsUI::kSelect, "PLAY", 1, -1, false };
     c[n++] = { 2, NullKnobsUI::kKnob, "SWING", 1, -1, false };
     c[n++] = { 3, NullKnobsUI::kKnob, "ACCENT", 1, -1, false };
@@ -53,6 +66,8 @@ static const SliderInfo* uiSliders()
         s[i] = nullperc::kSliders[i];
     s[0].options = nullperc::kGrooveShort;
     s[1].options = nullperc::kGroovePlayShort;
+    s[52].options = nullperc::kWorldShort;
+    s[61].options = nullperc::kOffOnShort;
     return s;
 }
 
@@ -60,7 +75,7 @@ class UIPercussion : public NullKnobsUI
 {
 public:
     UIPercussion()
-        : NullKnobsUI({ "PERCUSSION", "INSTRUMENTS", 640, 206, "CONGA|TUMBA|BONGO H|BONGO L|SHAKER|TAMB|BELL|CLAVES|GUIRO|CABASA|TRI",
+        : NullKnobsUI({ "PERCUSSION", "INSTRUMENTS", 640, 266, "CONGA|TUMBA|BONGO H|BONGO L|SHAKER|TAMB|BELL|CLAVES|GUIRO|CABASA|TRI|DAVUL|DARBUKA|BENDIR|DEFI",
                         2, uiSliders(), nullperc::kNumParams, controls(), kNumControls, true })
     {
         for (int k = 1; k <= nullperc::kNumGrooves; ++k)
@@ -144,7 +159,8 @@ protected:
         if (playing > 0)
             fLast = playing;
         const bool keys = value(1) >= 0.5f;
-        const int sel = int(std::lround(value(0)));
+        const int world = int(std::lround(value(52)));
+        const int sel = world > 0 ? 8 + world : int(std::lround(value(0)));
         const int g = playing > 0 ? playing : keys && fLast > 0 ? fLast : sel;
 
         char buf[64];
@@ -154,12 +170,16 @@ protected:
             const nullperc::Groove& gr = nullperc::kGrooves[g - 1];
             len = gr.len;
             spb = gr.spb;
-            std::snprintf(buf, sizeof(buf), "%s: %d BEATS OF %s", nullperc::kGrooveShort[g], len / spb, spb == 3 ? "TRIPLETS" : "SIXTEENTHS");
+            if (g > 8)
+                std::snprintf(buf, sizeof(buf), "%s: %s, %d %s", nullperc::kGrooveNames[g], nullperc::kGrooveMeters[g], len,
+                              spb == 2 ? "EIGHTHS" : spb == 3 ? "TRIPLETS" : "SIXTEENTHS");
+            else
+                std::snprintf(buf, sizeof(buf), "%s: %d BEATS OF %s", nullperc::kGrooveNames[g], len / spb, spb == 3 ? "TRIPLETS" : "SIXTEENTHS");
         }
         else
             std::snprintf(buf, sizeof(buf), "OFF: MIDI ONLY");
         dtext(128.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, col(theme::kMuted, 0.6f), buf, true);
-        dtext(616.0f, 71.0f, ALIGN_RIGHT, 7.0f, 1.0f, col(theme::kMuted, 0.6f), keys ? "KEYS: HOLD C1..G1" : "PLAYS WITH THE HOST", true);
+        dtext(616.0f, 71.0f, ALIGN_RIGHT, 7.0f, 1.0f, col(theme::kMuted, 0.6f), keys ? "KEYS: HOLD C1..G1, WORLD G#1" : "PLAYS WITH THE HOST", true);
 
         const float p = cellP(len, spb), cw = std::max(1.0f, p - 2.0f);
         for (int t = 0; t < nullperc::kTracks; ++t)
@@ -197,7 +217,7 @@ protected:
 
     void formatValue(uint32_t param, float v, char* buf, size_t n) override
     {
-        const int k = param >= 8 ? int(param - 8) % 4 : -1;
+        const int k = param >= 8 && param < 52 ? int(param - 8) % 4 : param >= 53 && param < 61 ? int(param - 53) % 2 : -1;
         if (param == 7)
             std::snprintf(buf, n, "%+.1f dB", v);
         else if (k == 0)

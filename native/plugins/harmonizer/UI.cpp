@@ -21,6 +21,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 6, NullKnobsUI::kKnob, "SPREAD", 1, -1, false },
     { 7, NullKnobsUI::kKnob, "MIX", 1, -1, false },
     { 10, NullKnobsUI::kSelect, "SCALE", 1, -1, false },
+    { 18, NullKnobsUI::kSelect, "DROMOS", 1, -1, false },
     { 11, NullKnobsUI::kSelect, "FORMANT", 1, -1, false },
     { 12, NullKnobsUI::kSelect, "VOICES", 2, -1, false },
     { 13, NullKnobsUI::kKnob, "VOICE 3", 2, -1, true },
@@ -115,13 +116,15 @@ protected:
         // the mode, bottom left under the dots: the key and the note sung (Scale), the held
         // notes (MIDI); Formant Preserve
         static const char* const kScaleNames[] = { "MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "HARMONIC MINOR",
-                                                   "PENTATONIC MAJOR", "PENTATONIC MINOR" };
+                                                   "PENTATONIC MAJOR", "PENTATONIC MINOR",
+                                                   "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
         const int mode = int(std::lround(value(8)));
         char buf[64], a[16], b[16];
         if (mode == 1)
         {
             const int key = std::max(0, std::min(11, int(std::lround(value(9)))));
-            const int sc = std::max(0, std::min(6, int(std::lround(value(10)))));
+            const int dr = std::max(0, std::min(9, int(std::floor(double(value(18)) + 0.5))));
+            const int sc = dr >= 1 ? 6 + dr : std::max(0, std::min(6, int(std::lround(value(10)))));
             if (pitched && cur > 0.5f)
             {
                 noteName(int(std::lround(cur)) - 1, a, sizeof(a));

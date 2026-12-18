@@ -14,5 +14,10 @@
   ["Dembow", {"Pattern": "Dembow", "Rim Tone": 30, "Snare Tone": 70, "Kick Tone": 60}],
   ["Bossa Clave", {"Pattern": "Bossa", "Rim Tone": 100, "Closed Hat Level": -10, "Kick Tone": 20, "Kick Decay": 30, "Low Tom Tone": 0}],
   ["MIDI Kit", {"Pattern": "Off"}],
-  ["MIDI Pop Kit", {"Pattern": "Off", "Kit": "Pop Studio", "Accent": 55}]
+  ["MIDI Pop Kit", {"Pattern": "Off", "Kit": "Pop Studio", "Accent": 55}],
+  ["Chasapiko", {"Pattern": "Chasapiko", "Kit": "Vintage", "Volume (dB)": 4}],
+  ["Zeibekiko 9-8", {"Pattern": "Zeibekiko", "Kit": "Vintage", "Kick Decay": 60, "Cymbal Level": -6}],
+  ["Tsifteteli", {"Pattern": "Tsifteteli", "Kit": "Pop Studio", "Swing": 54}],
+  ["Kalamatianos 7-8", {"Pattern": "Kalamatianos", "Kit": "Vintage", "Volume (dB)": 6}],
+  ["Syrtos", {"Pattern": "Syrtos", "Kit": "Pop Studio"}]
 ]

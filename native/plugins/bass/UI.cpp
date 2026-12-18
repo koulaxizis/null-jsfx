@@ -29,12 +29,16 @@ static const NullKnobsUI::Control kControls[] = {
     { 9, NullKnobsUI::kKnob, "FILTER DECAY", 1, -1, false, true },
     { 16, NullKnobsUI::kKnob, "VELOCITY", 1, -1, false },
     { 18, NullKnobsUI::kKnob, "VOLUME", 1, -1, false },
+    { 21, NullKnobsUI::kSelect, "MPE", 1, -1, false },
+    { 22, NullKnobsUI::kKnob, "BEND RANGE", 1, -1, false },
     { 10, NullKnobsUI::kKnob, "ATTACK", 2, -1, false, true },
     { 11, NullKnobsUI::kKnob, "DECAY", 2, -1, false, true },
     { 12, NullKnobsUI::kKnob, "SUSTAIN", 2, -1, false },
     { 13, NullKnobsUI::kKnob, "RELEASE", 2, -1, false, true },
     { 14, NullKnobsUI::kSelect, "GLIDE MODE", 2, -1, false },
     { 15, NullKnobsUI::kKnob, "GLIDE", 2, -1, false },
+    { 19, NullKnobsUI::kSelect, "TUNING", 2, -1, false },
+    { 20, NullKnobsUI::kSelect, "ROOT", 2, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 
@@ -46,6 +50,8 @@ static const SliderInfo* uiSliders()
     s[0].options = nullbass::kOscShort;
     s[14].options = nullbass::kGlideShort;
     s[17].options = nullbass::kPhraseShort;
+    s[19].options = nulltuning::kTuningShort;
+    s[21].options = nullbass::kMpeShort;
     return s;
 }
 

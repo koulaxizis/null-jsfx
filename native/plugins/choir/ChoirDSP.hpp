@@ -20,6 +20,8 @@
 #include <cstdint>
 #include <cstring>
 
+#include "NullTuning.hpp"
+
 namespace nullchoir {
 
 static constexpr int kMaxEvents = 512;
@@ -114,6 +116,7 @@ public:
     // @init
     void setSampleRate(double sr)
     {
+        tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
         fSr = sr;
         std::memset(fKD, 0, sizeof(fKD)); std::memset(fKg, 0, sizeof(fKg)); std::memset(fKe, 0, sizeof(fKe));
         std::memset(fKch, 0, sizeof(fKch)); std::memset(fKv, 0, sizeof(fKv)); std::memset(fKt, 0, sizeof(fKt));
@@ -127,9 +130,12 @@ public:
         std::memset(fCHB, 0, sizeof(fCHB)); std::memset(fCHP, 0, sizeof(fCHP)); std::memset(fCHT, 0, sizeof(fCHT));
         std::memset(fPanL, 0, sizeof(fPanL)); std::memset(fPanR, 0, sizeof(fPanR));
         for (int k = 0; k < 128; ++k)
-            fKdt[k] = 440.0 * (std::pow(2.0, (k - 69) / 12.0) / sr);
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / sr);
         fSus = false;
         fBendv = 0.0; fMwheel = 0.0; fVw = 0.0; fCurCh = 0; fMpeWas = false;
+        std::fill(RPM, RPM + 16, 127.0);
+        std::fill(RPL, RPL + 16, 127.0);
+        rpR = -1; rpWas = false;
         fKlo = 128; fKhi = -1;
         fCtl = 0.0;
         fVowelC = -1.0; fWidthC = -1.0;
@@ -139,6 +145,9 @@ public:
     // @slider (values as the JSFX sliders hold them)
     void setParams(const double* v)
     {
+        tun.set(v[15], v[16]);
+        for (int k = 0; k < 128; ++k)
+            fKdt[k] = 440.0 * (std::pow(2.0, (k + tun.semis(k) - 69) / 12.0) / fSr);
         fVowel = std::max(0.0, std::min(4.0, v[0]));
         fNv = int(std::max(1.0, std::min(8.0, std::floor(v[1] + 0.5))));
         fDetune = v[2];
@@ -152,7 +161,15 @@ public:
         fVsens = v[10] / 100.0;
         fWidth = v[11] / 100.0;
         fMpe = v[12] >= 0.5;
-        fMpeR = v[13];
+        // RPN 0: MPE turned on or off goes back to MPE Bend Range
+        if (fMpe != rpWas)
+        {
+            std::fill(RPM, RPM + 16, 127.0);
+            std::fill(RPL, RPL + 16, 127.0);
+            rpR = -1;
+        }
+        rpWas = fMpe;
+        fMpeR = rpR >= 0 ? rpR : v[13];
         fMpeSm = 1.0 - std::exp(-16000.0 / (5.0 * fSr));
         fKw = 1.0 - std::exp(-16000.0 / (20.0 * fSr));
         if (fMpe && !fMpeWas)
@@ -279,6 +296,21 @@ private:
                 fKg[k] = 0.0;
     }
 
+    // RPN 0 with MPE on: CC 101 and 100 choose it, CC 6 sets a member channel's bend range in
+    // semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
+    void rpn(int ch, double c, double v)
+    {
+        if (c == 101)
+            RPM[ch] = v;
+        else if (c == 100)
+            RPL[ch] = v;
+        else if ((c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 && ch > 0)
+        {
+            rpR = c == 6 ? v : std::floor(fMpeR) + v / 100;
+            fMpeR = rpR;
+        }
+    }
+
     void allOff()
     {
         std::memset(fKD, 0, sizeof(fKD));
@@ -319,6 +351,8 @@ private:
                 fMwheel = d2 / 127.0;
             else if (d1 == 123.0 || d1 == 120.0)
                 allOff();
+            else if (fMpe)
+                rpn(fCurCh, d1, d2);
         }
     }
 
@@ -475,6 +509,7 @@ private:
     }
 
     double fSr = 48000.0;
+    nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
     double fKD[128], fKg[128], fKe[128], fKv[128], fKt[128], fKtl[128], fKtr[128], fKta[128];
     double fKs0[128], fKsf[128], fKdt[128], fKpp[128], fKtt[128];
     int fKch[128];
@@ -482,6 +517,9 @@ private:
     double fCO[kBanks * 40], fST[kBanks * 40], fBus[kBanks * 2], fSact[kBanks];
     double fCHB[16], fCHP[16], fCHT[16], fPanL[8], fPanR[8];
     bool fSus = false, fMpe = false, fMpeWas = false;
+    // RPN 0 (4.5): the RPN chosen on each channel (MSB, LSB), the members' range it set (-1 none)
+    double RPM[16] = {}, RPL[16] = {}, rpR = -1;
+    bool rpWas = false;
     double fBendv = 0.0, fMwheel = 0.0, fVw = 0.0;
     int fCurCh = 0, fKlo = 128, fKhi = -1, fNv = 8, fSect = 0;
     double fCtl = 0.0, fVowelC = -1.0, fWidthC = -1.0, fSeed = 12345.0;

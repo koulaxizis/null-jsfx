@@ -13,5 +13,8 @@
   ["Filter Wrong Notes", {"Mode": "Filter"}],
   ["White Keys F# Major", {"Key": "F#", "Mode": "White Keys"}],
   ["White Keys D# Minor", {"Key": "D#", "Scale": "Minor", "Mode": "White Keys"}],
-  ["Bass Octave Down", {"Octave": -1}]
+  ["Bass Octave Down", {"Octave": -1}],
+  ["D Usak", {"Key": "D", "Dromos": "Usak"}],
+  ["A Hijaz", {"Key": "A", "Dromos": "Hijaz"}],
+  ["G Rast", {"Key": "G", "Dromos": "Rast"}]
 ]
