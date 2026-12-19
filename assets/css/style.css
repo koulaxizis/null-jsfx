@@ -1440,6 +1440,10 @@ a.download-option:hover {
     margin: 0 6px;
 }
 
+.footer-projects {
+    margin-top: 4px;
+}
+
 .modal-download [hidden],
 .release-new[hidden] {
     display: none;
