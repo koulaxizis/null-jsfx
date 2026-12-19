@@ -214,8 +214,14 @@ foreach(_p ${_plugins})
     target_compile_definitions(null_jsfx_${_p}_austereo PUBLIC NULL_AU_STEREO=1)
     list(APPEND _names null_jsfx_${_p}_austereo)
   endif()
+  # MONOLITHIC: the LV2 is one binary (null_jsfx_<p>.so) holding the DSP and the UI. Every plugin sets
+  # DISTRHO_PLUGIN_WANT_DIRECT_ACCESS (the UI reads the Taps of its plugin instance), which makes DPF
+  # write the LV2 manifest for a single object (ui:binary = lv2:binary); without MONOLITHIC the DSP
+  # binary had no lv2ui_descriptor and Carla and other LV2 hosts showed no interface (issue #297).
+  # Only the LV2 build changes; VST3, CLAP, AU and JACK are built the same way with or without it.
   dpf_add_plugin(null_jsfx_${_p}
     TARGETS ${_pt}
+    MONOLITHIC
     UI_TYPE opengl
     FILES_DSP "${_dir}/Plugin.cpp"
     FILES_UI  ${_ui})
