@@ -2634,8 +2634,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 18,
-   "bytes": 116477
+   "sliders": 19,
+   "bytes": 120575
   },
   {
    "id": "scale",

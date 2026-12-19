@@ -1823,7 +1823,8 @@
    {"slider":15,"name":"Legato","label":"Legato","symbol":"legato","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":16,"name":"Pitch Source","label":"Pitch Source","symbol":"pitch_source","param":15,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Scale","Held Chord"]},
    {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]},
-   {"slider":18,"name":"Edit","label":"Edit","symbol":"edit","param":17,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
+   {"slider":18,"name":"Edit","label":"Edit","symbol":"edit","param":17,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":19,"name":"Rotate","label":"Rotate (steps)","symbol":"rotate","param":18,"unit":"steps","min":-31,"max":31,"def":0,"step":1}
   ]},
   "ring_mod": {"name":"Ring Mod","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Ring Mod","path":"null_jsfx/ring_mod.jsfx","gfx":"null_jsfx/gfx/ring_mod_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ring_mod","reaper":"CLAP: Ring Mod (NULL JSFX)"},"vst3":{"file":"null_jsfx_ring_mod.vst3","reaper":"VST3: Ring Mod (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ring_mod","states":[], "sliders": [
    {"slider":1,"name":"Rate","label":"Rate (Hz)","symbol":"rate","param":0,"unit":"Hz","min":0.1,"max":20,"def":5,"step":0.1},

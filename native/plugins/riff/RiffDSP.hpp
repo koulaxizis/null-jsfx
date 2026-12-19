@@ -52,6 +52,7 @@ struct Params {
     bool leg = false;           // Legato
     bool chord = false;         // Pitch Source: Held Chord
     bool edit = false;          // Edit (4.5): the edited pattern plays, once there is one
+    int rot = 0;                // Rotate (4.5): the pattern plays that many steps later (negative: earlier)
 };
 
 // the edited pattern (Edit, 4.5; riff.jsfx's EON..ETI and its @serialize): whole numbers, 32 steps
@@ -221,6 +222,15 @@ static int tiedAfter(const Pattern& o, int i, int steps)
         ++k;
     return k;
 }
+
+// Rotate (rf_ix, rf_col): the step of the pattern that plays at step c of a cycle, and the step of
+// the cycle where step i of the pattern plays
+static inline int patternStep(int c, int rot, int steps)
+{
+    const double j = double(c - rot);
+    return int(j - double(steps) * std::floor(j / double(steps)));
+}
+static inline int cycleStep(int i, int rot, int steps) { return patternStep(i, -rot, steps); }
 
 // one mutation (rf_mut): every step but the first draws three values, and Mutate's share of them
 // plays or rests anew and takes a new note of the range
@@ -408,8 +418,8 @@ private:
     {
         const double never = 1152921504606846976.0; // 2^60
         const int steps = fP.steps;
-        const int i = int(fNk - double(steps) * std::floor(fNk / double(steps)));
-        if (i == 0 && fNk > 0.0)
+        const int p = int(fNk - double(steps) * std::floor(fNk / double(steps)));
+        if (p == 0 && fNk > 0.0)
         {
             ++fCyc;
             if (fP.mut > 0.0 && fCyc % fP.mevery == 0)
@@ -418,11 +428,12 @@ private:
                 ++fMutations;
             }
         }
+        const int i = patternStep(p, fP.rot, steps); // Rotate (rf_ix)
         if (fRun && fPat.tie[i] && fCurNote >= 0)
-            fCurStep = i; // a tied step (Edit): the note before goes on sounding
+            fCurStep = p; // a tied step (Edit): the note before goes on sounding
         else if (fRun)
         {
-            fCurStep = i;
+            fCurStep = p;
             if (!fP.leg)
                 off(t);
             if (fPat.on[i])

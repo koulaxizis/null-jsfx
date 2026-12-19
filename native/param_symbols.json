@@ -2701,7 +2701,8 @@
     {"symbol": "legato", "name": "Legato", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "pitch_source", "name": "Pitch Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Scale", "Held Chord"]},
     {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent"]},
-    {"symbol": "edit", "name": "Edit", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]}
+    {"symbol": "edit", "name": "Edit", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "rotate", "name": "Rotate", "min": -31, "max": 31, "def": 0, "int": true}
    ]
   },
   "ring_mod": {
