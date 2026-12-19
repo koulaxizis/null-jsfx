@@ -2186,7 +2186,8 @@
     {"symbol": "target", "name": "Target", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["SCALE", "MIDI"]},
     {"symbol": "vibrato_rate", "name": "Vibrato Rate", "min": 0, "max": 10, "def": 5},
     {"symbol": "vibrato_depth", "name": "Vibrato Depth", "min": 0, "max": 100, "def": 0, "int": true},
-    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT"]}
+    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT"]},
+    {"symbol": "no_note", "name": "No Note", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["SCALE", "DRY"]}
    ]
   },
   "pitch_shifter": {
