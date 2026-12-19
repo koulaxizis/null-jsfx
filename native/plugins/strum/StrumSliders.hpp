@@ -8,13 +8,14 @@
 
 #include "NullSliders.hpp"
 #include "StrumDSP.hpp"
+#include "NullWorldParts.hpp"
 
 namespace nullstrum {
 
 static const char* const kOpt0[] = { "Down", "Up", "Alternate", "Random" };
 static const char* const kOpt2[] = { "Once", "1/4", "1/8", "1/16", "Down-Up 1/8", "Folk", "Offbeat" };
 
-// slider1..slider8 of strum.jsfx, in order
+// slider1..slider9 of strum.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Direction", "direction", 0.0f, 3.0f, 0.0f, "", 1.0f, kOpt0 },
     { "Speed", "speed", 0.0f, 100.0f, 12.0f, "ms", 1.0f },
@@ -24,6 +25,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Upstroke Velocity", "upstroke_velocity", 10.0f, 100.0f, 80.0f, "%", 1.0f },
     { "Humanize", "humanize", 0.0f, 20.0f, 0.0f, "ms", 1.0f },
     { "Collect", "collect", 0.0f, 100.0f, 25.0f, "ms", 1.0f },
+    // 4.5: World Rhythm (beta), Off by default as before
+    { "World Rhythm", "world_rhythm", 0.0f, float(nullworld::kNumWorld), 0.0f, "", 1.0f, nullworld::kWorldOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
@@ -39,6 +42,7 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[5],
     kSliders[6],
     kSliders[7],
+    { "World Rhythm", "world_rhythm", 0.0f, float(nullworld::kNumWorld), 0.0f, "", 1.0f, nullworld::kWorldShort },
 };
 
 // the JSFX's double for a host float (NullSliders.hpp)
@@ -57,6 +61,10 @@ inline Params paramsFrom(V&& v)
     p.upstroke = v(5);
     p.humanize = v(6);
     p.collect = v(7);
+    // the World Rhythm in place of Rhythm while it is not Off (rhythm 7)
+    p.world = int(std::fmax(0.0, std::fmin(double(nullworld::kNumWorld), std::floor(v(8) + 0.5))));
+    if (p.world > 0)
+        p.rhythm = 7;
     return p;
 }
 

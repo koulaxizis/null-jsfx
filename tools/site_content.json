@@ -605,7 +605,7 @@
   },
   "bass": {
     "card_desc": "Synth Bass & 808 with Phrase Player",
-    "keywords": "bass synth bass 808 sub bass saw square reese acid mono glide portamento slide drive distortion low-pass filter resonance punch phrase player key switch trap house funk midi instrument microtonal tuning makam maqam quarter tones mpe",
+    "keywords": "bass synth bass 808 sub bass saw square reese acid mono glide portamento slide drive distortion low-pass filter resonance punch phrase player key switch trap house funk midi instrument microtonal tuning makam maqam quarter tones mpe world rhythms greek zeibekiko kalamatianos",
     "slider_desc": [
       "The oscillator: Sub (a sine with a little second harmonic), Saw and Square (band-limited), or 808 (a sine that drops in pitch at every new note, by more as Punch rises).",
       "Shifts the whole bass by -2 to +2 octaves.",
@@ -629,14 +629,16 @@
       "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend and pressure (louder, up to +6 dB) of its key's channel. Off plays as before.",
-      "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
+      "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range.",
+      "Beta (4.5): the bass part of a rhythm of the world (the same list as Strum's World Rhythm and Percussion's World Groove, the ones on 8ths or 16ths: zeibekiko, kalamatianos, tsifteteli, pogonisios, maqsum, rachenitsa, tango and more) as the phrase, in 16ths at the host's tempo, accented on the rhythm's strong strokes. It plays in place of Phrase; A1 (MIDI 33) chooses it again after a Phrase key. Off plays as before."
     ],
     "uses": [
       "Sub and 808 bass lines for trap, hip-hop and pop, with glides between notes",
       "Squelchy acid lines with resonance, accents and slides",
       "Wide detuned Reese basses for drum and bass and dubstep",
       "Instant grooves: hold one key and the phrase player plays a bass line in time with the song",
-      "Switch phrases live with the keys below C2 while the right hand sets the root"
+      "Switch phrases live with the keys below C2 while the right hand sets the root",
+      "Bass lines for Greek, Balkan, Turkish, Arabic, Latin and Indian rhythms with World Phrase, beside Percussion's World Groove"
     ],
     "properties": "An instrument: MIDI in, stereo out (the same signal on both sides), no samples. One monophonic voice with last-note priority: releasing a key goes back to a key still held. Saw and Square are band-limited (PolyBLEP); the low-pass is two state-variable stages (24 dB per octave), the second one resonant, with an exponential envelope; Drive is a soft clipper after the filter; the amplitude has an ADSR with linear attack and exponential decay and release, so notes start and stop without clicks. Pitch bend covers +-2 semitones. The phrase player follows the host's beat while it plays (from the first key while it is stopped), assumes 4/4 and restarts the bar every 16 steps; the keys from C1 to G#1 (MIDI notes 24 to 32) choose the phrase, the newest key held from C2 (36) up sets its root, and a new root while a note sounds retunes it. All notes off (CC 123/120) releases everything. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-bass\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 Q 14,12 22,40 T 38,40 T 54,40\" fill=\"none\" stroke=\"url(#icon-bass)\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"48\" width=\"8\" height=\"8\" rx=\"1\" fill=\"url(#icon-bass)\"/><rect x=\"20\" y=\"50\" width=\"8\" height=\"6\" rx=\"1\" fill=\"url(#icon-bass)\" opacity=\"0.7\"/><rect x=\"32\" y=\"46\" width=\"8\" height=\"10\" rx=\"1\" fill=\"url(#icon-bass)\"/><rect x=\"44\" y=\"50\" width=\"8\" height=\"6\" rx=\"1\" fill=\"url(#icon-bass)\" opacity=\"0.7\"/></svg>"
@@ -4068,7 +4070,7 @@
   },
   "strum": {
     "card_desc": "Guitar Strums From Held Chords",
-    "keywords": "midi strum strummer guitar chord strumming rhythm pattern down up stroke humanize velocity tempo",
+    "keywords": "midi strum strummer guitar chord strumming rhythm pattern down up stroke humanize velocity tempo world rhythms greek laouto bouzouki",
     "slider_desc": [
       "Which way the chord is strummed: Down (lowest note first), Up (highest first), Alternate, or Random",
       "Time between one string and the next",
@@ -4077,13 +4079,15 @@
       "How much softer the last string is than the first",
       "The velocity of up strokes, as a share of the keys' velocity",
       "Moves each string a little later, by up to this many ms",
-      "Keys pressed within this time of the first one make one chord"
+      "Keys pressed within this time of the first one make one chord",
+      "Beta (4.5): the strum strokes of a rhythm of the world (the same list as Bass's World Phrase) in place of Rhythm, in 16ths from the first key: accented and plain down strokes and up strokes, each lasting Gate of the time to the next stroke. Off plays as before."
     ],
     "uses": [
       "Guitar-like chords from a keyboard into Pluck, Keys or any instrument",
       "Strummed rhythm parts on the tempo from held chords",
       "Harp rolls and slow arpeggiated chords",
-      "Pairs with Chords: one finger in, a strummed chord out"
+      "Pairs with Chords: one finger in, a strummed chord out",
+      "Laouto, bouzouki and guitar strokes for the rhythms of the world with World Rhythm"
     ],
     "properties": "MIDI in → the held keys (collected over Collect) are sorted by pitch and played string by string, Speed apart, lowest first down and highest first up; velocity falls by Velocity Spread over the strings, up strokes at Upstroke Velocity, Humanize by an exact Park-Miller step. Once: one strum per chord, notes held with their keys; rhythms: strums on the tempo, each Gate of its step. A key's note-off ends its note and drops its waiting strings. Other MIDI passes through at its own sample. Audio passes through.",
     "beta": true,
