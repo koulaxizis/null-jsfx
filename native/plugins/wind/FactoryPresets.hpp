@@ -8,39 +8,42 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[16];
+    float values[22];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Concert Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 200.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Breathy Flute", { 0.0f, 0.0f, 90.0f, 100.0f, 80.0f, 25.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Pan Flute Air", { 0.0f, 0.0f, 90.0f, 90.0f, 70.0f, 0.0f, 5.3f, 250.0f, 60.0f, 300.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Soft Clarinet", { 1.0f, 0.0f, 70.0f, 50.0f, 70.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 3.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Jazz Clarinet", { 1.0f, 0.0f, 90.0f, 50.0f, 100.0f, 45.0f, 5.8f, 250.0f, 30.0f, 100.0f, 70.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Tenor Sax", { 2.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 300.0f, 30.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Smooth Sax", { 2.0f, 0.0f, 75.0f, 50.0f, 65.0f, 40.0f, 5.3f, 250.0f, 60.0f, 200.0f, 40.0f, 2.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Growl Sax", { 2.0f, 0.0f, 100.0f, 100.0f, 100.0f, 15.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Trumpet", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 20.0f, 5.3f, 400.0f, 20.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Muted Brass", { 3.0f, 0.0f, 70.0f, 50.0f, 45.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Brass Swell", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 25.0f, 5.3f, 250.0f, 600.0f, 300.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Mod Wheel Breath", { 0.0f, 1.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 60.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Breath Controller", { 0.0f, 2.0f, 100.0f, 50.0f, 100.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Aftertouch Swell", { 1.0f, 3.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Expression Pedal", { 2.0f, 4.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Legato Lead", { 2.0f, 0.0f, 90.0f, 50.0f, 85.0f, 50.0f, 5.3f, 150.0f, 30.0f, 100.0f, 120.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Dark Pad Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 40.0f, 20.0f, 5.3f, 250.0f, 400.0f, 1200.0f, 40.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Epirus Klarino", { 1.0f, 0.0f, 95.0f, 35.0f, 100.0f, 45.0f, 5.6f, 150.0f, 15.0f, 140.0f, 140.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Zournas", { 2.0f, 0.0f, 100.0f, 70.0f, 100.0f, 12.0f, 6.5f, 250.0f, 8.0f, 60.0f, 60.0f, -4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Gaida Chanter", { 1.0f, 0.0f, 100.0f, 45.0f, 90.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Kaval", { 0.0f, 0.0f, 80.0f, 85.0f, 60.0f, 25.0f, 5.0f, 250.0f, 70.0f, 250.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Flogera", { 0.0f, 0.0f, 90.0f, 60.0f, 85.0f, 30.0f, 5.3f, 120.0f, 25.0f, 120.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Brass Band Trumpet", { 3.0f, 0.0f, 95.0f, 50.0f, 100.0f, 30.0f, 6.0f, 250.0f, 12.0f, 90.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Brass Band Trombone", { 3.0f, 0.0f, 90.0f, 50.0f, 70.0f, 15.0f, 5.3f, 250.0f, 25.0f, 120.0f, 90.0f, 2.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Brass Band Tuba", { 3.0f, 0.0f, 85.0f, 20.0f, 40.0f, 0.0f, 5.3f, 250.0f, 20.0f, 100.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Default", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Concert Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 200.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Breathy Flute", { 0.0f, 0.0f, 90.0f, 100.0f, 80.0f, 25.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Pan Flute Air", { 0.0f, 0.0f, 90.0f, 90.0f, 70.0f, 0.0f, 5.3f, 250.0f, 60.0f, 300.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Soft Clarinet", { 1.0f, 0.0f, 70.0f, 50.0f, 70.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 3.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Jazz Clarinet", { 1.0f, 0.0f, 90.0f, 50.0f, 100.0f, 45.0f, 5.8f, 250.0f, 30.0f, 100.0f, 70.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Tenor Sax", { 2.0f, 0.0f, 90.0f, 50.0f, 100.0f, 35.0f, 5.3f, 300.0f, 30.0f, 100.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Smooth Sax", { 2.0f, 0.0f, 75.0f, 50.0f, 65.0f, 40.0f, 5.3f, 250.0f, 60.0f, 200.0f, 40.0f, 2.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Growl Sax", { 2.0f, 0.0f, 100.0f, 100.0f, 100.0f, 15.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Trumpet", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 20.0f, 5.3f, 400.0f, 20.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Muted Brass", { 3.0f, 0.0f, 70.0f, 50.0f, 45.0f, 10.0f, 5.3f, 250.0f, 30.0f, 100.0f, 40.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Brass Swell", { 3.0f, 0.0f, 90.0f, 50.0f, 100.0f, 25.0f, 5.3f, 250.0f, 600.0f, 300.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Mod Wheel Breath", { 0.0f, 1.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 60.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Breath Controller", { 0.0f, 2.0f, 100.0f, 50.0f, 100.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Aftertouch Swell", { 1.0f, 3.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Expression Pedal", { 2.0f, 4.0f, 100.0f, 50.0f, 100.0f, 30.0f, 5.3f, 250.0f, 10.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Legato Lead", { 2.0f, 0.0f, 90.0f, 50.0f, 85.0f, 50.0f, 5.3f, 150.0f, 30.0f, 100.0f, 120.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Dark Pad Flute", { 0.0f, 0.0f, 90.0f, 50.0f, 40.0f, 20.0f, 5.3f, 250.0f, 400.0f, 1200.0f, 40.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Epirus Klarino", { 1.0f, 0.0f, 95.0f, 35.0f, 100.0f, 45.0f, 5.6f, 150.0f, 15.0f, 140.0f, 140.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Zournas", { 2.0f, 0.0f, 100.0f, 70.0f, 100.0f, 12.0f, 6.5f, 250.0f, 8.0f, 60.0f, 60.0f, -4.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Gaida Chanter", { 1.0f, 0.0f, 100.0f, 45.0f, 90.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Kaval", { 0.0f, 0.0f, 80.0f, 85.0f, 60.0f, 25.0f, 5.0f, 250.0f, 70.0f, 250.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Flogera", { 0.0f, 0.0f, 90.0f, 60.0f, 85.0f, 30.0f, 5.3f, 120.0f, 25.0f, 120.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Brass Band Trumpet", { 3.0f, 0.0f, 95.0f, 50.0f, 100.0f, 30.0f, 6.0f, 250.0f, 12.0f, 90.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Brass Band Trombone", { 3.0f, 0.0f, 90.0f, 50.0f, 70.0f, 15.0f, 5.3f, 250.0f, 25.0f, 120.0f, 90.0f, 2.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Brass Band Tuba", { 3.0f, 0.0f, 85.0f, 20.0f, 40.0f, 0.0f, 5.3f, 250.0f, 20.0f, 100.0f, 0.0f, 4.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 0.0f, 0.0f, 1.0f, 60.0f } },
+    { "Klarino Ornaments", { 1.0f, 0.0f, 95.0f, 35.0f, 100.0f, 45.0f, 5.6f, 150.0f, 15.0f, 140.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 12.0f, 1.0f, 2.0f, 1.0f, 1.0f, 50.0f } },
+    { "Gaida Trill", { 1.0f, 0.0f, 100.0f, 45.0f, 90.0f, 0.0f, 5.3f, 250.0f, 5.0f, 40.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 2.0f, 0.0f, 4.0f, 1.0f, 0.0f, 45.0f } },
+    { "Brass Fall", { 3.0f, 0.0f, 95.0f, 50.0f, 100.0f, 30.0f, 6.0f, 250.0f, 12.0f, 300.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 12.0f, 0.0f, 7.0f, 0.0f, 2.0f, 120.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 16;
+static constexpr uint32_t kNumValues = 22;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -61,6 +64,12 @@ static const char* const kHints[] = {
     "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
     "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
     "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
+    "Beta (4.5): how far the pitch bend goes without MPE (2 semitones as before",
+    "Beta (4.5): what sets the slide to a key played over another: Fixed (Glide, as before), Velocity (a soft",
+    "Beta (4.5): an ornament on every key played: Grace Above or Below (a short note a step away, then the",
+    "Beta (4.5): On: the keys C1 to F#1 choose Grace Above, Grace Below, Mordent, Trill, Turn, Kick or Fall for",
+    "Beta (4.5): how far the ornament notes are: a semitone, a tone or a minor third",
+    "Beta (4.5): the length of a grace note and of each trill note (20 to 150 ms); a Fall takes twice as long",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -86,6 +95,12 @@ static const DiceParam kDice[] = {
     { 13, 0.0f, 11.0f, 1.0f, false },
     { 14, 0.0f, 1.0f, 1.0f, false },
     { 15, 0.0f, 96.0f, 1.0f, false },
+    { 16, 0.0f, 24.0f, 1.0f, false },
+    { 17, 0.0f, 2.0f, 1.0f, false },
+    { 18, 0.0f, 7.0f, 1.0f, false },
+    { 19, 0.0f, 1.0f, 1.0f, false },
+    { 20, 0.0f, 2.0f, 1.0f, false },
+    { 21, 20.0f, 150.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

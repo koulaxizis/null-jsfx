@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
+#include <string>
 
 namespace nullriff {
 
@@ -49,7 +51,58 @@ struct Params {
     int mevery = 2;             // Mutate Every, in cycles (1, 2, 4, 8)
     bool leg = false;           // Legato
     bool chord = false;         // Pitch Source: Held Chord
+    bool edit = false;          // Edit (4.5): the edited pattern plays, once there is one
+    int rot = 0;                // Rotate (4.5): the pattern plays that many steps later (negative: earlier)
 };
+
+// the edited pattern (Edit, 4.5; riff.jsfx's EON..ETI and its @serialize): whole numbers, 32 steps
+struct Edits {
+    bool has = false;            // there are edits (e_has)
+    int on[32] = {};             // the step plays
+    int deg[32] = {};            // its degree above the root (0..63)
+    int vel[32] = {};            // its velocity draw in thousandths (0..1000)
+    int acc[32] = {};            // accented
+    int tie[32] = {};            // tied into the note before it
+};
+
+// the edits as the DPF state "pattern" holds them: "1 has" and the 160 numbers in the JSFX's
+// order (32 each of on, degree, velocity draw, accent, tie); "" = none
+static std::string encodeEdits(const Edits& e)
+{
+    std::string s = e.has ? "1 1" : "1 0";
+    const int* arr[5] = { e.on, e.deg, e.vel, e.acc, e.tie };
+    for (int a = 0; a < 5; ++a)
+        for (int i = 0; i < 32; ++i)
+            s += " " + std::to_string(arr[a][i]);
+    return s;
+}
+
+// back from the text (false: not a pattern of version 1), held to the ranges the JSFX holds
+static bool decodeEdits(const char* text, Edits& e)
+{
+    long v[162];
+    const char* c = text;
+    for (int i = 0; i < 162; ++i)
+    {
+        char* end = nullptr;
+        v[i] = std::strtol(c, &end, 10);
+        if (end == c)
+            return false;
+        c = end;
+    }
+    if (v[0] != 1)
+        return false;
+    e.has = v[1] != 0;
+    for (int i = 0; i < 32; ++i)
+    {
+        e.on[i] = v[2 + i] != 0;
+        e.deg[i] = int(std::max(0L, std::min(63L, v[34 + i])));
+        e.vel[i] = int(std::max(0L, std::min(1000L, v[66 + i])));
+        e.acc[i] = v[98 + i] != 0;
+        e.tie[i] = v[130 + i] != 0;
+    }
+    return true;
+}
 
 // Mutate Every's option to cycles
 static int everyCycles(int opt)
@@ -77,6 +130,7 @@ struct Pattern {
     int deg[kMaxSteps] = {};
     double vr[kMaxSteps] = {};
     bool acc[kMaxSteps] = {};
+    bool tie[kMaxSteps] = {}; // tied into the note before it (Edit)
     int top = 7; // the highest degree (the range's top root)
     double ms = 0.0; // the Mutate stream
 };
@@ -131,10 +185,52 @@ static void generate(const Params& p, Pattern& o)
         o.deg[i] = std::min(top, d);
         prev = o.deg[i];
     }
+    for (int i = 0; i < kMaxSteps; ++i)
+        o.tie[i] = false;
     o.ms = double(p.seed) * 48271.0 + 29.0;
     for (int k = 0; k < 4; ++k)
         pm(o.ms);
 }
+
+// Edit: the edited pattern in place of the seed's (the end of rf_gen; a degree above the range
+// plays its top)
+static void applyEdits(const Params& p, const Edits& e, Pattern& o)
+{
+    if (!p.edit || !e.has)
+        return;
+    for (int i = 0; i < kMaxSteps; ++i)
+    {
+        o.on[i] = e.on[i] != 0;
+        o.deg[i] = std::min(o.top, e.deg[i]);
+        o.vr[i] = double(e.vel[i]) / 1000.0;
+        o.acc[i] = e.acc[i] != 0;
+        o.tie[i] = i > 0 && e.tie[i] != 0;
+    }
+}
+
+// the share of a velocity draw that is taken off (rf_vf): Velocity Range's, or all of an edited one
+static double velShare(const Params& p, const Edits& e)
+{
+    return p.edit && e.has ? 1.0 : p.vrng;
+}
+
+// the steps after step i, in this cycle, tied into it (rf_tie)
+static int tiedAfter(const Pattern& o, int i, int steps)
+{
+    int k = 0;
+    for (int j = i + 1; j < steps && o.tie[j]; ++j)
+        ++k;
+    return k;
+}
+
+// Rotate (rf_ix, rf_col): the step of the pattern that plays at step c of a cycle, and the step of
+// the cycle where step i of the pattern plays
+static inline int patternStep(int c, int rot, int steps)
+{
+    const double j = double(c - rot);
+    return int(j - double(steps) * std::floor(j / double(steps)));
+}
+static inline int cycleStep(int i, int rot, int steps) { return patternStep(i, -rot, steps); }
 
 // one mutation (rf_mut): every step but the first draws three values, and Mutate's share of them
 // plays or rests anew and takes a new note of the range
@@ -197,8 +293,16 @@ public:
     {
         fP = p;
         generate(fP, fPat);
+        applyEdits(fP, fEd, fPat);
         fCyc = 0;
         fMutations = 0;
+    }
+
+    // the edited pattern (the JSFX's @serialize when it reads: rf_gen() again)
+    void setEdits(const Edits& e)
+    {
+        fEd = e;
+        setParams(fP);
     }
 
     // the start of @block: the host's tempo, whether it plays and its beat position
@@ -259,7 +363,7 @@ private:
 
     int vel(int v0, int i) const
     {
-        double x = double(v0) * (1.0 - fP.vrng * fPat.vr[i]);
+        double x = double(v0) * (1.0 - velShare(fP, fEd) * fPat.vr[i]);
         if (fPat.acc[i])
             x += (127.0 - x) * 0.6;
         return int(std::max(1.0, std::min(127.0, std::floor(x + 0.5))));
@@ -314,8 +418,8 @@ private:
     {
         const double never = 1152921504606846976.0; // 2^60
         const int steps = fP.steps;
-        const int i = int(fNk - double(steps) * std::floor(fNk / double(steps)));
-        if (i == 0 && fNk > 0.0)
+        const int p = int(fNk - double(steps) * std::floor(fNk / double(steps)));
+        if (p == 0 && fNk > 0.0)
         {
             ++fCyc;
             if (fP.mut > 0.0 && fCyc % fP.mevery == 0)
@@ -324,9 +428,12 @@ private:
                 ++fMutations;
             }
         }
-        if (fRun)
+        const int i = patternStep(p, fP.rot, steps); // Rotate (rf_ix)
+        if (fRun && fPat.tie[i] && fCurNote >= 0)
+            fCurStep = p; // a tied step (Edit): the note before goes on sounding
+        else if (fRun)
         {
-            fCurStep = i;
+            fCurStep = p;
             if (!fP.leg)
                 off(t);
             if (fPat.on[i])
@@ -345,7 +452,8 @@ private:
                         send(t, 0x90 | fCurCh, n, vel(fStv[fStn - 1], i));
                         if (fP.leg && on0 >= 0)
                             send(t, 0x80 | ch0, on0, 0);
-                        fCurOff = fP.leg ? never : std::max(t + 1.0, std::floor(ex + fSl * fP.nlen + 0.001));
+                        fCurOff = fP.leg ? never
+                                         : std::max(t + 1.0, std::floor(ex + fSl * (double(tiedAfter(fPat, i, steps)) + fP.nlen) + 0.001));
                     }
                 }
                 else if (fP.leg)
@@ -453,6 +561,7 @@ private:
     }
 
     Params fP;
+    Edits fEd;
     Pattern fPat;
     double fSr = 44100.0;
     int fStk[kKeysMax] = {}, fStv[kKeysMax] = {};

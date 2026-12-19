@@ -27,6 +27,9 @@
 #  11. tests/feedback_finder_test - Feedback Finder on synthetic ring-outs: the rings it lists,
 #                           Latch, Clear, Listen, the GFX JSFX and the native DSP (when no plugins
 #                           are given, or feedback_finder is)
+#  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
+#                           and velocities, the GFX JSFX and the native DSP, an older project
+#                           (when no plugins are given, or riff is)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
@@ -124,6 +127,16 @@ if [ $ff_new -eq 1 ]; then
     "$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/feedback_finder_test"
 fi
 
+# the Riff edit test compiles the native Riff DSP it compares against
+rf_src=("$here/riff_edit_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/riff/RiffDSP.hpp")
+rf_new=0
+[ -x "$build/riff_edit_test" ] || rf_new=1
+for f in "${rf_src[@]}"; do [ "$f" -nt "$build/riff_edit_test" ] && rf_new=1; done
+if [ $rf_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/plugins/riff" \
+    "$here/riff_edit_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/riff_edit_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 chains=0
@@ -163,6 +176,11 @@ ff=$chains
 for f in "$@"; do case "$f" in */feedback_finder.jsfx|*/feedback_finder_gfx.jsfx) ff=1 ;; esac; done
 if [ $ff -eq 1 ]; then
   "$build/feedback_finder_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
+fi
+rf=$chains
+for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done
+if [ $rf -eq 1 ]; then
+  "$build/riff_edit_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
 fi
 # the presets of the plain JSFX given (the GFX versions carry the same ones), ten plugins per process;
 # not again in a run at other sample rates (NULL_TEST_RATES), which tests the same presets at 48 kHz
