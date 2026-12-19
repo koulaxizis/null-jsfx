@@ -27,7 +27,10 @@ Into:
     the rhythms on 8ths or 16ths with a bass and a strum part, a step on 8ths written as two 16ths;
   * tools/RHYTHMS.md: the rhythm reference for people, Claude's skills and the orOS Assistant
     (name, region, meter, grouping, steps, tempo, how to choose it, sources, confidence), with each
-    rhythm's parts (bass line, strum strokes) and the bands and styles that play them (4.5).
+    rhythm's parts (bass line, strum strokes) and the bands and styles that play them (4.5);
+  * each World Groove rhythm's fill and ending (4.5, "fill" and "ending" in rhythms.json, one cycle
+    each): grooves FILL_OFS + k and END_OFS + k of the same block (k the rhythm's groove number),
+    and kFills / kEndings of PercussionGrooves.hpp.
 
 Usage: build_rhythms.py [--check]   (--check: exit 1 if a file is not up to date)
 """
@@ -48,6 +51,8 @@ TRACKS = ["conga", "tumba", "bongo_hi", "bongo_lo", "shaker", "tambourine", "cow
           "cabasa", "triangle", "davul", "darbuka", "bendir", "defi"]
 MAX_STEPS = 32
 FIRST = 9   # the World Groove's first groove number (1..8 are Groove's)
+FILL_OFS = 100   # groove k's fill is groove FILL_OFS + k, its ending END_OFS + k (4.5)
+END_OFS = 200
 
 DM_PLAIN = ROOT / "DATA/Effects/null_jsfx/drum_machine.jsfx"
 DM_GFX = ROOT / "DATA/Effects/null_jsfx/gfx/drum_machine_gfx.jsfx"
@@ -103,6 +108,14 @@ def load():
                 errors.append(f"{where}: track {t} has a step that is not one of . x X g m s l")
             if n % len(steps):
                 errors.append(f"{where}: track {t} has {len(steps)} steps, which does not divide {n}")
+        for key in ("fill", "ending"):
+            if key not in r:
+                errors.append(f"{where}: no {key}")
+            for t, steps in r.get(key, {}).items():
+                if t not in TRACKS:
+                    errors.append(f"{where}: unknown {key} track {t}")
+                if not re.fullmatch(r"[.xXgmsl]+", steps) or len(steps) != n:
+                    errors.append(f"{where}: {key} track {t} must be {n} of . x X g m s l")
         for t, steps in r.get("kit", {}).items():
             if t not in KIT_TRACKS:
                 errors.append(f"{where}: unknown kit track {t}")
@@ -131,11 +144,11 @@ def load():
     return data["rhythms"]
 
 
-def groove_lines(k, r):
-    out = [f"  g_def({k}, {r['steps']}, {r['steps_per_beat']}); // {r['name']}"]
+def groove_lines(k, r, key="tracks", what=""):
+    out = [f"  g_def({k}, {r['steps']}, {r['steps_per_beat']}); // {r['name']}{what}"]
     for t, name in enumerate(TRACKS):
-        if name in r["tracks"]:
-            out.append(f'  g_set({k}, {t}, "{r["tracks"][name]}");')
+        if name in r[key]:
+            out.append(f'  g_set({k}, {t}, "{r[key][name]}");')
     return out
 
 
@@ -144,6 +157,10 @@ def block(rhythms, gfx, first8):
              f"  // grooves {FIRST}..{FIRST + len(rhythms) - 1}: the World Groove, in the order of its list"]
     for i, r in enumerate(rhythms):
         lines += groove_lines(FIRST + i, r)
+    lines.append(f"  // their fills (groove {FILL_OFS} + k) and endings ({END_OFS} + k), one cycle each (4.5)")
+    for i, r in enumerate(rhythms):
+        lines += groove_lines(FILL_OFS + FIRST + i, r, "fill", " fill")
+        lines += groove_lines(END_OFS + FIRST + i, r, "ending", " ending")
     if gfx:
         names = ["OFF"] + [g["name"].upper() for g in first8] + [r["name"].upper() for r in rhythms]
         meters = [""] * (1 + len(first8)) + [r["meter"].split(" ")[0].upper() for r in rhythms]
@@ -195,6 +212,12 @@ def header(rhythms, first8):
         rows.append(f'    {{ {cstr(g["name"])}, {g["steps"]}, {g["steps_per_beat"]}, {{ {tr} }} }},')
     names = ", ".join(cstr(x) for x in ["OFF"] + [g["name"].upper() for g in allg])
     meters = ", ".join(cstr(x) for x in [""] * (1 + len(first8)) + [r["meter"].split(" ")[0].upper() for r in rhythms])
+    def worows(key):
+        out = []
+        for g in rhythms:
+            tr = ", ".join(cstr(g[key][t]) if t in g[key] else "nullptr" for t in TRACKS)
+            out.append(f'    {{ {cstr(g["name"])}, {g["steps"]}, {g["steps_per_beat"]}, {{ {tr} }} }},')
+        return chr(10).join(out)
     wopt = ", ".join(cstr(x) for x in ["Off"] + [r["name"] for r in rhythms])
     wshort = ", ".join(cstr(x) for x in ["OFF"] + [r["name"].upper() for r in rhythms])
     return f"""/*
@@ -223,6 +246,16 @@ static const Groove kGrooves[] = {{
 }};
 static_assert(sizeof(kGrooves) / sizeof(kGrooves[0]) == kNumGrooves, "grooves");
 
+// each World Groove rhythm's fill and ending (4.5), one cycle each, in the World Groove's order
+static const Groove kFills[] = {{
+{worows("fill")}
+}};
+static const Groove kEndings[] = {{
+{worows("ending")}
+}};
+static_assert(sizeof(kFills) / sizeof(kFills[0]) == kNumWorld, "fills");
+static_assert(sizeof(kEndings) / sizeof(kEndings[0]) == kNumWorld, "endings");
+
 // World Groove's options (slider53) and the interface's short names
 static const char* const kWorldOptions[] = {{ {wopt} }};
 static const char* const kWorldShort[] = {{ {wshort} }};
@@ -236,10 +269,11 @@ inline int stepCode(char c)
     return c == 'x' ? 1 : c == 'X' ? 2 : c == 'g' ? 3 : c == 'm' ? 4 : c == 's' ? 5 : c == 'l' ? 6 : 0;
 }}
 
-// groove k (1..kNumGrooves) as the JSFX holds it: track t, step i at [t * 32 + i]
-inline void grooveSteps(int k, double* out)
+// groove k (1..kNumGrooves) as the JSFX holds it: track t, step i at [t * 32 + i]; kind 1 its
+// fill, 2 its ending (World Groove only, k > {FIRST - 1})
+inline void grooveSteps(int k, double* out, int kind = 0)
 {{
-    const Groove& g = kGrooves[k - 1];
+    const Groove& g = kind == 1 ? kFills[k - {FIRST}] : kind == 2 ? kEndings[k - {FIRST}] : kGrooves[k - 1];
     for (int i = 0; i < kTracks * kMaxSteps; ++i)
         out[i] = 0;
     for (int t = 0; t < kTracks; ++t)
@@ -524,6 +558,12 @@ def doc(rhythms):
            "- The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also",
            "  answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),",
            "  defi 51 (closed), 53 and 55 (slap).",
+           "- **Fills and endings (4.5, beta):** every rhythm has a fill and an ending of one cycle. **Fill Every**",
+           "  (2, 4 or 8) plays the fill as the last cycle of each group; A1 (MIDI 33) asks for the fill on the next",
+           "  cycle and A#1 (MIDI 34) for the ending: that cycle, then a last stroke on the one, then the groove waits",
+           "  until the transport starts again or G#1 is pressed. **Variation** turns some hits into ghost notes,",
+           "  drops some ghosts and adds a few after a hit, differently every cycle. The fills are a first draft for",
+           "  each rhythm (its lead drum builds through the last group of the cycle), to be tuned by ear.",
            "- Everything here is beta: the patterns are starting points written from the sources named, to be",
            "  checked by ear. Confidence says how far the meter and grouping are backed by sources.",
            "",
@@ -560,6 +600,15 @@ def doc(rhythms):
         for t in TRACKS:
             if t in r["tracks"]:
                 out.append(f"{t:<10} {r['tracks'][t]}")
+        out.append("```")
+        out.append("")
+        out.append("Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):")
+        out.append("")
+        out.append("```")
+        for key, lab in (("fill", "fill"), ("ending", "end")):
+            for t in TRACKS:
+                if t in r[key]:
+                    out.append(f"{lab + ' ' + t:<15} {r[key][t]}")
         out.append("```")
         out.append("")
         if "kit" in r:

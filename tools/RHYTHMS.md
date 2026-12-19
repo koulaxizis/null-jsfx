@@ -19,6 +19,12 @@ grooves of NULL Percussion (JSFX, GFX, VST3/CLAP, web), so this table is what th
 - The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also
   answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),
   defi 51 (closed), 53 and 55 (slap).
+- **Fills and endings (4.5, beta):** every rhythm has a fill and an ending of one cycle. **Fill Every**
+  (2, 4 or 8) plays the fill as the last cycle of each group; A1 (MIDI 33) asks for the fill on the next
+  cycle and A#1 (MIDI 34) for the ending: that cycle, then a last stroke on the one, then the groove waits
+  until the transport starts again or G#1 is pressed. **Variation** turns some hits into ghost notes,
+  drops some ghosts and adds a few after a hit, differently every cycle. The fills are a first draft for
+  each rhythm (its lead drum builds through the last group of the cycle), to be tuned by ear.
 - Everything here is beta: the patterns are starting points written from the sources named, to be
   checked by ear. Confidence says how far the meter and grouping are backed by sources.
 
@@ -110,6 +116,19 @@ shaker     .g.g.g.g
 tambourine X.g.x.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ..s.....
+fill tumba      X.x.ggxX
+fill shaker     .g.gx...
+fill tambourine X.g.X...
+end conga       ..s.....
+end tumba       X...X.X.
+end shaker      .g.g....
+end tambourine  X.g.x...
+```
+
 Drum Machine: Pattern option 20 (Chasapiko), in sixteenths:
 
 ```
@@ -141,6 +160,19 @@ shaker     gggggggg
 tambourine X.x.X.x.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ..s.....
+fill tumba      X.x.ggxX
+fill shaker     ggggX...
+fill tambourine X.x.X...
+end conga       ..s.m...
+end tumba       X...X.X.
+end shaker      ggggg...
+end tambourine  X.x.X...
+```
+
 Drum Machine: Pattern option 21 (Chasaposerviko), in sixteenths:
 
 ```
@@ -170,6 +202,19 @@ conga      ..s...s...s...s.s.
 tumba      X...x...x...x.....
 bongo_lo   .......g.......g..
 tambourine X.g.X.g.X.g.X.g.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ..s...s...s.......
+fill tumba      X...x...x.x.gggxxX
+fill bongo_lo   .......g..........
+fill tambourine X.g.X.g.X.g.X.....
+end conga       ..s...s...s.......
+end tumba       X...x...x...X..X..
+end bongo_lo    .......g..........
+end tambourine  X.g.X.g.X.g.X.....
 ```
 
 Drum Machine: Pattern option 22 (Zeibekiko), in sixteenths:
@@ -204,6 +249,19 @@ bongo_hi   ....g.....g...g.
 tambourine X.x.x.x.X.x.x.x.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ..s...s.........
+fill tumba      X.....x.x.x.ggxX
+fill bongo_hi   ....g.....g.....
+fill tambourine X.x.x.x.X.x.X...
+end conga       ..s...s.....s...
+end tumba       X.......x...X.X.
+end bongo_hi    ....g.....g.....
+end tambourine  X.x.x.x.X.x.x...
+```
+
 Drum Machine: Pattern option 23 (Tsifteteli), in sixteenths:
 
 ```
@@ -234,6 +292,19 @@ conga      ......s...s...
 tumba      X.............
 shaker     .g.g.g.g.g.g.g
 tambourine X.g.g.X.g.X.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ......s.......
+fill tumba      X.....x.x.ggxX
+fill shaker     .g.g.g.g.gx...
+fill tambourine X.g.g.X.g.X...
+end conga       ......s...s...
+end tumba       X.........X.X.
+end shaker      .g.g.g.g.g....
+end tambourine  X.g.g.X.g.X...
 ```
 
 Drum Machine: Pattern option 24 (Kalamatianos), in sixteenths:
@@ -268,6 +339,19 @@ bongo_lo   ...g.......g....
 tambourine X.g.g.X.X.g.X.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ......s.........
+fill tumba      X.....x.x.x.ggxX
+fill bongo_lo   ...g.......g....
+fill tambourine X.g.g.X.X.g.X...
+end conga       ......s.....s...
+end tumba       X.......x...X.X.
+end bongo_lo    ...g.......g....
+end tambourine  X.g.g.X.X.g.X...
+```
+
 Drum Machine: Pattern option 25 (Syrtos), in sixteenths:
 
 ```
@@ -298,6 +382,19 @@ conga      ....s...s.....s...
 tumba      X...........x.....
 bongo_hi   ..g...g...g...g.g.
 tambourine X.g.X.g.X.g.X.g.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ....s...s.........
+fill tumba      X.......x.x.gggxxX
+fill bongo_hi   ..g...g...g.......
+fill tambourine X.g.X.g.X.g.X.....
+end conga       ....s...s.........
+end tumba       X...........X..X..
+end bongo_hi    ..g...g...g.......
+end tambourine  X.g.X.g.X.g.X.....
 ```
 
 Drum Machine: Pattern option 26 (Karsilamas), in sixteenths:
@@ -332,6 +429,19 @@ bongo_lo   ..........g.
 tambourine X.g.g.x.x.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ............
+fill tumba      X.x.x.gggxxX
+fill bongo_lo   ............
+fill tambourine X.g.g.X.....
+end conga       ......s.....
+end tumba       X.....X..X..
+end bongo_lo    ............
+end tambourine  X.g.g.x.....
+```
+
 Drum Machine: Pattern option 27 (Tsamiko), in sixteenths:
 
 ```
@@ -363,6 +473,19 @@ shaker     .g.g.g.g
 tambourine X.x.X.x.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ...s....
+fill tumba      X.x.ggxX
+fill shaker     .g.gx...
+fill tambourine X.x.X...
+end conga       ...s....
+end tumba       X...X.X.
+end shaker      .g.g....
+end tambourine  X.x.X...
+```
+
 Drum Machine: Pattern option 28 (Ballos), in sixteenths:
 
 ```
@@ -391,6 +514,15 @@ darbuka    X.m.s.m.x.m.s.m.s.
 defi       X.g.X.g.X.g.X.g.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.m.s.m.x.x.gggssX
+fill defi       X.g.X.g.X.g.X.....
+end darbuka     X.m.s.m.x.m.X..X..
+end defi        X.g.X.g.X.g.X.....
+```
+
 Bass World Phrase and Strum World Rhythm: option 10 (Kamilierikos).
 
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
@@ -410,6 +542,15 @@ Sources differ: the Cretan antikristos is 2/4; this is the Asia Minor 9/8 one.
 ```
 darbuka    X.......s...x.s.s.
 defi       x.g.x.g.x.g.x.g.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.......x.x.gggssX
+fill defi       x.g.x.g.x.g.X.....
+end darbuka     X.......s...X..X..
+end defi        x.g.x.g.x.g.x.....
 ```
 
 Bass World Phrase and Strum World Rhythm: option 11 (Antikrystos).
@@ -433,6 +574,15 @@ darbuka    X.m.s.mmx.m.s.ms.m
 defi       x...x...x...x.x...
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.m.s.mmxxxxgggssX
+fill defi       x...x...x...X.....
+end darbuka     X.m.s.mmx.m.X..X..
+end defi        x...x...x...x.....
+```
+
 Bass World Phrase and Strum World Rhythm: option 12 (Aptaliko).
 
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
@@ -454,6 +604,15 @@ bendir     X...x...
 defi       X.gxx.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     X.x.ggxX
+fill defi       X.gxX...
+end bendir      X...X.X.
+end defi        X.gxx...
+```
+
 Bass World Phrase and Strum World Rhythm: option 13 (Syrtos Chaniotikos).
 
 Band: Crete (see Bands and styles). Parts, on the same steps:
@@ -473,6 +632,15 @@ One source gives 8/8; most drum references and recordings 2/4 at 148-162.
 ```
 bendir     X.x.X.x.
 defi       xgxgxgxg
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     X.x.ggxX
+fill defi       xgxgX...
+end bendir      X.x.X.X.
+end defi        xgxgx...
 ```
 
 Drum Machine: Pattern option 29 (Pentozali), in sixteenths:
@@ -504,6 +672,15 @@ bendir     X..xX.x.
 defi       x.gxx.gx
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     X.xxggxX
+fill defi       x.gxX...
+end bendir      X..xX.X.
+end defi        x.gxx...
+```
+
 Bass World Phrase and Strum World Rhythm: option 15 (Maleviziotis).
 
 Band: Crete (see Bands and styles). Parts, on the same steps:
@@ -522,6 +699,15 @@ Greece: Crete, Dodecanese; 2/4 (2+2); tempo 110-130; World Groove option 16; con
 ```
 bendir     X..x.x..
 defi       X.g.x.gx
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     X.xxggxX
+fill defi       X.g.X...
+end bendir      X..xX.X.
+end defi        X.g.x...
 ```
 
 Bass World Phrase and Strum World Rhythm: option 16 (Sousta).
@@ -545,6 +731,15 @@ bendir     X...x...
 defi       x.g.x.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     X.x.ggxX
+fill defi       x.g.X...
+end bendir      X...X.X.
+end defi        x.g.x...
+```
+
 Bass World Phrase and Strum World Rhythm: option 17 (Siganos).
 
 Band: Crete (see Bands and styles). Parts, on the same steps:
@@ -564,6 +759,15 @@ Slow (traditional) to fast (popular versions): the same groove at another tempo.
 ```
 darbuka    X.s.x.s.
 defi       xgxgxgxg
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.x.ggsX
+fill defi       xgxgX...
+end darbuka     X.s.X.X.
+end defi        xgxgx...
 ```
 
 Drum Machine: Pattern option 30 (Ikariotikos), in sixteenths:
@@ -596,6 +800,15 @@ davul      X.....s.x...s.s.
 defi       x...g...x...g...
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.x.x.x.ggggsssX
+fill defi       x...g...X.......
+end davul       X.....s.X...X...
+end defi        x...g...x.......
+```
+
 Bass World Phrase and Strum World Rhythm: option 19 (Pogonisios).
 
 Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
@@ -617,6 +830,15 @@ davul      X...s...x...s...s.
 defi       x...g...x...g...g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X...s...x.x.gggssX
+fill defi       x...g...x...X.....
+end davul       X...s...x...X..X..
+end defi        x...g...x...g.....
+```
+
 Bass World Phrase and Strum World Rhythm: option 20 (Fisouni).
 
 Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
@@ -635,6 +857,13 @@ Tik is a family; 5/8 is the most common, some are 7/16 (see Serra) or 2/4.
 
 ```
 davul      X.s.s.x.s.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.x.x.ggsX
+end davul       X.s.s.X.X.
 ```
 
 Drum Machine: Pattern option 31 (Tik), in sixteenths:
@@ -665,6 +894,13 @@ Starts in 7/16 and becomes even as it speeds up.
 davul      X.sx.xs
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.sx.gX
+end davul       X.sx.X.
+```
+
 Bass World Phrase and Strum World Rhythm: option 22 (Serra).
 
 Band: Pontus (see Bands and styles). Parts, on the same steps:
@@ -685,6 +921,13 @@ Omal of Trapezounta is 9/8; other omal are 2/4.
 davul      X...s...x...s.s.s.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X...s...x.x.gggssX
+end davul       X...s...x...X..X..
+```
+
 Bass World Phrase and Strum World Rhythm: option 23 (Omal).
 
 Band: Pontus (see Bands and styles). Parts, on the same steps:
@@ -702,6 +945,13 @@ Greece: Thrace; 6/8 (3+3); tempo 90-120; World Groove option 24; confidence medi
 
 ```
 davul      X.s.s.x.s.s.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.x.x.gggssX
+end davul       X.s.s.X..X..
 ```
 
 Drum Machine: Pattern option 32 (Zonaradikos), in sixteenths:
@@ -732,6 +982,13 @@ Meter not confirmed by a source.
 davul      X.sXs.s.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.xXggsX
+end davul       X.sXX.X.
+```
+
 Bass World Phrase and Strum World Rhythm: option 25 (Baintouska).
 
 Band: Thrace (see Bands and styles). Parts, on the same steps:
@@ -751,6 +1008,15 @@ One ethnographic study gives 4/4.
 ```
 davul      X...s.s.x...s.s.
 defi       x.g.x.g.x.g.x.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.x.x.x.ggggsssX
+fill defi       x.g.x.g.X.......
+end davul       X...s.s.X...X...
+end defi        x.g.x.g.x.......
 ```
 
 Drum Machine: Pattern option 33 (Karagouna), in sixteenths:
@@ -781,6 +1047,15 @@ darbuka    X.ss.xs.
 defi       x.g.x.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.ssxxgX
+fill defi       x.g.x.X.
+end darbuka     X.ss.xX.
+end defi        x.g.x.g.
+```
+
 Drum Machine: Pattern option 34 (Duyek), in sixteenths:
 
 ```
@@ -809,6 +1084,15 @@ darbuka    X..s.x.s..
 defi       x.gx.gx.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X..s.xxggX
+fill defi       x.gx.gxx..
+end darbuka     X..s.x.X..
+end defi        x.gx.gx...
+```
+
 Bass World Phrase and Strum World Rhythm: option 28 (Curcuna).
 
 Band: Turkish usul (see Bands and styles). Parts, on the same steps:
@@ -827,6 +1111,15 @@ Turkey (usul); 9/8 (2+2+2+3); tempo 90-120; World Groove option 29; confidence m
 ```
 darbuka    X.s.xxs..
 defi       x.x.x.x.g
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.s.xxggX
+fill defi       x.x.x.X..
+end darbuka     X.s.xxX..
+end defi        x.x.x.x..
 ```
 
 Drum Machine: Pattern option 35 (Aksak), in sixteenths:
@@ -857,6 +1150,13 @@ Turkey (usul); 4/4 (2+1+1); tempo 70-100; World Groove option 30; confidence med
 darbuka    X...s.m.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X...xxgX
+end darbuka     X...s.X.
+```
+
 Bass World Phrase and Strum World Rhythm: option 30 (Sofyan).
 
 Band: Turkish usul (see Bands and styles). Parts, on the same steps:
@@ -875,6 +1175,15 @@ Arab world (iqa'); 4/4 (D T . T D . T .); tempo 90-120; World Groove option 31; 
 ```
 darbuka    X.s...s.x...s...
 defi       xgxgxgxgxgxgxgxg
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.s...s.x.x.ggsX
+fill defi       xgxgxgxgxgxgX...
+end darbuka     X.s...s.x...X.X.
+end defi        xgxgxgxgxgxgx...
 ```
 
 Drum Machine: Pattern option 36 (Maqsum), in sixteenths:
@@ -905,6 +1214,15 @@ darbuka    X.x...s.x...s...
 defi       xgxgxgxgxgxgxgxg
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.x...s.x.x.ggsX
+fill defi       xgxgxgxgxgxgX...
+end darbuka     X.x...s.x...X.X.
+end defi        xgxgxgxgxgxgx...
+```
+
 Drum Machine: Pattern option 37 (Baladi), in sixteenths:
 
 ```
@@ -931,6 +1249,15 @@ Arab world (iqa', Upper Egypt); 4/4 (D T . D D . T .); tempo 90-120; World Groov
 ```
 darbuka    X.s...x.x...s...
 defi       xgxgxgxgxgxgxgxg
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.s...x.x.x.ggsX
+fill defi       xgxgxgxgxgxgX...
+end darbuka     X.s...x.x...X.X.
+end defi        xgxgxgxgxgxgx...
 ```
 
 Drum Machine: Pattern option 38 (Saidi), in sixteenths:
@@ -961,6 +1288,15 @@ darbuka    X..s..s.
 defi       xgxgxgxg
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X..x.xgX
+fill defi       xgxgxgX.
+end darbuka     X..s..X.
+end defi        xgxgxgx.
+```
+
 Drum Machine: Pattern option 39 (Malfuf), in sixteenths:
 
 ```
@@ -989,6 +1325,15 @@ darbuka    X...m...s...m...
 defi       x.g.x.g.x.g.x.g.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X...m...x.x.ggsX
+fill defi       x.g.x.g.x.g.X...
+end darbuka     X...m...s...X.X.
+end defi        x.g.x.g.x.g.x...
+```
+
 Bass World Phrase and Strum World Rhythm: option 35 (Wahda).
 
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
@@ -1008,6 +1353,13 @@ Arab world (iqa', zar); 2/4 (D k D T); tempo 90-130; World Groove option 36; con
 darbuka    X.mxs.m.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill darbuka    X.mxx.gX
+end darbuka     X.mxs.X.
+```
+
 Bass World Phrase and Strum World Rhythm: option 36 (Ayyub).
 
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
@@ -1025,6 +1377,13 @@ Balkans (Bulgaria); 7/8 (2+2+3); tempo 130-160; World Groove option 37; confiden
 
 ```
 davul      X...s...X.s.s.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X...x.x.gggssX
+end davul       X...s...X..X..
 ```
 
 Drum Machine: Pattern option 40 (Rachenitsa), in sixteenths:
@@ -1054,6 +1413,13 @@ Balkans (Bulgaria); 11/16 (2+2+3+2+2); tempo 120-150; World Groove option 38; co
 davul      X.s.X..sx.s
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.s.X..xxgX
+end davul       X.s.X..sxX.
+```
+
 Drum Machine: Pattern option 41 (Kopanitsa), in sixteenths:
 
 ```
@@ -1080,6 +1446,15 @@ Balkans (North Macedonia); 7/8 (3+2+2); tempo 90-130; World Groove option 39; co
 ```
 davul      X.....s...s...
 darbuka    ..m.m...m...m.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.....x.x.ggsX
+fill darbuka    ..m.m...m.....
+end davul       X.....s...X.X.
+end darbuka     ..m.m...m.....
 ```
 
 Drum Machine: Pattern option 42 (Lesnoto), in sixteenths:
@@ -1111,6 +1486,15 @@ davul      X.......X.......
 darbuka    X..s..s.X.s.s...
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.....x.X.x.ggsX
+fill darbuka    X..s..s.X.s.....
+end davul       X.......X...X.X.
+end darbuka     X..s..s.X.s.s...
+```
+
 Drum Machine: Pattern option 43 (Cocek), in sixteenths:
 
 ```
@@ -1137,6 +1521,15 @@ Latin America (Argentina); 4/4 (habanera 3+1+2+2); tempo 60-70; World Groove opt
 ```
 tumba      X...x...X...x...
 claves     x..xx.x.x..xx.x.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      X...x...X.x.ggxX
+fill claves     x..xx.x.x..x....
+end tumba       X...x...X...X.X.
+end claves      x..xx.x.x..xx...
 ```
 
 Drum Machine: Pattern option 44 (Tango), in sixteenths:
@@ -1166,6 +1559,15 @@ tumba      X..s.ss.
 guiro      X.xxX.xx
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      X.xsggxX
+fill guiro      X.xx....
+end tumba       X..sX.X.
+end guiro       X.xxX...
+```
+
 Drum Machine: Pattern option 45 (Merengue), in sixteenths:
 
 ```
@@ -1193,6 +1595,17 @@ Latin America (Dominican Republic); 4/4 (4); tempo 120-140; World Groove option 
 tumba      ......x.......x.
 bongo_hi   XgxgxgxgXgxgxgxg
 guiro      x.xxx.xxx.xxx.xx
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      ggggggggxxxxxxxX
+fill bongo_hi   ................
+fill guiro      ................
+end tumba       X.......X.......
+end bongo_hi    X...............
+end guiro       x...............
 ```
 
 Drum Machine: Pattern option 46 (Bachata), in sixteenths:
@@ -1225,6 +1638,17 @@ cowbell    X...x...X...x...
 guiro      l...x.x.l...x.x.
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ggggggggxxxxxxxX
+fill cowbell    ................
+fill guiro      ................
+end conga       X.......X.......
+end cowbell     X...............
+end guiro       l...............
+```
+
 Drum Machine: Pattern option 47 (Cha-cha-cha), in sixteenths:
 
 ```
@@ -1253,6 +1677,15 @@ Latin America (Brazil); 2/4 (3+3+2); tempo 80-110; World Groove option 45; confi
 ```
 tumba      X..x..x.
 triangle   m.mxm.mx
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      X..x.xgX
+fill triangle   m.mxm...
+end tumba       X..x..X.
+end triangle    m.mxm.m.
 ```
 
 Drum Machine: Pattern option 48 (Baiao), in sixteenths:
@@ -1284,6 +1717,17 @@ tumba      ......X.......X.
 claves     x..x...x..x.x...
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      m.s.m.x.m.s.....
+fill tumba      ......X.x.x.ggxX
+fill claves     x..x...x..x.....
+end conga       m.s.m.x.m.s.....
+end tumba       ......X.....X.X.
+end claves      x..x...x..x.x...
+```
+
 Bass World Phrase and Strum World Rhythm: option 46 (Guaguanco).
 
 Band: Latin America (see Bands and styles). Parts, on the same steps:
@@ -1303,6 +1747,15 @@ Alfaia played by the davul voice, gongue by the cowbell.
 ```
 cowbell    x.x..x.x..x.x...
 davul      X..x..x.X.x.x...
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill cowbell    ................
+fill davul      ggggggggsssssssX
+end cowbell     x...............
+end davul       X.......X.......
 ```
 
 Bass World Phrase and Strum World Rhythm: option 47 (Maracatu).
@@ -1326,6 +1779,15 @@ tumba      ..X..X.X.X.X
 claves     xxXxxXxXxXxX
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      ..X..X.XxXgX
+fill claves     xxXxxXxXxX..
+end tumba       ..X..X.X.XX.
+end claves      xxXxxXxXxXx.
+```
+
 Bass World Phrase and Strum World Rhythm: option 48 (Buleria).
 
 Band: Flamenco (see Bands and styles). Parts, on the same steps:
@@ -1346,6 +1808,15 @@ tumba      x.X..X.X.X.X
 claves     ..X..X.X.X.X
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      x.X..X.XxXgX
+fill claves     ..X..X.X.X..
+end tumba       x.X..X.X.XX.
+end claves      ..X..X.X.X..
+```
+
 Bass World Phrase and Strum World Rhythm: option 49 (Solea).
 
 Band: Flamenco (see Bands and styles). Parts, on the same steps:
@@ -1364,6 +1835,15 @@ Europe (Central); 2/4 (2); tempo 110-130; World Groove option 50; confidence hig
 ```
 conga      ..s...s.
 tumba      X...X...
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ........
+fill tumba      ggggxxxX
+end conga       ........
+end tumba       X...X...
 ```
 
 Drum Machine: Pattern option 49 (Polka), in sixteenths:
@@ -1391,6 +1871,15 @@ Europe (Austria); 3/4 (3); tempo 85-180; World Groove option 51; confidence high
 ```
 conga      ....s...s...
 tumba      X...........
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill conga      ............
+fill tumba      ggggggxxxxxX
+end conga       ............
+end tumba       X.....X.....
 ```
 
 Drum Machine: Pattern option 50 (Waltz), in sixteenths:
@@ -1421,6 +1910,13 @@ Bodhran played by the bendir voice.
 bendir     X.xX.x
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     XxxggX
+end bendir      X.xX..
+```
+
 Band: Irish and Scottish (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1437,6 +1933,13 @@ Bodhran played by the bendir voice.
 
 ```
 bendir     X.x.x.x.X.x.x.x.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill bendir     X.x.x.x.ggggxxxX
+end bendir      X.x.x.x.X...X...
 ```
 
 Bass World Phrase and Strum World Rhythm: option 52 (Reel).
@@ -1460,6 +1963,15 @@ tumba      Xx....X.
 bongo_hi   x.sssmxs
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      XxxxggxX
+fill bongo_hi   x.ss....
+end tumba       Xx..X.X.
+end bongo_hi    x.sss...
+```
+
 Bass World Phrase and Strum World Rhythm: option 53 (Keherwa).
 
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
@@ -1479,6 +1991,15 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 ```
 tumba      Xx.X..
 bongo_hi   xxsxss
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      XxxggX
+fill bongo_hi   xxs...
+end tumba       Xx.X..
+end bongo_hi    xxsx..
 ```
 
 Bass World Phrase and Strum World Rhythm: option 54 (Dadra).
@@ -1502,6 +2023,15 @@ tumba      ...x.x.
 bongo_hi   sssxsxs
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      ...xxgX
+fill bongo_hi   sssxs..
+end tumba       ...x.X.
+end bongo_hi    sssxsx.
+```
+
 Bass World Phrase and Strum World Rhythm: option 55 (Rupak).
 
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
@@ -1521,6 +2051,15 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 ```
 tumba      X.xx...xx.
 bongo_hi   xsxxsssxxs
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      X.xx.xxggX
+fill bongo_hi   xsxxsss...
+end tumba       X.xx...X..
+end bongo_hi    xsxxsssx..
 ```
 
 Bass World Phrase and Strum World Rhythm: option 56 (Jhaptaal).
@@ -1544,6 +2083,15 @@ tumba      XxxxXxxxX....xxx
 bongo_hi   xxxxxxxxxssssxxx
 ```
 
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      XxxxXxxxXxxxggxX
+fill bongo_hi   xxxxxxxxxsss....
+end tumba       XxxxXxxxX...X.X.
+end bongo_hi    xxxxxxxxxssss...
+```
+
 Bass World Phrase and Strum World Rhythm: option 57 (Teentaal).
 
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
@@ -1563,6 +2111,15 @@ Janggu: gungpyeon on the tumba, chaepyeon on the high bongo.
 ```
 tumba      X.....x.....
 bongo_hi   x..x.sx..s..
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill tumba      X.....xxxggX
+fill bongo_hi   x..x.sx.....
+end tumba       X.....x..X..
+end bongo_hi    x..x.sx..s..
 ```
 
 Band: Korean jangdan (see Bands and styles). Parts, on the same steps:

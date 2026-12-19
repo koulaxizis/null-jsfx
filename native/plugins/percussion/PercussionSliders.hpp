@@ -17,8 +17,10 @@ static const char* const kGroovePlayOptions[] = { "Transport", "Keys" };
 static const char* const kGroovePlayShort[] = { "TRANSPORT", "KEYS" };
 static const char* const kOffOnOptions[] = { "Off", "On" };
 static const char* const kOffOnShort[] = { "OFF", "ON" };
+static const char* const kFillEveryOptions[] = { "Off", "2", "4", "8" };
+static const char* const kFillEveryShort[] = { "OFF", "2", "4", "8" };
 
-// slider1..slider62 of percussion.jsfx, in order
+// slider1..slider64 of percussion.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Groove", "groove", 0.0f, 8.0f, 1.0f, "", 1.0f, kGrooveOptions },
     { "Groove Play", "groove_play", 0.0f, 1.0f, 0.0f, "", 1.0f, kGroovePlayOptions },
@@ -82,6 +84,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Defi Level", "defi_level", -40.0f, 6.0f, 0.0f, "dB", 0.1f },
     { "Defi Tune", "defi_tune", -12.0f, 12.0f, 0.0f, "st", 0.1f },
     { "Folk Drum Keys", "folk_drum_keys", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnOptions },
+    { "Fill Every", "fill_every", 0.0f, 3.0f, 0.0f, "", 1.0f, kFillEveryOptions },
+    { "Variation", "variation", 0.0f, 100.0f, 0.0f, "%", 1.0f },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 
