@@ -3334,7 +3334,7 @@
   },
   "riff": {
     "card_desc": "Seeded Riff & Melody Generator (MIDI)",
-    "keywords": "midi riff generator melody generator pattern step sequencer random seed tempo sync arpeggio bassline lead hook key scale pentatonic blues rhythm lock accent greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
+    "keywords": "midi riff generator melody generator pattern step sequencer random seed tempo sync arpeggio bassline lead hook key scale pentatonic blues rhythm lock accent greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos edit piano roll tie rest freeze",
     "slider_desc": [
       "The key the riff is in.",
       "The scale the riff's notes come from (major, minor, harmonic or melodic minor, the modes, major or minor pentatonic, blues); the key you hold starts the riff on the scale note at or below it.",
@@ -3352,16 +3352,18 @@
       "How often Mutate draws a new variation, in cycles of the riff's Steps",
       "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses",
       "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
-      "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): On plays your edited pattern instead of the seed's. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed's pattern again and keeps the edits for later."
     ],
     "uses": [
       "Hold one key and get basslines, leads or hooks that are always in key",
       "Roll through seeds to find a riff, then lock its rhythm and change only the notes",
       "Tempo-synced arpeggio-like runs and triplet rolls from a single held key",
       "Transpose a riff live: the key you hold is its root, the last key pressed leads",
-      "Feed any synth or sampler with endless, repeatable melodic ideas"
+      "Feed any synth or sampler with endless, repeatable melodic ideas",
+      "Generate a riff, then fix a note, add a rest or tie two notes right in the piano roll, without a MIDI editor (beta)"
     ],
-    "properties": "A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). The pattern comes from two separate Park-Miller random streams seeded by Seed: one for the rhythm (which steps play, their velocity and accents), one for the pitches (root jumps, steps and skips, motif repeats), so it is fully deterministic and Rhythm Lock can keep one while the other changes. While the host plays, the steps sit on its beat grid (the step is the beat position divided by the rate, modulo Steps); stopped, the riff starts with the key and runs at the host's tempo. One note sounds at a time and every note-on gets its note-off; releasing every key, all notes off (CC 120/123) or the transport stopping ends the riff. Pitch bend, controllers and sustain pass through; poly pressure of the leading key goes to the note sounding. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.",
+    "properties": "A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). The pattern comes from two separate Park-Miller random streams seeded by Seed: one for the rhythm (which steps play, their velocity and accents), one for the pitches (root jumps, steps and skips, motif repeats), so it is fully deterministic and Rhythm Lock can keep one while the other changes. While the host plays, the steps sit on its beat grid (the step is the beat position divided by the rate, modulo Steps); stopped, the riff starts with the key and runs at the host's tempo. One note sounds at a time and every note-on gets its note-off; releasing every key, all notes off (CC 120/123) or the transport stopping ends the riff. Pitch bend, controllers and sustain pass through; poly pressure of the leading key goes to the note sounding. Edit (beta, 4.5) keeps an edited pattern (notes, rests, ties, accents, velocities) in the project's saved state, which the plain JSFX plays too. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-riff\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"10\" width=\"48\" height=\"44\" rx=\"3\" fill=\"none\" stroke=\"url(#icon-riff)\" stroke-width=\"2\"/><path d=\"M 20,10 L 20,54 M 32,10 L 32,54 M 44,10 L 44,54\" stroke=\"url(#icon-riff)\" stroke-width=\"1\" opacity=\"0.35\"/><rect x=\"11\" y=\"44\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\"/><rect x=\"17\" y=\"30\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\" opacity=\"0.6\"/><rect x=\"23\" y=\"44\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\" opacity=\"0.6\"/><rect x=\"33\" y=\"22\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\"/><rect x=\"39\" y=\"36\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\" opacity=\"0.6\"/><rect x=\"47\" y=\"16\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\"/></svg>"
   },
   "ring_mod": {
