@@ -93,7 +93,8 @@ protected:
         for (int i = 0; i < 16; ++i)
             taps.aux[i].store(float(bits[i]), std::memory_order_relaxed);
         const bool waits = fDsp.phSel <= 0 || fDsp.hn == 0 || fDsp.phS <= -1000;
-        const double step = waits ? 0.0 : fDsp.phS - std::floor(fDsp.phS / 16) * 16 + 1;
+        const double len = fDsp.phLen();
+        const double step = waits ? 0.0 : fDsp.phS - std::floor(fDsp.phS / len) * len + 1;
         taps.extra.store(float(fDsp.phSel * 100 + step), std::memory_order_relaxed);
         float pk = 0.0f;
         for (uint32_t i = 0; i < frames; ++i)

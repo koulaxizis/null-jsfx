@@ -8,25 +8,25 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[8];
+    float values[9];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 12.0f, 0.0f, 85.0f, 25.0f, 80.0f, 0.0f, 25.0f } },
-    { "Fast Downstroke", { 0.0f, 6.0f, 0.0f, 85.0f, 15.0f, 80.0f, 0.0f, 25.0f } },
-    { "Slow Harp Roll", { 0.0f, 60.0f, 0.0f, 85.0f, 10.0f, 80.0f, 0.0f, 40.0f } },
-    { "Ballad Upstroke", { 1.0f, 25.0f, 0.0f, 85.0f, 25.0f, 90.0f, 0.0f, 25.0f } },
-    { "Strum Alternate", { 2.0f, 14.0f, 0.0f, 85.0f, 25.0f, 80.0f, 0.0f, 25.0f } },
-    { "Quarter Strum", { 2.0f, 12.0f, 1.0f, 90.0f, 25.0f, 80.0f, 0.0f, 25.0f } },
-    { "Eighth Chug", { 0.0f, 4.0f, 2.0f, 50.0f, 10.0f, 80.0f, 0.0f, 25.0f } },
-    { "Sixteenth Shimmer", { 2.0f, 3.0f, 3.0f, 70.0f, 25.0f, 80.0f, 0.0f, 25.0f } },
-    { "Down-Up Pop", { 0.0f, 8.0f, 4.0f, 80.0f, 25.0f, 80.0f, 0.0f, 25.0f } },
-    { "Folk Campfire", { 0.0f, 10.0f, 5.0f, 85.0f, 25.0f, 80.0f, 4.0f, 25.0f } },
-    { "Reggae Skank", { 0.0f, 3.0f, 6.0f, 35.0f, 5.0f, 80.0f, 0.0f, 25.0f } },
-    { "Loose Player", { 3.0f, 18.0f, 0.0f, 85.0f, 35.0f, 80.0f, 8.0f, 25.0f } },
+    { "Default", { 0.0f, 12.0f, 0.0f, 85.0f, 25.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Fast Downstroke", { 0.0f, 6.0f, 0.0f, 85.0f, 15.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Slow Harp Roll", { 0.0f, 60.0f, 0.0f, 85.0f, 10.0f, 80.0f, 0.0f, 40.0f, 0.0f } },
+    { "Ballad Upstroke", { 1.0f, 25.0f, 0.0f, 85.0f, 25.0f, 90.0f, 0.0f, 25.0f, 0.0f } },
+    { "Strum Alternate", { 2.0f, 14.0f, 0.0f, 85.0f, 25.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Quarter Strum", { 2.0f, 12.0f, 1.0f, 90.0f, 25.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Eighth Chug", { 0.0f, 4.0f, 2.0f, 50.0f, 10.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Sixteenth Shimmer", { 2.0f, 3.0f, 3.0f, 70.0f, 25.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Down-Up Pop", { 0.0f, 8.0f, 4.0f, 80.0f, 25.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Folk Campfire", { 0.0f, 10.0f, 5.0f, 85.0f, 25.0f, 80.0f, 4.0f, 25.0f, 0.0f } },
+    { "Reggae Skank", { 0.0f, 3.0f, 6.0f, 35.0f, 5.0f, 80.0f, 0.0f, 25.0f, 0.0f } },
+    { "Loose Player", { 3.0f, 18.0f, 0.0f, 85.0f, 35.0f, 80.0f, 8.0f, 25.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 8;
+static constexpr uint32_t kNumValues = 9;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -39,6 +39,7 @@ static const char* const kHints[] = {
     "The velocity of up strokes, as a share of the keys' velocity",
     "Moves each string a little later, by up to this many ms",
     "Keys pressed within this time of the first one make one chord",
+    "Beta (4.5): the strum strokes of a rhythm of the world (the same list as Bass's World Phrase) in place of",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -57,6 +58,7 @@ static const DiceParam kDice[] = {
     { 5, 10.0f, 100.0f, 1.0f, false },
     { 6, 0.0f, 20.0f, 1.0f, false },
     { 7, 0.0f, 100.0f, 1.0f, false },
+    { 8, 0.0f, 57.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

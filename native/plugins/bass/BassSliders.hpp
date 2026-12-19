@@ -8,6 +8,7 @@
 
 #include "NullSliders.hpp"
 #include "NullTuning.hpp"
+#include "NullWorldParts.hpp"
 
 namespace nullbass {
 
@@ -21,7 +22,7 @@ static const char* const kGlideShort[] = { "LEGATO", "ALWAYS" };
 static const char* const kPhraseOptions[] = { "Off", "Eighths", "Octaves", "Offbeat", "Gallop", "Funk", "Acid", "Tresillo", "Trap" };
 static const char* const kPhraseShort[] = { "OFF", "EIGHTHS", "OCTAVES", "OFFBEAT", "GALLOP", "FUNK", "ACID", "TRESILLO", "TRAP" };
 
-// slider1..slider23 of bass.jsfx, in order
+// slider1..slider24 of bass.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Oscillator", "oscillator", 0.0f, 3.0f, 1.0f, "", 1.0f, kOscOptions },
     { "Octave", "octave", -2.0f, 2.0f, 0.0f, "", 1.0f },
@@ -47,6 +48,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     // 4.5: MPE (beta), off by default as before
     { "MPE", "mpe", 0.0f, 1.0f, 0.0f, "", 1.0f, kMpeOptions },
     { "MPE Bend Range", "mpe_bend_range", 0.0f, 96.0f, 48.0f, "st", 1.0f },
+    // 4.5: World Phrase (beta), Off by default as before
+    { "World Phrase", "world_phrase", 0.0f, float(nullworld::kNumWorld), 0.0f, "", 1.0f, nullworld::kWorldOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 
