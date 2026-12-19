@@ -3,6 +3,11 @@
 ctypes, so no headers are needed), runs it on noise at 48 kHz and compares the output sample by
 sample with its JSFX rendered by tests/.build/render_ref (web/test/render_ref.cpp).
 
+Every bundle's interfaces are checked first, as a host such as Carla finds them: each UI the
+plugin lists (lilv_plugin_get_uis, from manifest.ttl) has a ui:binary that exists, exports
+lv2ui_descriptor and hands out a descriptor with that UI's URI (issue #297: the manifest named the
+DSP binary, which had none, so no host showed an interface). The Rack is checked too.
+
 Each plugin is run at its defaults and at two random settings (rounded to each slider's step);
 the LV2's control inputs are the JSFX's sliders without the file sliders, in order. Plugins with
 an event input (instruments, MIDI effects, tempo-synced effects) get the same few notes in
@@ -90,7 +95,17 @@ for name, res, args in (
         ("lilv_node_as_string", C.c_char_p, [C.c_void_p]),
         ("lilv_plugin_get_port_ranges_float", None, [C.c_void_p, C.c_void_p, C.c_void_p, C.c_void_p]),
         ("lilv_plugin_instantiate", C.POINTER(Instance), [C.c_void_p, C.c_double, C.c_void_p]),
-        ("lilv_instance_free", None, [C.c_void_p])):
+        ("lilv_instance_free", None, [C.c_void_p]),
+        ("lilv_plugin_get_uis", C.c_void_p, [C.c_void_p]),
+        ("lilv_uis_begin", C.c_void_p, [C.c_void_p]),
+        ("lilv_uis_is_end", C.c_bool, [C.c_void_p, C.c_void_p]),
+        ("lilv_uis_get", C.c_void_p, [C.c_void_p, C.c_void_p]),
+        ("lilv_uis_next", C.c_void_p, [C.c_void_p, C.c_void_p]),
+        ("lilv_uis_free", None, [C.c_void_p]),
+        ("lilv_ui_get_uri", C.c_void_p, [C.c_void_p]),
+        ("lilv_ui_get_binary_uri", C.c_void_p, [C.c_void_p]),
+        ("lilv_file_uri_parse", C.c_void_p, [C.c_char_p, C.c_void_p]),
+        ("lilv_free", None, [C.c_void_p])):
     f = getattr(lilv, name)
     f.restype, f.argtypes = res, args
 
@@ -104,6 +119,47 @@ def _map(_handle, uri):
 
 def urid(uri):
     return _map(None, uri.encode())
+
+
+class UIDescriptor(C.Structure):
+    _fields_ = [("URI", C.c_char_p)]  # the first field of LV2UI_Descriptor; the rest is not read
+
+
+def ui_problems(plugin):
+    """(number of UIs, [problem]): every UI the plugin lists must load as a host loads it."""
+    uis = lilv.lilv_plugin_get_uis(plugin)
+    if not uis:
+        return 0, []
+    found, problems = 0, []
+    it = lilv.lilv_uis_begin(uis)
+    while not lilv.lilv_uis_is_end(uis, it):
+        ui = lilv.lilv_uis_get(uis, it)
+        it = lilv.lilv_uis_next(uis, it)
+        found += 1
+        uri = lilv.lilv_node_as_string(lilv.lilv_ui_get_uri(ui)).decode()
+        raw = lilv.lilv_file_uri_parse(lilv.lilv_node_as_string(lilv.lilv_ui_get_binary_uri(ui)), None)
+        path = C.string_at(raw).decode()
+        lilv.lilv_free(raw)
+        if not os.path.isfile(path):
+            problems.append(f"ui:binary {os.path.basename(path)} does not exist")
+            continue
+        try:
+            lib = C.CDLL(path)
+            fn = lib.lv2ui_descriptor
+        except (OSError, AttributeError) as e:
+            problems.append(f"ui:binary {os.path.basename(path)} has no lv2ui_descriptor ({e})")
+            continue
+        fn.restype, fn.argtypes = C.POINTER(UIDescriptor), [C.c_uint32]
+        uris = []
+        for i in range(16):
+            d = fn(i)
+            if not d:
+                break
+            uris.append(d.contents.URI.decode())
+        if uri not in uris:
+            problems.append(f"ui:binary {os.path.basename(path)} has no descriptor for {uri} (has {uris})")
+    lilv.lilv_uis_free(uis)
+    return found, problems
 
 
 def jsfx_sliders(path):
@@ -251,16 +307,13 @@ def main():
     cls = {k: lilv.lilv_new_uri(world, v.encode()) for k, v in (
         ("audio", LV2 + "AudioPort"), ("control", LV2 + "ControlPort"), ("input", LV2 + "InputPort"),
         ("output", LV2 + "OutputPort"), ("atom", ATOM + "AtomPort"))}
-    failed = total = 0
+    failed = total = uis_total = 0
     for bundle in sorted(os.listdir(bindir)):
         m = re.match(r"null_jsfx_(.+)\.lv2$", bundle)
         if not m or (only and m.group(1) not in only):
             continue
         name = m.group(1)
         path = os.path.join(JSFX, name + ".jsfx")
-        if not os.path.exists(path):
-            continue  # the Rack has no JSFX
-        total += 1
         # each plugin's own random values: a plugin added before it does not change them
         rng = random.Random(7 + zlib.crc32(name.encode()))
         lilv.lilv_world_load_bundle(world, lilv.lilv_new_file_uri(world, None, (os.path.join(bindir, bundle) + "/").encode()))
@@ -272,9 +325,20 @@ def main():
             uri = re.search(r'DISTRHO_PLUGIN_URI\s+"([^"]+)"', info).group(1)
             plugin = lilv.lilv_plugins_get_by_uri(lilv.lilv_world_get_all_plugins(world), lilv.lilv_new_uri(world, uri.encode()))
         if not plugin:
+            total += 1
             print(f"FAIL {name}: not found in its bundle")
             failed += 1
             continue
+        nui, problems = ui_problems(plugin)
+        if problems:
+            total += 1
+            failed += 1
+            print(f"FAIL {name}: " + "; ".join(problems))
+            continue
+        uis_total += nui
+        if not os.path.exists(path):
+            continue  # the Rack has no JSFX: its interface is checked above
+        total += 1
         np_ = lilv.lilv_plugin_get_num_ports(plugin)
         mins, maxs, defs = (C.c_float * np_)(), (C.c_float * np_)(), (C.c_float * np_)()
         lilv.lilv_plugin_get_port_ranges_float(plugin, mins, maxs, defs)
@@ -321,7 +385,7 @@ def main():
         ok = worst <= TOL
         failed += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {name}: max |diff| {worst:.3g}")
-    print(f"\n{failed} of {total} LV2 plugins failed")
+    print(f"\n{uis_total} LV2 interfaces load; {failed} of {total} LV2 plugins failed")
     sys.exit(1 if failed else 0)
 
 
