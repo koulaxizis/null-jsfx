@@ -1,0 +1,26 @@
+diff --git a/distrho/src/DistrhoPluginCLAP.cpp b/distrho/src/DistrhoPluginCLAP.cpp
+index 59390921..e165ffff 100644
+--- a/distrho/src/DistrhoPluginCLAP.cpp
++++ b/distrho/src/DistrhoPluginCLAP.cpp
+@@ -849,7 +849,20 @@ public:
+         }
+         else
+         {
+-            fHost->request_restart(fHost);
++            // NULL JSFX patch: clear the plugin here and now, by a deactivate and activate on this
++            // thread, as DPF's VST3 setProcessing(false/true) does. A restart request let the host
++            // deactivate and activate the plugin later, at a time of its own: in a REAPER render
++            // that came at a random point and cleared a latency plugin's delay line there, which
++            // left a gap of digital silence as long as the latency (2047 samples in Spectral Edit).
++            // reset() is [audio-thread & active]; a host that calls it while inactive gets nothing.
++            if (fPlugin.isActive())
++            {
++               #if DISTRHO_PLUGIN_WANT_MIDI_INPUT
++                fMidiEventCount = 0;
++               #endif
++                fPlugin.deactivate();
++                fPlugin.activate();
++            }
+         }
+     }
+ 
