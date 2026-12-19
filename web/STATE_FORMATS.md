@@ -125,6 +125,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
 | Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |
+| Riff | `pattern` | (4.5) the edited pattern: `1 <has>` and 160 integers, 32 each of plays, degree, velocity draw (thousandths), accent and tie; `""` = no edits (`native/plugins/riff/RiffDSP.hpp`, `encodeEdits`) |
 | Spectral Edit | `edits` | (4.3) the edits, each `a b lo hi g;` (start and end in seconds of the source, or of the project with Time Base = Project; low and high in Hz; gain in dB), numbers as `%.17g`, at most 256 (`native/plugins/spectral_edit/SpectralEditPlugin.hpp`) |
 
 Paths are the paths on the computer that saved the project. An importer looks for the file
@@ -155,7 +156,7 @@ rather than trusting an offset.
   no `null_jsfx_noise` folder: `0 0 18 3 50 10 150 0 100 ERR 0 - …`). Read `ERR` as «no file»
   (the slider's default), and write back what was read.
 - Plugins with `jsfx.serialize` true (Drum Machine, Noise Reduction, Room Tone since 4.3, Spectral
-  Edit, Sampler since the release after 4.3) also save `@serialize` data in a separate `<JS_SER` block right after the `<JS …>` block
+  Edit, Sampler since the release after 4.3, Riff since 4.5) also save `@serialize` data in a separate `<JS_SER` block right after the `<JS …>` block
   (before `MULTIFXLINK`): base64 of the values as 32-bit little-endian floats, in lines of up to
   128 characters. Noise Reduction with nothing learnt: `AACkRAAAgD8AAAAAAIA7RwAAAAAAAAAAAAAAAA==`,
   that is 1312, 1, 0, 48000, 0, 0, 0. Its values are those of `chain.getState(uid)` (**verified**:
@@ -164,6 +165,11 @@ rather than trusting an offset.
   version), the number of edits, then per edit `a` and `b` each as whole seconds and the
   fraction, `lo` (Hz), `hi` (Hz), `g` (dB): 3 + 7 per edit. The same edits as the DPF state
   `edits`; data without the mark changes nothing.
+- Riff's `@serialize` data (4.5) is a list of 32-bit floats: 1314 (a mark), 1 (the version),
+  whether there are edits (0 or 1), then 32 values each of plays (0/1), degree above the root
+  (0–63), velocity draw in thousandths (0–1000), accent (0/1) and tie (0/1): 163 values. The same
+  numbers as the DPF state `pattern`; data without the mark changes nothing (a project from
+  before 4.5 plays the seed's pattern).
 - Sampler's `@serialize` data (since the release after 4.3) is a list of 32-bit floats: 7351 (a mark), 1 (the version),
   the length of the path of a file dropped on the GFX interface (0 = none: the Sample File
   slider plays), then one value per byte of the path (`str_getchar`, UTF-8). A path, when there

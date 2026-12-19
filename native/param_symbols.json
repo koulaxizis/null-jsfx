@@ -2682,7 +2682,7 @@
   },
   "riff": {
    "clap": "tech.nulljsfx.riff", "name": "Riff",
-   "states": [],
+   "states": ["pattern"],
    "params": [
     {"symbol": "key", "name": "Key", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]},
     {"symbol": "scale", "name": "Scale", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["Major", "Minor", "Harmonic Minor", "Melodic Minor", "Dorian", "Phrygian", "Lydian", "Mixolydian", "Locrian", "Major Pentatonic", "Minor Pentatonic", "Blues"]},
@@ -2700,7 +2700,9 @@
     {"symbol": "mutate_every", "name": "Mutate Every", "min": 0, "max": 3, "def": 1, "int": true, "enums": ["1 Cycle", "2 Cycles", "4 Cycles", "8 Cycles"]},
     {"symbol": "legato", "name": "Legato", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
     {"symbol": "pitch_source", "name": "Pitch Source", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Scale", "Held Chord"]},
-    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent"]}
+    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent"]},
+    {"symbol": "edit", "name": "Edit", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "rotate", "name": "Rotate", "min": -31, "max": 31, "def": 0, "int": true}
    ]
   },
   "ring_mod": {

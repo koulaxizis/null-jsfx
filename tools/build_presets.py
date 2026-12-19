@@ -131,8 +131,9 @@ def steps(stem):
     return out
 
 
+# "edit" (4.5): Riff's Edit switches between the seed's pattern and the edited one, not a sound to roll
 DICE_SKIP = re.compile(r"\b(mix|dry|wet|output|out|volume|gain|level|trim|ceiling|channel|run|bypass|oversampling|"
-                       r"midi|input|latency|quality|sidechain)\b", re.I)
+                       r"midi|input|latency|quality|sidechain|edit)\b", re.I)
 
 
 def dice(stem, files):

@@ -1805,7 +1805,7 @@
    {"slider":3,"name":"Filter Freq","label":"Filter Freq (Hz)","symbol":"freq","param":2,"unit":"Hz","min":100,"max":20000,"def":2000,"step":100},
    {"slider":4,"name":"Mix","label":"Mix (%)","symbol":"mix","param":3,"unit":"%","min":0,"max":100,"def":50,"step":1}
   ]},
-  "riff": {"name":"Riff","category":"MIDI","kind":"midi","jsfx":{"desc":"NULL Riff","path":"null_jsfx/riff.jsfx","gfx":"null_jsfx/gfx/riff_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.riff","reaper":"CLAP: Riff (NULL JSFX)"},"vst3":{"file":"null_jsfx_riff.vst3","reaper":"VST3: Riff (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/riff","states":[], "sliders": [
+  "riff": {"name":"Riff","category":"MIDI","kind":"midi","jsfx":{"desc":"NULL Riff","path":"null_jsfx/riff.jsfx","gfx":"null_jsfx/gfx/riff_gfx.jsfx","serialize":true},"clap":{"id":"tech.nulljsfx.riff","reaper":"CLAP: Riff (NULL JSFX)"},"vst3":{"file":"null_jsfx_riff.vst3","reaper":"VST3: Riff (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/riff","states":["pattern"], "sliders": [
    {"slider":1,"name":"Key","label":"Key","symbol":"key","param":0,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"]},
    {"slider":2,"name":"Scale","label":"Scale","symbol":"scale","param":1,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["Major","Minor","Harmonic Minor","Melodic Minor","Dorian","Phrygian","Lydian","Mixolydian","Locrian","Major Pentatonic","Minor Pentatonic","Blues"]},
    {"slider":3,"name":"Seed","label":"Seed","symbol":"seed","param":2,"unit":"","min":1,"max":999,"def":1,"step":1},
@@ -1822,7 +1822,9 @@
    {"slider":14,"name":"Mutate Every","label":"Mutate Every","symbol":"mutate_every","param":13,"unit":"","min":0,"max":3,"def":1,"step":1,"enums":["1 Cycle","2 Cycles","4 Cycles","8 Cycles"]},
    {"slider":15,"name":"Legato","label":"Legato","symbol":"legato","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":16,"name":"Pitch Source","label":"Pitch Source","symbol":"pitch_source","param":15,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Scale","Held Chord"]},
-   {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
+   {"slider":17,"name":"Dromos","label":"Dromos","symbol":"dromos","param":16,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]},
+   {"slider":18,"name":"Edit","label":"Edit","symbol":"edit","param":17,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":19,"name":"Rotate","label":"Rotate (steps)","symbol":"rotate","param":18,"unit":"steps","min":-31,"max":31,"def":0,"step":1}
   ]},
   "ring_mod": {"name":"Ring Mod","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Ring Mod","path":"null_jsfx/ring_mod.jsfx","gfx":"null_jsfx/gfx/ring_mod_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ring_mod","reaper":"CLAP: Ring Mod (NULL JSFX)"},"vst3":{"file":"null_jsfx_ring_mod.vst3","reaper":"VST3: Ring Mod (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ring_mod","states":[], "sliders": [
    {"slider":1,"name":"Rate","label":"Rate (Hz)","symbol":"rate","param":0,"unit":"Hz","min":0.1,"max":20,"def":5,"step":0.1},
