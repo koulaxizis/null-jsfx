@@ -449,12 +449,22 @@ struct EventList {
     static bool push(const clap_output_events_t*, const clap_event_header_t*) { return true; }
 };
 
+// the input events of a plugin that takes MIDI: the block's parameter changes (all at time 0)
+// first, then its MIDI in time order, so a slider moved while it plays reaches it too
 struct MidiList {
+    const std::vector<clap_event_param_value_t>* params = nullptr;
     std::vector<clap_event_midi_t> events;
-    static uint32_t size(const clap_input_events_t* l) { return uint32_t(static_cast<MidiList*>(l->ctx)->events.size()); }
+    uint32_t numParams() const { return params ? uint32_t(params->size()) : 0; }
+    static uint32_t size(const clap_input_events_t* l)
+    {
+        const auto* self = static_cast<MidiList*>(l->ctx);
+        return self->numParams() + uint32_t(self->events.size());
+    }
     static const clap_event_header_t* get(const clap_input_events_t* l, uint32_t i)
     {
-        return &static_cast<MidiList*>(l->ctx)->events[i].header;
+        auto* self = static_cast<MidiList*>(l->ctx);
+        const uint32_t np = self->numParams();
+        return i < np ? &(*self->params)[i].header : &self->events[i - np].header;
     }
 };
 
@@ -597,6 +607,7 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
     const std::vector<MidiMsg> fxMidi = testInput(sr, frames);
     size_t nextFx = 0;
     MidiList midi;
+    midi.params = &ev.events;
     clap_input_events_t midiEv { &midi, MidiList::size, MidiList::get };
     MidiCollector collect;
     collect.out = midiOut;
