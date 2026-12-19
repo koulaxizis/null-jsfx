@@ -23,6 +23,7 @@ slider14:1<0,3,1{1 Cycle,2 Cycles,4 Cycles,8 Cycles}>-Mutate Every
 slider15:0<0,1,1{Off,On}>-Legato
 slider16:0<0,1,1{Scale,Held Chord}>-Pitch Source
 slider17:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>-Dromos
+slider18:0<0,1,1{Off,On}>-Edit
 
 in_pin:Left
 in_pin:Right
@@ -46,6 +47,16 @@ out_pin:Right
   // held), for mono synths that glide. Pitch Source Held Chord plays the degrees on the keys held
   // (lowest first, then the octaves above) instead of the scale.
   // Dromos (4.5), when not Off, plays one of nine Greek dromoi (tempered) instead of Scale.
+  // Edit (4.5), when On, plays the edited pattern instead of the seed's, once there is one (with
+  // none yet it plays the seed's): 32 steps of a note or a rest, a scale degree, a velocity draw,
+  // an accent and a tie, made in the GFX and native windows (the first edit copies the pattern
+  // shown) and saved with the project in @serialize, so this plain form plays it too. Key, Scale,
+  // Dromos, Rate, Steps, Octave Range (a degree above the range plays its top), Note Length,
+  // Legato, Pitch Source and Mutate (on a copy, from the edits again at every change) still
+  // apply; Seed, Density, Variation, Accent, Rhythm Lock and Velocity Range no longer move it (an
+  // edited velocity draw is the share taken off the key's velocity, Velocity Range already in it). A
+  // tied step sends no note: the note before it lasts through it, its note-off at the end of the
+  // last tied step (Note Length of that step); a tie after a rest, or on the first step, rests.
   ext_noinit = 1;
   STK = 0;      // the keys held, in the order pressed: input channel * 128 + note
   STV = 128;    // their velocities
@@ -54,9 +65,17 @@ out_pin:Right
   PDG = 288;    // its scale degree above the root (0 = the root)
   PVR = 320;    // its velocity draw (0..1)
   PAC = 352;    // 1 when accented
+  PTI = 384;    // 1 when the step ties into the note before it (Edit only, 4.5)
   SCL = 640;    // scales: 8 per scale, [0] = size, then the semitones (moved from 400 in 4.5 for the dromoi)
   CHD = 500;    // the keys held for Held Chord, lowest first, without repeats
   memset(0, 0, 800);
+  // the edited pattern (Edit, 4.5), 32 steps each, above what @init clears: it arrives in
+  // @serialize after the first @init and stays when @init runs again (e_has: there are edits)
+  EON = 832;    // 1 when the step plays
+  EDG = 864;    // its scale degree above the root
+  EVL = 896;    // its velocity draw in thousandths (0 = the key's velocity)
+  EAC = 928;    // 1 when accented
+  ETI = 960;    // 1 when it ties into the note before it
   cyc = 0;          // pattern cycles counted for Mutate
   mcount = 0;       // mutations made since the pattern was generated (for the display)
   stn = 0;          // keys held
@@ -153,6 +172,19 @@ out_pin:Right
       prev = PDG[i];
       i += 1;
     );
+    memset(PTI, 0, 32);
+    // Edit: the edited pattern plays in place of the seed's (a degree above the range plays its top)
+    edit && e_has ? (
+      i = 0;
+      loop(32,
+        PON[i] = EON[i];
+        PDG[i] = min(top, EDG[i]);
+        PVR[i] = EVL[i] / 1000;
+        PAC[i] = EAC[i];
+        PTI[i] = i > 0 && ETI[i];
+        i += 1;
+      );
+    );
     ms = seed * 48271 + 29;
     loop(4, rf_mr(););
     cyc = 0;
@@ -209,9 +241,12 @@ out_pin:Right
     n - pc + rf_semi(s, d + g);
   );
 
+  // the share of a velocity draw that is taken off: Velocity Range's, or all of an edited one
+  function rf_vf() ( edit && e_has ? 1 : vrng; );
+
   function rf_vel(v0, i) local(x)
   (
-    x = v0 * (1 - vrng * PVR[i]);
+    x = v0 * (1 - rf_vf() * PVR[i]);
     PAC[i] ? x += (127 - x) * 0.6;
     max(1, min(127, floor(x + 0.5)));
   );
@@ -233,6 +268,15 @@ out_pin:Right
     cur_step = -1;
   );
 
+  // the steps tied to step i (Edit): how many of those after it, in this cycle, tie into it
+  function rf_tie(i) local(k, j)
+  (
+    k = 0;
+    j = i + 1;
+    while (j < steps && PTI[j]) ( k += 1; j += 1; );
+    k;
+  );
+
   // the next step, at time t (ex: its exact time)
   function rf_step(t, ex) local(i, s, n, on0, ch0)
   (
@@ -243,28 +287,31 @@ out_pin:Right
     );
     run ? (
       cur_step = i;
-      !leg ? rf_off(t);
-      PON[i] ? (
-        s = STK[stn - 1];
-        n = src ? rf_chord(PDG[i]) : rf_note(s & 127, PDG[i]);
-        n >= 0 && n <= 127 ? (
-          leg && cur_note == n && cur_ch == floor(s / 128) ? (
-            // Legato: the same pitch is held
-            cur_off = NEVER;
+      // a tied step (Edit): the note before goes on sounding
+      !(PTI[i] && cur_note >= 0) ? (
+        !leg ? rf_off(t);
+        PON[i] ? (
+          s = STK[stn - 1];
+          n = src ? rf_chord(PDG[i]) : rf_note(s & 127, PDG[i]);
+          n >= 0 && n <= 127 ? (
+            leg && cur_note == n && cur_ch == floor(s / 128) ? (
+              // Legato: the same pitch is held
+              cur_off = NEVER;
+            ) : (
+              on0 = cur_note;
+              ch0 = cur_ch;
+              cur_ch = floor(s / 128);
+              cur_note = n;
+              midisend(t - bpos, 0x90 | cur_ch, n, rf_vel(STV[stn - 1], i));
+              leg && on0 >= 0 ? midisend(t - bpos, 0x80 | ch0, on0, 0);
+              cur_off = leg ? NEVER : max(t + 1, floor(ex + sl * (rf_tie(i) + nlen) + 0.001));
+            );
           ) : (
-            on0 = cur_note;
-            ch0 = cur_ch;
-            cur_ch = floor(s / 128);
-            cur_note = n;
-            midisend(t - bpos, 0x90 | cur_ch, n, rf_vel(STV[stn - 1], i));
-            leg && on0 >= 0 ? midisend(t - bpos, 0x80 | ch0, on0, 0);
-            cur_off = leg ? NEVER : max(t + 1, floor(ex + sl * nlen + 0.001));
+            leg ? rf_off(t);
           );
         ) : (
           leg ? rf_off(t);
         );
-      ) : (
-        leg ? rf_off(t);
       );
     );
     last_k = nk;
@@ -356,6 +403,7 @@ out_pin:Right
     mevery = slider14 == 0 ? 1 : slider14 == 1 ? 2 : slider14 == 2 ? 4 : 8;
     leg = slider15;
     src = slider16;
+    edit = slider18;
     rf_gen();
   );
 
@@ -368,11 +416,133 @@ out_pin:Right
                               s == 8 ? "LOCRIAN" : s == 9 ? "MAJOR PENTATONIC" : s == 10 ? "MINOR PENTATONIC" : s == 11 ? "BLUES" :
                               s == 12 ? "USAK" : s == 13 ? "HIJAZ" : s == 14 ? "HIJAZKIAR" : s == 15 ? "SABAH" : s == 16 ? "RAST" : s == 17 ? "NIKRIZ" : s == 18 ? "PIREOTIKOS" : s == 19 ? "KIOURDI" : "NIAVENT"; );
 
-  function rf_rate_name(r) ( r == 0 ? "1/8" : r == 1 ? "1/16" : r == 2 ? "1/32" : r == 3 ? "1/8T" : r == 4 ? "1/16T" : "1/32T"; );
+  // ---- editing (Edit, 4.5) -----------------------------------------------------------------
+  // The edited pattern lives in EON..ETI (@init); every edit runs update(), so rf_gen() plays it.
+  // One level of undo (Ctrl+Z, which also redoes): UND holds the edits before the last change.
+  UND = 1000;   // 160 values: the edits before the last change
+  UTMP = 1200;  // 160 values: room for the swap
+  u_ok = 0;
+  re_drag = 0;
+  re_prmb = 0;
+
+  // the pattern shown becomes the edited one, as it sounds (the velocity draws times Velocity
+  // Range), and Edit goes On: the first edit, or FREEZE
+  function re_freeze() local(i)
+  (
+    i = 0;
+    loop(32,
+      EON[i] = PON[i];
+      EDG[i] = PDG[i];
+      EVL[i] = max(0, min(1000, floor(vrng * PVR[i] * 1000 + 0.5)));
+      EAC[i] = PAC[i];
+      ETI[i] = PTI[i];
+      i += 1;
+    );
+    e_has = 1;
+    ng_slider_set(18, 1);
+  );
+
+  // before a change: keep the edits for undo, and start from the pattern shown
+  function re_begin()
+  (
+    memcpy(UND, EON, 160);
+    u_has = e_has;
+    u_edit = slider18;
+    u_ok = 1;
+    !(edit && e_has) ? re_freeze();
+  );
+
+  // Ctrl+Z: back to the edits before the last change (again: forward)
+  function re_undo() local(h, e)
+  (
+    u_ok ? (
+      memcpy(UTMP, EON, 160);
+      memcpy(EON, UND, 160);
+      memcpy(UND, UTMP, 160);
+      h = e_has; e_has = u_has; u_has = h;
+      e = slider18; ng_slider_set(18, u_edit); u_edit = e;
+      update();
+    );
+  );
+
+  // the step a tie at step i belongs to (the note that sounds through it)
+  function re_head(i) local(h) ( h = i; while (h > 0 && ETI[h]) ( h -= 1; ); h; );
+
+  // the steps tied to step h end at step j (j = h: none)
+  function re_tie_to(h, j) local(k)
+  (
+    k = h + 1;
+    while (k < 32 && ETI[k]) ( ETI[k] = 0; EON[k] = 0; k += 1; );
+    k = h + 1;
+    while (k <= j && k < 32) ( ETI[k] = 1; EON[k] = 0; k += 1; );
+  );
+
+  // the mouse on the piano roll (design units x, y, w, h; top: its highest degree): a click on a
+  // note grabs it (Shift: accent on or off; Alt: its velocity), a click elsewhere puts a note
+  // there; dragging moves the note up or down the scale, or (sideways) ties it over the steps to
+  // the right, or (Alt) sets its velocity; a right click deletes the note and its ties
+  function re_mouse(x, y, w, h, top) local(cw, rh, in, col, deg, hh, dx, dy, v, rclick)
+  (
+    cw = w / steps;
+    rh = h / (top + 1);
+    in = mouse_x >= X(x) && mouse_x < X(x + w) && mouse_y >= Y(y) && mouse_y < Y(y + h);
+    col = max(0, min(steps - 1, floor((mouse_x - X(x)) / (cw * ng_s))));
+    deg = max(0, min(top, top - floor((mouse_y - Y(y)) / (rh * ng_s))));
+    rclick = (mouse_cap & 2) && !re_prmb && !ng_pre_open;
+    re_prmb = mouse_cap & 2;
+    in && ng_click ? (
+      re_begin();
+      hh = re_head(col);
+      EON[hh] && min(top, EDG[hh]) == deg ? (
+        re_i = hh;
+      ) : (
+        ETI[col] = 0;
+        EON[col] = 1;
+        EDG[col] = deg;
+        re_i = col;
+      );
+      (mouse_cap & 8) ? (
+        EAC[re_i] = !EAC[re_i];
+      ) : (
+        re_drag = 1;
+        re_mode = (mouse_cap & 16) ? 3 : 0;
+        re_x0 = mouse_x;
+        re_y0 = mouse_y;
+        re_v0 = EVL[re_i];
+      );
+      ng_click = 0;
+      update();
+    );
+    re_drag && ng_lmb ? (
+      dx = mouse_x - re_x0;
+      dy = mouse_y - re_y0;
+      re_mode == 0 && max(abs(dx), abs(dy)) > 4 * ng_s ? re_mode = abs(dx) > abs(dy) ? 2 : 1;
+      re_mode == 1 && EDG[re_i] != deg ? ( EDG[re_i] = deg; update(); );
+      re_mode == 2 ? (
+        v = re_i;
+        while (v + 1 < 32 && ETI[v + 1]) ( v += 1; );
+        v != max(re_i, col) ? ( re_tie_to(re_i, max(re_i, col)); update(); );
+      );
+      re_mode == 3 ? (
+        v = max(0, min(1000, floor(re_v0 + dy / ng_s * 10 + 0.5)));
+        v != EVL[re_i] ? ( EVL[re_i] = v; update(); );
+      );
+    );
+    !ng_lmb ? re_drag = 0;
+    in && rclick ? (
+      re_begin();
+      hh = re_head(col);
+      EON[hh] = 0;
+      ETI[hh] = 0;
+      re_tie_to(hh, hh);
+      update();
+    );
+    gfx_getchar() == 26 ? re_undo();
+  );
 
   // the pattern as a piano roll in design units: a column per step (beats shaded), a row per
-  // degree (the roots tinted), each note a bar as long as Note Length, brighter the louder,
-  // the step playing lit
+  // degree (the roots tinted), each note a bar as long as Note Length (and the steps tied to it),
+  // brighter the louder, the step playing lit
   function rf_roll(x, y, w, h) local(sz, top, nr, cw, rh, i, d, yy, m, lit, k)
   (
     sz = SCL[scale * 8];
@@ -404,72 +574,73 @@ out_pin:Right
     );
     i = 0;
     loop(steps,
-      PON[i] ? (
+      PON[i] && !PTI[i] ? (
         d = PDG[i];
         lit = i == cur_step && cur_note >= 0;
-        k = PAC[i] ? 1 : 0.75 - 0.6 * vrng * PVR[i];
+        k = PAC[i] ? 1 : 0.75 - 0.6 * rf_vf() * PVR[i];
         lit ? ng_col(NG_TEXT, 1) : ng_mix(0x4a4845, NG_ACCENT, k, 1);
-        gfx_rect(X(x + i * cw + 1), Y(y + (top - d) * rh + 0.5), max(2, (cw - 2) * nlen) * ng_s, max(1.5, rh - 1) * ng_s);
+        gfx_rect(X(x + i * cw + 1), Y(y + (top - d) * rh + 0.5), max(2, cw * rf_tie(i) + (cw - 2) * nlen) * ng_s, max(1.5, rh - 1) * ng_s);
       );
       i += 1;
     );
+    re_mouse(x, y, w, h, top);
   );
 
   // ---- factory presets: generated by tools/build_presets.py, do not edit ----
   ng_pre_n = 20;
   strcpy(#ng_h_ix, "");
-  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17);
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17); ng_hist_add(18);
   ng_hist_init();
   ng_dice_add(1, 0, 11, 1, 0); ng_dice_add(2, 0, 11, 1, 0); ng_dice_add(3, 1, 999, 1, 0); ng_dice_add(4, 0, 100, 1, 0); ng_dice_add(5, 4, 32, 1, 0); ng_dice_add(6, 0, 5, 1, 0); ng_dice_add(7, 1, 3, 1, 0); ng_dice_add(8, 10, 100, 1, 0); ng_dice_add(9, 0, 999, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 100, 1, 0); ng_dice_add(12, 0, 100, 1, 0); ng_dice_add(13, 0, 100, 1, 0); ng_dice_add(14, 0, 3, 1, 0); ng_dice_add(15, 0, 1, 1, 0); ng_dice_add(16, 0, 1, 1, 0); ng_dice_add(17, 0, 9, 1, 0);
 
   function ng_preset_load(p)
   (
-    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 7); ng_slider_set(4, 90); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 60); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 35); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 10); ng_slider_set(3, 21); ng_slider_set(4, 45); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 70); ng_slider_set(9, 0); ng_slider_set(10, 40); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 5); ng_slider_set(3, 303); ng_slider_set(4, 85); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 2); ng_slider_set(8, 50); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 45); ng_slider_set(12, 60); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 4 ? ( ng_slider_set(1, 0); ng_slider_set(2, 9); ng_slider_set(3, 42); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 2); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 70); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 5 ? ( ng_slider_set(1, 0); ng_slider_set(2, 11); ng_slider_set(3, 12); ng_slider_set(4, 80); ng_slider_set(5, 12); ng_slider_set(6, 3); ng_slider_set(7, 1); ng_slider_set(8, 90); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 6 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 5); ng_slider_set(4, 85); ng_slider_set(5, 8); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 90); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 20); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 7 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 64); ng_slider_set(4, 100); ng_slider_set(5, 32); ng_slider_set(6, 2); ng_slider_set(7, 3); ng_slider_set(8, 70); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 15); ng_slider_set(12, 80); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 8 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 99); ng_slider_set(4, 75); ng_slider_set(5, 24); ng_slider_set(6, 4); ng_slider_set(7, 2); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 133); ng_slider_set(4, 65); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 40); ng_slider_set(9, 0); ng_slider_set(10, 50); ng_slider_set(11, 40); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 10 ? ( ng_slider_set(1, 0); ng_slider_set(2, 2); ng_slider_set(3, 77); ng_slider_set(4, 80); ng_slider_set(5, 8); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 0); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 11 ? ( ng_slider_set(1, 0); ng_slider_set(2, 6); ng_slider_set(3, 250); ng_slider_set(4, 60); ng_slider_set(5, 32); ng_slider_set(6, 1); ng_slider_set(7, 3); ng_slider_set(8, 100); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 90); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 12 ? ( ng_slider_set(1, 0); ng_slider_set(2, 7); ng_slider_set(3, 8); ng_slider_set(4, 95); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 20); ng_slider_set(9, 0); ng_slider_set(10, 20); ng_slider_set(11, 50); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 13 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 3); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 14 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 58); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 11); ng_slider_set(10, 30); ng_slider_set(11, 30); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 15 ? ( ng_slider_set(1, 0); ng_slider_set(2, 9); ng_slider_set(3, 500); ng_slider_set(4, 40); ng_slider_set(5, 16); ng_slider_set(6, 0); ng_slider_set(7, 3); ng_slider_set(8, 100); ng_slider_set(9, 0); ng_slider_set(10, 60); ng_slider_set(11, 0); ng_slider_set(12, 100); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 16 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 17); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 30); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 17 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 5); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 20); ng_slider_set(14, 1); ng_slider_set(15, 1); ng_slider_set(16, 1); ng_slider_set(17, 0); );
-    p == 18 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 88); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 100); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 15); ng_slider_set(14, 2); ng_slider_set(15, 1); ng_slider_set(16, 0); ng_slider_set(17, 0); );
-    p == 19 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 9); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 70); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 2); );
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 7); ng_slider_set(4, 90); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 60); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 35); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 10); ng_slider_set(3, 21); ng_slider_set(4, 45); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 70); ng_slider_set(9, 0); ng_slider_set(10, 40); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 5); ng_slider_set(3, 303); ng_slider_set(4, 85); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 2); ng_slider_set(8, 50); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 45); ng_slider_set(12, 60); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 4 ? ( ng_slider_set(1, 0); ng_slider_set(2, 9); ng_slider_set(3, 42); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 2); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 70); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 5 ? ( ng_slider_set(1, 0); ng_slider_set(2, 11); ng_slider_set(3, 12); ng_slider_set(4, 80); ng_slider_set(5, 12); ng_slider_set(6, 3); ng_slider_set(7, 1); ng_slider_set(8, 90); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 6 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 5); ng_slider_set(4, 85); ng_slider_set(5, 8); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 90); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 20); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 7 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 64); ng_slider_set(4, 100); ng_slider_set(5, 32); ng_slider_set(6, 2); ng_slider_set(7, 3); ng_slider_set(8, 70); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 15); ng_slider_set(12, 80); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 8 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 99); ng_slider_set(4, 75); ng_slider_set(5, 24); ng_slider_set(6, 4); ng_slider_set(7, 2); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, 4); ng_slider_set(3, 133); ng_slider_set(4, 65); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 40); ng_slider_set(9, 0); ng_slider_set(10, 50); ng_slider_set(11, 40); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 10 ? ( ng_slider_set(1, 0); ng_slider_set(2, 2); ng_slider_set(3, 77); ng_slider_set(4, 80); ng_slider_set(5, 8); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 0); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 11 ? ( ng_slider_set(1, 0); ng_slider_set(2, 6); ng_slider_set(3, 250); ng_slider_set(4, 60); ng_slider_set(5, 32); ng_slider_set(6, 1); ng_slider_set(7, 3); ng_slider_set(8, 100); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 90); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 12 ? ( ng_slider_set(1, 0); ng_slider_set(2, 7); ng_slider_set(3, 8); ng_slider_set(4, 95); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 20); ng_slider_set(9, 0); ng_slider_set(10, 20); ng_slider_set(11, 50); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 13 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 3); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 14 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 58); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 11); ng_slider_set(10, 30); ng_slider_set(11, 30); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 15 ? ( ng_slider_set(1, 0); ng_slider_set(2, 9); ng_slider_set(3, 500); ng_slider_set(4, 40); ng_slider_set(5, 16); ng_slider_set(6, 0); ng_slider_set(7, 3); ng_slider_set(8, 100); ng_slider_set(9, 0); ng_slider_set(10, 60); ng_slider_set(11, 0); ng_slider_set(12, 100); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 16 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 17); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 30); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 17 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 5); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 80); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 20); ng_slider_set(14, 1); ng_slider_set(15, 1); ng_slider_set(16, 1); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 18 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 88); ng_slider_set(4, 75); ng_slider_set(5, 16); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 100); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 15); ng_slider_set(14, 2); ng_slider_set(15, 1); ng_slider_set(16, 0); ng_slider_set(17, 0); ng_slider_set(18, 0); );
+    p == 19 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 9); ng_slider_set(4, 70); ng_slider_set(5, 16); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 70); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 25); ng_slider_set(12, 50); ng_slider_set(13, 0); ng_slider_set(14, 1); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 2); ng_slider_set(18, 0); );
   );
 
   // the first preset every slider matches, or -1
   function ng_preset_match() local(m)
   (
     m = -1;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 0;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 7) && ng_pre_eq(slider4, 90) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 60) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 35) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 1;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 10) && ng_pre_eq(slider3, 21) && ng_pre_eq(slider4, 45) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 70) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 40) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 2;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 303) && ng_pre_eq(slider4, 85) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 50) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 45) && ng_pre_eq(slider12, 60) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 3;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 9) && ng_pre_eq(slider3, 42) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 70) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 4;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 11) && ng_pre_eq(slider3, 12) && ng_pre_eq(slider4, 80) && ng_pre_eq(slider5, 12) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 90) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 5;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 5) && ng_pre_eq(slider4, 85) && ng_pre_eq(slider5, 8) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 90) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 20) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 6;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 64) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 32) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 3) && ng_pre_eq(slider8, 70) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 15) && ng_pre_eq(slider12, 80) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 7;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 99) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 24) && ng_pre_eq(slider6, 4) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 8;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 133) && ng_pre_eq(slider4, 65) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 40) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 50) && ng_pre_eq(slider11, 40) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 9;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 77) && ng_pre_eq(slider4, 80) && ng_pre_eq(slider5, 8) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 10;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 6) && ng_pre_eq(slider3, 250) && ng_pre_eq(slider4, 60) && ng_pre_eq(slider5, 32) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 3) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 90) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 11;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 7) && ng_pre_eq(slider3, 8) && ng_pre_eq(slider4, 95) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 20) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 12;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 3) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 13;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 58) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 11) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 30) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 14;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 9) && ng_pre_eq(slider3, 500) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 3) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 100) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 15;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 17) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 30) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 16;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 5) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 20) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 1) && ng_pre_eq(slider16, 1) && ng_pre_eq(slider17, 0) ? m = 17;
-    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 88) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 15) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 1) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 18;
-    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 9) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 70) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 2) ? m = 19;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 7) && ng_pre_eq(slider4, 90) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 60) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 35) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 10) && ng_pre_eq(slider3, 21) && ng_pre_eq(slider4, 45) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 70) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 40) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 303) && ng_pre_eq(slider4, 85) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 50) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 45) && ng_pre_eq(slider12, 60) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 9) && ng_pre_eq(slider3, 42) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 70) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 11) && ng_pre_eq(slider3, 12) && ng_pre_eq(slider4, 80) && ng_pre_eq(slider5, 12) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 90) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 5) && ng_pre_eq(slider4, 85) && ng_pre_eq(slider5, 8) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 90) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 20) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 64) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, 32) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 3) && ng_pre_eq(slider8, 70) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 15) && ng_pre_eq(slider12, 80) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 99) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 24) && ng_pre_eq(slider6, 4) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 133) && ng_pre_eq(slider4, 65) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 40) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 50) && ng_pre_eq(slider11, 40) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 77) && ng_pre_eq(slider4, 80) && ng_pre_eq(slider5, 8) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 6) && ng_pre_eq(slider3, 250) && ng_pre_eq(slider4, 60) && ng_pre_eq(slider5, 32) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 3) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 90) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 7) && ng_pre_eq(slider3, 8) && ng_pre_eq(slider4, 95) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 20) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 3) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 58) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 11) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 30) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 9) && ng_pre_eq(slider3, 500) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 3) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 100) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 17) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 30) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 16;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 5) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 80) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 20) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 1) && ng_pre_eq(slider16, 1) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 17;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 88) && ng_pre_eq(slider4, 75) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 15) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 1) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 0) ? m = 18;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 9) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 16) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 70) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 25) && ng_pre_eq(slider12, 50) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 2) && ng_pre_eq(slider18, 0) ? m = 19;
     m;
   );
 
@@ -520,6 +691,7 @@ out_pin:Right
     i == 15 ? s = "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is";
     i == 16 ? s = "Scale: the riff's pitches come from Key and Scale";
     i == 17 ? s = "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz";
+    i == 18 ? s = "Beta (4.5): On plays your edited pattern instead of the seed's";
     s;
   );
 
@@ -538,6 +710,43 @@ out_pin:Right
     strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
   );
   // ---- end of factory presets ----
+
+@serialize
+  // the edited pattern (Edit, 4.5), single precision as REAPER stores it: a mark (1314), the
+  // version (1), whether there are edits, then 32 values each of plays, degree, velocity draw
+  // (thousandths), accent and tie (EON to ETI in memory), all whole numbers. Data without the
+  // mark (a project from before Edit) changes nothing.
+  file_avail(0) >= 0 ? (
+    s_mark = 0;
+    file_var(0, s_mark);
+    s_mark == 1314 ? (
+      s_ver = s_has = 0;
+      file_var(0, s_ver);
+      file_var(0, s_has);
+      s_ver == 1 ? (
+        file_mem(0, EON, 160);
+        s_i = 0;
+        loop(32,
+          EON[s_i] = EON[s_i] >= 0.5;
+          EDG[s_i] = max(0, min(63, floor(EDG[s_i] + 0.5)));
+          EVL[s_i] = max(0, min(1000, floor(EVL[s_i] + 0.5)));
+          EAC[s_i] = EAC[s_i] >= 0.5;
+          ETI[s_i] = ETI[s_i] >= 0.5;
+          s_i += 1;
+        );
+        e_has = s_has >= 0.5;
+        rf_gen();
+      );
+    );
+  ) : (
+    s_mark = 1314;
+    s_ver = 1;
+    s_has = e_has;
+    file_var(0, s_mark);
+    file_var(0, s_ver);
+    file_var(0, s_has);
+    file_mem(0, EON, 160);
+  );
 
 @slider
   update();
@@ -583,13 +792,31 @@ out_pin:Right
   ng_txt(#g_line, 30, 74, 0, 1.2);
   run && stn > 0 ? (
     g_n = STK[stn - 1] & 127;
-    sprintf(#g_line, "ROOT %s%d   STEP %d/%d", kb_name(g_n % 12), floor(g_n / 12) - 1, cur_step + 1, steps);
+    sprintf(#g_line, "ROOT %s%d  STEP %d/%d", kb_name(g_n % 12), floor(g_n / 12) - 1, cur_step + 1, steps);
   ) : (
-    sprintf(#g_line, "%s   %d STEPS   PLAY A KEY", rf_rate_name(rate), steps);
+    sprintf(#g_line, "%d STEPS  PLAY A KEY", steps);
   );
   ng_font(1, 7.5, 1);
   ng_col(NG_MUTED, 1);
-  ng_txt(#g_line, 360, 74, 2, 1.2);
+  ng_txt(#g_line, 294, 74, 2, 1.2);
+
+  // the Freeze switch (Edit, 4.5): FREEZE makes the pattern shown the edited one and turns Edit
+  // On; with edits playing, RESET EDITS drops them (the seed's pattern plays until the next edit)
+  g_hover = mouse_x >= X(300) && mouse_x < X(366) && mouse_y >= Y(65) && mouse_y < Y(83);
+  g_ed = edit && e_has;
+  ng_col(NG_BG, 1);
+  gfx_roundrect(X(300), Y(65), 66 * ng_s, 18 * ng_s, 4 * ng_s, 1);
+  gfx_rect(X(300) + 1, Y(65) + 1, 66 * ng_s - 1, 18 * ng_s - 1);
+  ng_col(g_hover ? 0x45433f : NG_BORDER, 1);
+  gfx_roundrect(X(300), Y(65), 66 * ng_s, 18 * ng_s, 4 * ng_s, 1);
+  ng_font(1, 7, 1);
+  ng_col(NG_TEXT, 1);
+  ng_txt(g_ed ? "RESET EDITS" : "FREEZE", 333, 74, 1, 0.8);
+  g_hover && ng_click ? (
+    memcpy(UND, EON, 160); u_has = e_has; u_edit = slider18; u_ok = 1;
+    g_ed ? ( e_has = 0; ) : re_freeze();
+    update();
+  );
 
   // the Rhythm Lock switch: on, it keeps the rhythm of the seed it shows (click: lock the
   // current seed's rhythm, or unlock)
@@ -635,12 +862,13 @@ out_pin:Right
     ng_knob_ctl(9, "RHYTHM LOCK", #v9, 0, 999, 0, 1, 0) ? update();
   ) : (
     // EVOLVE tab (appended 2026-11-18)
-    ng_row(4);
+    ng_row(5);
     slider13 > 0 ? sprintf(#v13, "%d%%", slider13) : strcpy(#v13, "OFF");
     ng_knob_ctl(13, "MUTATE", #v13, 0, 100, 0, 1, 0) ? update();
     ng_select_ctl(14, "EVERY", "1 CYCLE|2 CYCLES|4 CYCLES|8 CYCLES", 0) ? update();
     ng_select_ctl(15, "LEGATO", "OFF|ON", 0) ? update();
     ng_select_ctl(16, "PITCH", "SCALE|HELD CHORD", 0) ? update();
+    ng_select_ctl(18, "EDIT", "OFF|ON", 0) ? update();
   );
 
   ng_end();

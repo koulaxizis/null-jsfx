@@ -85,6 +85,23 @@ test("Spectral Edit: the native edits text (%.17g) reads as the JSFX's @serializ
   assert.deepStrictEqual(S.fromDpf("spectral_edit", { edits: "1 2 3;" }), [1313, 1, 0]);
 });
 
+test("Riff: the edited pattern, the JSFX's @serialize numbers and the native text", function () {
+  // the pair native/plugins/riff/compare_args.txt gives the JSFX and the CLAP
+  var args = require("fs").readFileSync(require("path").join(__dirname, "../../native/plugins/riff/compare_args.txt"), "utf8");
+  var jsfx = args.match(/--jsfx-state ([^ ]+)/)[1].split(",").map(Number);
+  var clap = args.match(/"pattern=([^"]+)"/)[1];
+  assert.strictEqual(jsfx.length, 163);
+  assert.strictEqual(S.toDpf("riff", jsfx).pattern, clap);
+  assert.deepStrictEqual(S.fromDpf("riff", { pattern: clap }), jsfx);
+  // nothing edited, a wrong version or too few numbers
+  assert.deepStrictEqual(S.fromDpf("riff", { pattern: "" }).slice(0, 3), [1314, 1, 0]);
+  assert.strictEqual(S.fromDpf("riff", { pattern: "2 1" }), null);
+  assert.strictEqual(S.toDpf("riff", [1313, 1, 0]), null);
+  // values out of range are held as the native decode holds them
+  var bad = S.fromDpf("riff", { pattern: "1 1 " + Array(161).join("5000 ").trim() });
+  assert.strictEqual(bad[3], 1); assert.strictEqual(bad[35], 63); assert.strictEqual(bad[67], 1000); assert.strictEqual(bad[162], 1);
+});
+
 test("Sampler: the dropped file's path, byte by byte as the JSFX saves it, and back", function () {
   var path = "C:/Ήχοι/kick 1.wav", bytes = Array.from(Buffer.from(path, "utf8"));
   var a = [7351, 1, bytes.length].concat(bytes);
