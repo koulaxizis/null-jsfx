@@ -226,6 +226,20 @@ if(NULL_RACK_MODULES AND "room_tone" IN_LIST NULL_RACK_MODULES)
   add_test(NAME changes_module_room_tone COMMAND module_compare "${_jsfx_dir}/room_tone.jsfx" "module:room_tone" --changes 1 --sets "${_rt_sets}")
 endif()
 
+# 2026-12-19: an instrument (Bass) and a MIDI effect (Strum) hear sliders moved while they play,
+# like the effects above: the harness hands a MIDI plugin's CLAP its parameter changes together
+# with its MIDI (before, it got the MIDI alone and kept the first setting)
+foreach(_p bass strum)
+  if(TARGET null_jsfx_${_p}-clap)
+    if(APPLE)
+      set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")
+    else()
+      set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap")
+    endif()
+    add_test(NAME changes_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" --changes 1)
+  endif()
+endforeach()
+
 # 4.3: Spectral Edit acts only while the transport plays, on the edits of its state (the JSFX's
 # @serialize, the CLAP's "edits"). compare_args.txt plays the transport, gives both the same two
 # edits and adds settings that move the item (anchor sliders), solo an edit and turn Edits Off;
