@@ -20,6 +20,12 @@ slider13:0<0,18,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Mak
 slider14:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
 slider15:0<0,1,1{Off,On}>MPE
 slider16:48<0,96,1>MPE Bend Range (st)
+slider17:2<0,24,1>Bend Range (st)
+slider18:0<0,2,1{Fixed,Velocity,CC 5}>Glide Source
+slider19:0<0,7,1{Off,Grace Above,Grace Below,Mordent,Trill,Turn,Kick,Fall}>Ornament
+slider20:0<0,1,1{Off,On}>Ornament Keys
+slider21:1<0,2,1{Semitone,Tone,Minor Third}>Ornament Step
+slider22:60<20,150,1>Ornament Speed (ms)
 
 in_pin:none
 out_pin:Left
@@ -39,7 +45,7 @@ out_pin:Right
   // times Breath, shaped by Attack and Release around the keys (the sustain pedal, CC 64, holds
   // them). Noise is the air in the breath (50%: the model's own), Vibrato a breath vibrato at
   // Vibrato Rate that fades in after Vibrato Delay, Tone a one-pole low-pass on the output (500 Hz
-  // to 20 kHz; 100%: about 20 kHz). Pitch bend: +-2 semitones. All notes off (CC 123/120) releases.
+  // to 20 kHz; 100%: about 20 kHz). Pitch bend: Bend Range. All notes off (CC 123/120) releases.
   // MPE (On, 4.5, beta; Off: as before): channel 1 is the master channel, its pitch bend
   // (+-2 semitones) moves the note; on channels 2-16 the pitch bend (MPE Bend Range) of the key
   // sounding (the latest held) bends it (within an octave of the model's range) and its channel
@@ -47,6 +53,17 @@ out_pin:Right
   // RPN 0 (CC 101/100 = 0, then CC 6 semitones and CC 38 cents) sets the bend range: on a member
   // channel the members' (in place of MPE Bend Range, until MPE is turned off), on channel 1 the
   // master's.
+  // Bend Range (4.5, beta; 2: as before): the pitch bend's range without MPE, the bend kept
+  // within an octave of the model's range. Glide Source (4.5, beta; Fixed: as before): Velocity
+  // sets each legato note's glide from its velocity (4 x Glide at 1, none at 127), CC 5
+  // (Portamento Time) sets 0 to 1000 ms for the next legato notes. Ornament (4.5, beta; Off: as
+  // before): every key played gets it: Grace Above or Below (a note Ornament Step away for
+  // Ornament Speed, then the note), Mordent (the note, the step above, the note), Trill (the note
+  // and the step above, each for Ornament Speed, while it is held), Turn (above, the note, below,
+  // the note), Kick (the klarino's accent: a break in the breath, then the step above) or Fall
+  // (the note falls a step as the last key is let go). Ornament Keys On: C1 to F#1 (MIDI 24-30)
+  // choose Grace Above ... Fall for the keys played while one is held (and play no note); none
+  // held, Ornament. The ornament notes follow Tuning.
   //
   // Memory: 0.. the MIDI of the block (4 per message), 2048.. keys held (the order they came),
   // 2200.. the brass tuning table, 2300.. the channel of each key held (MPE), 2430.. MPE channel
@@ -154,6 +171,7 @@ out_pin:Right
   held = 0; korder = 0; sus = 0; gate = 0;
   ncur = -1; ntgt = 60; vel = 0; ctrl_v = 0; lev = 0; env = 0; br = 0;
   bendv = 0; cc1 = cc2 = cc11 = at = 0;
+  cc5 = 0; kgn = 1; ok_k = 0; o_kind = 0; ot = 0; oo = 0; otg = 0; odip = 1; o_fall = 0; o_up = o_dn = 0;
   memset(RPM, 127, 32);
   w_ch = 0; cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
   tn = 0; vph = 0; nz = nz1 = 0;
@@ -199,7 +217,13 @@ out_pin:Right
     n;
   );
 
-  function key_on(n, v, ch)
+  // a glide time (ms) as the coefficient of its one-pole slide
+  function glide_k(ms)
+  (
+    ms > 0 ? 1 - exp(-4.6 / (ms * 0.001 * srate)) : 1;
+  );
+
+  function key_on(n, v, ch) local(nb)
   (
     KC[n] = w_ch = mpe ? ch : 0;
     korder += 1;
@@ -207,6 +231,17 @@ out_pin:Right
     held += 1;
     ntgt = fold(n); ntgt += tun_s(ntgt);
     breath_src == 0 ? lev = v;
+    // Glide Source: this key's glide from its velocity, or from CC 5
+    glide_src == 1 ? kgn = glide_k(gl_ms * 4 * (1 - v) * 127 / 126) :
+    glide_src == 2 ? kgn = glide_k(cc5 * 1000);
+    // the ornament of this key, its notes a step above and below (tuned) from the note
+    o_kind = okeys && ok_k > 0 ? ok_k : orn;
+    ot = 0; o_fall = 0; odip = 1;
+    o_kind > 0 ? (
+      nb = fold(n);
+      o_up = nb + o_st + tun_s(nb + o_st) - ntgt;
+      o_dn = nb - o_st + tun_s(nb - o_st) - ntgt;
+    );
     // a key from silence starts the note (no glide, the vibrato again); a key over another glides
     !gate || ncur < 0 ? ( ncur = ntgt; tn = 0; );
     gate = 1;
@@ -217,7 +252,9 @@ out_pin:Right
     best = -1; bo = 0;
     i = 0;
     loop(128, KH[i] > bo ? ( bo = KH[i]; best = i; ); i += 1;);
-    best >= 0 ? ( ntgt = fold(best); ntgt += tun_s(ntgt); w_ch = KC[best]; ) : !sus ? gate = 0;
+    // back to a key still held: its note without ornament; the last key let go: a Fall falls
+    best >= 0 ? ( ntgt = fold(best); ntgt += tun_s(ntgt); w_ch = KC[best]; o_kind = 0; ) :
+    !sus ? ( gate = 0; o_kind == 7 ? o_fall = 1; );
   );
   function all_off()
   (
@@ -247,6 +284,10 @@ out_pin:Right
       // its own voices
       t == 0xE0 ? CHB[cur_ch] = (d2 * 128 + d1 - 8192) / 8192 : CHP[cur_ch] = d1 / 127;
     ) :
+    // Ornament Keys: C1 to F#1 choose the ornament while held
+    okeys && (t == 0x90 || t == 0x80) && d1 >= 24 && d1 <= 30 ? (
+      t == 0x90 && d2 > 0 ? ok_k = d1 - 23 : ok_k == d1 - 23 ? ok_k = 0;
+    ) :
     t == 0x90 && d2 > 0 ? key_on(d1, d2 / 127, cur_ch) :
     t == 0x80 || t == 0x90 ? key_off(d1, cur_ch) :
     t == 0xE0 ? bendv = (d2 * 128 + d1 - 8192) / 8192 :
@@ -256,6 +297,7 @@ out_pin:Right
       d1 == 1 ? cc1 = d2 / 127 :
       d1 == 2 ? cc2 = d2 / 127 :
       d1 == 11 ? cc11 = d2 / 127 :
+      d1 == 5 ? cc5 = d2 / 127 :
       d1 == 64 ? ( d2 >= 64 ? sus = 1 : ( sus = 0; held <= 0 ? gate = 0; ); ) :
       d1 == 123 || d1 == 120 ? all_off() :
       mpe ? rpn(cur_ch, d1, d2);
@@ -282,6 +324,16 @@ out_pin:Right
   ka = 1 - exp(-4.6 / (slider9 * 0.001 * srate));
   kr = 1 - exp(-4.6 / (slider10 * 0.001 * srate));
   kg = slider11 > 0 ? 1 - exp(-4.6 / (slider11 * 0.001 * srate)) : 1;
+  bend_r = slider17;
+  glide_src = max(0, min(2, floor(slider18 + 0.5)));
+  gl_ms = slider11;
+  orn = max(0, min(7, floor(slider19 + 0.5)));
+  okeys = slider20 >= 0.5;
+  !okeys ? ok_k = 0;
+  o_st = max(0, min(2, floor(slider21 + 0.5))) + 1;
+  o_T = slider22 * 0.001 * srate;
+  koo = 1 - exp(-4.6 / (0.003 * srate));
+  kof = 1 - exp(-4.6 / (slider22 * 0.002 * srate));
   ksm = 1 - exp(-1000 / (10 * srate));
   vol = 10 ^ (slider12 / 20);
   model == 0 ? ( n_lo = 60; n_hi = 96; ) :
@@ -327,18 +379,34 @@ out_pin:Right
     lev += (ctrl_t - lev) * ksm;
   );
   gate ? env += ka * (1 - env) : ( env -= kr * env; env < 0.00001 ? env = 0; );
-  br = min(1, env * lev * amt);
+  br = min(1, env * lev * amt) * odip;
   // the reeds' onset: the pressure is let in within a millisecond of a key (a slow start makes
   // the reed choose the octave), the breath source still has to be there
-  ge = min(1, env * 20) * min(1, lev * amt * 20);
+  ge = min(1, env * 20) * min(1, lev * amt * 20) * odip;
 
   y = 0;
   ncur >= 0 ? (
     // the pitch: the glide, the bend, the bore's length for it
-    ncur += (ntgt - ncur) * kg;
-    // (with MPE a bend stays within an octave of the model's range, where the bore still plays)
-    np = mpe ? max(n_lo - 12, min(n_hi + 12, ncur + mst_r * CHB[0] + (w_ch > 0 ? mpe_r * CHB[w_ch] : 0)))
-             : ncur + 2 * bendv;
+    ncur += (ntgt - ncur) * (glide_src > 0 ? kgn : kg);
+    // the ornament: its note now (semitones from the note), slid into over 3 ms (a Fall over
+    // twice Ornament Speed), and Kick's break in the breath
+    o_kind > 0 ? (
+      o_kind == 1 ? otg = ot < o_T ? o_up : 0 :
+      o_kind == 2 ? otg = ot < o_T ? o_dn : 0 :
+      o_kind == 3 ? otg = ot >= 0.5 * o_T && ot < o_T ? o_up : 0 :
+      o_kind == 4 ? otg = gate && ot - 2 * o_T * floor(ot / (2 * o_T)) >= o_T ? o_up : 0 :
+      o_kind == 5 ? otg = ot < o_T ? o_up : ot < 2 * o_T ? 0 : ot < 3 * o_T ? o_dn : 0 :
+      o_kind == 6 ? (
+        odip = ot >= o_T && ot < 1.25 * o_T ? 0.3 : 1;
+        otg = ot >= 1.25 * o_T && ot < 2 * o_T ? o_up : 0;
+      ) :
+      otg = o_fall ? o_dn : 0;
+      ot += 1;
+    ) : ( otg = 0; odip = 1; );
+    oo += (otg - oo) * (o_fall ? kof : koo);
+    // (a bend stays within an octave of the model's range, where the bore still plays)
+    np = mpe ? max(n_lo - 12, min(n_hi + 12, ncur + mst_r * CHB[0] + (w_ch > 0 ? mpe_r * CHB[w_ch] : 0) + oo))
+             : max(n_lo - 12, min(n_hi + 12, ncur + bend_r * bendv + oo));
     f = 440 * 2 ^ ((np - 69) / 12);
     nz1 = nz;
     nz = noise() * nf;

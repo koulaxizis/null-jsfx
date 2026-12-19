@@ -3612,7 +3612,13 @@
     {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 18, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah", "Dastgah Shur", "Dastgah Segah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8"]},
     {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]},
     {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
-    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true}
+    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
+    {"symbol": "bend_range", "name": "Bend Range", "min": 0, "max": 24, "def": 2, "int": true},
+    {"symbol": "glide_source", "name": "Glide Source", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Fixed", "Velocity", "CC 5"]},
+    {"symbol": "ornament", "name": "Ornament", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Grace Above", "Grace Below", "Mordent", "Trill", "Turn", "Kick", "Fall"]},
+    {"symbol": "ornament_keys", "name": "Ornament Keys", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "ornament_step", "name": "Ornament Step", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["Semitone", "Tone", "Minor Third"]},
+    {"symbol": "ornament_speed", "name": "Ornament Speed", "min": 20, "max": 150, "def": 60, "int": true}
    ]
   }
  }
