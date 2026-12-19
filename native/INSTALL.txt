@@ -58,6 +58,14 @@ REAPER actions, from NULL-JSFX-JSFX.zip (beta)
     Show action list > New action > Load ReaScript... and pick the file. Run
     it once to start it, again to stop it.
 
+    With Pitch Correction (4.5, beta): null_jsfx_tune_with_midi_targets.lua
+    duplicates the selected vocal track, puts Pitch Correction on the copy
+    with Target MIDI and No Note Dry, and adds a MIDI track "Tuning targets
+    (MIDI)" that drives it; null_jsfx_tune_audition.lua (load it in the Main
+    and MIDI Editor sections) plays a note as soon as you move it. With Pitch
+    to MIDI: null_jsfx_transcribe_vocal_to_midi.lua writes the sung line of the
+    selected track as target notes. Load them the same way.
+
 VST3 and CLAP (any DAW), from NULL-JSFX-VST3-CLAP-<your OS>.zip
     Copy the "NULL JSFX" folder from VST3 and from CLAP to:
       Windows: C:\Program Files\Common Files\VST3

@@ -1710,7 +1710,8 @@
    {"slider":8,"name":"Target","label":"Target","symbol":"target","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Scale","MIDI"]},
    {"slider":9,"name":"Vibrato Rate","label":"Vibrato Rate (Hz)","symbol":"vibrato_rate","param":8,"unit":"Hz","min":0,"max":10,"def":5,"step":0.1},
    {"slider":10,"name":"Vibrato Depth","label":"Vibrato Depth (cents)","symbol":"vibrato_depth","param":9,"unit":"cents","min":0,"max":100,"def":0,"step":1},
-   {"slider":11,"name":"Dromos","label":"Dromos","symbol":"dromos","param":10,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]}
+   {"slider":11,"name":"Dromos","label":"Dromos","symbol":"dromos","param":10,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent"]},
+   {"slider":12,"name":"No Note","label":"No Note","symbol":"no_note","param":11,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Scale","Dry"]}
   ]},
   "pitch_shifter": {"name":"Pitch Shifter","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Pitch Shifter","path":"null_jsfx/pitch_shifter.jsfx","gfx":"null_jsfx/gfx/pitch_shifter_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.pitch_shifter","reaper":"CLAP: Pitch Shifter (NULL JSFX)"},"vst3":{"file":"null_jsfx_pitch_shifter.vst3","reaper":"VST3: Pitch Shifter (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/pitch_shifter","states":[], "sliders": [
    {"slider":1,"name":"Octave","label":"Octave","symbol":"octave","param":0,"unit":"","min":-2,"max":2,"def":0,"step":1},

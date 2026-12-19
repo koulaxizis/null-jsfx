@@ -2708,9 +2708,10 @@ const guides = {
       { name: 'Target', range: 'Scale / MIDI', desc: 'What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)' },
       { name: 'Vibrato Rate', range: '0 to 10 Hz', desc: 'Speed of the added vibrato' },
       { name: 'Vibrato Depth', range: '0 to 100 cents', desc: 'Width of the added vibrato, which fades in on every new note (0 = off)' },
-      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent', desc: 'Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' }
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent', desc: 'Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' },
+      { name: 'No Note', range: 'Scale / Dry', desc: 'Beta (4.5): what Target MIDI does where no MIDI note is held: Scale tunes to Key and Scale as before; Dry lets the voice through untouched there (with a short crossfade), so only the notes you drew are tuned. The REAPER action “Tune with MIDI targets” sets it up.' }
     ],
-    uses: ['Transparent tuning of lead and backing vocals', 'Hard-tune “T-Pain” robot vocal effect (Retune 0 ms)', 'Forcing a vocal or monophonic instrument onto a key and scale', 'Formant-preserving transposition of a sung line'],
+    uses: ['Transparent tuning of lead and backing vocals', 'Hard-tune “T-Pain” robot vocal effect (Retune 0 ms)', 'Forcing a vocal or monophonic instrument onto a key and scale', 'Formant-preserving transposition of a sung line', 'Note-by-note vocal tuning in REAPER (beta): the action “Tune with MIDI targets” sets up a tuned copy of the vocal and a MIDI track of target notes, and “Tune audition” plays each note as you move it'],
     properties: 'Signal chain: Input → mono 50 Hz high-pass + 1.2 kHz 4th-order low-pass, decimated to ~11 kHz → YIN pitch tracker (70 Hz to 1 kHz, new estimate every ~6 ms, Sensitivity = threshold) → nearest Key/Scale note with hysteresis → Retune glide + Humanize (vibrato kept) → TD-PSOLA shifter (peak-aligned pitch marks, two-period Hann grains, formants preserved; stereo kept) → Dry/Wet Mix → Output. Monophonic sources only; unvoiced sounds pass with the transpose only; latency about 39 ms, reported to the host (PDC).',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/pitch_correction.png',
@@ -4811,7 +4812,7 @@ const guides = {
       { name: 'Pitch Bend', range: 'Off / On', desc: 'On follows the pitch inside the note with pitch bend (range +/-2 semitones).' },
       { name: 'Channel', range: '1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16', desc: 'MIDI channel of the notes.' }
     ],
-    uses: ['Doubling a bass guitar with a synth bass', 'Turning a hummed or sung idea into MIDI', 'Layering a lead line with an instrument', 'Writing down a melody from a recording'],
+    uses: ['Doubling a bass guitar with a synth bass', 'Turning a hummed or sung idea into MIDI', 'Layering a lead line with an instrument', 'Writing down a melody from a recording', 'Target notes for vocal tuning in REAPER (beta): the action “Transcribe vocal to target notes” turns the sung line into MIDI notes offline, for Pitch Correction\'s “Tune with MIDI targets”'],
     properties: 'Input (passes through) → mono sum → 30 Hz high-pass → 24 dB/oct low-pass → decimation to about 11 kHz → YIN pitch detection every 64 kept samples (threshold 0.15, parabolic interpolation) and window RMS → note state (Stability, 0.8 semitone hold, silence 3 dB under Threshold) → note-on, note-off, optional pitch bend. Monophonic. Latency about the window plus Stability (some tens of ms). Incoming MIDI passes through at its own sample.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/pitch_to_midi.png',

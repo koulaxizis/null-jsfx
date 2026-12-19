@@ -15,6 +15,7 @@ slider8:0<0,1,1{Scale,MIDI}>Target
 slider9:5<0,10,0.1>Vibrato Rate (Hz)
 slider10:0<0,100,1>Vibrato Depth (cents)
 slider11:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
+slider12:0<0,1,1{Scale,Dry}>No Note
 
 in_pin:Left
 in_pin:Right
@@ -40,6 +41,10 @@ out_pin:Right
   // vibrato of Vibrato Depth cents at Vibrato Rate to the corrected voice; it fades in over
   // about 0.25 s on every new note (off at Depth 0).
   // Dromos (4.5), when not Off, tunes to one of nine Greek dromoi (tempered) instead of Scale.
+  // No Note (4.5) Dry, with Target MIDI: where no MIDI note is held the voice passes dry
+  // (delayed by the latency, as the Mix), with a 10 ms crossfade, instead of falling back to
+  // Key + Scale; the note's time is kept in a ring with the audio, so the fade happens where
+  // the note starts and ends in the delayed output. Scale (the default) is the old sound.
   dec = max(1, floor(srate / 11025 + 0.5));
   fa = srate / dec;
   tmax = ceil(fa / 70);
@@ -94,7 +99,11 @@ out_pin:Right
   held = lpb + bs;
   evq = held + 128;
   memset(held, 0, 128);
-  freembuf(evq + 1024);
+  gring = evq + 1024;               // ring: a note was held at this input sample
+  memset(gring, 0, bs);
+  freembuf(gring + bs);
+  nf_g = 1;                          // No Note: the wet share now (0..1)
+  nf_k = 1 / max(1, floor(srate * 0.01));
   stamp = 0; m_note = -1;
   m_ofs = m_1 = m_2 = m_3 = 0;
   vib_ph = 0; vib_env = 0; vib = 0;
@@ -262,6 +271,7 @@ out_pin:Right
   midi_on = slider8 >= 0.5;
   vib_w = ((2 * $pi) * slider9) / srate;
   vib_d = slider10 / 100;
+  nn_dry = slider12 >= 0.5;
 
 @block
   // MIDI: every message passes through; notes are applied at their offsets in @sample
@@ -341,6 +351,7 @@ out_pin:Right
   in_l[wp] = spl0;
   in_r[wp] = spl1;
   lpb[wp] = yb;
+  gring[wp] = m_note >= 0;
   // analysis marks one input period apart, as far as the pitch estimate reaches
   while (am_last <= nabs - mlag) (
     am_last += per;
@@ -364,5 +375,9 @@ out_pin:Right
   wp >= bs ? wp = 0;
   nabs += 1;
 
-  spl0 = dry_l * (1 - mix) + wet_l * mix;
-  spl1 = dry_r * (1 - mix) + wet_r * mix;
+  // No Note Dry (Target MIDI): fade to dry where no note was held
+  nf_t = nn_dry && midi_on ? gring[ro] : 1;
+  nf_g += max(-nf_k, min(nf_k, nf_t - nf_g));
+  mixg = mix * nf_g;
+  spl0 = dry_l * (1 - mixg) + wet_l * mixg;
+  spl1 = dry_r * (1 - mixg) + wet_r * mixg;
