@@ -279,7 +279,12 @@ controller (`setParamNormalized`) reaches the plugin at once. Our plugins are on
 (`DISTRHO_PLUGIN_WANT_DIRECT_ACCESS`), and DPF applied such a value only in its separate-controller
 build, so a host that calls no `process()` (REAPER with its audio engine stopped, a script's
 `TrackFX_SetParamNormalized`) saw, showed and saved the old value until audio ran. The ctest
-`vst3params_<name>` (`test/vst3_param_test.cpp`) checks it for every plugin.
+`vst3params_<name>` (`test/vst3_param_test.cpp`) checks it for every plugin. `clap-reset.patch`:
+the CLAP `reset()` clears the plugin at once, by a deactivate and activate on the calling thread
+(as DPF's VST3 `setProcessing(false/true)` does), instead of asking the host for a restart. REAPER
+carried that restart out later, at a random point of a render, and the cleared delay line of a
+latency plugin left a gap of digital silence as long as its latency (2047 samples in Spectral
+Edit). The ctest `reset_<name>` (`test/reset_test.cpp`) checks it for every plugin.
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git
