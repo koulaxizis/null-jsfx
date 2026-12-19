@@ -83,6 +83,8 @@ endif()
 #   surround-bus.patch  a 12-channel VST3 bus is a 7.1.4 speaker arrangement
 #   time-signature.patch  bar/beat/tick count the time signature's beats in VST3 (a 9/8 bar is 4.5
 #                     quarters, not 4) and in CLAP (song_pos_beats is in quarters), as in LV2
+#   transport-frame.patch  the frame is the song position: CLAP song_pos_seconds (else song_pos_beats at
+#                     the tempo), never steady_time; VST3 always project_time_in_samples; before 0 it is 0
 #   vst3-idle-params.patch  VST3 setParamNormalized reaches the plugin without a process() call
 #                     (REAPER with its audio engine stopped), as DPF's separate controller already did
 file(GLOB _dpf_patches "${CMAKE_CURRENT_SOURCE_DIR}/third_party/dpf/*.patch")

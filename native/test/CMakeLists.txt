@@ -265,6 +265,11 @@ if(TARGET null_jsfx_spectral_edit-clap)
     set(_se_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_spectral_edit.clap")
   endif()
   add_test(NAME changes_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --changes 1)
+  # 2026-12-19: the CLAP's position is the song position (song_pos_seconds, else song_pos_beats at
+  # the tempo), never steady_time, which REAPER runs on its own and a host may leave at -1
+  # (third_party/dpf/transport-frame.patch). Before the fix no edit applied in REAPER.
+  add_test(NAME steady_none_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --steady -1)
+  add_test(NAME beats_timeline_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --timeline beats)
 endif()
 add_test(NAME edits_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args})
 add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args} --changes 1)

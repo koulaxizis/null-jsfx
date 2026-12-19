@@ -279,8 +279,14 @@ controller (`setParamNormalized`) reaches the plugin at once. Our plugins are on
 (`DISTRHO_PLUGIN_WANT_DIRECT_ACCESS`), and DPF applied such a value only in its separate-controller
 build, so a host that calls no `process()` (REAPER with its audio engine stopped, a script's
 `TrackFX_SetParamNormalized`) saw, showed and saved the old value until audio ran. The ctest
-`vst3params_<name>` (`test/vst3_param_test.cpp`) checks it for every plugin. `clap-reset.patch`:
-the CLAP `reset()` clears the plugin at once, by a deactivate and activate on the calling thread
+`vst3params_<name>` (`test/vst3_param_test.cpp`) checks it for every plugin.
+`transport-frame.patch`: the song position in samples (`TimePosition::frame`) comes from CLAP's
+`song_pos_seconds` (else `song_pos_beats` at the tempo) and VST3's `project_time_in_samples`, never
+from a free-running counter (CLAP `steady_time`, VST3 `continuous_time_in_samples`): REAPER's
+`steady_time` does not start at the song position, so Spectral Edit's CLAP applied no edit. The
+harness gives `steady_time` an unrelated start; ctests `steady_none_spectral_edit` (`--steady -1`)
+and `beats_timeline_spectral_edit` (`--timeline beats`) check the other cases.
+`clap-reset.patch`: the CLAP `reset()` clears the plugin at once, by a deactivate and activate on the calling thread
 (as DPF's VST3 `setProcessing(false/true)` does), instead of asking the host for a restart. REAPER
 carried that restart out later, at a random point of a render, and the cleared delay line of a
 latency plugin left a gap of digital silence as long as its latency (2047 samples in Spectral
