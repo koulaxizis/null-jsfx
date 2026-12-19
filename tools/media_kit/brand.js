@@ -1,6 +1,6 @@
 // Shared brand data for the media kit generator. Marks use the exact geometry
 // of each project's own icon source (null-jsfx hub/app/icons/icon.svg,
-// oros icon.svg, noxpress favicon.svg, waymark favicon.svg).
+// oros icon.svg, noxpress favicon.svg, waymark favicon.svg, soffitta favicon.svg).
 const BRAND = {
   null: {
     name: 'NULL JSFX', tag: 'AUDIO WITHOUT NOISE', font: 'Noto', site: 'nulljsfx.tech',
@@ -42,6 +42,21 @@ const BRAND = {
     pal: {
       dark:  { bg0: '#0a2b28', bg1: '#090e0e', mid: '#0d1a19', fg: '#f3f6f5', sub: '#88c5bd', acc: '#5ca89e', box: '#198378' },
       light: { bg0: '#e2fcf7', bg1: '#f3f6f5', mid: '#eef6f4', fg: '#1a2120', sub: '#04534c', acc: '#066c64', box: '#198378' }
+    }
+  },
+  sof: {
+    name: 'Soffitta', tag: 'Small free tools for Windows, Linux and macOS.', font: 'Plex', site: 'soffitta.site',
+    vb: 64,
+    // the official mark is a white roof and a lemon door in a cobalt square; without the square
+    // the roof takes colour c and the door stays lemon (single-colour files: both in c)
+    mark: (c, box) => {
+      const door = box ? '#f2e94e' : (c === '#ffffff' || c === '#000000' ? c : '#f2e94e');
+      return (box ? `<rect width="64" height="64" rx="14" fill="${box.fill}"/>` : '') +
+        `<path d="M14 34L32 17L50 34" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="38" width="16" height="12" rx="3" fill="${door}"/>`;
+    },
+    pal: {
+      dark:  { bg0: '#18286a', bg1: '#0a1230', mid: '#0f1a45', fg: '#eef1fb', sub: '#a8b1d1', acc: '#4a76ff', box: '#1f4fd8' },
+      light: { bg0: '#ffffff', bg1: '#f3f5fc', mid: '#f7f8fd', fg: '#0b1a4a', sub: '#4a5578', acc: '#1f4fd8', box: '#1f4fd8' }
     }
   }
 };
