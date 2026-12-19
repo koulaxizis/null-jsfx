@@ -53,6 +53,8 @@ jobs:
       # the tuning tables of the 14 pitched instruments (B39): JSFX blocks and NullTuning.hpp
       - run: python3 tools/build_tuning.py --check
       - run: python3 tools/build_rhythms.py --check
+      # qn_pos and the time signature changes learnt in the 25 + 25 JSFX that follow the transport
+      - run: python3 tools/build_transport.py --check
       - run: python3 tools/build_bible.py --check
       # the Noto Sans the native interfaces embed is the subset tools/subset_fonts.py writes (B33);
       # the same fontTools version, since another one may write other bytes
