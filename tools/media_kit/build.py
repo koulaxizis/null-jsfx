@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Build the media kits of NULL JSFX, orOS, noxpress and Waymark (and the combined kit).
+"""Build the media kits of NULL JSFX, orOS, noxpress, Waymark and Soffitta (and the combined kit).
 
 Renders wallpapers, logos, banners and Printful print files with headless Chromium
 (Playwright), writes palettes and SVG sources, copies fonts and texts, and packs the
 zips that the media-kit pre-release serves:
 
     <Project>-Media-Kit.zip and <Project>-Wallpapers.zip for NULL-JSFX, orOS,
-    noxpress, Waymark and NULL-JSFX-orOS-noxpress (the family kit: all four since Waymark
-    joined on 2026-11-21; the file name stays so the sites' links keep working).
+    noxpress, Waymark, Soffitta and NULL-JSFX-orOS-noxpress (the family kit: all five since
+    Waymark joined on 2026-11-21 and Soffitta on 2026-12-19; the file name stays so the sites'
+    links keep working).
 
 Usage:  python3 tools/media_kit/build.py OUT_DIR [--previews DIR]
 
@@ -24,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 NOTO = os.path.join(ROOT, 'hub', 'ui', 'fonts')
 TEXT = os.path.join(HERE, 'text')
 
-SUBJ = {'null': 'null-jsfx', 'oros': 'oros', 'nox': 'noxpress', 'way': 'waymark', 'all': 'all-three'}
+SUBJ = {'null': 'null-jsfx', 'oros': 'oros', 'nox': 'noxpress', 'way': 'waymark', 'sof': 'soffitta', 'all': 'all-three'}
 WALL_SIZES = [(3840, 2160, 'desktop-4k'), (5120, 2880, 'desktop-5k'), (2560, 1600, 'desktop-16x10'),
               (3440, 1440, 'ultrawide'), (1440, 3200, 'android'), (1320, 2868, 'iphone'),
               (2732, 2048, 'tablet-landscape'), (2048, 2732, 'tablet-portrait')]
@@ -36,7 +37,8 @@ BANNERS = [('open-graph', 1200, 630, {}), ('x-header', 1500, 500, {'sw': '0.5', 
 LOGO_VARIANTS = ['dark', 'white', 'black']
 KITS = {'null-jsfx': ('NULL-JSFX', ['null-jsfx']), 'oros': ('orOS', ['oros']),
         'noxpress': ('noxpress', ['noxpress']), 'waymark': ('Waymark', ['waymark']),
-        'all-three': ('NULL-JSFX-orOS-noxpress', ['null-jsfx', 'oros', 'noxpress', 'waymark', 'all-three'])}
+        'soffitta': ('Soffitta', ['soffitta']),
+        'all-three': ('NULL-JSFX-orOS-noxpress', ['null-jsfx', 'oros', 'noxpress', 'waymark', 'soffitta', 'all-three'])}
 
 PAL = {
     'null-jsfx': [('Background', '#1b1a18'), ('Background deep', '#131211'), ('Card', '#232220'), ('Border', '#333333'),
@@ -52,6 +54,10 @@ PAL = {
     'waymark': [('Background', '#090e0e'), ('Surface', '#1a2120'), ('Border', '#414a48'), ('Text', '#f3f6f5'),
                 ('Text secondary', '#b2b9b8'), ('Pine green', '#01796f'), ('Green 500', '#198378'),
                 ('Green 600', '#066c64'), ('Primary', '#5ca89e'), ('Primary hover', '#88c5bd')],
+    # Soffitta «Κοβάλτιο» (2026-12-19): brand colours and the site's dark theme tokens
+    'soffitta': [('Cobalt', '#1f4fd8'), ('Lemon', '#f2e94e'), ('Ink', '#0b1a4a'), ('White', '#ffffff'),
+                 ('Night', '#0a1230'), ('Night soft', '#111b42'), ('Night line', '#2a3561'), ('Text on night', '#eef1fb'),
+                 ('Muted on night', '#a8b1d1'), ('Cobalt on night', '#4a76ff')],
 }
 FONTS = {'null-jsfx': [os.path.join(NOTO, 'NotoSans-Regular.ttf'), os.path.join(NOTO, 'NotoSans-Bold.ttf'),
                        (os.path.join(NOTO, 'OFL.txt'), 'OFL.txt')],
@@ -60,7 +66,8 @@ FONTS = {'null-jsfx': [os.path.join(NOTO, 'NotoSans-Regular.ttf'), os.path.join(
                   'MPLUSRounded1c-Greek-extrabold.ttf', 'OFL-MPLUSRounded1c.txt',
                   (os.path.join(TEXT, 'fonts-oros-README.md'), 'README.md')],
          'noxpress': ['Inter.ttf', ('Inter-OFL.txt', 'OFL.txt')],
-         'waymark': ['Inter.ttf', ('Inter-OFL.txt', 'OFL.txt')]}
+         'waymark': ['Inter.ttf', ('Inter-OFL.txt', 'OFL.txt')],
+         'soffitta': ['IBMPlexSans.ttf', ('IBMPlexSans-OFL.txt', 'OFL.txt')]}
 SV = ('<linearGradient id="g" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#9a9a9a"/>'
       '<stop offset="100%" stop-color="#d4d4d4"/></linearGradient>')
 SVGS = {
@@ -73,15 +80,24 @@ SVGS = {
     # the icon is the official mark of the waymark repo (favicon.svg), unchanged
     'waymark': ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#066c64"/><path d="M32 14C24 14 18 20 18 28c0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="28" r="4.5" fill="#fff"/></svg>',
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 36 46"><path d="M32 14C24 14 18 20 18 28c0 10 14 24 14 24s14-14 14-24c0-8-6-14-14-14z" fill="none" stroke="{c}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="28" r="4.5" fill="{c}"/></svg>', '#5ca89e'),
+    # the icon is the official mark of the soffitta repo (favicon.svg), unchanged; the colour mark
+    # keeps the lemon door ({d}), the single-colour marks draw it in {c}
+    'soffitta': ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f4fd8"/><path d="M14 34L32 17L50 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="38" width="16" height="12" rx="3" fill="#f2e94e"/></svg>',
+                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 13 44 39"><path d="M14 34L32 17L50 34" fill="none" stroke="{c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="38" width="16" height="12" rx="3" fill="{d}"/></svg>', '#4a76ff'),
 }
 # Kits with their own licence and guidelines (the shared ones name the other three projects),
 # and extra files: (source under text/ or images/, path in the zip)
-OWN_TEXT = {'waymark'}
+OWN_TEXT = {'waymark', 'soffitta'}
 EXTRA = {'waymark': [('text/waymark/descriptions.en.md', 'press/waymark-descriptions.en.md'),
                      ('text/waymark/descriptions.el.md', 'press/waymark-descriptions.el.md'),
                      ('text/waymark/facts.en.md', 'press/waymark-facts.en.md'),
                      ('text/waymark/facts.el.md', 'press/waymark-facts.el.md'),
-                     ('images/waymark-og-image.png', 'banners/waymark-site-og-image-1200x630.png')]}
+                     ('images/waymark-og-image.png', 'banners/waymark-site-og-image-1200x630.png')],
+         'soffitta': [('text/soffitta/descriptions.en.md', 'press/soffitta-descriptions.en.md'),
+                      ('text/soffitta/descriptions.el.md', 'press/soffitta-descriptions.el.md'),
+                      ('text/soffitta/facts.en.md', 'press/soffitta-facts.en.md'),
+                      ('text/soffitta/facts.el.md', 'press/soffitta-facts.el.md'),
+                      ('images/soffitta-og-image.png', 'banners/soffitta-site-og-image-1200x630.png')]}
 
 
 def rgb(h):
@@ -210,7 +226,8 @@ def assets(out):
         os.makedirs(d, exist_ok=True)
         open(f'{d}/{kit}-icon.svg', 'w').write(icon + '\n')
         for name, c in {'color': col, 'white': '#ffffff', 'black': '#000000'}.items():
-            open(f'{d}/{kit}-mark-{name}.svg', 'w').write(markt.replace('{c}', c) + '\n')
+            door = '#f2e94e' if name == 'color' else c
+            open(f'{d}/{kit}-mark-{name}.svg', 'w').write(markt.replace('{c}', c).replace('{d}', door) + '\n')
 
 
 def pack(out, dest):
