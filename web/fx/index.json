@@ -2212,8 +2212,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 23,
-   "bytes": 125239
+   "sliders": 24,
+   "bytes": 135159
   },
   {
    "id": "choir",
@@ -2662,8 +2662,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 8,
-   "bytes": 64381
+   "sliders": 9,
+   "bytes": 73565
   }
  ]
 }

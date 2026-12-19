@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: MIT
  *
  * As bass_gfx.jsfx: the display holds the phrase chips (a click chooses one, like the keys
- * C1 to G#1), the steps of the phrase with the step that plays, and a keyboard from C1 to B4
- * with the phrase keys, the keys held and the note playing. Three rows of knobs below.
+ * C1 to G#1), the steps of the phrase with the step that plays (the World Phrase: up to 36), and
+ * a keyboard from C1 to B4 with the phrase keys, the keys held and the note playing. Three rows of
+ * knobs below.
  */
 
 #include "NullUI.hpp"
@@ -23,6 +24,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 3, NullKnobsUI::kKnob, "SUB", 0, -1, false },
     { 4, NullKnobsUI::kKnob, "PUNCH", 0, -1, false },
     { 5, NullKnobsUI::kKnob, "DRIVE", 0, -1, false },
+    { 23, NullKnobsUI::kSelect, "WORLD", 0, -1, false },
     { 6, NullKnobsUI::kKnob, "CUTOFF", 1, -1, false, true },
     { 7, NullKnobsUI::kKnob, "RESONANCE", 1, -1, false },
     { 8, NullKnobsUI::kKnob, "ENV AMOUNT", 1, -1, true },
@@ -52,6 +54,7 @@ static const SliderInfo* uiSliders()
     s[17].options = nullbass::kPhraseShort;
     s[19].options = nulltuning::kTuningShort;
     s[21].options = nullbass::kMpeShort;
+    s[23].options = nullworld::kWorldShort;
     return s;
 }
 
@@ -104,7 +107,8 @@ protected:
             sel = e / 100;
             step = e % 100 - 1;
         }
-        sel = std::max(0, std::min(8, sel));
+        sel = std::max(0, std::min(9, sel));
+        const int world = int(std::lround(value(23)));
 
         // the phrase chips
         for (int i = 0; i < 9; ++i)
@@ -130,32 +134,37 @@ protected:
         }
         else
         {
-            const nullbass::PhraseDef& d = nullbass::kPhrases[sel - 1];
+            // phrase 9 is the World Phrase (its option from slider24)
+            const bool wp = sel == 9 && world >= 1 && world <= nullworld::kNumWorld;
+            const char* notes = wp ? nullworld::kParts[world - 1].bass : sel <= 8 ? nullbass::kPhrases[sel - 1].notes : "................";
+            const char* mods = wp ? nullworld::kParts[world - 1].accents : sel <= 8 ? nullbass::kPhrases[sel - 1].mods : "................";
+            const int len = wp ? nullworld::kParts[world - 1].len : 16;
+            const float sw = 512.0f / float(len);
             double last = 0.0;
-            for (int i = 0; i < 16; ++i)
+            for (int i = 0; i < len; ++i)
             {
-                const float x = 24.0f + float(i) * 32.0f;
-                box(x, 88.0f, 30.0f, 42.0f, theme::kBackground);
-                const double iv = nullbass::ival(d.notes[i]);
+                const float x = 24.0f + float(i) * sw;
+                box(x, 88.0f, sw - 2.0f, 42.0f, theme::kBackground);
+                const double iv = nullbass::ival(notes[i]);
                 if (iv > -100)
                     last = iv;
                 const float h = 8.0f + float(std::max(-12.0, std::min(12.0, last)) + 12.0) / 24.0f * 30.0f;
                 if (iv > -100)
                 {
-                    box(x + 3.0f, 130.0f - h, 27.0f, h, theme::kAccent, d.mods[i] == 'a' ? 1.0f : 0.6f);
-                    if (d.mods[i] == 's')
+                    box(x + 3.0f, 130.0f - h, sw - 5.0f, h, theme::kAccent, mods[i] == 'a' ? 1.0f : 0.6f);
+                    if (mods[i] == 's')
                         box(x + 3.0f, 90.0f, 8.0f, 2.0f, theme::kText);
                 }
                 else if (iv < -150)
-                    box(x, 130.0f - h, 30.0f, h, theme::kAccent, 0.3f); // a tie holds the note before
-                outline(x, 88.0f, 30.0f, 42.0f, i == step ? theme::kText : theme::kBorder);
+                    box(x, 130.0f - h, sw - 2.0f, h, theme::kAccent, 0.3f); // a tie holds the note before
+                outline(x, 88.0f, sw - 2.0f, 42.0f, i == step ? theme::kText : theme::kBorder);
                 if (i == step)
-                    outline(x + 1.0f, 89.0f, 28.0f, 40.0f, theme::kText);
+                    outline(x + 1.0f, 89.0f, sw - 4.0f, 40.0f, theme::kText);
                 if (i % 4 == 0)
                 {
                     char b[4];
                     std::snprintf(b, sizeof(b), "%d", i / 4 + 1);
-                    label(x + 26.0f, 95.0f, ALIGN_RIGHT, 6.5f, 0.0f, theme::kMuted, b, true);
+                    label(x + sw - 6.0f, 95.0f, ALIGN_RIGHT, 6.5f, 0.0f, theme::kMuted, b, true);
                 }
             }
         }
@@ -171,7 +180,8 @@ protected:
         else
             std::snprintf(info, sizeof(info), "NOTE -");
         label(24.0f, 139.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kText, info, true);
-        label(536.0f, 139.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kMuted, "C1 OFF  C#1-G#1 PHRASES  C2+ NOTES", true);
+        label(536.0f, 139.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kMuted,
+              sel == 9 ? "WORLD PHRASE  A1 CHOOSES IT  C2+ ROOT" : "C1 OFF  C#1-G#1 PHRASES  C2+ NOTES", true);
 
         // the keyboard: the phrase keys tinted, the active one dotted
         const float ky = 146.0f, kh = 52.0f;
@@ -185,7 +195,7 @@ protected:
             if (!white(n % 12))
                 continue;
             const float x = 24.0f + float(i) * ww;
-            const bool zone = n <= 32;
+            const bool zone = n <= (world > 0 ? 33 : 32);
             box(x + 0.5f, ky, ww - 1.0f, kh, playing[n] ? theme::kAccent : zone ? 0x55534f : 0x2d2b28);
             if (held[n])
                 box(x + 2.5f, ky + 2.0f, ww - 5.0f, 3.0f, playing[n] ? theme::kBackground : theme::kText);
@@ -213,7 +223,7 @@ protected:
                 continue;
             }
             const float x = 24.0f + float(i) * ww - bw * 0.5f;
-            const bool zone = n <= 32;
+            const bool zone = n <= (world > 0 ? 33 : 32);
             box(x - 1.0f, ky, bw + 2.0f, bh + 1.0f, theme::kCard);
             box(x, ky, bw, bh, playing[n] ? theme::kAccent : zone ? 0x3e3c39 : 0x131211);
             if (held[n])

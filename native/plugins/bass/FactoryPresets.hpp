@@ -8,30 +8,30 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[23];
+    float values[24];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 10.0f, 900.0f, 20.0f, 40.0f, 250.0f, 2.0f, 400.0f, 70.0f, 80.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Sub Bass", { 0.0f, 0.0f, 0.0f, 40.0f, 20.0f, 0.0f, 400.0f, 20.0f, 10.0f, 250.0f, 2.0f, 400.0f, 100.0f, 120.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Reese", { 1.0f, 0.0f, 25.0f, 50.0f, 30.0f, 25.0f, 700.0f, 10.0f, 20.0f, 250.0f, 5.0f, 400.0f, 100.0f, 200.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "808 Boom", { 3.0f, 0.0f, 0.0f, 0.0f, 50.0f, 30.0f, 3000.0f, 20.0f, 0.0f, 250.0f, 2.0f, 1800.0f, 0.0f, 300.0f, 1.0f, 80.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "808 Distorted", { 3.0f, 0.0f, 0.0f, 0.0f, 70.0f, 75.0f, 5000.0f, 20.0f, 0.0f, 250.0f, 2.0f, 2500.0f, 0.0f, 250.0f, 1.0f, 120.0f, 50.0f, 0.0f, -2.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Acid", { 1.0f, 0.0f, 0.0f, 0.0f, 30.0f, 40.0f, 300.0f, 80.0f, 80.0f, 180.0f, 2.0f, 400.0f, 100.0f, 30.0f, 0.0f, 60.0f, 80.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Funk Finger", { 1.0f, 0.0f, 0.0f, 40.0f, 50.0f, 10.0f, 600.0f, 20.0f, 50.0f, 120.0f, 2.0f, 350.0f, 40.0f, 40.0f, 0.0f, 0.0f, 80.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Square Pluck", { 2.0f, 0.0f, 0.0f, 20.0f, 30.0f, 10.0f, 1200.0f, 30.0f, 60.0f, 150.0f, 2.0f, 300.0f, 20.0f, 60.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Disco Octaves", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 10.0f, 1000.0f, 25.0f, 50.0f, 120.0f, 2.0f, 400.0f, 60.0f, 40.0f, 0.0f, 0.0f, 50.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Trap Glide", { 3.0f, 0.0f, 0.0f, 0.0f, 60.0f, 40.0f, 4000.0f, 20.0f, 0.0f, 250.0f, 2.0f, 3000.0f, 50.0f, 200.0f, 0.0f, 120.0f, 50.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Rock Gallop", { 1.0f, 0.0f, 0.0f, 20.0f, 40.0f, 50.0f, 1500.0f, 20.0f, 30.0f, 250.0f, 2.0f, 400.0f, 80.0f, 40.0f, 0.0f, 0.0f, 50.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Offbeat House", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 10.0f, 800.0f, 35.0f, 60.0f, 200.0f, 2.0f, 250.0f, 30.0f, 60.0f, 0.0f, 30.0f, 50.0f, 3.0f, 5.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Tresillo Pop", { 0.0f, 0.0f, 0.0f, 30.0f, 40.0f, 10.0f, 900.0f, 20.0f, 40.0f, 250.0f, 2.0f, 600.0f, 50.0f, 100.0f, 0.0f, 30.0f, 50.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Eighths Driver", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 30.0f, 1100.0f, 20.0f, 30.0f, 250.0f, 2.0f, 400.0f, 80.0f, 50.0f, 0.0f, 30.0f, 50.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Soft Square", { 2.0f, 0.0f, 0.0f, 30.0f, 0.0f, 0.0f, 500.0f, 20.0f, 10.0f, 250.0f, 30.0f, 400.0f, 100.0f, 300.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Growl", { 1.0f, -1.0f, 12.0f, 20.0f, 30.0f, 80.0f, 1500.0f, 50.0f, 40.0f, 250.0f, 2.0f, 400.0f, 90.0f, 80.0f, 0.0f, 30.0f, 50.0f, 0.0f, -2.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
-    { "Harmonic Saw", { 1.0f, 0.0f, 0.0f, 55.0f, 30.0f, 15.0f, 650.0f, 15.0f, 25.0f, 250.0f, 2.0f, 600.0f, 75.0f, 80.0f, 0.0f, 30.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f } },
+    { "Default", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 10.0f, 900.0f, 20.0f, 40.0f, 250.0f, 2.0f, 400.0f, 70.0f, 80.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Sub Bass", { 0.0f, 0.0f, 0.0f, 40.0f, 20.0f, 0.0f, 400.0f, 20.0f, 10.0f, 250.0f, 2.0f, 400.0f, 100.0f, 120.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Reese", { 1.0f, 0.0f, 25.0f, 50.0f, 30.0f, 25.0f, 700.0f, 10.0f, 20.0f, 250.0f, 5.0f, 400.0f, 100.0f, 200.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "808 Boom", { 3.0f, 0.0f, 0.0f, 0.0f, 50.0f, 30.0f, 3000.0f, 20.0f, 0.0f, 250.0f, 2.0f, 1800.0f, 0.0f, 300.0f, 1.0f, 80.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "808 Distorted", { 3.0f, 0.0f, 0.0f, 0.0f, 70.0f, 75.0f, 5000.0f, 20.0f, 0.0f, 250.0f, 2.0f, 2500.0f, 0.0f, 250.0f, 1.0f, 120.0f, 50.0f, 0.0f, -2.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Acid", { 1.0f, 0.0f, 0.0f, 0.0f, 30.0f, 40.0f, 300.0f, 80.0f, 80.0f, 180.0f, 2.0f, 400.0f, 100.0f, 30.0f, 0.0f, 60.0f, 80.0f, 6.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Funk Finger", { 1.0f, 0.0f, 0.0f, 40.0f, 50.0f, 10.0f, 600.0f, 20.0f, 50.0f, 120.0f, 2.0f, 350.0f, 40.0f, 40.0f, 0.0f, 0.0f, 80.0f, 5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Square Pluck", { 2.0f, 0.0f, 0.0f, 20.0f, 30.0f, 10.0f, 1200.0f, 30.0f, 60.0f, 150.0f, 2.0f, 300.0f, 20.0f, 60.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Disco Octaves", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 10.0f, 1000.0f, 25.0f, 50.0f, 120.0f, 2.0f, 400.0f, 60.0f, 40.0f, 0.0f, 0.0f, 50.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Trap Glide", { 3.0f, 0.0f, 0.0f, 0.0f, 60.0f, 40.0f, 4000.0f, 20.0f, 0.0f, 250.0f, 2.0f, 3000.0f, 50.0f, 200.0f, 0.0f, 120.0f, 50.0f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Rock Gallop", { 1.0f, 0.0f, 0.0f, 20.0f, 40.0f, 50.0f, 1500.0f, 20.0f, 30.0f, 250.0f, 2.0f, 400.0f, 80.0f, 40.0f, 0.0f, 0.0f, 50.0f, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Offbeat House", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 10.0f, 800.0f, 35.0f, 60.0f, 200.0f, 2.0f, 250.0f, 30.0f, 60.0f, 0.0f, 30.0f, 50.0f, 3.0f, 5.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Tresillo Pop", { 0.0f, 0.0f, 0.0f, 30.0f, 40.0f, 10.0f, 900.0f, 20.0f, 40.0f, 250.0f, 2.0f, 600.0f, 50.0f, 100.0f, 0.0f, 30.0f, 50.0f, 7.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Eighths Driver", { 1.0f, 0.0f, 0.0f, 30.0f, 30.0f, 30.0f, 1100.0f, 20.0f, 30.0f, 250.0f, 2.0f, 400.0f, 80.0f, 50.0f, 0.0f, 30.0f, 50.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Soft Square", { 2.0f, 0.0f, 0.0f, 30.0f, 0.0f, 0.0f, 500.0f, 20.0f, 10.0f, 250.0f, 30.0f, 400.0f, 100.0f, 300.0f, 0.0f, 30.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Growl", { 1.0f, -1.0f, 12.0f, 20.0f, 30.0f, 80.0f, 1500.0f, 50.0f, 40.0f, 250.0f, 2.0f, 400.0f, 90.0f, 80.0f, 0.0f, 30.0f, 50.0f, 0.0f, -2.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
+    { "Harmonic Saw", { 1.0f, 0.0f, 0.0f, 55.0f, 30.0f, 15.0f, 650.0f, 15.0f, 25.0f, 250.0f, 2.0f, 600.0f, 75.0f, 80.0f, 0.0f, 30.0f, 60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 23;
+static constexpr uint32_t kNumValues = 24;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -59,6 +59,7 @@ static const char* const kHints[] = {
     "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic",
     "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones",
     "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)",
+    "Beta (4.5): the bass part of a rhythm of the world (the same list as Strum's World Rhythm and Percussion's",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -90,6 +91,7 @@ static const DiceParam kDice[] = {
     { 20, 0.0f, 11.0f, 1.0f, false },
     { 21, 0.0f, 1.0f, 1.0f, false },
     { 22, 0.0f, 96.0f, 1.0f, false },
+    { 23, 0.0f, 57.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

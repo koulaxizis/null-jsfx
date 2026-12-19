@@ -5,8 +5,9 @@
  *
  * A port of DATA/Effects/null_jsfx/bass.jsfx, computed in double like EEL2 and in the same
  * order: one monophonic voice (Sub, Saw, Square, 808), the 24 dB low-pass, Drive, the ADSR and
- * Punch, last-note priority with glide, and the phrase player on the keys below C2. Comments
- * name the JSFX variables.
+ * Punch, last-note priority with glide, and the phrase player on the keys below C2 (with the
+ * World Phrase, 4.5: phrase 9 from NullWorldParts.hpp, up to 36 steps). Comments name the JSFX
+ * variables.
  *
  * Call setSampleRate (the JSFX @init), setParams (@slider), then per block beginBlock (@block)
  * with the block's MIDI, and process.
@@ -19,13 +20,16 @@
 #include <cstdint>
 
 #include "NullTuning.hpp"
+#include "NullWorldParts.hpp"
 
 namespace nullbass {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 23;
+static constexpr int kNumSliders = 24;
 static constexpr int kMaxEvents = 512;
 static constexpr int kNumPhrases = 8;
+// the phrase steps: 16 per phrase 0..8, then the World Phrase (phrase 9) up to 36 (JSFX PN 2100..)
+static constexpr int kPhraseMem = 9 * 16 + nullworld::kMaxSteps;
 
 // the phrases: steps, accents/slides ('a', 's') and gate, as in the JSFX's phr_set calls
 struct PhraseDef {
@@ -128,6 +132,7 @@ public:
         vCh = 0; vPr = 0; mpeWas = false; rpR = -1; mstR = 2;
         phSel = 0; phLast = -1; phS = -1000; phOn = false; phClock = 0; phRoot = 48; phVel = 0.8;
         phIval = 0; phRel = 0;
+        wpSel = 0; wpLast = -1; wpLen = 16;
     }
 
     // @slider, from the 19 slider values in order
@@ -185,6 +190,19 @@ public:
             phLast = s[18];
             phSet(std::max(0.0, std::min(8.0, std::floor(s[18] + 0.5))));
         }
+        // the World Phrase when it moves (4.5): a rhythm plays in place of Phrase, Off goes back to it
+        if (std::fabs(s[24] - wpLast) >= 0.00001)
+        {
+            wpLast = s[24];
+            wpSel = std::max(0.0, std::min(double(nullworld::kNumWorld), std::floor(s[24] + 0.5)));
+            if (wpSel > 0)
+            {
+                wphSet(int(wpSel));
+                phSet(9);
+            }
+            else if (phSel == 9)
+                phSet(std::max(0.0, std::min(8.0, std::floor(s[18] + 0.5))));
+        }
     }
 
     // @block: the block's MIDI (offsets within it), the transport; request = a phrase + 1 chosen
@@ -212,7 +230,8 @@ public:
         }
     }
 
-    // for the display
+    // for the display: the phrase, its step and length (16, the World Phrase's wpLen)
+    double phLen() const { return phSel == 9 ? wpLen : 16; }
     double phSel = 0, phS = -1000;
     bool phOn = false;
     int hn = 0;
@@ -399,9 +418,24 @@ private:
         hn += 1;
     }
 
+    // wph_set: World Phrase option k into phrase 9
+    void wphSet(int k)
+    {
+        const nullworld::Part& p = nullworld::kParts[k - 1];
+        for (int i = 0; i < p.len; ++i)
+        {
+            PN[144 + i] = ival(p.bass[i]);
+            PA[144 + i] = p.accents[i] == 'a' ? 1 : 0;
+            PS[144 + i] = 0;
+        }
+        PG[9] = 0.85;
+        wpLen = p.len;
+    }
+
     void phStep(double s)
     {
-        const int i = int(s - std::floor(s / 16) * 16);
+        const double L = phSel == 9 ? wpLen : 16;
+        const int i = int(s - std::floor(s / L) * L);
         const int sel = int(phSel);
         const int b = sel * 16 + i;
         const double iv = PN[b];
@@ -417,12 +451,12 @@ private:
         {
             double t = 0;
             int j = i + 1;
-            while (j < 16 && PN[sel * 16 + j] == -200)
+            while (j < L && PN[sel * 16 + j] == -200)
             {
                 t += 1;
                 ++j;
             }
-            const bool hold = j < 16 && PS[sel * 16 + j] > 0 && PN[sel * 16 + j] > -100;
+            const bool hold = j < L && PS[sel * 16 + j] > 0 && PN[sel * 16 + j] > -100;
             phRel = hold ? s + 1 + t + 4 : s + (1 + t) * PG[sel];
             phIval = iv;
             if (PS[b] > 0 && phOn)
@@ -464,6 +498,8 @@ private:
         {
             if (n >= 24 && n <= 32)
                 phSet(n - 24);
+            else if (n == 33 && wpSel > 0)
+                phSet(9);
             return;
         }
         const int c = mpe ? ch : 0;
@@ -594,7 +630,7 @@ private:
 
     double fSr = 44100;
     nulltuning::Tuning tun; // Tuning, Tuning Root (4.5)
-    double PN[(kNumPhrases + 1) * 16] = {}, PA[(kNumPhrases + 1) * 16] = {}, PS[(kNumPhrases + 1) * 16] = {}, PG[kNumPhrases + 1] = {};
+    double PN[kPhraseMem] = {}, PA[kPhraseMem] = {}, PS[kPhraseMem] = {}, PG[kNumPhrases + 2] = {};
 
     // @slider
     double osc = 1, oct = 0, detR = 1, subL = 0, punch = 0, drop = 0, drv = 0, drvG = 1, drvN = 1;
@@ -617,6 +653,7 @@ private:
 
     // the phrase player
     double phLast = -1, phClock = 0, phRoot = 48, phVel = 0.8, phIval = 0, phRel = 0;
+    double wpSel = 0, wpLast = -1, wpLen = 16; // the World Phrase (4.5)
 
     // the block
     MidiEv mq[kMaxEvents];

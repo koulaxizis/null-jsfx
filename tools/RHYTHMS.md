@@ -13,6 +13,9 @@ grooves of NULL Percussion (JSFX, GFX, VST3/CLAP, web), so this table is what th
   whose meter changes, place the rhythm where a cycle starts (a whole number of cycles from bar 1).
 - **NULL Drum Machine:** the rhythms with a kit part are also Pattern options (after Industrial); the
   Pattern number is given below. Its grid is sixteenths, so a 9/8 rhythm is 18 steps.
+- **NULL Bass and NULL Strum (beta):** the rhythms on 8ths or 16ths are also options of Bass's **World
+  Phrase** (its bass part, played on the key held from C2 up, A1 chooses it again after a Phrase key) and
+  Strum's **World Rhythm** (its strokes on the chord held). The option number is given below.
 - The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also
   answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),
   defi 51 (closed), 53 and 55 (slap).
@@ -115,6 +118,8 @@ snare      ..x...x.
 closed_hat x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 1 (Chasapiko).
+
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -143,6 +148,8 @@ kick       X...x...
 snare      ..X...X.
 closed_hat xxxxxxxx
 ```
+
+Bass World Phrase and Strum World Rhythm: option 2 (Chasaposerviko).
 
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
@@ -174,6 +181,8 @@ closed_hat x.x.x.x.x.x.x.x.x.
 cymbal     X.................
 ```
 
+Bass World Phrase and Strum World Rhythm: option 3 (Zeibekiko).
+
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -203,6 +212,8 @@ snare      ..x...x.....x...
 rim        ....x.....x...x.
 closed_hat x.x.x.x.x.x.x.x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 4 (Tsifteteli).
 
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
@@ -234,6 +245,8 @@ rim        ..x.x...x...x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 5 (Kalamatianos).
+
 Band: Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -263,6 +276,8 @@ snare      ......x.....x...
 rim        ...x.......x....
 closed_hat x.x.x.x.x.x.x.x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 6 (Syrtos).
 
 Band: Aegean islands (nisiotika) (see Bands and styles). Parts, on the same steps:
 
@@ -294,6 +309,8 @@ rim        ..x...x...x...x.x.
 closed_hat x.x.x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 7 (Karsilamas).
+
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -322,6 +339,8 @@ kick       X...........
 snare      ......x.x...
 closed_hat x.x.x.x.x.x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 8 (Tsamiko).
 
 Band: Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (see Bands and styles). Parts, on the same steps:
 
@@ -352,6 +371,8 @@ snare      ...x..x.
 closed_hat xxxxxxxx
 ```
 
+Bass World Phrase and Strum World Rhythm: option 9 (Ballos).
+
 Band: Aegean islands (nisiotika) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -369,6 +390,8 @@ Greece: Asia Minor, urban; 9/8 (2+2+2+3); tempo 100-130; World Groove option 10;
 darbuka    X.m.s.m.x.m.s.m.s.
 defi       X.g.X.g.X.g.X.g.g.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 10 (Kamilierikos).
 
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
@@ -389,6 +412,8 @@ darbuka    X.......s...x.s.s.
 defi       x.g.x.g.x.g.x.g.g.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 11 (Antikrystos).
+
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -408,6 +433,8 @@ darbuka    X.m.s.mmx.m.s.ms.m
 defi       x...x...x...x.x...
 ```
 
+Bass World Phrase and Strum World Rhythm: option 12 (Aptaliko).
+
 Band: Laiko and rebetiko (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -426,6 +453,8 @@ Cretan dances are led by lyra and laouto; the frame drums only mark the pulse.
 bendir     X...x...
 defi       X.gxx.g.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 13 (Syrtos Chaniotikos).
 
 Band: Crete (see Bands and styles). Parts, on the same steps:
 
@@ -455,6 +484,8 @@ closed_hat xxxxxxxx
 high_tom   .......x
 ```
 
+Bass World Phrase and Strum World Rhythm: option 14 (Pentozali).
+
 Band: Crete (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -472,6 +503,8 @@ Greece: Crete; 2/4 (2+2); tempo 130-150; World Groove option 15; confidence medi
 bendir     X..xX.x.
 defi       x.gxx.gx
 ```
+
+Bass World Phrase and Strum World Rhythm: option 15 (Maleviziotis).
 
 Band: Crete (see Bands and styles). Parts, on the same steps:
 
@@ -491,6 +524,8 @@ bendir     X..x.x..
 defi       X.g.x.gx
 ```
 
+Bass World Phrase and Strum World Rhythm: option 16 (Sousta).
+
 Band: Crete (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -509,6 +544,8 @@ Meter not confirmed by a source; slow Cretan dance.
 bendir     X...x...
 defi       x.g.x.g.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 17 (Siganos).
 
 Band: Crete (see Bands and styles). Parts, on the same steps:
 
@@ -538,6 +575,8 @@ rim        .x...x..
 closed_hat x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 18 (Ikariotikos).
+
 Band: Aegean islands (nisiotika) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -557,6 +596,8 @@ davul      X.....s.x...s.s.
 defi       x...g...x...g...
 ```
 
+Bass World Phrase and Strum World Rhythm: option 19 (Pogonisios).
+
 Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -575,6 +616,8 @@ One aggregator source; check by ear.
 davul      X...s...x...s...s.
 defi       x...g...x...g...g.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 20 (Fisouni).
 
 Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
 
@@ -602,6 +645,8 @@ snare      ..x.x...x.
 closed_hat x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 21 (Tik).
+
 Band: Pontus (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -620,6 +665,8 @@ Starts in 7/16 and becomes even as it speeds up.
 davul      X.sx.xs
 ```
 
+Bass World Phrase and Strum World Rhythm: option 22 (Serra).
+
 Band: Pontus (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -637,6 +684,8 @@ Omal of Trapezounta is 9/8; other omal are 2/4.
 ```
 davul      X...s...x...s.s.s.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 23 (Omal).
 
 Band: Pontus (see Bands and styles). Parts, on the same steps:
 
@@ -663,6 +712,8 @@ snare      ..x.x...x.x.
 closed_hat x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 24 (Zonaradikos).
+
 Band: Thrace (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -680,6 +731,8 @@ Meter not confirmed by a source.
 ```
 davul      X.sXs.s.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 25 (Baintouska).
 
 Band: Thrace (see Bands and styles). Parts, on the same steps:
 
@@ -708,6 +761,8 @@ snare      ....x.x.....x.x.
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 26 (Karagouna).
+
 Band: Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -734,6 +789,8 @@ snare      ....x.x.....x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 27 (Duyek).
+
 Band: Turkish usul (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -751,6 +808,8 @@ Turkey (usul); 10/8 (3+2+2+3); tempo 90-120; World Groove option 28; confidence 
 darbuka    X..s.x.s..
 defi       x.gx.gx.g.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 28 (Curcuna).
 
 Band: Turkish usul (see Bands and styles). Parts, on the same steps:
 
@@ -779,6 +838,8 @@ closed_hat x.x.x.x.x.x.x.x.x.
 cymbal     X.................
 ```
 
+Bass World Phrase and Strum World Rhythm: option 29 (Aksak).
+
 Band: Turkish usul (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -795,6 +856,8 @@ Turkey (usul); 4/4 (2+1+1); tempo 70-100; World Groove option 30; confidence med
 ```
 darbuka    X...s.m.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 30 (Sofyan).
 
 Band: Turkish usul (see Bands and styles). Parts, on the same steps:
 
@@ -822,6 +885,8 @@ snare      ..x...x.....x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 31 (Maqsum).
+
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -847,6 +912,8 @@ kick       X.x.....x.......
 snare      ......x.....x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 32 (Baladi).
 
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
 
@@ -874,6 +941,8 @@ snare      ..x.........x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 33 (Saidi).
+
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -900,6 +969,8 @@ snare      ...x..x.
 closed_hat x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 34 (Malfuf).
+
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -918,6 +989,8 @@ darbuka    X...m...s...m...
 defi       x.g.x.g.x.g.x.g.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 35 (Wahda).
+
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -934,6 +1007,8 @@ Arab world (iqa', zar); 2/4 (D k D T); tempo 90-130; World Groove option 36; con
 ```
 darbuka    X.mxs.m.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 36 (Ayyub).
 
 Band: Arab iqa'at (see Bands and styles). Parts, on the same steps:
 
@@ -960,6 +1035,8 @@ snare      ....x.....x.x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 37 (Rachenitsa).
+
 Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -984,6 +1061,8 @@ kick       X...X...x..
 snare      ..x....x..x
 closed_hat x.x.x..x.x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 38 (Kopanitsa).
 
 Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
 
@@ -1012,6 +1091,8 @@ rim        ..x.x...x...x.
 closed_hat x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 39 (Lesnoto).
+
 Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1038,6 +1119,8 @@ snare      ...x..x...x.x...
 closed_hat x.x.x.x.x.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 40 (Cocek).
+
 Band: Balkan (Bulgaria, North Macedonia, Roma brass) (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1062,6 +1145,8 @@ Drum Machine: Pattern option 44 (Tango), in sixteenths:
 kick       X...x...X...x...
 rim        x..xx.x.x..xx.x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 41 (Tango).
 
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
@@ -1088,6 +1173,8 @@ kick       X...X...
 rim        ...x.xx.
 closed_hat X.xxX.xx
 ```
+
+Bass World Phrase and Strum World Rhythm: option 42 (Merengue).
 
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
@@ -1116,6 +1203,8 @@ rim        X.x.x.x.X.x.x.x.
 closed_hat x.xxx.xxx.xxx.xx
 low_tom    ......x.......x.
 ```
+
+Bass World Phrase and Strum World Rhythm: option 43 (Bachata).
 
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
@@ -1146,6 +1235,8 @@ high_tom   ....x.xx....x.xx
 cowbell    X...x...X...x...
 ```
 
+Bass World Phrase and Strum World Rhythm: option 44 (Cha-cha-cha).
+
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1172,6 +1263,8 @@ rim        ....x...
 closed_hat x.xxx.xx
 ```
 
+Bass World Phrase and Strum World Rhythm: option 45 (Baiao).
+
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1190,6 +1283,8 @@ conga      m.s.m.x.m.s..x.x
 tumba      ......X.......X.
 claves     x..x...x..x.x...
 ```
+
+Bass World Phrase and Strum World Rhythm: option 46 (Guaguanco).
 
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
@@ -1210,6 +1305,8 @@ cowbell    x.x..x.x..x.x...
 davul      X..x..x.X.x.x...
 ```
 
+Bass World Phrase and Strum World Rhythm: option 47 (Maracatu).
+
 Band: Latin America (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1229,6 +1326,8 @@ tumba      ..X..X.X.X.X
 claves     xxXxxXxXxXxX
 ```
 
+Bass World Phrase and Strum World Rhythm: option 48 (Buleria).
+
 Band: Flamenco (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1246,6 +1345,8 @@ Spain (flamenco); 12 beats (3+3+2+2+2 (accents 3 6 8 10 12)); tempo 60-80; World
 tumba      x.X..X.X.X.X
 claves     ..X..X.X.X.X
 ```
+
+Bass World Phrase and Strum World Rhythm: option 49 (Solea).
 
 Band: Flamenco (see Bands and styles). Parts, on the same steps:
 
@@ -1272,6 +1373,8 @@ kick       X...X...
 snare      ..x...x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 50 (Polka).
+
 Band: Central European dance (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1297,6 +1400,8 @@ kick       X...........
 snare      ....x...x...
 closed_hat x...x...x...
 ```
+
+Bass World Phrase and Strum World Rhythm: option 51 (Waltz).
 
 Band: Central European dance (see Bands and styles). Parts, on the same steps:
 
@@ -1334,6 +1439,8 @@ Bodhran played by the bendir voice.
 bendir     X.x.x.x.X.x.x.x.
 ```
 
+Bass World Phrase and Strum World Rhythm: option 52 (Reel).
+
 Band: Irish and Scottish (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1352,6 +1459,8 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 tumba      Xx....X.
 bongo_hi   x.sssmxs
 ```
+
+Bass World Phrase and Strum World Rhythm: option 53 (Keherwa).
 
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
 
@@ -1372,6 +1481,8 @@ tumba      Xx.X..
 bongo_hi   xxsxss
 ```
 
+Bass World Phrase and Strum World Rhythm: option 54 (Dadra).
+
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1390,6 +1501,8 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 tumba      ...x.x.
 bongo_hi   sssxsxs
 ```
+
+Bass World Phrase and Strum World Rhythm: option 55 (Rupak).
 
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
 
@@ -1410,6 +1523,8 @@ tumba      X.xx...xx.
 bongo_hi   xsxxsssxxs
 ```
 
+Bass World Phrase and Strum World Rhythm: option 56 (Jhaptaal).
+
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
 
 ```
@@ -1428,6 +1543,8 @@ Tabla theka: bayan (bass) on the tumba, dayan on the high bongo; a matra is an e
 tumba      XxxxXxxxX....xxx
 bongo_hi   xxxxxxxxxssssxxx
 ```
+
+Bass World Phrase and Strum World Rhythm: option 57 (Teentaal).
 
 Band: Hindustani tala (see Bands and styles). Parts, on the same steps:
 
