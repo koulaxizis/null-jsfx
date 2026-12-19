@@ -4,7 +4,7 @@ tags: instrument pluck plucked string karplus strong guitar nylon steel harp kot
 //category: Instruments
 //NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
 
-slider1:0<0,7,1{Nylon Guitar,Steel Guitar,Harp,Koto,Pipa,Banjo,Muted Guitar,Dulcimer}>Model
+slider1:0<0,10,1{Nylon Guitar,Steel Guitar,Harp,Koto,Pipa,Banjo,Muted Guitar,Dulcimer,Laouto,Bouzouki,Outi}>Model
 slider2:18<5,50,1>Pick Position (%)
 slider3:50<0,100,1>Brightness (%)
 slider4:100<10,300,1>Decay (%)
@@ -47,6 +47,10 @@ out_pin:Right
   // instrument's body resonances. MPE (On): on channels 2-16 the pitch bend (MPE Bend Range,
   // the string's length; down to 30 Hz) and channel pressure (up to +6 dB) belong to the note
   // on that channel, and a note-off or the same note again acts only on its own channel.
+  // Laouto, Bouzouki and Outi (4.5, beta) are double courses: every note sounds a second string
+  // of its own (its line at 8192 + 2 x 12 lines, the same pluck), an octave up below the model's
+  // split (the laouto's and bouzouki's low courses) and a few cents up above it (the outi
+  // always), the two at 0.6 each.
   //
   // RPN 0 (4.5, with MPE on): CC 101/100 = 0, then CC 6 semitones and CC 38 cents on a member
   // channel set the members' bend range (in place of MPE Bend Range, until MPE is turned off);
@@ -154,6 +158,8 @@ out_pin:Right
   v_gl = 2608; v_gr = 2624; v_pk = 2640;
   v_ch = 2656; v_mp = 2672; CHB = 2688; CHP = 2704; KCH = 2720;
   RPM = 2860; RPL = 2876;
+  // the second string of a double course, per voice: on, length, loop gain, low-pass, write
+  v_co = 2896; v_d1 = 2912; v_g1 = 2928; v_lp1 = 2944; v_w1 = 2960;
   memset(RPM, 127, 32);
   rp_was = 0; rp_r = -1;
   MT = 3072;
@@ -201,6 +207,18 @@ out_pin:Right
   mrow(1, 0.7, 0.45, 1500, 0, 0.05); mbody(280, 6, 1.2, 470, 5, 0.8, 2800, 2, 0.4); mend(0.7, 1);
   // Pizzicato Cellos
   mrow(1.4, 0.75, 0.45, 1000, 0, 0.05); mbody(110, 5, 1.2, 220, 4, 0.8, 1300, 2, 0.3); mend(0.7, 1.1);
+  // the double courses (4.5), rows 10..12 after the pizzicato ones: course (1), the second
+  // string's cents above, the split (an octave up below this key)
+  function mcourse(a, b, c)
+  (
+    MT[mw - 7] = a; MT[mw - 6] = b; MT[mw - 5] = c;
+  );
+  // Laouto: dark and long, a plectrum near the rose; its two low courses in octaves (below G3)
+  mrow(4, 0.75, 0.3, 3500, 2, 0.03); mbody(95, 2, 1, 190, 3, 0.6, 800, 2, 0.35); mend(0.5, 1); mcourse(1, 4, 55);
+  // Bouzouki: bright metal strings, a long neck; octave pairs below A3
+  mrow(4, 0.75, 0.12, 7500, 4, 0.03); mbody(180, 3, 0.8, 520, 3, 0.6, 2400, 3, 0.4); mend(0.3, 0.75); mcourse(1, 5, 57);
+  // Outi: warm and round, a quick decay, unison courses
+  mrow(1.8, 0.8, 0.35, 2500, 3, 0.04); mbody(110, 2, 1.1, 280, 3, 0.7, 900, 2, 0.3); mend(0.6, 1.1); mcourse(1, 3, 0);
 
   // the strum patterns, 8 steps (0 rest, 1 down, 2 up): Down, Up, Down-Up, Folk, Offbeat
   function prow(a, b, c, d, e, f, g, h)
@@ -291,6 +309,35 @@ out_pin:Right
     p *= wid;
     v_gl[v] = 1 - p;
     v_gr[v] = 1 + p;
+    // a double course: the second string, tuned and its loop gain set as the first
+    v_co[v] = m_co;
+    m_co > 0 ? (
+      f = 440 * 2 ^ ((n + tun_s(n) - 69 + (n < m_spl ? 12 : 0) + m_det / 100) / 12);
+      f = max(30, min(srate / 8, f));
+      d0 = srate / f;
+      w0 = tpi * f;
+      w0 /= srate;
+      t = b * sin(w0);
+      tt = 1 - b * cos(w0);
+      pd = atan2(t, tt) / w0;
+      hlp = (1 - b) / sqrt(t * t + tt * tt);
+      d = d0 - pd;
+      fr = d - floor(d);
+      t = 2 * fr;
+      t *= 1 - fr;
+      t *= cos(w0);
+      hm = sqrt((1 - fr) * (1 - fr) + fr * fr + t);
+      v_d1[v] = d;
+      t = m_t60 * dsc;
+      t *= m_kt ^ ((n - 48) / 12);
+      tt = t * f;
+      g = exp(-6.907755 / tt);
+      t = hlp * hm;
+      v_g1[v] = min(0.9999, g / t);
+      v_lp1[v] = 0;
+      v_w1[v] = 0;
+      memset(SB2 + v * lb, 0, lb);
+    );
   );
 
   // a string plucked: the same note still sounding lets go (fast), a free voice, else the
@@ -469,6 +516,9 @@ out_pin:Right
   lb = ceil(srate / 30) + 8;
   EB = SB + NV * lb;
   memset(SB, 0, 2 * NV * lb);
+  SB2 = EB + NV * lb;
+  memset(SB2, 0, NV * lb);
+  memset(v_co, 0, 16);
   st_s = -1000; st_clock = 0; st_on = 0; sc = 0;
   bl_s1 = bl_s2 = bl_s3 = br_s1 = br_s2 = br_s3 = 0;
   bl_t1 = bl_t2 = bl_t3 = br_t1 = br_t2 = br_t3 = 0;
@@ -478,10 +528,12 @@ out_pin:Right
 @slider
   tun_set(slider16, slider17);
   pz = max(0, min(2, floor(slider13 + 0.5)));
-  model = pz > 0 ? 7 + pz : max(0, min(7, floor(slider1 + 0.5)));
+  m_sel = max(0, min(10, floor(slider1 + 0.5)));
+  model = pz > 0 ? 7 + pz : m_sel > 7 ? m_sel + 2 : m_sel;
   mb = MT + model * 24;
   m_t60 = mb[0]; m_kt = mb[1]; m_lpb = mb[2]; m_exb = mb[3]; m_tw = mb[4]; m_twt = mb[5];
   tri_m = mb[15]; m_gain = mb[16];
+  m_co = mb[17]; m_det = mb[18]; m_spl = mb[19];
   pp = slider2 / 100;
   lpb_e = min(0.9, m_lpb * 2 ^ ((50 - slider3) / 30));
   exb_e = m_exb * 2 ^ ((slider3 - 50) / 25);
@@ -602,18 +654,43 @@ out_pin:Right
       lp = (1 - b) * x + b * v_lp[v];
       v_lp[v] = lp;
       sv = lp * v_g[v];
+      exv = 0;
       k = v_ek[v];
       k < v_en[v] ? (
         ebuf = EB + v * lb;
         ex = ebuf[k];
         k >= v_pp[v] ? ex -= ebuf[k - v_pp[v]];
-        sv += ex * v_amp[v];
+        exv = ex * v_amp[v];
+        sv += exv;
         v_ek[v] = k + 1;
       );
       sbuf[w] = sv;
       w += 1;
       w >= lb ? w = 0;
       v_w[v] = w;
+      // a double course: the second string, the same pluck, the two at 0.6 each
+      v_co[v] > 0 ? (
+        d1 = v_d1[v] * (1 - t);
+        mpe ? (
+          d1 /= 2 ^ (mpe_r * CHB[v_ch[v]] / 12);
+          d1 = max(2, min(lb - 2, d1));
+        );
+        sbuf = SB2 + v * lb;
+        w = v_w1[v];
+        rp = w - d1;
+        rp < 0 ? rp += lb;
+        i = floor(rp); fr = rp - i;
+        i2 = i + 1; i2 >= lb ? i2 = 0;
+        x = sbuf[i] + (sbuf[i2] - sbuf[i]) * fr;
+        lp = (1 - b) * x + b * v_lp1[v];
+        v_lp1[v] = lp;
+        sv1 = lp * v_g1[v] + exv;
+        sbuf[w] = sv1;
+        w += 1;
+        w >= lb ? w = 0;
+        v_w1[v] = w;
+        sv = (sv + sv1) * 0.6;
+      );
       pk = max(abs(sv), v_pk[v] * pkc);
       v_pk[v] = pk;
       e = v_env[v];
