@@ -128,6 +128,7 @@ private:
         p.leg = iv(14) != 0;
         p.chord = iv(15) != 0;
         p.edit = iv(17) != 0;
+        p.rot = int(std::floor(double(value(18)) + 0.5)); // floor(slider19 + 0.5)
         fDsp.setParams(p);
     }
 

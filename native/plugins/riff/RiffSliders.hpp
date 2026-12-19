@@ -20,7 +20,7 @@ static const char* const kOffOnOptions[] = { "Off", "On" };
 static const char* const kSourceOptions[] = { "Scale", "Held Chord" };
 static const char* const kDromosOptions[] = { "Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent" };
 
-// slider1..slider18 of riff.jsfx, in order
+// slider1..slider19 of riff.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Key", "key", 0.0f, 11.0f, 0.0f, "", 1.0f, kKeyOptions },
     { "Scale", "scale", 0.0f, 11.0f, 0.0f, "", 1.0f, kScaleOptions },
@@ -40,6 +40,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Pitch Source", "pitch_source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceOptions },
     { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosOptions },
     { "Edit", "edit", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnOptions },
+    { "Rotate", "rotate", -31.0f, 31.0f, 0.0f, "steps", 1.0f },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
@@ -61,6 +62,7 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     { "Pitch Source", "pitch_source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceShort },
     { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosShort },
     { "Edit", "edit", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnShort },
+    kSliders[18],
 };
 
 } // namespace nullriff

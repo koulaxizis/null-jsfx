@@ -22,6 +22,7 @@ slider15:0<0,1,1{Off,On}>Legato
 slider16:0<0,1,1{Scale,Held Chord}>Pitch Source
 slider17:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
 slider18:0<0,1,1{Off,On}>Edit
+slider19:0<-31,31,1>Rotate (steps)
 
 in_pin:Left
 in_pin:Right
@@ -55,6 +56,10 @@ out_pin:Right
   // edited velocity draw is the share taken off the key's velocity, Velocity Range already in it). A
   // tied step sends no note: the note before it lasts through it, its note-off at the end of the
   // last tied step (Note Length of that step); a tie after a rest, or on the first step, rests.
+  // Rotate (4.5, 0 = Off) shifts the whole pattern, generated or edited, that many steps later
+  // (negative: earlier), wrapping around the Steps of a cycle: step p of a cycle plays what step
+  // p - Rotate of the pattern holds. Ties stay with their notes, so a tied note can run over the
+  // end of the cycle into the next one.
   ext_noinit = 1;
   STK = 0;      // the keys held, in the order pressed: input channel * 128 + note
   STV = 128;    // their velocities
@@ -275,16 +280,22 @@ out_pin:Right
     k;
   );
 
+  // Rotate: the step of the pattern that plays at step c of a cycle, and the step of the cycle
+  // where step i of the pattern plays
+  function rf_ix(c) local(j) ( j = c - rot; j - steps * floor(j / steps); );
+  function rf_col(i) local(j) ( j = i + rot; j - steps * floor(j / steps); );
+
   // the next step, at time t (ex: its exact time)
-  function rf_step(t, ex) local(i, s, n, on0, ch0)
+  function rf_step(t, ex) local(p, i, s, n, on0, ch0)
   (
-    i = nk - steps * floor(nk / steps);
-    i == 0 && nk > 0 ? (
+    p = nk - steps * floor(nk / steps);
+    p == 0 && nk > 0 ? (
       cyc += 1;
       mut > 0 && cyc % mevery == 0 ? rf_mut();
     );
     run ? (
-      cur_step = i;
+      cur_step = p;
+      i = rf_ix(p);
       // a tied step (Edit): the note before goes on sounding
       !(PTI[i] && cur_note >= 0) ? (
         !leg ? rf_off(t);
@@ -438,6 +449,7 @@ out_pin:Right
   leg = slider15;
   src = slider16;
   edit = slider18;
+  rot = floor(slider19 + 0.5);
   rf_gen();
 
 @block

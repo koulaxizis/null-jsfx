@@ -14,7 +14,7 @@
 START_NAMESPACE_DISTRHO
 
 // as riff_gfx.jsfx: PATTERN tab: key, scale, dromos, rate, steps, octaves, seed / density, length,
-// variation, accent, velocity range, rhythm lock; EVOLVE tab: mutate, every, legato, pitch, edit
+// variation, accent, velocity range, rhythm lock; EVOLVE tab: mutate, every, legato, pitch, edit, rotate
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "KEY", 0, 0, false },
     { 1, NullKnobsUI::kSelect, "SCALE", 0, 0, false },
@@ -34,6 +34,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 14, NullKnobsUI::kSelect, "LEGATO", 0, 1, false },
     { 15, NullKnobsUI::kSelect, "PITCH", 0, 1, false },
     { 17, NullKnobsUI::kSelect, "EDIT", 0, 1, false },
+    { 18, NullKnobsUI::kKnob, "ROTATE", 0, 1, true },
 };
 
 static const char* const kNoteNames[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
@@ -45,6 +46,8 @@ static const char* const kScaleNames[] = { "MAJOR", "MINOR", "HARMONIC MINOR", "
 static constexpr float kLockX = 372.0f, kLockY = 65.0f, kLockW = 84.0f, kLockH = 18.0f;
 static constexpr float kFrzX = 300.0f, kFrzW = 66.0f;
 static constexpr float kRollX = 24.0f, kRollY = 90.0f, kRollW = 432.0f, kRollH = 110.0f;
+// Rotate's arrows beside the roll (left and right), 18 wide, from y 120 to 170
+static constexpr float kArrLX = 4.0f, kArrRX = 458.0f, kArrY = 120.0f, kArrW = 18.0f, kArrH = 50.0f;
 
 class UIRiff : public NullKnobsUI
 {
@@ -64,6 +67,7 @@ protected:
         p.vari = iv(11) / 100.0;
         p.mut = iv(12) / 100.0; p.mevery = nullriff::everyCycles(iv(13)); p.leg = iv(14) != 0; p.chord = iv(15) != 0;
         p.edit = iv(17) != 0;
+        p.rot = int(std::floor(double(value(18)) + 0.5));
         return p;
     }
 
@@ -171,17 +175,61 @@ protected:
             strokeWidth(1.0f / uiScale());
             stroke();
         }
+        // each note at the step of the cycle where it plays (Rotate); a bar that runs past the
+        // cycle's end goes on at its start
         for (int i = 0; i < p.steps; ++i)
         {
             if (!fPat.on[i] || fPat.tie[i])
                 continue;
             const int d = fPat.deg[i];
-            const bool lit = i == step && sounding >= 0;
+            const int c = cycleStep(i, p.rot, p.steps);
+            const bool lit = c == step && sounding >= 0;
             const float k = fPat.acc[i] ? 1.0f : float(0.75 - 0.6 * nullriff::velShare(p, fEd) * fPat.vr[i]);
-            box(x + float(i) * cw + 1.0f, y + float(top - d) * rh + 0.5f,
-                std::max(2.0f, cw * float(nullriff::tiedAfter(fPat, i, p.steps)) + (cw - 2.0f) * float(p.nlen)),
-                std::max(1.5f, rh - 1.0f), lit ? theme::kText : mix(0x4a4845, theme::kAccent, k));
+            const float bw = std::max(2.0f, cw * float(nullriff::tiedAfter(fPat, i, p.steps)) + (cw - 2.0f) * float(p.nlen));
+            const float b1 = std::min(bw, float(p.steps - c) * cw - 1.0f);
+            const uint32_t rgb = lit ? theme::kText : mix(0x4a4845, theme::kAccent, k);
+            box(x + float(c) * cw + 1.0f, y + float(top - d) * rh + 0.5f, b1, std::max(1.5f, rh - 1.0f), rgb);
+            if (bw > b1 + 1.0f)
+                box(x + 1.0f, y + float(top - d) * rh + 0.5f, bw - b1 - 1.0f, std::max(1.5f, rh - 1.0f), rgb);
         }
+
+        // Rotate's arrows
+        arrow(kArrLX, false, fArrHover == 1);
+        arrow(kArrRX, true, fArrHover == 2);
+    }
+
+    void arrow(float ax, bool right, bool hover)
+    {
+        const float cx = ax + kArrW * 0.5f, cy = kArrY + kArrH * 0.5f, d = right ? 1.0f : -1.0f;
+        beginPath();
+        moveTo(cx - 3.0f * d, cy - 6.0f);
+        lineTo(cx + 4.0f * d, cy);
+        lineTo(cx - 3.0f * d, cy + 6.0f);
+        closePath();
+        fillColor(col(hover ? theme::kText : theme::kMuted));
+        fill();
+    }
+
+    // which arrow is at design point (x, y): 1 left, 2 right, 0 none
+    static int inArrow(float x, float y)
+    {
+        if (y < kArrY || y >= kArrY + kArrH)
+            return 0;
+        if (x >= kArrLX && x < kArrLX + kArrW)
+            return 1;
+        if (x >= kArrRX && x < kArrRX + kArrW)
+            return 2;
+        return 0;
+    }
+
+    // Rotate one step more (d = 1) or less (-1), back to 0 after a whole cycle (rf_rot_by)
+    int rotBy(int d) const
+    {
+        const nullriff::Params p = params();
+        int v = p.rot + d;
+        if (std::abs(v) >= p.steps)
+            v = 0;
+        return std::max(-31, std::min(31, v));
     }
 
     void formatValue(uint32_t param, float v, char* buf, size_t n) override
@@ -191,6 +239,8 @@ protected:
             std::snprintf(buf, n, "%d OCT", i);
         else if ((param == 8 || param == 12) && i <= 0)
             std::snprintf(buf, n, "OFF");
+        else if (param == 18)
+            std::snprintf(buf, n, i == 0 ? "OFF" : "%+d", i);
         else
             NullKnobsUI::formatValue(param, v, buf, n);
     }
@@ -286,13 +336,15 @@ protected:
         }
     }
 
-    // the roll's column and degree at design point (x, y)
-    void cell(float x, float y, int& col, int& deg) const
+    // the roll's column (cp, a step of the cycle), the step of the pattern shown there (col,
+    // Rotate) and the degree at design point (x, y)
+    void cell(float x, float y, int& cp, int& col, int& deg) const
     {
         const nullriff::Params p = params();
         const int top = nullriff::kScales[p.scale][0] * p.octs;
         const float cw = kRollW / float(p.steps), rh = kRollH / float(top + 1);
-        col = std::max(0, std::min(p.steps - 1, int(std::floor((x - kRollX) / cw))));
+        cp = std::max(0, std::min(p.steps - 1, int(std::floor((x - kRollX) / cw))));
+        col = nullriff::patternStep(cp, p.rot, p.steps);
         deg = std::max(0, std::min(top, top - int(std::floor((y - kRollY) / rh))));
     }
 
@@ -316,6 +368,11 @@ protected:
             setGesture(8, iv(8) > 0 ? 0.0f : float(iv(2)));
             return true;
         }
+        if (!presetOpen() && ev.press && ev.button == kMouseButtonLeft && inArrow(x, y) != 0)
+        {
+            setGesture(18, float(rotBy(inArrow(x, y) == 1 ? -1 : 1)));
+            return true;
+        }
         if (!presetOpen() && ev.press && ev.button == kMouseButtonLeft && inFreeze(x, y))
         {
             fUndo = fEd;
@@ -330,8 +387,8 @@ protected:
         }
         if (!presetOpen() && ev.press && inRoll(x, y) && (ev.button == kMouseButtonLeft || ev.button == kMouseButtonRight))
         {
-            int col, deg;
-            cell(x, y, col, deg);
+            int cp, col, deg;
+            cell(x, y, cp, col, deg);
             const nullriff::Params p = params();
             const int top = nullriff::kScales[p.scale][0] * p.octs;
             beginEdit();
@@ -374,16 +431,18 @@ protected:
         const float s = uiScale();
         const float x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s;
         const bool h = inLock(x, y), hf = inFreeze(x, y);
-        if (h != fLockHover || hf != fFrzHover)
+        const int ha = inArrow(x, y);
+        if (h != fLockHover || hf != fFrzHover || ha != fArrHover)
         {
             fLockHover = h;
             fFrzHover = hf;
+            fArrHover = ha;
             repaint();
         }
         if (fDrag)
         {
-            int col, deg;
-            cell(x, y, col, deg);
+            int cp, col, deg;
+            cell(x, y, cp, col, deg);
             const float dx = x - fX0, dy = y - fY0;
             if (fMode == 0 && std::max(std::fabs(dx), std::fabs(dy)) > 4.0f)
                 fMode = std::fabs(dx) > std::fabs(dy) ? 2 : 1;
@@ -397,9 +456,12 @@ protected:
                 int v = fI;
                 while (v + 1 < nullriff::kMaxSteps && fEd.tie[v + 1])
                     ++v;
-                if (v != std::max(fI, col))
+                // the tie runs right from the note, in the steps shown (Rotate), up to the pattern's end
+                const nullriff::Params p = params();
+                const int k = std::min(p.steps - 1, fI + std::max(0, cp - nullriff::cycleStep(fI, p.rot, p.steps)));
+                if (v != k)
                 {
-                    tieTo(fI, std::max(fI, col));
+                    tieTo(fI, k);
                     sendEdits();
                 }
             }
@@ -433,6 +495,7 @@ private:
     int fUndoEdit = 0;
     bool fUndoOk = false;
     bool fLockHover = false, fFrzHover = false;
+    int fArrHover = 0;
     bool fDrag = false;
     int fMode = 0, fI = 0, fV0 = 0;
     float fX0 = 0.0f, fY0 = 0.0f;

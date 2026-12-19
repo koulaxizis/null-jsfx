@@ -13,7 +13,10 @@
 //   - the JSFX saves the same 163 numbers it loaded, and the native text round-trips them;
 //   - Edit On with no edits (a project from before 4.5: no @serialize data) plays the seed's
 //     pattern, message for message as Edit Off;
-//   - a degree above the range plays its top, in both.
+//   - a degree above the range plays its top, in both;
+//   - Rotate (4.5) +2 plays the same two notes two steps later; -14 (the same in 16 steps) plays
+//     the same; +15 puts the tied C4 on the last step, its note-off in the next cycle (3 s, so
+//     E4 also comes again), in the JSFX, the GFX JSFX and the native DSP alike.
 // Exit code 0 when every check passes.
 //
 // build: g++ -O2 -std=c++17 -I <ysfx>/include -I native/plugins/riff tests/riff_edit_test.cpp
@@ -39,11 +42,11 @@ static void check(bool ok, const std::string& what)
 }
 
 static constexpr uint32_t kBlock = 256;
-static constexpr int kSliders = 18;
-// slider1..18 of riff.jsfx: C major, seed 1, density 75, 16 steps, 1/16, 1 octave, length 50,
+static constexpr int kSliders = 19;
+// slider1..19 of riff.jsfx: C major, seed 1, density 75, 16 steps, 1/16, 1 octave, length 50,
 // no lock, velocity range 30, accent 25, variation 50, no mutate, every 2, no legato, scale, no
-// dromos, Edit (set per run)
-static const double kValues[kSliders] = { 0, 0, 1, 75, 16, 1, 1, 50, 0, 30, 25, 50, 0, 1, 0, 0, 0, 1 };
+// dromos, Edit and Rotate (set per run)
+static const double kValues[kSliders] = { 0, 0, 1, 75, 16, 1, 1, 50, 0, 30, 25, 50, 0, 1, 0, 0, 0, 1, 0 };
 
 struct Msg {
     uint32_t at;
@@ -85,7 +88,7 @@ static std::vector<float> numbers(const nullriff::Edits& e)
     return v;
 }
 
-static ysfx_t* load(const std::string& path, double sr, const std::vector<float>* state, double edit)
+static ysfx_t* load(const std::string& path, double sr, const std::vector<float>* state, double edit, double rot = 0.0)
 {
     ysfx_config_t* cfg = ysfx_config_new();
     ysfx_guess_file_roots(cfg, path.c_str());
@@ -102,7 +105,7 @@ static ysfx_t* load(const std::string& path, double sr, const std::vector<float>
     ysfx_init(fx);
     std::vector<ysfx_state_slider_t> sl;
     for (int i = 0; i < kSliders; ++i)
-        sl.push_back({ uint32_t(i), i == 17 ? edit : kValues[i] });
+        sl.push_back({ uint32_t(i), i == 17 ? edit : i == 18 ? rot : kValues[i] });
     std::vector<float> data = state ? *state : std::vector<float>();
     ysfx_state_t st {};
     st.sliders = sl.data();
@@ -114,11 +117,11 @@ static ysfx_t* load(const std::string& path, double sr, const std::vector<float>
     return fx;
 }
 
-// one second: the key goes down at sample 0 and stays down
-static std::vector<Msg> runJsfx(ysfx_t* fx, double sr)
+// secs seconds: the key goes down at sample 0 and stays down
+static std::vector<Msg> runJsfx(ysfx_t* fx, double sr, double secs = 1.0)
 {
     std::vector<Msg> out;
-    const uint32_t n = uint32_t(sr);
+    const uint32_t n = uint32_t(sr * secs);
     std::vector<double> l(kBlock), r(kBlock), ol(kBlock), orr(kBlock);
     ysfx_time_info_t ti {};
     ti.tempo = 120.0;
@@ -146,12 +149,12 @@ static std::vector<Msg> runJsfx(ysfx_t* fx, double sr)
     return out;
 }
 
-static std::vector<Msg> runNative(double sr, const nullriff::Edits* e, bool edit, int octs = 1)
+static std::vector<Msg> runNative(double sr, const nullriff::Edits* e, bool edit, int octs = 1, int rot = 0, double secs = 1.0)
 {
     nullriff::Params p;
     p.key = 0; p.scale = 0; p.seed = 1; p.dens = 0.75; p.steps = 16; p.rate = 1; p.octs = octs;
     p.nlen = 0.5; p.lock = 0; p.vrng = 0.3; p.acc = 0.25; p.vari = 0.5; p.mut = 0.0; p.mevery = 2;
-    p.leg = false; p.chord = false; p.edit = edit;
+    p.leg = false; p.chord = false; p.edit = edit; p.rot = rot;
     auto* dsp = new nullriff::RiffProcessor();
     dsp->setSampleRate(sr);
     dsp->reset();
@@ -159,7 +162,7 @@ static std::vector<Msg> runNative(double sr, const nullriff::Edits* e, bool edit
     if (e)
         dsp->setEdits(*e);
     std::vector<Msg> out;
-    const uint32_t n = uint32_t(sr);
+    const uint32_t n = uint32_t(sr * secs);
     for (uint32_t pos = 0; pos < n; pos += kBlock)
     {
         const uint32_t m = std::min<uint32_t>(kBlock, n - pos);
@@ -237,6 +240,46 @@ int main(int argc, char** argv)
         check(mh.size() == 4 && mh[2].b == 72, std::string(tag) + "a degree above the range plays its top [" + show(mh) + "]");
         check(runNative(sr, &hi, true) == mh, std::string(tag) + "native: the same");
         ysfx_free(h);
+
+        // Rotate: a step's time and the note-off after t steps of length (Note Length 50%)
+        auto at = [&](double k) { return uint32_t(std::floor(k * sl + 0.001)); };
+        auto offAt = [&](double k, double len) { return uint32_t(std::floor(k * sl + sl * len + 0.001)); };
+        const std::vector<Msg> want2 = {
+            { at(2), 0x90, 60, 100 }, { offAt(2, 2.5), 0x80, 60, 0 },
+            { at(6), 0x90, 64, 96 }, { offAt(6, 1.5), 0x80, 64, 0 },
+        };
+        for (double r : { 2.0, -14.0 })
+        {
+            char rt[48];
+            std::snprintf(rt, sizeof(rt), "%sRotate %+.0f: ", tag, r);
+            ysfx_t* ra = load(plain, sr, &st, 1.0, r);
+            ysfx_t* rg = load(gfx, sr, &st, 1.0, r);
+            const std::vector<Msg> mra = runJsfx(ra, sr), mrg = runJsfx(rg, sr);
+            check(mra == want2, std::string(rt) + "the pattern two steps later [" + show(mra) + "]");
+            check(mrg == mra, std::string(rt) + "GFX JSFX sends the same");
+            check(runNative(sr, &e, true, 1, int(r)) == mra, std::string(rt) + "native DSP sends the same");
+            ysfx_free(ra);
+            ysfx_free(rg);
+        }
+        const std::vector<Msg> want15 = {
+            { at(3), 0x90, 64, 96 }, { offAt(3, 1.5), 0x80, 64, 0 },
+            { at(15), 0x90, 60, 100 }, { offAt(15, 2.5), 0x80, 60, 0 },
+            { at(19), 0x90, 64, 96 }, { offAt(19, 1.5), 0x80, 64, 0 },
+        };
+        ysfx_t* r15 = load(plain, sr, &st, 1.0, 15.0);
+        ysfx_t* g15 = load(gfx, sr, &st, 1.0, 15.0);
+        const std::vector<Msg> m15 = runJsfx(r15, sr, 3.0);
+        check(m15 == want15, std::string(tag) + "Rotate +15: the tied note runs into the next cycle [" + show(m15) + "]");
+        check(runJsfx(g15, sr, 3.0) == m15, std::string(tag) + "Rotate +15: GFX JSFX sends the same");
+        check(runNative(sr, &e, true, 1, 15, 3.0) == m15, std::string(tag) + "Rotate +15: native DSP sends the same");
+        ysfx_free(r15);
+        ysfx_free(g15);
+
+        // Rotate on the seed's pattern (Edit Off): the JSFX and the native DSP agree
+        ysfx_t* rs = load(plain, sr, nullptr, 0.0, -3.0);
+        const std::vector<Msg> mrs = runJsfx(rs, sr, 3.0);
+        check(!mrs.empty() && mrs == runNative(sr, nullptr, false, 1, -3, 3.0), std::string(tag) + "Rotate -3 on the seed's pattern: native DSP sends the same");
+        ysfx_free(rs);
     }
     std::printf("riff_edit_test: %s\n", g_fail ? "FAILED" : "all passed");
     return g_fail ? 1 : 0;
