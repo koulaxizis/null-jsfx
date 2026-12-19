@@ -1,8 +1,8 @@
-# Brand guidelines: NULL JSFX, orOS, noxpress, Waymark
+# Brand guidelines: NULL JSFX, orOS, noxpress, Waymark, Soffitta
 
 Short rules for anyone who uses these logos: users, writers, reviewers, printers.
 
-## The four marks
+## The five marks
 
 | Project | Mark | Main colour | Background | Font |
 |---|---|---|---|---|
@@ -10,6 +10,7 @@ Short rules for anyone who uses these logos: users, writers, reviewers, printers
 | orOS | gold mountain outline | gold `#d4af37` | warm black `#14120d` | Nunito (Greek: M PLUS Rounded 1c) |
 | noxpress | violet arch "n", wordmark "noxpress." | violet `#6d4aff` | ink `#0d0f14` | Inter |
 | Waymark | white map pin in a pine-green circle | pine green `#01796f` (`#198378`, `#5ca89e`) | near-black `#090e0e` | Inter |
+| Soffitta | white roof and lemon door in a cobalt rounded square | cobalt `#1f4fd8`, lemon `#f2e94e` | night `#0a1230` | IBM Plex Sans |
 
 Full palettes with HEX, RGB and approximate CMYK are in `palettes/` (`.ase`, `.gpl`, `.css`, `.json`, `.png`).
 
@@ -19,6 +20,7 @@ Full palettes with HEX, RGB and approximate CMYK are in `palettes/` (`.ase`, `.g
 - **orOS**: small "or", capital "OS".
 - **noxpress**: all lower case; the violet full stop belongs to the wordmark.
 - **Waymark**: capital W in running text; the logo sets it in capitals, letter-spaced. It is in testing, with no stable release yet: never call it released, beta or stable, and never link to downloads.
+- **Soffitta**: capital S, the rest lower case, in running text and in the logo.
 
 ## Clear space and size
 
