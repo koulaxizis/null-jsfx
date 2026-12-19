@@ -22,9 +22,10 @@ for d in "$A/Effects/null_jsfx/gfx" "$A/Effects/null_jsfx" "$A/Scripts/null_jsfx
          "$HOME/Library/Audio/Plug-Ins/VST3/NULL JSFX" "$HOME/Library/Audio/Plug-Ins/CLAP/NULL JSFX"; do
   rmdir "$d" 2>/dev/null || true
 done
-# our lines in REAPER's Scripts/__startup.lua (the remote's bridge); the user's own stay
+# our lines in REAPER's Scripts/__startup.lua (the remote's bridge, the plugins' actions); the
+# user's own stay
 if [ -f "$N/startup.txt" ] && su="$(cat "$N/startup.txt")" && [ -f "$su" ]; then
-  awk '/^-- BEGIN NULL JSFX Remote/ { s = 1 } !s { print } /^-- END NULL JSFX Remote/ { s = 0 }' "$su" > "$su.null-jsfx"
+  awk '/^-- BEGIN NULL JSFX (Remote|Actions)/ { s = 1 } !s { print } /^-- END NULL JSFX (Remote|Actions)/ { s = 0 }' "$su" > "$su.null-jsfx"
   if grep -q '[^[:space:]]' "$su.null-jsfx"; then mv "$su.null-jsfx" "$su"; else rm -f "$su.null-jsfx" "$su"; fi
 fi
 for id in $(pkgutil --volume "$HOME" --pkgs='tech\.nulljsfx\.pkg\..*' 2>/dev/null); do

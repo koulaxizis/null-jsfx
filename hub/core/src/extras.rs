@@ -94,46 +94,60 @@ pub fn remote_files(t: &Targets) -> Vec<File> {
 /// The lines that start the remote's bridge with REAPER (remote/startup.lua, the same block every
 /// installer adds), from "-- BEGIN NULL JSFX Remote" to "-- END NULL JSFX Remote".
 pub const STARTUP: &str = include_str!("../../../remote/startup.lua");
-const STARTUP_BEGIN: &str = "-- BEGIN NULL JSFX Remote";
-const STARTUP_END: &str = "-- END NULL JSFX Remote";
+/// The lines that put the plugins' REAPER actions (Scripts/null_jsfx) in REAPER's action list at
+/// every start (installer/actions_startup.lua, the same block every installer adds; Bible B41),
+/// from "-- BEGIN NULL JSFX Actions" to "-- END NULL JSFX Actions". They are in __startup.lua
+/// while REAPER's Scripts/null_jsfx holds one of the actions.
+pub const ACTIONS_STARTUP: &str = include_str!("../../../installer/actions_startup.lua");
 
 /// REAPER's Scripts/__startup.lua, which REAPER runs when it starts.
 pub fn startup_file(t: &Targets) -> PathBuf {
     t.reaper.join("Scripts/__startup.lua")
 }
 
-/// `theirs` (the user's __startup.lua) without our block, every other byte as it was.
-fn strip_startup(theirs: &str) -> String {
+/// The first and last lines of one of our blocks: "-- BEGIN NULL JSFX <name>" (the first line up to
+/// its ':') and "-- END NULL JSFX <name>".
+fn markers(block: &str) -> (&str, &str) {
+    let first = block.lines().next().unwrap_or("");
+    let begin = first.split(':').next().unwrap_or(first);
+    let end = block.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("");
+    (begin, end)
+}
+
+/// `theirs` (the user's __startup.lua) without `block`, every other byte as it was.
+fn strip_startup(theirs: &str, block: &str) -> String {
+    let (begin, end) = markers(block);
     let mut out = String::with_capacity(theirs.len());
     let mut skip = false;
     for line in theirs.split_inclusive('\n') {
-        if line.starts_with(STARTUP_BEGIN) {
+        if line.starts_with(begin) {
             skip = true;
         }
         if !skip {
             out.push_str(line);
         }
-        if line.starts_with(STARTUP_END) {
+        if line.starts_with(end) {
             skip = false;
         }
     }
     out
 }
 
-/// The user's __startup.lua with our block at its end: their lines stay first and untouched, and
-/// a block from before is replaced, so adding twice changes nothing.
-pub fn startup_add(theirs: &str) -> String {
-    let mut out = strip_startup(theirs);
+/// The user's __startup.lua with `block` (STARTUP or ACTIONS_STARTUP) at its end: their lines and
+/// our other block stay first and untouched, and the block from before is replaced, so adding
+/// twice changes nothing.
+pub fn startup_add(theirs: &str, block: &str) -> String {
+    let mut out = strip_startup(theirs, block);
     if !out.is_empty() && !out.ends_with('\n') {
         out.push_str(if out.contains("\r\n") { "\r\n" } else { "\n" });
     }
-    out + STARTUP
+    out + block
 }
 
-/// Takes our block back out of the user's __startup.lua. None when nothing else is in it, so the
+/// Takes `block` back out of the user's __startup.lua. None when nothing else is in it, so the
 /// file can go.
-pub fn startup_remove(theirs: &str) -> Option<String> {
-    let out = strip_startup(theirs);
+pub fn startup_remove(theirs: &str, block: &str) -> Option<String> {
+    let out = strip_startup(theirs, block);
     (!out.trim().is_empty()).then_some(out)
 }
 
@@ -261,18 +275,29 @@ mod tests {
 
     #[test]
     fn startup_keeps_the_users_lines() {
-        assert!(STARTUP.starts_with(STARTUP_BEGIN) && STARTUP.trim_end().ends_with(STARTUP_END));
+        assert_eq!(markers(STARTUP), ("-- BEGIN NULL JSFX Remote", "-- END NULL JSFX Remote"));
+        assert_eq!(markers(ACTIONS_STARTUP), ("-- BEGIN NULL JSFX Actions", "-- END NULL JSFX Actions"));
         assert!(STARTUP.contains("null_jsfx_remote_bridge.lua"));
-        assert_eq!(startup_add(""), STARTUP);
-        assert_eq!(startup_remove(STARTUP), None);
-        let mine = "-- \u{3b3}\u{3b5}\u{3b9}\u{3ac}\r\nreaper.ShowConsoleMsg(\"hi\")";
-        let added = startup_add(mine);
-        assert_eq!(added, format!("{mine}\r\n{STARTUP}"));
-        assert_eq!(startup_add(&added), added, "adding twice changes nothing");
-        assert_eq!(startup_remove(&added).as_deref(), Some(format!("{mine}\r\n").as_str()));
-        // lines the user put after ours stay too
-        let later = format!("{added}print(1)\n");
-        assert_eq!(startup_remove(&later), Some(format!("{mine}\r\nprint(1)\n")));
+        assert!(ACTIONS_STARTUP.contains("AddRemoveReaScript"));
+        for block in [STARTUP, ACTIONS_STARTUP] {
+            assert!(block.ends_with('\n'));
+            assert_eq!(startup_add("", block), block);
+            assert_eq!(startup_remove(block, block), None);
+            let mine = "-- \u{3b3}\u{3b5}\u{3b9}\u{3ac}\r\nreaper.ShowConsoleMsg(\"hi\")";
+            let added = startup_add(mine, block);
+            assert_eq!(added, format!("{mine}\r\n{block}"));
+            assert_eq!(startup_add(&added, block), added, "adding twice changes nothing");
+            assert_eq!(startup_remove(&added, block).as_deref(), Some(format!("{mine}\r\n").as_str()));
+            // lines the user put after ours stay too
+            let later = format!("{added}print(1)\n");
+            assert_eq!(startup_remove(&later, block), Some(format!("{mine}\r\nprint(1)\n")));
+        }
+        // the two blocks side by side: each comes and goes on its own
+        let both = startup_add(&startup_add("", STARTUP), ACTIONS_STARTUP);
+        assert_eq!(both, format!("{STARTUP}{ACTIONS_STARTUP}"));
+        assert_eq!(startup_add(&both, STARTUP), format!("{ACTIONS_STARTUP}{STARTUP}"));
+        assert_eq!(startup_remove(&both, STARTUP).as_deref(), Some(ACTIONS_STARTUP));
+        assert_eq!(startup_remove(&both, ACTIONS_STARTUP).as_deref(), Some(STARTUP));
     }
 
     #[test]

@@ -53,14 +53,15 @@ fi
 [ -f "$h/$reaper/Effects/null_jsfx/gfx/null_gfx.jsfx-inc" ] || fail "all: null_gfx.jsfx-inc missing"
 [ -f "$h/$reaper/reaper_www_root/null_jsfx.html" ] || fail "all: remote page missing"
 [ -f "$h/$reaper/Scripts/null_jsfx_remote_bridge.lua" ] || fail "all: remote bridge missing"
-cmp -s "$h/$reaper/Scripts/__startup.lua" "$(dirname "$0")/../remote/startup.lua" || fail "all: __startup.lua is not our block"
+cat "$(dirname "$0")/../remote/startup.lua" "$(dirname "$0")/../installer/actions_startup.lua" | cmp -s - "$h/$reaper/Scripts/__startup.lua" ||
+  fail "all: __startup.lua is not our two blocks (the remote's bridge, the plugins' actions)"
 fu="Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua"
 cmp -s "$h/$reaper/$fu" "$(dirname "$0")/../DATA/$fu" || fail "all: Spectral Edit's Follow items action missing"
 for a in tune_with_midi_targets tune_audition transcribe_vocal_to_midi; do
   ta="Scripts/null_jsfx/null_jsfx_$a.lua"
   cmp -s "$h/$reaper/$ta" "$(dirname "$0")/../DATA/$ta" || fail "all: the vocal-tuning action $a missing"
 done
-echo "ok   all: the bridge starts with REAPER (__startup.lua)"
+echo "ok   all: the bridge starts with REAPER and the actions are in its action list (__startup.lua)"
 chains=$(count "$h/$reaper/FXChains/NULL JSFX" '*.RfxChain')
 expect "all: GFX chains" "$(count "$h/$reaper/FXChains/NULL JSFX GFX" '*.RfxChain')" "$chains"
 [ "$chains" -gt 20 ] || fail "all: only $chains FX chains"
@@ -84,10 +85,13 @@ echo "ok   noremote: --yes leaves the tablet remote out unless asked for"
 # goes again with --uninstall
 run follow --formats clap --plugins spectral_edit --extras none --yes
 [ -f "$h/$reaper/$fu" ] || fail "follow: the action did not come with the CLAP"
+cmp -s "$h/$reaper/Scripts/__startup.lua" "$(dirname "$0")/../installer/actions_startup.lua" || fail "follow: the action is not put in the action list"
 HOME="$h" bash "$installer" --uninstall > /dev/null
 [ -e "$h/$reaper/Scripts/null_jsfx" ] && fail "follow: --uninstall left Scripts/null_jsfx"
+[ -e "$h/$reaper/Scripts/__startup.lua" ] && fail "follow: --uninstall left our block"
 run followtilt --formats jsfx,gfx,vst3,clap --plugins tilt --extras none --yes
 [ -e "$h/$reaper/$fu" ] && fail "followtilt: the action came without Spectral Edit"
+[ -e "$h/$reaper/Scripts/__startup.lua" ] && fail "followtilt: a block without an action"
 echo "ok   follow: Spectral Edit's action comes with it and goes again"
 
 # the vocal-tuning actions come with Pitch Correction and Pitch to MIDI (4.5), each with its own
@@ -121,9 +125,10 @@ h="$work/startup" su="$reaper/Scripts/__startup.lua"
 mkdir -p "$h/$reaper/Scripts"
 printf -- '-- my startup: \316\263\316\265\316\271\316\254\nreaper.ShowConsoleMsg("hi")' > "$h/$su"
 cp "$h/$su" "$work/startup.mine"
-run startup --formats jsfx --plugins tilt --extras remote --yes
-run startup --formats jsfx --plugins tilt --extras remote --yes
-expect "startup: our blocks" "$(grep -c '^-- BEGIN NULL JSFX Remote' "$h/$su")" 1
+run startup --formats jsfx --plugins tilt,pitch_correction --extras remote --yes
+run startup --formats jsfx --plugins tilt,pitch_correction --extras remote --yes
+expect "startup: our remote blocks" "$(grep -c '^-- BEGIN NULL JSFX Remote' "$h/$su")" 1
+expect "startup: our actions blocks" "$(grep -c '^-- BEGIN NULL JSFX Actions' "$h/$su")" 1
 head -c "$(wc -c < "$work/startup.mine")" "$h/$su" | cmp -s - "$work/startup.mine" || fail "startup: the user's lines changed"
 grep -q 'null_jsfx_remote_bridge.lua' "$h/$su" || fail "startup: no bridge line"
 HOME="$h" bash "$installer" --uninstall > /dev/null

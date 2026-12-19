@@ -103,7 +103,7 @@ jobs:
       - run: node tests/site/live_test.cjs
       # the REAPER actions of DATA/Scripts under a stand-in of the REAPER API: Spectral Edit's
       # "Follow items"; Pitch Correction's and Pitch to MIDI's vocal-tuning actions (4.5)
-      - run: sudo apt-get install -y lua5.4 && lua5.4 tests/scripts/follow_items_test.lua && lua5.4 tests/scripts/tune_actions_test.lua
+      - run: sudo apt-get install -y lua5.4 && lua5.4 tests/scripts/follow_items_test.lua && lua5.4 tests/scripts/tune_actions_test.lua && lua5.4 tests/scripts/actions_startup_test.lua
 
   mixers:
     # the Mixers tab of NULL Remote (android/web/mixers/): OSC codec, laws, the X AIR profile and a
