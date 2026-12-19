@@ -3337,7 +3337,7 @@
   },
   "riff": {
     "card_desc": "Seeded Riff & Melody Generator (MIDI)",
-    "keywords": "midi riff generator melody generator pattern step sequencer random seed tempo sync arpeggio bassline lead hook key scale pentatonic blues rhythm lock accent greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos",
+    "keywords": "midi riff generator melody generator pattern step sequencer random seed tempo sync arpeggio bassline lead hook key scale pentatonic blues rhythm lock accent greek dromos dromoi usak hijaz hijazkiar sabah rast nikriz pireotikos edit piano roll tie rest freeze rotate shift",
     "slider_desc": [
       "The key the riff is in.",
       "The scale the riff's notes come from (major, minor, harmonic or melodic minor, the modes, major or minor pentatonic, blues); the key you hold starts the riff on the scale note at or below it.",
@@ -3355,16 +3355,20 @@
       "How often Mutate draws a new variation, in cycles of the riff's Steps",
       "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses",
       "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
-      "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): On plays your edited pattern instead of the seed's. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed's pattern again and keeps the edits for later.",
+      "Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed's pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play."
     ],
     "uses": [
       "Hold one key and get basslines, leads or hooks that are always in key",
       "Roll through seeds to find a riff, then lock its rhythm and change only the notes",
       "Tempo-synced arpeggio-like runs and triplet rolls from a single held key",
       "Transpose a riff live: the key you hold is its root, the last key pressed leads",
-      "Feed any synth or sampler with endless, repeatable melodic ideas"
+      "Feed any synth or sampler with endless, repeatable melodic ideas",
+      "Generate a riff, then fix a note, add a rest or tie two notes right in the piano roll, without a MIDI editor (beta)",
+      "Shift the riff a step or two with Rotate and hear the same notes as a new groove (beta)"
     ],
-    "properties": "A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). The pattern comes from two separate Park-Miller random streams seeded by Seed: one for the rhythm (which steps play, their velocity and accents), one for the pitches (root jumps, steps and skips, motif repeats), so it is fully deterministic and Rhythm Lock can keep one while the other changes. While the host plays, the steps sit on its beat grid (the step is the beat position divided by the rate, modulo Steps); stopped, the riff starts with the key and runs at the host's tempo. One note sounds at a time and every note-on gets its note-off; releasing every key, all notes off (CC 120/123) or the transport stopping ends the riff. Pitch bend, controllers and sustain pass through; poly pressure of the leading key goes to the note sounding. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.",
+    "properties": "A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). The pattern comes from two separate Park-Miller random streams seeded by Seed: one for the rhythm (which steps play, their velocity and accents), one for the pitches (root jumps, steps and skips, motif repeats), so it is fully deterministic and Rhythm Lock can keep one while the other changes. While the host plays, the steps sit on its beat grid (the step is the beat position divided by the rate, modulo Steps); stopped, the riff starts with the key and runs at the host's tempo. One note sounds at a time and every note-on gets its note-off; releasing every key, all notes off (CC 120/123) or the transport stopping ends the riff. Pitch bend, controllers and sustain pass through; poly pressure of the leading key goes to the note sounding. Edit (beta, 4.5) keeps an edited pattern (notes, rests, ties, accents, velocities) in the project's saved state, which the plain JSFX plays too; Rotate (beta, 4.5) shifts the pattern by whole steps around the cycle. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-riff\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"10\" width=\"48\" height=\"44\" rx=\"3\" fill=\"none\" stroke=\"url(#icon-riff)\" stroke-width=\"2\"/><path d=\"M 20,10 L 20,54 M 32,10 L 32,54 M 44,10 L 44,54\" stroke=\"url(#icon-riff)\" stroke-width=\"1\" opacity=\"0.35\"/><rect x=\"11\" y=\"44\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\"/><rect x=\"17\" y=\"30\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\" opacity=\"0.6\"/><rect x=\"23\" y=\"44\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\" opacity=\"0.6\"/><rect x=\"33\" y=\"22\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\"/><rect x=\"39\" y=\"36\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\" opacity=\"0.6\"/><rect x=\"47\" y=\"16\" width=\"7\" height=\"5\" fill=\"url(#icon-riff)\"/></svg>"
   },
   "ring_mod": {
@@ -4740,7 +4744,7 @@
   },
   "wind": {
     "card_desc": "Flute, Clarinet, Sax and Brass by Physics",
-    "keywords": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical modelling waveguide breath controller aftertouch expression mono legato synth microtonal tuning makam maqam quarter tones mpe",
+    "keywords": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical modelling waveguide breath controller aftertouch expression mono legato synth microtonal tuning makam maqam quarter tones mpe ornaments grace notes trill mordent klarino portamento pitch bend",
     "slider_desc": [
       "The instrument: Flute, Clarinet, Saxophone or Brass, each a waveguide model with its own range",
       "What drives the breath: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression CC 11)",
@@ -4757,12 +4761,19 @@
       "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend of its key's channel (within an octave of the model's range) and that channel's pressure is the Aftertouch breath. Off plays as before.",
-      "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range."
+      "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range.",
+      "Beta (4.5): how far the pitch bend goes without MPE (2 semitones as before; 12 bends a whole octave), kept within an octave of the model's range.",
+      "Beta (4.5): what sets the slide to a key played over another: Fixed (Glide, as before), Velocity (a soft key slides slowly, up to 4 x Glide, a hard one jumps) or CC 5 Portamento Time (0 to 1000 ms).",
+      "Beta (4.5): an ornament on every key played: Grace Above or Below (a short note a step away, then the note), Mordent, Trill (while the key is held), Turn, Kick (the klarino's break in the breath and flip up) or Fall (the note falls as it ends). The ornament notes follow Tuning.",
+      "Beta (4.5): On: the keys C1 to F#1 choose Grace Above, Grace Below, Mordent, Trill, Turn, Kick or Fall for the keys played while one is held, and play no note; with none held, Ornament is used.",
+      "Beta (4.5): how far the ornament notes are: a semitone, a tone or a minor third.",
+      "Beta (4.5): the length of a grace note and of each trill note (20 to 150 ms); a Fall takes twice as long."
     ],
     "uses": [
       "Solo flute, clarinet, sax or trumpet lines from a keyboard",
       "Expressive playing with a breath controller, the mod wheel or aftertouch",
       "Legato leads that glide between held notes",
+      "Greek klarino, zournas and gaida lines with grace notes, trills and the klarino's kick",
       "Soft wind pads and textures under a mix"
     ],
     "properties": "MIDI in → one voice (the latest key held; a key over another glides to it). Digital waveguides after STK: Flute (a bore of two periods, a jet a quarter of it, cubic jet, high-passed air noise), Clarinet (a bore of half a period, reed table), Saxophone (one period in two delays, the reed between, a narrow pressure range so it holds its register), Brass (a bore and a lip resonator, tuned per note); each bore length set exactly for its pitch (tools/tune_wind.js keeps it within 12 cents at 44.1, 48 and 96 kHz). Breath from velocity or a controller, with attack, release, vibrato after a delay and noise by an exact Park-Miller step; notes outside a model's range sound an octave in. No samples. Every MIDI message passes on.",

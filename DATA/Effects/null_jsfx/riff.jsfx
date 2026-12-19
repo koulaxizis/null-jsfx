@@ -21,6 +21,8 @@ slider14:1<0,3,1{1 Cycle,2 Cycles,4 Cycles,8 Cycles}>Mutate Every
 slider15:0<0,1,1{Off,On}>Legato
 slider16:0<0,1,1{Scale,Held Chord}>Pitch Source
 slider17:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
+slider18:0<0,1,1{Off,On}>Edit
+slider19:0<-31,31,1>Rotate (steps)
 
 in_pin:Left
 in_pin:Right
@@ -44,6 +46,20 @@ out_pin:Right
   // held), for mono synths that glide. Pitch Source Held Chord plays the degrees on the keys held
   // (lowest first, then the octaves above) instead of the scale.
   // Dromos (4.5), when not Off, plays one of nine Greek dromoi (tempered) instead of Scale.
+  // Edit (4.5), when On, plays the edited pattern instead of the seed's, once there is one (with
+  // none yet it plays the seed's): 32 steps of a note or a rest, a scale degree, a velocity draw,
+  // an accent and a tie, made in the GFX and native windows (the first edit copies the pattern
+  // shown) and saved with the project in @serialize, so this plain form plays it too. Key, Scale,
+  // Dromos, Rate, Steps, Octave Range (a degree above the range plays its top), Note Length,
+  // Legato, Pitch Source and Mutate (on a copy, from the edits again at every change) still
+  // apply; Seed, Density, Variation, Accent, Rhythm Lock and Velocity Range no longer move it (an
+  // edited velocity draw is the share taken off the key's velocity, Velocity Range already in it). A
+  // tied step sends no note: the note before it lasts through it, its note-off at the end of the
+  // last tied step (Note Length of that step); a tie after a rest, or on the first step, rests.
+  // Rotate (4.5, 0 = Off) shifts the whole pattern, generated or edited, that many steps later
+  // (negative: earlier), wrapping around the Steps of a cycle: step p of a cycle plays what step
+  // p - Rotate of the pattern holds. Ties stay with their notes, so a tied note can run over the
+  // end of the cycle into the next one.
   ext_noinit = 1;
   STK = 0;      // the keys held, in the order pressed: input channel * 128 + note
   STV = 128;    // their velocities
@@ -52,9 +68,17 @@ out_pin:Right
   PDG = 288;    // its scale degree above the root (0 = the root)
   PVR = 320;    // its velocity draw (0..1)
   PAC = 352;    // 1 when accented
+  PTI = 384;    // 1 when the step ties into the note before it (Edit only, 4.5)
   SCL = 640;    // scales: 8 per scale, [0] = size, then the semitones (moved from 400 in 4.5 for the dromoi)
   CHD = 500;    // the keys held for Held Chord, lowest first, without repeats
   memset(0, 0, 800);
+  // the edited pattern (Edit, 4.5), 32 steps each, above what @init clears: it arrives in
+  // @serialize after the first @init and stays when @init runs again (e_has: there are edits)
+  EON = 832;    // 1 when the step plays
+  EDG = 864;    // its scale degree above the root
+  EVL = 896;    // its velocity draw in thousandths (0 = the key's velocity)
+  EAC = 928;    // 1 when accented
+  ETI = 960;    // 1 when it ties into the note before it
   cyc = 0;          // pattern cycles counted for Mutate
   mcount = 0;       // mutations made since the pattern was generated (for the display)
   stn = 0;          // keys held
@@ -151,6 +175,19 @@ out_pin:Right
       prev = PDG[i];
       i += 1;
     );
+    memset(PTI, 0, 32);
+    // Edit: the edited pattern plays in place of the seed's (a degree above the range plays its top)
+    edit && e_has ? (
+      i = 0;
+      loop(32,
+        PON[i] = EON[i];
+        PDG[i] = min(top, EDG[i]);
+        PVR[i] = EVL[i] / 1000;
+        PAC[i] = EAC[i];
+        PTI[i] = i > 0 && ETI[i];
+        i += 1;
+      );
+    );
     ms = seed * 48271 + 29;
     loop(4, rf_mr(););
     cyc = 0;
@@ -207,9 +244,12 @@ out_pin:Right
     n - pc + rf_semi(s, d + g);
   );
 
+  // the share of a velocity draw that is taken off: Velocity Range's, or all of an edited one
+  function rf_vf() ( edit && e_has ? 1 : vrng; );
+
   function rf_vel(v0, i) local(x)
   (
-    x = v0 * (1 - vrng * PVR[i]);
+    x = v0 * (1 - rf_vf() * PVR[i]);
     PAC[i] ? x += (127 - x) * 0.6;
     max(1, min(127, floor(x + 0.5)));
   );
@@ -231,38 +271,56 @@ out_pin:Right
     cur_step = -1;
   );
 
-  // the next step, at time t (ex: its exact time)
-  function rf_step(t, ex) local(i, s, n, on0, ch0)
+  // the steps tied to step i (Edit): how many of those after it, in this cycle, tie into it
+  function rf_tie(i) local(k, j)
   (
-    i = nk - steps * floor(nk / steps);
-    i == 0 && nk > 0 ? (
+    k = 0;
+    j = i + 1;
+    while (j < steps && PTI[j]) ( k += 1; j += 1; );
+    k;
+  );
+
+  // Rotate: the step of the pattern that plays at step c of a cycle, and the step of the cycle
+  // where step i of the pattern plays
+  function rf_ix(c) local(j) ( j = c - rot; j - steps * floor(j / steps); );
+  function rf_col(i) local(j) ( j = i + rot; j - steps * floor(j / steps); );
+
+  // the next step, at time t (ex: its exact time)
+  function rf_step(t, ex) local(p, i, s, n, on0, ch0)
+  (
+    p = nk - steps * floor(nk / steps);
+    p == 0 && nk > 0 ? (
       cyc += 1;
       mut > 0 && cyc % mevery == 0 ? rf_mut();
     );
     run ? (
-      cur_step = i;
-      !leg ? rf_off(t);
-      PON[i] ? (
-        s = STK[stn - 1];
-        n = src ? rf_chord(PDG[i]) : rf_note(s & 127, PDG[i]);
-        n >= 0 && n <= 127 ? (
-          leg && cur_note == n && cur_ch == floor(s / 128) ? (
-            // Legato: the same pitch is held
-            cur_off = NEVER;
+      cur_step = p;
+      i = rf_ix(p);
+      // a tied step (Edit): the note before goes on sounding
+      !(PTI[i] && cur_note >= 0) ? (
+        !leg ? rf_off(t);
+        PON[i] ? (
+          s = STK[stn - 1];
+          n = src ? rf_chord(PDG[i]) : rf_note(s & 127, PDG[i]);
+          n >= 0 && n <= 127 ? (
+            leg && cur_note == n && cur_ch == floor(s / 128) ? (
+              // Legato: the same pitch is held
+              cur_off = NEVER;
+            ) : (
+              on0 = cur_note;
+              ch0 = cur_ch;
+              cur_ch = floor(s / 128);
+              cur_note = n;
+              midisend(t - bpos, 0x90 | cur_ch, n, rf_vel(STV[stn - 1], i));
+              leg && on0 >= 0 ? midisend(t - bpos, 0x80 | ch0, on0, 0);
+              cur_off = leg ? NEVER : max(t + 1, floor(ex + sl * (rf_tie(i) + nlen) + 0.001));
+            );
           ) : (
-            on0 = cur_note;
-            ch0 = cur_ch;
-            cur_ch = floor(s / 128);
-            cur_note = n;
-            midisend(t - bpos, 0x90 | cur_ch, n, rf_vel(STV[stn - 1], i));
-            leg && on0 >= 0 ? midisend(t - bpos, 0x80 | ch0, on0, 0);
-            cur_off = leg ? NEVER : max(t + 1, floor(ex + sl * nlen + 0.001));
+            leg ? rf_off(t);
           );
         ) : (
           leg ? rf_off(t);
         );
-      ) : (
-        leg ? rf_off(t);
       );
     );
     last_k = nk;
@@ -336,6 +394,43 @@ out_pin:Right
     );
   );
 
+@serialize
+  // the edited pattern (Edit, 4.5), single precision as REAPER stores it: a mark (1314), the
+  // version (1), whether there are edits, then 32 values each of plays, degree, velocity draw
+  // (thousandths), accent and tie (EON to ETI in memory), all whole numbers. Data without the
+  // mark (a project from before Edit) changes nothing.
+  file_avail(0) >= 0 ? (
+    s_mark = 0;
+    file_var(0, s_mark);
+    s_mark == 1314 ? (
+      s_ver = s_has = 0;
+      file_var(0, s_ver);
+      file_var(0, s_has);
+      s_ver == 1 ? (
+        file_mem(0, EON, 160);
+        s_i = 0;
+        loop(32,
+          EON[s_i] = EON[s_i] >= 0.5;
+          EDG[s_i] = max(0, min(63, floor(EDG[s_i] + 0.5)));
+          EVL[s_i] = max(0, min(1000, floor(EVL[s_i] + 0.5)));
+          EAC[s_i] = EAC[s_i] >= 0.5;
+          ETI[s_i] = ETI[s_i] >= 0.5;
+          s_i += 1;
+        );
+        e_has = s_has >= 0.5;
+        rf_gen();
+      );
+    );
+  ) : (
+    s_mark = 1314;
+    s_ver = 1;
+    s_has = e_has;
+    file_var(0, s_mark);
+    file_var(0, s_ver);
+    file_var(0, s_has);
+    file_mem(0, EON, 160);
+  );
+
 @slider
   key = slider1;
   scale = slider17 >= 0.5 ? 11 + floor(slider17 + 0.5) : slider2;
@@ -353,6 +448,8 @@ out_pin:Right
   mevery = slider14 == 0 ? 1 : slider14 == 1 ? 2 : slider14 == 2 ? 4 : 8;
   leg = slider15;
   src = slider16;
+  edit = slider18;
+  rot = floor(slider19 + 0.5);
   rf_gen();
 
 @block

@@ -53,6 +53,7 @@
   var DM_TRACKS = 10, DM_STEPS = 16, DM_PATTERN = DM_TRACKS * DM_STEPS + DM_TRACKS, DM_SONG = 16, DM_SECTIONS = 8;
   var SE_MARK = 1313, SE_MAX = 256;
   var SM_MARK = 7351, SM_MAX = 4096;
+  var RF_MARK = 1314, RF_N = 160;
 
   var conv = {
     // JSFX: 1312, 1, source (0 none, 1 file, 2 Learn), rate, length, Use Noise File, cut, then NB
@@ -173,6 +174,32 @@
         var b = utf8encode(s);
         if (b.length > SM_MAX) return null;
         return [SM_MARK, 1, b.length].concat(Array.prototype.slice.call(b));
+      }
+    },
+
+    // (4.5) JSFX: 1314, 1, whether there are edits, then 32 each of plays, degree, velocity draw
+    // (thousandths), accent, tie. Native "pattern": the same as integers separated by spaces,
+    // "1 <has> ..." (RiffDSP.hpp encodeEdits); "" = none.
+    riff: {
+      keys: ["pattern"],
+      toDpf: function (a) {
+        if (!a || a.length < 3 + RF_N || +a[0] !== RF_MARK || +a[1] !== 1) return null;
+        var o = ["1", num(a, 2) >= 0.5 ? "1" : "0"];
+        for (var i = 0; i < RF_N; i++) o.push(String(Math.floor(num(a, 3 + i) + 0.5)));
+        return { pattern: o.join(" ") };
+      },
+      fromDpf: function (st) {
+        var s = st && st.pattern;
+        if (typeof s !== "string") return null;
+        if (s.trim() === "") return [RF_MARK, 1, 0].concat(new Array(RF_N).fill(0));
+        var v = ints(s, RF_N + 2);
+        if (!v || v[0] !== 1) return null;
+        var a = [RF_MARK, 1, v[1] !== 0 ? 1 : 0];
+        for (var i = 0; i < RF_N; i++) {
+          var x = v[2 + i], k = i >> 5;
+          a.push(k === 1 ? clampInt(x, 0, 63) : k === 2 ? clampInt(x, 0, 1000) : x !== 0 ? 1 : 0);
+        }
+        return a;
       }
     },
 
