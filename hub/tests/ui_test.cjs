@@ -301,7 +301,7 @@ function check(cond, what) {
   check(JSON.stringify(imp.install) === '[["tilt","jsfx"],["tilt","clap"]]' && JSON.stringify(imp.extras) === '["fonts"]', 'installs the missing plugin files and extras from the list');
 
   // Starter profiles: a ready-made pick of plugins and extras, installed with one button
-  check(catalog.profiles.length === 6 && (await page.locator('#nav-profiles button').count()) === 6, 'the six starter profiles are in the menu');
+  check(catalog.profiles.length === 7 && (await page.locator('#nav-profiles button').count()) === 7, 'the seven starter profiles are in the menu');
   const mix = catalog.profiles.find((x) => x.id === 'mixing');
   await page.click('#nav button[data-view="profile:mixing"]');
   check((await page.locator('.card').count()) === mix.plugins.length && (await page.locator('.card[data-id="rack"]').count()) === 1, 'a profile lists its plugins, the Rack too');

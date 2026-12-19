@@ -3105,13 +3105,15 @@
       "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)",
       "Speed of the added vibrato",
       "Width of the added vibrato, which fades in on every new note (0 = off)",
-      "Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): what Target MIDI does where no MIDI note is held: Scale tunes to Key and Scale as before; Dry lets the voice through untouched there (with a short crossfade), so only the notes you drew are tuned. The REAPER action “Tune with MIDI targets” sets it up."
     ],
     "uses": [
       "Transparent tuning of lead and backing vocals",
       "Hard-tune “T-Pain” robot vocal effect (Retune 0 ms)",
       "Forcing a vocal or monophonic instrument onto a key and scale",
-      "Formant-preserving transposition of a sung line"
+      "Formant-preserving transposition of a sung line",
+      "Note-by-note vocal tuning in REAPER (beta): the action “Tune with MIDI targets” sets up a tuned copy of the vocal and a MIDI track of target notes, and “Tune audition” plays each note as you move it"
     ],
     "properties": "Signal chain: Input → mono 50 Hz high-pass + 1.2 kHz 4th-order low-pass, decimated to ~11 kHz → YIN pitch tracker (70 Hz to 1 kHz, new estimate every ~6 ms, Sensitivity = threshold) → nearest Key/Scale note with hysteresis → Retune glide + Humanize (vibrato kept) → TD-PSOLA shifter (peak-aligned pitch marks, two-period Hann grains, formants preserved; stereo kept) → Dry/Wet Mix → Output. Monophonic sources only; unvoiced sounds pass with the transpose only; latency about 39 ms, reported to the host (PDC).",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-pitch_correction\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M8,20 H56 M8,32 H56 M8,44 H56\" stroke=\"url(#icon-pitch_correction)\" stroke-width=\"1\" opacity=\"0.35\"/><path d=\"M8,38 Q12,30 16,38 T24,38 T32,36\" stroke=\"url(#icon-pitch_correction)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.5\"/><path d=\"M8,32 H30 Q33,32 34,26 Q35,20 38,20 H56\" stroke=\"url(#icon-pitch_correction)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
@@ -3152,7 +3154,8 @@
       "Doubling a bass guitar with a synth bass",
       "Turning a hummed or sung idea into MIDI",
       "Layering a lead line with an instrument",
-      "Writing down a melody from a recording"
+      "Writing down a melody from a recording",
+      "Target notes for vocal tuning in REAPER (beta): the action “Transcribe vocal to target notes” turns the sung line into MIDI notes offline, for Pitch Correction's “Tune with MIDI targets”"
     ],
     "properties": "Input (passes through) → mono sum → 30 Hz high-pass → 24 dB/oct low-pass → decimation to about 11 kHz → YIN pitch detection every 64 kept samples (threshold 0.15, parabolic interpolation) and window RMS → note state (Stability, 0.8 semitone hold, silence 3 dB under Threshold) → note-on, note-off, optional pitch bend. Monophonic. Latency about the window plus Stability (some tens of ms). Incoming MIDI passes through at its own sample.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-p2m\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 4,32 C 8,18 12,18 16,32 C 20,46 24,46 28,32\" stroke=\"url(#icon-p2m)\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M 31,32 L 36,32\" stroke=\"url(#icon-p2m)\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"18\" width=\"16\" height=\"6\" rx=\"1.5\" fill=\"url(#icon-p2m)\"/><rect x=\"40\" y=\"30\" width=\"10\" height=\"6\" rx=\"1.5\" fill=\"url(#icon-p2m)\" opacity=\"0.8\"/><rect x=\"44\" y=\"42\" width=\"14\" height=\"6\" rx=\"1.5\" fill=\"url(#icon-p2m)\" opacity=\"0.6\"/></svg>"

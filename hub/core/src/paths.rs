@@ -153,11 +153,17 @@ pub fn effects(t: &Targets) -> PathBuf {
     t.reaper.join("Effects").join("null_jsfx")
 }
 
-/// REAPER actions that go with a plugin: Spectral Edit's "Follow items" (4.3). They come from the
+/// REAPER actions that go with a plugin: Spectral Edit's "Follow items" (4.3), Pitch Correction's
+/// "Tune with MIDI targets" and "Tune audition" and Pitch to MIDI's "Transcribe vocal to target notes"
+/// (4.5). They come from the
 /// JSFX package's `Scripts/null_jsfx/` and go into REAPER's `Scripts/null_jsfx/` with any form of
 /// the plugin REAPER loads (`Format::in_reaper`), and go again with the last of them. The
 /// installers hold the same list (`PLUGIN_SCRIPTS` in tools/build_installer.py, install.sh).
-pub const PLUGIN_SCRIPTS: &[(&str, &[&str])] = &[("spectral_edit", &["null_jsfx_spectral_edit_follow_items.lua"])];
+pub const PLUGIN_SCRIPTS: &[(&str, &[&str])] = &[
+    ("spectral_edit", &["null_jsfx_spectral_edit_follow_items.lua"]),
+    ("pitch_correction", &["null_jsfx_tune_with_midi_targets.lua", "null_jsfx_tune_audition.lua"]),
+    ("pitch_to_midi", &["null_jsfx_transcribe_vocal_to_midi.lua"]),
+];
 
 pub fn plugin_scripts(t: &Targets, id: &str) -> Vec<(PathBuf, String)> {
     PLUGIN_SCRIPTS
@@ -181,6 +187,24 @@ pub fn display(p: &Path) -> String {
 mod tests {
     use super::native_key_for;
     use std::collections::BTreeMap;
+
+    #[test]
+    fn plugin_scripts_are_in_data_and_in_the_installers() {
+        // every action the Hub installs is a file of DATA/Scripts/null_jsfx (the JSFX package's
+        // Scripts/), and tools/build_installer.py names it for the same plugin
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let installer = std::fs::read_to_string(root.join("tools/build_installer.py")).unwrap();
+        let unix = std::fs::read_to_string(root.join("installer/unix/install.sh")).unwrap();
+        for (id, files) in super::PLUGIN_SCRIPTS {
+            for f in *files {
+                assert!(root.join("DATA/Scripts/null_jsfx").join(f).is_file(), "{f} is not in DATA/Scripts/null_jsfx");
+                let line = installer.lines().find(|l| l.contains(&format!("\"{id}\": ("))).unwrap_or("");
+                assert!(line.contains(f), "build_installer.py lists no {f} for {id}");
+                let case = unix.lines().find(|l| l.trim_start().starts_with(&format!("{id})"))).unwrap_or("");
+                assert!(case.contains(f), "install.sh lists no {f} for {id}");
+            }
+        }
+    }
 
     #[test]
     fn native_key_picks_arm64_only_when_the_release_has_it() {
