@@ -5,7 +5,7 @@
  *
  * As wind_gfx.jsfx: the display holds the breath over the last 100 frames, the vibrato after a
  * note over 2 s, the note sounding, the model and its range, and a keyboard from C2 to C7 with the
- * note sounding lit and the keys outside the model's range dim. Two rows of controls below.
+ * note sounding lit and the keys outside the model's range dim. Three rows of controls below.
  */
 
 #include "NullUI.hpp"
@@ -24,7 +24,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 4, NullKnobsUI::kKnob, "TONE", 0, -1, false },
     { 11, NullKnobsUI::kKnob, "VOLUME", 0, -1, false },
     { 14, NullKnobsUI::kSelect, "MPE", 0, -1, false },
-    { 15, NullKnobsUI::kKnob, "BEND RANGE", 0, -1, false },
+    { 15, NullKnobsUI::kKnob, "MPE BEND", 0, -1, false },
     { 5, NullKnobsUI::kKnob, "VIBRATO", 1, -1, false },
     { 6, NullKnobsUI::kKnob, "RATE", 1, -1, false },
     { 7, NullKnobsUI::kKnob, "DELAY", 1, -1, false },
@@ -33,6 +33,12 @@ static const NullKnobsUI::Control kControls[] = {
     { 10, NullKnobsUI::kKnob, "GLIDE", 1, -1, false },
     { 12, NullKnobsUI::kSelect, "TUNING", 1, -1, false },
     { 13, NullKnobsUI::kSelect, "ROOT", 1, -1, false },
+    { 16, NullKnobsUI::kKnob, "BEND", 2, -1, false },
+    { 17, NullKnobsUI::kSelect, "GLIDE BY", 2, -1, false },
+    { 18, NullKnobsUI::kSelect, "ORNAMENT", 2, -1, false },
+    { 19, NullKnobsUI::kSelect, "ORN KEYS", 2, -1, false },
+    { 20, NullKnobsUI::kSelect, "STEP", 2, -1, false },
+    { 21, NullKnobsUI::kKnob, "SPEED", 2, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 
@@ -45,6 +51,10 @@ static const SliderInfo* uiSliders()
     s[1].options = nullwind::kSourceShort;
     s[12].options = nulltuning::kTuningShort;
     s[14].options = nullwind::kMpeShort;
+    s[17].options = nullwind::kGlideShort;
+    s[18].options = nullwind::kOrnShort;
+    s[19].options = nullwind::kMpeShort;
+    s[20].options = nullwind::kStepShort;
     return s;
 }
 
@@ -55,7 +65,7 @@ class UIWind : public NullKnobsUI
 {
 public:
     UIWind()
-        : NullKnobsUI({ "WIND", "INSTRUMENTS", 560, 156, nullptr, 2, uiSliders(), nullwind::kNumParams, kControls, kNumControls, true })
+        : NullKnobsUI({ "WIND", "INSTRUMENTS", 560, 156, nullptr, 3, uiSliders(), nullwind::kNumParams, kControls, kNumControls, true })
     {
     }
 

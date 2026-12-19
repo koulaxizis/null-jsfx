@@ -16,6 +16,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 10, NullKnobsUI::kSelect, "DROMOS", 0, -1, false },
     { 2, NullKnobsUI::kKnob, "RETUNE", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "HUMANIZE", 0, -1, false },
+    { 11, NullKnobsUI::kSelect, "NO NOTE", 1, -1, false },
     { 4, NullKnobsUI::kKnob, "TRANSPOSE", 1, -1, true },
     { 5, NullKnobsUI::kKnob, "SENSITIVITY", 1, -1, false },
     { 8, NullKnobsUI::kKnob, "VIB RATE", 1, -1, false },

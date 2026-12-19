@@ -9,7 +9,8 @@
  * half a period, reed table), saxophone (one period in two delays, the reed between), brass (a
  * bore and a lip resonator, tuned per note by a table). The breath comes from the velocity or a
  * controller (CC 1, CC 2, aftertouch, CC 11), with attack, release, vibrato after a delay and air
- * noise by an exact Park-Miller step. The two delay lines are allocated in setSampleRate, never in
+ * noise by an exact Park-Miller step. 4.5: Bend Range, Glide Source (velocity or CC 5) and the
+ * ornaments (grace notes, mordent, trill, turn, kick, fall; by slider or key switches C1-F#1). The two delay lines are allocated in setSampleRate, never in
  * process.
  */
 
@@ -64,6 +65,7 @@ public:
         fHeld = 0.0; fKorder = 0.0; fSus = false; fGate = false;
         fNcur = -1.0; fNtgt = 60.0; fLev = 0.0; fEnv = 0.0; fBr = 0.0;
         fBendv = 0.0; fCc1 = fCc2 = fCc11 = fAt = 0.0;
+        cc5 = 0.0; kgn = 1.0; okK = 0; oKind = 0; ot = 0.0; oo = 0.0; otg = 0.0; odip = 1.0; oFall = false; oUp = oDn = 0.0;
         fTn = 0.0; fVph = 0.0; fNz = fNz1 = 0.0;
         fWa = fWb = 0;
         fModelWas = -1;
@@ -104,6 +106,17 @@ public:
         fKg = v[10] > 0.0 ? 1.0 - std::exp(-4.6 / (v[10] * 0.001 * fSr)) : 1.0;
         fKsm = 1.0 - std::exp(-1000.0 / (10.0 * fSr));
         fVol = std::pow(10.0, v[11] / 20.0);
+        bendR = v[16];
+        glideSrc = int(std::max(0.0, std::min(2.0, std::floor(v[17] + 0.5))));
+        glMs = v[10];
+        orn = int(std::max(0.0, std::min(7.0, std::floor(v[18] + 0.5))));
+        okeys = v[19] >= 0.5;
+        if (!okeys)
+            okK = 0;
+        oSt = std::max(0.0, std::min(2.0, std::floor(v[20] + 0.5))) + 1.0;
+        oT = v[21] * 0.001 * fSr;
+        koo = 1.0 - std::exp(-4.6 / (0.003 * fSr));
+        kof = 1.0 - std::exp(-4.6 / (v[21] * 0.002 * fSr));
         modelRange(fModel, fNlo, fNhi);
         if (fModel != fModelWas)
         {
@@ -181,6 +194,9 @@ private:
         return n;
     }
 
+    // a glide time (ms) as the coefficient of its one-pole slide
+    double glideK(double ms) const { return ms > 0.0 ? 1.0 - std::exp(-4.6 / (ms * 0.001 * fSr)) : 1.0; }
+
     void keyOn(int n, double v, int ch)
     {
         KC[n] = wCh = mpe ? ch : 0;
@@ -191,6 +207,22 @@ private:
         fNtgt += tun.semis(fNtgt);
         if (fSrc == 0)
             fLev = v;
+        // Glide Source: this key's glide from its velocity, or from CC 5
+        if (glideSrc == 1)
+            kgn = glideK(glMs * 4.0 * (1.0 - v) * 127.0 / 126.0);
+        else if (glideSrc == 2)
+            kgn = glideK(cc5 * 1000.0);
+        // the ornament of this key, its notes a step above and below (tuned) from the note
+        oKind = okeys && okK > 0 ? okK : orn;
+        ot = 0.0;
+        oFall = false;
+        odip = 1.0;
+        if (oKind > 0)
+        {
+            const double nb = fold(n);
+            oUp = nb + oSt + tun.semis(nb + oSt) - fNtgt;
+            oDn = nb - oSt + tun.semis(nb - oSt) - fNtgt;
+        }
         if (!fGate || fNcur < 0.0)
         {
             fNcur = fNtgt;
@@ -219,9 +251,14 @@ private:
             fNtgt = fold(best);
             fNtgt += tun.semis(fNtgt);
             wCh = KC[best];
+            oKind = 0;
         }
         else if (!fSus)
+        {
             fGate = false;
+            if (oKind == 7)
+                oFall = true;
+        }
     }
 
     void allOff()
@@ -268,6 +305,14 @@ private:
             else
                 CHP[ch] = d1 / 127;
         }
+        else if (okeys && (t == 0x90 || t == 0x80) && d1 >= 24 && d1 <= 30)
+        {
+            // Ornament Keys: C1 to F#1 choose the ornament while held
+            if (t == 0x90 && d2 > 0.0)
+                okK = int(d1) - 23;
+            else if (okK == int(d1) - 23)
+                okK = 0;
+        }
         else if (t == 0x90 && d2 > 0.0)
             keyOn(n, d2 / 127.0, ch);
         else if (t == 0x80 || t == 0x90)
@@ -289,6 +334,8 @@ private:
                 fCc2 = d2 / 127.0;
             else if (d1 == 11.0)
                 fCc11 = d2 / 127.0;
+            else if (d1 == 5.0)
+                cc5 = d2 / 127.0;
             else if (d1 == 64.0)
             {
                 if (d2 >= 64.0)
@@ -332,17 +379,46 @@ private:
             if (fEnv < 0.00001)
                 fEnv = 0.0;
         }
-        fBr = std::min(1.0, fEnv * fLev * fAmt);
+        fBr = std::min(1.0, fEnv * fLev * fAmt) * odip;
         const double br = fBr;
-        const double ge = std::min(1.0, fEnv * 20.0) * std::min(1.0, fLev * fAmt * 20.0);
+        const double ge = std::min(1.0, fEnv * 20.0) * std::min(1.0, fLev * fAmt * 20.0) * odip;
 
         double y = 0.0;
         if (fNcur >= 0.0)
         {
-            fNcur += (fNtgt - fNcur) * fKg;
-            // (with MPE a bend stays within an octave of the model's range, where the bore still plays)
-            const double np = mpe ? std::max(double(fNlo - 12), std::min(double(fNhi + 12), fNcur + mstR * CHB[0] + (wCh > 0 ? mpeR * CHB[wCh] : 0)))
-                                  : fNcur + 2.0 * fBendv;
+            fNcur += (fNtgt - fNcur) * (glideSrc > 0 ? kgn : fKg);
+            // the ornament: its note now (semitones from the note), slid into over 3 ms (a Fall
+            // over twice Ornament Speed), and Kick's break in the breath
+            if (oKind > 0)
+            {
+                if (oKind == 1)
+                    otg = ot < oT ? oUp : 0.0;
+                else if (oKind == 2)
+                    otg = ot < oT ? oDn : 0.0;
+                else if (oKind == 3)
+                    otg = ot >= 0.5 * oT && ot < oT ? oUp : 0.0;
+                else if (oKind == 4)
+                    otg = fGate && ot - 2.0 * oT * std::floor(ot / (2.0 * oT)) >= oT ? oUp : 0.0;
+                else if (oKind == 5)
+                    otg = ot < oT ? oUp : ot < 2.0 * oT ? 0.0 : ot < 3.0 * oT ? oDn : 0.0;
+                else if (oKind == 6)
+                {
+                    odip = ot >= oT && ot < 1.25 * oT ? 0.3 : 1.0;
+                    otg = ot >= 1.25 * oT && ot < 2.0 * oT ? oUp : 0.0;
+                }
+                else
+                    otg = oFall ? oDn : 0.0;
+                ot += 1.0;
+            }
+            else
+            {
+                otg = 0.0;
+                odip = 1.0;
+            }
+            oo += (otg - oo) * (oFall ? kof : koo);
+            // (a bend stays within an octave of the model's range, where the bore still plays)
+            const double np = mpe ? std::max(double(fNlo - 12), std::min(double(fNhi + 12), fNcur + mstR * CHB[0] + (wCh > 0 ? mpeR * CHB[wCh] : 0) + oo))
+                                  : std::max(double(fNlo - 12), std::min(double(fNhi + 12), fNcur + bendR * fBendv + oo));
             const double f = 440.0 * std::pow(2.0, (np - 69.0) / 12.0);
             fNz1 = fNz;
             fNz = noise() * fNf;
@@ -464,6 +540,12 @@ private:
     double fToneY = 0.0, fLp = 0.0, fDcX = 0.0, fDcY = 0.0, fZ1 = 0.0, fLy1 = 0.0, fLy2 = 0.0;
     double fAmt = 0.9, fNf = 1.0, fToneA = 0.0, fVib = 0.75, fVrate = 5.3, fVdel = 0.0, fVfade = 1.0;
     double fKa = 0.0, fKr = 0.0, fKg = 1.0, fKsm = 0.0, fVol = 1.0, fLipR = 0.997, fBofs = 3.0, fDcR = 0.995;
+
+    // 4.5: Bend Range, Glide Source, the ornaments
+    double bendR = 2.0, glMs = 40.0, cc5 = 0.0, kgn = 1.0;
+    int glideSrc = 0, orn = 0, okK = 0, oKind = 0;
+    bool okeys = false, oFall = false;
+    double oSt = 2.0, oT = 2880.0, koo = 1.0, kof = 1.0, ot = 0.0, oo = 0.0, otg = 0.0, odip = 1.0, oUp = 0.0, oDn = 0.0;
 
     MidiEv fMq[kMaxEvents];
     uint32_t fMqN = 0, fMqI = 0;

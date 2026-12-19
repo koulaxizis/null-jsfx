@@ -46,6 +46,9 @@
  * REAPER counts it there, each section's beats in its own unit summed over the sections (after a
  * bar of 2/4 a 3/8 bar starts at 2, its quarter note 2), with that section's ts_num/ts_denom; the
  * CLAP gets the quarter-note position and the section's signature, as a CLAP host does.
+ * steady_time (2026-12-19) is a free-running counter that does not start at the song position,
+ * as in REAPER, so a plugin that took it for the position fails; --steady -1 gives -1 (CLAP's
+ * "not available") and --timeline beats gives song_pos_beats without song_pos_seconds.
  *
  * Surround beds (a JSFX with more than four input pins, up to twelve): pins 5-12 get eight more
  * channels made from the program and the key (delayed, scaled, some inverted), so every pin of
@@ -281,6 +284,11 @@ static bool g_midiin = false;
 static bool g_noMidi = false; // set while rendering against a Rack module, which has no MIDI
 static std::vector<float> g_jsfxState;                         // --jsfx-state v1,v2,...
 static bool g_play = false;   // --play 1: effects get a playing transport too
+// 2026-12-19: steady_time is a free-running counter, not the song position (CLAP allows -1).
+// By default it runs from an unrelated start, as in REAPER; --steady -1 gives -1. --timeline beats
+// leaves out the seconds timeline (song_pos_seconds), so the position comes from the beats.
+static bool g_steadyNone = false;
+static bool g_beatsOnly = false;
 static int g_tsigNum = 4, g_tsigDen = 4; // --tsig num/den: the transport's time signature
 static bool g_tsig = false;
 struct TsigSection { int num, den, bars; };
@@ -668,7 +676,8 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
             transport.header.size = sizeof(transport);
             transport.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
             transport.header.type = CLAP_EVENT_TRANSPORT;
-            transport.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE | CLAP_TRANSPORT_HAS_SECONDS_TIMELINE
+            transport.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE
+                            | (g_beatsOnly ? 0 : CLAP_TRANSPORT_HAS_SECONDS_TIMELINE)
                             | CLAP_TRANSPORT_HAS_TIME_SIGNATURE | CLAP_TRANSPORT_IS_PLAYING;
             transport.song_pos_beats = clap_beattime(std::llround(pos / sr * 2.0 * double(CLAP_BEATTIME_FACTOR)));
             transport.song_pos_seconds = clap_sectime(std::llround(pos / sr * double(CLAP_SECTIME_FACTOR)));
@@ -701,7 +710,7 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
             obs[p].channel_count = outChannels[p];
         }
         clap_process_t proc {};
-        proc.steady_time = pos;
+        proc.steady_time = g_steadyNone ? -1 : int64_t(pos) + 7777777;
         proc.frames_count = n;
         proc.audio_inputs = ibs.data(); proc.audio_inputs_count = uint32_t(ibs.size());
         proc.audio_outputs = obs.data(); proc.audio_outputs_count = uint32_t(obs.size());
@@ -872,6 +881,10 @@ int main(int argc, char** argv)
         }
         else if (!std::strcmp(argv[i], "--play"))
             g_play = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--steady"))
+            g_steadyNone = std::atoi(argv[i + 1]) < 0;
+        else if (!std::strcmp(argv[i], "--timeline"))
+            g_beatsOnly = !std::strcmp(argv[i + 1], "beats");
         else if (!std::strcmp(argv[i], "--tsig")) {
             g_tsig = true;
             if (std::sscanf(argv[i + 1], "%d/%d", &g_tsigNum, &g_tsigDen) != 2 || g_tsigNum < 1 || g_tsigDen < 1) {

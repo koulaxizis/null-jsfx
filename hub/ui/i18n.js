@@ -99,6 +99,9 @@ const EL = {
   "Guitar": "Κιθάρα",
   "A guitar rig: tuner, gate, drive, amp and cabinet, and the classic pedals.":
     "Ένα σετ για κιθάρα: κουρδιστήρι, gate, drive, ενισχυτής και καμπίνα, και τα κλασικά πεταλάκια.",
+  "Vocals": "Φωνητικά",
+  "Sung vocals: tuning note by note with MIDI targets, de-essing, compression, EQ, doubling and space.":
+    "Τραγουδιστή φωνή: κούρδισμα νότα νότα με νότες-στόχους MIDI, de-essing, συμπίεση, EQ, διπλασιασμός και χώρος.",
   "Sound Design": "Sound Design",
   "Turn sounds into new ones: granular, spectral, pitch and frequency tricks, resonators and long spaces.":
     "Κάνε τους ήχους καινούργιους: granular, φασματικά, κόλπα με τονικότητα και συχνότητα, αντηχεία και μεγάλοι χώροι.",

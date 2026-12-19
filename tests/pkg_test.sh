@@ -72,7 +72,7 @@ uninstall() {
   echo y | HOME="$1" bash "$1/$N/Uninstall NULL JSFX.command" > "$work/uninstall.log" || { cat "$work/uninstall.log"; fail "uninstall"; }
   for d in "$R/Effects/null_jsfx" "$R/FXChains/NULL JSFX" "$R/FXChains/NULL JSFX GFX" "$V" "$C" "$N" \
            "$R/reaper_www_root/null_jsfx.html" "$R/Scripts/null_jsfx_remote_bridge.lua" "$R/Scripts/__startup.lua" \
-           "$R/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua"; do
+           "$R/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua" "$R/Scripts/null_jsfx/null_jsfx_tune_audition.lua"; do
     [ ! -e "$1/$d" ] || fail "left after uninstalling: $d"
   done
   [ "$(count "$1/$A" 'null_jsfx_*.component')" = 0 ] || fail "left after uninstalling: Audio Units"
@@ -104,6 +104,9 @@ expect "all: CLAP (with Rack)" "$(count "$h/$C" '*.clap')" "$((natives + 1))"
 expect "all: AU (with Rack)" "$(count "$h/$A" 'null_jsfx_*.component')" "$aus"
 [ -f "$h/$R/Effects/null_jsfx/gfx/null_gfx.jsfx-inc" ] || fail "all: null_gfx.jsfx-inc missing"
 [ -f "$h/$R/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua" ] || fail "all: Spectral Edit's Follow items action missing"
+for a in tune_with_midi_targets tune_audition transcribe_vocal_to_midi; do
+  [ -f "$h/$R/Scripts/null_jsfx/null_jsfx_$a.lua" ] || fail "all: the vocal-tuning action $a missing"
+done
 [ ! -e "$h/$R/reaper_www_root/null_jsfx.html" ] || fail "all: the remote is off unless picked"
 [ ! -e "$h/$R/Scripts/__startup.lua" ] || fail "all: __startup.lua without the remote"
 [ -f "$h/Library/Fonts/NotoSans-Regular.ttf" ] || fail "all: font missing"

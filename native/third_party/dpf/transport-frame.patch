@@ -1,0 +1,51 @@
+diff --git a/distrho/src/DistrhoPluginCLAP.cpp b/distrho/src/DistrhoPluginCLAP.cpp
+index 1d65816e..36e33944 100644
+--- a/distrho/src/DistrhoPluginCLAP.cpp
++++ b/distrho/src/DistrhoPluginCLAP.cpp
+@@ -912,7 +912,24 @@ public:
+             fTimePosition.playing = (transport->flags & CLAP_TRANSPORT_IS_PLAYING) != 0 &&
+                                     (transport->flags & CLAP_TRANSPORT_IS_WITHIN_PRE_ROLL) == 0;
+ 
+-            fTimePosition.frame = process->steady_time >= 0 ? process->steady_time : 0;
++            // NULL JSFX: the frame is the song position, as VST3's project_time_in_samples and
++            // LV2's time:frame are. steady_time is a free-running sample counter, not the song
++            // position (a host may start it anywhere, or give -1), so it is not used: the song
++            // position comes from song_pos_seconds, or else from song_pos_beats at the tempo.
++            fTimePosition.frame = 0;
++            if (transport->flags & CLAP_TRANSPORT_HAS_SECONDS_TIMELINE)
++            {
++                if (transport->song_pos_seconds > 0)
++                    fTimePosition.frame = static_cast<uint64_t>(std::llround(
++                        static_cast<double>(transport->song_pos_seconds) / CLAP_SECTIME_FACTOR * fPlugin.getSampleRate()));
++            }
++            else if ((transport->flags & (CLAP_TRANSPORT_HAS_BEATS_TIMELINE|CLAP_TRANSPORT_HAS_TEMPO)) == (CLAP_TRANSPORT_HAS_BEATS_TIMELINE|CLAP_TRANSPORT_HAS_TEMPO)
++                     && transport->tempo > 0.0)
++            {
++                if (transport->song_pos_beats > 0)
++                    fTimePosition.frame = static_cast<uint64_t>(std::llround(
++                        static_cast<double>(transport->song_pos_beats) / CLAP_BEATTIME_FACTOR * 60.0 / transport->tempo * fPlugin.getSampleRate()));
++            }
+ 
+             if (transport->flags & CLAP_TRANSPORT_HAS_TEMPO)
+                 fTimePosition.bbt.beatsPerMinute = transport->tempo;
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index de2ef15b..96bc7203 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -1409,10 +1409,12 @@ public:
+             // ticksPerBeat is not possible with VST3
+             fTimePosition.bbt.ticksPerBeat = 1920.0;
+ 
+-            if (ctx->state & V3_PROCESS_CTX_PROJECT_TIME_VALID)
+-                fTimePosition.frame = ctx->project_time_in_samples;
+-            else if (ctx->state & V3_PROCESS_CTX_CONT_TIME_VALID)
+-                fTimePosition.frame = ctx->continuous_time_in_samples;
++            // NULL JSFX: project_time_in_samples, the song position, is always valid in VST3
++            // (V3_PROCESS_CTX_PROJECT_TIME_VALID is kProjectTimeMusicValid, the quarter-note
++            // position). continuous_time_in_samples is a free-running counter, not the song
++            // position, so it is not used. A position before 0 (pre-roll) is 0, as in CLAP.
++            fTimePosition.frame = ctx->project_time_in_samples > 0
++                                ? static_cast<uint64_t>(ctx->project_time_in_samples) : 0;
+ 
+             if (ctx->state & V3_PROCESS_CTX_TEMPO_VALID)
+                 fTimePosition.bbt.beatsPerMinute = ctx->bpm;

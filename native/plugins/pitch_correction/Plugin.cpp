@@ -87,7 +87,7 @@ private:
     {
         fDsp.setParams(int(std::lround(value(0))), nullpitchcorrection::scaleIndex(value(1), value(10)), value(2), value(3),
                        double(std::lround(value(4))), value(5), value(6), value(7) >= 0.5f,
-                       std::round(double(value(8)) * 10.0) / 10.0, value(9));
+                       std::round(double(value(8)) * 10.0) / 10.0, value(9), value(11) >= 0.5f);
     }
 
     nullpitchcorrection::PitchCorrectionProcessor fDsp;

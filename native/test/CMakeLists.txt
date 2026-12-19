@@ -4,8 +4,9 @@
 # Per plugin: compare_<name> runs DATA/Effects/null_jsfx/<name>.jsfx against the CLAP build,
 # presets_<name> does the same with each factory preset (<name>.jsfx.rpl), gfx_<name> runs it
 # against DATA/Effects/null_jsfx/gfx/<name>_gfx.jsfx, state_<name> checks its state round trip
-# (state_test.cpp, needs no ysfx), vst3params_<name> its parameters set while the host calls no
-# process() (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
+# (state_test.cpp, needs no ysfx), reset_<name> that reset() clears it at once (reset_test.cpp, needs
+# no ysfx), vst3params_<name> its parameters set while the host calls no process()
+# (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
 # (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
 # vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). A plugin can pass
@@ -29,6 +30,15 @@ target_include_directories(state_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
 target_link_libraries(state_test PRIVATE ${CMAKE_DL_LIBS})
 if(APPLE)
   set_target_properties(state_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+endif()
+
+# reset_test: reset_<name> calls clap_plugin::reset() between two blocks and checks that the plugin
+# clears itself at once, with no restart request (DPF patch clap-reset.patch)
+add_executable(reset_test reset_test.cpp)
+target_include_directories(reset_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
+target_link_libraries(reset_test PRIVATE ${CMAKE_DL_LIBS})
+if(APPLE)
+  set_target_properties(reset_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 
 # vst3_param_test: vst3params_<name> sets every parameter through the VST3 edit controller while
@@ -118,6 +128,7 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   # the saved state comes back exactly, whatever size the host's stream reads and writes are
   if(TARGET null_jsfx_${_p}-clap)
     add_test(NAME state_${_p} COMMAND state_test "${_bin}")
+    add_test(NAME reset_${_p} COMMAND reset_test "${_bin}")
     add_test(NAME params_${_p} COMMAND params_dump "${_bin}" "${CMAKE_BINARY_DIR}/params/${_p}.json")
     set_tests_properties(params_${_p} PROPERTIES FIXTURES_SETUP param_dumps)
   endif()
@@ -257,6 +268,11 @@ if(TARGET null_jsfx_spectral_edit-clap)
     set(_se_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_spectral_edit.clap")
   endif()
   add_test(NAME changes_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --changes 1)
+  # 2026-12-19: the CLAP's position is the song position (song_pos_seconds, else song_pos_beats at
+  # the tempo), never steady_time, which REAPER runs on its own and a host may leave at -1
+  # (third_party/dpf/transport-frame.patch). Before the fix no edit applied in REAPER.
+  add_test(NAME steady_none_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --steady -1)
+  add_test(NAME beats_timeline_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_se_bin}" ${_se_args} --timeline beats)
 endif()
 add_test(NAME edits_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args})
 add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_edit.jsfx" "${_jsfx_dir}/gfx/spectral_edit_gfx.jsfx" --tol 0 ${_se_args} --changes 1)
@@ -267,7 +283,7 @@ add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_e
 # runs compare with --jsfx-state and --clap-state. Needs Node.js; skipped without it.
 find_program(NULL_NODE node)
 if(NULL_NODE)
-  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler)
+  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler riff)
     if(TARGET null_jsfx_${_p}-clap)
       if(APPLE)
         set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")

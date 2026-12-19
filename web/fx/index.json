@@ -1692,8 +1692,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 11,
-   "bytes": 83468
+   "sliders": 12,
+   "bytes": 86717
   },
   {
    "id": "reference",
@@ -2460,12 +2460,12 @@
    "tags": "instrument wind woodwind brass flute clarinet saxophone sax trumpet physical model waveguide breath controller mono synth midi gui",
    "gfx": [
     560,
-    416
+    502
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 16,
-   "bytes": 115240
+   "sliders": 22,
+   "bytes": 139083
   }
  ],
  "midi": [
@@ -2634,8 +2634,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 17,
-   "bytes": 103961
+   "sliders": 19,
+   "bytes": 125491
   },
   {
    "id": "scale",

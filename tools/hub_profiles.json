@@ -14,6 +14,9 @@
  {"id": "guitar", "name": "Guitar", "desc": "A guitar rig: tuner, gate, drive, amp and cabinet, and the classic pedals.",
   "plugins": ["tuner", "gate", "driver", "crunch", "amp_simulator", "cabinet_simulator", "octaver", "wah", "chorus", "phaser", "flanger", "tremolo", "tape_echo", "spring_reverb", "reverb", "delay"],
   "extras": ["chains", "presets"]},
+ {"id": "vocals", "name": "Vocals", "desc": "Sung vocals: tuning note by note with MIDI targets, de-essing, compression, EQ, doubling and space.",
+  "plugins": ["pitch_correction", "pitch_to_midi", "gate", "de_plosive", "breath_control", "deesser", "dynamics", "parametric_eq", "doubler", "harmonizer", "reverb", "delay"],
+  "extras": ["chains", "presets"]},
  {"id": "sound-design", "name": "Sound Design", "desc": "Turn sounds into new ones: granular, spectral, pitch and frequency tricks, resonators and long spaces.",
   "plugins": ["granular", "spectral_freeze", "spectral_blur", "frequency_shifter", "ring_mod", "resonator", "pitch_shifter", "reverser", "glitch_fx", "phase_distortion", "convolution", "shimmer_reverb", "bloom_delay", "noise_generator", "rack"],
   "extras": ["chains", "presets"]}
