@@ -319,8 +319,8 @@ out_pin:Right
   koo = 1 - exp(-4.6 / (0.003 * srate));
   kof = 1 - exp(-4.6 / (slider23 * 0.002 * srate));
   ksm = 1 - exp(-1000 / (10 * srate));
-  // the string's loss at the bridge (STK's pole, the same at any sample rate)
-  sf_p = 0.75 - 0.2 * 22050 / srate;
+  // the string's loss at the bridge (STK's pole, the same at any sample rate; none below 5.9 kHz, where it would turn unstable)
+  sf_p = max(0, 0.75 - 0.2 * 22050 / srate);
   // the body's three resonances
   res_set(275, 3); r1_b = rs_b; r1_a1 = rs_a1; r1_a2 = rs_a2;
   res_set(460, 3); r2_b = rs_b; r2_a1 = rs_a1; r2_a2 = rs_a2;

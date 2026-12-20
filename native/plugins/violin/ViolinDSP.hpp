@@ -108,7 +108,7 @@ public:
         kof = 1.0 - std::exp(-4.6 / (v[22] * 0.002 * fSr));
         fKsm = 1.0 - std::exp(-1000.0 / (10.0 * fSr));
         // the string's loss at the bridge; the body's three resonances
-        sfP = 0.75 - 0.2 * 22050.0 / fSr;
+        sfP = std::max(0.0, 0.75 - 0.2 * 22050.0 / fSr);
         resSet(275.0, 3.0, r1B, r1A1, r1A2);
         resSet(460.0, 3.0, r2B, r2A1, r2A2);
         resSet(2900.0, 1.5, r3B, r3A1, r3A2);
