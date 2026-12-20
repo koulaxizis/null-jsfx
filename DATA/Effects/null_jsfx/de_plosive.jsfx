@@ -51,7 +51,7 @@ out_pin:Right
   (
     null_sr = srate;
     look = floor(0.005 * srate + 0.5);
-    pdc_delay = look;
+    pdc_delay = look; pdc_lat = pdc_delay;
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
     b_ll = 0;            // delayed bands: low left, low right, high left, high right
@@ -87,6 +87,9 @@ out_pin:Right
   listen = slider5;
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   l1.flush(); l2.flush(); l3.flush(); r1.flush(); r2.flush(); r3.flush();
   e_lo < 0.000000000000001 ? e_lo = 0;
   e_hi < 0.000000000000001 ? e_hi = 0;

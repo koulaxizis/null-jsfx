@@ -164,7 +164,7 @@ out_pin:Right
   os < 1.5 ? ( osf = 2; lat = 31; pad = 0; ) :
   os < 2.5 ? ( osf = 4; lat = 37; pad = 2; ) :
              ( osf = 8; lat = 39; pad = 6; );
-  pdc_delay = lat;
+  pdc_delay = lat; pdc_lat = pdc_delay;
   // a new rate starts every filter and delay from silence
   osf != os_prev ? (
     memset(128, 0, 768);
@@ -174,6 +174,11 @@ out_pin:Right
   );
   tl = osf > 4 ? chl.a3 : osf > 2 ? chl.a2 : osf > 1 ? chl.a1 : chl.a0;
   tr = osf > 4 ? chr.a3 : osf > 2 ? chr.a2 : osf > 1 ? chr.a1 : chr.a0;
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   xl = spl0 * gin;

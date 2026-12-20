@@ -316,7 +316,7 @@ out_pin:Right
     se_ag = slider50 ? se_auto() : 0;
     se_gout = 10 ^ ((slider49 + se_ag) / 20);
     se_lin ? se_design();
-    pdc_delay = se_lin ? 5120 : 0;
+    pdc_delay = se_lin ? 5120 : 0; pdc_lat = pdc_delay;
   );
 
   // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
@@ -362,6 +362,11 @@ out_pin:Right
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
   update();
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   se_lin ? (

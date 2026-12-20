@@ -33,7 +33,7 @@ out_pin:Right
   memset(0, 0, DC_YR + DC_R);
   dc_w = 0;
   dc_runs = 0;
-  pdc_delay = DC_L;
+  pdc_delay = DC_L; pdc_lat = pdc_delay;
   pdc_bot_ch = 0;
   pdc_top_ch = 2;
 
@@ -74,6 +74,11 @@ out_pin:Right
   dc_min = max(2, min(8, floor(slider2 + 0.5)));
   dc_gain = 10 ^ (slider3 / 20);
   dc_delta = slider4 >= 0.5;
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   DC_XL[dc_w] = DC_YL[dc_w] = spl0;

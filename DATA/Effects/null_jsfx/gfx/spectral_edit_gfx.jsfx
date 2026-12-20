@@ -156,7 +156,7 @@ out_pin:Right
     se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
-    pdc_delay = N - 1;
+    pdc_delay = N - 1; pdc_lat = pdc_delay;
   );
   null_init();
 
@@ -274,6 +274,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // the item's sample index of the next sample, from the play position
   se_play = play_state == 1 || play_state == 5;
   se_play ? (

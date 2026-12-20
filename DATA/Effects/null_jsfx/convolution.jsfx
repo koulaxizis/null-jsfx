@@ -265,7 +265,7 @@ options:maxmem=33554432
     bst = 0;                           // build step: 0 idle, 1..7 building, 8 ready
     bcnt = 0;
     xf_on = 0;
-    pdc_delay = B;
+    pdc_delay = B; pdc_lat = pdc_delay;
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
     lc1 = lc2 = hc1 = hc2 = 0;
@@ -298,6 +298,11 @@ options:maxmem=33554432
   hc = exp(-2 * $pi * min(slider6, srate * 0.45) / srate);
   mix = slider7 / 100;
   out = 10 ^ (slider8 / 20);
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   inb_l[pos] = spl0; inb_r[pos] = spl1;

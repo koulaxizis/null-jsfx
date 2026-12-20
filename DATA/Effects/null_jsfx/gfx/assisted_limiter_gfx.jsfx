@@ -436,7 +436,7 @@ out_pin:Right
     drive = 10 ^ ((lm_cdb - lm_thr) / 20);
     look = floor(as_look * srate / 1000 + 0.5);
     delta = slider8;
-    pdc_delay = look + 6;
+    pdc_delay = look + 6; pdc_lat = pdc_delay;
     rel = exp(-1 / max(1, lm_rel * srate / 1000));
   );
 
@@ -753,6 +753,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // Learn turned on starts listening; turned off early, it finishes with what it heard
   // (0.5 s at least) or gives up. Checked per block, however the slider was set.
   // Learn Reference does the same with the reference on pins 3/4; Learn cancels it.

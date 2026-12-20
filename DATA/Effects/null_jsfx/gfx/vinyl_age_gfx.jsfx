@@ -60,7 +60,7 @@ function sh_clr() instance(x1, x2, y1, y2) ( x1 = x2 = y1 = y2 = 0; );
   base_samps = floor(0.05 * srate);
   pdc_bot_ch = 0;
   pdc_top_ch = 2;
-  pdc_delay = base_samps;
+  pdc_delay = base_samps; pdc_lat = pdc_delay;
   buf_l = 0;
   buf_r = buf_size;
   freembuf(buf_r + buf_size);
@@ -218,6 +218,11 @@ function update()
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
 update();
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
 in_l = spl0;

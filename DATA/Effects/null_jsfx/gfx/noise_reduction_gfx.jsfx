@@ -290,7 +290,7 @@ out_pin:Right
     abias = 2 * (srate / 48000) ^ (-0.28);
     ipos = 0; opos = 0; cnt = 0; filled = 0;
     afc = 0; aslot = 0; astarted = 0;
-    pdc_delay = N - 1;
+    pdc_delay = N - 1; pdc_lat = pdc_delay;
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
   );
@@ -427,6 +427,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // the noise file: a new file, or Use Noise File switched On without a profile from a file,
   // is read here (at a block start, never in @sample); Use Noise File Off empties the profile
   nf_on = slider11 >= 0.5;
