@@ -187,6 +187,15 @@ def check(path):
         errors.append("never writes spl0/spl1 (plugin output)")
     if "@sample" not in code:
         errors.append("no @sample section")
+    # REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+    # ext_noinit = 1 @init does not run again to set them, so the latency goes uncompensated
+    # (REAPER 7.86, 2026-12-20): a plugin with both sets all three again in @block.
+    if re.search(r"\bext_noinit\s*=\s*1", code) and re.search(r"\bpdc_delay\s*=(?!=)", code):
+        block = re.search(r"^@block\b(.*?)(?=^@|\Z)", code, flags=re.M | re.S)
+        if not block or not all(re.search(rf"\b{v}\s*=(?!=)", block.group(1))
+                                 for v in ("pdc_delay", "pdc_bot_ch", "pdc_top_ch")):
+            errors.append("sets pdc_delay with ext_noinit = 1 but @block does not set pdc_delay, "
+                          "pdc_bot_ch and pdc_top_ch again (REAPER clears them at a sample rate change)")
 
     # Variables read but never assigned anywhere evaluate to 0 in EEL2 (e.g. 'sr' instead of 'srate').
     code_all = code + lib_code

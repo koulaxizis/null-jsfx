@@ -83,10 +83,15 @@ out_pin:Right
   crackle = slider3 >= 0.5;
   // Crackle also marks the sample before a tick and reads one good sample further
   delay = 2 * win + (crackle ? 2 : 0);
-  pdc_delay = delay;
+  pdc_delay = delay; pdc_lat = pdc_delay;
   // 0% = most sensitive (step 4x the average), 100% = least sensitive (step 30x);
   // Crackle: 3x to 20x
   ratio = crackle ? 3 + slider1 / 100 * 17 : 4 + slider1 / 100 * 26;
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   store(buf_l, bad_l, spl0, avg_l, left_l);

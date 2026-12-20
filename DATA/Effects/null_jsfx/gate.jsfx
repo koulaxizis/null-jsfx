@@ -90,13 +90,18 @@ out_pin:Right
 
   hold_s = floor(slider6 * srate / 1000 + 0.5);
   la_n = floor(slider7 * srate / 1000 + 0.5);
-  pdc_delay = la_n;
+  pdc_delay = la_n; pdc_lat = pdc_delay;
   sc_ext = slider8 >= 0.5;
   sc_lp_on = slider9 < 20000;
   sc_lp_on ? sc_lp_coef = 1 - exp(-2 * $pi * slider9 / srate);
   flip = slider10 >= 0.5;
   tr_on = slider11 > 0;
   tr_c = 1 - exp(-2 * $pi * min(20000 * 0.025 ^ (slider11 / 100), 0.45 * srate) / srate);
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   // detector input: the track, or pins 3/4 (External)

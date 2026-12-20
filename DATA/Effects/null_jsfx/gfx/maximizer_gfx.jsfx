@@ -274,7 +274,7 @@ out_pin:Right
     look = floor(slider4 * srate / 1000 + 0.5);
     tpk = slider13;
     delta = slider14;
-    pdc_delay = look + (tpk ? 6 : 0);
+    pdc_delay = look + (tpk ? 6 : 0); pdc_lat = pdc_delay;
     att = look < 1 ? 1 : 1 - exp(-5 / look);
     // Output Gain is a trim (cut only), applied after the ceiling clamp, so the
     // output can never exceed Ceiling; use Input Gain to make it louder.
@@ -457,6 +457,9 @@ out_pin:Right
   update();
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // Learn turned on starts measuring; turned off, it stops where it is
   slider16 >= 0.5 && lm_prev < 0.5 ? lm_start();
   slider16 < 0.5 ? lm_on = 0;

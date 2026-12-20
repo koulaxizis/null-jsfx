@@ -195,7 +195,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 39250
+   "bytes": 39327
   },
   {
    "id": "mono_maker",
@@ -503,7 +503,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 3,
-   "bytes": 52901
+   "bytes": 53017
   },
   {
    "id": "clipper",
@@ -517,7 +517,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 70515
+   "bytes": 70633
   },
   {
    "id": "crossfeed",
@@ -545,7 +545,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 4,
-   "bytes": 50968
+   "bytes": 51060
   },
   {
    "id": "de_hum",
@@ -573,7 +573,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 5,
-   "bytes": 58820
+   "bytes": 58891
   },
   {
    "id": "deesser",
@@ -699,7 +699,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 69848
+   "bytes": 69962
   },
   {
    "id": "gate",
@@ -713,7 +713,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 11,
-   "bytes": 68858
+   "bytes": 68985
   },
   {
    "id": "glue_comp",
@@ -755,7 +755,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 61114
+   "bytes": 61232
   },
   {
    "id": "lofi_comp",
@@ -783,7 +783,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 24,
-   "bytes": 122525
+   "bytes": 122643
   },
   {
    "id": "maximizer",
@@ -797,7 +797,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 16,
-   "bytes": 108220
+   "bytes": 108340
   },
   {
    "id": "mid_side_matrix",
@@ -923,7 +923,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 8,
-   "bytes": 62998
+   "bytes": 63199
   },
   {
    "id": "phaser",
@@ -1007,7 +1007,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 83520
+   "bytes": 83640
   },
   {
    "id": "shaper",
@@ -1021,7 +1021,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 24,
-   "bytes": 108967
+   "bytes": 109087
   },
   {
    "id": "sidechain_ducker",
@@ -1105,7 +1105,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 51,
-   "bytes": 155738
+   "bytes": 155856
   },
   {
    "id": "tape",
@@ -1119,7 +1119,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 13,
-   "bytes": 92805
+   "bytes": 92935
   },
   {
    "id": "tape_echo",
@@ -1427,7 +1427,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 69430
+   "bytes": 69504
   },
   {
    "id": "downmix_check",
@@ -1581,7 +1581,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 67238
+   "bytes": 67359
   },
   {
    "id": "loudness_meter",
@@ -1623,7 +1623,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 86665
+   "bytes": 86740
   },
   {
    "id": "null_test",
@@ -1693,7 +1693,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 86717
+   "bytes": 86792
   },
   {
    "id": "reference",
@@ -1721,7 +1721,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 10,
-   "bytes": 71132
+   "bytes": 71205
   },
   {
    "id": "resonator",
@@ -1763,7 +1763,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 4,
-   "bytes": 48951
+   "bytes": 49029
   },
   {
    "id": "rotary_speaker",
@@ -1819,7 +1819,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 56185
+   "bytes": 56260
   },
   {
    "id": "spectral_ducker",
@@ -1847,7 +1847,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 5,
-   "bytes": 74884
+   "bytes": 74956
   },
   {
    "id": "spectral_freeze",
@@ -2015,7 +2015,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 72444
+   "bytes": 72516
   },
   {
    "id": "vocoder",
@@ -2141,7 +2141,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 23,
-   "bytes": 136254
+   "bytes": 136376
   },
   {
    "id": "assisted_monitor_correction",

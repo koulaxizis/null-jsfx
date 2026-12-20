@@ -91,7 +91,7 @@ out_pin:Right
     pa_dt = pa_lat + pa_d;
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
-    pdc_delay = pa_src ? pa_lat : 0;
+    pdc_delay = pa_src ? pa_lat : 0; pdc_lat = pdc_delay;
   );
 
   // ---- display only (never changes the audio) ----
@@ -239,6 +239,11 @@ out_pin:Right
 
 @slider
   update();
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   RL[pa_wp] = spl0 * pa_il;
