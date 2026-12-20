@@ -2,7 +2,7 @@ desc:NULL Feedback Finder GFX
 author: Christos Koulaxizis
 tags: feedback finder ring out ringing frequencies live sound analyzer analyser fft notch geq peq howl speech conference monitor wedge meter gui
 //category: Advanced
-//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

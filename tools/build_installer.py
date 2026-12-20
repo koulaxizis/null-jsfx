@@ -44,6 +44,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # the lines that start the remote's bridge with REAPER: every installer adds them to the user's
 # Scripts/__startup.lua with the remote, and takes them out again
 STARTUP = ROOT / "remote/startup.lua"
+# the lines that put the plugins' REAPER actions (PLUGIN_SCRIPTS) in REAPER's action list when it
+# starts: every installer adds them to Scripts/__startup.lua while Scripts/null_jsfx holds one of
+# them, and takes them out again (Bible B41)
+ACTIONS_STARTUP = ROOT / "installer/actions_startup.lua"
 # the oldest macOS the plugins run on (CMAKE_OSX_DEPLOYMENT_TARGET in native/CMakeLists.txt)
 MACOS_MIN = "10.13"
 BS = "\\"
@@ -181,6 +185,8 @@ def windows(args, plugs, chain_list):
     # starts with REAPER
     files.append(f"Source: {src(STARTUP)}; DestDir: \"{{app}}\"; DestName: Remote-startup.lua; "
                  "Components: extra\\remote; Flags: ignoreversion")
+    # the lines null_jsfx.iss adds to Scripts\__startup.lua while Scripts\null_jsfx holds an action
+    files.append(f"Source: {src(ACTIONS_STARTUP)}; DestDir: \"{{app}}\"; DestName: Actions-startup.lua; Flags: ignoreversion")
     for font, face in (("NotoSans-Regular.ttf", "Noto Sans"), ("NotoSans-Bold.ttf", "Noto Sans Bold")):
         files.append(f"Source: {src(jsfx / 'fonts' / font)}; DestDir: \"{{autofonts}}\"; FontInstall: {q(face)}; "
                      "Components: extra\\fonts; Flags: onlyifdoesntexist uninsneveruninstall")
@@ -224,11 +230,12 @@ def unix(args, plugs, chain_list):
     rows = "\n".join(f"{s}|{n}|{group_key(g, 2)}|{int(gfx)}|{int(nat)}" for s, n, g, gfx, nat in plugs)
     crow = "\n".join(f"{folder}|{name}|{' '.join(uses)}" for folder, name, uses in chain_list)
     startup = STARTUP.read_text(encoding="utf-8").rstrip("\n")
-    for text in (rows, crow, startup):
+    actions = ACTIONS_STARTUP.read_text(encoding="utf-8").rstrip("\n")
+    for text in (rows, crow, startup, actions):
         if "'" in text:
-            sys.exit("build_installer: a plugin or chain name, or remote/startup.lua, has a ' in it")
+            sys.exit("build_installer: a plugin or chain name, remote/startup.lua or installer/actions_startup.lua has a ' in it")
     script = (ROOT / "installer/unix/install.sh").read_text(encoding="utf-8")
-    for key, value in (("@@PLUGINS@@", rows), ("@@CHAINS@@", crow), ("@@STARTUP@@", startup), ("@@VERSION@@", args.version), ("@@OS@@", args.os),
+    for key, value in (("@@PLUGINS@@", rows), ("@@CHAINS@@", crow), ("@@STARTUP@@", startup), ("@@ACTIONS_STARTUP@@", actions), ("@@VERSION@@", args.version), ("@@OS@@", args.os),
                        ("@@ARCH@@", {"x64": "x86_64", "arm64": "aarch64", "universal": ""}[args.arch]),
                        ("@@SUFFIX@@", arch_suffix(args)), ("@@SOUNDS_URL@@", sounds_url(args.version)),
                        ("@@SOUNDS_SHA256@@", args.sounds_sha256),
@@ -319,6 +326,9 @@ def pkg_parts(args, plugs, chain_list, base):
             for stem, *_ in members:
                 for script in PLUGIN_SCRIPTS.get(stem, ()) if fmt in REAPER_FORMATS else ():
                     part.put(jsfx / "Scripts/null_jsfx" / script, f"{REAPER_REL}/Scripts/null_jsfx/{script}")
+                    # postinstall adds these lines to Scripts/__startup.lua, so the action is in
+                    # REAPER's action list
+                    part.stage(ACTIONS_STARTUP, "actions/startup.lua")
                 if fmt == "jsfx":
                     part.put(jsfx / "null_jsfx" / f"{stem}.jsfx", f"{REAPER_REL}/Effects/null_jsfx/{stem}.jsfx")
                     effect = f"null_jsfx/{stem}.jsfx"

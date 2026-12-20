@@ -2,7 +2,7 @@ desc:NULL Spectral Edit GFX
 author: Christos Koulaxizis
 tags: spectral edit spectrogram repair fft remove noise cough squeak take fx item rectangle oros studio gui
 //category: Advanced
-//NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

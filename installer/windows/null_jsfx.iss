@@ -203,13 +203,15 @@ begin
   SetIniInt('General', 'NbPresets', N, Dst);
 end;
 
-{ The remote's bridge starts with REAPER: AddStartup puts our lines (Remote-startup.lua, from
-  remote/startup.lua, a block from "-- BEGIN NULL JSFX Remote" to "-- END NULL JSFX Remote") at the
-  end of REAPER's Scripts\__startup.lua; the uninstaller takes them out. The user's own lines stay
-  byte for byte: the file is handled as raw bytes (AnsiString) and only our ASCII block is cut. }
+{ Our blocks in REAPER's Scripts\__startup.lua, each from "-- BEGIN NULL JSFX <name>" to
+  "-- END NULL JSFX <name>": AddStartup puts one at the end of the file. The remote's bridge starts
+  with REAPER (Remote-startup.lua, from remote/startup.lua), and the plugins' REAPER actions go in
+  the action list while Scripts\null_jsfx holds one of them (Actions-startup.lua, from
+  installer/actions_startup.lua, Bible B41); the uninstaller takes both out. The user's own lines
+  stay byte for byte: the file is handled as raw bytes (AnsiString) and only our ASCII blocks are cut. }
 const
-  StartupBegin = '-- BEGIN NULL JSFX Remote';
-  StartupEnd = '-- END NULL JSFX Remote';
+  StartupBegin = '-- BEGIN NULL JSFX ';
+  StartupEnd = '-- END NULL JSFX ';
 
 { The position of the ASCII text Sub in the bytes S from From on, or 0. }
 function FindBytes(const S: AnsiString; const Sub: String; From: Integer): Integer;
@@ -235,28 +237,28 @@ begin
   end;
 end;
 
-{ S without our block(s), each up to the end of its END line. }
-function StripStartup(S: AnsiString): AnsiString;
+{ S without our block Name (Remote or Actions), each copy up to the end of its END line. }
+function StripStartup(S: AnsiString; const Name: String): AnsiString;
 var
   B, E: Integer;
 begin
   Result := S;
-  B := FindBytes(Result, StartupBegin, 1);
+  B := FindBytes(Result, StartupBegin + Name, 1);
   while B > 0 do
   begin
-    E := FindBytes(Result, StartupEnd, B);
+    E := FindBytes(Result, StartupEnd + Name, B);
     if E = 0 then
       E := Length(Result)
     else
     begin
-      E := E + Length(StartupEnd) - 1;
+      E := E + Length(StartupEnd + Name) - 1;
       while (E < Length(Result)) and (Ord(Result[E + 1]) <> 10) do
         E := E + 1;
       if E < Length(Result) then
         E := E + 1;
     end;
     Result := Copy(Result, 1, B - 1) + Copy(Result, E + 1, Length(Result) - E);
-    B := FindBytes(Result, StartupBegin, 1);
+    B := FindBytes(Result, StartupBegin + Name, 1);
   end;
 end;
 
@@ -279,7 +281,7 @@ begin
   Result := ExpandConstant('{app}\Remote-startup-path.txt');
 end;
 
-procedure AddStartup(Src, Dst: String);
+procedure AddStartup(Src, Dst, Name: String);
 var
   Text, Ours: AnsiString;
   Note: TArrayOfString;
@@ -288,7 +290,7 @@ begin
     exit;
   if not LoadStringFromFile(Dst, Text) then
     Text := '';
-  Text := StripStartup(Text);
+  Text := StripStartup(Text, Name);
   if (Length(Text) > 0) and (Ord(Text[Length(Text)]) <> 10) then
     Text := Text + #13#10;
   ForceDirectories(ExtractFileDir(Dst));
@@ -309,7 +311,7 @@ begin
     exit;
   if LoadStringFromFile(Note[0], Text) then
   begin
-    Text := StripStartup(Text);
+    Text := StripStartup(StripStartup(Text, 'Remote'), 'Actions');
     if HasText(Text) then
       SaveStringToFile(Note[0], Text, False)
     else
@@ -509,7 +511,13 @@ begin
   end;
   { the remote's bridge starts with REAPER }
   if (CurStep = ssPostInstall) and WizardIsComponentSelected('extra\remote') then
-    AddStartup(ExpandConstant('{app}\Remote-startup.lua'), ReaperDir('') + '\Scripts\__startup.lua');
+    AddStartup(ExpandConstant('{app}\Remote-startup.lua'), ReaperDir('') + '\Scripts\__startup.lua', 'Remote');
+  { the plugins' REAPER actions go in REAPER's action list }
+  if (CurStep = ssPostInstall) and (ReaperDir('') <> '') and FindFirst(ReaperDir('') + '\Scripts\null_jsfx\null_jsfx_*.lua', Find) then
+  begin
+    FindClose(Find);
+    AddStartup(ExpandConstant('{app}\Actions-startup.lua'), ReaperDir('') + '\Scripts\__startup.lua', 'Actions');
+  end;
   { the sounds of Drum Kit and Sample Keys, from the zip NextButtonClick found }
   if (CurStep = ssPostInstall) and WantsSounds then
     InstallSounds;
