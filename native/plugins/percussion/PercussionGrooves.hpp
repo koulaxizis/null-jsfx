@@ -90,6 +90,132 @@ static const Groove kGrooves[] = {
 };
 static_assert(sizeof(kGrooves) / sizeof(kGrooves[0]) == kNumGrooves, "grooves");
 
+// each World Groove rhythm's fill and ending (after 4.5), one cycle each, in the World Groove's order
+static const Groove kFills[] = {
+    { "Chasapiko", 8, 4, { "..s.....", "X.x.ggxX", nullptr, nullptr, ".g.gx...", "X.g.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Chasaposerviko", 8, 4, { "..s.....", "X.x.ggxX", nullptr, nullptr, "ggggX...", "X.x.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Zeibekiko", 18, 4, { "..s...s...s.......", "X...x...x.x.gggxxX", nullptr, ".......g..........", nullptr, "X.g.X.g.X.g.X.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Tsifteteli", 16, 4, { "..s...s.........", "X.....x.x.x.ggxX", "....g.....g.....", nullptr, nullptr, "X.x.x.x.X.x.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Kalamatianos", 14, 4, { "......s.......", "X.....x.x.ggxX", nullptr, nullptr, ".g.g.g.g.gx...", "X.g.g.X.g.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Syrtos", 16, 4, { "......s.........", "X.....x.x.x.ggxX", nullptr, "...g.......g....", nullptr, "X.g.g.X.X.g.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Karsilamas", 18, 4, { "....s...s.........", "X.......x.x.gggxxX", "..g...g...g.......", nullptr, nullptr, "X.g.X.g.X.g.X.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Tsamiko", 12, 4, { "............", "X.x.x.gggxxX", nullptr, "............", nullptr, "X.g.g.X.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Ballos", 8, 4, { "...s....", "X.x.ggxX", nullptr, nullptr, ".g.gx...", "X.x.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Kamilierikos", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.m.s.m.x.x.gggssX", nullptr, "X.g.X.g.X.g.X....." } },
+    { "Antikrystos", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.......x.x.gggssX", nullptr, "x.g.x.g.x.g.X....." } },
+    { "Aptaliko", 18, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.m.s.mmxxxxgggssX", nullptr, "x...x...x...X....." } },
+    { "Syrtos Chaniotikos", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.ggxX", "X.gxX..." } },
+    { "Pentozali", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.ggxX", "xgxgX..." } },
+    { "Maleviziotis", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.xxggxX", "x.gxX..." } },
+    { "Sousta", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.xxggxX", "X.g.X..." } },
+    { "Siganos", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.ggxX", "x.g.X..." } },
+    { "Ikariotikos", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.ggsX", nullptr, "xgxgX..." } },
+    { "Pogonisios", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.x.x.ggggsssX", nullptr, nullptr, "x...g...X......." } },
+    { "Fisouni", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x.x.gggssX", nullptr, nullptr, "x...g...x...X....." } },
+    { "Tik", 10, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.x.ggsX", nullptr, nullptr, nullptr } },
+    { "Serra", 7, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.sx.gX", nullptr, nullptr, nullptr } },
+    { "Omal", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x.x.gggssX", nullptr, nullptr, nullptr } },
+    { "Zonaradikos", 12, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.x.gggssX", nullptr, nullptr, nullptr } },
+    { "Baintouska", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.xXggsX", nullptr, nullptr, nullptr } },
+    { "Karagouna", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.x.x.ggggsssX", nullptr, nullptr, "x.g.x.g.X......." } },
+    { "Duyek", 8, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.ssxxgX", nullptr, "x.g.x.X." } },
+    { "Curcuna", 10, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X..s.xxggX", nullptr, "x.gx.gxx.." } },
+    { "Aksak", 9, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.xxggX", nullptr, "x.x.x.X.." } },
+    { "Sofyan", 8, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...xxgX", nullptr, nullptr } },
+    { "Maqsum", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s...s.x.x.ggsX", nullptr, "xgxgxgxgxgxgX..." } },
+    { "Baladi", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x...s.x.x.ggsX", nullptr, "xgxgxgxgxgxgX..." } },
+    { "Saidi", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s...x.x.x.ggsX", nullptr, "xgxgxgxgxgxgX..." } },
+    { "Malfuf", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X..x.xgX", nullptr, "xgxgxgX." } },
+    { "Wahda", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...m...x.x.ggsX", nullptr, "x.g.x.g.x.g.X..." } },
+    { "Ayyub", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.mxx.gX", nullptr, nullptr } },
+    { "Rachenitsa", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...x.x.gggssX", nullptr, nullptr, nullptr } },
+    { "Kopanitsa", 11, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.X..xxgX", nullptr, nullptr, nullptr } },
+    { "Lesnoto", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....x.x.ggsX", "..m.m...m.....", nullptr, nullptr } },
+    { "Cocek", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....x.X.x.ggsX", "X..s..s.X.s.....", nullptr, nullptr } },
+    { "Tango", 16, 4, { nullptr, "X...x...X.x.ggxX", nullptr, nullptr, nullptr, nullptr, nullptr, "x..xx.x.x..x....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Merengue", 8, 4, { nullptr, "X.xsggxX", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.xx....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Bachata", 16, 4, { nullptr, "ggggggggxxxxxxxX", "................", nullptr, nullptr, nullptr, nullptr, nullptr, "................", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Cha-cha-cha", 16, 4, { "ggggggggxxxxxxxX", nullptr, nullptr, nullptr, nullptr, nullptr, "................", nullptr, "................", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Baiao", 8, 4, { nullptr, "X..x.xgX", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "m.mxm...", nullptr, nullptr, nullptr, nullptr } },
+    { "Guaguanco", 16, 4, { "m.s.m.x.m.s.....", "......X.x.x.ggxX", nullptr, nullptr, nullptr, nullptr, nullptr, "x..x...x..x.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Maracatu", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "................", nullptr, nullptr, nullptr, nullptr, "ggggggggsssssssX", nullptr, nullptr, nullptr } },
+    { "Buleria", 12, 2, { nullptr, "..X..X.XxXgX", nullptr, nullptr, nullptr, nullptr, nullptr, "xxXxxXxXxX..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Solea", 12, 2, { nullptr, "x.X..X.XxXgX", nullptr, nullptr, nullptr, nullptr, nullptr, "..X..X.X.X..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Polka", 8, 4, { "........", "ggggxxxX", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Waltz", 12, 4, { "............", "ggggggxxxxxX", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Jig", 6, 3, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "XxxggX", nullptr } },
+    { "Reel", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.x.x.ggggxxxX", nullptr } },
+    { "Keherwa", 8, 2, { nullptr, "XxxxggxX", "x.ss....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Dadra", 6, 2, { nullptr, "XxxggX", "xxs...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Rupak", 7, 2, { nullptr, "...xxgX", "sssxs..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Jhaptaal", 10, 2, { nullptr, "X.xx.xxggX", "xsxxsss...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Teentaal", 16, 2, { nullptr, "XxxxXxxxXxxxggxX", "xxxxxxxxxsss....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Gutgeori", 12, 3, { nullptr, "X.....xxxggX", "x..x.sx.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+};
+static const Groove kEndings[] = {
+    { "Chasapiko", 8, 4, { "..s.....", "X...X.X.", nullptr, nullptr, ".g.g....", "X.g.x...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Chasaposerviko", 8, 4, { "..s.m...", "X...X.X.", nullptr, nullptr, "ggggg...", "X.x.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Zeibekiko", 18, 4, { "..s...s...s.......", "X...x...x...X..X..", nullptr, ".......g..........", nullptr, "X.g.X.g.X.g.X.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Tsifteteli", 16, 4, { "..s...s.....s...", "X.......x...X.X.", "....g.....g.....", nullptr, nullptr, "X.x.x.x.X.x.x...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Kalamatianos", 14, 4, { "......s...s...", "X.........X.X.", nullptr, nullptr, ".g.g.g.g.g....", "X.g.g.X.g.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Syrtos", 16, 4, { "......s.....s...", "X.......x...X.X.", nullptr, "...g.......g....", nullptr, "X.g.g.X.X.g.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Karsilamas", 18, 4, { "....s...s.........", "X...........X..X..", "..g...g...g.......", nullptr, nullptr, "X.g.X.g.X.g.X.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Tsamiko", 12, 4, { "......s.....", "X.....X..X..", nullptr, "............", nullptr, "X.g.g.x.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Ballos", 8, 4, { "...s....", "X...X.X.", nullptr, nullptr, ".g.g....", "X.x.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Kamilierikos", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.m.s.m.x.m.X..X..", nullptr, "X.g.X.g.X.g.X....." } },
+    { "Antikrystos", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.......s...X..X..", nullptr, "x.g.x.g.x.g.x....." } },
+    { "Aptaliko", 18, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.m.s.mmx.m.X..X..", nullptr, "x...x...x...x....." } },
+    { "Syrtos Chaniotikos", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...X.X.", "X.gxx..." } },
+    { "Pentozali", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.X.X.", "xgxgx..." } },
+    { "Maleviziotis", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X..xX.X.", "x.gxx..." } },
+    { "Sousta", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X..xX.X.", "X.g.x..." } },
+    { "Siganos", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...X.X.", "x.g.x..." } },
+    { "Ikariotikos", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.X.X.", nullptr, "xgxgx..." } },
+    { "Pogonisios", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....s.X...X...", nullptr, nullptr, "x...g...x......." } },
+    { "Fisouni", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x...X..X..", nullptr, nullptr, "x...g...x...g....." } },
+    { "Tik", 10, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.s.X.X.", nullptr, nullptr, nullptr } },
+    { "Serra", 7, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.sx.X.", nullptr, nullptr, nullptr } },
+    { "Omal", 18, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x...X..X..", nullptr, nullptr, nullptr } },
+    { "Zonaradikos", 12, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.s.X..X..", nullptr, nullptr, nullptr } },
+    { "Baintouska", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.sXX.X.", nullptr, nullptr, nullptr } },
+    { "Karagouna", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s.s.X...X...", nullptr, nullptr, "x.g.x.g.x......." } },
+    { "Duyek", 8, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.ss.xX.", nullptr, "x.g.x.g." } },
+    { "Curcuna", 10, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X..s.x.X..", nullptr, "x.gx.gx..." } },
+    { "Aksak", 9, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.xxX..", nullptr, "x.x.x.x.." } },
+    { "Sofyan", 8, 2, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s.X.", nullptr, nullptr } },
+    { "Maqsum", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s...s.x...X.X.", nullptr, "xgxgxgxgxgxgx..." } },
+    { "Baladi", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x...s.x...X.X.", nullptr, "xgxgxgxgxgxgx..." } },
+    { "Saidi", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s...x.x...X.X.", nullptr, "xgxgxgxgxgxgx..." } },
+    { "Malfuf", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X..s..X.", nullptr, "xgxgxgx." } },
+    { "Wahda", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...m...s...X.X.", nullptr, "x.g.x.g.x.g.x..." } },
+    { "Ayyub", 8, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.mxs.X.", nullptr, nullptr } },
+    { "Rachenitsa", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...X..X..", nullptr, nullptr, nullptr } },
+    { "Kopanitsa", 11, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.s.X..sxX.", nullptr, nullptr, nullptr } },
+    { "Lesnoto", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....s...X.X.", "..m.m...m.....", nullptr, nullptr } },
+    { "Cocek", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.......X...X.X.", "X..s..s.X.s.s...", nullptr, nullptr } },
+    { "Tango", 16, 4, { nullptr, "X...x...X...X.X.", nullptr, nullptr, nullptr, nullptr, nullptr, "x..xx.x.x..xx...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Merengue", 8, 4, { nullptr, "X..sX.X.", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.xxX...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Bachata", 16, 4, { nullptr, "X.......X.......", "X...............", nullptr, nullptr, nullptr, nullptr, nullptr, "x...............", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Cha-cha-cha", 16, 4, { "X.......X.......", nullptr, nullptr, nullptr, nullptr, nullptr, "X...............", nullptr, "l...............", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Baiao", 8, 4, { nullptr, "X..x..X.", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "m.mxm.m.", nullptr, nullptr, nullptr, nullptr } },
+    { "Guaguanco", 16, 4, { "m.s.m.x.m.s.....", "......X.....X.X.", nullptr, nullptr, nullptr, nullptr, nullptr, "x..x...x..x.x...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Maracatu", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "x...............", nullptr, nullptr, nullptr, nullptr, "X.......X.......", nullptr, nullptr, nullptr } },
+    { "Buleria", 12, 2, { nullptr, "..X..X.X.XX.", nullptr, nullptr, nullptr, nullptr, nullptr, "xxXxxXxXxXx.", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Solea", 12, 2, { nullptr, "x.X..X.X.XX.", nullptr, nullptr, nullptr, nullptr, nullptr, "..X..X.X.X..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Polka", 8, 4, { "........", "X...X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Waltz", 12, 4, { "............", "X.....X.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Jig", 6, 3, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.xX..", nullptr } },
+    { "Reel", 16, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.x.x.x.X...X...", nullptr } },
+    { "Keherwa", 8, 2, { nullptr, "Xx..X.X.", "x.sss...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Dadra", 6, 2, { nullptr, "Xx.X..", "xxsx..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Rupak", 7, 2, { nullptr, "...x.X.", "sssxsx.", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Jhaptaal", 10, 2, { nullptr, "X.xx...X..", "xsxxsssx..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Teentaal", 16, 2, { nullptr, "XxxxXxxxX...X.X.", "xxxxxxxxxssss...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Gutgeori", 12, 3, { nullptr, "X.....x..X..", "x..x.sx..s..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+};
+static_assert(sizeof(kFills) / sizeof(kFills[0]) == kNumWorld, "fills");
+static_assert(sizeof(kEndings) / sizeof(kEndings[0]) == kNumWorld, "endings");
+
 // World Groove's options (slider53) and the interface's short names
 static const char* const kWorldOptions[] = { "Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Kamilierikos", "Antikrystos", "Aptaliko", "Syrtos Chaniotikos", "Pentozali", "Maleviziotis", "Sousta", "Siganos", "Ikariotikos", "Pogonisios", "Fisouni", "Tik", "Serra", "Omal", "Zonaradikos", "Baintouska", "Karagouna", "Duyek", "Curcuna", "Aksak", "Sofyan", "Maqsum", "Baladi", "Saidi", "Malfuf", "Wahda", "Ayyub", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Guaguanco", "Maracatu", "Buleria", "Solea", "Polka", "Waltz", "Jig", "Reel", "Keherwa", "Dadra", "Rupak", "Jhaptaal", "Teentaal", "Gutgeori" };
 static const char* const kWorldShort[] = { "OFF", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "JIG", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL", "GUTGEORI" };
@@ -103,10 +229,11 @@ inline int stepCode(char c)
     return c == 'x' ? 1 : c == 'X' ? 2 : c == 'g' ? 3 : c == 'm' ? 4 : c == 's' ? 5 : c == 'l' ? 6 : 0;
 }
 
-// groove k (1..kNumGrooves) as the JSFX holds it: track t, step i at [t * 32 + i]
-inline void grooveSteps(int k, double* out)
+// groove k (1..kNumGrooves) as the JSFX holds it: track t, step i at [t * 32 + i]; kind 1 its
+// fill, 2 its ending (World Groove only, k > 8)
+inline void grooveSteps(int k, double* out, int kind = 0)
 {
-    const Groove& g = kGrooves[k - 1];
+    const Groove& g = kind == 1 ? kFills[k - 9] : kind == 2 ? kEndings[k - 9] : kGrooves[k - 1];
     for (int i = 0; i < kTracks * kMaxSteps; ++i)
         out[i] = 0;
     for (int t = 0; t < kTracks; ++t)

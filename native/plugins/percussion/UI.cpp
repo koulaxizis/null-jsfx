@@ -6,7 +6,7 @@
  * As percussion_gfx.jsfx: the groove's steps in the display with the voices' names and keys
  * (a click on a name selects the voice and plays it), a tab per voice with its four knobs next
  * to the room's two (a folk drum: level, tune and its keys), and the groove's row (with World
- * Groove, 4.5).
+ * Groove 4.5; Fill Every and Variation after 4.5).
  */
 
 #include "NullUI.hpp"
@@ -25,7 +25,7 @@ static const char* const kKeys[] = { "D#4", "E4", "C4", "C#4", "A#4", "F#3", "G#
 // per hand-percussion voice: Level, Tune, Decay, Pan on the voice's tab; per folk drum: Level,
 // Tune and Folk Drum Keys; then Room and Size; the groove's row
 static constexpr int kHand = 11;
-static constexpr uint32_t kNumControls = kHand * 4 + (nullperc::kTracks - kHand) * 3 + 2 + 7;
+static constexpr uint32_t kNumControls = kHand * 4 + (nullperc::kTracks - kHand) * 3 + 2 + 9;
 
 static const NullKnobsUI::Control* controls()
 {
@@ -55,6 +55,8 @@ static const NullKnobsUI::Control* controls()
     c[n++] = { 3, NullKnobsUI::kKnob, "ACCENT", 1, -1, false };
     c[n++] = { 4, NullKnobsUI::kKnob, "HUMANIZE", 1, -1, false };
     c[n++] = { 7, NullKnobsUI::kKnob, "VOLUME", 1, -1, false };
+    c[n++] = { 62, NullKnobsUI::kSelect, "FILL EVERY", 1, -1, false };
+    c[n++] = { 63, NullKnobsUI::kKnob, "VARIATION", 1, -1, false };
     return c;
 }
 
@@ -68,6 +70,7 @@ static const SliderInfo* uiSliders()
     s[1].options = nullperc::kGroovePlayShort;
     s[52].options = nullperc::kWorldShort;
     s[61].options = nullperc::kOffOnShort;
+    s[62].options = nullperc::kFillEveryShort;
     return s;
 }
 

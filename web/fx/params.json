@@ -1664,7 +1664,9 @@
    {"slider":59,"name":"Bendir Tune","label":"Bendir Tune (st)","symbol":"bendir_tune","param":58,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
    {"slider":60,"name":"Defi Level","label":"Defi Level (dB)","symbol":"defi_level","param":59,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
    {"slider":61,"name":"Defi Tune","label":"Defi Tune (st)","symbol":"defi_tune","param":60,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
-   {"slider":62,"name":"Folk Drum Keys","label":"Folk Drum Keys","symbol":"folk_drum_keys","param":61,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
+   {"slider":62,"name":"Folk Drum Keys","label":"Folk Drum Keys","symbol":"folk_drum_keys","param":61,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":63,"name":"Fill Every","label":"Fill Every","symbol":"fill_every","param":62,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","2","4","8"]},
+   {"slider":64,"name":"Variation","label":"Variation (%)","symbol":"variation","param":63,"unit":"%","min":0,"max":100,"def":0,"step":1}
   ]},
   "phase_align": {"name":"Phase Align","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Phase Align","path":"null_jsfx/phase_align.jsfx","gfx":"null_jsfx/gfx/phase_align_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.phase_align","reaper":"CLAP: Phase Align (NULL JSFX)"},"vst3":{"file":"null_jsfx_phase_align.vst3","reaper":"VST3: Phase Align (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/phase_align","states":[], "sliders": [
    {"slider":1,"name":"Source","label":"Source","symbol":"source","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Right to Left","Track to Sidechain"]},

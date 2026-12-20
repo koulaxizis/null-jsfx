@@ -2120,7 +2120,9 @@
     {"symbol": "bendir_tune", "name": "Bendir Tune", "min": -12, "max": 12, "def": 0},
     {"symbol": "defi_level", "name": "Defi Level", "min": -40, "max": 6, "def": 0},
     {"symbol": "defi_tune", "name": "Defi Tune", "min": -12, "max": 12, "def": 0},
-    {"symbol": "folk_drum_keys", "name": "Folk Drum Keys", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]}
+    {"symbol": "folk_drum_keys", "name": "Folk Drum Keys", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "fill_every", "name": "Fill Every", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Off", "2", "4", "8"]},
+    {"symbol": "variation", "name": "Variation", "min": 0, "max": 100, "def": 0, "int": true}
    ]
   },
   "phase_align": {
