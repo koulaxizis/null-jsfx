@@ -6,9 +6,10 @@
 --
 --   1. The audio items of the selected track inside the time selection (else the selected items
 --      of the track, else all its items) are copied to a temporary track and cut to the range.
---   2. NULL Pitch to MIDI (the plain JSFX, else the GFX, the CLAP or the VST3, at its default
---      settings: one note at a time, no pitch bend) runs over them through REAPER's own
---      "Item: Apply track/take FX to items as new take (MIDI output)".
+--   2. NULL Pitch to MIDI (the plain JSFX, else the GFX, the CLAP or the VST3, the first that
+--      really loads, at its default settings: one note at a time, no pitch bend) runs over them through REAPER's own
+--      "Item: Apply track/take FX to items (MIDI output)" (REAPER 7.86; older versions call it
+--      "... as new take (MIDI output)"). The MIDI it makes is read from each copy's active take.
 --   3. The notes are cleaned up: moved earlier by the time Pitch to MIDI needs to be sure of a
 --      note (its Stability plus half its analysis window, about 70 ms), notes shorter than
 --      80 ms dropped, and notes of the same pitch less than 50 ms apart joined.
@@ -21,7 +22,12 @@
 local r = reaper
 local TARGETS = "Tuning targets (MIDI)"
 local TITLE = "NULL: Transcribe vocal to target notes"
-local APPLY_NAME = "Apply track/take FX to items as new take (MIDI output)"
+local APPLY_NAME = "Apply track/take FX to items (MIDI output)"
+-- the names REAPER has given command 40436, with or without the "Item: " section prefix
+local APPLY_NAMES = {
+  "Apply track/take FX to items (MIDI output)",              -- REAPER 7.86
+  "Apply track/take FX to items as new take (MIDI output)",  -- older versions
+}
 local DETECT = 0.07    -- seconds Pitch to MIDI is late at its defaults (Stability 40 ms + window)
 local SHORTEST = 0.08  -- notes shorter than this are dropped
 local JOIN = 0.05      -- same-pitch notes closer than this are joined
@@ -60,11 +66,17 @@ function M.clean(notes, a, b)
   return keep
 end
 
--- REAPER's "Apply track/take FX to items as new take (MIDI output)" command, found by its name
+-- REAPER's "Apply track/take FX to items (MIDI output)" command, found by its exact name
+-- (either name of APPLY_NAMES, so the mono, stereo and multichannel variants never match)
 function M.apply_command()
   local function is(cmd)
     local t = r.kbd_getTextFromCmd(cmd, 0)
-    return t and t:find(APPLY_NAME, 1, true) ~= nil
+    if not t then return false end
+    t = t:gsub("^Item: ", "")
+    for _, name in ipairs(APPLY_NAMES) do
+      if t == name then return true end
+    end
+    return false
   end
   if is(40436) then return 40436 end
   for cmd = 40000, 42999 do
@@ -138,9 +150,20 @@ local function copy_to(it, t, a, b)
   return new
 end
 
+-- REAPER adds Bypass, Wet and Delta to every FX's parameters; they say nothing of the plugin
+local HOST_PARAMS = { Bypass = true, Wet = true, Delta = true }
+
+-- the first form of INSERT that REAPER really loads (a name it knows but loads nothing for,
+-- with no parameter of its own, is removed again and the next one tried)
 local function add_pitch_to_midi(t)
   for _, name in ipairs(INSERT) do
-    if r.TrackFX_AddByName(t, name, false, -1000) >= 0 then return true end
+    if r.TrackFX_AddByName(t, name, false, -1000) >= 0 then
+      for p = 0, r.TrackFX_GetNumParams(t, 0) - 1 do
+        local _, n = r.TrackFX_GetParamName(t, 0, p, "")
+        if not HOST_PARAMS[n] then return true end
+      end
+      r.TrackFX_Delete(t, 0)
+    end
   end
   return false
 end

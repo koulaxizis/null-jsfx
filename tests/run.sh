@@ -30,6 +30,10 @@
 #  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
 #                           and velocities, the GFX JSFX and the native DSP, an older project
 #                           (when no plugins are given, or riff is)
+#  13. tests/gfx_memory_test - (2026-12-20) every GFX JSFX given with its @gfx code run every block, as
+#                           REAPER does with the window open: the sound and MIDI stay the same (0), and
+#                           the display writes no memory the plain JSFX uses (tests/gfx_shared.txt
+#                           lists the buffers the audio fills for the display alone)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
@@ -137,6 +141,10 @@ if [ $rf_new -eq 1 ]; then
     "$here/riff_edit_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/riff_edit_test"
 fi
 
+if [ ! -x "$build/gfx_memory_test" ] || [ "$here/gfx_memory_test.cpp" -nt "$build/gfx_memory_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/gfx_memory_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/gfx_memory_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/gfx_memory_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 chains=0
@@ -181,6 +189,13 @@ rf=$chains
 for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done
 if [ $rf -eq 1 ]; then
   "$build/riff_edit_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+fi
+# the GFX JSFX given with their display code running (the window open), twelve per process; not
+# again in a run at other sample rates (it runs at 48 kHz)
+gfx=()
+for f in "$@"; do case "$f" in */gfx/*_gfx.jsfx) gfx+=("$f") ;; esac; done
+if [ ${#gfx[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ]; then
+  printf '%s\n' "${gfx[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/gfx_memory_test" --shared "$here/gfx_shared.txt" | grep -v '^ok ' || status=1
 fi
 # the presets of the plain JSFX given (the GFX versions carry the same ones), ten plugins per process;
 # not again in a run at other sample rates (NULL_TEST_RATES), which tests the same presets at 48 kHz
