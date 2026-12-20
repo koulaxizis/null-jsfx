@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"violin","name":"Violin","desc":"NULL Violin GFX","category":"Instruments","tags":"instrument violin fiddle bowed string solo physical model waveguide bow mono synth midi folk klezmer epirus gui","sliders":[{"i":1,"name":"Bow Source","def":0,"min":0,"max":4,"inc":1,"enums":["Velocity","Mod Wheel","Breath CC 2","Aftertouch","Expression CC 11"],"hidden":true},{"i":2,"name":"Bow Speed (%)","def":85,"min":0,"max":100,"inc":1,"hidden":true},{"i":3,"name":"Bow Pressure (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":4,"name":"Bow Position (%)","def":13,"min":8,"max":40,"inc":1,"hidden":true},{"i":5,"name":"Body (%)","def":60,"min":0,"max":100,"inc":1,"hidden":true},{"i":6,"name":"Tone (%)","def":85,"min":0,"max":100,"inc":1,"hidden":true},{"i":7,"name":"Vibrato (%)","def":35,"min":0,"max":100,"inc":1,"hidden":true},{"i":8,"name":"Vibrato Rate (Hz)","def":5.5,"min":3,"max":8,"inc":0.1,"hidden":true},{"i":9,"name":"Vibrato Delay (ms)","def":300,"min":0,"max":2000,"inc":1,"hidden":true},{"i":10,"name":"Attack (ms)","def":60,"min":1,"max":1000,"inc":1,"shape":"log","hidden":true},{"i":11,"name":"Release (ms)","def":150,"min":5,"max":2000,"inc":1,"shape":"log","hidden":true},{"i":12,"name":"Glide (ms)","def":30,"min":0,"max":500,"inc":1,"hidden":true},{"i":13,"name":"Volume (dB)","def":0,"min":-24,"max":12,"inc":0.1,"hidden":true},{"i":14,"name":"Tuning","def":0,"min":0,"max":18,"inc":1,"enums":["Equal","Dromos Soft 2nd","Makam Rast","Makam Ussak","Makam Huseyni","Makam Hicaz","Maqam Rast","Maqam Bayati","Maqam Sikah","Dastgah Shur","Dastgah Segah","User 1","User 2","User 3","User 4","User 5","User 6","User 7","User 8"],"hidden":true},{"i":15,"name":"Tuning Root","def":0,"min":0,"max":11,"inc":1,"enums":["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],"hidden":true},{"i":16,"name":"MPE","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":17,"name":"MPE Bend Range (st)","def":48,"min":0,"max":96,"inc":1,"hidden":true},{"i":18,"name":"Bend Range (st)","def":2,"min":0,"max":24,"inc":1,"hidden":true},{"i":19,"name":"Glide Source","def":0,"min":0,"max":2,"inc":1,"enums":["Fixed","Velocity","CC 5"],"hidden":true},{"i":20,"name":"Ornament","def":0,"min":0,"max":7,"inc":1,"enums":["Off","Grace Above","Grace Below","Mordent","Trill","Turn","Kick","Fall"],"hidden":true},{"i":21,"name":"Ornament Keys","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":22,"name":"Ornament Step","def":1,"min":0,"max":2,"inc":1,"enums":["Semitone","Tone","Minor Third"],"hidden":true},{"i":23,"name":"Ornament Speed (ms)","def":60,"min":20,"max":150,"inc":1,"hidden":true}],"inPins":[],"outPins":["Left","Right"],"gfx":{"w":560,"h":502},"usesRand":true,"usesFile":true,"usesMidi":true};
-FX.strings = ["Noto Sans","","null_jsfx_tuning/user-%02d.txt","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","VIOLIN","INSTRUMENTS","BOW","VIBRATO, 2 S","NOTE %s%d","C","C#","D","D#","E","F","F#","G","G#","A#","NOTE -","VIOLIN  G3-E7","C%d","SOURCE","VELOCITY|MOD WHEEL|BREATH CC|AFTERTOUCH|EXPRESSION","%d%%","SPEED","PRESSURE","POSITION","BODY","TONE","%+.1f dB","VOLUME","MPE","OFF|ON","VIBRATO","%.1f Hz","RATE","%d ms","DELAY","%.2f s","ATTACK","RELEASE","GLIDE","TUNING","EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|DAS SHUR|DAS SEGAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8","ROOT","C|C#|D|D#|E|F|F#|G|G#|A|A#|B","%d st","MPE BEND","BEND","GLIDE BY","FIXED|VELOCITY|CC 5","ORNAMENT","OFF|GRACE UP|GRACE DOWN|MORDENT|TRILL|TURN|KICK|FALL","ORN KEYS","STEP","SEMITONE|TONE|MIN 3RD","What drives the bow: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression","How fast the bow moves at the source's full value: the loudness of the note","How hard the bow presses: light (0%) speaks soft and airy, heavy (100%) holds the string firmly and sounds","Where the bow touches the string, from the bridge: low values (near the bridge) are bright and need more","How much of the violin's body you hear: three resonances (the air near 275 Hz, the wood near 460 Hz, the","A low-pass on the output, from muffled to fully open","Depth of the left hand's vibrato (100% is +-0.4 semitone)","Speed of the vibrato","How long after a new note the vibrato begins to fade in","How quickly the bow comes in at a key","How quickly the bow stops after the last key is let go","Time to slide to a key played while another is held","Output level","retunes the twelve keys by a table of cents: Equal, Dromos Soft 2nd (the second a little high, as Usak and","the key the tuning table starts on (C to B), so the same tuning can be played from any tonic","On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note)","how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)","How far the pitch bend goes without MPE (2 semitones","What sets the slide to a key played over another: Fixed (Glide), Velocity (a soft key slides slowly, up to","An ornament on every key played: Grace Above or Below (a short note a step away, then the note), Mordent","On: the keys C1 to F#1 choose Grace Above, Grace Below, Mordent, Trill, Turn, Kick or Fall for the keys","how far the ornament notes are: a semitone, a tone or a minor third","the length of a grace note and of each trill note (20 to 150 ms); a Fall takes twice as long","Default","Solo Violin","Epirus Violin","Kompania Violin","Klezmer Fiddle","Folk Fiddle","Sul Tasto","Near the Bridge","Slow Bow","Romantic Legato","Dark Viola Tone","Mod Wheel Bow","Breath Bow","Aftertouch Bow","Expression Bow","MPE Violin","Trill Fiddle","CUSTOM"];
+FX.strings = ["Noto Sans","","null_jsfx_tuning/user-%02d.txt","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","VIOLIN","INSTRUMENTS","BOW","VIBRATO, 2 S","NOTE %s%d","C","C#","D","D#","E","F","F#","G","G#","A#","NOTE -","VIOLIN  G3-E7","C%d","SOURCE","VELOCITY|MOD WHEEL|BREATH CC|AFTERTOUCH|EXPRESSION","%d%%","SPEED","PRESSURE","POSITION","BODY","TONE","%+.1f dB","VOLUME","MPE","OFF|ON","VIBRATO","%.1f Hz","RATE","%d ms","DELAY","%.2f s","ATTACK","RELEASE","GLIDE","TUNING","EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|DAS SHUR|DAS SEGAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8","ROOT","C|C#|D|D#|E|F|F#|G|G#|A|A#|B","%d st","MPE BEND","BEND","GLIDE BY","FIXED|VELOCITY|CC 5","ORNAMENT","OFF|GRACE UP|GRACE DOWN|MORDENT|TRILL|TURN|KICK|FALL","ORN KEYS","STEP","SEMITONE|TONE|MIN 3RD","ORN SPEED","What drives the bow: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression","How fast the bow moves at the source's full value: the loudness of the note","How hard the bow presses: light (0%) speaks soft and airy, heavy (100%) holds the string firmly and sounds","Where the bow touches the string, from the bridge: low values (near the bridge) are bright and need more","How much of the violin's body you hear: three resonances (the air near 275 Hz, the wood near 460 Hz, the","A low-pass on the output, from muffled to fully open","Depth of the left hand's vibrato (100% is +-0.4 semitone)","Speed of the vibrato","How long after a new note the vibrato begins to fade in","How quickly the bow comes in at a key","How quickly the bow stops after the last key is let go","Time to slide to a key played while another is held","Output level","retunes the twelve keys by a table of cents: Equal, Dromos Soft 2nd (the second a little high, as Usak and","the key the tuning table starts on (C to B), so the same tuning can be played from any tonic","On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note)","how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)","How far the pitch bend goes without MPE (2 semitones","What sets the slide to a key played over another: Fixed (Glide), Velocity (a soft key slides slowly, up to","An ornament on every key played: Grace Above or Below (a short note a step away, then the note), Mordent","On: the keys C1 to F#1 choose Grace Above, Grace Below, Mordent, Trill, Turn, Kick or Fall for the keys","how far the ornament notes are: a semitone, a tone or a minor third","the length of a grace note and of each trill note (20 to 150 ms); a Fall takes twice as long","Default","Solo Violin","Epirus Violin","Kompania Violin","Klezmer Fiddle","Folk Fiddle","Sul Tasto","Near the Bridge","Slow Bow","Romantic Legato","Dark Viola Tone","Mod Wheel Bow","Breath Bow","Aftertouch Bow","Expression Bow","MPE Violin","Trill Fiddle","CUSTOM"];
 FX.live = ["bendv","br","env","ncur","ok_k"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","gfx_ext_retina","ext_noinit","ext_tail_size","mq","kh","kc","chb","chp","rpm","rpl","srate","dl","da","db","tpi","held","korder","sus","gate","ncur","ntgt","vel","ctrl_v","lev","env","br","bendv","at","cc11","cc2","cc1","cc5","kgn","ok_k","o_kind","ot","oo","otg","odip","o_fall","o_dn","o_up","w_ch","cur_ch","mpe_was","rp_r","mst_r","tn","vph","wb","wa","tone_y","sf","bo2","bo1","r3b","r3a","r2b","r2a","r1b","r1a","n_lo","n_hi","wh","wd_hp","__l2.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","tun_r","tc0","tc1","tc2","tc3","tc4","tc5","tc6","tc7","tc8","tc9","tc10","tc11","__l9.h","__l9.st","__l9.cnt","__l9.j","__l9.ok","__l9.v","__l9.w","__l10.i","__l10.n","__l10.c","__l10.sg","__l10.d","__l10.fi","__l10.fk","tun_x","tun_dot","tun_den","tun_u1","tun_u2","tun_u3","tun_u4","tun_u5","tun_u6","tun_u7","tun_u8","tun_u9","tun_u10","tun_u11","slider14","slider15","slider16","mpe","mpe_sm","slider17","mpe_r","slider1","bow_src","slider2","amt","slider3","slope","slider4","beta","slider5","body","slider6","tone_a","slider7","vib","slider8","vrate","slider9","vdel","vfade","slider10","ka","slider11","kr","slider12","kg","slider13","vol","slider18","bend_r","slider19","glide_src","gl_ms","slider20","orn","slider21","okeys","slider22","o_st","slider23","o_t","koo","kof","ksm","sf_p","__l11.w","__l11.al","rs_b","rs_a1","rs_a2","r1_b","r1_a1","r1_a2","r2_b","r2_a1","r2_a2","r3_b","r3_a1","r3_a2","mq_n","m_ofs","m_1","m_2","m_3","mq_i","si","__l12.t","__l13.nb","__l15.p","__l17.i","__l17.best","__l17.bo","ctrl_t","y","vb","np","f","w","d","bv","db_","__l20.p","__l20.i","__l20.f","__l20.j","bo","brf","nrf","dv","bt","nv","bx","r1","r2","r3","spl1","spl0","__l21.h","__l21.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l25.px","__l25.py","__l25.sz","__l25.k","__l25.n","__l25.th","__l25.i","__l29.w","__l29.h","gfx_texth","__l30.n","__l30.i","__l30.w","__l30.cw","__l30.chh","__l30.tr","gfx_x","gfx_y","__l31.r","__l32.hover","mouse_x","mouse_y","__l33.cx","__l34.y0","__l34.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","__l38.i","__l38.xx","__l38.yy","wd_j","wd_x","wd_y","ng_lx_","ng_ly_","wd_t","wd_v","wd_on","wd_n","wd_pc","wd_ww","wd_bw","wd_bh","wd_i","wd_nn","wd_in","ng_cellx","__l44.cx","__l44.ry","__l44.n","__l44.i","__l44.p","__l44.q","__l44.cur","__l44.pw","__l44.hover","__l44.nv","__l44.tw","__l44.th","ng_drag","__l46.changed","__l48.i","__l49.cx","__l49.ry","__l49.v","__l49.hover","__l49.nv","ng_drag_val","__l50.kx","__l50.ky","__l50.kr","__l50.tr","__l50.amax","__l50.ang","__l50.a0","__l50.hover","__l50.i","__l50.n","__l50.px1","__l50.py1","__l50.px2","__l50.py2","__l50.k","__l50.dx","__l50.dy","__l51.k","__l51.n","__l52.sens","__l52.nv","__l52.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l53.cx","__l53.ry","__l53.lr","__l53.t","__l53.tcur","__l53.nt","__l53.hover","__l55.i","__l57.w","__l57.h","__l58.s","__l60.ch","__l61.i","__l61.m","__l62.i","__l63.i","__l65.i","__l65.j","__l65.v","__l67.k","__l67.j","__l67.lo","__l67.hi","__l67.st","__l67.lg","__l67.t","__l67.v","__l69.m","__l71.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l72.x","__l72.y","__l72.hover","__l73.s","samplesblock","num_ch","tempo","play_state","play_position","beat_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -1160,7 +1160,7 @@ t180 = f73_ng_pre_menu_end();
 } else {
 t180 = 0;
 }
-return S.cpy(90009, (R.t(((V[14] >= 0) ? 1 : 0)) ? f72_ng_preset_name(V[14]) : 10103));
+return S.cpy(90009, (R.t(((V[14] >= 0) ? 1 : 0)) ? f72_ng_preset_name(V[14]) : 10104));
 }
 function f55_ng_hint(p0_str) {
 var t137;
@@ -1181,29 +1181,29 @@ return G.drawstr(p0_str);
 }
 function f57_ng_hint_text(p0_i) {
 (V[380] = 10001);
-(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[380] = 10063) : 0);
-(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[380] = 10064) : 0);
-(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[380] = 10065) : 0);
-(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[380] = 10066) : 0);
-(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[380] = 10067) : 0);
-(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[380] = 10068) : 0);
-(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[380] = 10069) : 0);
-(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[380] = 10070) : 0);
-(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[380] = 10071) : 0);
-(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[380] = 10072) : 0);
-(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[380] = 10073) : 0);
-(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[380] = 10074) : 0);
-(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[380] = 10075) : 0);
-(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[380] = 10076) : 0);
-(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[380] = 10077) : 0);
-(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[380] = 10078) : 0);
-(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[380] = 10079) : 0);
-(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[380] = 10080) : 0);
-(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[380] = 10081) : 0);
-(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[380] = 10082) : 0);
-(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[380] = 10083) : 0);
-(R.t((R.eq(p0_i, 22) ? 1 : 0)) ? (V[380] = 10084) : 0);
-(R.t((R.eq(p0_i, 23) ? 1 : 0)) ? (V[380] = 10085) : 0);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[380] = 10064) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[380] = 10065) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[380] = 10066) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[380] = 10067) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[380] = 10068) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[380] = 10069) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[380] = 10070) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[380] = 10071) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[380] = 10072) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[380] = 10073) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[380] = 10074) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[380] = 10075) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[380] = 10076) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[380] = 10077) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[380] = 10078) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[380] = 10079) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[380] = 10080) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[380] = 10081) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[380] = 10082) : 0);
+(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[380] = 10083) : 0);
+(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[380] = 10084) : 0);
+(R.t((R.eq(p0_i, 22) ? 1 : 0)) ? (V[380] = 10085) : 0);
+(R.t((R.eq(p0_i, 23) ? 1 : 0)) ? (V[380] = 10086) : 0);
 return V[380];
 }
 function f58_ng_preset_load(p0_p) {
@@ -1901,23 +1901,23 @@ return (R.t((R.t((R.t(V[404]) && R.t(V[261]) ? 1 : 0)) && R.t(V[260]) ? 1 : 0)) 
 }
 function f72_ng_preset_name(p0_p) {
 (V[405] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[405] = 10086) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[405] = 10087) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[405] = 10088) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[405] = 10089) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[405] = 10090) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[405] = 10091) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[405] = 10092) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[405] = 10093) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[405] = 10094) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[405] = 10095) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[405] = 10096) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[405] = 10097) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[405] = 10098) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[405] = 10099) : 0);
-(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[405] = 10100) : 0);
-(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[405] = 10101) : 0);
-(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[405] = 10102) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[405] = 10087) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[405] = 10088) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[405] = 10089) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[405] = 10090) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[405] = 10091) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[405] = 10092) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[405] = 10093) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[405] = 10094) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[405] = 10095) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[405] = 10096) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[405] = 10097) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[405] = 10098) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[405] = 10099) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[405] = 10100) : 0);
+(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[405] = 10101) : 0);
+(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[405] = 10102) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[405] = 10103) : 0);
 return V[405];
 }
 function f73_ng_pre_menu_end() {
@@ -2326,7 +2326,7 @@ S.sprintf(90026, 10053, V[172]);
 (R.t(f43_ng_select_ctl(21, 10060, 10039, 0)) ? f6_update() : 0);
 (R.t(f43_ng_select_ctl(22, 10061, 10062, 0)) ? f6_update() : 0);
 S.sprintf(90027, 10043, V[183]);
-(R.t(f48_ng_knob_ctl(23, 10031, 90027, 20, 150, 60, 1, 0)) ? f6_update() : 0);
+(R.t(f48_ng_knob_ctl(23, 10063, 90027, 20, 150, 60, 1, 0)) ? f6_update() : 0);
 f53_ng_end();
 f54_ng_presets();
 },
