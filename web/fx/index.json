@@ -2454,6 +2454,20 @@
    "bytes": 286247
   },
   {
+   "id": "violin",
+   "name": "Violin",
+   "category": "Instruments",
+   "tags": "instrument violin fiddle bowed string solo physical model waveguide bow mono synth midi folk klezmer epirus gui",
+   "gfx": [
+    560,
+    502
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 23,
+   "bytes": 113329
+  },
+  {
    "id": "wind",
    "name": "Wind",
    "category": "Instruments",

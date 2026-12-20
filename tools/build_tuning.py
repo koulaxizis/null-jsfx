@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools/tuning.json"
 JSFX = ROOT / "DATA/Effects/null_jsfx"
 HEADER = ROOT / "native/common/NullTuning.hpp"
-PLUGINS = ["synth", "fm", "keys", "pluck", "bass", "organ", "string_ensemble", "wind", "choir",
+PLUGINS = ["synth", "fm", "keys", "pluck", "bass", "organ", "string_ensemble", "wind", "violin", "choir",
            "modal_piano", "mallets", "music_box", "sample_keys", "sampler"]
 USERS = 8
 BEGIN = "// BEGIN tuning (tools/build_tuning.py, do not edit)"

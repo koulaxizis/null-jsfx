@@ -3495,6 +3495,35 @@
     {"symbol": "mono", "name": "Mono", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]}
    ]
   },
+  "violin": {
+   "clap": "tech.nulljsfx.violin", "name": "Violin",
+   "states": [],
+   "params": [
+    {"symbol": "bow_source", "name": "Bow Source", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Velocity", "Mod Wheel", "Breath CC 2", "Aftertouch", "Expression CC 11"]},
+    {"symbol": "bow_speed", "name": "Bow Speed", "min": 0, "max": 100, "def": 85, "int": true},
+    {"symbol": "bow_pressure", "name": "Bow Pressure", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "bow_position", "name": "Bow Position", "min": 8, "max": 40, "def": 13, "int": true},
+    {"symbol": "body", "name": "Body", "min": 0, "max": 100, "def": 60, "int": true},
+    {"symbol": "tone", "name": "Tone", "min": 0, "max": 100, "def": 85, "int": true},
+    {"symbol": "vibrato", "name": "Vibrato", "min": 0, "max": 100, "def": 35, "int": true},
+    {"symbol": "vibrato_rate", "name": "Vibrato Rate", "min": 3, "max": 8, "def": 5.5},
+    {"symbol": "vibrato_delay", "name": "Vibrato Delay", "min": 0, "max": 2000, "def": 300, "int": true},
+    {"symbol": "attack", "name": "Attack", "min": 1, "max": 1000, "def": 60, "int": true},
+    {"symbol": "release", "name": "Release", "min": 5, "max": 2000, "def": 150, "int": true},
+    {"symbol": "glide", "name": "Glide", "min": 0, "max": 500, "def": 30, "int": true},
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 18, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah", "Dastgah Shur", "Dastgah Segah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8"]},
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]},
+    {"symbol": "mpe", "name": "MPE", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "mpe_bend_range", "name": "MPE Bend Range", "min": 0, "max": 96, "def": 48, "int": true},
+    {"symbol": "bend_range", "name": "Bend Range", "min": 0, "max": 24, "def": 2, "int": true},
+    {"symbol": "glide_source", "name": "Glide Source", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Fixed", "Velocity", "CC 5"]},
+    {"symbol": "ornament", "name": "Ornament", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Off", "Grace Above", "Grace Below", "Mordent", "Trill", "Turn", "Kick", "Fall"]},
+    {"symbol": "ornament_keys", "name": "Ornament Keys", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "ornament_step", "name": "Ornament Step", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["Semitone", "Tone", "Minor Third"]},
+    {"symbol": "ornament_speed", "name": "Ornament Speed", "min": 20, "max": 150, "def": 60, "int": true}
+   ]
+  },
   "vocoder": {
    "clap": "tech.nulljsfx.vocoder", "name": "Vocoder",
    "states": [],
