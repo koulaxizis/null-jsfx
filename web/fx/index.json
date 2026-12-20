@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 64,
-   "bytes": 333785
+   "bytes": 333773
   },
   {
    "id": "pluck",

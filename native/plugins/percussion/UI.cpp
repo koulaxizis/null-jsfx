@@ -6,7 +6,7 @@
  * As percussion_gfx.jsfx: the groove's steps in the display with the voices' names and keys
  * (a click on a name selects the voice and plays it), a tab per voice with its four knobs next
  * to the room's two (a folk drum: level, tune and its keys), and the groove's row (with World
- * Groove, Fill Every and Variation, 4.5).
+ * Groove 4.5; Fill Every and Variation after 4.5).
  */
 
 #include "NullUI.hpp"

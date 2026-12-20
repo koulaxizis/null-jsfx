@@ -90,7 +90,7 @@ static const Groove kGrooves[] = {
 };
 static_assert(sizeof(kGrooves) / sizeof(kGrooves[0]) == kNumGrooves, "grooves");
 
-// each World Groove rhythm's fill and ending (4.5), one cycle each, in the World Groove's order
+// each World Groove rhythm's fill and ending (after 4.5), one cycle each, in the World Groove's order
 static const Groove kFills[] = {
     { "Chasapiko", 8, 4, { "..s.....", "X.x.ggxX", nullptr, nullptr, ".g.gx...", "X.g.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Chasaposerviko", 8, 4, { "..s.....", "X.x.ggxX", nullptr, nullptr, "ggggX...", "X.x.X...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },

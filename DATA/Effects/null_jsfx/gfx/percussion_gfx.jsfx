@@ -101,7 +101,7 @@ out_pin:Right
   // drums play in those grooves: davul (daouli, tapan), darbuka (toumbeleki), bendir and defi
   // (riq); with Folk Drum Keys On they also answer MIDI keys 41..55 (see note_on). At Off, with
   // Folk Drum Keys Off, it plays as before.
-  // Fills and endings (4.5, beta), World Groove only: every rhythm has a fill and an ending of one
+  // Fills and endings (after 4.5, beta), World Groove only: every rhythm has a fill and an ending of one
   // cycle (grooves 100 + k and 200 + k). Fill Every (2, 4, 8) plays the fill as the last cycle of
   // each group; A1 (MIDI 33) asks for the fill on the next cycle, A#1 (34) for the ending: that
   // cycle, then a last stroke on the one (the groove's first step, every hit an accent), then the
@@ -111,7 +111,7 @@ out_pin:Right
   //
   // Memory: 4000.. the MIDI of the block, 5000.. per-voice values, 10000.. the grooves
   // (GSZ each: 15 tracks x 32 steps, then length and steps per beat), 50000.. the room,
-  // 400000.. the fills, 430000.. the endings (4.5).
+  // 400000.. the fills, 430000.. the endings (after 4.5).
   ext_tail_size = -1;
   NT = 15;
   MQ = 4000;
@@ -383,7 +383,7 @@ out_pin:Right
   g_def(67, 12, 3); // Gutgeori
   g_set(67, 1, "X.....x.....");
   g_set(67, 2, "x..x.sx..s..");
-  // their fills (groove 100 + k) and endings (200 + k), one cycle each (4.5)
+  // their fills (groove 100 + k) and endings (200 + k), one cycle each (after 4.5)
   g_def(109, 8, 4); // Chasapiko fill
   g_set(109, 0, "..s.....");
   g_set(109, 1, "X.x.ggxX");
@@ -936,7 +936,7 @@ out_pin:Right
       k_grv = kmap(n - 24);
       n == 32 ? ( w_md = 0; w_c = -1000000; );
     ) :
-    // A1 and A#1 ask for the World Groove's fill and ending (4.5)
+    // A1 and A#1 ask for the World Groove's fill and ending (after 4.5)
     gk && n == 33 ? f_req = 1 :
     gk && n == 34 ? e_req = 1 :
     n == 60 ? trig(2, 0, v) :
@@ -992,7 +992,7 @@ out_pin:Right
   (
     i = s - floor(s / g_len) * g_len;
     qb = pb;
-    // fills and endings (4.5): at each new cycle of a World Groove, what it plays: the groove (0),
+    // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove (0),
     // the fill (1), the ending (2), the last stroke (3), nothing until restarted (4)
     wf = g_cur > 8 && (fe > 0 || vari > 0 || w_md > 0 || f_req || e_req);
     wf ? (
@@ -1484,8 +1484,8 @@ out_pin:Right
     i == 60 ? s = "Beta (4.5): the level of the defi (riq): a small frame drum with a ring of jingles";
     i == 61 ? s = "Beta (4.5): the pitch of the defi, in semitones";
     i == 62 ? s = "Beta (4.5): On lets MIDI keys play the folk drums: davul F2 (41) and G2 (43, stick), darbuka A2 (45, dum)";
-    i == 63 ? s = "Beta (4.5): World Groove only. Plays the rhythm's fill as the last cycle of every 2, 4 or 8 cycles";
-    i == 64 ? s = "Beta (4.5): World Groove only. Some hits turn into ghost notes, some ghost notes drop out and a ghost note";
+    i == 63 ? s = "Beta: World Groove only. Plays the rhythm's fill as the last cycle of every 2, 4 or 8 cycles";
+    i == 64 ? s = "Beta: World Groove only. Some hits turn into ghost notes, some ghost notes drop out and a ghost note";
     s;
   );
 

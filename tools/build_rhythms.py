@@ -28,7 +28,7 @@ Into:
   * tools/RHYTHMS.md: the rhythm reference for people, Claude's skills and the orOS Assistant
     (name, region, meter, grouping, steps, tempo, how to choose it, sources, confidence), with each
     rhythm's parts (bass line, strum strokes) and the bands and styles that play them (4.5);
-  * each World Groove rhythm's fill and ending (4.5, "fill" and "ending" in rhythms.json, one cycle
+  * each World Groove rhythm's fill and ending (after 4.5, "fill" and "ending" in rhythms.json, one cycle
     each): grooves FILL_OFS + k and END_OFS + k of the same block (k the rhythm's groove number),
     and kFills / kEndings of PercussionGrooves.hpp.
 
@@ -51,7 +51,7 @@ TRACKS = ["conga", "tumba", "bongo_hi", "bongo_lo", "shaker", "tambourine", "cow
           "cabasa", "triangle", "davul", "darbuka", "bendir", "defi"]
 MAX_STEPS = 32
 FIRST = 9   # the World Groove's first groove number (1..8 are Groove's)
-FILL_OFS = 100   # groove k's fill is groove FILL_OFS + k, its ending END_OFS + k (4.5)
+FILL_OFS = 100   # groove k's fill is groove FILL_OFS + k, its ending END_OFS + k (after 4.5)
 END_OFS = 200
 
 DM_PLAIN = ROOT / "DATA/Effects/null_jsfx/drum_machine.jsfx"
@@ -157,7 +157,7 @@ def block(rhythms, gfx, first8):
              f"  // grooves {FIRST}..{FIRST + len(rhythms) - 1}: the World Groove, in the order of its list"]
     for i, r in enumerate(rhythms):
         lines += groove_lines(FIRST + i, r)
-    lines.append(f"  // their fills (groove {FILL_OFS} + k) and endings ({END_OFS} + k), one cycle each (4.5)")
+    lines.append(f"  // their fills (groove {FILL_OFS} + k) and endings ({END_OFS} + k), one cycle each (after 4.5)")
     for i, r in enumerate(rhythms):
         lines += groove_lines(FILL_OFS + FIRST + i, r, "fill", " fill")
         lines += groove_lines(END_OFS + FIRST + i, r, "ending", " ending")
@@ -246,7 +246,7 @@ static const Groove kGrooves[] = {{
 }};
 static_assert(sizeof(kGrooves) / sizeof(kGrooves[0]) == kNumGrooves, "grooves");
 
-// each World Groove rhythm's fill and ending (4.5), one cycle each, in the World Groove's order
+// each World Groove rhythm's fill and ending (after 4.5), one cycle each, in the World Groove's order
 static const Groove kFills[] = {{
 {worows("fill")}
 }};
@@ -558,7 +558,7 @@ def doc(rhythms):
            "- The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also",
            "  answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),",
            "  defi 51 (closed), 53 and 55 (slap).",
-           "- **Fills and endings (4.5, beta):** every rhythm has a fill and an ending of one cycle. **Fill Every**",
+           "- **Fills and endings (after 4.5, beta):** every rhythm has a fill and an ending of one cycle. **Fill Every**",
            "  (2, 4 or 8) plays the fill as the last cycle of each group; A1 (MIDI 33) asks for the fill on the next",
            "  cycle and A#1 (MIDI 34) for the ending: that cycle, then a last stroke on the one, then the groove waits",
            "  until the transport starts again or G#1 is pressed. **Variation** turns some hits into ghost notes,",

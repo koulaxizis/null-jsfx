@@ -113,8 +113,8 @@ static const char* const kHints[] = {
     "Beta (4.5): the level of the defi (riq): a small frame drum with a ring of jingles",
     "Beta (4.5): the pitch of the defi, in semitones",
     "Beta (4.5): On lets MIDI keys play the folk drums: davul F2 (41) and G2 (43, stick), darbuka A2 (45, dum)",
-    "Beta (4.5): World Groove only. Plays the rhythm's fill as the last cycle of every 2, 4 or 8 cycles",
-    "Beta (4.5): World Groove only. Some hits turn into ghost notes, some ghost notes drop out and a ghost note",
+    "Beta: World Groove only. Plays the rhythm's fill as the last cycle of every 2, 4 or 8 cycles",
+    "Beta: World Groove only. Some hits turn into ghost notes, some ghost notes drop out and a ghost note",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

@@ -19,7 +19,7 @@ grooves of NULL Percussion (JSFX, GFX, VST3/CLAP, web), so this table is what th
 - The folk drums (davul, darbuka, bendir, defi) play in these grooves; with **Folk Drum Keys** On they also
   answer MIDI: davul 41 and 43 (stick), darbuka 45 (dum), 47 (tek), 48 (ka), bendir 50 and 52 (slap),
   defi 51 (closed), 53 and 55 (slap).
-- **Fills and endings (4.5, beta):** every rhythm has a fill and an ending of one cycle. **Fill Every**
+- **Fills and endings (after 4.5, beta):** every rhythm has a fill and an ending of one cycle. **Fill Every**
   (2, 4 or 8) plays the fill as the last cycle of each group; A1 (MIDI 33) asks for the fill on the next
   cycle and A#1 (MIDI 34) for the ending: that cycle, then a last stroke on the one, then the groove waits
   until the transport starts again or G#1 is pressed. **Variation** turns some hits into ghost notes,

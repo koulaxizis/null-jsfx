@@ -185,7 +185,7 @@ public:
     {
         for (int k = 1; k <= kNumGrooves; ++k)
             grooveSteps(k, fGroove[k - 1]);
-        // the World Grooves' fills (groove 100 + k) and endings (200 + k), 4.5
+        // the World Grooves' fills (groove 100 + k) and endings (200 + k), after 4.5
         for (int k = 9; k <= kNumGrooves; ++k)
         {
             grooveSteps(k, fFill[k - 9], 1);
@@ -660,7 +660,7 @@ private:
                 wC = -1000000;
             }
         }
-        // A1 and A#1 ask for the World Groove's fill and ending (4.5)
+        // A1 and A#1 ask for the World Groove's fill and ending (after 4.5)
         else if (fGk && n == 33) fReq = 1;
         else if (fGk && n == 34) eReq = 1;
         else if (n == 60) trig(2, 0, v);
@@ -719,7 +719,7 @@ private:
     {
         const double i = s - std::floor(s / fGLen) * fGLen;
         const double* qb = fPb;
-        // fills and endings (4.5): at each new cycle of a World Groove, what it plays: the groove
+        // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove
         // (0), the fill (1), the ending (2), the last stroke (3), nothing until restarted (4)
         const bool wf = fGCur > 8 && (fFe > 0 || fVari > 0 || wMd > 0 || fReq != 0 || eReq != 0);
         if (wf)
@@ -832,7 +832,7 @@ private:
     const double* fPb = fGroove[0];
     double fKh[17] = {}, fKGrv = 0;
     double fSeed = 22222, fHx = 12345;
-    // fills and endings (4.5)
+    // fills and endings (after 4.5)
     double fFe = 0, fVari = 0, fGCur = 0, wMd = 0, wC = -1000000, fReq = 0, eReq = 0, fVx = 54321;
     bool fPlWas = false;
 
