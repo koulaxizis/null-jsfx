@@ -13,6 +13,8 @@
  * Latency: the pitch frame plus 1.5 periods of 70 Hz (about 39 ms), as the JSFX's pdc_delay.
  * Target MIDI tunes to the latest held MIDI note (midi(), called before the sample at the
  * event's frame); Vibrato adds a sine of Vibrato Depth cents, faded in on every new note.
+ * No Note Dry (4.5), with Target MIDI: where no note is held the voice passes dry, with a
+ * 10 ms crossfade, the note's time kept in a ring with the audio (the JSFX's gring).
  */
 
 #pragma once
@@ -45,6 +47,7 @@ public:
         fAccR.assign(size_t(fBs), 0.0);
         fAccW.assign(size_t(fBs), 0.0);
         fLpb.assign(size_t(fBs), 0.0);
+        fGring.assign(size_t(fBs), 0.0);
         std::fill(std::begin(fDbuf), std::end(fDbuf), 0.0);
         std::fill(std::begin(fFrm), std::end(fFrm), 0.0);
         std::fill(std::begin(fCmn), std::end(fCmn), 0.0);
@@ -77,6 +80,8 @@ public:
         fStamp = 0.0; fMNote = -1;
         fVibPh = 0.0; fVibEnv = 0.0; fVib = 0.0;
         fVibK = 1.0 - std::exp(-1.0 / (sr * 0.25));
+        fNfG = 1.0;
+        fNfK = 1.0 / std::max(1.0, std::floor(sr * 0.01));
     }
 
     // a MIDI message due now (the JSFX's @sample queue): notes held / released, all notes off
@@ -104,7 +109,8 @@ public:
 
     // @slider (Key, Scale and Transpose are whole numbers; the rest are the slider values)
     void setParams(int key, int scale, double retuneMs, double humanizePct, double transpose, double sensitivityPct,
-                   double mixPct, bool targetMidi = false, double vibRateHz = 5.0, double vibDepthCents = 0.0)
+                   double mixPct, bool targetMidi = false, double vibRateHz = 5.0, double vibDepthCents = 0.0,
+                   bool noNoteDry = false)
     {
         // the Scale slider's masks, then the nine dromoi (4.5) of the Dromos slider (9..17)
         static constexpr int kMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717,
@@ -120,6 +126,7 @@ public:
         fMidiOn = targetMidi;
         fVibW = 2.0 * kPi * vibRateHz / fSr;
         fVibD = vibDepthCents / 100.0;
+        fNnDry = noNoteDry;
     }
 
     uint32_t latency() const noexcept { return uint32_t(fLat); }
@@ -181,6 +188,7 @@ public:
         fInL[size_t(fWp)] = l;
         fInR[size_t(fWp)] = r;
         fLpb[size_t(fWp)] = yb;
+        fGring[size_t(fWp)] = fMNote >= 0 ? 1.0 : 0.0;
         // analysis marks one input period apart, as far as the pitch estimate reaches
         while (fAmLast <= fN - fMlag)
         {
@@ -208,8 +216,12 @@ public:
             fWp = 0;
         fN += 1.0;
 
-        l = dryL * (1.0 - fMix) + wetL * fMix;
-        r = dryR * (1.0 - fMix) + wetR * fMix;
+        // No Note Dry (Target MIDI): fade to dry where no note was held
+        const double nfT = fNnDry && fMidiOn ? fGring[size_t(ro)] : 1.0;
+        fNfG += std::max(-fNfK, std::min(fNfK, nfT - fNfG));
+        const double mixg = fMix * fNfG;
+        l = dryL * (1.0 - mixg) + wetL * mixg;
+        r = dryR * (1.0 - mixg) + wetR * mixg;
     }
 
     template <typename T>
@@ -440,7 +452,7 @@ private:
     double fSr = 48000.0, fDec = 4.0, fFa = 12000.0, fTmax = 172.0, fTmin = 12.0, fHopS = 0.0;
     double fHm = 686.0, fMlag = 0.0, fLat = 0.0;
     int fBs = 1;
-    std::vector<double> fInL, fInR, fAccL, fAccR, fAccW, fLpb;
+    std::vector<double> fInL, fInR, fAccL, fAccR, fAccW, fLpb, fGring;
     double fDbuf[kDbs] = {}, fFrm[1024] = {}, fCmn[512] = {}, fAmk[64] = {};
     double fHoldN = 1.0, fTuv = 240.0, fLn2 = 0.6931471805599453, fGd = 17.0;
     double fHpC = 0.0, fB0a = 0.0, fB1a = 0.0, fA1a = 0.0, fA2a = 0.0, fB0b = 0.0, fB1b = 0.0, fA1b = 0.0, fA2b = 0.0;
@@ -454,7 +466,8 @@ private:
     int fMask = 4095;
     double fHeld[128] = {}, fStamp = 0.0;
     int fMNote = -1;
-    bool fMidiOn = false;
+    bool fMidiOn = false, fNnDry = false;
+    double fNfG = 1.0, fNfK = 1.0;
     double fVibW = 0.0, fVibD = 0.0, fVibK = 0.0, fVibPh = 0.0, fVibEnv = 0.0, fVib = 0.0;
 };
 

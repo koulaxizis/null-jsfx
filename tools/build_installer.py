@@ -57,7 +57,9 @@ SOUND_PLUGINS = ("drum_kit", "sample_keys")
 # REAPER actions that go with a plugin (the JSFX package's Scripts/null_jsfx/, from DATA/Scripts):
 # installed into REAPER's Scripts/null_jsfx with any form of the plugin REAPER loads (JSFX, GFX,
 # VST3, CLAP); the Hub (hub/core/src/paths.rs, plugin_scripts) and install.sh do the same
-PLUGIN_SCRIPTS = {"spectral_edit": ("null_jsfx_spectral_edit_follow_items.lua",)}
+PLUGIN_SCRIPTS = {"spectral_edit": ("null_jsfx_spectral_edit_follow_items.lua",),
+                  "pitch_correction": ("null_jsfx_tune_with_midi_targets.lua", "null_jsfx_tune_audition.lua"),
+                  "pitch_to_midi": ("null_jsfx_transcribe_vocal_to_midi.lua",)}
 REAPER_FORMATS = ("jsfx", "gfx", "vst3", "clap")
 
 sys.dont_write_bytecode = True

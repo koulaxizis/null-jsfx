@@ -4,9 +4,11 @@
 # Per plugin: compare_<name> runs DATA/Effects/null_jsfx/<name>.jsfx against the CLAP build,
 # presets_<name> does the same with each factory preset (<name>.jsfx.rpl), gfx_<name> runs it
 # against DATA/Effects/null_jsfx/gfx/<name>_gfx.jsfx, state_<name> checks its state round trip
-# (state_test.cpp, needs no ysfx), vst3params_<name> its parameters set while the host calls no
-# process() (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
-# also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8) and
+# (state_test.cpp, needs no ysfx), reset_<name> that reset() clears it at once (reset_test.cpp, needs
+# no ysfx), vst3params_<name> its parameters set while the host calls no process()
+# (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
+# also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
+# (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
 # vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). A plugin can pass
 # extra arguments (e.g. --tol 1e-4) in plugins/<name>/compare_args.txt.
 
@@ -28,6 +30,15 @@ target_include_directories(state_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
 target_link_libraries(state_test PRIVATE ${CMAKE_DL_LIBS})
 if(APPLE)
   set_target_properties(state_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+endif()
+
+# reset_test: reset_<name> calls clap_plugin::reset() between two blocks and checks that the plugin
+# clears itself at once, with no restart request (DPF patch clap-reset.patch)
+add_executable(reset_test reset_test.cpp)
+target_include_directories(reset_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
+target_link_libraries(reset_test PRIVATE ${CMAKE_DL_LIBS})
+if(APPLE)
+  set_target_properties(reset_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 
 # vst3_param_test: vst3params_<name> sets every parameter through the VST3 edit controller while
@@ -117,6 +128,7 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   # the saved state comes back exactly, whatever size the host's stream reads and writes are
   if(TARGET null_jsfx_${_p}-clap)
     add_test(NAME state_${_p} COMMAND state_test "${_bin}")
+    add_test(NAME reset_${_p} COMMAND reset_test "${_bin}")
     add_test(NAME params_${_p} COMMAND params_dump "${_bin}" "${CMAKE_BINARY_DIR}/params/${_p}.json")
     set_tests_properties(params_${_p} PROPERTIES FIXTURES_SETUP param_dumps)
   endif()
@@ -143,6 +155,8 @@ foreach(_p ${NULL_BUILT_PLUGINS})
       if(TARGET null_jsfx_${_p}-clap AND EXISTS "${_jsfx_dir}/${_p}.jsfx")
         add_test(NAME tsig98_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 9/8)
         add_test(NAME tsig78_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 7/8)
+        # a project whose signature changes three times (2026-12-19): the JSFX learns the changes
+        add_test(NAME tsigmap_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig-map 2/4:1,3/8:1,5/16:1,3/4)
       endif()
       if(TARGET null_jsfx_${_p}-vst3)
         add_test(NAME vst3tsig_${_p} COMMAND vst3_param_test "${_vst3}" --tsig)
@@ -269,7 +283,7 @@ add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_e
 # runs compare with --jsfx-state and --clap-state. Needs Node.js; skipped without it.
 find_program(NULL_NODE node)
 if(NULL_NODE)
-  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler)
+  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler riff)
     if(TARGET null_jsfx_${_p}-clap)
       if(APPLE)
         set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")

@@ -88,6 +88,25 @@ var CASES = {
     },
     args: []
   },
+  riff: {
+    // (4.5) an edited pattern made in the web runtime's own state: notes, rests, ties, accents,
+    // velocity draws, degrees above the range
+    state: function () {
+      var e = new HOST.Effect(fx("riff"), R, { srate: 48000, blockSize: 256 });
+      var a = e.getState();
+      a[2] = 1;
+      for (var i = 0; i < 32; i++) {
+        var tie = i % 5 === 1 || i % 7 === 3;
+        a[3 + i] = tie || i % 4 === 2 ? 0 : 1;
+        a[35 + i] = (i * 3) % 17;
+        a[67 + i] = (i * 211) % 1001;
+        a[99 + i] = i % 3 === 0 ? 1 : 0;
+        a[131 + i] = tie ? 1 : 0;
+      }
+      return a;
+    },
+    args: ["--sets", "0,0,1,75,16,1,1,80,0,30,25,50,0,1,0,0,0,1,0;3,1,7,100,32,4,2,100,0,0,0,80,60,1,1,0,3,1,-7;0,9,11,60,8,0,1,50,0,0,0,50,0,0,1,1,0,1,3"]
+  },
   spectral_edit: {
     state: function () {
       return [1313, 1, 3, 1, 0.5, 1, 0.75, 200, 2000, -18, 2, 0.25, 2, 0.875, 4000, 12000, 6, 0, 0.125, 3, 0, 50, 400, -60];

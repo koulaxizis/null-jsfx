@@ -7,6 +7,8 @@
  * @block). SysEx, which the JSFX never sees, passes through at its frame. For the display:
  * extra = 1 + the step playing (0 = no riff), aux[0] = 1 + the leading key, aux[1] = 1 + the
  * note sounding (0 = none), aux[2] = the mutations made since the pattern was generated.
+ * The edited pattern (Edit, 4.5; the JSFX's @serialize) is the state "pattern" (encodeEdits in
+ * RiffDSP.hpp), which the interface sets with each edit.
  */
 
 #include "NullPlugin.hpp"
@@ -14,18 +16,43 @@
 #include "RiffSliders.hpp"
 #include "NullMidiTaps.hpp"
 
+#include <atomic>
+#include <cstring>
+
 START_NAMESPACE_DISTRHO
 
 class PluginRiff : public NullMultiPlugin
 {
 public:
     PluginRiff()
-        : NullMultiPlugin(nullriff::kSliders, nullriff::kNumSliders)
+        : NullMultiPlugin(nullriff::kSliders, nullriff::kNumSliders, 1)
     {
         reset(getSampleRate());
     }
 
 protected:
+    void initState(uint32_t index, State& state) override
+    {
+        if (index != 0)
+            return;
+        state.hints = kStateIsOnlyForDSP;
+        state.key = "pattern";
+        state.label = "Edited pattern";
+        state.description = "The edited pattern (Edit), saved with the project";
+        state.defaultValue = "";
+    }
+
+    void setState(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "pattern") != 0)
+            return;
+        nullriff::Edits e;
+        if (value[0] != '\0' && !nullriff::decodeEdits(value, e))
+            return;
+        fPending = e;
+        fPendingReady.store(true, std::memory_order_release);
+    }
+
     const char* getLabel() const override { return "Riff"; }
     const char* getDescription() const override
     {
@@ -55,6 +82,8 @@ protected:
             else
                 beatPos = double(tp.frame) / getSampleRate() * tempo / 60.0;
         }
+        if (fPendingReady.exchange(false, std::memory_order_acquire))
+            fDsp.setEdits(fPending);
         fDsp.begin(tempo, tp.playing, beatPos);
         for (uint32_t i = 0; i < midiCount; ++i)
             if (midi[i].size >= 1 && midi[i].size <= 3)
@@ -98,10 +127,14 @@ private:
         p.mevery = nullriff::everyCycles(iv(13));
         p.leg = iv(14) != 0;
         p.chord = iv(15) != 0;
+        p.edit = iv(17) != 0;
+        p.rot = int(std::floor(double(value(18)) + 0.5)); // floor(slider19 + 0.5)
         fDsp.setParams(p);
     }
 
     nullriff::RiffProcessor fDsp;
+    nullriff::Edits fPending;
+    std::atomic<bool> fPendingReady { false };
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginRiff)
 };

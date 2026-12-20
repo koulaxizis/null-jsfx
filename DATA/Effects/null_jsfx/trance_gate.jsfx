@@ -177,9 +177,64 @@ out_pin:Right
   mb_last = -0.5;
 
 @block
-  // REAPER counts beat_position in the time signature's beats (eighths in 9/8 or 7/8) and tempo
-  // in quarter notes: the position in quarter notes, as every beat below means (same in /4)
+  // BEGIN transport (tools/build_transport.py, do not edit)
+  // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
+  // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
+  // signature changes with each section in its own unit, so the changes of denominator are learnt
+  // while playing through them: tsm_n change points (beat, quarter note, denominator) at tsm_t.
+  // With none, qn_pos is beat_position * 4 / ts_denom, the same in every x/4 (Bible II.1).
+  tsm_t = 8388480;
+  tsm_d = ts_denom > 0 ? ts_denom : 0;
+  tsm_on = play_state & 1;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_d != tsm_pd && beat_position >= tsm_pb &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 ? (
+    // x old beats, then the rest in new beats, add up to the beats moved and to the quarter notes
+    // the tempo moved; the change falls on a whole beat
+    tsm_a = 4 / tsm_pd;
+    tsm_c = 4 / tsm_d;
+    tsm_x = ((play_position - tsm_pp) * tsm_pt / 60 - (beat_position - tsm_pb) * tsm_c) / (tsm_a - tsm_c);
+    tsm_bc = floor(tsm_pb + tsm_x + 0.5);
+    tsm_x > -0.25 && tsm_x < beat_position - tsm_pb + 0.25 && abs(tsm_pb + tsm_x - tsm_bc) < 0.05 &&
+    tsm_bc >= tsm_pb - 0.05 && tsm_bc <= beat_position + 0.05 ? (
+      tsm_qc = tsm_pq + (tsm_bc - tsm_pb) * tsm_a;
+      tsm_i = 0;
+      while (tsm_i < tsm_n && tsm_t[3 * tsm_i] < tsm_bc - 0.5) (tsm_i += 1);
+      tsm_i >= tsm_n || abs(tsm_t[3 * tsm_i] - tsm_bc) > 0.5 ? (
+        tsm_n >= 32 ? (tsm_n = 31; tsm_i = min(tsm_i, tsm_n));
+        tsm_j = tsm_n;
+        while (tsm_j > tsm_i) (
+          tsm_t[3 * tsm_j] = tsm_t[3 * tsm_j - 3];
+          tsm_t[3 * tsm_j + 1] = tsm_t[3 * tsm_j - 2];
+          tsm_t[3 * tsm_j + 2] = tsm_t[3 * tsm_j - 1];
+          tsm_j -= 1;
+        );
+        tsm_n += 1;
+      );
+      tsm_t[3 * tsm_i] = tsm_bc;
+      tsm_t[3 * tsm_i + 1] = tsm_qc;
+      tsm_t[3 * tsm_i + 2] = tsm_d;
+    );
+  );
   qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
+  tsm_n > 0 && tsm_d > 0 ? (
+    tsm_i = tsm_n - 1;
+    while (tsm_i >= 0 && tsm_t[3 * tsm_i] > beat_position + 0.000001) (tsm_i -= 1);
+    tsm_i >= 0 ? (
+      tsm_t[3 * tsm_i + 2] == tsm_d ? (
+        qn_pos = tsm_t[3 * tsm_i + 1] + (beat_position - tsm_t[3 * tsm_i]) * 4 / ts_denom;
+      ) : beat_position - tsm_t[3 * tsm_i] > 1 ? (
+        // another denominator well inside the section: the signatures were edited, forget it
+        tsm_n = tsm_i;
+      );
+    );
+  );
+  tsm_run = tsm_on;
+  tsm_pb = beat_position;
+  tsm_pp = play_position;
+  tsm_pt = tempo > 0 ? tempo : 120;
+  tsm_pq = qn_pos;
+  tsm_pd = tsm_d;
+  // END transport
   bpm = tempo > 0 ? tempo : 120;
   free_mode ? (
     step_inc = free_rate / srate;

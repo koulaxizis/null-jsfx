@@ -286,6 +286,11 @@ from a free-running counter (CLAP `steady_time`, VST3 `continuous_time_in_sample
 `steady_time` does not start at the song position, so Spectral Edit's CLAP applied no edit. The
 harness gives `steady_time` an unrelated start; ctests `steady_none_spectral_edit` (`--steady -1`)
 and `beats_timeline_spectral_edit` (`--timeline beats`) check the other cases.
+`clap-reset.patch`: the CLAP `reset()` clears the plugin at once, by a deactivate and activate on the calling thread
+(as DPF's VST3 `setProcessing(false/true)` does), instead of asking the host for a restart. REAPER
+carried that restart out later, at a random point of a render, and the cleared delay line of a
+latency plugin left a gap of digital silence as long as its latency (2047 samples in Spectral
+Edit). The ctest `reset_<name>` (`test/reset_test.cpp`) checks it for every plugin.
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git

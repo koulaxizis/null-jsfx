@@ -41,6 +41,11 @@
  * quarter-note position in song_pos_beats as a CLAP host does; both must still sound the same.
  * The JSFX then gets the CLAP's quarter-note position, rounded to song_pos_beats' fixed point
  * (2^-31 of a quarter), so a step on a grid point falls on the same sample in both.
+ * --tsig-map <num>/<den>:<bars>,...,<num>/<den> (2026-12-19) plays a project whose time signature
+ * changes: each section lasts its bars, the last one to the end. The JSFX gets beat_position as
+ * REAPER counts it there, each section's beats in its own unit summed over the sections (after a
+ * bar of 2/4 a 3/8 bar starts at 2, its quarter note 2), with that section's ts_num/ts_denom; the
+ * CLAP gets the quarter-note position and the section's signature, as a CLAP host does.
  * steady_time (2026-12-19) is a free-running counter that does not start at the song position,
  * as in REAPER, so a plugin that took it for the position fails; --steady -1 gives -1 (CLAP's
  * "not available") and --timeline beats gives song_pos_beats without song_pos_seconds.
@@ -286,6 +291,26 @@ static bool g_steadyNone = false;
 static bool g_beatsOnly = false;
 static int g_tsigNum = 4, g_tsigDen = 4; // --tsig num/den: the transport's time signature
 static bool g_tsig = false;
+struct TsigSection { int num, den, bars; };
+static std::vector<TsigSection> g_tsigMap; // --tsig-map: the sections, the last without an end
+
+// the section of --tsig-map that quarter note q lies in, and REAPER's beat_position there
+static double tsigMapAt(double q, int& num, int& den)
+{
+    double q0 = 0.0, b0 = 0.0;
+    for (size_t k = 0; k < g_tsigMap.size(); ++k) {
+        const TsigSection& t = g_tsigMap[k];
+        const double len = double(t.bars) * t.num * 4.0 / t.den;
+        num = t.num;
+        den = t.den;
+        if (k + 1 == g_tsigMap.size() || q < q0 + len)
+            return b0 + (q - q0) * t.den / 4.0;
+        q0 += len;
+        b0 += double(t.bars) * t.num;
+    }
+    num = den = 4;
+    return q;
+}
 static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
 
 // the MIDI a plugin gets, in time order: a MIDI effect the stream above, an instrument its notes
@@ -414,7 +439,13 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
                 // both; then in the time signature's beats, as REAPER counts beat_position
                 ti.beat_position = double(std::llround(ti.beat_position * double(CLAP_BEATTIME_FACTOR))) /
                                    double(CLAP_BEATTIME_FACTOR);
-                if (g_tsigDen != 4)
+                if (!g_tsigMap.empty()) {
+                    int num = 4, den = 4;
+                    ti.beat_position = tsigMapAt(ti.beat_position, num, den);
+                    ti.time_signature[0] = uint32_t(num);
+                    ti.time_signature[1] = uint32_t(den);
+                }
+                else if (g_tsigDen != 4)
                     ti.beat_position = ti.beat_position * g_tsigDen / 4;
             }
             ysfx_set_time_info(fx, &ti);
@@ -653,6 +684,12 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
             transport.tempo = 120.0;
             transport.tsig_num = uint16_t(g_tsigNum);
             transport.tsig_denom = uint16_t(g_tsigDen);
+            if (!g_tsigMap.empty()) {
+                int num = 4, den = 4;
+                tsigMapAt(double(transport.song_pos_beats) / double(CLAP_BEATTIME_FACTOR), num, den);
+                transport.tsig_num = uint16_t(num);
+                transport.tsig_denom = uint16_t(den);
+            }
         }
         float* srcs[12] = { const_cast<float*>(in.l.data()) + pos, const_cast<float*>(in.r.data()) + pos,
                             const_cast<float*>(sc.l.data()) + pos, const_cast<float*>(sc.r.data()) + pos };
@@ -854,6 +891,28 @@ int main(int argc, char** argv)
                 std::fprintf(stderr, "--tsig needs num/den, e.g. 9/8\n");
                 return 2;
             }
+        }
+        else if (!std::strcmp(argv[i], "--tsig-map")) {
+            g_tsig = true;
+            for (const char* p = argv[i + 1]; *p;) {
+                TsigSection t { 0, 0, 0 };
+                int used = 0;
+                if (std::sscanf(p, "%d/%d%n", &t.num, &t.den, &used) != 2 || t.num < 1 || t.den < 1) {
+                    std::fprintf(stderr, "--tsig-map needs num/den:bars,...,num/den, e.g. 2/4:1,3/8:1,3/4\n");
+                    return 2;
+                }
+                p += used;
+                if (*p == ':') {
+                    t.bars = std::atoi(p + 1);
+                    while (*p && *p != ',')
+                        ++p;
+                }
+                g_tsigMap.push_back(t);
+                if (*p == ',')
+                    ++p;
+            }
+            g_tsigNum = g_tsigMap.front().num;
+            g_tsigDen = g_tsigMap.front().den;
         }
         else if (!std::strcmp(argv[i], "--jsfx-state")) {
             for (const char* p = argv[i + 1]; *p;) {

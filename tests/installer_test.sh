@@ -56,6 +56,10 @@ fi
 cmp -s "$h/$reaper/Scripts/__startup.lua" "$(dirname "$0")/../remote/startup.lua" || fail "all: __startup.lua is not our block"
 fu="Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua"
 cmp -s "$h/$reaper/$fu" "$(dirname "$0")/../DATA/$fu" || fail "all: Spectral Edit's Follow items action missing"
+for a in tune_with_midi_targets tune_audition transcribe_vocal_to_midi; do
+  ta="Scripts/null_jsfx/null_jsfx_$a.lua"
+  cmp -s "$h/$reaper/$ta" "$(dirname "$0")/../DATA/$ta" || fail "all: the vocal-tuning action $a missing"
+done
 echo "ok   all: the bridge starts with REAPER (__startup.lua)"
 chains=$(count "$h/$reaper/FXChains/NULL JSFX" '*.RfxChain')
 expect "all: GFX chains" "$(count "$h/$reaper/FXChains/NULL JSFX GFX" '*.RfxChain')" "$chains"
@@ -85,6 +89,17 @@ HOME="$h" bash "$installer" --uninstall > /dev/null
 run followtilt --formats jsfx,gfx,vst3,clap --plugins tilt --extras none --yes
 [ -e "$h/$reaper/$fu" ] && fail "followtilt: the action came without Spectral Edit"
 echo "ok   follow: Spectral Edit's action comes with it and goes again"
+
+# the vocal-tuning actions come with Pitch Correction and Pitch to MIDI (4.5), each with its own
+run tune --formats vst3 --plugins pitch_correction --extras none --yes
+[ -f "$h/$reaper/Scripts/null_jsfx/null_jsfx_tune_with_midi_targets.lua" ] || fail "tune: Tune with MIDI targets did not come with the VST3"
+[ -f "$h/$reaper/Scripts/null_jsfx/null_jsfx_tune_audition.lua" ] || fail "tune: Tune audition did not come with the VST3"
+[ -e "$h/$reaper/Scripts/null_jsfx/null_jsfx_transcribe_vocal_to_midi.lua" ] && fail "tune: Transcribe came without Pitch to MIDI"
+HOME="$h" bash "$installer" --uninstall > /dev/null
+[ -e "$h/$reaper/Scripts/null_jsfx" ] && fail "tune: --uninstall left Scripts/null_jsfx"
+run transcribe --formats jsfx --plugins pitch_to_midi --extras none --yes
+[ -f "$h/$reaper/Scripts/null_jsfx/null_jsfx_transcribe_vocal_to_midi.lua" ] || fail "transcribe: the action did not come with Pitch to MIDI"
+echo "ok   tune: the vocal-tuning actions come with their plugins"
 
 # presets the user saved stay, ours are added after them, and they stay after --uninstall
 h="$work/merge" ini="js-null_jsfx_tilt_jsfx.ini"
