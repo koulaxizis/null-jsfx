@@ -24,7 +24,7 @@
 namespace nullperc {
 
 static constexpr double kPi = 3.141592653589793; // EEL2 $pi
-static constexpr int kNumSliders = 62;
+static constexpr int kNumSliders = 64;
 static constexpr int kMaxEvents = 256;
 
 struct MidiEv {
@@ -185,6 +185,12 @@ public:
     {
         for (int k = 1; k <= kNumGrooves; ++k)
             grooveSteps(k, fGroove[k - 1]);
+        // the World Grooves' fills (groove 100 + k) and endings (200 + k), after 4.5
+        for (int k = 9; k <= kNumGrooves; ++k)
+        {
+            grooveSteps(k, fFill[k - 9], 1);
+            grooveSteps(k, fEnd[k - 9], 2);
+        }
         for (int i = 0; i < kNumSliders; ++i)
             fSl[i] = 0;
     }
@@ -208,6 +214,11 @@ public:
         fKGrv = 0;
         fLastS = -1000;
         fFb = 0;
+        wMd = 0;
+        wC = -1000000;
+        fReq = eReq = 0;
+        fVx = 54321;
+        fPlWas = false;
         fSeed = 22222;
         fHx = 12345;
         std::fill(fRoom.begin(), fRoom.end(), 0.0);
@@ -215,7 +226,7 @@ public:
         std::fill(fRf, fRf + 12, 0.0);
     }
 
-    // @slider, from the 62 slider values in order
+    // @slider, from the 64 slider values in order
     void setParams(const double* v)
     {
         std::copy(v, v + kNumSliders, fSl);
@@ -228,6 +239,8 @@ public:
         fKeys = s[2] >= 0.5;
         fGk = fWSel > 0; // the World Groove key G#1 answers only while World Groove is not Off
         fFk = s[62] >= 0.5; // the folk drums' keys answer only while Folk Drum Keys is On
+        fFe = s[63] < 0.5 ? 0 : std::pow(2.0, std::floor(s[63] + 0.5)); // Fill Every: 0, 2, 4 or 8 cycles
+        fVari = s[64] / 100;
         if (!fKeys)
             keysOff();
         fSw = s[3] / 100;
@@ -345,6 +358,13 @@ public:
         std::copy(ev, ev + fNumEv, fEv);
         fEvIdx = 0;
         fPlaying = playing;
+        // the transport starting again plays the World Groove after an ending
+        if (playing && !fPlWas)
+        {
+            wMd = 0;
+            wC = -1000000;
+        }
+        fPlWas = playing;
         fInc = tempo / (60 * fSr);
         fB0 = beatPos;
         fSi = 0;
@@ -412,6 +432,7 @@ public:
 
             // the groove
             const double gCur = fKeys ? fKGrv : fPlaying ? fGSel : 0;
+            fGCur = gCur;
             if (gCur > 0)
             {
                 fPb = fGroove[int(gCur) - 1];
@@ -453,7 +474,11 @@ public:
                 }
             }
             else
+            {
                 fLastS = -1000;
+                wMd = 0;
+                wC = -1000000;
+            }
             step = gCur > 0 ? fLastS : -1;
             groove = gCur;
             fSi += 1;
@@ -629,7 +654,15 @@ private:
             }
             fKh[n - 24] = 1;
             fKGrv = kmap(n - 24);
+            if (n == 32)
+            {
+                wMd = 0;
+                wC = -1000000;
+            }
         }
+        // A1 and A#1 ask for the World Groove's fill and ending (after 4.5)
+        else if (fGk && n == 33) fReq = 1;
+        else if (fGk && n == 34) eReq = 1;
         else if (n == 60) trig(2, 0, v);
         else if (n == 61) trig(3, 0, v);
         else if (n == 62) trig(0, 1, v);
@@ -685,9 +718,49 @@ private:
     void playStep(double s)
     {
         const double i = s - std::floor(s / fGLen) * fGLen;
+        const double* qb = fPb;
+        // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove
+        // (0), the fill (1), the ending (2), the last stroke (3), nothing until restarted (4)
+        const bool wf = fGCur > 8 && (fFe > 0 || fVari > 0 || wMd > 0 || fReq != 0 || eReq != 0);
+        if (wf)
+        {
+            const double c = std::floor(s / fGLen);
+            if (c != wC)
+            {
+                wC = c;
+                wMd = wMd >= 2 ? std::min(4.0, wMd + 1)
+                    : eReq != 0 ? 2
+                    : fReq != 0 ? 1
+                    : fFe > 0 && c - fFe * std::floor(c / fFe) == fFe - 1 ? 1 : 0;
+                if (wMd == 2) eReq = 0;
+                if (wMd == 1) fReq = 0;
+            }
+            if (wMd == 1) qb = fFill[int(fGCur) - 9];
+            else if (wMd == 2) qb = fEnd[int(fGCur) - 9];
+        }
         for (int t = 0; t < kTracks; ++t)
         {
-            const double v = fPb[t * kMaxSteps + int(i)];
+            double v = qb[t * kMaxSteps + int(i)];
+            if (wf)
+            {
+                // the last stroke: the groove's first step, every hit an accent; then nothing
+                if (wMd == 3) v = i == 0 && v > 0 ? 2 : 0;
+                else if (wMd == 4) v = 0;
+                else if (fVari > 0)
+                {
+                    // Variation: a hit may turn into a ghost, a ghost may go, a ghost may follow a hit
+                    const double j = i > 0 ? i - 1 : fGLen - 1;
+                    const double pv = qb[t * kMaxSteps + int(j)];
+                    if (v == 1 || v == 3 || (v == 0 && pv > 0 && pv != 3))
+                    {
+                        fVx = pm(fVx);
+                        const double rr = fVx / 2147483647;
+                        if (v == 1) { if (rr < 0.25 * fVari) v = 3; }
+                        else if (v == 3) { if (rr < 0.3 * fVari) v = 0; }
+                        else if (rr < 0.12 * fVari) v = 3;
+                    }
+                }
+            }
             if (v > 0)
             {
                 double vel = v == 2 ? 0.6 : v == 3 ? 0.24 * (1 - 0.5 * fAcc) : 0.6 - 0.3 * fAcc;
@@ -742,6 +815,8 @@ private:
     double fSr = 48000;
     double fSl[kNumSliders];
     double fGroove[kNumGrooves][kTracks * kMaxSteps];
+    double fFill[kNumWorld][kTracks * kMaxSteps];
+    double fEnd[kNumWorld][kTracks * kMaxSteps];
 
     // @slider
     double fWSel = 0, fGSel = 1, fSw = 0.5, fAcc = 0.5, fHum = 0, fRoomAmt = 0, fVol = 1;
@@ -757,6 +832,9 @@ private:
     const double* fPb = fGroove[0];
     double fKh[17] = {}, fKGrv = 0;
     double fSeed = 22222, fHx = 12345;
+    // fills and endings (after 4.5)
+    double fFe = 0, fVari = 0, fGCur = 0, wMd = 0, wC = -1000000, fReq = 0, eReq = 0, fVx = 54321;
+    bool fPlWas = false;
 
     // the room
     int fRMax = 0;
