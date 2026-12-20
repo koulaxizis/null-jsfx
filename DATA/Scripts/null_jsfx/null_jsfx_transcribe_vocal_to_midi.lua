@@ -6,8 +6,8 @@
 --
 --   1. The audio items of the selected track inside the time selection (else the selected items
 --      of the track, else all its items) are copied to a temporary track and cut to the range.
---   2. NULL Pitch to MIDI (the plain JSFX, else the GFX, the CLAP or the VST3, at its default
---      settings: one note at a time, no pitch bend) runs over them through REAPER's own
+--   2. NULL Pitch to MIDI (the plain JSFX, else the GFX, the CLAP or the VST3, the first that
+--      really loads, at its default settings: one note at a time, no pitch bend) runs over them through REAPER's own
 --      "Item: Apply track/take FX to items (MIDI output)" (REAPER 7.86; older versions call it
 --      "... as new take (MIDI output)"). The MIDI it makes is read from each copy's active take.
 --   3. The notes are cleaned up: moved earlier by the time Pitch to MIDI needs to be sure of a
@@ -150,9 +150,20 @@ local function copy_to(it, t, a, b)
   return new
 end
 
+-- REAPER adds Bypass, Wet and Delta to every FX's parameters; they say nothing of the plugin
+local HOST_PARAMS = { Bypass = true, Wet = true, Delta = true }
+
+-- the first form of INSERT that REAPER really loads (a name it knows but loads nothing for,
+-- with no parameter of its own, is removed again and the next one tried)
 local function add_pitch_to_midi(t)
   for _, name in ipairs(INSERT) do
-    if r.TrackFX_AddByName(t, name, false, -1000) >= 0 then return true end
+    if r.TrackFX_AddByName(t, name, false, -1000) >= 0 then
+      for p = 0, r.TrackFX_GetNumParams(t, 0) - 1 do
+        local _, n = r.TrackFX_GetParamName(t, 0, p, "")
+        if not HOST_PARAMS[n] then return true end
+      end
+      r.TrackFX_Delete(t, 0)
+    end
   end
   return false
 end

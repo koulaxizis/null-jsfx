@@ -7,8 +7,10 @@
 --   1. The vocal track is duplicated as "<name> (NULL Pitch Correction)" and the original is
 --      muted, so you can compare the two at any time.
 --   2. NULL Pitch Correction goes first on the copy (the plain JSFX, else the GFX, the CLAP or
---      the VST3; one already there is kept and moved first) with Target MIDI, Scale Chromatic,
---      Dromos Off, Retune 20 ms, Mix 100 % and No Note Dry: only where a target note is held
+--      the VST3; one already there is kept and moved first). A name REAPER knows but loads
+--      nothing for is skipped, and a form with a No Note parameter (4.5 and later) is preferred;
+--      when only an older one is found it is used and a message says so. It gets Target MIDI,
+--      Scale Chromatic, Dromos Off, Retune 20 ms, Mix 100 % and No Note Dry: only where a target note is held
 --      is the voice tuned, to that note; everywhere else it passes dry.
 --   3. A MIDI track "Tuning targets (MIDI)" sends its MIDI (no audio) to the copy and nothing
 --      to the master. One that already exists (made by "Transcribe vocal to target notes")
@@ -178,22 +180,52 @@ local function range(tr)
   return a, b
 end
 
--- NULL Pitch Correction on the track, first in its chain (found or inserted): index 0 and its form
+-- REAPER adds Bypass, Wet and Delta to every FX's parameters; they say nothing of the plugin
+local HOST_PARAMS = { Bypass = true, Wet = true, Delta = true }
+
+-- whether the FX at index fx has a parameter called name (a JSFX may add a unit after a space)
+local function has_param(tr, fx, name)
+  for p = 0, r.TrackFX_GetNumParams(tr, fx) - 1 do
+    local _, n = r.TrackFX_GetParamName(tr, fx, p, "")
+    if n == name or n:sub(1, #name + 1) == name .. " " then return true end
+  end
+  return false
+end
+
+-- whether the FX at index fx has any parameter of its own (an FX REAPER could not load has none)
+function M.loaded(tr, fx)
+  for p = 0, r.TrackFX_GetNumParams(tr, fx) - 1 do
+    local _, n = r.TrackFX_GetParamName(tr, fx, p, "")
+    if not HOST_PARAMS[n] then return true end
+  end
+  return false
+end
+
+local function form_of(tr, name)
+  local _, n = r.TrackFX_GetFXName(tr, 0, "")
+  return M.form(n) or (name:find("^CLAP") and "clap" or name:find("^VST3") and "vst3" or "js")
+end
+
+-- NULL Pitch Correction on the track, first in its chain (found or inserted): its form, and
+-- true when it has no No Note parameter (older than 4.5)
 local function pitch_correction(tr)
   for fx = 0, r.TrackFX_GetCount(tr) - 1 do
     local _, n = r.TrackFX_GetFXName(tr, fx, "")
     local f = M.form(n)
     if f then
       if fx > 0 then r.TrackFX_CopyToTrack(tr, fx, tr, 0, true) end
-      return f
+      return f, not has_param(tr, 0, "No Note")
     end
   end
+  local older
   for _, name in ipairs(INSERT) do
     if r.TrackFX_AddByName(tr, name, false, -1000) >= 0 then
-      local _, n = r.TrackFX_GetFXName(tr, 0, "")
-      return M.form(n) or (name:find("^CLAP") and "clap" or name:find("^VST3") and "vst3" or "js")
+      if M.loaded(tr, 0) and has_param(tr, 0, "No Note") then return form_of(tr, name), false end
+      if M.loaded(tr, 0) then older = older or name end
+      r.TrackFX_Delete(tr, 0) -- loaded nothing, or older than 4.5: try the next form
     end
   end
+  if older and r.TrackFX_AddByName(tr, older, false, -1000) >= 0 then return form_of(tr, older), true end
 end
 
 local function set_values(tr, form)
@@ -241,10 +273,15 @@ function M.run()
   r.SetMediaTrackInfo_Value(tr, "B_MUTE", 1)
   r.SetMediaTrackInfo_Value(dup, "B_MUTE", 0)
 
-  local form = pitch_correction(dup)
+  local form, older = pitch_correction(dup)
   local msg
   if form then
     set_values(dup, form)
+    if older then
+      msg = "The NULL Pitch Correction used here has no No Note setting: it is older than 4.5 (an old CLAP or VST3, "
+        .. "or an old copy of the JSFX in REAPER's Effects folder). Without it the voice is tuned everywhere, "
+        .. "also where no target note is held. Update NULL JSFX with the Hub, remove old copies, and run this again."
+    end
   else
     msg = "NULL Pitch Correction was not found. Install it with the NULL JSFX Hub or an installer, then run this again."
   end
