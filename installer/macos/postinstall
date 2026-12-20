@@ -80,20 +80,32 @@ if [ -f "$S/chains/chains.txt" ]; then
   done < "$S/chains/chains.txt"
 fi
 
-# the remote: its bridge starts with REAPER. Our block (remote/startup.lua) goes at the end of
-# Scripts/__startup.lua, after the user's own lines, which stay; a block from before is replaced.
-if [ -f "$S/remote/startup.lua" ]; then
+# our blocks in Scripts/__startup.lua: put_block NAME FILE puts FILE (from "-- BEGIN NULL JSFX NAME"
+# to "-- END NULL JSFX NAME") at its end, after the user's own lines, which stay; a block from
+# before is replaced
+put_block() {
   su="$R/Scripts/__startup.lua"
   mkdir -p "$R/Scripts"
   if [ -f "$su" ]; then
-    awk '/^-- BEGIN NULL JSFX Remote/ { s = 1 } !s { print } /^-- END NULL JSFX Remote/ { s = 0 }' "$su" > "$S/startup"
+    awk -v b="^-- BEGIN NULL JSFX $1" -v e="^-- END NULL JSFX $1" '$0 ~ b { s = 1 } !s { print } $0 ~ e { s = 0 }' "$su" > "$S/startup"
   else
     : > "$S/startup"
   fi
   if [ -s "$S/startup" ] && [ -n "$(tail -c 1 "$S/startup")" ]; then echo >> "$S/startup"; fi
-  cat "$S/remote/startup.lua" >> "$S/startup"
+  cat "$2" >> "$S/startup"
   cp "$S/startup" "$su"
   printf '%s\n' "$su" > "$N/startup.txt"
+}
+# the remote: its bridge starts with REAPER (remote/startup.lua)
+if [ -f "$S/remote/startup.lua" ]; then put_block Remote "$S/remote/startup.lua"; fi
+# the plugins' REAPER actions go in the action list when REAPER starts (installer/actions_startup.lua,
+# Bible B41), while Scripts/null_jsfx holds one of them
+if [ -f "$S/actions/startup.lua" ]; then
+  for sc in "$R/Scripts/null_jsfx/"null_jsfx_*.lua; do
+    [ -f "$sc" ] || continue
+    put_block Actions "$S/actions/startup.lua"
+    break
+  done
 fi
 
 # the sounds of Drum Kit and Sample Keys (the "sounds" part, about 300 MB, not inside the package):

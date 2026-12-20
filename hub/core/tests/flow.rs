@@ -144,7 +144,8 @@ fn install_update_remove() {
 }
 
 /// Spectral Edit's REAPER action (Scripts/null_jsfx/, 4.3) comes with any form REAPER loads and
-/// goes with the last of them; Tilt brings none.
+/// goes with the last of them; Tilt brings none. While it is there, our block in REAPER's
+/// Scripts/__startup.lua puts it in the action list (B41), after the user's own lines.
 fn scripts_round() {
     let os = null_hub_core::paths::os_name();
     let files: Files = Default::default();
@@ -182,19 +183,28 @@ fn scripts_round() {
     let mut h = hub(root);
     let cat: Catalog = h.fetch_catalog().unwrap();
     let script = root.join("REAPER/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua");
+    let startup = root.join("REAPER/Scripts/__startup.lua");
+    let my_startup = "reaper.ShowConsoleMsg(\"hi\")";
+    fs::create_dir_all(startup.parent().unwrap()).unwrap();
+    fs::write(&startup, my_startup).unwrap();
+    let actions = null_hub_core::extras::ACTIONS_STARTUP;
 
     let only = |id: &str, f: Format| Request { install: vec![(id.into(), f)], ..Default::default() };
     h.apply(&cat, &only("tilt", Format::Jsfx), &mut |_| {}).unwrap();
     assert!(!script.exists(), "Tilt brings no action");
+    assert_eq!(fs::read_to_string(&startup).unwrap(), my_startup, "no action, no block");
     // the CLAP alone (REAPER loads it as a take FX too) brings it from the JSFX package
     h.apply(&cat, &only("spectral_edit", Format::Clap), &mut |_| {}).unwrap();
     assert_eq!(fs::read_to_string(&script).unwrap(), action);
+    assert_eq!(fs::read_to_string(&startup).unwrap(), format!("{my_startup}\n{actions}"), "the action goes in the action list");
     h.apply(&cat, &only("spectral_edit", Format::Jsfx), &mut |_| {}).unwrap();
+    assert_eq!(fs::read_to_string(&startup).unwrap(), format!("{my_startup}\n{actions}"), "one block only");
     let remove = |f: Format| Request { remove: vec![("spectral_edit".into(), f)], ..Default::default() };
     h.apply(&cat, &remove(Format::Clap), &mut |_| {}).unwrap();
     assert!(script.is_file(), "the JSFX is still there");
     h.apply(&cat, &remove(Format::Jsfx), &mut |_| {}).unwrap();
     assert!(!script.exists(), "it goes with the last form REAPER loads");
+    assert_eq!(fs::read_to_string(&startup).unwrap(), format!("{my_startup}\n"), "our block goes, the user's lines stay");
     assert!(root.join("REAPER/Effects/null_jsfx/tilt.jsfx").is_file());
 }
 

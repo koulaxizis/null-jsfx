@@ -25,6 +25,9 @@ CHAINS='@@CHAINS@@'
 
 # the lines that start the remote's bridge with REAPER, for Scripts/__startup.lua (remote/startup.lua)
 STARTUP='@@STARTUP@@'
+# the lines that put the plugins' REAPER actions in the action list, for Scripts/__startup.lua
+# while REAPER's Scripts/null_jsfx holds one (installer/actions_startup.lua, Bible B41)
+ACTIONS_STARTUP='@@ACTIONS_STARTUP@@'
 
 # the sounds of Drum Kit and Sample Keys: the release's NULL-JSFX-Sounds.zip and its SHA-256
 # (empty for a build that is not a release), and the plugins that read them
@@ -153,10 +156,25 @@ done
 MANIFEST="$DATA_DIR/installed.txt"
 STARTUP_NOTE="$DATA_DIR/startup.txt"  # the __startup.lua our lines went into
 
-# startup_strip FILE: prints FILE without our block (BEGIN to END NULL JSFX Remote)
-startup_strip() { awk '/^-- BEGIN NULL JSFX Remote/ { s = 1 } !s { print } /^-- END NULL JSFX Remote/ { s = 0 }' "$1"; }
+# startup_strip FILE [NAME]: prints FILE without our block NAME (BEGIN to END NULL JSFX NAME: Remote
+# or Actions), or without both when NAME is not given
+startup_strip() {
+  awk -v b="^-- BEGIN NULL JSFX ${2:-(Remote|Actions)}" -v e="^-- END NULL JSFX ${2:-(Remote|Actions)}" \
+    '$0 ~ b { s = 1 } !s { print } $0 ~ e { s = 0 }' "$1"
+}
 
-# startup_out FILE: takes our block out of FILE, and FILE too when nothing else is left in it
+# startup_put FILE NAME TEXT: our block NAME (TEXT) at the end of FILE, after the user's own lines,
+# which stay as they are (a block from before is replaced)
+startup_put() {
+  mkdir -p "$(dirname "$1")"
+  if [ -f "$1" ]; then startup_strip "$1" "$2" > "$tmp/startup"; else : > "$tmp/startup"; fi
+  if [ -s "$tmp/startup" ] && [ -n "$(tail -c 1 "$tmp/startup")" ]; then echo >> "$tmp/startup"; fi
+  printf '%s\n' "$3" >> "$tmp/startup"
+  cp "$tmp/startup" "$1"
+  printf '%s\n' "$1" > "$STARTUP_NOTE"
+}
+
+# startup_out FILE: takes our blocks out of FILE, and FILE too when nothing else is left in it
 startup_out() {
   [ -f "$1" ] || return 0
   startup_strip "$1" > "$1.null-jsfx"
@@ -569,16 +587,16 @@ if has "$EXTRAS" remote; then
   put "$tmp/jsfx/Remote/reaper_www_root/null_jsfx.html" "$REAPER_DIR/reaper_www_root/null_jsfx.html"
   put "$tmp/jsfx/Remote/Scripts/null_jsfx_remote_bridge.lua" "$REAPER_DIR/Scripts/null_jsfx_remote_bridge.lua"
   cp "$tmp/jsfx/Remote/INSTALL.txt" "$DATA_DIR/Remote-INSTALL.txt"
-  # the bridge starts with REAPER: our block at the end of Scripts/__startup.lua, after the
-  # user's own lines, which stay as they are (a block from before is replaced)
-  su="$REAPER_DIR/Scripts/__startup.lua"
-  mkdir -p "$REAPER_DIR/Scripts"
-  if [ -f "$su" ]; then startup_strip "$su" > "$tmp/startup"; else : > "$tmp/startup"; fi
-  if [ -s "$tmp/startup" ] && [ -n "$(tail -c 1 "$tmp/startup")" ]; then echo >> "$tmp/startup"; fi
-  printf '%s\n' "$STARTUP" >> "$tmp/startup"
-  cp "$tmp/startup" "$su"
-  printf '%s\n' "$su" > "$STARTUP_NOTE"
+  # the bridge starts with REAPER: our block at the end of Scripts/__startup.lua
+  startup_put "$REAPER_DIR/Scripts/__startup.lua" Remote "$STARTUP"
 fi
+# the plugins' REAPER actions go in the action list when REAPER starts: our block in
+# Scripts/__startup.lua while Scripts/null_jsfx holds one of them
+for sc in "$REAPER_DIR/Scripts/null_jsfx/"null_jsfx_*.lua; do
+  [ -f "$sc" ] || continue
+  startup_put "$REAPER_DIR/Scripts/__startup.lua" Actions "$ACTIONS_STARTUP"
+  break
+done
 if has "$EXTRAS" fonts && has "$FORMATS" gfx; then
   for f in "$tmp/jsfx/fonts/"*.ttf; do put "$f" "$FONT_DIR/$(basename "$f")"; done
   [ "$TARGET_OS" = Linux ] && command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true

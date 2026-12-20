@@ -108,7 +108,9 @@ for a in tune_with_midi_targets tune_audition transcribe_vocal_to_midi; do
   [ -f "$h/$R/Scripts/null_jsfx/null_jsfx_$a.lua" ] || fail "all: the vocal-tuning action $a missing"
 done
 [ ! -e "$h/$R/reaper_www_root/null_jsfx.html" ] || fail "all: the remote is off unless picked"
-[ ! -e "$h/$R/Scripts/__startup.lua" ] || fail "all: __startup.lua without the remote"
+# without the remote, __startup.lua holds only the block that puts the plugins' actions in REAPER's
+# action list (B41)
+cmp -s "$h/$R/Scripts/__startup.lua" "$(dirname "$0")/../installer/actions_startup.lua" || fail "all: __startup.lua is not the actions' block"
 [ -f "$h/Library/Fonts/NotoSans-Regular.ttf" ] || fail "all: font missing"
 [ ! -e "$h/$N/staging" ] || fail "all: staging folder left"
 chains=$(count "$h/$R/FXChains/NULL JSFX" '*.RfxChain')
@@ -138,7 +140,7 @@ expect "some: AU" "$(count "$h/$A" 'null_jsfx_*.component')" 0
 [ ! -e "$h/$V/null_jsfx_rack.vst3" ] || fail "some: Rack not picked"
 [ -f "$h/$R/reaper_www_root/null_jsfx.html" ] || fail "some: remote page missing"
 cmp -s "$h/$R/Scripts/__startup.lua" "$(dirname "$0")/../remote/startup.lua" || fail "some: __startup.lua is not our block"
-echo "ok   some: the bridge starts with REAPER (__startup.lua)"
+echo "ok   some: the bridge starts with REAPER (__startup.lua), and no plugin with an action, no actions' block"
 expect "some: GFX chains" "$(count "$h/$R/FXChains/NULL JSFX GFX" '*.RfxChain')" 0
 some=$(count "$h/$R/FXChains/NULL JSFX" '*.RfxChain')
 [ "$some" -lt "$chains" ] || fail "some: $some FX chains, all of them"

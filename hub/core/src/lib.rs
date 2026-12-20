@@ -555,7 +555,7 @@ impl Hub {
             };
             if let Some(theirs) = theirs {
                 let tmp = staging.join(n.to_string()).join("__startup.lua");
-                let new = if add { Some(extras::startup_add(&theirs)) } else { extras::startup_remove(&theirs) };
+                let new = if add { Some(extras::startup_add(&theirs, extras::STARTUP)) } else { extras::startup_remove(&theirs, extras::STARTUP) };
                 match new {
                     Some(text) if text == theirs => {}
                     Some(text) => {
@@ -699,6 +699,32 @@ impl Hub {
                     if dest.exists() {
                         let _ = fileops::apply(&[Op::Remove { path: dest, keep: Some(t.reaper.join("Scripts")) }]);
                     }
+                }
+            }
+        }
+        // and they are in REAPER's action list (Bible B41): our block in Scripts/__startup.lua
+        // while one of them is in place; the user's own lines stay as they are, and a file that
+        // is not UTF-8 text is left alone
+        let any_action = paths::PLUGIN_SCRIPTS.iter().any(|(id, _)| paths::plugin_scripts(&t, id).iter().any(|(d, _)| d.is_file()));
+        let su = extras::startup_file(&t);
+        let theirs = match fs::read(&su) {
+            Ok(b) => String::from_utf8(b).ok(),
+            Err(_) if any_action => Some(String::new()),
+            Err(_) => None,
+        };
+        if let Some(theirs) = theirs {
+            let new = if any_action {
+                Some(extras::startup_add(&theirs, extras::ACTIONS_STARTUP))
+            } else {
+                extras::startup_remove(&theirs, extras::ACTIONS_STARTUP)
+            };
+            match new {
+                Some(text) if text == theirs => {}
+                Some(text) => {
+                    let _ = fs::create_dir_all(t.reaper.join("Scripts")).and_then(|_| fs::write(&su, text));
+                }
+                None => {
+                    let _ = fileops::apply(&[Op::Remove { path: su, keep: Some(t.reaper.join("Scripts")) }]);
                 }
             }
         }

@@ -53,10 +53,11 @@ REAPER actions, from NULL-JSFX-JSFX.zip (beta)
     Edit's edits on the sound when you move, trim or speed up an item that has
     it as a take FX (the JSFX, the GFX or the VST3/CLAP in REAPER). The
     installers and the Hub put it in REAPER's Scripts/null_jsfx with Spectral
-    Edit; by hand, copy the null_jsfx folder inside Scripts into REAPER's
-    Scripts folder. Then Actions >
-    Show action list > New action > Load ReaScript... and pick the file. Run
-    it once to start it, again to stop it.
+    Edit, and add a few lines to REAPER's Scripts/__startup.lua that put
+    it in the action list when REAPER starts (beta). By hand, copy the
+    null_jsfx folder inside Scripts into REAPER's Scripts folder, then
+    Actions > Show action list > New action > Load ReaScript... and pick the
+    file. Run it once to start it, again to stop it.
 
     With Pitch Correction (4.5, beta): null_jsfx_tune_with_midi_targets.lua
     duplicates the selected vocal track, puts Pitch Correction on the copy
@@ -64,7 +65,8 @@ REAPER actions, from NULL-JSFX-JSFX.zip (beta)
     (MIDI)" that drives it; null_jsfx_tune_audition.lua (load it in the Main
     and MIDI Editor sections) plays a note as soon as you move it. With Pitch
     to MIDI: null_jsfx_transcribe_vocal_to_midi.lua writes the sung line of the
-    selected track as target notes. Load them the same way.
+    selected track as target notes. They come into the action list the same
+    way; by hand, load them as above.
 
 VST3 and CLAP (any DAW), from NULL-JSFX-VST3-CLAP-<your OS>.zip
     Copy the "NULL JSFX" folder from VST3 and from CLAP to:
