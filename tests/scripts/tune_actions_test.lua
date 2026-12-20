@@ -31,16 +31,24 @@ local PC_DEF = { 0, 0, 20, 20, 0, 50, 100, 0, 5, 0, 0, 0 }
 local PC_NAT = { "Key", "Scale", "Retune Speed", "Humanize", "Transpose", "Sensitivity", "Mix", "Target",
   "Vibrato Rate", "Vibrato Depth", "Dromos", "No Note" }
 
-local function new_fx(name)
+-- kind: nil (as 4.5), "old" (Pitch Correction before 4.5: no No Note) or "empty" (a name REAPER
+-- knows but loads nothing for: only the Bypass, Wet and Delta that REAPER adds to every FX)
+local function new_fx(name, kind)
   local fx = { name = name, p = {} }
-  if name:find("Pitch Correction") then
+  if kind == "empty" then
+    fx.name = "JS: " .. name:gsub("^JS:", "")
+  elseif name:find("Pitch Correction") then
     local names = name:find("^JS") and PC_JS or PC_NAT
-    for i, n in ipairs(names) do fx.p[i] = { name = n, v = PC_DEF[i], n = 0 } end
+    for i, n in ipairs(names) do
+      if not (kind == "old" and n == "No Note") then fx.p[#fx.p + 1] = { name = n, v = PC_DEF[i], n = 0 } end
+    end
   else
     fx.p[1] = { name = "Threshold", v = -40, n = 0 }
   end
+  for _, n in ipairs({ "Bypass", "Wet", "Delta" }) do fx.p[#fx.p + 1] = { name = n, v = 0, n = 0 } end
   return fx
 end
+local MOD -- the module of the CLAP state code, for a CLAP the stand-in inserts
 
 local function new_track(name)
   return { name = name, items = {}, fx = {}, sends = {}, mute = 0, mainsend = 1, recinput = 0 }
@@ -55,6 +63,7 @@ end
 local known_fx = {
   ["JS:null_jsfx/pitch_correction.jsfx"] = "JS: NULL Pitch Correction",
   ["CLAP:Pitch Correction (NULL JSFX)"] = "CLAP: Pitch Correction (NULL JSFX)",
+  ["JS:NULL Pitch Correction"] = "JS: NULL Pitch Correction",
   ["JS:null_jsfx/pitch_to_midi.jsfx"] = "JS: NULL Pitch to MIDI",
 }
 local function index_of(t, x) for i, v in ipairs(t) do if v == x then return i end end end
@@ -115,11 +124,13 @@ reaper = {
       for _, it in ipairs(src.items) do d.items[#d.items + 1] = new_item(d, it.pos, it.len) end
       for _, fx in ipairs(src.fx) do
         local c = new_fx(fx.name); c.mod = fx.mod; c.state = fx.state; d.fx[#d.fx + 1] = c
+        c.p = {}
+        for i, q in ipairs(fx.p) do c.p[i] = { name = q.name, v = q.v, n = q.n } end
       end
       d.mute = src.mute
       table.insert(P.tracks, index_of(P.tracks, src) + 1, d)
       reaper.SetOnlyTrackSelected(d)
-    elseif cmd == 40436 then -- apply FX as new take (MIDI output): the notes Pitch to MIDI hears
+    elseif cmd == (P.apply_cmd or 40436) then -- apply FX (MIDI output): the notes Pitch to MIDI hears, in the active take
       for _, t in ipairs(P.tracks) do
         for _, it in ipairs(t.items) do
           if it.sel then
@@ -133,18 +144,28 @@ reaper = {
     end
   end,
   kbd_getTextFromCmd = function(cmd)
-    if cmd == 40436 then return "Item: Apply track/take FX to items as new take (MIDI output)" end
+    -- REAPER 7.86's name, measured on Christos's PC 2026-12-20; a test can set an older name or id
+    if cmd == (P.apply_cmd or 40436) then return P.apply_name or "Item: Apply track/take FX to items (MIDI output)" end
+    if cmd == 40437 then return "Item: Apply track/take FX to items (mono output)" end
     return ""
   end,
   TrackFX_GetCount = function(tr) return #tr.fx end,
   TrackFX_GetFXName = function(tr, f) return true, tr.fx[f + 1].name end,
   TrackFX_AddByName = function(tr, name, _, pos)
     local n = known_fx[name]
-    if not n or (P.no_fx) then return -1 end
+    local kind = P.fx_kind and P.fx_kind[name]
+    if not n or P.no_fx or kind == "unknown" then return -1 end
     assert(pos == -1000)
-    table.insert(tr.fx, 1, new_fx(n))
+    local fx = new_fx(kind == "empty" and name or n, kind)
+    if fx.name:find("^CLAP") then
+      fx.mod = MOD
+      fx.state = dpf_state({ { "key", "0" }, { "target", "0" }, { "no_note", "0" } })
+    end
+    table.insert(tr.fx, 1, fx)
+    P.added = (P.added or 0) + 1
     return 0
   end,
+  TrackFX_Delete = function(tr, f) table.remove(tr.fx, f + 1) end,
   TrackFX_CopyToTrack = function(src, i, dst, j, move)
     assert(src == dst and move)
     local fx = table.remove(src.fx, i + 1)
@@ -230,6 +251,7 @@ NULL_JSFX_TEST = true
 ---------------------------------------------------------------------------------------------
 -- Tune with MIDI targets
 local T = dofile(DIR .. "null_jsfx_tune_with_midi_targets.lua")
+MOD = T
 
 -- base64 round trip, the DPF state edit
 for _, s in ipairs({ "", "a", "ab", "abc", "abcd", "\0\254\0", dpf_state({ { "key", "0" } }) }) do
@@ -314,6 +336,41 @@ do
   check("missing plugin: message", #P.msgs == 1 and P.msgs[1]:find("not found") ~= nil and P.undo_open == 0)
 end
 
+-- 4. a JS name REAPER knows but loads nothing for is removed and the next form tried; a form
+--    without No Note (older than 4.5) is passed over for one that has it
+do
+  local v = new_track("V"); v.items = { new_item(v, 0, 2) }; v.sel = true
+  fresh({ v })
+  P.fx_kind = { ["JS:null_jsfx/pitch_correction.jsfx"] = "empty", ["JS:NULL Pitch Correction"] = "old" }
+  T.run()
+  local dup = P.tracks[2]
+  check("empty and old forms passed over for the CLAP", #dup.fx == 1 and dup.fx[1].name:find("^CLAP") ~= nil)
+  check("CLAP set up, no message", P.chunk_set == 1 and #P.msgs == 0)
+end
+
+-- 5. only an older Pitch Correction: it is used, and a message says it has no No Note
+do
+  local v = new_track("V"); v.items = { new_item(v, 0, 2) }; v.sel = true
+  fresh({ v })
+  P.fx_kind = { ["JS:null_jsfx/pitch_correction.jsfx"] = "old", ["JS:NULL Pitch Correction"] = "unknown",
+    ["CLAP:Pitch Correction (NULL JSFX)"] = "unknown" }
+  T.run()
+  local dup = P.tracks[2]
+  check("older form used", #dup.fx == 1 and dup.fx[1].name == "JS: NULL Pitch Correction" and dup.fx[1].p[8].v == 1)
+  check("older form: message", #P.msgs == 1 and P.msgs[1]:find("No Note", 1, true) ~= nil)
+  check("older form: targets still set up", P.tracks[3] and P.tracks[3].name == "Tuning targets (MIDI)" and P.undo_open == 0)
+end
+
+-- 6. an older Pitch Correction already on the vocal is kept, with the message
+do
+  local v = new_track("V"); v.items = { new_item(v, 0, 2) }; v.sel = true
+  v.fx = { new_fx("JS: NULL Pitch Correction", "old") }
+  fresh({ v })
+  T.run()
+  check("older form on the track kept", #P.tracks[2].fx == 1 and P.added == nil)
+  check("older form on the track: message", #P.msgs == 1 and P.msgs[1]:find("No Note", 1, true) ~= nil)
+end
+
 ---------------------------------------------------------------------------------------------
 -- Transcribe vocal to target notes
 local R = dofile(DIR .. "null_jsfx_transcribe_vocal_to_midi.lua")
@@ -333,7 +390,16 @@ do
     near("third start", c[2].s, 2.2); near("third end", c[2].e, 3.0)
     near("cut end", c[3].e, 4.0)
   end
-  check("apply command by name", R.apply_command() == 40436)
+  check("apply command by name (REAPER 7.86)", R.apply_command() == 40436)
+  P.apply_name = "Item: Apply track/take FX to items as new take (MIDI output)"
+  check("apply command by its older name", R.apply_command() == 40436)
+  P.apply_name = "Apply track/take FX to items (MIDI output)"
+  check("apply command without the section prefix", R.apply_command() == 40436)
+  P.apply_name = "Item: Apply track/take FX to items (mono output)"
+  check("a mono or stereo variant is not taken", R.apply_command() == nil)
+  P.apply_name, P.apply_cmd = nil, 41999
+  check("apply command searched by name elsewhere", R.apply_command() == 41999)
+  P.apply_cmd = nil
 end
 
 do
@@ -378,6 +444,20 @@ do
   check("new targets track", #P.tracks == 2 and targ.name == "Tuning targets (MIDI)" and targ.mainsend == 0)
   check("item over the selected item", targ.items[1].pos == 5 and targ.items[1].len == 2)
   check("only the selected item's note", #targ.items[1].take.notes == 1 and targ.items[1].take.notes[1].p == 62)
+end
+
+do
+  -- Pitch to MIDI's JS name known to REAPER but nothing loaded: removed, the next form tried,
+  -- and with none left the "not found" message, the project as it was
+  local voc = new_track("Vox")
+  voc.items = { new_item(voc, 0, 2) }
+  fresh({ voc })
+  voc.sel = true
+  P.fx_kind = { ["JS:null_jsfx/pitch_to_midi.jsfx"] = "empty" }
+  R.run()
+  check("empty Pitch to MIDI: tried and removed", P.added == 1)
+  check("empty Pitch to MIDI: not found", #P.msgs == 1 and P.msgs[1]:find("not found") ~= nil)
+  check("empty Pitch to MIDI: project as it was", #P.tracks == 1 and P.tracks[1] == voc and #P.cmds == 0)
 end
 
 ---------------------------------------------------------------------------------------------
