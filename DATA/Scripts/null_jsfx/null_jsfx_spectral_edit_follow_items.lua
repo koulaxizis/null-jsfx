@@ -90,11 +90,19 @@ local function loop()
   r.defer(loop)
 end
 
+-- REAPER 7.03 and later: a second run of the action stops this one at once (flag 1) instead
+-- of asking whether to terminate it, and the action's toggle state follows (4 on, 8 off).
+local function options(flags)
+  if r.set_action_options then r.set_action_options(flags) end
+end
+
 local function stop()
+  options(8)
   r.SetToggleCommandState(section, command, 0)
   r.RefreshToolbar2(section, command)
 end
 
+options(1 | 4)
 r.SetToggleCommandState(section, command, 1)
 r.RefreshToolbar2(section, command)
 r.atexit(stop)
