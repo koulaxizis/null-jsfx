@@ -308,9 +308,10 @@ out_pin:Right
     );
   );
 
-  // for the display: the white keys, and the breath of the last 100 frames (2400..2499)
+  // for the display: the white keys, and the breath of the last 100 frames (2500..2599: free memory
+  // between the MPE tables, which end at 2493, and the delay lines at 4096)
   function wd_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
-  WH = 2400; wd_hp = 0;
+  WH = 2500; wd_hp = 0;
 
   function update()
   (
