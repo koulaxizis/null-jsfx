@@ -1,5 +1,5 @@
 -- NULL Spectral Edit: follow items
--- NULL JSFX v4.4 • https://nulljsfx.tech • MIT License
+-- NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
 --
 -- Spectral Edit keeps its edits in seconds of the item's source file. As a take FX, REAPER
 -- gives it its position in the source divided by the take's playrate (play_position), so it
