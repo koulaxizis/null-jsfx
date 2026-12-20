@@ -49,38 +49,7 @@ out_pin:Right
   // one-pole high-pass) feeds a peak envelope (4.5 ms fall); over the threshold the gate opens
   // (attack), under the lower one it holds, then closes (release). Key Listen plays the key.
   // Before Learn the Learned sliders hold a typical track (floor -70 dB, hits -20 dB).
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_share = 0; as_range = 16; as_relm = 32; as_att = 48; as_rel = 80; as_hold = 112; as_hpf = 144; as_par = 176;
-  as_nt = 7; as_ns = 5; as_end = 208;
-  as_share[0] = 0.3; as_share[1] = 0.25; as_share[2] = 0.3; as_share[3] = 0.4; as_share[4] = 0.35; as_share[5] = 0.3; as_share[6] = 0.2; as_share[7] = 0.25;
-  as_share[8] = 0.2; as_share[9] = 0.4; as_share[10] = 0.25; as_share[11] = 0.3; as_share[12] = 0.3; as_share[13] = 0.3;
-  as_range[0] = 20; as_range[1] = 15; as_range[2] = 20; as_range[3] = 40; as_range[4] = 30; as_range[5] = 25; as_range[6] = 12; as_range[7] = 18;
-  as_range[8] = 12; as_range[9] = 40; as_range[10] = 15; as_range[11] = 30; as_range[12] = 25; as_range[13] = 20;
-  as_relm[0] = 1; as_relm[1] = 1.5; as_relm[2] = 0.8; as_relm[3] = 0.6; as_relm[4] = 0.8; as_relm[5] = 1; as_relm[6] = 1.3; as_relm[7] = 1.3;
-  as_relm[8] = 1.5; as_relm[9] = 0.6; as_relm[10] = 1.4; as_relm[11] = 1; as_relm[12] = 1; as_relm[13] = 1;
-  as_att[0] = 2; as_att[1] = 0.5; as_att[2] = 5; as_att[3] = 3; as_att[4] = 5; as_att[5] = 2; as_att[6] = 2; as_att[7] = 2;
-  as_att[8] = 2; as_att[9] = 2; as_att[10] = 3; as_att[11] = 3; as_att[12] = 3; as_att[13] = 10; as_att[14] = 3; as_att[15] = 8;
-  as_att[16] = 3; as_att[17] = 0.3; as_att[18] = 0.3; as_att[19] = 1; as_att[20] = 0.5; as_att[21] = 0.5; as_att[22] = 5; as_att[23] = 5;
-  as_att[24] = 5;
-  as_rel[0] = 120; as_rel[1] = 60; as_rel[2] = 150; as_rel[3] = 200; as_rel[4] = 250; as_rel[5] = 120; as_rel[6] = 120; as_rel[7] = 120;
-  as_rel[8] = 120; as_rel[9] = 100; as_rel[10] = 250; as_rel[11] = 200; as_rel[12] = 300; as_rel[13] = 400; as_rel[14] = 200; as_rel[15] = 350;
-  as_rel[16] = 200; as_rel[17] = 50; as_rel[18] = 70; as_rel[19] = 150; as_rel[20] = 60; as_rel[21] = 60; as_rel[22] = 150; as_rel[23] = 150;
-  as_rel[24] = 150;
-  as_hold[0] = 40; as_hold[1] = 20; as_hold[2] = 50; as_hold[3] = 60; as_hold[4] = 80; as_hold[5] = 40; as_hold[6] = 40; as_hold[7] = 40;
-  as_hold[8] = 40; as_hold[9] = 50; as_hold[10] = 60; as_hold[11] = 60; as_hold[12] = 60; as_hold[13] = 60; as_hold[14] = 60; as_hold[15] = 60;
-  as_hold[16] = 60; as_hold[17] = 15; as_hold[18] = 15; as_hold[19] = 20; as_hold[20] = 20; as_hold[21] = 20; as_hold[22] = 50; as_hold[23] = 50;
-  as_hold[24] = 50;
-  as_hpf[0] = 100; as_hpf[1] = 60; as_hpf[2] = 30; as_hpf[3] = 80; as_hpf[4] = 30; as_hpf[5] = 100; as_hpf[6] = 100; as_hpf[7] = 100;
-  as_hpf[8] = 100; as_hpf[9] = 100; as_hpf[10] = 80; as_hpf[11] = 80; as_hpf[12] = 80; as_hpf[13] = 80; as_hpf[14] = 80; as_hpf[15] = 80;
-  as_hpf[16] = 80; as_hpf[17] = 30; as_hpf[18] = 150; as_hpf[19] = 300; as_hpf[20] = 40; as_hpf[21] = 60; as_hpf[22] = 30; as_hpf[23] = 30;
-  as_hpf[24] = 30;
-  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
-  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
-  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
-  as_par[24] = 2;
-  as_hyst = 4; as_gap = 12; as_hsh = 0.15; as_h_lo = 10; as_h_hi = 150; as_rsh = 0.6;
-  as_r_lo = 20;
-  // END tables
+
   // BEGIN learn (tools/build_assisted.py, do not edit)
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
@@ -346,18 +315,6 @@ out_pin:Right
 
   // END learn
 
-  gt_lv = 1000;                // the window peaks (dB), 320 at most
-  gt_hist = 1400;              // their histogram: 0.1 dB bins from -100 dB
-  al_base = 4000;
-  al_setup();
-  freembuf(max(al_base + al_size, as_end));
-  gt_on = 0;
-  gt_prev = 0;
-  gt_nw = gt_wn = gt_wpk = 0;
-  gt_env = gt_gl = gt_open = gt_hn = 0;
-  gt_kl = gt_kr = 0;
-  gt_g = 1;
-
   function gt_start()
   (
     gt_nw = 0;
@@ -441,9 +398,63 @@ out_pin:Right
     update();
   );
 
-  update();
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_share = 0; as_range = 16; as_relm = 32; as_att = 48; as_rel = 80; as_hold = 112; as_hpf = 144; as_par = 176;
+  as_nt = 7; as_ns = 5; as_end = 208;
+  as_share[0] = 0.3; as_share[1] = 0.25; as_share[2] = 0.3; as_share[3] = 0.4; as_share[4] = 0.35; as_share[5] = 0.3; as_share[6] = 0.2; as_share[7] = 0.25;
+  as_share[8] = 0.2; as_share[9] = 0.4; as_share[10] = 0.25; as_share[11] = 0.3; as_share[12] = 0.3; as_share[13] = 0.3;
+  as_range[0] = 20; as_range[1] = 15; as_range[2] = 20; as_range[3] = 40; as_range[4] = 30; as_range[5] = 25; as_range[6] = 12; as_range[7] = 18;
+  as_range[8] = 12; as_range[9] = 40; as_range[10] = 15; as_range[11] = 30; as_range[12] = 25; as_range[13] = 20;
+  as_relm[0] = 1; as_relm[1] = 1.5; as_relm[2] = 0.8; as_relm[3] = 0.6; as_relm[4] = 0.8; as_relm[5] = 1; as_relm[6] = 1.3; as_relm[7] = 1.3;
+  as_relm[8] = 1.5; as_relm[9] = 0.6; as_relm[10] = 1.4; as_relm[11] = 1; as_relm[12] = 1; as_relm[13] = 1;
+  as_att[0] = 2; as_att[1] = 0.5; as_att[2] = 5; as_att[3] = 3; as_att[4] = 5; as_att[5] = 2; as_att[6] = 2; as_att[7] = 2;
+  as_att[8] = 2; as_att[9] = 2; as_att[10] = 3; as_att[11] = 3; as_att[12] = 3; as_att[13] = 10; as_att[14] = 3; as_att[15] = 8;
+  as_att[16] = 3; as_att[17] = 0.3; as_att[18] = 0.3; as_att[19] = 1; as_att[20] = 0.5; as_att[21] = 0.5; as_att[22] = 5; as_att[23] = 5;
+  as_att[24] = 5;
+  as_rel[0] = 120; as_rel[1] = 60; as_rel[2] = 150; as_rel[3] = 200; as_rel[4] = 250; as_rel[5] = 120; as_rel[6] = 120; as_rel[7] = 120;
+  as_rel[8] = 120; as_rel[9] = 100; as_rel[10] = 250; as_rel[11] = 200; as_rel[12] = 300; as_rel[13] = 400; as_rel[14] = 200; as_rel[15] = 350;
+  as_rel[16] = 200; as_rel[17] = 50; as_rel[18] = 70; as_rel[19] = 150; as_rel[20] = 60; as_rel[21] = 60; as_rel[22] = 150; as_rel[23] = 150;
+  as_rel[24] = 150;
+  as_hold[0] = 40; as_hold[1] = 20; as_hold[2] = 50; as_hold[3] = 60; as_hold[4] = 80; as_hold[5] = 40; as_hold[6] = 40; as_hold[7] = 40;
+  as_hold[8] = 40; as_hold[9] = 50; as_hold[10] = 60; as_hold[11] = 60; as_hold[12] = 60; as_hold[13] = 60; as_hold[14] = 60; as_hold[15] = 60;
+  as_hold[16] = 60; as_hold[17] = 15; as_hold[18] = 15; as_hold[19] = 20; as_hold[20] = 20; as_hold[21] = 20; as_hold[22] = 50; as_hold[23] = 50;
+  as_hold[24] = 50;
+  as_hpf[0] = 100; as_hpf[1] = 60; as_hpf[2] = 30; as_hpf[3] = 80; as_hpf[4] = 30; as_hpf[5] = 100; as_hpf[6] = 100; as_hpf[7] = 100;
+  as_hpf[8] = 100; as_hpf[9] = 100; as_hpf[10] = 80; as_hpf[11] = 80; as_hpf[12] = 80; as_hpf[13] = 80; as_hpf[14] = 80; as_hpf[15] = 80;
+  as_hpf[16] = 80; as_hpf[17] = 30; as_hpf[18] = 150; as_hpf[19] = 300; as_hpf[20] = 40; as_hpf[21] = 60; as_hpf[22] = 30; as_hpf[23] = 30;
+  as_hpf[24] = 30;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_hyst = 4; as_gap = 12; as_hsh = 0.15; as_h_lo = 10; as_h_hi = 150; as_rsh = 0.6;
+  as_r_lo = 20;
+  // END tables
+
+    gt_lv = 1000;                // the window peaks (dB), 320 at most
+    gt_hist = 1400;              // their histogram: 0.1 dB bins from -100 dB
+    al_base = 4000;
+    al_setup();
+    freembuf(max(al_base + al_size, as_end));
+    gt_on = 0;
+    gt_prev = 0;
+    gt_nw = gt_wn = gt_wpk = 0;
+    gt_env = gt_gl = gt_open = gt_hn = 0;
+    gt_kl = gt_kr = 0;
+    gt_g = 1;
+
+    update();
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

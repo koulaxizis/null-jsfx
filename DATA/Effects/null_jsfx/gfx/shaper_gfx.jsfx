@@ -53,14 +53,6 @@ out_pin:Right
   // VST3/CLAP interfaces copy those into the P sliders when you pick a Shape, so editing starts
   // from it).
   // Latency (reported to the host): 0, 31 or 37 samples for Off, 2x and 4x.
-  E1 = 0;  D1 = 32;  // stage 1 (63 taps): 32 even-phase taps, x2 for the upsampler
-  E2 = 64; D2 = 76;  // stage 2 (23 taps): 12
-  PX = 1000;         // the P sliders: x, y pairs
-  SPTS = 1100;        // built-in points: 16 values per Shape
-  XS = 1300; YS = 1320; MS = 1340; DS = 1360; // sorted points, tangents, secants
-  TP = 2000;         // table of the curve (1025 values)
-  TN = 3100;         // table of the negative curve in Asymmetric
-  TLEN = 1024;
 
   // modified Bessel function I0 (series), for the Kaiser window
   function bessel_i0(x) local(s, t, k, q)
@@ -100,9 +92,6 @@ out_pin:Right
       i += 1;
     );
   );
-
-  hb_design(E1, D1, 63, 7.5);
-  hb_design(E2, D2, 23, 8);
 
   // 2x upsampler, polyphase: one input sample in, hb_o0 (even) and hb_o1 (odd) out.
   // s[0] = write position, s[1 ..] = the last n inputs, stored twice
@@ -155,29 +144,9 @@ out_pin:Right
     this.pd = b + 258;        // 8
     this.dr = b + 266;        // 64
   );
-  chl.ch_init(128);
-  chr.ch_init(512);
 
   // built-in points of the Shapes (1 Soft .. 7 Asym): point i of Shape s
   function shp_pt(s, i, x, y) ( SPTS[s * 16 + i * 2] = x; SPTS[s * 16 + i * 2 + 1] = y; );
-  memset(SPTS, 0, 128);
-  shp_pt(1, 0, 0.1, 0.205); shp_pt(1, 1, 0.25, 0.479); shp_pt(1, 2, 0.4, 0.689);
-  shp_pt(1, 3, 0.6, 0.865); shp_pt(1, 4, 0.8, 0.956); shp_pt(1, 5, 1, 1);
-  shp_pt(2, 0, 0.4, 0.5); shp_pt(2, 1, 0.72, 0.9); shp_pt(2, 2, 0.8, 0.98);
-  shp_pt(2, 3, 0.85, 1); shp_pt(2, 4, 1, 1);
-  shp_pt(3, 0, 0.05, 0.1); shp_pt(3, 1, 0.2, 0.33); shp_pt(3, 2, 0.4, 0.56);
-  shp_pt(3, 3, 0.65, 0.75); shp_pt(3, 4, 1, 0.9);
-  shp_pt(4, 0, 0.25, 0.9); shp_pt(4, 1, 0.5, -0.3); shp_pt(4, 2, 0.75, 0.7);
-  shp_pt(4, 3, 1, -0.5);
-  shp_pt(5, 0, 0.167, 0.707); shp_pt(5, 1, 0.333, 1); shp_pt(5, 2, 0.5, 0.707);
-  shp_pt(5, 3, 0.667, 0); shp_pt(5, 4, 0.833, -0.707); shp_pt(5, 5, 1, -1);
-  shp_pt(6, 0, 0.18, 0.04); shp_pt(6, 1, 0.26, 0.33); shp_pt(6, 2, 0.43, 0.36);
-  shp_pt(6, 3, 0.51, 0.65); shp_pt(6, 4, 0.68, 0.68); shp_pt(6, 5, 0.76, 0.97);
-  shp_pt(6, 6, 1, 1);
-  shp_pt(7, 0, 0.1, 0.25); shp_pt(7, 1, 0.3, 0.62); shp_pt(7, 2, 0.6, 0.9);
-  shp_pt(7, 3, 1, 1);
-  // the negative half in Asymmetric (Shape slot 0, which Custom never reads)
-  shp_pt(0, 0, 0.2, 0.16); shp_pt(0, 1, 0.5, 0.34); shp_pt(0, 2, 1, 0.46);
 
   // the table dst (TLEN + 1 values over input 0..1) from 8 points src (x, y pairs; x = 0 unused):
   // (0, 0) plus the used points sorted by x (equal x: the first one counts), monotone cubic
@@ -268,18 +237,59 @@ out_pin:Right
     v < 0 ? -a : a;
   );
 
-  lut_build(SPTS, TN);
-  freembuf(4200);
 
-  os_prev = -1;
-  pw = 0;
-  dw = 0;
-  dc_r = exp(-2 * $pi * 10 / srate);
-  dcx_l = dcy_l = dcx_r = dcy_r = 0;
-  lx1_l = lx2_l = ly1_l = ly2_l = 0;
-  lx1_r = lx2_r = ly1_r = ly2_r = 0;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    E1 = 0;  D1 = 32;  // stage 1 (63 taps): 32 even-phase taps, x2 for the upsampler
+    E2 = 64; D2 = 76;  // stage 2 (23 taps): 12
+    PX = 1000;         // the P sliders: x, y pairs
+    SPTS = 1100;        // built-in points: 16 values per Shape
+    XS = 1300; YS = 1320; MS = 1340; DS = 1360; // sorted points, tangents, secants
+    TP = 2000;         // table of the curve (1025 values)
+    TN = 3100;         // table of the negative curve in Asymmetric
+    TLEN = 1024;
+
+    hb_design(E1, D1, 63, 7.5);
+    hb_design(E2, D2, 23, 8);
+
+    chl.ch_init(128);
+    chr.ch_init(512);
+
+    memset(SPTS, 0, 128);
+    shp_pt(1, 0, 0.1, 0.205); shp_pt(1, 1, 0.25, 0.479); shp_pt(1, 2, 0.4, 0.689);
+    shp_pt(1, 3, 0.6, 0.865); shp_pt(1, 4, 0.8, 0.956); shp_pt(1, 5, 1, 1);
+    shp_pt(2, 0, 0.4, 0.5); shp_pt(2, 1, 0.72, 0.9); shp_pt(2, 2, 0.8, 0.98);
+    shp_pt(2, 3, 0.85, 1); shp_pt(2, 4, 1, 1);
+    shp_pt(3, 0, 0.05, 0.1); shp_pt(3, 1, 0.2, 0.33); shp_pt(3, 2, 0.4, 0.56);
+    shp_pt(3, 3, 0.65, 0.75); shp_pt(3, 4, 1, 0.9);
+    shp_pt(4, 0, 0.25, 0.9); shp_pt(4, 1, 0.5, -0.3); shp_pt(4, 2, 0.75, 0.7);
+    shp_pt(4, 3, 1, -0.5);
+    shp_pt(5, 0, 0.167, 0.707); shp_pt(5, 1, 0.333, 1); shp_pt(5, 2, 0.5, 0.707);
+    shp_pt(5, 3, 0.667, 0); shp_pt(5, 4, 0.833, -0.707); shp_pt(5, 5, 1, -1);
+    shp_pt(6, 0, 0.18, 0.04); shp_pt(6, 1, 0.26, 0.33); shp_pt(6, 2, 0.43, 0.36);
+    shp_pt(6, 3, 0.51, 0.65); shp_pt(6, 4, 0.68, 0.68); shp_pt(6, 5, 0.76, 0.97);
+    shp_pt(6, 6, 1, 1);
+    shp_pt(7, 0, 0.1, 0.25); shp_pt(7, 1, 0.3, 0.62); shp_pt(7, 2, 0.6, 0.9);
+    shp_pt(7, 3, 1, 1);
+    // the negative half in Asymmetric (Shape slot 0, which Custom never reads)
+    shp_pt(0, 0, 0.2, 0.16); shp_pt(0, 1, 0.5, 0.34); shp_pt(0, 2, 1, 0.46);
+
+    lut_build(SPTS, TN);
+    freembuf(4200);
+
+    os_prev = -1;
+    pw = 0;
+    dw = 0;
+    dc_r = exp(-2 * $pi * 10 / srate);
+    dcx_l = dcy_l = dcx_r = dcy_r = 0;
+    lx1_l = lx2_l = ly1_l = ly2_l = 0;
+    lx1_r = lx2_r = ly1_r = ly2_r = 0;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
 
   function update()
   (
@@ -459,6 +469,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

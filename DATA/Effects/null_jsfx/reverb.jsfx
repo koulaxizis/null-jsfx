@@ -32,45 +32,6 @@ out_pin:Right
   // classic gated reverb: it stays open while the input's peak (20 ms release) is above the
   // threshold and for Gate Hold after, then closes in 10 ms (opens in 1 ms). Both are
   // skipped at their defaults.
-  dk_env = gt_env = 0;
-  gt_hold = 0;
-  gt_g = 1;
-  // Stereo Schroeder/Freeverb-style reverb: the mono sum feeds four damped
-  // feedback combs per side (the right side's delays are 23 samples longer at
-  // 44.1 kHz), then two series all-passes per side. All lengths are scaled by
-  // srate/44100 so the room sounds the same at every sample rate.
-  // Damping is a one-pole low-pass inside each comb's feedback loop: more Damping
-  // absorbs more high frequencies, so the tail gets darker as it decays.
-  // Character: Classic is the plain algorithm; Plate and Hall first smear the input
-  // through four series all-passes (Dattorro-style diffusion lengths, scaled from
-  // 29761 Hz); Plate keeps the combs a little shorter and the loop brighter, Hall makes
-  // them 45% longer with a wider left/right spread. Every extra stage (pre-delay,
-  // diffusion, modulation, width, low/high cut) is skipped at its off setting, so the
-  // defaults are the plain reverb.
-  sc = srate / 44100;
-  spread = 23;
-  // sized for the largest case: Hall combs (x1.45, spread 47)
-  blen = ceil((1687 + 47) * 1.45 * sc) + 4;
-  // buffer and state memory: 8 combs, 4 all-passes, 4 diffusers, the pre-delay line
-  cbl1 = 0;          cbl2 = cbl1 + blen; cbl3 = cbl2 + blen; cbl4 = cbl3 + blen;
-  cbr1 = cbl4 + blen; cbr2 = cbr1 + blen; cbr3 = cbr2 + blen; cbr4 = cbr3 + blen;
-  apl1 = cbr4 + blen; apl2 = apl1 + blen; apr1 = apl2 + blen; apr2 = apr1 + blen;
-  dsc = srate / 29761;
-  dl1 = max(1, floor(142 * dsc)); dl2 = max(1, floor(107 * dsc));
-  dl3 = max(1, floor(379 * dsc)); dl4 = max(1, floor(277 * dsc));
-  dfb1 = apr2 + blen; dfb2 = dfb1 + dl1; dfb3 = dfb2 + dl2; dfb4 = dfb3 + dl3;
-  pd_size = ceil(0.25 * srate) + 2;
-  pd_buf = dfb4 + dl4;
-  memset(0, 0, pd_buf + pd_size);
-  freembuf(pd_buf + pd_size);
-  wl1 = wl2 = wl3 = wl4 = wr1 = wr2 = wr3 = wr4 = 0;
-  wal1 = wal2 = war1 = war2 = 0;
-  fl1 = fl2 = fl3 = fl4 = fr1 = fr2 = fr3 = fr4 = 0;
-  dw1 = dw2 = dw3 = dw4 = 0;
-  pd_w = 0;
-  mod_a = mod_b = 0;
-  lc_x1l = lc_x2l = lc_y1l = lc_y2l = lc_x1r = lc_x2r = lc_y1r = lc_y2r = 0;
-  hc_x1l = hc_x2l = hc_y1l = hc_y2l = hc_x1r = hc_x2r = hc_y1r = hc_y2r = 0;
 
   function comb(buf, size, w*, f*, x) local(y)
   (
@@ -145,7 +106,56 @@ out_pin:Right
     y;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    dk_env = gt_env = 0;
+    gt_hold = 0;
+    gt_g = 1;
+    // Stereo Schroeder/Freeverb-style reverb: the mono sum feeds four damped
+    // feedback combs per side (the right side's delays are 23 samples longer at
+    // 44.1 kHz), then two series all-passes per side. All lengths are scaled by
+    // srate/44100 so the room sounds the same at every sample rate.
+    // Damping is a one-pole low-pass inside each comb's feedback loop: more Damping
+    // absorbs more high frequencies, so the tail gets darker as it decays.
+    // Character: Classic is the plain algorithm; Plate and Hall first smear the input
+    // through four series all-passes (Dattorro-style diffusion lengths, scaled from
+    // 29761 Hz); Plate keeps the combs a little shorter and the loop brighter, Hall makes
+    // them 45% longer with a wider left/right spread. Every extra stage (pre-delay,
+    // diffusion, modulation, width, low/high cut) is skipped at its off setting, so the
+    // defaults are the plain reverb.
+    sc = srate / 44100;
+    spread = 23;
+    // sized for the largest case: Hall combs (x1.45, spread 47)
+    blen = ceil((1687 + 47) * 1.45 * sc) + 4;
+    // buffer and state memory: 8 combs, 4 all-passes, 4 diffusers, the pre-delay line
+    cbl1 = 0;          cbl2 = cbl1 + blen; cbl3 = cbl2 + blen; cbl4 = cbl3 + blen;
+    cbr1 = cbl4 + blen; cbr2 = cbr1 + blen; cbr3 = cbr2 + blen; cbr4 = cbr3 + blen;
+    apl1 = cbr4 + blen; apl2 = apl1 + blen; apr1 = apl2 + blen; apr2 = apr1 + blen;
+    dsc = srate / 29761;
+    dl1 = max(1, floor(142 * dsc)); dl2 = max(1, floor(107 * dsc));
+    dl3 = max(1, floor(379 * dsc)); dl4 = max(1, floor(277 * dsc));
+    dfb1 = apr2 + blen; dfb2 = dfb1 + dl1; dfb3 = dfb2 + dl2; dfb4 = dfb3 + dl3;
+    pd_size = ceil(0.25 * srate) + 2;
+    pd_buf = dfb4 + dl4;
+    memset(0, 0, pd_buf + pd_size);
+    freembuf(pd_buf + pd_size);
+    wl1 = wl2 = wl3 = wl4 = wr1 = wr2 = wr3 = wr4 = 0;
+    wal1 = wal2 = war1 = war2 = 0;
+    fl1 = fl2 = fl3 = fl4 = fr1 = fr2 = fr3 = fr4 = 0;
+    dw1 = dw2 = dw3 = dw4 = 0;
+    pd_w = 0;
+    mod_a = mod_b = 0;
+    lc_x1l = lc_x2l = lc_y1l = lc_y2l = lc_x1r = lc_x2r = lc_y1r = lc_y2r = 0;
+    hc_x1l = hc_x2l = hc_y1l = hc_y2l = hc_x1r = hc_x2r = hc_y1r = hc_y2r = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   room = 0.25 + 0.75 * (slider1 / 100);
   k = room * sc;
   // Character: comb length scale, stereo spread, diffusion

@@ -110,19 +110,12 @@ out_pin:Right
   // Memory: 4000.. the MIDI of the block, 5000.. per-voice values, 10000.. the grooves
   // (GSZ each: 15 tracks x 32 steps, then length and steps per beat), 50000.. the room,
   // 400000.. the fills, 430000.. the endings (after 4.5).
-  ext_tail_size = -1;
-  NT = 15;
-  MQ = 4000;
-  VL = 5000; VPL = 5020; VPR = 5040; HIT = 5060; KH = 5080;
-  GRV = 10000; GSZ = 482;
-  FGV = 400000; EGV = 430000;
-  RB = 50000; RL = 5100; RP = 5120; RF = 5140;
-  RMAX = ceil(0.06 * srate) + 4;
 
   // groove k (1..8): its length in steps and steps per beat, then a track from a string of
   // steps ". x X g m s l" (off, hit, accent, ghost, mute, slap, long) repeated over the length
   // where groove k lives: 1..99 the grooves, 100 + k the fill of groove k, 200 + k its ending
   function gbase(k) ( k < 100 ? GRV + (k - 1) * GSZ : k < 200 ? FGV + (k - 101) * GSZ : EGV + (k - 201) * GSZ; );
+
   function g_def(k, len, spb) local(b)
   (
     b = gbase(k);
@@ -130,6 +123,7 @@ out_pin:Right
     b[480] = len;
     b[481] = spb;
   );
+
   function g_set(k, t, str) local(b, i, n, c)
   (
     b = gbase(k);
@@ -141,57 +135,391 @@ out_pin:Right
       i += 1;
     );
   );
-  g_def(1, 32, 4); // Salsa
-  g_set(1, 0, "m.g.s.g.m.g.x...");
-  g_set(1, 1, "..............x.");
-  g_set(1, 2, "x.x.x...x.x.x...");
-  g_set(1, 3, "......x.......x.");
-  g_set(1, 4, "x.g.x.g.x.g.x.g.");
-  g_set(1, 6, "x...x.x.X.x.x...");
-  g_set(1, 7, "x.....x.....x.......x...x.......");
-  g_set(1, 8, "l...x.x.l...x.x.");
-  g_def(2, 32, 4); // Bossa
-  g_set(2, 0, "....g.......g...");
-  g_set(2, 1, "x......gx......g");
-  g_set(2, 4, "XgxgXgxgXgxgXgxg");
-  g_set(2, 7, "x..x..x...x..x....x..x...x......");
-  g_set(2, 9, "..x...x...x...x.");
-  g_def(3, 16, 4); // Samba
-  g_set(3, 0, "..s...x...s.x.x.");
-  g_set(3, 1, "m...X...m...X...");
-  g_set(3, 4, "xxxXxxxXxxxXxxxX");
-  g_set(3, 5, "X.xxX.xxX.xxX.xx");
-  g_set(3, 6, "x.x.x..x.x.x.x..");
-  g_def(4, 16, 4); // Cumbia
-  g_set(4, 0, "m...s.g.m...s.g.");
-  g_set(4, 1, "..x...x...x...x.");
-  g_set(4, 4, "x.X.x.X.x.X.x.X.");
-  g_set(4, 8, "l.xxl.xxl.xxl.xx");
-  g_def(5, 12, 3); // Afro Bell
-  g_set(5, 0, "m.gs.gm.gx.x");
-  g_set(5, 1, "X.....x.....");
-  g_set(5, 3, "...x.....x..");
-  g_set(5, 4, "XgxXgxXgxXgx");
-  g_set(5, 6, "x.x.xx.x.x.x");
-  g_def(6, 16, 4); // Afrobeat
-  g_set(6, 0, "..s...x.m.s...x.");
-  g_set(6, 1, "X.....x.....x...");
-  g_set(6, 4, "xgxgXgxgxgxgXgxg");
-  g_set(6, 5, "....x.......x...");
-  g_set(6, 6, "x.x.xx.xx.x.xx.x");
-  g_set(6, 7, "x..x..x...x.x...");
-  g_def(7, 16, 4); // Reggaeton
-  g_set(7, 0, "...s..s....s..s.");
-  g_set(7, 1, "X...x...X...x...");
-  g_set(7, 3, "......x.......x.");
-  g_set(7, 4, "x.x.x.x.x.x.x.x.");
-  g_set(7, 9, "..x...x...x...x.");
-  g_def(8, 16, 4); // Pop
-  g_set(8, 0, "......x.m.....x.");
-  g_set(8, 1, "x.........x.....");
-  g_set(8, 4, "xgXgxgXgxgXgxgXg");
-  g_set(8, 5, "....X.......X...");
-  g_set(8, 10, "x.......m.......");
+
+  // one Park-Miller step (the same as the noise), for Humanize
+  function pm(x)
+  (
+    x *= 16807;
+    x - floor(x / 2147483647) * 2147483647;
+  );
+
+  // ---- building blocks ----------------------------------------------------------------------
+  // state-variable filter (TPT): svf_set(cutoff, Q) then svf(x); lp, bp, hp are the outputs
+  function svf_set(fc, q)
+  (
+    this.g = tan($pi * min(fc, 0.45 * srate) / srate);
+    this.k = 1 / q;
+    this.a1 = 1 / (1 + this.g * (this.g + this.k));
+    this.a2 = this.g * this.a1;
+    this.a3 = this.g * this.a2;
+  );
+
+  function svf(x) local(v1, v2, v3)
+  (
+    v3 = x - this.s2;
+    v1 = this.a1 * this.s1 + this.a2 * v3;
+    v2 = this.s2 + this.a2 * this.s1 + this.a3 * v3;
+    this.s1 = 2 * v1 - this.s1;
+    this.s2 = 2 * v2 - this.s2;
+    this.lp = v2;
+    this.bp = v1;
+    this.hp = x - this.k * v1 - v2;
+  );
+
+  // band-limited square (PolyBLEP) at phase p (0..1) with phase step dt
+  function blep(t, dt)
+  (
+    t < dt ? ( t /= dt; t + t - t * t - 1; ) :
+    t > 1 - dt ? ( t = (t - 1) / dt; t * t + t + t + 1; ) : 0;
+  );
+
+  function square(p, dt) local(q)
+  (
+    q = p + 0.5;
+    q -= floor(q);
+    (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
+  );
+
+  // six squares (the metal of the classic drum machines) at 205.3 .. 800 Hz times r
+  function metal_set(r)
+  (
+    this.d1 = 205.3 * r / srate; this.d2 = 304.4 * r / srate; this.d3 = 369.6 * r / srate;
+    this.d4 = 522.7 * r / srate; this.d5 = 540 * r / srate; this.d6 = 800 * r / srate;
+  );
+
+  function metal() local(y)
+  (
+    y = square(this.p1, this.d1) + square(this.p2, this.d2) + square(this.p3, this.d3)
+      + square(this.p4, this.d4) + square(this.p5, this.d5) + square(this.p6, this.d6);
+    this.p1 += this.d1; this.p1 -= floor(this.p1);
+    this.p2 += this.d2; this.p2 -= floor(this.p2);
+    this.p3 += this.d3; this.p3 -= floor(this.p3);
+    this.p4 += this.d4; this.p4 -= floor(this.p4);
+    this.p5 += this.d5; this.p5 -= floor(this.p5);
+    this.p6 += this.d6; this.p6 -= floor(this.p6);
+    y / 6;
+  );
+
+  // decay coefficient for a time constant in seconds; one-pole low-pass coefficient for f Hz
+  function dcy(tau) ( exp(-1 / (tau * srate)); );
+
+  function onep(f) ( 1 - exp(-2 * $pi * min(f, 0.45 * srate) / srate); );
+
+  // membrane (conga, tumba, bongos): three sine modes with a pitch drop and a band of noise.
+  // f the pitch, d the Decay (0..1), ta + tb * d * d the open stroke's time constant
+  function mem_set(f, d, ta, tb) local(t)
+  (
+    this.f0 = f;
+    t = ta + tb * d * d;
+    this.o1 = dcy(t); this.o2 = dcy(t * 0.5); this.o3 = dcy(t * 0.25);
+    t = 0.016 + 0.024 * d;
+    this.m1 = dcy(t); this.m2 = dcy(t * 0.6); this.m3 = dcy(t * 0.4);
+    t = 0.02 + 0.03 * d;
+    this.q1 = dcy(t); this.q2 = dcy(t * 0.8); this.q3 = dcy(t * 0.6);
+    this.cp = dcy(0.012);
+    this.cno = dcy(0.004);
+    this.cns = dcy(0.01);
+    // the hand's noise: a band between two one-pole low-passes
+    this.lao = onep(f * 9); this.lbo = onep(f * 2.5);
+    this.las = onep(7000); this.lbs = onep(1200);
+  );
+
+  // stroke art: 0 open, 1 mute, 2 slap
+  function mem_trig(art, v)
+  (
+    !this.on ? ( this.p1 = 0; this.p2 = 0; this.p3 = 0; );
+    this.pe = 1;
+    art == 0 ? (
+      this.e1 = v; this.e2 = 0.45 * v; this.e3 = 0.2 * v; this.ne = 0.3 * v;
+      this.c1 = this.o1; this.c2 = this.o2; this.c3 = this.o3; this.cn = this.cno;
+      this.pa = 0.07; this.la = this.lao; this.lb = this.lbo;
+    ) : art == 1 ? (
+      this.e1 = 0.75 * v; this.e2 = 0.15 * v; this.e3 = 0.05 * v; this.ne = 0.45 * v;
+      this.c1 = this.m1; this.c2 = this.m2; this.c3 = this.m3; this.cn = this.cno;
+      this.pa = 0.03; this.la = this.lao; this.lb = this.lbo;
+    ) : (
+      this.e1 = 0.4 * v; this.e2 = 0.45 * v; this.e3 = 0.4 * v; this.ne = 1.2 * v;
+      this.c1 = this.q1; this.c2 = this.q2; this.c3 = this.q3; this.cn = this.cns;
+      this.pa = 0.12; this.la = this.las; this.lb = this.lbs;
+    );
+    this.on = 1;
+  );
+
+  function mem(n) local(y, fq, q)
+  (
+    fq = this.f0 * (1 + this.pa * this.pe);
+    q = fq / srate;
+    this.p1 += q; this.p1 -= floor(this.p1);
+    q = fq * 1.59;
+    q = q / srate;
+    this.p2 += q; this.p2 -= floor(this.p2);
+    q = fq * 2.24;
+    q = q / srate;
+    this.p3 += q; this.p3 -= floor(this.p3);
+    this.na += this.la * (n - this.na);
+    this.nb += this.lb * (n - this.nb);
+    y = sin(2 * $pi * this.p1) * this.e1 + sin(2 * $pi * this.p2) * this.e2
+      + sin(2 * $pi * this.p3) * this.e3 + (this.na - this.nb) * this.ne;
+    this.pe *= this.cp;
+    this.e1 *= this.c1; this.e2 *= this.c2; this.e3 *= this.c3;
+    this.ne *= this.cn;
+    this.e1 + this.ne < 0.000001 ? this.on = 0;
+    y;
+  );
+
+  // ---- voices ---------------------------------------------------------------------------------
+  // t the voice, art the stroke (membranes: open, mute, slap; guiro: short, long; triangle:
+  // open, mute), v the velocity 0..1
+  function trig(t, art, v)
+  (
+    HIT[t] = v;
+    t == 0 ? cg.mem_trig(art, v) :
+    t == 1 ? tu.mem_trig(art, v) :
+    t == 2 ? bh.mem_trig(art, v) :
+    t == 3 ? bl.mem_trig(art, v) :
+    t == 4 ? ( sh_ea = v; sh_eb = v; sh_on = 1; ) :
+    t == 5 ? ( tb_t = 0; tb_env = 1; tb_vel = v; tb_on = 1; ) :
+    t == 6 ? ( !cb_on ? ( cb_p1 = 0; cb_p2 = 0.25; ); cb_e1 = 0.7 * v; cb_e2 = 0.3 * v; cb_on = 1; ) :
+    t == 7 ? ( !cl_on ? cl_ph = 0; cl_env = v; cl_ck = v; cl_on = 1; ) :
+    t == 8 ? ( gu_t = 0; gu_len = art == 1 ? gu_long : gu_short; gu_ph = 0; gu_tk = 0; gu_vel = v; gu_on = 1; ) :
+    t == 9 ? ( ca_ea = v; ca_eb = v; ca_on = 1; ) :
+    t == 10 ? (
+      !tr_on ? ( tr_p1 = 0; tr_p2 = 0; tr_p3 = 0; tr_p4 = 0; );
+      tr_e1 = 0.35 * v; tr_e2 = 0.6 * v; tr_e3 = 0.5 * v; tr_e4 = 0.35 * v; tr_ck = v;
+      tr_mute = art == 1;
+      tr_on = 1;
+    ) :
+    t == 11 ? dv.mem_trig(art, v) :
+    t == 12 ? db.mem_trig(art, v) :
+    t == 13 ? bn.mem_trig(art, v) :
+    t == 14 ? (
+      df.mem_trig(art, art == 0 ? 0.35 * v : v);
+      df_je = art == 2 ? 0.6 * v : v;
+      df_jc = art == 1 ? df_jm : df_jo;
+      df_on = 1;
+    );
+  );
+
+  // the groove a groove key holds: C1..G1 (0..7) Groove 1..8, G#1 (8) the World Groove chosen
+  function kmap(k) ( k == 8 ? 8 + w_sel : k + 1; );
+
+  // MIDI notes: the General MIDI percussion keys; with Groove Play Keys, C1..G1 hold a groove
+  // (and G#1 the World Groove); with Folk Drum Keys On, the folk drums: davul 41 (open), 43
+  // (stick); darbuka 45 (dum), 47 (tek), 48 (ka); bendir 50 (open), 52 (slap); defi 51
+  // (closed), 53 (open), 55 (slap)
+  function note_on(n, v)
+  (
+    keys && n >= 24 && n <= (gk ? 32 : 31) ? (
+      // the groove starts with the first key held; from the key when the host is stopped
+      k_grv == 0 && !playing ? ( fb = 0; last_s = -1000; );
+      KH[n - 24] = 1;
+      k_grv = kmap(n - 24);
+      n == 32 ? ( w_md = 0; w_c = -1000000; );
+    ) :
+    // A1 and A#1 ask for the World Groove's fill and ending (after 4.5)
+    gk && n == 33 ? f_req = 1 :
+    gk && n == 34 ? e_req = 1 :
+    n == 60 ? trig(2, 0, v) :
+    n == 61 ? trig(3, 0, v) :
+    n == 62 ? trig(0, 1, v) :
+    n == 63 ? trig(0, 0, v) :
+    n == 64 ? trig(1, 0, v) :
+    n == 65 ? trig(0, 2, v) :
+    n == 66 ? trig(1, 2, v) :
+    n == 54 ? trig(5, 0, v) :
+    n == 56 ? trig(6, 0, v) :
+    n == 69 ? trig(9, 0, v) :
+    n == 70 || n == 82 ? trig(4, 0, v) :
+    n == 73 ? trig(8, 0, v) :
+    n == 74 ? trig(8, 1, v) :
+    n == 75 ? trig(7, 0, v) :
+    n == 80 ? trig(10, 1, v) :
+    n == 81 ? trig(10, 0, v) :
+    fk ? (
+      n == 41 ? trig(11, 0, v) :
+      n == 43 ? trig(11, 2, v) :
+      n == 45 ? trig(12, 0, v) :
+      n == 47 ? trig(12, 2, v) :
+      n == 48 ? trig(12, 1, v) :
+      n == 50 ? trig(13, 0, v) :
+      n == 52 ? trig(13, 2, v) :
+      n == 51 ? trig(14, 1, v) :
+      n == 53 ? trig(14, 0, v) :
+      n == 55 ? trig(14, 2, v);
+    );
+  );
+
+  // a groove key let go: the groove of the key pressed last that is still held, or none
+  function key_off(k) local(i)
+  (
+    KH[k] = 0;
+    k_grv == kmap(k) ? (
+      k_grv = 0;
+      i = 0;
+      loop(17, KH[i] ? k_grv = kmap(i); i += 1;);
+    );
+  );
+
+  function keys_off() ( memset(KH, 0, 17); k_grv = 0; );
+
+  function pan_set(t, lev, p)
+  (
+    VL[t] = 10 ^ (lev / 20);
+    VPL[t] = sqrt(2) * cos((p / 100 + 1) * $pi / 4);
+    VPR[t] = sqrt(2) * sin((p / 100 + 1) * $pi / 4);
+  );
+
+  // one groove step on every track
+  function play_step(s) local(t, i, v, vel, art, c, qb, wf, j, rr)
+  (
+    i = s - floor(s / g_len) * g_len;
+    qb = pb;
+    // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove (0),
+    // the fill (1), the ending (2), the last stroke (3), nothing until restarted (4)
+    wf = g_cur > 8 && (fe > 0 || vari > 0 || w_md > 0 || f_req || e_req);
+    wf ? (
+      c = floor(s / g_len);
+      c != w_c ? (
+        w_c = c;
+        w_md = w_md >= 2 ? min(4, w_md + 1) :
+               e_req ? 2 :
+               f_req ? 1 :
+               fe > 0 && c - fe * floor(c / fe) == fe - 1 ? 1 : 0;
+        w_md == 2 ? e_req = 0;
+        w_md == 1 ? f_req = 0;
+      );
+      w_md == 1 ? qb = gbase(100 + g_cur) :
+      w_md == 2 ? qb = gbase(200 + g_cur);
+    );
+    t = 0;
+    loop(NT,
+      v = qb[t * 32 + i];
+      wf ? (
+        // the last stroke: the groove's first step, every hit an accent; then nothing
+        w_md == 3 ? v = i == 0 && v > 0 ? 2 : 0 :
+        w_md == 4 ? v = 0 :
+        vari > 0 ? (
+          // Variation: a hit may turn into a ghost, a ghost may go, a ghost may follow a hit
+          j = i > 0 ? i - 1 : g_len - 1;
+          v == 1 || v == 3 || (v == 0 && qb[t * 32 + j] > 0 && qb[t * 32 + j] != 3) ? (
+            vx = pm(vx);
+            rr = vx / 2147483647;
+            v == 1 ? ( rr < 0.25 * vari ? v = 3; ) :
+            v == 3 ? ( rr < 0.3 * vari ? v = 0; ) :
+            rr < 0.12 * vari ? v = 3;
+          );
+        );
+      );
+      v > 0 ? (
+        vel = v == 2 ? 0.6 : v == 3 ? 0.24 * (1 - 0.5 * acc) : 0.6 - 0.3 * acc;
+        hum > 0 ? (
+          hx = pm(hx);
+          hr = hx / 2147483647;
+          hr *= hum;
+          vel *= 1 - 0.5 * hr;
+        );
+        art = v == 4 || v == 6 ? 1 : v == 5 ? 2 : 0;
+        trig(t, art, vel);
+      );
+      t += 1;
+    );
+  );
+
+  // the room: four damped combs and two all-passes per side; lengths in ms
+  function room_len(j, ms, sc) local(x)
+  (
+    x = ms * sc;
+    x = x * srate;
+    RL[j] = max(1, min(RMAX - 1, floor(x / 1000)));
+    RP[j] >= RL[j] ? RP[j] = 0;
+  );
+
+  function comb(j, x) local(b, y)
+  (
+    b = RB + j * RMAX;
+    y = b[RP[j]];
+    RF[j] = y + rm_d * (RF[j] - y);
+    b[RP[j]] = x + RF[j] * rm_fb;
+    RP[j] += 1;
+    RP[j] >= RL[j] ? RP[j] = 0;
+    y;
+  );
+
+  function allpass(j, x) local(b, y, o)
+  (
+    b = RB + j * RMAX;
+    y = b[RP[j]];
+    o = y - 0.5 * x;
+    b[RP[j]] = x + 0.5 * o;
+    RP[j] += 1;
+    RP[j] >= RL[j] ? RP[j] = 0;
+    o;
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NT = 15;
+    MQ = 4000;
+    VL = 5000; VPL = 5020; VPR = 5040; HIT = 5060; KH = 5080;
+    GRV = 10000; GSZ = 482;
+    FGV = 400000; EGV = 430000;
+    RB = 50000; RL = 5100; RP = 5120; RF = 5140;
+    RMAX = ceil(0.06 * srate) + 4;
+
+    g_def(1, 32, 4); // Salsa
+    g_set(1, 0, "m.g.s.g.m.g.x...");
+    g_set(1, 1, "..............x.");
+    g_set(1, 2, "x.x.x...x.x.x...");
+    g_set(1, 3, "......x.......x.");
+    g_set(1, 4, "x.g.x.g.x.g.x.g.");
+    g_set(1, 6, "x...x.x.X.x.x...");
+    g_set(1, 7, "x.....x.....x.......x...x.......");
+    g_set(1, 8, "l...x.x.l...x.x.");
+    g_def(2, 32, 4); // Bossa
+    g_set(2, 0, "....g.......g...");
+    g_set(2, 1, "x......gx......g");
+    g_set(2, 4, "XgxgXgxgXgxgXgxg");
+    g_set(2, 7, "x..x..x...x..x....x..x...x......");
+    g_set(2, 9, "..x...x...x...x.");
+    g_def(3, 16, 4); // Samba
+    g_set(3, 0, "..s...x...s.x.x.");
+    g_set(3, 1, "m...X...m...X...");
+    g_set(3, 4, "xxxXxxxXxxxXxxxX");
+    g_set(3, 5, "X.xxX.xxX.xxX.xx");
+    g_set(3, 6, "x.x.x..x.x.x.x..");
+    g_def(4, 16, 4); // Cumbia
+    g_set(4, 0, "m...s.g.m...s.g.");
+    g_set(4, 1, "..x...x...x...x.");
+    g_set(4, 4, "x.X.x.X.x.X.x.X.");
+    g_set(4, 8, "l.xxl.xxl.xxl.xx");
+    g_def(5, 12, 3); // Afro Bell
+    g_set(5, 0, "m.gs.gm.gx.x");
+    g_set(5, 1, "X.....x.....");
+    g_set(5, 3, "...x.....x..");
+    g_set(5, 4, "XgxXgxXgxXgx");
+    g_set(5, 6, "x.x.xx.x.x.x");
+    g_def(6, 16, 4); // Afrobeat
+    g_set(6, 0, "..s...x.m.s...x.");
+    g_set(6, 1, "X.....x.....x...");
+    g_set(6, 4, "xgxgXgxgxgxgXgxg");
+    g_set(6, 5, "....x.......x...");
+    g_set(6, 6, "x.x.xx.xx.x.xx.x");
+    g_set(6, 7, "x..x..x...x.x...");
+    g_def(7, 16, 4); // Reggaeton
+    g_set(7, 0, "...s..s....s..s.");
+    g_set(7, 1, "X...x...X...x...");
+    g_set(7, 3, "......x.......x.");
+    g_set(7, 4, "x.x.x.x.x.x.x.x.");
+    g_set(7, 9, "..x...x...x...x.");
+    g_def(8, 16, 4); // Pop
+    g_set(8, 0, "......x.m.....x.");
+    g_set(8, 1, "x.........x.....");
+    g_set(8, 4, "xgXgxgXgxgXgxgXg");
+    g_set(8, 5, "....X.......X...");
+    g_set(8, 10, "x.......m.......");
   // BEGIN rhythms (generated by tools/build_rhythms.py from tools/rhythms.json; do not edit)
   // grooves 9..67: the World Groove, in the order of its list
   g_def(9, 8, 4); // Chasapiko
@@ -758,333 +1086,29 @@ out_pin:Right
   g_set(267, 2, "x..x.sx..s..");
   // END rhythms
 
-  // one Park-Miller step (the same as the noise), for Humanize
-  function pm(x)
-  (
-    x *= 16807;
-    x - floor(x / 2147483647) * 2147483647;
+    // all voices quiet, the groove waiting for its next step, the room empty
+    cg.on = tu.on = bh.on = bl.on = 0;
+    dv.on = db.on = bn.on = df.on = df_on = 0;
+    sh_on = tb_on = cb_on = cl_on = gu_on = ca_on = tr_on = 0;
+    memset(KH, 0, 17);
+    k_grv = 0;
+    last_s = -1000;
+    fb = 0;
+    w_md = 0; w_c = -1000000; f_req = e_req = 0; vx = 54321; pl_was = 0;
+    seed = 22222;
+    hx = 12345;
+    memset(RB, 0, 12 * RMAX);
+    memset(RP, 0, 12);
+    memset(RF, 0, 12);
+    pc_preview = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
   );
-
-  // ---- building blocks ----------------------------------------------------------------------
-  // state-variable filter (TPT): svf_set(cutoff, Q) then svf(x); lp, bp, hp are the outputs
-  function svf_set(fc, q)
-  (
-    this.g = tan($pi * min(fc, 0.45 * srate) / srate);
-    this.k = 1 / q;
-    this.a1 = 1 / (1 + this.g * (this.g + this.k));
-    this.a2 = this.g * this.a1;
-    this.a3 = this.g * this.a2;
-  );
-  function svf(x) local(v1, v2, v3)
-  (
-    v3 = x - this.s2;
-    v1 = this.a1 * this.s1 + this.a2 * v3;
-    v2 = this.s2 + this.a2 * this.s1 + this.a3 * v3;
-    this.s1 = 2 * v1 - this.s1;
-    this.s2 = 2 * v2 - this.s2;
-    this.lp = v2;
-    this.bp = v1;
-    this.hp = x - this.k * v1 - v2;
-  );
-
-  // band-limited square (PolyBLEP) at phase p (0..1) with phase step dt
-  function blep(t, dt)
-  (
-    t < dt ? ( t /= dt; t + t - t * t - 1; ) :
-    t > 1 - dt ? ( t = (t - 1) / dt; t * t + t + t + 1; ) : 0;
-  );
-  function square(p, dt) local(q)
-  (
-    q = p + 0.5;
-    q -= floor(q);
-    (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
-  );
-
-  // six squares (the metal of the classic drum machines) at 205.3 .. 800 Hz times r
-  function metal_set(r)
-  (
-    this.d1 = 205.3 * r / srate; this.d2 = 304.4 * r / srate; this.d3 = 369.6 * r / srate;
-    this.d4 = 522.7 * r / srate; this.d5 = 540 * r / srate; this.d6 = 800 * r / srate;
-  );
-  function metal() local(y)
-  (
-    y = square(this.p1, this.d1) + square(this.p2, this.d2) + square(this.p3, this.d3)
-      + square(this.p4, this.d4) + square(this.p5, this.d5) + square(this.p6, this.d6);
-    this.p1 += this.d1; this.p1 -= floor(this.p1);
-    this.p2 += this.d2; this.p2 -= floor(this.p2);
-    this.p3 += this.d3; this.p3 -= floor(this.p3);
-    this.p4 += this.d4; this.p4 -= floor(this.p4);
-    this.p5 += this.d5; this.p5 -= floor(this.p5);
-    this.p6 += this.d6; this.p6 -= floor(this.p6);
-    y / 6;
-  );
-
-  // decay coefficient for a time constant in seconds; one-pole low-pass coefficient for f Hz
-  function dcy(tau) ( exp(-1 / (tau * srate)); );
-  function onep(f) ( 1 - exp(-2 * $pi * min(f, 0.45 * srate) / srate); );
-
-  // membrane (conga, tumba, bongos): three sine modes with a pitch drop and a band of noise.
-  // f the pitch, d the Decay (0..1), ta + tb * d * d the open stroke's time constant
-  function mem_set(f, d, ta, tb) local(t)
-  (
-    this.f0 = f;
-    t = ta + tb * d * d;
-    this.o1 = dcy(t); this.o2 = dcy(t * 0.5); this.o3 = dcy(t * 0.25);
-    t = 0.016 + 0.024 * d;
-    this.m1 = dcy(t); this.m2 = dcy(t * 0.6); this.m3 = dcy(t * 0.4);
-    t = 0.02 + 0.03 * d;
-    this.q1 = dcy(t); this.q2 = dcy(t * 0.8); this.q3 = dcy(t * 0.6);
-    this.cp = dcy(0.012);
-    this.cno = dcy(0.004);
-    this.cns = dcy(0.01);
-    // the hand's noise: a band between two one-pole low-passes
-    this.lao = onep(f * 9); this.lbo = onep(f * 2.5);
-    this.las = onep(7000); this.lbs = onep(1200);
-  );
-  // stroke art: 0 open, 1 mute, 2 slap
-  function mem_trig(art, v)
-  (
-    !this.on ? ( this.p1 = 0; this.p2 = 0; this.p3 = 0; );
-    this.pe = 1;
-    art == 0 ? (
-      this.e1 = v; this.e2 = 0.45 * v; this.e3 = 0.2 * v; this.ne = 0.3 * v;
-      this.c1 = this.o1; this.c2 = this.o2; this.c3 = this.o3; this.cn = this.cno;
-      this.pa = 0.07; this.la = this.lao; this.lb = this.lbo;
-    ) : art == 1 ? (
-      this.e1 = 0.75 * v; this.e2 = 0.15 * v; this.e3 = 0.05 * v; this.ne = 0.45 * v;
-      this.c1 = this.m1; this.c2 = this.m2; this.c3 = this.m3; this.cn = this.cno;
-      this.pa = 0.03; this.la = this.lao; this.lb = this.lbo;
-    ) : (
-      this.e1 = 0.4 * v; this.e2 = 0.45 * v; this.e3 = 0.4 * v; this.ne = 1.2 * v;
-      this.c1 = this.q1; this.c2 = this.q2; this.c3 = this.q3; this.cn = this.cns;
-      this.pa = 0.12; this.la = this.las; this.lb = this.lbs;
-    );
-    this.on = 1;
-  );
-  function mem(n) local(y, fq, q)
-  (
-    fq = this.f0 * (1 + this.pa * this.pe);
-    q = fq / srate;
-    this.p1 += q; this.p1 -= floor(this.p1);
-    q = fq * 1.59;
-    q = q / srate;
-    this.p2 += q; this.p2 -= floor(this.p2);
-    q = fq * 2.24;
-    q = q / srate;
-    this.p3 += q; this.p3 -= floor(this.p3);
-    this.na += this.la * (n - this.na);
-    this.nb += this.lb * (n - this.nb);
-    y = sin(2 * $pi * this.p1) * this.e1 + sin(2 * $pi * this.p2) * this.e2
-      + sin(2 * $pi * this.p3) * this.e3 + (this.na - this.nb) * this.ne;
-    this.pe *= this.cp;
-    this.e1 *= this.c1; this.e2 *= this.c2; this.e3 *= this.c3;
-    this.ne *= this.cn;
-    this.e1 + this.ne < 0.000001 ? this.on = 0;
-    y;
-  );
-
-  // ---- voices ---------------------------------------------------------------------------------
-  // t the voice, art the stroke (membranes: open, mute, slap; guiro: short, long; triangle:
-  // open, mute), v the velocity 0..1
-  function trig(t, art, v)
-  (
-    HIT[t] = v;
-    t == 0 ? cg.mem_trig(art, v) :
-    t == 1 ? tu.mem_trig(art, v) :
-    t == 2 ? bh.mem_trig(art, v) :
-    t == 3 ? bl.mem_trig(art, v) :
-    t == 4 ? ( sh_ea = v; sh_eb = v; sh_on = 1; ) :
-    t == 5 ? ( tb_t = 0; tb_env = 1; tb_vel = v; tb_on = 1; ) :
-    t == 6 ? ( !cb_on ? ( cb_p1 = 0; cb_p2 = 0.25; ); cb_e1 = 0.7 * v; cb_e2 = 0.3 * v; cb_on = 1; ) :
-    t == 7 ? ( !cl_on ? cl_ph = 0; cl_env = v; cl_ck = v; cl_on = 1; ) :
-    t == 8 ? ( gu_t = 0; gu_len = art == 1 ? gu_long : gu_short; gu_ph = 0; gu_tk = 0; gu_vel = v; gu_on = 1; ) :
-    t == 9 ? ( ca_ea = v; ca_eb = v; ca_on = 1; ) :
-    t == 10 ? (
-      !tr_on ? ( tr_p1 = 0; tr_p2 = 0; tr_p3 = 0; tr_p4 = 0; );
-      tr_e1 = 0.35 * v; tr_e2 = 0.6 * v; tr_e3 = 0.5 * v; tr_e4 = 0.35 * v; tr_ck = v;
-      tr_mute = art == 1;
-      tr_on = 1;
-    ) :
-    t == 11 ? dv.mem_trig(art, v) :
-    t == 12 ? db.mem_trig(art, v) :
-    t == 13 ? bn.mem_trig(art, v) :
-    t == 14 ? (
-      df.mem_trig(art, art == 0 ? 0.35 * v : v);
-      df_je = art == 2 ? 0.6 * v : v;
-      df_jc = art == 1 ? df_jm : df_jo;
-      df_on = 1;
-    );
-  );
-
-  // the groove a groove key holds: C1..G1 (0..7) Groove 1..8, G#1 (8) the World Groove chosen
-  function kmap(k) ( k == 8 ? 8 + w_sel : k + 1; );
-  // MIDI notes: the General MIDI percussion keys; with Groove Play Keys, C1..G1 hold a groove
-  // (and G#1 the World Groove); with Folk Drum Keys On, the folk drums: davul 41 (open), 43
-  // (stick); darbuka 45 (dum), 47 (tek), 48 (ka); bendir 50 (open), 52 (slap); defi 51
-  // (closed), 53 (open), 55 (slap)
-  function note_on(n, v)
-  (
-    keys && n >= 24 && n <= (gk ? 32 : 31) ? (
-      // the groove starts with the first key held; from the key when the host is stopped
-      k_grv == 0 && !playing ? ( fb = 0; last_s = -1000; );
-      KH[n - 24] = 1;
-      k_grv = kmap(n - 24);
-      n == 32 ? ( w_md = 0; w_c = -1000000; );
-    ) :
-    // A1 and A#1 ask for the World Groove's fill and ending (after 4.5)
-    gk && n == 33 ? f_req = 1 :
-    gk && n == 34 ? e_req = 1 :
-    n == 60 ? trig(2, 0, v) :
-    n == 61 ? trig(3, 0, v) :
-    n == 62 ? trig(0, 1, v) :
-    n == 63 ? trig(0, 0, v) :
-    n == 64 ? trig(1, 0, v) :
-    n == 65 ? trig(0, 2, v) :
-    n == 66 ? trig(1, 2, v) :
-    n == 54 ? trig(5, 0, v) :
-    n == 56 ? trig(6, 0, v) :
-    n == 69 ? trig(9, 0, v) :
-    n == 70 || n == 82 ? trig(4, 0, v) :
-    n == 73 ? trig(8, 0, v) :
-    n == 74 ? trig(8, 1, v) :
-    n == 75 ? trig(7, 0, v) :
-    n == 80 ? trig(10, 1, v) :
-    n == 81 ? trig(10, 0, v) :
-    fk ? (
-      n == 41 ? trig(11, 0, v) :
-      n == 43 ? trig(11, 2, v) :
-      n == 45 ? trig(12, 0, v) :
-      n == 47 ? trig(12, 2, v) :
-      n == 48 ? trig(12, 1, v) :
-      n == 50 ? trig(13, 0, v) :
-      n == 52 ? trig(13, 2, v) :
-      n == 51 ? trig(14, 1, v) :
-      n == 53 ? trig(14, 0, v) :
-      n == 55 ? trig(14, 2, v);
-    );
-  );
-  // a groove key let go: the groove of the key pressed last that is still held, or none
-  function key_off(k) local(i)
-  (
-    KH[k] = 0;
-    k_grv == kmap(k) ? (
-      k_grv = 0;
-      i = 0;
-      loop(17, KH[i] ? k_grv = kmap(i); i += 1;);
-    );
-  );
-  function keys_off() ( memset(KH, 0, 17); k_grv = 0; );
-
-  function pan_set(t, lev, p)
-  (
-    VL[t] = 10 ^ (lev / 20);
-    VPL[t] = sqrt(2) * cos((p / 100 + 1) * $pi / 4);
-    VPR[t] = sqrt(2) * sin((p / 100 + 1) * $pi / 4);
-  );
-
-  // one groove step on every track
-  function play_step(s) local(t, i, v, vel, art, c, qb, wf, j, rr)
-  (
-    i = s - floor(s / g_len) * g_len;
-    qb = pb;
-    // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove (0),
-    // the fill (1), the ending (2), the last stroke (3), nothing until restarted (4)
-    wf = g_cur > 8 && (fe > 0 || vari > 0 || w_md > 0 || f_req || e_req);
-    wf ? (
-      c = floor(s / g_len);
-      c != w_c ? (
-        w_c = c;
-        w_md = w_md >= 2 ? min(4, w_md + 1) :
-               e_req ? 2 :
-               f_req ? 1 :
-               fe > 0 && c - fe * floor(c / fe) == fe - 1 ? 1 : 0;
-        w_md == 2 ? e_req = 0;
-        w_md == 1 ? f_req = 0;
-      );
-      w_md == 1 ? qb = gbase(100 + g_cur) :
-      w_md == 2 ? qb = gbase(200 + g_cur);
-    );
-    t = 0;
-    loop(NT,
-      v = qb[t * 32 + i];
-      wf ? (
-        // the last stroke: the groove's first step, every hit an accent; then nothing
-        w_md == 3 ? v = i == 0 && v > 0 ? 2 : 0 :
-        w_md == 4 ? v = 0 :
-        vari > 0 ? (
-          // Variation: a hit may turn into a ghost, a ghost may go, a ghost may follow a hit
-          j = i > 0 ? i - 1 : g_len - 1;
-          v == 1 || v == 3 || (v == 0 && qb[t * 32 + j] > 0 && qb[t * 32 + j] != 3) ? (
-            vx = pm(vx);
-            rr = vx / 2147483647;
-            v == 1 ? ( rr < 0.25 * vari ? v = 3; ) :
-            v == 3 ? ( rr < 0.3 * vari ? v = 0; ) :
-            rr < 0.12 * vari ? v = 3;
-          );
-        );
-      );
-      v > 0 ? (
-        vel = v == 2 ? 0.6 : v == 3 ? 0.24 * (1 - 0.5 * acc) : 0.6 - 0.3 * acc;
-        hum > 0 ? (
-          hx = pm(hx);
-          hr = hx / 2147483647;
-          hr *= hum;
-          vel *= 1 - 0.5 * hr;
-        );
-        art = v == 4 || v == 6 ? 1 : v == 5 ? 2 : 0;
-        trig(t, art, vel);
-      );
-      t += 1;
-    );
-  );
-
-  // the room: four damped combs and two all-passes per side; lengths in ms
-  function room_len(j, ms, sc) local(x)
-  (
-    x = ms * sc;
-    x = x * srate;
-    RL[j] = max(1, min(RMAX - 1, floor(x / 1000)));
-    RP[j] >= RL[j] ? RP[j] = 0;
-  );
-  function comb(j, x) local(b, y)
-  (
-    b = RB + j * RMAX;
-    y = b[RP[j]];
-    RF[j] = y + rm_d * (RF[j] - y);
-    b[RP[j]] = x + RF[j] * rm_fb;
-    RP[j] += 1;
-    RP[j] >= RL[j] ? RP[j] = 0;
-    y;
-  );
-  function allpass(j, x) local(b, y, o)
-  (
-    b = RB + j * RMAX;
-    y = b[RP[j]];
-    o = y - 0.5 * x;
-    b[RP[j]] = x + 0.5 * o;
-    RP[j] += 1;
-    RP[j] >= RL[j] ? RP[j] = 0;
-    o;
-  );
-
-  // all voices quiet, the groove waiting for its next step, the room empty
-  cg.on = tu.on = bh.on = bl.on = 0;
-  dv.on = db.on = bn.on = df.on = df_on = 0;
-  sh_on = tb_on = cb_on = cl_on = gu_on = ca_on = tr_on = 0;
-  memset(KH, 0, 17);
-  k_grv = 0;
-  last_s = -1000;
-  fb = 0;
-  w_md = 0; w_c = -1000000; f_req = e_req = 0; vx = 54321; pl_was = 0;
-  seed = 22222;
-  hx = 12345;
-  memset(RB, 0, 12 * RMAX);
-  memset(RP, 0, 12);
-  memset(RF, 0, 12);
-  pc_preview = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   w_sel = floor(slider53 + 0.5);
   g_sel = w_sel > 0 ? 8 + w_sel : floor(slider1 + 0.5);
   keys = slider2 >= 0.5;

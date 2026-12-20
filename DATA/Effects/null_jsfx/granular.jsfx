@@ -46,24 +46,6 @@ out_pin:Right
   // Memory: 4000.. the MIDI of the block, 6000.. the voices (16 values each), 7000.. the
   // grains (16 values each), 65536.. the sample (interleaved).
   ext_noinit = 1;
-  ext_tail_size = -1;
-  NV = 8;
-  NG = 64;
-  MQ = 4000;
-  VOX = 6000;
-  GRN = 7000;
-  SBUF = 65536;
-  SMAX = 4194304;
-  // voice values: on, note, gain, envelope, stage (1 attack, 2 held, 3 release), samples to the
-  // next grain, scan offset (part of the sound), age
-  V_ON = 0; V_NOTE = 1; V_GAIN = 2; V_ENV = 3; V_ST = 4; V_CNT = 5; V_SCAN = 6; V_AGE = 7;
-  // grain values: on, position (frames), step (frames per sample, negative backwards), age
-  // (samples), length (samples), left gain, right gain, voice (its VOX address)
-  G_ON = 0; G_POS = 1; G_RATE = 2; G_T = 3; G_LEN = 4; G_GL = 5; G_GR = 6; G_V = 7;
-  memset(VOX, 0, NV * 16);
-  memset(GRN, 0, NG * 16);
-  seed = 12345;
-  last_file = -1;              // the first @slider reads the file
 
   // the built-in sound at the current rate: eight harmonics of C4, each swelling at its own
   // slow rate (mono, 2 s, a 10 ms fade at both ends)
@@ -219,7 +201,35 @@ out_pin:Right
     memset(GRN, 0, NG * 16);
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 8;
+    NG = 64;
+    MQ = 4000;
+    VOX = 6000;
+    GRN = 7000;
+    SBUF = 65536;
+    SMAX = 4194304;
+    // voice values: on, note, gain, envelope, stage (1 attack, 2 held, 3 release), samples to the
+    // next grain, scan offset (part of the sound), age
+    V_ON = 0; V_NOTE = 1; V_GAIN = 2; V_ENV = 3; V_ST = 4; V_CNT = 5; V_SCAN = 6; V_AGE = 7;
+    // grain values: on, position (frames), step (frames per sample, negative backwards), age
+    // (samples), length (samples), left gain, right gain, voice (its VOX address)
+    G_ON = 0; G_POS = 1; G_RATE = 2; G_T = 3; G_LEN = 4; G_GL = 5; G_GR = 6; G_V = 7;
+    memset(VOX, 0, NV * 16);
+    memset(GRN, 0, NG * 16);
+    seed = 12345;
+    last_file = -1;              // the first @slider reads the file
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   // a new file (or the first @slider after @init): read it, the voices stop
   slider1 != last_file ? (
     kill_all();

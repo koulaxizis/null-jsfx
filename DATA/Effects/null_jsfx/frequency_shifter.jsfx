@@ -26,10 +26,6 @@ out_pin:Right
   // Feedback Delay puts a delay line (up to 1 s) inside that loop: every echo comes back
   // shifted once more, so the repeats climb (or fall) in steps. At 0 ms the loop is the
   // one-sample loop it always was.
-  bufn = floor(srate) + 2;
-  L.base = 0;
-  R.base = bufn;
-  memset(0, 0, 2 * bufn);
 
   // first-order-in-z^2 allpass section: y = a*(x + y[n-2]) - x[n-2]
   function ap(x, a) local(y)
@@ -39,6 +35,7 @@ out_pin:Right
     this.y2 = this.y1; this.y1 = y;
     y;
   );
+
   // returns the real part, the imaginary part goes to this.im
   function hilbert(x) local(re, im)
   (
@@ -49,6 +46,7 @@ out_pin:Right
     this.imd = im;
     re;
   );
+
   function shift(x, inc) local(re, f)
   (
     this.ph += inc;
@@ -73,7 +71,21 @@ out_pin:Right
     this.fb;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    bufn = floor(srate) + 2;
+    L.base = 0;
+    R.base = bufn;
+    memset(0, 0, 2 * bufn);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   inc_l = slider1 / srate;
   inc_r = (slider1 + slider2) / srate;
   feedback = slider3 / 100;

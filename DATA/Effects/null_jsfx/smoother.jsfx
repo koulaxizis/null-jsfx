@@ -17,25 +17,6 @@ out_pin:Right
   // and 8 kHz, Q 2) watch their share of the whole signal (mono sum, 2 ms attack, 80 ms
   // release). A band whose share rises above a threshold (-14 dB at 0, -20 dB at 100) is cut
   // by what it rises over it, as far as 10 dB at 100. Quiet, balanced material passes untouched.
-  sm_att = 1 - exp(-1 / (0.002 * srate));
-  sm_rel = 1 - exp(-1 / (0.08 * srate));
-  // band k (0 to 3): band-pass biquad with 0 dB at its peak, coefficients at sm_c + 4 * k
-  sm_c = 0;
-  sm_k = 0;
-  loop(4,
-    sm_f = min(sm_k == 0 ? 2000 : sm_k == 1 ? 3150 : sm_k == 2 ? 5000 : 8000, 0.45 * srate);
-    sm_w = 2 * $pi * sm_f / srate;
-    sm_al = sin(sm_w) / (2 * 2);
-    sm_c[4 * sm_k] = sm_al / (1 + sm_al);
-    sm_c[4 * sm_k + 1] = -2 * cos(sm_w) / (1 + sm_al);
-    sm_c[4 * sm_k + 2] = (1 - sm_al) / (1 + sm_al);
-    sm_k += 1;
-  );
-  // filter states, 4 per filter: detection at 16, left at 32, right at 48 (+ 4 * band)
-  memset(16, 0, 48);
-  sm_e = 0;
-  memset(64, 0, 4);            // band envelopes
-  freembuf(68);
 
   // band k on the state at s: y = b0 x - b0 x2 - a1 y1 - a2 y2
   function sm_bp(s, k, x) local(y)
@@ -46,7 +27,36 @@ out_pin:Right
     y;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    sm_att = 1 - exp(-1 / (0.002 * srate));
+    sm_rel = 1 - exp(-1 / (0.08 * srate));
+    // band k (0 to 3): band-pass biquad with 0 dB at its peak, coefficients at sm_c + 4 * k
+    sm_c = 0;
+    sm_k = 0;
+    loop(4,
+      sm_f = min(sm_k == 0 ? 2000 : sm_k == 1 ? 3150 : sm_k == 2 ? 5000 : 8000, 0.45 * srate);
+      sm_w = 2 * $pi * sm_f / srate;
+      sm_al = sin(sm_w) / (2 * 2);
+      sm_c[4 * sm_k] = sm_al / (1 + sm_al);
+      sm_c[4 * sm_k + 1] = -2 * cos(sm_w) / (1 + sm_al);
+      sm_c[4 * sm_k + 2] = (1 - sm_al) / (1 + sm_al);
+      sm_k += 1;
+    );
+    // filter states, 4 per filter: detection at 16, left at 32, right at 48 (+ 4 * band)
+    memset(16, 0, 48);
+    sm_e = 0;
+    memset(64, 0, 4);            // band envelopes
+    freembuf(68);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   sm_a = slider1 / 100;
   sm_thr = -14 - 6 * sm_a;
   sm_max = 10 * sm_a;

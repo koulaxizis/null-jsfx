@@ -37,33 +37,6 @@ out_pin:Right
   // itself, 2047 samples late (bit for bit). After a seek or a loop jump the first 2047 samples
   // pass unedited. The delay is reported to REAPER. Solo Edit n plays only what edit n covers
   // (its soft-edged rectangle as a mask, whatever its gain): a listening aid, silent elsewhere.
-  N = 2048; H = N / 4; NB = N / 2 + 1; MAXE = 256;
-  EDGE_T = 0.01; LNE = log(2) / 6;
-  se_fft = 0;                        // 2N slots, aligned so it never crosses 65536
-  se_win = 2 * N;
-  se_il = se_win + N; se_ir = se_il + N;
-  se_ol = se_ir + N; se_or = se_ol + N;
-  se_db = se_or + N;                 // gain per bin (dB) of the frame being computed
-  se_lnf = se_db + NB;               // ln of each bin's frequency (at least 1 Hz)
-  se_ed = se_lnf + NB;               // the edits, 5 values each: a, b, lo, hi, g
-  freembuf(se_ed + 5 * MAXE);
-  // the edits arrive in @serialize after the first @init and stay when @init runs again
-  !se_ready ? (
-    se_ne = 0;
-    memset(se_ed, 0, 5 * MAXE);
-    se_ready = 1;
-  );
-  memset(se_win, 0, se_ed - se_win);
-  se_i = 0;
-  loop(N, se_win[se_i] = 0.5 - 0.5 * cos(2 * $pi * se_i / N); se_i += 1);
-  se_i = 0;
-  loop(NB, se_lnf[se_i] = log(max(1, se_i * srate / N)); se_i += 1);
-  se_ip = 0; se_op = 0;
-  se_trk = 0; se_v = 0; se_rs = 0;
-  se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-  pdc_delay = N - 1;
 
   function se_smooth(x)
   (
@@ -151,6 +124,41 @@ out_pin:Right
     se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
     se_v = v; se_rs = v; se_trk = 1;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    N = 2048; H = N / 4; NB = N / 2 + 1; MAXE = 256;
+    EDGE_T = 0.01; LNE = log(2) / 6;
+    se_fft = 0;                        // 2N slots, aligned so it never crosses 65536
+    se_win = 2 * N;
+    se_il = se_win + N; se_ir = se_il + N;
+    se_ol = se_ir + N; se_or = se_ol + N;
+    se_db = se_or + N;                 // gain per bin (dB) of the frame being computed
+    se_lnf = se_db + NB;               // ln of each bin's frequency (at least 1 Hz)
+    se_ed = se_lnf + NB;               // the edits, 5 values each: a, b, lo, hi, g
+    freembuf(se_ed + 5 * MAXE);
+    // the edits arrive in @serialize after the first @init and stay when @init runs again
+    !se_ready ? (
+      se_ne = 0;
+      memset(se_ed, 0, 5 * MAXE);
+      se_ready = 1;
+    );
+    memset(se_win, 0, se_ed - se_win);
+    se_i = 0;
+    loop(N, se_win[se_i] = 0.5 - 0.5 * cos(2 * $pi * se_i / N); se_i += 1);
+    se_i = 0;
+    loop(NB, se_lnf[se_i] = log(max(1, se_i * srate / N)); se_i += 1);
+    se_ip = 0; se_op = 0;
+    se_trk = 0; se_v = 0; se_rs = 0;
+    se_f0 = se_f1 = se_f2 = se_f3 = 0; se_full = 0;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+    pdc_delay = N - 1;
+  );
+  null_init();
 
   // ---- interface (GFX only) ----
   // the spectrogram meter: the mono input by the item's sample index, read by @gfx (1024-point
@@ -260,6 +268,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

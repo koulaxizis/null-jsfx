@@ -15,16 +15,27 @@ out_pin:Right
 
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+
   // NULL Warmer (../warmer.jsfx) with its own interface: same audio code, plus @gfx.
   // One-knob warmth: the lows and low mids (below 600 Hz) go through a gentle, slightly
   // asymmetric tape/tube curve (even harmonics, its DC removed) and rise a little, the top is
   // eased down and a soft low-pass falls from 20 to 9 kHz. At 0 the signal is untouched;
   // the level stays close to the input.
   function sat(x) local(e) ( e = exp(2 * max(-20, min(20, x))); (e - 1) / (e + 1); );
+
   function dcb(x) local(y) ( y = x - this.x1 + wm_dcr * this.y1; this.x1 = x; this.y1 = y; y; );
+
   function band(x) ( this.lo += (x - this.lo) * wm_lpc; );
-  wm_lpc = 1 - exp(-2 * $pi * min(600, 0.45 * srate) / srate);
-  wm_dcr = exp(-2 * $pi * 10 / srate);
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    wm_lpc = 1 - exp(-2 * $pi * min(600, 0.45 * srate) / srate);
+    wm_dcr = exp(-2 * $pi * 10 / srate);
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -138,6 +149,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

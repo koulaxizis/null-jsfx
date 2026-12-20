@@ -38,11 +38,6 @@ out_pin:Right
   // delay alone cannot line up; 0 and 360 bypass them. Listen Mono Sum plays the moved signal
   // added to its reference (L+R, or track + sidechain, halved), so the best setting is where
   // the sum is fullest. The GFX version shows the phase difference and the correlation.
-  RL = 0; RR = 16384;      // the moved channels, 16384 each
-  KL = 32768; KR = 49152;  // the sidechain (reference), 16384 each
-  memset(0, 0, 65536);
-  pa_wp = 0;
-  pa_lat = ceil(srate * 0.01) + 1;
 
   // buf delayed by d samples (d >= 0): whole samples exact, fractions by Catmull-Rom
   function pa_read(buf, d) local(n, f, ym1, y0, y1, y2, c1, c2, c3)
@@ -70,7 +65,22 @@ out_pin:Right
     y;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    RL = 0; RR = 16384;      // the moved channels, 16384 each
+    KL = 32768; KR = 49152;  // the sidechain (reference), 16384 each
+    memset(0, 0, 65536);
+    pa_wp = 0;
+    pa_lat = ceil(srate * 0.01) + 1;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   pa_src = slider1 >= 0.5;
   pa_d = slider2 * srate / 1000 + slider3;
   pa_il = slider4 >= 0.5 ? -1 : 1;

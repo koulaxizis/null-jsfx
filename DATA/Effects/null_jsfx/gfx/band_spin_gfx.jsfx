@@ -39,7 +39,6 @@ out_pin:Right
   // down, from -48 dB to 0 dB): up to three times its Speed at 100%. The rotors have some
   // inertia (0.3 s), so speed changes glide. Mix blends with the bands summed without motion
   // (the same phase as the wet signal, so a partial Mix never combs).
-  K2 = sqrt(2);
 
   // one TPT state-variable filter step with coefficients a1..a3; leaves bp in v1, lp in v2
   function svf(x, a1, a2, a3) instance(ic1, ic2, v1, v2) local(v3)
@@ -91,28 +90,37 @@ out_pin:Right
     o[3] = x3.hi;
   );
 
-  C1 = 0; C2 = 4; C3 = 8;      // coefficient slots
-  BL = 16; BR = 20;            // the bands of this sample, left and right
-  SP = 24; FQ = 28; PH = 32; EV = 36;   // speed set, speed now, rotor phase, level envelope
-  BS_N = 2048;                 // each delay line (far more than 1 ms at any sample rate in use)
-  BUF = 64;                    // 8 delay lines: band b left at BUF + 2b x BS_N, right after it
-  memset(BUF, 0, 8 * BS_N);
-  wpos = 0;
-  L.x1.s.ic1 = L.x1.s.ic2 = L.x1.l.ic1 = L.x1.l.ic2 = L.x1.h.ic1 = L.x1.h.ic2 = 0;
-  L.x2.s.ic1 = L.x2.s.ic2 = L.x2.l.ic1 = L.x2.l.ic2 = L.x2.h.ic1 = L.x2.h.ic2 = 0;
-  L.x3.s.ic1 = L.x3.s.ic2 = L.x3.l.ic1 = L.x3.l.ic2 = L.x3.h.ic1 = L.x3.h.ic2 = 0;
-  L.p2.s.ic1 = L.p2.s.ic2 = L.p3a.s.ic1 = L.p3a.s.ic2 = L.p3b.s.ic1 = L.p3b.s.ic2 = 0;
-  R.x1.s.ic1 = R.x1.s.ic2 = R.x1.l.ic1 = R.x1.l.ic2 = R.x1.h.ic1 = R.x1.h.ic2 = 0;
-  R.x2.s.ic1 = R.x2.s.ic2 = R.x2.l.ic1 = R.x2.l.ic2 = R.x2.h.ic1 = R.x2.h.ic2 = 0;
-  R.x3.s.ic1 = R.x3.s.ic2 = R.x3.l.ic1 = R.x3.l.ic2 = R.x3.h.ic1 = R.x3.h.ic2 = 0;
-  R.p2.s.ic1 = R.p2.s.ic2 = R.p3a.s.ic1 = R.p3a.s.ic2 = R.p3b.s.ic1 = R.p3b.s.ic2 = 0;
-  // the rotors start still, a quarter turn apart, and spin up to their speeds (inertia)
-  FQ[0] = FQ[1] = FQ[2] = FQ[3] = 0;
-  PH[0] = 0; PH[1] = 0.25; PH[2] = 0.5; PH[3] = 0.75;
-  EV[0] = EV[1] = EV[2] = EV[3] = 0;
-  bs_ea = exp(-1 / (0.01 * srate));
-  bs_er = exp(-1 / (0.3 * srate));
-  bs_ic = exp(-1 / (0.3 * srate));
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    K2 = sqrt(2);
+
+    C1 = 0; C2 = 4; C3 = 8;      // coefficient slots
+    BL = 16; BR = 20;            // the bands of this sample, left and right
+    SP = 24; FQ = 28; PH = 32; EV = 36;   // speed set, speed now, rotor phase, level envelope
+    BS_N = 2048;                 // each delay line (far more than 1 ms at any sample rate in use)
+    BUF = 64;                    // 8 delay lines: band b left at BUF + 2b x BS_N, right after it
+    memset(BUF, 0, 8 * BS_N);
+    wpos = 0;
+    L.x1.s.ic1 = L.x1.s.ic2 = L.x1.l.ic1 = L.x1.l.ic2 = L.x1.h.ic1 = L.x1.h.ic2 = 0;
+    L.x2.s.ic1 = L.x2.s.ic2 = L.x2.l.ic1 = L.x2.l.ic2 = L.x2.h.ic1 = L.x2.h.ic2 = 0;
+    L.x3.s.ic1 = L.x3.s.ic2 = L.x3.l.ic1 = L.x3.l.ic2 = L.x3.h.ic1 = L.x3.h.ic2 = 0;
+    L.p2.s.ic1 = L.p2.s.ic2 = L.p3a.s.ic1 = L.p3a.s.ic2 = L.p3b.s.ic1 = L.p3b.s.ic2 = 0;
+    R.x1.s.ic1 = R.x1.s.ic2 = R.x1.l.ic1 = R.x1.l.ic2 = R.x1.h.ic1 = R.x1.h.ic2 = 0;
+    R.x2.s.ic1 = R.x2.s.ic2 = R.x2.l.ic1 = R.x2.l.ic2 = R.x2.h.ic1 = R.x2.h.ic2 = 0;
+    R.x3.s.ic1 = R.x3.s.ic2 = R.x3.l.ic1 = R.x3.l.ic2 = R.x3.h.ic1 = R.x3.h.ic2 = 0;
+    R.p2.s.ic1 = R.p2.s.ic2 = R.p3a.s.ic1 = R.p3a.s.ic2 = R.p3b.s.ic1 = R.p3b.s.ic2 = 0;
+    // the rotors start still, a quarter turn apart, and spin up to their speeds (inertia)
+    FQ[0] = FQ[1] = FQ[2] = FQ[3] = 0;
+    PH[0] = 0; PH[1] = 0.25; PH[2] = 0.5; PH[3] = 0.75;
+    EV[0] = EV[1] = EV[2] = EV[3] = 0;
+    bs_ea = exp(-1 / (0.01 * srate));
+    bs_er = exp(-1 / (0.3 * srate));
+    bs_ic = exp(-1 / (0.3 * srate));
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -255,6 +263,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

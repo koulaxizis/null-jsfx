@@ -40,12 +40,6 @@ out_pin:Right
   // Dynamic Threshold, the boost is scaled back, by the Dynamic share at 12 dB above it. So a
   // boost fills in quiet passages and backs off when the band gets loud. At 0 % (the
   // default) a boost is static, as before.
-  ST = 0;                      // filter state: 4 biquads x 2 channels x 2 values
-  memset(ST, 0, 16);
-  dcl = dcr = dxl = dxr = 0;
-  dy_el = dy_eh = 0;
-  dy_kl = dy_kh = 1;
-  dy_dl0 = dy_dl1 = dy_dh0 = dy_dh1 = 0;
 
   // tanh (EEL2 has none): (e^2x - 1) / (e^2x + 1), clamped
   function pe_tanh(x) local(e)
@@ -117,6 +111,20 @@ out_pin:Right
     ha_on ? x = ha.pe_run(x, c * 8 + 6);
     x;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ST = 0;                      // filter state: 4 biquads x 2 channels x 2 values
+    memset(ST, 0, 16);
+    dcl = dcr = dxl = dxr = 0;
+    dy_el = dy_eh = 0;
+    dy_kl = dy_kh = 1;
+    dy_dl0 = dy_dl1 = dy_dh0 = dy_dh1 = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -263,6 +271,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

@@ -237,37 +237,6 @@ filename:63,null_jsfx_keys/user-16.txt
   // by this note, 43300.. the zones a note plays, 44400.. the velocity of each key, 65536.. the
   // notes (interleaved).
   ext_noinit = 1;
-  ext_tail_size = -1;
-  NV = 64;
-  VW = 32;
-  MQ = 4000;
-  VOX = 6000;
-  ZT = 9000;
-  ZW = 29;
-  ZMAX = 1024;
-  RRC = 40000;
-  ZG = 41100;
-  ZSEEN = 42200;
-  ZL = 43300;
-  NVEL = 44400;
-  SBUF = 65536;
-  SMAX = 33554432 - 65536 - 16;
-  // voice values: on, key, zone start, zone end, position, rate, gain L, gain R, envelope,
-  // age, state (1 held, 2 held by the pedal, 3 let go), loop start, loop end, last output
-  // (L, R), attack level; format 2 only: stage (0 delay, 1 attack, 2 hold, 3 decay and
-  // sustain, 4 release), samples left in the stage, attack step, hold samples, decay
-  // coefficient, sustain level, release coefficient, loop mode, off_by, the pan matrix
-  // (left from left, left from right, right from left, right from right); MPE (4.5): channel,
-  // smoothed pressure
-  V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
-  V_ENV = 8; V_AGE = 9; V_ST = 10; V_LS = 11; V_LE = 12; V_LL = 13; V_LR = 14; V_ATT = 15;
-  V_STG = 16; V_CNT = 17; V_AI = 18; V_HN = 19; V_DC = 20; V_SL = 21; V_RC = 22; V_LM = 23;
-  V_OB = 24; V_PLL = 25; V_PLR = 26; V_PRL = 27; V_PRR = 28; V_CH = 29; V_PR = 30;
-  CHB = 8100; CHP = 8116; RPM = 8132; RPL = 8148; CHF = 8164;
-  // zone values of format 2 (after the 11 of format 1)
-  Z_VOL = 11; Z_PAN = 12; Z_TUNE = 13; Z_KT = 14; Z_VT = 15; Z_DLY = 16; Z_ATT = 17;
-  Z_HOLD = 18; Z_DEC = 19; Z_SUS = 20; Z_REL = 21; Z_LM = 22; Z_TRIG = 23; Z_LOR = 24;
-  Z_HIR = 25; Z_GRP = 26; Z_OFF = 27; Z_SEQ = 28;
 
   // read a map: its format (fmt), the set's rate, channels, frames and zones; a format 2 map
   // also names its notes' audio file (#sk_path, inside null_jsfx_keys)
@@ -364,6 +333,7 @@ filename:63,null_jsfx_keys/user-16.txt
     i = max(zs, min(ze - 1, i));
     SBUF[i * nch + min(c, nch - 1)];
   );
+
   // 4-point Hermite at frame q (zs..ze-1) of channel c
   function herm(q, c, zs, ze) local(i, f, xm, x0, x1, x2, c1, c2, c3)
   (
@@ -382,7 +352,9 @@ filename:63,null_jsfx_keys/user-16.txt
     vb[V_ON] ? ( tl += vb[V_LL]; tr += vb[V_LR]; );
     vb[V_ON] = 0;
   );
+
   function kill_all() local(i) ( i = 0; loop(NV, v_kill(VOX + i * VW); i += 1;); );
+
   // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
   // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
   function rpn(ch, c, v)
@@ -397,12 +369,14 @@ filename:63,null_jsfx_keys/user-16.txt
       );
     );
   );
+
   // MPE: each channel's pitch factor, from the master bend and its own
   function chf_set() local(c)
   (
     c = 0;
     loop(16, CHF[c] = 2 ^ ((mst_r * CHB[0] + (c > 0 ? mpe_r * CHB[c] : 0)) / 12); c += 1;);
   );
+
   // every note let go (all notes off), the pedal too
   function release_all() local(i, vb)
   (
@@ -565,6 +539,7 @@ filename:63,null_jsfx_keys/user-16.txt
     // format 2: the key's release zones, unless the pedal holds it
     fmt == 2 && hit && !sus ? release_hit(n);
   );
+
   function pedal_up() local(i, vb)
   (
     sus = 0;
@@ -645,28 +620,67 @@ filename:63,null_jsfx_keys/user-16.txt
     use_dyn ? ex_t *= 10 ^ (-1.5 * (1 - cc1 / 127));
   );
 
-  memset(VOX, 0, NV * VW);
-  cc1 = cc11 = 127;
-  ex_g = 1;
-  last_set = -1;
-  age = 0;
-  tl = tr = 0;
-  sus = 0;
-  set_id = 0;
-  sk_preview = 0;
-  sk_preview_off = 0;
-  fmt = 1;
-  seed = 1;
-  stamp = 0;
-  att_s = 0;
-  rel_k = 1;
-  vel_k = 1;
-  memset(NVEL, 0, 128);
-  m_ofs = m_1 = m_2 = m_3 = 0;
-  memset(CHB, 0, 32);
-  memset(RPM, 127, 32);
-  k_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
-  chf_set();
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 64;
+    VW = 32;
+    MQ = 4000;
+    VOX = 6000;
+    ZT = 9000;
+    ZW = 29;
+    ZMAX = 1024;
+    RRC = 40000;
+    ZG = 41100;
+    ZSEEN = 42200;
+    ZL = 43300;
+    NVEL = 44400;
+    SBUF = 65536;
+    SMAX = 33554432 - 65536 - 16;
+    // voice values: on, key, zone start, zone end, position, rate, gain L, gain R, envelope,
+    // age, state (1 held, 2 held by the pedal, 3 let go), loop start, loop end, last output
+    // (L, R), attack level; format 2 only: stage (0 delay, 1 attack, 2 hold, 3 decay and
+    // sustain, 4 release), samples left in the stage, attack step, hold samples, decay
+    // coefficient, sustain level, release coefficient, loop mode, off_by, the pan matrix
+    // (left from left, left from right, right from left, right from right); MPE (4.5): channel,
+    // smoothed pressure
+    V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
+    V_ENV = 8; V_AGE = 9; V_ST = 10; V_LS = 11; V_LE = 12; V_LL = 13; V_LR = 14; V_ATT = 15;
+    V_STG = 16; V_CNT = 17; V_AI = 18; V_HN = 19; V_DC = 20; V_SL = 21; V_RC = 22; V_LM = 23;
+    V_OB = 24; V_PLL = 25; V_PLR = 26; V_PRL = 27; V_PRR = 28; V_CH = 29; V_PR = 30;
+    CHB = 8100; CHP = 8116; RPM = 8132; RPL = 8148; CHF = 8164;
+    // zone values of format 2 (after the 11 of format 1)
+    Z_VOL = 11; Z_PAN = 12; Z_TUNE = 13; Z_KT = 14; Z_VT = 15; Z_DLY = 16; Z_ATT = 17;
+    Z_HOLD = 18; Z_DEC = 19; Z_SUS = 20; Z_REL = 21; Z_LM = 22; Z_TRIG = 23; Z_LOR = 24;
+    Z_HIR = 25; Z_GRP = 26; Z_OFF = 27; Z_SEQ = 28;
+
+    memset(VOX, 0, NV * VW);
+    cc1 = cc11 = 127;
+    ex_g = 1;
+    last_set = -1;
+    age = 0;
+    tl = tr = 0;
+    sus = 0;
+    set_id = 0;
+    sk_preview = 0;
+    sk_preview_off = 0;
+    fmt = 1;
+    seed = 1;
+    stamp = 0;
+    att_s = 0;
+    rel_k = 1;
+    vel_k = 1;
+    memset(NVEL, 0, 128);
+    m_ofs = m_1 = m_2 = m_3 = 0;
+    memset(CHB, 0, 32);
+    memset(RPM, 127, 32);
+    k_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
+    chf_set();
+  );
+  null_init();
 
   function update()
   (
@@ -930,6 +944,9 @@ filename:63,null_jsfx_keys/user-16.txt
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

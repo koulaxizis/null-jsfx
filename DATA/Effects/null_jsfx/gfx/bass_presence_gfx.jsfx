@@ -22,7 +22,6 @@ out_pin:Right
   // plays its harmonics, and the ear hears the bass note from them. The bass itself is not
   // touched. Quiet bass makes fewer harmonics, loud bass more, as in a real circuit.
   // At 0 the signal is untouched.
-  bp_k = 2; bp_g = 0;
 
   // RBJ biquads (normalised), transposed direct form II; f is held below 0.45 x srate
   function bq_lp(f, q) local(w, al) instance(b0, b1, b2, a1, a2)
@@ -31,12 +30,14 @@ out_pin:Right
     b0 = (1 - cos(w)) / 2 / (1 + al); b1 = (1 - cos(w)) / (1 + al); b2 = b0;
     a1 = -2 * cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
   );
+
   function bq_hp(f, q) local(w, al) instance(b0, b1, b2, a1, a2)
   (
     w = 2 * $pi * min(f, 0.45 * srate) / srate; al = sin(w) / (2 * q);
     b0 = (1 + cos(w)) / 2 / (1 + al); b1 = -(1 + cos(w)) / (1 + al); b2 = b0;
     a1 = -2 * cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
   );
+
   function bq(x) local(y) instance(b0, b1, b2, a1, a2, z1, z2)
   (
     y = b0 * x + z1;
@@ -46,6 +47,7 @@ out_pin:Right
     abs(z2) < 0.000000000000000000001 ? z2 = 0;
     y;
   );
+
   // the harmonic curve: a soft clip (odd harmonics) plus a smooth rectifier (even ones),
   // scaled back by the drive so its small-signal level follows the input
   function bp_curve(x) local(v)
@@ -54,11 +56,20 @@ out_pin:Right
     (0.6 * v / sqrt(1 + v * v) + 0.8 * (sqrt(1 + v * v) - 1)) / bp_k;
   );
 
-  bp_lo.bq_lp(120, 0.707);
-  bp_lo2.bq_lp(120, 0.707);
-  bp_hp.bq_hp(180, 0.707);
-  bp_hp2.bq_hp(180, 0.707);
-  bp_lp.bq_lp(1800, 0.707);
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    bp_k = 2; bp_g = 0;
+
+    bp_lo.bq_lp(120, 0.707);
+    bp_lo2.bq_lp(120, 0.707);
+    bp_hp.bq_hp(180, 0.707);
+    bp_hp2.bq_hp(180, 0.707);
+    bp_lp.bq_lp(1800, 0.707);
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -162,6 +173,9 @@ out_pin:Right
   );
   // ---- end of factory presets ----
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

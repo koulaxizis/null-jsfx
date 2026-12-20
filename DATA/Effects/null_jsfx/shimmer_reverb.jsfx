@@ -22,16 +22,6 @@ out_pin:Right
   // matrix) whose tail is fed through a pitch shifter and back into the network. Each
   // round trip the tail climbs another interval, building the bright, organ-like
   // "shimmer" cloud. Shimmer sets how much of the tail is pitched.
-  max_len = ceil(srate * 0.2);
-  win = floor(srate * 0.08);
-  d1 = 0; d2 = d1 + max_len; d3 = d2 + max_len; d4 = d3 + max_len;
-  ps = d4 + max_len;
-  ps_size = win + 4;
-  freembuf(ps + ps_size);
-  memset(d1, 0, ps + ps_size);
-  wpos = 0; ppos = 0; ph = 0;
-  f1 = f2 = f3 = f4 = 0;
-  shim = 0;
 
   function line(buf, len) local(rp)
   (
@@ -39,6 +29,7 @@ out_pin:Right
     rp < 0 ? rp += max_len;
     buf[rp];
   );
+
   function ps_tap(d) local(rp, i, f, i2)
   (
     rp = ppos - d; rp < 0 ? rp += ps_size;
@@ -47,7 +38,27 @@ out_pin:Right
     ps[i] + (ps[i2] - ps[i]) * f;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    max_len = ceil(srate * 0.2);
+    win = floor(srate * 0.08);
+    d1 = 0; d2 = d1 + max_len; d3 = d2 + max_len; d4 = d3 + max_len;
+    ps = d4 + max_len;
+    ps_size = win + 4;
+    freembuf(ps + ps_size);
+    memset(d1, 0, ps + ps_size);
+    wpos = 0; ppos = 0; ph = 0;
+    f1 = f2 = f3 = f4 = 0;
+    shim = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   sz = 0.4 + slider1 / 100 * 0.6;
   // mutually prime-ish line lengths (ms)
   l1 = floor(srate * 0.0731 * sz); l2 = floor(srate * 0.0857 * sz);

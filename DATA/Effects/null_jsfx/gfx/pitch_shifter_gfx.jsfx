@@ -21,15 +21,6 @@ out_pin:Right
   // NULL Pitch Shifter (../pitch_shifter.jsfx) with its own interface: same audio code, plus @gfx.
   // Two read taps sweep through a 60 ms delay line in opposite phase; a Hann crossfade
   // hides each tap while it jumps back, so the pitch changes without clicks.
-  win = floor(srate * 0.06);
-  buf_size = win + 4;
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  memset(buf_l, 0, 2 * buf_size);
-  freembuf(buf_r + buf_size);
-  wpos = 0;
-  ph = 0;
-  gfx_ext_retina = 1;
 
   function read_tap(buf, delay) local(rp, i, fr, i2)
   (
@@ -41,6 +32,23 @@ out_pin:Right
     i2 >= buf_size ? i2 -= buf_size;
     buf[i] + (buf[i2] - buf[i]) * fr;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    win = floor(srate * 0.06);
+    buf_size = win + 4;
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    memset(buf_l, 0, 2 * buf_size);
+    freembuf(buf_r + buf_size);
+    wpos = 0;
+    ph = 0;
+  );
+  null_init();
+  gfx_ext_retina = 1;
 
   function update()
   (
@@ -210,6 +218,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

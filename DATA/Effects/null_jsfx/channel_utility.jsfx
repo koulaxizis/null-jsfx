@@ -25,14 +25,24 @@ out_pin:Right
 
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
-  DB2LIN = 0.11512925464970228420;
-  clip_peak_l = 0;
-  clip_peak_r = 0;
-  clip_decay = 0.995;
-  dc_xl = 0; dc_xr = 0; dc_yl = 0; dc_yr = 0;
-  ext_prev_srate = srate;
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    DB2LIN = 0.11512925464970228420;
+    clip_peak_l = 0;
+    clip_peak_r = 0;
+    clip_decay = 0.995;
+    dc_xl = 0; dc_xr = 0; dc_yl = 0; dc_yr = 0;
+    ext_prev_srate = srate;
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   pad_db = slider1 == 1 ? -6 : (slider1 == 2 ? -12 : 0);
   db2lin_pad = exp(pad_db * DB2LIN);
   in_gain_lin = exp(slider2 * DB2LIN);

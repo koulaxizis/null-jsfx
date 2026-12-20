@@ -114,58 +114,6 @@ out_pin:Right
   // a high shelf: Flat, Gentle Tilt, Warm). The level drops by the largest boost of the whole curve
   // (over both channels), so the correction never clips; Bypass plays the input at that same level
   // for a fair comparison, Mute plays nothing. Output follows. Ten biquads per channel (RBJ).
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_lsg = 0; as_lsf = 8; as_hsg = 16; as_hsf = 24;
-  as_lsg[0] = 0; as_lsg[1] = 1; as_lsg[2] = 2.5;
-  as_lsf[0] = 200; as_lsf[1] = 200; as_lsf[2] = 120;
-  as_hsg[0] = 0; as_hsg[1] = -1.5; as_hsg[2] = -2.5;
-  as_hsf[0] = 4000; as_hsf[1] = 4000; as_hsf[2] = 5000;
-  as_nt = 3;
-  as_flo = 20; as_bpo = 12; as_nb = 121; as_sweep = 10; as_pre = 0.5; as_tail = 1;
-  as_fade = 20; as_mid_lo = 300; as_mid_hi = 3000; as_minsig = -70; as_nshare = 0.1; as_fine = 1;
-  as_broad = 6; as_lowend = -6; as_bmargin = 0.5; as_maxcut = -12; as_maxboost = 6; as_dead = 1;
-  as_lowhz = 500; as_fullhz = 10000; as_nlow = 6; as_lq_lo = 0.7; as_lq_hi = 10; as_nhigh = 2;
-  as_hq_lo = 0.5; as_hq_hi = 2;
-  // END tables
-  mc_fc = 64;                  // band centres (Hz), then the band filters' b0, a1, a2
-  mc_b0 = 192; mc_a1 = 320; mc_a2 = 448;
-  mc_rz1 = 576; mc_rz2 = 704;  // the sent signal's band filters
-  mc_mz1 = 832; mc_mz2 = 960;  // the heard signal's band filters
-  mc_er = 1088; mc_em = 1216; mc_en = 1344; // energies: sent, heard, heard in the first silence
-  mc_sum = 1472;               // per channel, 128 each: the sum of the passes' normalised responses
-  mc_resp = 1728;              // per channel, 128 each: the averaged response (dB)
-  mc_ef = 1984; mc_eb = 2112; mc_d = 2240; // the fine and broad errors, the wanted correction
-  mc_bf = 2368; mc_bg = 2384; mc_bq = 2400; // the 16 bells (L then R): frequency, gain, Q
-  mc_lend = 2416; mc_n = 2420; // per channel: the speaker's low end (Hz), the passes in the average
-  mc_cf = 2432;                // per channel 10 biquads (8 bells, low shelf, high shelf) x b0 b1 b2 a1 a2
-  mc_z = 2560;                 // their states, z1 z2
-  mc_mag = 2624;               // per channel, 128 each: the whole curve (dB) at the band centres
-  mc_d0 = 2880;                // the wanted correction before any bell
-  memset(64, 0, 3008 - 64);
-  mc_q = sqrt(2 ^ (1 / as_bpo)) / (2 ^ (1 / as_bpo) - 1);
-  mc_nv = 0;
-  mc_k = 0;
-  loop(as_nb,
-    mc_f = as_flo * (2 ^ (mc_k / as_bpo));
-    mc_fc[mc_k] = mc_f;
-    mc_f <= 0.45 * srate ? (
-      mc_w = 2 * $pi * (mc_f / srate);
-      mc_al = sin(mc_w) / (2 * mc_q);
-      mc_b0[mc_k] = mc_al / (1 + mc_al);
-      mc_a1[mc_k] = (-2 * cos(mc_w)) / (1 + mc_al);
-      mc_a2[mc_k] = (1 - mc_al) / (1 + mc_al);
-      mc_nv = mc_k + 1;
-    );
-    mc_k += 1;
-  );
-  mc_fhi = min(20000, 0.45 * srate);
-  mc_lnr = log(mc_fhi / as_flo);
-  mc_slen = floor(as_sweep * srate);
-  mc_npre = floor(as_pre * srate);
-  mc_ntail = floor(as_tail * srate);
-  mc_nfade = floor(as_fade * (srate / 1000));
-  mc_on = 0; mc_prev = 0; mc_stat = 0; mc_ph = 0; mc_t = 0; mc_ch = 0; mc_both = 0;
-  mc_g = 1;
 
   // a bell's level (dB) at x = f / f0, gain g, Q q (the analog prototype; for the fit)
   function mc_belldb(x, g, q) local(a, u, p, r)
@@ -465,9 +413,71 @@ out_pin:Right
     );
   );
 
-  update();
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_lsg = 0; as_lsf = 8; as_hsg = 16; as_hsf = 24;
+  as_lsg[0] = 0; as_lsg[1] = 1; as_lsg[2] = 2.5;
+  as_lsf[0] = 200; as_lsf[1] = 200; as_lsf[2] = 120;
+  as_hsg[0] = 0; as_hsg[1] = -1.5; as_hsg[2] = -2.5;
+  as_hsf[0] = 4000; as_hsf[1] = 4000; as_hsf[2] = 5000;
+  as_nt = 3;
+  as_flo = 20; as_bpo = 12; as_nb = 121; as_sweep = 10; as_pre = 0.5; as_tail = 1;
+  as_fade = 20; as_mid_lo = 300; as_mid_hi = 3000; as_minsig = -70; as_nshare = 0.1; as_fine = 1;
+  as_broad = 6; as_lowend = -6; as_bmargin = 0.5; as_maxcut = -12; as_maxboost = 6; as_dead = 1;
+  as_lowhz = 500; as_fullhz = 10000; as_nlow = 6; as_lq_lo = 0.7; as_lq_hi = 10; as_nhigh = 2;
+  as_hq_lo = 0.5; as_hq_hi = 2;
+  // END tables
+    mc_fc = 64;                  // band centres (Hz), then the band filters' b0, a1, a2
+    mc_b0 = 192; mc_a1 = 320; mc_a2 = 448;
+    mc_rz1 = 576; mc_rz2 = 704;  // the sent signal's band filters
+    mc_mz1 = 832; mc_mz2 = 960;  // the heard signal's band filters
+    mc_er = 1088; mc_em = 1216; mc_en = 1344; // energies: sent, heard, heard in the first silence
+    mc_sum = 1472;               // per channel, 128 each: the sum of the passes' normalised responses
+    mc_resp = 1728;              // per channel, 128 each: the averaged response (dB)
+    mc_ef = 1984; mc_eb = 2112; mc_d = 2240; // the fine and broad errors, the wanted correction
+    mc_bf = 2368; mc_bg = 2384; mc_bq = 2400; // the 16 bells (L then R): frequency, gain, Q
+    mc_lend = 2416; mc_n = 2420; // per channel: the speaker's low end (Hz), the passes in the average
+    mc_cf = 2432;                // per channel 10 biquads (8 bells, low shelf, high shelf) x b0 b1 b2 a1 a2
+    mc_z = 2560;                 // their states, z1 z2
+    mc_mag = 2624;               // per channel, 128 each: the whole curve (dB) at the band centres
+    mc_d0 = 2880;                // the wanted correction before any bell
+    memset(64, 0, 3008 - 64);
+    mc_q = sqrt(2 ^ (1 / as_bpo)) / (2 ^ (1 / as_bpo) - 1);
+    mc_nv = 0;
+    mc_k = 0;
+    loop(as_nb,
+      mc_f = as_flo * (2 ^ (mc_k / as_bpo));
+      mc_fc[mc_k] = mc_f;
+      mc_f <= 0.45 * srate ? (
+        mc_w = 2 * $pi * (mc_f / srate);
+        mc_al = sin(mc_w) / (2 * mc_q);
+        mc_b0[mc_k] = mc_al / (1 + mc_al);
+        mc_a1[mc_k] = (-2 * cos(mc_w)) / (1 + mc_al);
+        mc_a2[mc_k] = (1 - mc_al) / (1 + mc_al);
+        mc_nv = mc_k + 1;
+      );
+      mc_k += 1;
+    );
+    mc_fhi = min(20000, 0.45 * srate);
+    mc_lnr = log(mc_fhi / as_flo);
+    mc_slen = floor(as_sweep * srate);
+    mc_npre = floor(as_pre * srate);
+    mc_ntail = floor(as_tail * srate);
+    mc_nfade = floor(as_fade * (srate / 1000));
+    mc_on = 0; mc_prev = 0; mc_stat = 0; mc_ph = 0; mc_t = 0; mc_ch = 0; mc_both = 0;
+    mc_g = 1;
+
+    update();
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -31,31 +31,8 @@ out_pin:Right
   // four latest held notes (any octave; Root, Octave and Chord are then ignored). Releasing
   // notes keeps the tuning, so the tail rings on; before the first note the chord is used.
   // Every MIDI message passes through.
-  buf_size = ceil(srate / 30) + 8;
-  buf = 0;                          // 8 loops: voice v, channel c at buf + (v * 2 + c) * buf_size
-  st = buf + 8 * buf_size;          // per loop: delay M, allpass coef, gain, input scale, states
-  ivs = st + 8 * 16;                // chord table: 8 chords x 4 intervals (-1 = unused)
-  held = ivs + 32;                  // MIDI: when each note was pressed (0 = not held)
-  evq = held + 128;                 // this block's MIDI events
-  mnt = evq + 1024;                 // Notes MIDI: the notes the strings are tuned to, newest first
-  freembuf(mnt + 4);
-  memset(held, 0, mnt + 4 - held);
-  stamp = 0; mcnt = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
-  memset(buf, 0, ivs - buf);
-  wpos = 0;
-  hp_x_l = hp_y_l = hp_x_r = hp_y_r = 0;
-  dc_x_l = dc_y_l = dc_x_r = dc_y_r = 0;
 
   function set_chord(n, a, b, c, d) ( ivs[n * 4] = a; ivs[n * 4 + 1] = b; ivs[n * 4 + 2] = c; ivs[n * 4 + 3] = d; );
-  set_chord(0, 0, -1, -1, -1);      // Unison
-  set_chord(1, 0, 12, 24, -1);      // Octaves
-  set_chord(2, 0, 7, 12, -1);       // Fifth
-  set_chord(3, 0, 4, 7, 12);        // Major
-  set_chord(4, 0, 3, 7, 12);        // Minor
-  set_chord(5, 0, 5, 7, 12);        // Sus4
-  set_chord(6, 0, 4, 7, 11);        // Maj7
-  set_chord(7, 0, 3, 7, 10);        // Min7
 
   // one string loop: x = input, i = loop index (voice * 2 + channel)
   function string_tick(x, i) local(p, rp, s, a, f, y)
@@ -134,7 +111,41 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate / 30) + 8;
+    buf = 0;                          // 8 loops: voice v, channel c at buf + (v * 2 + c) * buf_size
+    st = buf + 8 * buf_size;          // per loop: delay M, allpass coef, gain, input scale, states
+    ivs = st + 8 * 16;                // chord table: 8 chords x 4 intervals (-1 = unused)
+    held = ivs + 32;                  // MIDI: when each note was pressed (0 = not held)
+    evq = held + 128;                 // this block's MIDI events
+    mnt = evq + 1024;                 // Notes MIDI: the notes the strings are tuned to, newest first
+    freembuf(mnt + 4);
+    memset(held, 0, mnt + 4 - held);
+    stamp = 0; mcnt = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+    memset(buf, 0, ivs - buf);
+    wpos = 0;
+    hp_x_l = hp_y_l = hp_x_r = hp_y_r = 0;
+    dc_x_l = dc_y_l = dc_x_r = dc_y_r = 0;
+
+    set_chord(0, 0, -1, -1, -1);      // Unison
+    set_chord(1, 0, 12, 24, -1);      // Octaves
+    set_chord(2, 0, 7, 12, -1);       // Fifth
+    set_chord(3, 0, 4, 7, 12);        // Major
+    set_chord(4, 0, 3, 7, 12);        // Minor
+    set_chord(5, 0, 5, 7, 12);        // Sus4
+    set_chord(6, 0, 4, 7, 11);        // Maj7
+    set_chord(7, 0, 3, 7, 10);        // Min7
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   root = slider1;
   octave = slider2;
   chord = slider3;

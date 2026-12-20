@@ -30,31 +30,6 @@ options:maxmem=33554432
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
   // 6.1 s per channel: a whole note (1/1) down to 40 bpm (6 s); slower tempos are clamped
-  buf_size = ceil(srate * 6.1);
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  // diffusion: 4 all-passes per channel (up to 4.63 ms each) after the delay lines
-  ap_size = ceil(srate * 0.005) + 1;
-  ap_base = buf_r + buf_size;
-  memset(buf_l, 0, 2 * buf_size + 8 * ap_size);
-  freembuf(ap_base + 8 * ap_size);
-  wpos = 0;
-  delay_samples = 1;
-  // feedback-path filters (one-pole, per channel); off at their end stops (Low Cut 20 Hz,
-  // High Cut 20 kHz), Drive off at 0%, so the defaults are the plain delay
-  lc_l = lc_r = 0;
-  hc_l = hc_r = 0;
-  // Modulation, Diffusion, Ducking and Freeze are skipped at their defaults (0, 0, 0, Off)
-  md_p1 = md_p2 = 0;
-  // Reverse plays every echo backwards: the line is read from the write point back, one
-  // window of the delay time at a time (at most half the line), faded 10 ms at its ends.
-  // Pitch shifts every echo by that many semitones with two crossfaded taps 50 ms apart, so
-  // the repeats climb or fall; it moves the echo about 25 ms later. Both are inside the loop
-  // and skipped at their defaults and while frozen; with Reverse on, Pitch is not used.
-  rv_c = 0;
-  ps_p = 0;
-  dk_env = 0;
-  diff_was = 0;
 
   // soft saturation: a tanh-like curve, slope 1 at 0, flat at |x| = 3
   function dl_sat(x)
@@ -65,6 +40,7 @@ options:maxmem=33554432
 
   // Schroeder all-pass of len samples at buf: (z^-len - g) / (1 - g z^-len)
   function dl_ap_init(b, n) instance(buf, len, p) ( buf = b; len = n; p = 0; );
+
   function dl_ap(x, g) instance(buf, len, p) local(d, y)
   (
     d = buf[p];
@@ -74,14 +50,6 @@ options:maxmem=33554432
     p >= len ? p = 0;
     y;
   );
-  apl1.dl_ap_init(ap_base, floor(srate * 0.00113));
-  apl2.dl_ap_init(ap_base + ap_size, floor(srate * 0.00187));
-  apl3.dl_ap_init(ap_base + 2 * ap_size, floor(srate * 0.00307));
-  apl4.dl_ap_init(ap_base + 3 * ap_size, floor(srate * 0.00441));
-  apr1.dl_ap_init(ap_base + 4 * ap_size, floor(srate * 0.00129));
-  apr2.dl_ap_init(ap_base + 5 * ap_size, floor(srate * 0.00203));
-  apr3.dl_ap_init(ap_base + 6 * ap_size, floor(srate * 0.00323));
-  apr4.dl_ap_init(ap_base + 7 * ap_size, floor(srate * 0.00463));
 
   // the line at off samples behind the write point, linearly interpolated
   function dl_rd(b, off) local(rf, ri, fr, r2)
@@ -111,7 +79,51 @@ options:maxmem=33554432
     rv_fade = max(1, min(floor(rv_len / 2), floor(0.01 * srate)));
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 6.1);
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    // diffusion: 4 all-passes per channel (up to 4.63 ms each) after the delay lines
+    ap_size = ceil(srate * 0.005) + 1;
+    ap_base = buf_r + buf_size;
+    memset(buf_l, 0, 2 * buf_size + 8 * ap_size);
+    freembuf(ap_base + 8 * ap_size);
+    wpos = 0;
+    delay_samples = 1;
+    // feedback-path filters (one-pole, per channel); off at their end stops (Low Cut 20 Hz,
+    // High Cut 20 kHz), Drive off at 0%, so the defaults are the plain delay
+    lc_l = lc_r = 0;
+    hc_l = hc_r = 0;
+    // Modulation, Diffusion, Ducking and Freeze are skipped at their defaults (0, 0, 0, Off)
+    md_p1 = md_p2 = 0;
+    // Reverse plays every echo backwards: the line is read from the write point back, one
+    // window of the delay time at a time (at most half the line), faded 10 ms at its ends.
+    // Pitch shifts every echo by that many semitones with two crossfaded taps 50 ms apart, so
+    // the repeats climb or fall; it moves the echo about 25 ms later. Both are inside the loop
+    // and skipped at their defaults and while frozen; with Reverse on, Pitch is not used.
+    rv_c = 0;
+    ps_p = 0;
+    dk_env = 0;
+    diff_was = 0;
+
+    apl1.dl_ap_init(ap_base, floor(srate * 0.00113));
+    apl2.dl_ap_init(ap_base + ap_size, floor(srate * 0.00187));
+    apl3.dl_ap_init(ap_base + 2 * ap_size, floor(srate * 0.00307));
+    apl4.dl_ap_init(ap_base + 3 * ap_size, floor(srate * 0.00441));
+    apr1.dl_ap_init(ap_base + 4 * ap_size, floor(srate * 0.00129));
+    apr2.dl_ap_init(ap_base + 5 * ap_size, floor(srate * 0.00203));
+    apr3.dl_ap_init(ap_base + 6 * ap_size, floor(srate * 0.00323));
+    apr4.dl_ap_init(ap_base + 7 * ap_size, floor(srate * 0.00463));
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   feedback = slider2 / 100 * 0.95;
   mix_amt = slider3 / 100;
   tempo_sync = slider4;

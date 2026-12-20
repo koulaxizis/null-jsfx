@@ -33,39 +33,7 @@ options:maxmem=33554432
   // 32 samples, while the current one keeps playing; when it is ready it takes over at the
   // next block, crossfaded over that block, and the reverb tail carries on. Only the first IR
   // after loading is built at once. This keeps the audio thread free of long pauses.
-  B = 1024; M = 2 * B;               // block size, FFT size (complex points)
-  FS = 2 * M;                        // slots per spectrum (aligned to 4096 -> no 65536 crossing)
-  P_max = ceil(3 * srate / B);
-  inb_l = 0; inb_r = M;              // last M input samples per channel (time domain)
-  ola_l = 2 * M; ola_r = 3 * M;      // output of the current block per channel
-  tmp = 4 * M; acc = tmp + FS;       // work buffers (one spectrum each)
-  acc_o = acc + 2 * FS;              // the old IR's output during a crossfade
-  H_l = 65536; H_r = H_l + P_max * FS;
-  X_l = H_r + P_max * FS; X_r = X_l + P_max * FS;
-  ir_tmp = X_r + P_max * FS;         // raw IR before partitioning (2 channels)
-  ir_len_max = P_max * B;
-  // after the two IR channels: room for 2 * ir_len_max interleaved file samples (3 s stereo),
-  // then the second set of IR partitions, the one a new IR is built into
-  G_l = ir_tmp + 4 * ir_len_max + 4096; G_r = G_l + P_max * FS;
-  freembuf(G_r + P_max * FS);
-  memset(0, 0, G_r + P_max * FS);
-  P = 1; pos = 0; slot = 0;
-  ir_len = 0;
-  ir_gen = 0;                        // IRs that took over so far (0: none yet)
-  st_file = -1;                      // the file read into the staging area
-  bst = 0;                           // build step: 0 idle, 1..7 building, 8 ready
-  bcnt = 0;
-  xf_on = 0;
-  pdc_delay = B;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-  lc1 = lc2 = hc1 = hc2 = 0;
-  lcr1 = lcr2 = hcr1 = 0;
 
-  // Park-Miller generator in exact double arithmetic (0 < value < 1): the generated IRs are
-  // the same on every CPU and in the VST3/CLAP version; every build restarts it, so an IR
-  // depends only on its settings
-  seed = 12345;
   function pm_rand()
   (
     seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
@@ -270,7 +238,50 @@ options:maxmem=33554432
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    B = 1024; M = 2 * B;               // block size, FFT size (complex points)
+    FS = 2 * M;                        // slots per spectrum (aligned to 4096 -> no 65536 crossing)
+    P_max = ceil(3 * srate / B);
+    inb_l = 0; inb_r = M;              // last M input samples per channel (time domain)
+    ola_l = 2 * M; ola_r = 3 * M;      // output of the current block per channel
+    tmp = 4 * M; acc = tmp + FS;       // work buffers (one spectrum each)
+    acc_o = acc + 2 * FS;              // the old IR's output during a crossfade
+    H_l = 65536; H_r = H_l + P_max * FS;
+    X_l = H_r + P_max * FS; X_r = X_l + P_max * FS;
+    ir_tmp = X_r + P_max * FS;         // raw IR before partitioning (2 channels)
+    ir_len_max = P_max * B;
+    // after the two IR channels: room for 2 * ir_len_max interleaved file samples (3 s stereo),
+    // then the second set of IR partitions, the one a new IR is built into
+    G_l = ir_tmp + 4 * ir_len_max + 4096; G_r = G_l + P_max * FS;
+    freembuf(G_r + P_max * FS);
+    memset(0, 0, G_r + P_max * FS);
+    P = 1; pos = 0; slot = 0;
+    ir_len = 0;
+    ir_gen = 0;                        // IRs that took over so far (0: none yet)
+    st_file = -1;                      // the file read into the staging area
+    bst = 0;                           // build step: 0 idle, 1..7 building, 8 ready
+    bcnt = 0;
+    xf_on = 0;
+    pdc_delay = B;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+    lc1 = lc2 = hc1 = hc2 = 0;
+    lcr1 = lcr2 = hcr1 = 0;
+
+    // Park-Miller generator in exact double arithmetic (0 < value < 1): the generated IRs are
+    // the same on every CPU and in the VST3/CLAP version; every build restarts it, so an IR
+    // depends only on its settings
+    seed = 12345;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   src = slider1;
   // a newly chosen file is read into the staging area at once (a build using it starts over)
   slider2 != st_file ? (

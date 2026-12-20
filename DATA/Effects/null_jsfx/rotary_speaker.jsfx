@@ -25,18 +25,6 @@ out_pin:Right
   // up at different angles. Switching Speed makes the rotors speed up or slow down
   // with real inertia (the light horn faster than the heavy drum); Acceleration scales
   // how long that takes. Drive adds the warm overdrive of the speaker's tube amp.
-  buf_size = ceil(srate * 0.02);
-  hl = 0; hr = hl + buf_size; dl = hr + buf_size; dr = dl + buf_size;
-  freembuf(dr + buf_size);
-  memset(hl, 0, 4 * buf_size);
-  wpos = 0;
-  horn_ph = 0; drum_ph = 0.25;
-  horn_f = 0.8; drum_f = 0.7;
-  lp1 = lp2 = 0;
-  // Speed Follow: an envelope of the input level (10 ms up, 300 ms down) pushes both rotors
-  // from the Speed setting toward the fast speeds, by Speed Follow at full level (-40 dBFS
-  // and below adds nothing, 0 dBFS adds the most). At 0% (the default) it is off.
-  sf_env = 0;
 
   function tap(buf, d) local(rp, i, f, i2)
   (
@@ -47,7 +35,29 @@ out_pin:Right
     buf[i] + (buf[i2] - buf[i]) * f;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 0.02);
+    hl = 0; hr = hl + buf_size; dl = hr + buf_size; dr = dl + buf_size;
+    freembuf(dr + buf_size);
+    memset(hl, 0, 4 * buf_size);
+    wpos = 0;
+    horn_ph = 0; drum_ph = 0.25;
+    horn_f = 0.8; drum_f = 0.7;
+    lp1 = lp2 = 0;
+    // Speed Follow: an envelope of the input level (10 ms up, 300 ms down) pushes both rotors
+    // from the Speed setting toward the fast speeds, by Speed Follow at full level (-40 dBFS
+    // and below adds nothing, 0 dBFS adds the most). At 0% (the default) it is off.
+    sf_env = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   speed = slider1;
   horn_target = speed == 0 ? 0.8 : speed == 1 ? 6.7 : 0;
   drum_target = speed == 0 ? 0.7 : speed == 1 ? 5.8 : 0;

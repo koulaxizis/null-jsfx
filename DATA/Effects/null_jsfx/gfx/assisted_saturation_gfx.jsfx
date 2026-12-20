@@ -49,32 +49,7 @@ out_pin:Right
   // Tone Trim); the wet signal is mixed in by the source's mix times the target's, times Amount
   // (100% at most), plus Mix Trim. No oversampling, no latency. Listen Harmonics plays what the
   // saturation adds (the output less the dry signal).
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_drive = 0; as_bias = 16; as_tilt = 32; as_mixm = 48; as_drm = 64; as_mix = 96; as_par = 128; as_nt = 7;
-  as_ns = 5; as_end = 160;
-  as_drive[0] = 6; as_drive[1] = 9; as_drive[2] = 6; as_drive[3] = 8; as_drive[4] = 12; as_drive[5] = 3; as_drive[6] = 16; as_drive[7] = 4;
-  as_drive[8] = 12; as_drive[9] = 7; as_drive[10] = 8; as_drive[11] = 2; as_drive[12] = 6; as_drive[13] = 4;
-  as_bias[0] = 0.05; as_bias[1] = 0.2; as_bias[2] = 0; as_bias[3] = 0.08; as_bias[4] = 0.1; as_bias[5] = 0.05; as_bias[6] = 0.3; as_bias[7] = 0;
-  as_bias[8] = 0.25; as_bias[9] = 0.03; as_bias[10] = 0.15; as_bias[11] = 0.05; as_bias[12] = 0.05; as_bias[13] = 0.03;
-  as_tilt[0] = 0; as_tilt[1] = -3; as_tilt[2] = 3; as_tilt[3] = 1; as_tilt[4] = 2; as_tilt[5] = 0; as_tilt[6] = -5; as_tilt[7] = 4;
-  as_tilt[8] = -3; as_tilt[9] = 1.5; as_tilt[10] = -4; as_tilt[11] = -1; as_tilt[12] = 1; as_tilt[13] = 0.5;
-  as_mixm[0] = 1; as_mixm[1] = 1; as_mixm[2] = 1; as_mixm[3] = 1; as_mixm[4] = 1.2; as_mixm[5] = 0.6; as_mixm[6] = 1.3; as_mixm[7] = 0.8;
-  as_mixm[8] = 1.1; as_mixm[9] = 0.9; as_mixm[10] = 1; as_mixm[11] = 0.5; as_mixm[12] = 0.9; as_mixm[13] = 0.8;
-  as_drm[0] = 0.8; as_drm[1] = 1; as_drm[2] = 1.2; as_drm[3] = 1; as_drm[4] = 0.6; as_drm[5] = 0.8; as_drm[6] = 0.8; as_drm[7] = 0.9;
-  as_drm[8] = 0.9; as_drm[9] = 0.5; as_drm[10] = 1; as_drm[11] = 1.2; as_drm[12] = 1; as_drm[13] = 1.1; as_drm[14] = 1; as_drm[15] = 1;
-  as_drm[16] = 1; as_drm[17] = 1.2; as_drm[18] = 1.1; as_drm[19] = 0.7; as_drm[20] = 0.9; as_drm[21] = 1; as_drm[22] = 1.2; as_drm[23] = 1.3;
-  as_drm[24] = 1.2;
-  as_mix[0] = 0.5; as_mix[1] = 0.6; as_mix[2] = 0.7; as_mix[3] = 0.7; as_mix[4] = 0.4; as_mix[5] = 0.5; as_mix[6] = 0.5; as_mix[7] = 0.5;
-  as_mix[8] = 0.6; as_mix[9] = 0.4; as_mix[10] = 0.7; as_mix[11] = 0.8; as_mix[12] = 0.7; as_mix[13] = 0.7; as_mix[14] = 0.7; as_mix[15] = 0.7;
-  as_mix[16] = 0.7; as_mix[17] = 0.6; as_mix[18] = 0.6; as_mix[19] = 0.4; as_mix[20] = 0.6; as_mix[21] = 0.6; as_mix[22] = 0.7; as_mix[23] = 0.8;
-  as_mix[24] = 0.7;
-  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
-  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
-  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
-  as_par[24] = 2;
-  as_stage = -14; as_stmax = 24; as_cref = 10; as_ck = 0.5; as_bref = -20; as_bk = 0.3;
-  as_tmax = 6; as_thz = 800; as_dchz = 10; as_d_lo = -12; as_d_hi = 24;
-  // END tables
+
   // BEGIN learn (tools/build_assisted.py, do not edit)
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
@@ -340,15 +315,6 @@ out_pin:Right
 
   // END learn
 
-  // memory: tables from 0; the shared analysis from 1000
-  al_base = 1000;
-  al_setup();
-  freembuf(max(al_base + al_size, as_end));
-  st_on = 0;
-  st_prev = 0;
-  st_dl = st_dr = st_xl = st_xr = st_tl = st_tr = 0;
-  st_ei = st_ew = st_gr = 0;
-
   // the soft clip: x (27 + x^2) / (27 + 9 x^2), +-1 from |x| = 3 (the Pade form of tanh)
   function st_f(x) ( x >= 3 ? 1 : x <= -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x); );
 
@@ -416,7 +382,50 @@ out_pin:Right
     update();
   );
 
-  update();
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_drive = 0; as_bias = 16; as_tilt = 32; as_mixm = 48; as_drm = 64; as_mix = 96; as_par = 128; as_nt = 7;
+  as_ns = 5; as_end = 160;
+  as_drive[0] = 6; as_drive[1] = 9; as_drive[2] = 6; as_drive[3] = 8; as_drive[4] = 12; as_drive[5] = 3; as_drive[6] = 16; as_drive[7] = 4;
+  as_drive[8] = 12; as_drive[9] = 7; as_drive[10] = 8; as_drive[11] = 2; as_drive[12] = 6; as_drive[13] = 4;
+  as_bias[0] = 0.05; as_bias[1] = 0.2; as_bias[2] = 0; as_bias[3] = 0.08; as_bias[4] = 0.1; as_bias[5] = 0.05; as_bias[6] = 0.3; as_bias[7] = 0;
+  as_bias[8] = 0.25; as_bias[9] = 0.03; as_bias[10] = 0.15; as_bias[11] = 0.05; as_bias[12] = 0.05; as_bias[13] = 0.03;
+  as_tilt[0] = 0; as_tilt[1] = -3; as_tilt[2] = 3; as_tilt[3] = 1; as_tilt[4] = 2; as_tilt[5] = 0; as_tilt[6] = -5; as_tilt[7] = 4;
+  as_tilt[8] = -3; as_tilt[9] = 1.5; as_tilt[10] = -4; as_tilt[11] = -1; as_tilt[12] = 1; as_tilt[13] = 0.5;
+  as_mixm[0] = 1; as_mixm[1] = 1; as_mixm[2] = 1; as_mixm[3] = 1; as_mixm[4] = 1.2; as_mixm[5] = 0.6; as_mixm[6] = 1.3; as_mixm[7] = 0.8;
+  as_mixm[8] = 1.1; as_mixm[9] = 0.9; as_mixm[10] = 1; as_mixm[11] = 0.5; as_mixm[12] = 0.9; as_mixm[13] = 0.8;
+  as_drm[0] = 0.8; as_drm[1] = 1; as_drm[2] = 1.2; as_drm[3] = 1; as_drm[4] = 0.6; as_drm[5] = 0.8; as_drm[6] = 0.8; as_drm[7] = 0.9;
+  as_drm[8] = 0.9; as_drm[9] = 0.5; as_drm[10] = 1; as_drm[11] = 1.2; as_drm[12] = 1; as_drm[13] = 1.1; as_drm[14] = 1; as_drm[15] = 1;
+  as_drm[16] = 1; as_drm[17] = 1.2; as_drm[18] = 1.1; as_drm[19] = 0.7; as_drm[20] = 0.9; as_drm[21] = 1; as_drm[22] = 1.2; as_drm[23] = 1.3;
+  as_drm[24] = 1.2;
+  as_mix[0] = 0.5; as_mix[1] = 0.6; as_mix[2] = 0.7; as_mix[3] = 0.7; as_mix[4] = 0.4; as_mix[5] = 0.5; as_mix[6] = 0.5; as_mix[7] = 0.5;
+  as_mix[8] = 0.6; as_mix[9] = 0.4; as_mix[10] = 0.7; as_mix[11] = 0.8; as_mix[12] = 0.7; as_mix[13] = 0.7; as_mix[14] = 0.7; as_mix[15] = 0.7;
+  as_mix[16] = 0.7; as_mix[17] = 0.6; as_mix[18] = 0.6; as_mix[19] = 0.4; as_mix[20] = 0.6; as_mix[21] = 0.6; as_mix[22] = 0.7; as_mix[23] = 0.8;
+  as_mix[24] = 0.7;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_stage = -14; as_stmax = 24; as_cref = 10; as_ck = 0.5; as_bref = -20; as_bk = 0.3;
+  as_tmax = 6; as_thz = 800; as_dchz = 10; as_d_lo = -12; as_d_hi = 24;
+  // END tables
+
+    // memory: tables from 0; the shared analysis from 1000
+    al_base = 1000;
+    al_setup();
+    freembuf(max(al_base + al_size, as_end));
+    st_on = 0;
+    st_prev = 0;
+    st_dl = st_dr = st_xl = st_xr = st_tl = st_tr = 0;
+    st_ei = st_ew = st_gr = 0;
+
+    update();
+  );
+  null_init();
 
   // ---- factory presets: generated by tools/build_presets.py, do not edit ----
   ng_pre_n = 25;
@@ -561,6 +570,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

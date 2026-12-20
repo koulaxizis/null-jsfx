@@ -73,38 +73,6 @@ out_pin:Right
   // right, right to right, so mid/side and left/right bands combine exactly) and convolves
   // in 1024-sample blocks with 16384-point FFTs; latency 5120 samples, reported to REAPER.
 
-  // memory (FFT buffers start on multiples of 32768, so none crosses a 65536 boundary)
-  SE_D = 0;          // FIR design, 8192 complex
-  SE_IL = 16384;     // block input L, R and block output L, R (1024 each)
-  SE_IR = 17408;
-  SE_OL = 18432;
-  SE_OR = 19456;
-  SE_BQ = 20480;     // 8 bands x 128: 8 sections x 5 coefficients, then 8 x (state L, state R)
-  SE_NS = 21504;     // sections per band (0 = off)
-  SE_CH = 21512;     // channels per band
-  SE_T = 32768;      // work buffer, 16384 complex
-  SE_HLL = 65536;    // filter spectra: out L from in L, out L from in R, out R from L, R from R
-  SE_HLR = 98304;
-  SE_HRL = 131072;
-  SE_HRR = 163840;
-  SE_XL = 196608;    // input block spectra
-  SE_XR = 229376;
-  SE_YL = 262144;    // output block spectra
-  SE_YR = 294912;
-  SE_AL = 327680;    // overlap-add rings, 16384 each
-  SE_AR = 344064;
-  SE_MLL = 360448;   // the 2x2 response per bin (4097 each)
-  SE_MLR = 368640;
-  SE_MRL = 376832;
-  SE_MRR = 385024;
-  memset(0, 0, 393216);
-
-  se_pos = 0;
-  se_ab = 0;
-  se_lin_last = -1;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-
   // the order of each slope (6 .. 96 dB/oct)
   function se_order(i) ( i == 0 ? 1 : i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 4 : i == 4 ? 6 : i == 5 ? 8 : i == 6 ? 12 : 16; );
 
@@ -351,7 +319,48 @@ out_pin:Right
     pdc_delay = se_lin ? 5120 : 0;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    // memory (FFT buffers start on multiples of 32768, so none crosses a 65536 boundary)
+    SE_D = 0;          // FIR design, 8192 complex
+    SE_IL = 16384;     // block input L, R and block output L, R (1024 each)
+    SE_IR = 17408;
+    SE_OL = 18432;
+    SE_OR = 19456;
+    SE_BQ = 20480;     // 8 bands x 128: 8 sections x 5 coefficients, then 8 x (state L, state R)
+    SE_NS = 21504;     // sections per band (0 = off)
+    SE_CH = 21512;     // channels per band
+    SE_T = 32768;      // work buffer, 16384 complex
+    SE_HLL = 65536;    // filter spectra: out L from in L, out L from in R, out R from L, R from R
+    SE_HLR = 98304;
+    SE_HRL = 131072;
+    SE_HRR = 163840;
+    SE_XL = 196608;    // input block spectra
+    SE_XR = 229376;
+    SE_YL = 262144;    // output block spectra
+    SE_YR = 294912;
+    SE_AL = 327680;    // overlap-add rings, 16384 each
+    SE_AR = 344064;
+    SE_MLL = 360448;   // the 2x2 response per bin (4097 each)
+    SE_MLR = 368640;
+    SE_MRL = 376832;
+    SE_MRR = 385024;
+    memset(0, 0, 393216);
+
+    se_pos = 0;
+    se_ab = 0;
+    se_lin_last = -1;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

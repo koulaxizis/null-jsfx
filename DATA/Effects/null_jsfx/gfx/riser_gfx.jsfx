@@ -23,14 +23,9 @@ out_pin:Right
   //   - the stereo image widens (side boosted up to +6 dB)
   //   - a short diffuse wash (two allpass-smeared delays with feedback) blooms behind the sound
   // All moves are smoothed (30 ms) so automation never zips. At 0 the signal is untouched.
-  bs = ceil(srate * 0.12) + 2;
-  memset(0, 0, bs * 2); freembuf(bs * 2);
-  dl = max(1, floor(0.083 * srate)); dr = max(1, floor(0.097 * srate));
-  pl = pr = 0;
-  sm = exp(-1 / (0.03 * srate));
-  seed = 12345;
 
   function svf_set(f, q) ( this.g = tan($pi * min(f, 0.45 * srate) / srate); this.k = 1 / q; );
+
   function svf_hp(x) local(v1, v2, v3)
   (
     v3 = (x - this.s2 - (this.k + this.g) * this.s1) / (1 + this.g * (this.k + this.g));
@@ -38,6 +33,7 @@ out_pin:Right
     this.s1 = 2 * v1 - this.s1; this.s2 = 2 * v2 - this.s2;
     v3;
   );
+
   function svf_bp(x) local(v1, v2, v3)
   (
     v3 = (x - this.s2 - (this.k + this.g) * this.s1) / (1 + this.g * (this.k + this.g));
@@ -45,6 +41,20 @@ out_pin:Right
     this.s1 = 2 * v1 - this.s1; this.s2 = 2 * v2 - this.s2;
     this.k * v1;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    bs = ceil(srate * 0.12) + 2;
+    memset(0, 0, bs * 2); freembuf(bs * 2);
+    dl = max(1, floor(0.083 * srate)); dr = max(1, floor(0.097 * srate));
+    pl = pr = 0;
+    sm = exp(-1 / (0.03 * srate));
+    seed = 12345;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -138,6 +148,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

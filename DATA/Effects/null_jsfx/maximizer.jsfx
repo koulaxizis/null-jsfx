@@ -52,78 +52,6 @@ out_pin:Right
   // after 6 steps, or when Input Gain is at its end; then Learn goes back to Off. Turned off
   // early it keeps the gain it has. Play the loudest part of the song, with Listen OUTPUT.
   // At Off nothing of this runs.
-  max_look = ceil(srate * 0.006) + 2 + 6;
-  buf_l = 0;
-  buf_r = buf_l + max_look;
-  memset(buf_l, 0, 2 * max_look);
-  freembuf(buf_r + max_look);
-  // Multiband: the mid and high bands' delay lines (the low band uses buf_l / buf_r)
-  buf_ml = buf_r + max_look;
-  buf_mr = buf_ml + max_look;
-  buf_hl = buf_mr + max_look;
-  buf_hr = buf_hl + max_look;
-  memset(buf_ml, 0, 4 * max_look);
-  freembuf(buf_hr + max_look);
-  lo_hv_l = lo_hv_r = mi_hv_l = mi_hv_r = hi_hv_l = hi_hv_r = 0;
-  lo_hc_l = lo_hc_r = mi_hc_l = mi_hc_r = hi_hc_l = hi_hc_r = 0;
-  lo_g_l = lo_g_r = mi_g_l = mi_g_r = hi_g_l = hi_g_r = 1;
-  lo_e_l = lo_e_r = mi_e_l = mi_e_r = hi_e_l = hi_e_r = 1;
-  l1a_l.z1 = l1a_l.z2 = l1b_l.z1 = l1b_l.z2 = h1a_l.z1 = h1a_l.z2 = h1b_l.z1 = h1b_l.z2 = 0;
-  l2a_l.z1 = l2a_l.z2 = l2b_l.z1 = l2b_l.z2 = h2a_l.z1 = h2a_l.z2 = h2b_l.z1 = h2b_l.z2 = 0;
-  ap2_l.z1 = ap2_l.z2 = 0;
-  l1a_r.z1 = l1a_r.z2 = l1b_r.z1 = l1b_r.z2 = h1a_r.z1 = h1a_r.z2 = h1b_r.z1 = h1b_r.z2 = 0;
-  l2a_r.z1 = l2a_r.z2 = l2b_r.z1 = l2b_r.z2 = h2a_r.z1 = h2a_r.z2 = h2b_r.z1 = h2b_r.z2 = 0;
-  ap2_r.z1 = ap2_r.z2 = 0;
-  wpos = 0;
-  hv_l = hv_r = 0;
-  hc_l = hc_r = 0;
-  g_l = g_r = 1;
-  seed = 12345;
-  dt_el = dt_er = 0;
-  // True Peak: the interpolator (4 phases x 12 taps) and the last 12 inputs per channel,
-  // mirrored 12 slots on so the taps read straight
-  tp_c = buf_hr + max_look;
-  tp_xl = tp_c + 48;
-  tp_xr = tp_xl + 24;
-  memset(tp_xl, 0, 48);
-  freembuf(tp_xr + 24);
-  tp_i = 0;
-  loop(48,
-    tp_c[tp_i] =
-      tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
-      tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
-      tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
-      tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
-      tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
-      tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
-      tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
-      tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
-      tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
-    tp_i += 1;
-  );
-  tp_w = 0;
-
-  // Learn: K-weighting at this sample rate (as Loudness Meter), the last four 100 ms sums
-  lm_sub = tp_xr + 24;
-  memset(lm_sub, 0, 4);
-  freembuf(lm_sub + 4);
-  lm_on = lm_prev = 0;
-  lm_k = tan(($pi * 1681.974450955533) / srate);
-  lm_vh = 10 ^ (3.999843853973347 / 20);
-  lm_vb = lm_vh ^ 0.4996667741545416;
-  lm_q = 0.7071752369554196;
-  lm_a0 = (1 + lm_k / lm_q) + lm_k * lm_k;
-  lm_b0 = ((lm_vh + (lm_vb * lm_k) / lm_q) + lm_k * lm_k) / lm_a0;
-  lm_b1 = (2 * (lm_k * lm_k - lm_vh)) / lm_a0;
-  lm_b2 = ((lm_vh - (lm_vb * lm_k) / lm_q) + lm_k * lm_k) / lm_a0;
-  lm_a1 = (2 * (lm_k * lm_k - 1)) / lm_a0;
-  lm_a2 = ((1 - lm_k / lm_q) + lm_k * lm_k) / lm_a0;
-  lm_k = tan(($pi * 38.13547087602444) / srate);
-  lm_q = 0.5003270373238773;
-  lm_c0 = (1 + lm_k / lm_q) + lm_k * lm_k;
-  lm_c1 = (2 * (lm_k * lm_k - 1)) / lm_c0;
-  lm_c2 = ((1 - lm_k / lm_q) + lm_k * lm_k) / lm_c0;
-  lm_sublen = floor(0.1 * srate);
 
   // a new measuring step: the blocks start again
   function lm_reset()
@@ -132,6 +60,7 @@ out_pin:Right
     lm_kacc = lm_kn = lm_kw = lm_ksubs = 0;
     lm_p = lm_c = 0;
   );
+
   function lm_start()
   (
     lm_reset();
@@ -139,6 +68,7 @@ out_pin:Right
     lm_steps = 0;
     lm_on = 1;
   );
+
   function lm_stop()
   (
     lm_on = 0;
@@ -146,6 +76,7 @@ out_pin:Right
     slider16 = 0;
     sliderchange(slider16);
   );
+
   // a step's loudness (the mean power of its blocks) against Target: move Input Gain or stop
   function lm_step() local(e, ng)
   (
@@ -187,8 +118,6 @@ out_pin:Right
     );
     pk;
   );
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
 
   function detect(peak, hv*, hc*, g*) local(target)
   (
@@ -228,7 +157,92 @@ out_pin:Right
     x;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    max_look = ceil(srate * 0.006) + 2 + 6;
+    buf_l = 0;
+    buf_r = buf_l + max_look;
+    memset(buf_l, 0, 2 * max_look);
+    freembuf(buf_r + max_look);
+    // Multiband: the mid and high bands' delay lines (the low band uses buf_l / buf_r)
+    buf_ml = buf_r + max_look;
+    buf_mr = buf_ml + max_look;
+    buf_hl = buf_mr + max_look;
+    buf_hr = buf_hl + max_look;
+    memset(buf_ml, 0, 4 * max_look);
+    freembuf(buf_hr + max_look);
+    lo_hv_l = lo_hv_r = mi_hv_l = mi_hv_r = hi_hv_l = hi_hv_r = 0;
+    lo_hc_l = lo_hc_r = mi_hc_l = mi_hc_r = hi_hc_l = hi_hc_r = 0;
+    lo_g_l = lo_g_r = mi_g_l = mi_g_r = hi_g_l = hi_g_r = 1;
+    lo_e_l = lo_e_r = mi_e_l = mi_e_r = hi_e_l = hi_e_r = 1;
+    l1a_l.z1 = l1a_l.z2 = l1b_l.z1 = l1b_l.z2 = h1a_l.z1 = h1a_l.z2 = h1b_l.z1 = h1b_l.z2 = 0;
+    l2a_l.z1 = l2a_l.z2 = l2b_l.z1 = l2b_l.z2 = h2a_l.z1 = h2a_l.z2 = h2b_l.z1 = h2b_l.z2 = 0;
+    ap2_l.z1 = ap2_l.z2 = 0;
+    l1a_r.z1 = l1a_r.z2 = l1b_r.z1 = l1b_r.z2 = h1a_r.z1 = h1a_r.z2 = h1b_r.z1 = h1b_r.z2 = 0;
+    l2a_r.z1 = l2a_r.z2 = l2b_r.z1 = l2b_r.z2 = h2a_r.z1 = h2a_r.z2 = h2b_r.z1 = h2b_r.z2 = 0;
+    ap2_r.z1 = ap2_r.z2 = 0;
+    wpos = 0;
+    hv_l = hv_r = 0;
+    hc_l = hc_r = 0;
+    g_l = g_r = 1;
+    seed = 12345;
+    dt_el = dt_er = 0;
+    // True Peak: the interpolator (4 phases x 12 taps) and the last 12 inputs per channel,
+    // mirrored 12 slots on so the taps read straight
+    tp_c = buf_hr + max_look;
+    tp_xl = tp_c + 48;
+    tp_xr = tp_xl + 24;
+    memset(tp_xl, 0, 48);
+    freembuf(tp_xr + 24);
+    tp_i = 0;
+    loop(48,
+      tp_c[tp_i] =
+        tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
+        tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
+        tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
+        tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
+        tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
+        tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
+        tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
+        tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
+        tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
+      tp_i += 1;
+    );
+    tp_w = 0;
+
+    // Learn: K-weighting at this sample rate (as Loudness Meter), the last four 100 ms sums
+    lm_sub = tp_xr + 24;
+    memset(lm_sub, 0, 4);
+    freembuf(lm_sub + 4);
+    lm_on = lm_prev = 0;
+    lm_k = tan(($pi * 1681.974450955533) / srate);
+    lm_vh = 10 ^ (3.999843853973347 / 20);
+    lm_vb = lm_vh ^ 0.4996667741545416;
+    lm_q = 0.7071752369554196;
+    lm_a0 = (1 + lm_k / lm_q) + lm_k * lm_k;
+    lm_b0 = ((lm_vh + (lm_vb * lm_k) / lm_q) + lm_k * lm_k) / lm_a0;
+    lm_b1 = (2 * (lm_k * lm_k - lm_vh)) / lm_a0;
+    lm_b2 = ((lm_vh - (lm_vb * lm_k) / lm_q) + lm_k * lm_k) / lm_a0;
+    lm_a1 = (2 * (lm_k * lm_k - 1)) / lm_a0;
+    lm_a2 = ((1 - lm_k / lm_q) + lm_k * lm_k) / lm_a0;
+    lm_k = tan(($pi * 38.13547087602444) / srate);
+    lm_q = 0.5003270373238773;
+    lm_c0 = (1 + lm_k / lm_q) + lm_k * lm_k;
+    lm_c1 = (2 * (lm_k * lm_k - 1)) / lm_c0;
+    lm_c2 = ((1 - lm_k / lm_q) + lm_k * lm_k) / lm_c0;
+    lm_sublen = floor(0.1 * srate);
+
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   in_gain = 10 ^ (slider1 / 20);
   ceiling = 10 ^ (slider2 / 20);
   rel = exp(-1 / (slider3 * srate / 1000));

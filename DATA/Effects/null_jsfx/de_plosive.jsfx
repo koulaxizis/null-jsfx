@@ -25,25 +25,6 @@ out_pin:Right
   // band alone is turned down by twice the excess, up to Max Reduction (1 ms attack, Release).
   // Both bands run 5 ms late (look-ahead, reported as latency) so the onset is caught.
   // Listen outputs only what is being removed.
-  look = floor(0.005 * srate + 0.5);
-  pdc_delay = look;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-  b_ll = 0;            // delayed bands: low left, low right, high left, high right
-  b_lr = look;
-  b_hl = 2 * look;
-  b_hr = 3 * look;
-  memset(0, 0, 4 * look);
-  freembuf(4 * look);
-  wp = 0;
-  att_e = exp(-1 / (0.001 * srate));
-  rel_e = exp(-1 / (0.03 * srate));
-  slow_e = exp(-1 / (0.2 * srate));
-  att_g = exp(-1 / (0.001 * srate));
-  e_lo = e_hi = s_lo = 0;
-  gs = 0;
-  l1.ic1 = l1.ic2 = l2.ic1 = l2.ic2 = l3.ic1 = l3.ic2 = 0;
-  r1.ic1 = r1.ic2 = r2.ic1 = r2.ic2 = r3.ic1 = r3.ic2 = 0;
 
   // TPT state-variable filter (Butterworth, k = sqrt 2): low-pass into this.lp, high-pass
   // into this.hp
@@ -65,7 +46,36 @@ out_pin:Right
     abs(this.ic2) < 0.000000000000001 ? this.ic2 = 0;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    look = floor(0.005 * srate + 0.5);
+    pdc_delay = look;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+    b_ll = 0;            // delayed bands: low left, low right, high left, high right
+    b_lr = look;
+    b_hl = 2 * look;
+    b_hr = 3 * look;
+    memset(0, 0, 4 * look);
+    freembuf(4 * look);
+    wp = 0;
+    att_e = exp(-1 / (0.001 * srate));
+    rel_e = exp(-1 / (0.03 * srate));
+    slow_e = exp(-1 / (0.2 * srate));
+    att_g = exp(-1 / (0.001 * srate));
+    e_lo = e_hi = s_lo = 0;
+    gs = 0;
+    l1.ic1 = l1.ic2 = l2.ic1 = l2.ic2 = l3.ic1 = l3.ic2 = 0;
+    r1.ic1 = r1.ic2 = r2.ic1 = r2.ic2 = r3.ic1 = r3.ic2 = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   sg = tan($pi * slider2 / srate);
   sa1 = 1 / (1 + sg * (sg + 1.4142135623730951));
   sa2 = sg * sa1;
