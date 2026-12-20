@@ -2,7 +2,7 @@ desc:NULL Assisted Monitor Correction GFX
 author: Christos Koulaxizis
 tags: monitor correction room correction speaker calibration measurement sweep microphone assisted learn assistant eq equalizer studio monitors listening position gui
 //category: Assisted
-//NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

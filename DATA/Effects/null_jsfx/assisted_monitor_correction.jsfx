@@ -2,7 +2,7 @@ desc:NULL Assisted Monitor Correction
 author: Christos Koulaxizis
 tags: monitor correction room correction speaker calibration measurement sweep microphone assisted learn assistant eq equalizer studio monitors listening position
 //category: Assisted
-//NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,4,1{Off,Left,Right,Both,Clear}>Learn
 slider2:0<0,2,1{Flat,Gentle Tilt,Warm}>Target
