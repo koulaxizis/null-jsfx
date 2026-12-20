@@ -1,0 +1,7 @@
+# Buffers that the audio code fills for the display alone, and the display changes (a peak it
+# lets fall, a hit it fades). tests/gfx_memory_test does not count the display's writes to them as
+# writes to audio memory; the sound must still stay the same. Never list a buffer the audio reads
+# for its sound. Format: <GFX file> <variable holding the address> <slots>
+drum_machine_gfx.jsfx HIT 10
+percussion_gfx.jsfx HIT 20
+multichannel_loudness_gfx.jsfx lm_cp 12
