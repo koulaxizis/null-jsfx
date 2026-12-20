@@ -4522,6 +4522,7 @@ const guides = {
     properties: 'MIDI in → one voice (the latest key held; a key over another glides to it), G3 to E7 (keys outside sound an octave in). A bowed digital waveguide after STK Bowed (Smith and Cook): two delay lines from the bow to the nut and to the bridge, a one-pole loss at the bridge, a friction table whose slope follows Bow Pressure, Bow Position and the bow\'s speed, and three body resonances; the loop length is set for its pitch (within a few cents at 44.1, 48 and 96 kHz). The bow from velocity or a controller, with attack, release and vibrato after a delay. Tuning tables, MPE with RPN 0, Bend Range, Glide Source and ornaments as in Wind. No samples. Every MIDI message passes on.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/violin.png',
+    video: 'assets/video/violin.mp4',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/violin/'
   },

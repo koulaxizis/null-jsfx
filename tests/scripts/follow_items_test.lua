@@ -18,7 +18,7 @@ local items = {
   { pos = 12.5, takes = { { offs = 3.25, rate = 1.5, fx = { fx("JS: NULL Spectral Edit GFX", false), fx("JS: NULL Tilt", false) } } } },
   { pos = 40, takes = { { offs = 0, rate = 0.5, fx = { fx("CLAP: Spectral Edit (NULL JSFX)", true) } } } },
 }
-local deferred, toggles = nil, {}
+local deferred, toggles, options, exits = nil, {}, {}, {}
 reaper = {
   time_precise = function() return 0 end,
   CountMediaItems = function() return #items end,
@@ -48,7 +48,8 @@ reaper = {
   get_action_context = function() return true, "", 0, 4242 end,
   SetToggleCommandState = function(s, c, v) toggles[c] = v end,
   RefreshToolbar2 = function() end,
-  atexit = function() end,
+  atexit = function(f) exits[#exits + 1] = f end,
+  set_action_options = function(f) options[#options + 1] = f end,
   defer = function(f) deferred = f end,
 }
 dofile(SCRIPT)
@@ -63,6 +64,14 @@ near("JSFX playrate", a[4].v, 1.5); near("CLAP playrate", c[4].v, 0.5)
 if a[5].v ~= 0 or c[5].v ~= 0 then print("FAIL Solo Edit was changed"); fails = fails + 1 end
 if t.sets ~= 0 then print("FAIL another FX was changed"); fails = fails + 1 end
 if toggles[4242] ~= 1 then print("FAIL the toggle is not on"); fails = fails + 1 end
+-- a second run of the action stops it at once (REAPER does not ask whether to terminate it):
+-- flag 1 at start with the toggle on (4), toggle off (8) when it ends
+if options[1] ~= (1 | 4) then print("FAIL set_action_options at start: " .. tostring(options[1]) .. ", want 5"); fails = fails + 1 end
+if #exits ~= 1 then print("FAIL no atexit handler"); fails = fails + 1 else
+  exits[1]()
+  if options[2] ~= 8 or toggles[4242] ~= 0 then print("FAIL the toggle is not off after the stop"); fails = fails + 1 end
+  toggles[4242] = 1
+end
 -- a second pass with nothing changed sets nothing; moving the item sets nothing either (REAPER's
 -- play_position follows it); a new playrate is set
 local s1 = items[1].takes[1].fx[1].sets

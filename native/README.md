@@ -286,6 +286,12 @@ from a free-running counter (CLAP `steady_time`, VST3 `continuous_time_in_sample
 `steady_time` does not start at the song position, so Spectral Edit's CLAP applied no edit. The
 harness gives `steady_time` an unrelated start; ctests `steady_none_spectral_edit` (`--steady -1`)
 and `beats_timeline_spectral_edit` (`--timeline beats`) check the other cases.
+`vst3-reaper-take.patch`: in REAPER, a VST3 take FX's frame is the take's time (project position -
+item position + start offset / playrate), read through REAPER's `IReaperHostApplication`. REAPER
+hands a VST3 take FX the project position, while a JSFX take FX gets the take's time as
+`play_position` and a CLAP as `song_pos_seconds`, so Spectral Edit's VST3 cut at the wrong place.
+A track FX and other hosts keep the project position. The ctest `vst3take_spectral_edit`
+(`vst3_param_test --take`) checks it against a stand-in of REAPER's interface.
 `clap-reset.patch`: the CLAP `reset()` clears the plugin at once, by a deactivate and activate on the calling thread
 (as DPF's VST3 `setProcessing(false/true)` does), instead of asking the host for a restart. REAPER
 carried that restart out later, at a random point of a render, and the cleared delay line of a
