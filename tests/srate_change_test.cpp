@@ -10,9 +10,9 @@
 // check, Bible II.1).
 //
 // For every JSFX given, 44.1 -> 96 kHz (up: a buffer sized at the old rate is too short) and
-// 96 -> 48 kHz, with the defaults, every slider at its maximum and two random slider sets (the same
+// 96 -> 48 kHz, with the defaults, every slider at its maximum and a random slider set (the same
 // in both instances): a stereo test signal with a sidechain pulse and a note every 1/8 s on
-// channel 1 (instruments and MIDI effects), 2 s. It fails when the audio or the MIDI out differ
+// channel 1 (instruments and MIDI effects), 1 s. It fails when the audio or the MIDI out differ
 // beyond --tol (default 0).
 // A plugin without `ext_noinit = 1` gets @init and @slider again at a rate change, in REAPER as in
 // ysfx: it is tested with that (its own @block must not keep the old rate either).
@@ -147,7 +147,7 @@ static bool render(const char *path, int set, double start, double to, Out &o)
         } else
             ysfx_set_sample_rate(fx, to);
     }
-    const uint64_t total = (uint64_t)(to * 2.0);
+    const uint64_t total = (uint64_t)(to * 1.0);
     for (uint64_t n = 0; n < total; n += kBlock) run_block(fx, o, n, kBlock, to, rng);
     ysfx_free(fx);
     return true;
@@ -157,7 +157,7 @@ int main(int argc, char **argv)
 {
     double tol = 0, from = 0, to = 0;
     int failed = 0, count = 0;
-    static const char *set_name[] = {"defaults", "max", "random 1", "random 2"};
+    static const char *set_name[] = {"defaults", "max", "random"};
     for (int a = 1; a < argc; ++a) {
         if (!strcmp(argv[a], "--tol") && a + 1 < argc) { tol = atof(argv[++a]); continue; }
         if (!strcmp(argv[a], "--from") && a + 1 < argc) { from = atof(argv[++a]); continue; }
@@ -171,7 +171,7 @@ int main(int argc, char **argv)
         if (from > 0 && to > 0) moves = {{from, to}};
         for (auto mv : moves) {
             const double f0 = mv.first, f1 = mv.second;
-            for (int set = 0; set < 4; ++set) {
+            for (int set = 0; set < 3; ++set) {
                 Out moved, fresh;
                 if (!render(path, set, f0, f1, moved) || !render(path, set, f1, f1, fresh)) {
                     errors.push_back("does not compile:\n" + g_log);

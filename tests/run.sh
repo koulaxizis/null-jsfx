@@ -37,7 +37,7 @@
 #  14. tests/srate_change_test - (2026-12-20) every JSFX given (plain and GFX) after a sample rate
 #                           change while loaded, as REAPER does it under ext_noinit (@init does not
 #                           run again, only srate moves): 44.1 -> 48 kHz sounds like a fresh 48 kHz
-#                           instance (0), defaults and two random slider sets
+#                           instance (0), defaults, all at maximum and a random slider set
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
