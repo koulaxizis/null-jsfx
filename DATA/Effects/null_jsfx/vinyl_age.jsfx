@@ -33,7 +33,7 @@ buf_size = ceil(srate * 0.15);
 base_samps = floor(0.05 * srate);
 pdc_bot_ch = 0;
 pdc_top_ch = 2;
-pdc_delay = base_samps;
+pdc_delay = base_samps; pdc_lat = pdc_delay;
 buf_l = 0;
 buf_r = buf_size;
 freembuf(buf_r + buf_size);
@@ -101,6 +101,11 @@ scratch = slider10;
 mono = slider11;
 sc_d1 = exp(-1 / (0.0002 * srate));
 sc_d2 = exp(-1 / (0.004 * srate));
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
 in_l = spl0;

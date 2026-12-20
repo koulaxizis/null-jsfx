@@ -55,7 +55,7 @@ out_pin:Right
   sp_rq = 0;                         // shift rotation in quarter turns (H = N/4)
   pdc_bot_ch = 0;
   pdc_top_ch = 2;
-  pdc_delay = sp_n - 1;
+  pdc_delay = sp_n - 1; pdc_lat = pdc_delay;
 
   // one frame of one channel: analyse the last N samples, blur, shift, tilt, gate, overlap-add
   function sp_frame(inb, smb, phb, outb) local(i, j, re, im, m, p, s, r, g)
@@ -224,6 +224,11 @@ out_pin:Right
 
 @slider
   update();
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   sp_il[sp_ip] = spl0;
