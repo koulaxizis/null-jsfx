@@ -7,7 +7,8 @@
 # (state_test.cpp, needs no ysfx), reset_<name> that reset() clears it at once (reset_test.cpp, needs
 # no ysfx), vst3params_<name> its parameters set while the host calls no process()
 # (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
-# also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8) and
+# also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
+# (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
 # vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). A plugin can pass
 # extra arguments (e.g. --tol 1e-4) in plugins/<name>/compare_args.txt.
 
@@ -154,6 +155,8 @@ foreach(_p ${NULL_BUILT_PLUGINS})
       if(TARGET null_jsfx_${_p}-clap AND EXISTS "${_jsfx_dir}/${_p}.jsfx")
         add_test(NAME tsig98_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 9/8)
         add_test(NAME tsig78_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 7/8)
+        # a project whose signature changes three times (2026-12-19): the JSFX learns the changes
+        add_test(NAME tsigmap_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig-map 2/4:1,3/8:1,5/16:1,3/4)
       endif()
       if(TARGET null_jsfx_${_p}-vst3)
         add_test(NAME vst3tsig_${_p} COMMAND vst3_param_test "${_vst3}" --tsig)
