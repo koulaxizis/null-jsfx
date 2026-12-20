@@ -30,7 +30,7 @@
 #  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
 #                           and velocities, the GFX JSFX and the native DSP, an older project
 #                           (when no plugins are given, or riff is)
-#  13. tests/gfx_memory_test - (4.5.1) every GFX JSFX given with its @gfx code run every block, as
+#  13. tests/gfx_memory_test - (2026-12-20) every GFX JSFX given with its @gfx code run every block, as
 #                           REAPER does with the window open: the sound and MIDI stay the same (0), and
 #                           the display writes no memory the plain JSFX uses (tests/gfx_shared.txt
 #                           lists the buffers the audio fills for the display alone)

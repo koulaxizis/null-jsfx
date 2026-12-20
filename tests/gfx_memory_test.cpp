@@ -1,4 +1,4 @@
-// GFX memory test (4.5.1): the display code of a GFX JSFX must never change the sound.
+// GFX memory test (2026-12-20): the display code of a GFX JSFX must never change the sound.
 // REAPER runs @gfx every frame while the window is open, but no other test runs it (ysfx is built
 // without graphics, and the compare tests render the audio sections only). A display buffer placed
 // inside memory the audio uses then overwrites audio state only while the window is open: Wind GFX

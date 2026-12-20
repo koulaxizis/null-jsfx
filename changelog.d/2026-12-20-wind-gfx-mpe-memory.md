@@ -5,4 +5,4 @@
 - **Sound (R17):** without the window, plain Wind, old Wind GFX and new Wind GFX are bit-identical (0) for 4 s with the test's MIDI, defaults and MPE On; with the display running, the old file differed and the new one matches the plain JSFX at 0.
 - **Tests:** run: `tests/run.sh` (all plugins and chains), `gfx_memory_test` on all 190 GFX JSFX, `node web/tools/build.js --check`, `tools/build_site.py --check`, `tools/build_bible.py --check`, `tools/changelog.py --check`, `tests/bible_order.py`. The native `gfx_wind` ctest runs in CI. Not tried in REAPER.
 - **Files:** `DATA/Effects/null_jsfx/gfx/wind_gfx.jsfx`, `web/fx/wind.js` (generated), `tests/gfx_memory_test.cpp`, `tests/gfx_shared.txt`, `tests/run.sh`, this Bible (R7, V.1), this fragment.
-- **Version:** no change; proposed for a 4.5.1 patch release together with the Transcribe fix; Christos decides.
+- **Version:** no change; no patch release (Christos, 2026-12-20): it ships with the next big version, once everything planned for it is done.
