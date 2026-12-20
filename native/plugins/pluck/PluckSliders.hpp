@@ -11,8 +11,8 @@
 
 namespace nullpluck {
 
-static const char* const kModelOptions[] = { "Nylon Guitar", "Steel Guitar", "Harp", "Koto", "Pipa", "Banjo", "Muted Guitar", "Dulcimer" };
-static const char* const kModelShort[] = { "NYLON", "STEEL", "HARP", "KOTO", "PIPA", "BANJO", "MUTED", "DULCIMER" };
+static const char* const kModelOptions[] = { "Nylon Guitar", "Steel Guitar", "Harp", "Koto", "Pipa", "Banjo", "Muted Guitar", "Dulcimer", "Laouto", "Bouzouki", "Outi" };
+static const char* const kModelShort[] = { "NYLON", "STEEL", "HARP", "KOTO", "PIPA", "BANJO", "MUTED", "DULCIMER", "LAOUTO", "BOUZOUKI", "OUTI" };
 static const char* const kStrumOptions[] = { "Off", "Down", "Up", "Down-Up", "Folk", "Offbeat" };
 static const char* const kStrumShort[] = { "OFF", "DOWN", "UP", "DOWN-UP", "FOLK", "OFFBEAT" };
 static const char* const kRateOptions[] = { "Quarters", "Eighths", "Sixteenths", "Eighth Triplets" };
@@ -24,7 +24,7 @@ static const char* const kMpeShort[] = { "OFF", "ON" };
 
 // slider1..slider15 of pluck.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Model", "model", 0.0f, 7.0f, 0.0f, "", 1.0f, kModelOptions },
+    { "Model", "model", 0.0f, 10.0f, 0.0f, "", 1.0f, kModelOptions },
     { "Pick Position", "pick_position", 5.0f, 50.0f, 18.0f, "%", 1.0f },
     { "Brightness", "brightness", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Decay", "decay", 10.0f, 300.0f, 100.0f, "%", 1.0f },

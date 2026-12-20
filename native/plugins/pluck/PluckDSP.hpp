@@ -26,7 +26,7 @@ static constexpr double kPi = 3.141592653589793; // EEL2 $pi
 static constexpr int kNumSliders = 17;
 static constexpr int kMaxEvents = 512;
 static constexpr int NV = 12;
-static constexpr int kNumModels = 10;
+static constexpr int kNumModels = 13;
 
 struct MidiEv {
     uint32_t offset;
@@ -35,8 +35,9 @@ struct MidiEv {
 
 // the models (MT): decay (s at C3), decay factor per octave, loop low-pass, pluck brightness
 // (Hz), the start sharp (cents) and how fast it settles (s), three body resonances (Hz, Q,
-// level), the triangle's share of the pluck, level
-static const double kModels[kNumModels][17] = {
+// level), the triangle's share of the pluck, level; then (4.5) a double course (1), the second
+// string's cents above and the split (an octave up below this key)
+static const double kModels[kNumModels][20] = {
     { 3.5, 0.75, 0.35, 2500, 0, 0.05, 100, 2, 1, 200, 3, 0.6, 400, 3, 0.3, 0.6, 1.25 },        // Nylon Guitar
     { 5, 0.75, 0.18, 5000, 3, 0.03, 110, 2, 0.8, 230, 3, 0.5, 2600, 2, 0.3, 0.4, 0.8 },        // Steel Guitar
     { 7, 0.7, 0.3, 1800, 0, 0.05, 90, 1.5, 1, 180, 2, 0.5, 360, 2, 0.3, 0.8, 0.85 },           // Harp
@@ -47,6 +48,9 @@ static const double kModels[kNumModels][17] = {
     { 6, 0.75, 0.12, 6000, 2, 0.02, 200, 2, 0.6, 600, 3, 0.5, 1800, 3, 0.3, 0.1, 0.6 },        // Dulcimer
     { 1, 0.7, 0.45, 1500, 0, 0.05, 280, 6, 1.2, 470, 5, 0.8, 2800, 2, 0.4, 0.7, 1 },           // Pizzicato Violins
     { 1.4, 0.75, 0.45, 1000, 0, 0.05, 110, 5, 1.2, 220, 4, 0.8, 1300, 2, 0.3, 0.7, 1.1 },      // Pizzicato Cellos
+    { 4, 0.75, 0.3, 3500, 2, 0.03, 95, 2, 1, 190, 3, 0.6, 800, 2, 0.35, 0.5, 1, 1, 4, 55 },     // Laouto
+    { 4, 0.75, 0.12, 7500, 4, 0.03, 180, 3, 0.8, 520, 3, 0.6, 2400, 3, 0.4, 0.3, 0.75, 1, 5, 57 }, // Bouzouki
+    { 1.8, 0.8, 0.35, 2500, 3, 0.04, 110, 2, 1.1, 280, 3, 0.7, 900, 2, 0.3, 0.6, 1.1, 1, 3, 0 },  // Outi
 };
 
 // the strum patterns (PT), 8 steps (0 rest, 1 down, 2 up) for Strum 1..5
@@ -93,6 +97,8 @@ public:
         lb = int(std::ceil(fSr / 30)) + 8;
         SB.assign(size_t(NV * lb), 0.0);
         EB.assign(size_t(NV * lb), 0.0);
+        SB2.assign(size_t(NV * lb), 0.0);
+        std::fill(vCo, vCo + NV, 0.0);
         stS = -1000; stClock = 0; stOn = false; sc = 0;
         for (int k = 0; k < 3; ++k)
             blS[k] = blT[k] = brS[k] = brT[k] = 0;
@@ -106,10 +112,12 @@ public:
         tun.set(s[16], s[17]);
         const double sr = fSr;
         const double pz = std::max(0.0, std::min(2.0, std::floor(s[13] + 0.5)));
-        model = pz > 0 ? 7 + pz : std::max(0.0, std::min(7.0, std::floor(s[1] + 0.5)));
+        const double mSel = std::max(0.0, std::min(10.0, std::floor(s[1] + 0.5)));
+        model = pz > 0 ? 7 + pz : mSel > 7 ? mSel + 2 : mSel;
         mb = kModels[int(model)];
         mT60 = mb[0]; mKt = mb[1]; mLpb = mb[2]; mExb = mb[3]; mTw = mb[4]; mTwt = mb[5];
         triM = mb[15]; mGain = mb[16];
+        mCo = mb[17]; mDet = mb[18]; mSpl = mb[19];
         pp = s[2] / 100;
         lpbE = std::min(0.9, mLpb * std::pow(2.0, (50 - s[3]) / 30));
         exbE = mExb * std::pow(2.0, (s[3] - 50) / 25);
@@ -309,6 +317,37 @@ private:
         p *= wid;
         vGl[v] = 1 - p;
         vGr[v] = 1 + p;
+        // a double course: the second string, tuned and its loop gain set as the first
+        vCo[v] = mCo;
+        if (mCo > 0)
+        {
+            double f2 = 440 * std::pow(2.0, (n + tun.semis(n) - 69 + (n < mSpl ? 12 : 0) + mDet / 100) / 12);
+            f2 = std::max(30.0, std::min(sr / 8, f2));
+            const double d02 = sr / f2;
+            double w2 = tpi * f2;
+            w2 /= sr;
+            t = b * std::sin(w2);
+            tt = 1 - b * std::cos(w2);
+            const double pd2 = std::atan2(t, tt) / w2;
+            const double hlp2 = (1 - b) / std::sqrt(t * t + tt * tt);
+            const double d2 = d02 - pd2;
+            const double fr2 = d2 - std::floor(d2);
+            t = 2 * fr2;
+            t *= 1 - fr2;
+            t *= std::cos(w2);
+            const double hm2 = std::sqrt((1 - fr2) * (1 - fr2) + fr2 * fr2 + t);
+            vD1[v] = d2;
+            t = mT60 * dsc;
+            t *= std::pow(mKt, (n - 48) / 12);
+            tt = t * f2;
+            const double g2 = std::exp(-6.907755 / tt);
+            t = hlp2 * hm2;
+            vG1[v] = std::min(0.9999, g2 / t);
+            vLp1[v] = 0;
+            vW1[v] = 0;
+            double* sb2 = SB2.data() + size_t(v * lb);
+            std::fill(sb2, sb2 + lb, 0.0);
+        }
     }
 
     void pluck(double n, double vel)
@@ -576,6 +615,7 @@ private:
             const double lp = (1 - b) * x + b * vLp[v];
             vLp[v] = lp;
             double sv = lp * vG[v];
+            double exv = 0;
             const double k = vEk[v];
             if (k < vEn[v])
             {
@@ -583,7 +623,8 @@ private:
                 double ex = ebuf[int(k)];
                 if (k >= vPp[v])
                     ex -= ebuf[int(k - vPp[v])];
-                sv += ex * vAmp[v];
+                exv = ex * vAmp[v];
+                sv += exv;
                 vEk[v] = k + 1;
             }
             sb[w] = sv;
@@ -591,6 +632,36 @@ private:
             if (w >= lb)
                 w = 0;
             vW[v] = w;
+            // a double course: the second string, the same pluck, the two at 0.6 each
+            if (vCo[v] > 0)
+            {
+                double d1 = vD1[v] * (1 - t);
+                if (mpe)
+                {
+                    d1 /= std::pow(2.0, mpeR * (CHB[int(vCh[v])] / 12));
+                    d1 = std::max(2.0, std::min(double(lb - 2), d1));
+                }
+                double* sb2 = SB2.data() + size_t(v * lb);
+                int w1 = int(vW1[v]);
+                double rp1 = w1 - d1;
+                if (rp1 < 0)
+                    rp1 += lb;
+                const int j = int(std::floor(rp1));
+                const double fr1 = rp1 - j;
+                int j2 = j + 1;
+                if (j2 >= lb)
+                    j2 = 0;
+                const double x1 = sb2[j] + (sb2[j2] - sb2[j]) * fr1;
+                const double lp1 = (1 - b) * x1 + b * vLp1[v];
+                vLp1[v] = lp1;
+                const double sv1 = lp1 * vG1[v] + exv;
+                sb2[w1] = sv1;
+                w1 += 1;
+                if (w1 >= lb)
+                    w1 = 0;
+                vW1[v] = w1;
+                sv = (sv + sv1) * 0.6;
+            }
             const double pk = std::max(std::fabs(sv), vPk[v] * pkc);
             vPk[v] = pk;
             double e = vEnv[v];
@@ -674,7 +745,10 @@ private:
     bool sus = false, playing = false, stOn = false;
     double age = 0, lastVel = 100, seed = 4711;
     int lb = 0;
-    std::vector<double> SB, EB;
+    std::vector<double> SB, EB, SB2;
+    // the second string of a double course (4.5), per voice
+    double vCo[NV] = {}, vD1[NV] = {}, vG1[NV] = {}, vLp1[NV] = {}, vW1[NV] = {};
+    double mCo = 0, mDet = 0, mSpl = 0;
     double stS = -1000, stClock = 0, sc = 0, stT0 = 0, stVel = 0;
     int stI = 0, stDir = 1, stMax = 128;
     double model = 0;

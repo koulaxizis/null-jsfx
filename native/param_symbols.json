@@ -2219,7 +2219,7 @@
    "clap": "tech.nulljsfx.pluck", "name": "Pluck",
    "states": [],
    "params": [
-    {"symbol": "model", "name": "Model", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Nylon Guitar", "Steel Guitar", "Harp", "Koto", "Pipa", "Banjo", "Muted Guitar", "Dulcimer"]},
+    {"symbol": "model", "name": "Model", "min": 0, "max": 10, "def": 0, "int": true, "enums": ["Nylon Guitar", "Steel Guitar", "Harp", "Koto", "Pipa", "Banjo", "Muted Guitar", "Dulcimer", "Laouto", "Bouzouki", "Outi"]},
     {"symbol": "pick_position", "name": "Pick Position", "min": 5, "max": 50, "def": 18, "int": true},
     {"symbol": "brightness", "name": "Brightness", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "decay", "name": "Decay", "min": 10, "max": 300, "def": 100, "int": true},
