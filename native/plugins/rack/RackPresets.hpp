@@ -6028,6 +6028,8 @@ static const LogSlider kLogSliders[] = {
     { "tone", 3 },
     { "transient_shaper", 4 },
     { "transient_shaper", 5 },
+    { "violin", 9 },
+    { "violin", 10 },
     { "wind", 8 },
     { "wind", 9 },
 };

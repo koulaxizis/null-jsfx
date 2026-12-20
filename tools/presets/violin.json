@@ -1,0 +1,18 @@
+[
+  ["Solo Violin", {"Vibrato": 40, "Vibrato Rate": 5.8, "Vibrato Delay": 250, "Body": 70}],
+  ["Epirus Violin", {"Vibrato": 45, "Vibrato Rate": 6, "Vibrato Delay": 150, "Glide": 60, "Glide Source": "Velocity", "Bend Range": 12, "Ornament Keys": "On", "Ornament Speed": 50, "Attack": 40, "Release": 120}],
+  ["Kompania Violin", {"Bow Speed": 95, "Bow Pressure": 60, "Tone": 100, "Vibrato": 35, "Vibrato Rate": 6.5, "Vibrato Delay": 120, "Attack": 20, "Release": 90, "Glide": 25, "Ornament": "Grace Below", "Ornament Speed": 40}],
+  ["Klezmer Fiddle", {"Vibrato": 55, "Vibrato Rate": 6.5, "Vibrato Delay": 100, "Glide": 80, "Ornament Keys": "On", "Ornament Step": "Semitone", "Ornament Speed": 45}],
+  ["Folk Fiddle", {"Bow Pressure": 65, "Bow Speed": 95, "Vibrato": 15, "Attack": 15, "Release": 80, "Glide": 15, "Tone": 100}],
+  ["Sul Tasto", {"Bow Position": 30, "Bow Pressure": 45, "Tone": 60, "Body": 75, "Vibrato": 30, "Attack": 120, "Volume": 4}],
+  ["Near the Bridge", {"Bow Position": 9, "Bow Pressure": 80, "Tone": 100, "Body": 40, "Vibrato": 20}],
+  ["Slow Bow", {"Attack": 400, "Release": 600, "Vibrato": 35, "Vibrato Delay": 600, "Bow Speed": 75}],
+  ["Romantic Legato", {"Vibrato": 50, "Vibrato Rate": 5.6, "Vibrato Delay": 200, "Glide": 120, "Attack": 90, "Release": 250, "Body": 75}],
+  ["Dark Viola Tone", {"Tone": 55, "Body": 85, "Bow Position": 18, "Vibrato": 30, "Vibrato Rate": 5.2, "Volume": 2}],
+  ["Mod Wheel Bow", {"Bow Source": "Mod Wheel", "Bow Speed": 100, "Attack": 10, "Release": 60}],
+  ["Breath Bow", {"Bow Source": "Breath CC 2", "Bow Speed": 100, "Vibrato": 30, "Attack": 5, "Release": 40}],
+  ["Aftertouch Bow", {"Bow Source": "Aftertouch", "Bow Speed": 100, "Attack": 10}],
+  ["Expression Bow", {"Bow Source": "Expression CC 11", "Bow Speed": 100, "Attack": 10}],
+  ["MPE Violin", {"MPE": "On", "Bow Source": "Aftertouch", "Bow Speed": 100, "Vibrato": 0, "Attack": 10}],
+  ["Trill Fiddle", {"Ornament": "Trill", "Ornament Step": "Tone", "Ornament Speed": 55, "Vibrato": 10}]
+]

@@ -1,0 +1,687 @@
+desc:NULL Violin GFX
+author: Christos Koulaxizis
+tags: instrument violin fiddle bowed string solo physical model waveguide bow mono synth midi folk klezmer epirus gui
+//category: Instruments
+//NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,4,1{Velocity,Mod Wheel,Breath CC 2,Aftertouch,Expression CC 11}>-Bow Source
+slider2:85<0,100,1>-Bow Speed (%)
+slider3:50<0,100,1>-Bow Pressure (%)
+slider4:13<8,40,1>-Bow Position (%)
+slider5:60<0,100,1>-Body (%)
+slider6:85<0,100,1>-Tone (%)
+slider7:35<0,100,1>-Vibrato (%)
+slider8:5.5<3,8,0.1>-Vibrato Rate (Hz)
+slider9:300<0,2000,1>-Vibrato Delay (ms)
+slider10:60<1,1000,1:log>-Attack (ms)
+slider11:150<5,2000,1:log>-Release (ms)
+slider12:30<0,500,1>-Glide (ms)
+slider13:0<-24,12,0.1>-Volume (dB)
+slider14:0<0,18,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>-Tuning
+slider15:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Tuning Root
+slider16:0<0,1,1{Off,On}>-MPE
+slider17:48<0,96,1>-MPE Bend Range (st)
+slider18:2<0,24,1>-Bend Range (st)
+slider19:0<0,2,1{Fixed,Velocity,CC 5}>-Glide Source
+slider20:0<0,7,1{Off,Grace Above,Grace Below,Mordent,Trill,Turn,Kick,Fall}>-Ornament
+slider21:0<0,1,1{Off,On}>-Ornament Keys
+slider22:1<0,2,1{Semitone,Tone,Minor Third}>-Ornament Step
+slider23:60<20,150,1>-Ornament Speed (ms)
+
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+  // A solo violin by physical modelling (a bowed digital waveguide after Smith and Cook's STK
+  // Bowed, no samples; beta), monophonic: the latest key held sounds, a key played while another
+  // is held glides to it (Glide) without starting again. The string is two delay lines, from the
+  // bow to the nut and from the bow to the bridge (Bow Position: the bow's place along the
+  // string, from the bridge), its loss a one-pole at the bridge, and the bow a friction table
+  // (Bow Pressure: the table's slope, light 0 to heavy 100). The bow's speed drives it: Velocity
+  // (each note's velocity), or a controller (the mod wheel CC 1, breath CC 2, channel or key
+  // aftertouch, expression CC 11), times Bow Speed, shaped by Attack and Release around the keys
+  // (the sustain pedal, CC 64, holds them). Body: three resonances of the violin's body (the
+  // air near 275 Hz, the wood near 460 Hz, the bridge near 2.9 kHz) in the place of the bare
+  // string. Vibrato: the left hand's pitch vibrato (100%: +-0.4 semitone) at Vibrato Rate,
+  // faded in after Vibrato Delay. Tone: a one-pole low-pass on the output (500 Hz to 20 kHz).
+  // Range G3 to E7 (the violin's four strings); keys outside sound an octave in.
+  // Pitch bend: Bend Range. All notes off (CC 123/120) releases.
+  // As in Wind: MPE (channel 1 the master channel, +-2 semitones; on channels 2-16 the pitch
+  // bend, MPE Bend Range, and the channel pressure, the Aftertouch bow source, of the key
+  // sounding; RPN 0 sets the bend ranges), Glide Source (Fixed; Velocity: each legato note's
+  // glide from its velocity, 4 x Glide at 1, none at 127; CC 5, Portamento Time: 0 to 1000 ms),
+  // Ornament (every key played: Grace Above or Below, Mordent, Trill, Turn, Kick, a break in the
+  // bow and a flip a step up, or Fall, the note falls a step as the last key is let go; Ornament
+  // Step and Speed), Ornament Keys (C1 to F#1, MIDI 24-30, choose Grace Above ... Fall for the
+  // keys played while one is held, and play no note). The ornament notes follow Tuning.
+  //
+  // Memory: 0.. the MIDI of the block (4 per message), 2048.. keys held (the order they came),
+  // 2300.. the channel of each key held (MPE), 2430.. MPE channel bend and pressure (16 each),
+  // 2462.. the RPN chosen on each channel (MSB, LSB), 4096.. the string's two delay lines.
+  // NULL Violin (../violin.jsfx) with its own interface: same audio code, plus @gfx.
+  // Tuning and Tuning Root: every key moves by its table's cents (Equal: none)
+  // BEGIN tuning (tools/build_tuning.py, do not edit)
+  // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
+  // moves (cents / 100; 0 with Equal, so n + tun_s(n) is n exactly)
+  // User 1-8: Data/null_jsfx_tuning/user-01.txt ... user-08.txt, a Scala scale (.scl text) of 12
+  // notes: lines starting with ! are comments, then a description, the number of notes and one
+  // pitch per line (cents with a dot, or a ratio such as 9/8 or 2); the 12th is the octave. Key k
+  // moves by its pitch minus 100 k cents. A file missing or not of 12 notes plays Equal. Read
+  // each time tun_set chooses the slot.
+  // tun_num(): the number at the start of #tun_ln (after spaces): tun_x its value, tun_dot 1 with
+  // a dot, tun_den the denominator after / (0 none); 0 when there is none
+  function tun_num() local(i, n, c, sg, d, fi, fk)
+  (
+    i = 0; n = strlen(#tun_ln);
+    c = n > 0 ? str_getchar(#tun_ln, 0) : 0;
+    while (i < n && (c == 32 || c == 9)) ( i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    sg = 1;
+    c == 45 ? ( sg = -1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    tun_x = 0; tun_dot = 0; tun_den = 0; d = 0;
+    while (i < n && c >= 48 && c <= 57) ( tun_x = tun_x * 10 + c - 48; d += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    c == 46 ? (
+      tun_dot = 1; fi = 0; fk = 0; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( fi = fi * 10 + c - 48; fk += 1; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+      tun_x += fi / 10 ^ fk;
+    ) : c == 47 && d > 0 ? (
+      i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0;
+      while (i < n && c >= 48 && c <= 57) ( tun_den = tun_den * 10 + c - 48; i += 1; c = i < n ? str_getchar(#tun_ln, i) : 0; );
+    );
+    tun_x *= sg;
+    d > 0 || tun_dot;
+  );
+  // tun_user(k): user slot k (1-8) into tc0..tc11, Equal unless its file is a good 12-note scale
+  function tun_user(k) local(h, st, cnt, j, ok, v, w)
+  (
+    tc0 = tc1 = tc2 = tc3 = tc4 = tc5 = tc6 = tc7 = tc8 = tc9 = tc10 = tc11 = 0;
+    sprintf(#tun_fn, "null_jsfx_tuning/user-%02d.txt", k);
+    h = file_open(#tun_fn);
+    h >= 0 ? (
+      st = 0; cnt = 0; j = 0; ok = 1; w = 0;
+      while (w < 1000 && j < 12 && file_string(h, #tun_ln) > 0) (
+        w += 1;
+        str_getchar(#tun_ln, 0) != 33 ? (
+          st == 0 ? st = 1 : st == 1 ? (
+            tun_num() ? cnt = tun_x : ok = 0;
+            st = 2;
+          ) : (
+            tun_num() && (tun_dot || (tun_x > 0 && tun_den >= 0)) ? (
+              v = tun_dot ? tun_x : 1200 * log(tun_x / (tun_den > 0 ? tun_den : 1)) / log(2);
+              v -= 100 * (j + 1);
+              j == 0 ? tun_u1 = v : j == 1 ? tun_u2 = v : j == 2 ? tun_u3 = v : j == 3 ? tun_u4 = v :
+              j == 4 ? tun_u5 = v : j == 5 ? tun_u6 = v : j == 6 ? tun_u7 = v : j == 7 ? tun_u8 = v :
+              j == 8 ? tun_u9 = v : j == 9 ? tun_u10 = v : j == 10 ? tun_u11 = v;
+            ) : ok = 0;
+            j += 1;
+          );
+        );
+      );
+      file_close(h);
+      ok && cnt == 12 && j == 12 ? (
+        tc1 = tun_u1; tc2 = tun_u2; tc3 = tun_u3; tc4 = tun_u4; tc5 = tun_u5; tc6 = tun_u6;
+        tc7 = tun_u7; tc8 = tun_u8; tc9 = tun_u9; tc10 = tun_u10; tc11 = tun_u11;
+      );
+    );
+  );
+  function tun_set(t, r)
+  (
+    tun_r = r;
+    t < 0.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Equal
+    t < 1.5 ? ( tc0 = 0; tc1 = 20; tc2 = 0; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dromos Soft 2nd
+    t < 2.5 ? ( tc0 = 0; tc1 = 0; tc2 = 3.8; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = 5.7; tc10 = 0; tc11 = -13.2; ) :  // Makam Rast
+    t < 3.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = -7.5; tc9 = 0; tc10 = -3.8; tc11 = 0; ) :  // Makam Ussak
+    t < 4.5 ? ( tc0 = 0; tc1 = 0; tc2 = -18.9; tc3 = -5.7; tc4 = 0; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Huseyni
+    t < 5.5 ? ( tc0 = 0; tc1 = 13.2; tc2 = 0; tc3 = 0; tc4 = -15.1; tc5 = -1.9; tc6 = 0; tc7 = 1.9; tc8 = 0; tc9 = -17; tc10 = -3.8; tc11 = 0; ) :  // Makam Hicaz
+    t < 6.5 ? ( tc0 = 0; tc1 = 0; tc2 = 0; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = -50; ) :  // Maqam Rast
+    t < 7.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Maqam Bayati
+    t < 8.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; ) :  // Maqam Sikah
+    t < 9.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Shur
+    t < 10.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = -60; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Segah
+    tun_user(floor(t + 0.5) - 10);  // User 1-8
+  );
+  function tun_s(n) local(p)
+  (
+    p = n - tun_r + 120;
+    p -= 12 * floor(p / 12);
+    (p < 0.5 ? tc0 : p < 1.5 ? tc1 : p < 2.5 ? tc2 : p < 3.5 ? tc3 : p < 4.5 ? tc4 : p < 5.5 ? tc5 :
+     p < 6.5 ? tc6 : p < 7.5 ? tc7 : p < 8.5 ? tc8 : p < 9.5 ? tc9 : p < 10.5 ? tc10 : tc11) / 100;
+  );
+  // END tuning
+  gfx_ext_retina = 1;
+  ext_noinit = 1;
+  ext_tail_size = -1;
+  MQ = 0;
+  KH = 2048;
+  KC = 2300; CHB = 2430; CHP = 2446; RPM = 2462; RPL = 2478;
+  DL = ceil(srate * 0.06) + 16;
+  DA = 4096; DB = DA + DL;
+  freembuf(DB + DL);
+  memset(0, 0, DB + DL);
+  tpi = 2 * $pi;
+  held = 0; korder = 0; sus = 0; gate = 0;
+  ncur = -1; ntgt = 60; vel = 0; ctrl_v = 0; lev = 0; env = 0; br = 0;
+  bendv = 0; cc1 = cc2 = cc11 = at = 0;
+  cc5 = 0; kgn = 1; ok_k = 0; o_kind = 0; ot = 0; oo = 0; otg = 0; odip = 1; o_fall = 0; o_up = o_dn = 0;
+  memset(RPM, 127, 32);
+  w_ch = 0; cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
+  tn = 0; vph = 0;
+  wa = wb = 0;
+  tone_y = 0;
+  sf = 0; bo1 = bo2 = 0; r1a = r1b = r2a = r2b = r3a = r3b = 0;
+  n_lo = 55; n_hi = 100;
+
+  // a read between samples of line b (write position w), d samples back
+  function rd(b, w, d) local(p, i, f, j)
+  (
+    p = w - d;
+    p < 0 ? p += DL;
+    i = floor(p); f = p - i;
+    j = i + 1; j >= DL ? j = 0;
+    b[i] + (b[j] - b[i]) * f;
+  );
+
+  // the note a key plays: folded by octaves into the violin's range
+  function fold(n)
+  (
+    while (n < n_lo) ( n += 12; );
+    while (n > n_hi) ( n -= 12; );
+    n;
+  );
+
+  // a glide time (ms) as the coefficient of its one-pole slide
+  function glide_k(ms)
+  (
+    ms > 0 ? 1 - exp(-4.6 / (ms * 0.001 * srate)) : 1;
+  );
+
+  function key_on(n, v, ch) local(nb)
+  (
+    KC[n] = w_ch = mpe ? ch : 0;
+    korder += 1;
+    KH[n] = korder;
+    held += 1;
+    ntgt = fold(n); ntgt += tun_s(ntgt);
+    bow_src == 0 ? lev = v;
+    // Glide Source: this key's glide from its velocity, or from CC 5
+    glide_src == 1 ? kgn = glide_k(gl_ms * 4 * (1 - v) * 127 / 126) :
+    glide_src == 2 ? kgn = glide_k(cc5 * 1000);
+    // the ornament of this key, its notes a step above and below (tuned) from the note
+    o_kind = okeys && ok_k > 0 ? ok_k : orn;
+    ot = 0; o_fall = 0; odip = 1;
+    o_kind > 0 ? (
+      nb = fold(n);
+      o_up = nb + o_st + tun_s(nb + o_st) - ntgt;
+      o_dn = nb - o_st + tun_s(nb - o_st) - ntgt;
+    );
+    // a key from silence starts the note (no glide, the vibrato again); a key over another glides
+    !gate || ncur < 0 ? ( ncur = ntgt; tn = 0; );
+    gate = 1;
+  );
+  function key_off(n, ch) local(i, best, bo)
+  (
+    KH[n] > 0 && (!mpe || KC[n] == ch) ? ( KH[n] = 0; held -= 1; );
+    best = -1; bo = 0;
+    i = 0;
+    loop(128, KH[i] > bo ? ( bo = KH[i]; best = i; ); i += 1;);
+    // back to a key still held: its note without ornament; the last key let go: a Fall falls
+    best >= 0 ? ( ntgt = fold(best); ntgt += tun_s(ntgt); w_ch = KC[best]; o_kind = 0; ) :
+    !sus ? ( gate = 0; o_kind == 7 ? o_fall = 1; );
+  );
+  function all_off()
+  (
+    memset(KH, 0, 128);
+    held = 0; sus = 0; gate = 0;
+  );
+  // a resonance of the body (a band-pass of 0 dB at its peak, b (x - x2)): the coefficients for f Hz, q
+  function res_set(f, q) local(w, al)
+  (
+    w = tpi * min(f, 0.45 * srate) / srate;
+    al = sin(w) / (2 * q);
+    rs_b = al / (1 + al);
+    rs_a1 = -2 * cos(w) / (1 + al);
+    rs_a2 = (1 - al) / (1 + al);
+  );
+  // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
+  // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
+  function rpn(ch, c, v)
+  (
+    c == 101 ? RPM[ch] = v :
+    c == 100 ? RPL[ch] = v :
+    (c == 6 || c == 38) && RPM[ch] == 0 && RPL[ch] == 0 ? (
+      c == 6 ? (
+        ch > 0 ? ( rp_r = v; mpe_r = rp_r; ) : mst_r = v;
+      ) : (
+        ch > 0 ? ( rp_r = floor(mpe_r) + v / 100; mpe_r = rp_r; ) : mst_r = floor(mst_r) + v / 100;
+      );
+    );
+  );
+  function midi_ev(st, d1, d2) local(t)
+  (
+    t = st & 0xF0;
+    cur_ch = st & 0x0F;
+    mpe && (t == 0xE0 || (t == 0xD0 && cur_ch > 0)) ? (
+      // MPE: the master channel's bend moves every voice, a member channel's bend and pressure
+      // its own voices
+      t == 0xE0 ? CHB[cur_ch] = (d2 * 128 + d1 - 8192) / 8192 : CHP[cur_ch] = d1 / 127;
+    ) :
+    // Ornament Keys: C1 to F#1 choose the ornament while held
+    okeys && (t == 0x90 || t == 0x80) && d1 >= 24 && d1 <= 30 ? (
+      t == 0x90 && d2 > 0 ? ok_k = d1 - 23 : ok_k == d1 - 23 ? ok_k = 0;
+    ) :
+    t == 0x90 && d2 > 0 ? key_on(d1, d2 / 127, cur_ch) :
+    t == 0x80 || t == 0x90 ? key_off(d1, cur_ch) :
+    t == 0xE0 ? bendv = (d2 * 128 + d1 - 8192) / 8192 :
+    t == 0xD0 ? at = d1 / 127 :
+    t == 0xA0 ? ( KH[d1] > 0 ? at = d2 / 127; ) :
+    t == 0xB0 ? (
+      d1 == 1 ? cc1 = d2 / 127 :
+      d1 == 2 ? cc2 = d2 / 127 :
+      d1 == 11 ? cc11 = d2 / 127 :
+      d1 == 5 ? cc5 = d2 / 127 :
+      d1 == 64 ? ( d2 >= 64 ? sus = 1 : ( sus = 0; held <= 0 ? gate = 0; ); ) :
+      d1 == 123 || d1 == 120 ? all_off() :
+      mpe ? rpn(cur_ch, d1, d2);
+    );
+  );
+
+  // for the display: the white keys, and the bow of the last 100 frames (2500..2599)
+  function wd_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
+  WH = 2500; wd_hp = 0;
+
+  function update()
+  (
+    tun_set(slider14, slider15);
+    mpe = slider16 >= 0.5;
+    mpe_sm = 1 - exp(-1000 / (5 * srate));
+    // MPE turned on or off starts from neutral channels and the default bend ranges
+    mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; bendv = 0; );
+    mpe_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider17;
+    bow_src = max(0, min(4, floor(slider1 + 0.5)));
+    amt = slider2 / 100;
+    slope = 2.4 - 1.4 * slider3 / 100;
+    beta = slider4 / 100;
+    // nearer the bridge the bow needs more pressure to hold the string (Schelleng): the slope
+    // follows the position
+    slope *= (beta / 0.13) ^ 0.7;
+    body = slider5 / 100;
+    tone_a = exp(-tpi * min(500 * 40 ^ (slider6 / 100), 0.45 * srate) / srate);
+    vib = slider7 / 100 * 0.4;
+    vrate = slider8;
+    vdel = slider9 * 0.001 * srate;
+    vfade = 0.3 * srate;
+    ka = 1 - exp(-4.6 / (slider10 * 0.001 * srate));
+    kr = 1 - exp(-4.6 / (slider11 * 0.001 * srate));
+    kg = slider12 > 0 ? 1 - exp(-4.6 / (slider12 * 0.001 * srate)) : 1;
+    vol = 10 ^ (slider13 / 20);
+    bend_r = slider18;
+    glide_src = max(0, min(2, floor(slider19 + 0.5)));
+    gl_ms = slider12;
+    orn = max(0, min(7, floor(slider20 + 0.5)));
+    okeys = slider21 >= 0.5;
+    !okeys ? ok_k = 0;
+    o_st = max(0, min(2, floor(slider22 + 0.5))) + 1;
+    o_T = slider23 * 0.001 * srate;
+    koo = 1 - exp(-4.6 / (0.003 * srate));
+    kof = 1 - exp(-4.6 / (slider23 * 0.002 * srate));
+    ksm = 1 - exp(-1000 / (10 * srate));
+    // the string's loss at the bridge (STK's pole, the same at any sample rate; none below 5.9 kHz, where it would turn unstable)
+    sf_p = max(0, 0.75 - 0.2 * 22050 / srate);
+    // the body's three resonances
+    res_set(275, 3); r1_b = rs_b; r1_a1 = rs_a1; r1_a2 = rs_a2;
+    res_set(460, 3); r2_b = rs_b; r2_a1 = rs_a1; r2_a2 = rs_a2;
+    res_set(2900, 1.5); r3_b = rs_b; r3_a1 = rs_a1; r3_a2 = rs_a2;
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 17;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17); ng_hist_add(18); ng_hist_add(19); ng_hist_add(20); ng_hist_add(21); ng_hist_add(22); ng_hist_add(23);
+  ng_hist_init();
+  ng_dice_add(1, 0, 4, 1, 0); ng_dice_add(2, 0, 100, 1, 0); ng_dice_add(3, 0, 100, 1, 0); ng_dice_add(4, 8, 40, 1, 0); ng_dice_add(5, 0, 100, 1, 0); ng_dice_add(6, 0, 100, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, 3, 8, 0.1, 0); ng_dice_add(9, 0, 2000, 1, 0); ng_dice_add(10, 1, 1000, 1, 1); ng_dice_add(11, 5, 2000, 1, 1); ng_dice_add(12, 0, 500, 1, 0); ng_dice_add(14, 0, 18, 1, 0); ng_dice_add(15, 0, 11, 1, 0); ng_dice_add(16, 0, 1, 1, 0); ng_dice_add(17, 0, 96, 1, 0); ng_dice_add(18, 0, 24, 1, 0); ng_dice_add(19, 0, 2, 1, 0); ng_dice_add(20, 0, 7, 1, 0); ng_dice_add(21, 0, 1, 1, 0); ng_dice_add(22, 0, 2, 1, 0); ng_dice_add(23, 20, 150, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 35); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 60); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 70); ng_slider_set(6, 85); ng_slider_set(7, 40); ng_slider_set(8, 5.8); ng_slider_set(9, 250); ng_slider_set(10, 60); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 45); ng_slider_set(8, 6); ng_slider_set(9, 150); ng_slider_set(10, 40); ng_slider_set(11, 120); ng_slider_set(12, 60); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 12); ng_slider_set(19, 1); ng_slider_set(20, 0); ng_slider_set(21, 1); ng_slider_set(22, 1); ng_slider_set(23, 50); );
+    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 95); ng_slider_set(3, 60); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 100); ng_slider_set(7, 35); ng_slider_set(8, 6.5); ng_slider_set(9, 120); ng_slider_set(10, 20); ng_slider_set(11, 90); ng_slider_set(12, 25); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 2); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 40); );
+    p == 4 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 55); ng_slider_set(8, 6.5); ng_slider_set(9, 100); ng_slider_set(10, 60); ng_slider_set(11, 150); ng_slider_set(12, 80); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 1); ng_slider_set(22, 0); ng_slider_set(23, 45); );
+    p == 5 ? ( ng_slider_set(1, 0); ng_slider_set(2, 95); ng_slider_set(3, 65); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 100); ng_slider_set(7, 15); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 15); ng_slider_set(11, 80); ng_slider_set(12, 15); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 6 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 45); ng_slider_set(4, 30); ng_slider_set(5, 75); ng_slider_set(6, 60); ng_slider_set(7, 30); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 120); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 4); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 7 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 80); ng_slider_set(4, 9); ng_slider_set(5, 40); ng_slider_set(6, 100); ng_slider_set(7, 20); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 60); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 8 ? ( ng_slider_set(1, 0); ng_slider_set(2, 75); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 35); ng_slider_set(8, 5.5); ng_slider_set(9, 600); ng_slider_set(10, 400); ng_slider_set(11, 600); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 75); ng_slider_set(6, 85); ng_slider_set(7, 50); ng_slider_set(8, 5.6); ng_slider_set(9, 200); ng_slider_set(10, 90); ng_slider_set(11, 250); ng_slider_set(12, 120); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 10 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 18); ng_slider_set(5, 85); ng_slider_set(6, 55); ng_slider_set(7, 30); ng_slider_set(8, 5.2); ng_slider_set(9, 300); ng_slider_set(10, 60); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 2); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 11 ? ( ng_slider_set(1, 1); ng_slider_set(2, 100); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 35); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 10); ng_slider_set(11, 60); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 12 ? ( ng_slider_set(1, 2); ng_slider_set(2, 100); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 30); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 5); ng_slider_set(11, 40); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 13 ? ( ng_slider_set(1, 3); ng_slider_set(2, 100); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 35); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 10); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 14 ? ( ng_slider_set(1, 4); ng_slider_set(2, 100); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 35); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 10); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 15 ? ( ng_slider_set(1, 3); ng_slider_set(2, 100); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 0); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 10); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 1); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 0); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 60); );
+    p == 16 ? ( ng_slider_set(1, 0); ng_slider_set(2, 85); ng_slider_set(3, 50); ng_slider_set(4, 13); ng_slider_set(5, 60); ng_slider_set(6, 85); ng_slider_set(7, 10); ng_slider_set(8, 5.5); ng_slider_set(9, 300); ng_slider_set(10, 60); ng_slider_set(11, 150); ng_slider_set(12, 30); ng_slider_set(13, 0); ng_slider_set(14, 0); ng_slider_set(15, 0); ng_slider_set(16, 0); ng_slider_set(17, 48); ng_slider_set(18, 2); ng_slider_set(19, 0); ng_slider_set(20, 4); ng_slider_set(21, 0); ng_slider_set(22, 1); ng_slider_set(23, 55); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 70) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 40) && ng_pre_eq(slider8, 5.8) && ng_pre_eq(slider9, 250) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 45) && ng_pre_eq(slider8, 6) && ng_pre_eq(slider9, 150) && ng_pre_eq(slider10, 40) && ng_pre_eq(slider11, 120) && ng_pre_eq(slider12, 60) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 12) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 1) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 50) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 95) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 100) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 6.5) && ng_pre_eq(slider9, 120) && ng_pre_eq(slider10, 20) && ng_pre_eq(slider11, 90) && ng_pre_eq(slider12, 25) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 2) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 40) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 55) && ng_pre_eq(slider8, 6.5) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 80) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 1) && ng_pre_eq(slider22, 0) && ng_pre_eq(slider23, 45) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 95) && ng_pre_eq(slider3, 65) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 100) && ng_pre_eq(slider7, 15) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 15) && ng_pre_eq(slider11, 80) && ng_pre_eq(slider12, 15) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 45) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 75) && ng_pre_eq(slider6, 60) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 120) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 4) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 80) && ng_pre_eq(slider4, 9) && ng_pre_eq(slider5, 40) && ng_pre_eq(slider6, 100) && ng_pre_eq(slider7, 20) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 75) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 600) && ng_pre_eq(slider10, 400) && ng_pre_eq(slider11, 600) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 75) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 50) && ng_pre_eq(slider8, 5.6) && ng_pre_eq(slider9, 200) && ng_pre_eq(slider10, 90) && ng_pre_eq(slider11, 250) && ng_pre_eq(slider12, 120) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 18) && ng_pre_eq(slider5, 85) && ng_pre_eq(slider6, 55) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 5.2) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 2) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 10) && ng_pre_eq(slider11, 60) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 5) && ng_pre_eq(slider11, 40) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 10) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 4) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 10) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 10) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 1) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 0) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 60) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 85) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 13) && ng_pre_eq(slider5, 60) && ng_pre_eq(slider6, 85) && ng_pre_eq(slider7, 10) && ng_pre_eq(slider8, 5.5) && ng_pre_eq(slider9, 300) && ng_pre_eq(slider10, 60) && ng_pre_eq(slider11, 150) && ng_pre_eq(slider12, 30) && ng_pre_eq(slider13, 0) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 48) && ng_pre_eq(slider18, 2) && ng_pre_eq(slider19, 0) && ng_pre_eq(slider20, 4) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 1) && ng_pre_eq(slider23, 55) ? m = 16;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Solo Violin";
+    p == 2 ? s = "Epirus Violin";
+    p == 3 ? s = "Kompania Violin";
+    p == 4 ? s = "Klezmer Fiddle";
+    p == 5 ? s = "Folk Fiddle";
+    p == 6 ? s = "Sul Tasto";
+    p == 7 ? s = "Near the Bridge";
+    p == 8 ? s = "Slow Bow";
+    p == 9 ? s = "Romantic Legato";
+    p == 10 ? s = "Dark Viola Tone";
+    p == 11 ? s = "Mod Wheel Bow";
+    p == 12 ? s = "Breath Bow";
+    p == 13 ? s = "Aftertouch Bow";
+    p == 14 ? s = "Expression Bow";
+    p == 15 ? s = "MPE Violin";
+    p == 16 ? s = "Trill Fiddle";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "What drives the bow: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression";
+    i == 2 ? s = "How fast the bow moves at the source's full value: the loudness of the note";
+    i == 3 ? s = "How hard the bow presses: light (0%) speaks soft and airy, heavy (100%) holds the string firmly and sounds";
+    i == 4 ? s = "Where the bow touches the string, from the bridge: low values (near the bridge) are bright and need more";
+    i == 5 ? s = "How much of the violin's body you hear: three resonances (the air near 275 Hz, the wood near 460 Hz, the";
+    i == 6 ? s = "A low-pass on the output, from muffled to fully open";
+    i == 7 ? s = "Depth of the left hand's vibrato (100% is +-0.4 semitone)";
+    i == 8 ? s = "Speed of the vibrato";
+    i == 9 ? s = "How long after a new note the vibrato begins to fade in";
+    i == 10 ? s = "How quickly the bow comes in at a key";
+    i == 11 ? s = "How quickly the bow stops after the last key is let go";
+    i == 12 ? s = "Time to slide to a key played while another is held";
+    i == 13 ? s = "Output level";
+    i == 14 ? s = "retunes the twelve keys by a table of cents: Equal, Dromos Soft 2nd (the second a little high, as Usak and";
+    i == 15 ? s = "the key the tuning table starts on (C to B), so the same tuning can be played from any tonic";
+    i == 16 ? s = "On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note)";
+    i == 17 ? s = "how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default)";
+    i == 18 ? s = "How far the pitch bend goes without MPE (2 semitones";
+    i == 19 ? s = "What sets the slide to a key played over another: Fixed (Glide), Velocity (a soft key slides slowly, up to";
+    i == 20 ? s = "An ornament on every key played: Grace Above or Below (a short note a step away, then the note), Mordent";
+    i == 21 ? s = "On: the keys C1 to F#1 choose Grace Above, Grace Below, Mordent, Trill, Turn, Kick or Fall for the keys";
+    i == 22 ? s = "how far the ornament notes are: a semitone, a tone or a minor third";
+    i == 23 ? s = "the length of a grace note and of each trill note (20 to 150 ms); a Fall takes twice as long";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // the MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too, so instruments can be layered
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 512 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    midi_ev(MQ[mq_i * 4 + 1], MQ[mq_i * 4 + 2], MQ[mq_i * 4 + 3]);
+    mq_i += 1;
+  );
+  si += 1;
+
+  // the bow: the source (a controller smoothed over 10 ms) times Bow Speed, around the keys
+  // MPE: the pressure of the sounding key's channel is the Aftertouch bow
+  mpe && w_ch > 0 ? at = CHP[w_ch];
+  bow_src > 0 ? (
+    ctrl_t = bow_src == 1 ? cc1 : bow_src == 2 ? cc2 : bow_src == 3 ? at : cc11;
+    lev += (ctrl_t - lev) * ksm;
+  );
+  gate ? env += ka * (1 - env) : ( env -= kr * env; env < 0.00001 ? env = 0; );
+  br = min(1, env * lev * amt) * odip;
+
+  y = 0;
+  ncur >= 0 ? (
+    // the pitch: the glide, the bend, the string's length for it
+    ncur += (ntgt - ncur) * (glide_src > 0 ? kgn : kg);
+    // the ornament: its note now (semitones from the note), slid into over 3 ms (a Fall over
+    // twice Ornament Speed), and Kick's break in the bow
+    o_kind > 0 ? (
+      o_kind == 1 ? otg = ot < o_T ? o_up : 0 :
+      o_kind == 2 ? otg = ot < o_T ? o_dn : 0 :
+      o_kind == 3 ? otg = ot >= 0.5 * o_T && ot < o_T ? o_up : 0 :
+      o_kind == 4 ? otg = gate && ot - 2 * o_T * floor(ot / (2 * o_T)) >= o_T ? o_up : 0 :
+      o_kind == 5 ? otg = ot < o_T ? o_up : ot < 2 * o_T ? 0 : ot < 3 * o_T ? o_dn : 0 :
+      o_kind == 6 ? (
+        odip = ot >= o_T && ot < 1.25 * o_T ? 0.3 : 1;
+        otg = ot >= 1.25 * o_T && ot < 2 * o_T ? o_up : 0;
+      ) :
+      otg = o_fall ? o_dn : 0;
+      ot += 1;
+    ) : ( otg = 0; odip = 1; );
+    oo += (otg - oo) * (o_fall ? kof : koo);
+    // the left hand's vibrato, faded in after Vibrato Delay
+    vph += vrate / srate; vph -= floor(vph);
+    vb = sin(tpi * vph) * vib * max(0, min(1, (tn - vdel) / vfade));
+    tn += 1;
+    // (a bend stays within an octave of the range)
+    np = mpe ? max(n_lo - 12, min(n_hi + 12, ncur + mst_r * CHB[0] + (w_ch > 0 ? mpe_r * CHB[w_ch] : 0) + oo))
+             : max(n_lo - 12, min(n_hi + 12, ncur + bend_r * bendv + oo));
+    np += vb;
+    f = 440 * 2 ^ ((np - 69) / 12);
+    // the string: the bow at beta of it from the bridge; line A from the bow to the nut, line B
+    // from the bow to the bridge
+    // the loop's length: a period, less the bridge filter's phase delay at f, and a little
+    // longer for the bow's own delay (measured: 0.3 of a sample at the low notes, less higher up)
+    w = tpi * min(f, 0.45 * srate) / srate;
+    d = max(4, srate / f - atan(sf_p * sin(w) / (1 - sf_p * cos(w))) / w + 0.3 - 3.5 * f / srate);
+    bv = 0.23 * br;
+    // (the bow stays at least 4 samples from the bridge, so the highest notes still speak)
+    db_ = max(4, d * beta);
+    bo = rd(DB, wb, db_);
+    sf = 0.95 * (1 - sf_p) * bo + sf_p * sf;
+    brf = -sf;
+    nrf = -rd(DA, wa, max(1, d - db_));
+    dv = bv - (brf + nrf);
+    // the bow's friction: (|dv x slope| + 0.75) ^ -4, at most 1, the slope relative to the bow's
+    // speed (so the speed sets the level and Bow Pressure alone the way the string speaks)
+    bt = min(1, (abs(dv * slope * 0.15 / max(0.002, bv)) + 0.75) ^ -4);
+    nv = dv * bt;
+    DA[wa] = brf + nv; wa += 1; wa >= DL ? wa = 0;
+    DB[wb] = nrf + nv; wb += 1; wb >= DL ? wb = 0;
+    // the body: the string at the bridge through three resonances
+    bx = bo - bo2; bo2 = bo1; bo1 = bo;
+    r1 = r1_b * bx - r1_a1 * r1a - r1_a2 * r1b; r1b = r1a; r1a = r1;
+    r2 = r2_b * bx - r2_a1 * r2a - r2_a2 * r2b; r2b = r2a; r2a = r2;
+    r3 = r3_b * bx - r3_a1 * r3a - r3_a2 * r3b; r3b = r3a; r3a = r3;
+    // (the high notes made as loud as the low ones: a gain growing with the pitch)
+    y = (bo * (1 - 0.7 * body) + body * (0.9 * r1 + 0.8 * r2 + 1.2 * r3)) * (f / 440) ^ 0.45;
+  );
+
+  // Tone, the output
+  tone_y = y * (1 - tone_a) + tone_a * tone_y;
+  spl0 = spl1 = tone_y * vol;
+
+@gfx 560 502
+  ng_knobs_begin("VIOLIN", "INSTRUMENTS", 560, 156, 3, 0);
+
+  // display: the bow over the last 100 frames, the vibrato after a note (Vibrato, its rate and
+  // delay, over 2 s), the note sounding, the range, and a keyboard from C3 to C8
+  WH[wd_hp] = br; wd_hp = (wd_hp + 1) % 100;
+  ng_plot(24, 66, 252, 70);
+  ng_grid(4, 3, 0);
+  ng_col(NG_ACCENT, 1);
+  wd_j = 0;
+  loop(100,
+    wd_x = ng_px + ng_pw * wd_j / 99;
+    wd_y = ng_lin_y(WH[(wd_hp + wd_j) % 100], 0, 1);
+    wd_j == 0 ? ng_line_start(wd_x, wd_y) : ng_line_to(wd_x, wd_y);
+    wd_j += 1;
+  );
+  ng_font(1, 6.5, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("BOW", 30, 72, 0, 0.5);
+
+  ng_plot(284, 66, 252, 70);
+  ng_grid(4, 2, 0);
+  ng_col(NG_ACCENT, 1);
+  wd_j = 0;
+  loop(201,
+    wd_t = wd_j / 100;
+    wd_v = vib * max(0, min(1, (wd_t - slider9 * 0.001) / 0.3)) * sin(tpi * vrate * wd_t);
+    wd_x = ng_px + ng_pw * wd_j / 200;
+    wd_y = ng_lin_y(wd_v, -0.5, 0.5);
+    wd_j == 0 ? ng_line_start(wd_x, wd_y) : ng_line_to(wd_x, wd_y);
+    wd_j += 1;
+  );
+  ng_font(1, 6.5, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("VIBRATO, 2 S", 530, 72, 2, 0.5);
+
+  // the note sounding and the range
+  wd_on = ncur >= 0 && env > 0.001;
+  wd_n = wd_on ? floor(ncur + 0.5) : -1;
+  ng_font(1, 7, 1);
+  ng_col(NG_TEXT, 1);
+  wd_pc = wd_n - floor(wd_n / 12) * 12;
+  wd_on ? sprintf(#wd_info, "NOTE %s%d", wd_pc == 0 ? "C" : wd_pc == 1 ? "C#" : wd_pc == 2 ? "D" : wd_pc == 3 ? "D#" : wd_pc == 4 ? "E" : wd_pc == 5 ? "F" :
+    wd_pc == 6 ? "F#" : wd_pc == 7 ? "G" : wd_pc == 8 ? "G#" : wd_pc == 9 ? "A" : wd_pc == 10 ? "A#" : "B", floor(wd_n / 12) - 1) : strcpy(#wd_info, "NOTE -");
+  ng_txt(#wd_info, 24, 146, 0, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("VIOLIN  G3-E7", 536, 146, 2, 1);
+
+  // the keyboard from C3 to C8: the note sounding lit, the keys outside the range dim
+  wd_ww = 512 / 36; wd_bw = wd_ww * 0.62; wd_bh = 44 * 0.6;
+  wd_i = 0; wd_nn = 48;
+  loop(61,
+    wd_pc = wd_nn - floor(wd_nn / 12) * 12;
+    wd_white(wd_pc) ? (
+      wd_x = 24 + wd_i * wd_ww;
+      wd_in = wd_nn >= n_lo && wd_nn <= n_hi;
+      ng_col(wd_nn == wd_n ? NG_ACCENT : wd_in ? 0x2d2b28 : 0x1c1b19, 1);
+      gfx_rect(X(wd_x + 0.5), Y(156), (wd_ww - 1) * ng_s, 44 * ng_s);
+      wd_pc == 0 ? (
+        ng_font(1, 6, 1);
+        ng_col(wd_nn == wd_n ? NG_BG : NG_MUTED, 1);
+        sprintf(#wd_c, "C%d", floor(wd_nn / 12) - 1);
+        ng_txt(#wd_c, wd_x + wd_ww / 2, 156 + 44 - 5, 1, 0);
+      );
+      wd_i += 1;
+    );
+    wd_nn += 1;
+  );
+  wd_i = 0; wd_nn = 48;
+  loop(61,
+    wd_pc = wd_nn - floor(wd_nn / 12) * 12;
+    wd_white(wd_pc) ? wd_i += 1 : (
+      wd_x = 24 + wd_i * wd_ww - wd_bw / 2;
+      ng_col(NG_CARD, 1);
+      gfx_rect(X(wd_x - 1), Y(156), (wd_bw + 2) * ng_s, (wd_bh + 1) * ng_s);
+      ng_col(wd_nn == wd_n ? NG_ACCENT : 0x131211, 1);
+      gfx_rect(X(wd_x), Y(156), wd_bw * ng_s, wd_bh * ng_s);
+    );
+    wd_nn += 1;
+  );
+
+  // controls
+  ng_row(8);
+  ng_select_ctl(1, "SOURCE", "VELOCITY|MOD WHEEL|BREATH CC|AFTERTOUCH|EXPRESSION", 0) ? update();
+  sprintf(#wd_s2, "%d%%", slider2);
+  ng_knob_ctl(2, "SPEED", #wd_s2, 0, 100, 85, 1, 0) ? update();
+  sprintf(#wd_s3, "%d%%", slider3);
+  ng_knob_ctl(3, "PRESSURE", #wd_s3, 0, 100, 50, 1, 0) ? update();
+  sprintf(#wd_s4, "%d%%", slider4);
+  ng_knob_ctl(4, "POSITION", #wd_s4, 8, 40, 13, 1, 0) ? update();
+  sprintf(#wd_s5, "%d%%", slider5);
+  ng_knob_ctl(5, "BODY", #wd_s5, 0, 100, 60, 1, 0) ? update();
+  sprintf(#wd_s6, "%d%%", slider6);
+  ng_knob_ctl(6, "TONE", #wd_s6, 0, 100, 85, 1, 0) ? update();
+  sprintf(#wd_s13, "%+.1f dB", slider13);
+  ng_knob_ctl(13, "VOLUME", #wd_s13, -24, 12, 0, 0.1, 0) ? update();
+  ng_select_ctl(16, "MPE", "OFF|ON", 0) ? update();
+
+  ng_row(8);
+  sprintf(#wd_s7, "%d%%", slider7);
+  ng_knob_ctl(7, "VIBRATO", #wd_s7, 0, 100, 35, 1, 0) ? update();
+  sprintf(#wd_s8, "%.1f Hz", slider8);
+  ng_knob_ctl(8, "RATE", #wd_s8, 3, 8, 5.5, 0.1, 0) ? update();
+  sprintf(#wd_s9, "%d ms", slider9);
+  ng_knob_ctl(9, "DELAY", #wd_s9, 0, 2000, 300, 1, 0) ? update();
+  slider10 >= 1000 ? sprintf(#wd_s10, "%.2f s", slider10 / 1000) : sprintf(#wd_s10, "%d ms", slider10);
+  ng_knob_ctl_log(10, "ATTACK", #wd_s10, 1, 1000, 60, 1) ? update();
+  slider11 >= 1000 ? sprintf(#wd_s11, "%.2f s", slider11 / 1000) : sprintf(#wd_s11, "%d ms", slider11);
+  ng_knob_ctl_log(11, "RELEASE", #wd_s11, 5, 2000, 150, 1) ? update();
+  sprintf(#wd_s12, "%d ms", slider12);
+  ng_knob_ctl(12, "GLIDE", #wd_s12, 0, 500, 30, 1, 0) ? update();
+  ng_select_ctl(14, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|DAS SHUR|DAS SEGAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8", 0) ? update();
+  ng_select_ctl(15, "ROOT", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
+
+  ng_row(7);
+  sprintf(#wd_br, "%d st", slider17);
+  ng_knob_ctl(17, "MPE BEND", #wd_br, 0, 96, 48, 1, 0) ? update();
+  sprintf(#wd_s18, "%d st", slider18);
+  ng_knob_ctl(18, "BEND", #wd_s18, 0, 24, 2, 1, 0) ? update();
+  ng_select_ctl(19, "GLIDE BY", "FIXED|VELOCITY|CC 5", 0) ? update();
+  ng_select_ctl(20, "ORNAMENT", "OFF|GRACE UP|GRACE DOWN|MORDENT|TRILL|TURN|KICK|FALL", 0) ? update();
+  ng_select_ctl(21, "ORN KEYS", "OFF|ON", 0) ? update();
+  ng_select_ctl(22, "STEP", "SEMITONE|TONE|MIN 3RD", 0) ? update();
+  sprintf(#wd_s23, "%d ms", slider23);
+  ng_knob_ctl(23, "SPEED", #wd_s23, 20, 150, 60, 1, 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

@@ -4584,6 +4584,45 @@
     "properties": "Signal chain: Input → Wow/Flutter Modulated Delay (50 ms centre) → Bitcrush → Downsample → 2-Pole Lowpass → Crackle → Noise → Mix → Output. The dry signal is delayed by the same 50 ms so any Mix setting blends in phase (no slapback); the 50 ms latency is reported to the host for delay compensation.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-vinyl\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"16\" stroke=\"url(#icon-vinyl)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"4\" fill=\"#999999\"/><path d=\"M 16,32 Q 20,28 24,32 Q 28,36 32,32 Q 36,28 40,32 Q 44,36 48,32\" stroke=\"url(#icon-vinyl)\" stroke-width=\"1\" fill=\"none\" opacity=\"0.4\"/></svg>"
   },
+  "violin": {
+    "card_desc": "A Solo Violin by Physics, Bowed",
+    "keywords": "instrument violin fiddle bowed string solo physical modelling waveguide bow pressure bow position sul tasto ponticello vibrato legato mono synth folk epirus kompania klezmer greek microtonal tuning makam maqam quarter tones mpe ornaments grace notes trill mordent portamento pitch bend breath controller aftertouch expression",
+    "slider_desc": [
+      "What drives the bow: each note's velocity, or a controller (mod wheel, breath CC 2, aftertouch, expression CC 11)",
+      "How fast the bow moves at the source's full value: the loudness of the note",
+      "How hard the bow presses: light (0%) speaks soft and airy, heavy (100%) holds the string firmly and sounds fuller",
+      "Where the bow touches the string, from the bridge: low values (near the bridge) are bright and need more pressure (at 8% with light pressure the string can flip to a harmonic, as on a real violin), high values (sul tasto) are soft and round",
+      "How much of the violin's body you hear: three resonances (the air near 275 Hz, the wood near 460 Hz, the bridge near 2.9 kHz); 0% is the bare string",
+      "A low-pass on the output, from muffled to fully open",
+      "Depth of the left hand's vibrato (100% is +-0.4 semitone)",
+      "Speed of the vibrato",
+      "How long after a new note the vibrato begins to fade in",
+      "How quickly the bow comes in at a key",
+      "How quickly the bow stops after the last key is let go",
+      "Time to slide to a key played while another is held",
+      "Output level",
+      "retunes the twelve keys by a table of cents: Equal, Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
+      "the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend of its key's channel (within an octave of the range) and that channel's pressure is the Aftertouch bow.",
+      "how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range.",
+      "How far the pitch bend goes without MPE (2 semitones; 12 bends a whole octave), kept within an octave of the range.",
+      "What sets the slide to a key played over another: Fixed (Glide), Velocity (a soft key slides slowly, up to 4 x Glide, a hard one jumps) or CC 5 Portamento Time (0 to 1000 ms).",
+      "An ornament on every key played: Grace Above or Below (a short note a step away, then the note), Mordent, Trill (while the key is held), Turn, Kick (a break in the bow and a flip up) or Fall (the note falls as it ends). The ornament notes follow Tuning.",
+      "On: the keys C1 to F#1 choose Grace Above, Grace Below, Mordent, Trill, Turn, Kick or Fall for the keys played while one is held, and play no note; with none held, Ornament is used.",
+      "how far the ornament notes are: a semitone, a tone or a minor third.",
+      "the length of a grace note and of each trill note (20 to 150 ms); a Fall takes twice as long."
+    ],
+    "uses": [
+      "Solo violin lines from a keyboard, with vibrato and legato glides",
+      "Epirus and kompania violin with grace notes, trills and makam tunings",
+      "Klezmer and folk fiddle melodies",
+      "Expressive bowing with a breath controller, the mod wheel, aftertouch or MPE",
+      "Soft sul tasto lines and bright playing near the bridge"
+    ],
+    "properties": "MIDI in → one voice (the latest key held; a key over another glides to it), G3 to E7 (keys outside sound an octave in). A bowed digital waveguide after STK Bowed (Smith and Cook): two delay lines from the bow to the nut and to the bridge, a one-pole loss at the bridge, a friction table whose slope follows Bow Pressure, Bow Position and the bow's speed, and three body resonances; the loop length is set for its pitch (within a few cents at 44.1, 48 and 96 kHz). The bow from velocity or a controller, with attack, release and vibrato after a delay. Tuning tables, MPE with RPN 0, Bend Range, Glide Source and ornaments as in Wind. No samples. Every MIDI message passes on.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-violin\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 32,6 L 32,20 M 24,22 C 18,22 16,28 20,32 C 15,36 16,46 22,50 C 26,53 38,53 42,50 C 48,46 49,36 44,32 C 48,28 46,22 40,22 Z\" stroke=\"url(#icon-violin)\" stroke-width=\"3\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M 28,30 C 27,33 27,35 28,38 M 36,30 C 37,33 37,35 36,38 M 32,20 L 32,46\" stroke=\"url(#icon-violin)\" stroke-width=\"1.8\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.7\"/><path d=\"M 8,58 L 56,40\" stroke=\"url(#icon-violin)\" stroke-width=\"2.5\" stroke-linecap=\"round\" fill=\"none\"/></svg>"
+  },
   "vocoder": {
     "card_desc": "16-Band Channel Vocoder",
     "keywords": "vocoder talkbox robot voice synth carrier modulator filterbank daft stereo",

@@ -50,6 +50,13 @@ wind 200 Mod Wheel Breath
 wind 200 Breath Controller
 wind 200 Aftertouch Swell
 wind 200 Expression Pedal
+# Violin's controller presets, the same: the bow speed comes from a controller (MPE Violin: the
+# channel pressure of an MPE controller)
+violin 200 Mod Wheel Bow
+violin 200 Breath Bow
+violin 200 Aftertouch Bow
+violin 200 Expression Bow
+violin 200 MPE Violin
 
 # Drum Kit: the brush kit plays far softer than the stick kits even at Volume +12, and Groups
 # sends everything but the kick to pins 3..8 (the test phrase hits no kick)
