@@ -18,6 +18,17 @@
  * 120 bpm in 4/4, 9/8, 7/8, 6/8, 5/8 and 2/2 (project_time_quarters, as REAPER hands them over),
  * and every render must match the 4/4 one within 1e-6: the plugin's beat clock counts quarter
  * notes whatever the time signature (DPF patch time-signature.patch, nullQuarterPosition).
+ *
+ * usage: vst3_param_test <plugin.so> --take [<state key> <state value>]
+ * checks the REAPER take FX position instead (2026-12-20): a stand-in REAPER host
+ * (IReaperHostApplication) puts the plugin in a take whose item starts at 2.0 s, with a start
+ * offset of 0.75 s and a playrate of 1.5, and hands it the project position, as REAPER does. The
+ * render must equal, bit for bit, a render outside REAPER at the take's time (project position -
+ * item position + start offset / playrate), which is what a JSFX take FX gets as play_position and
+ * a CLAP as song_pos_seconds (DPF patch vst3-reaper-take.patch). A track FX in the same REAPER (no
+ * parent take) must equal the render outside REAPER at the project position. With a state (e.g.
+ * Spectral Edit's "edits"), the render at the take's time must also differ from the one at the
+ * project position, so the check is not empty.
  */
 
 #include "travesty/audio_processor.h"
@@ -26,12 +37,14 @@
 #include "travesty/component.h"
 #include "travesty/edit_controller.h"
 #include "travesty/factory.h"
+#include "travesty/host.h"
 
 #include <dlfcn.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include <vector>
 
 // a memory stream for get_state / set_state. A VST3 object is a pointer to its vtable, so the
@@ -102,7 +115,7 @@ struct Instance {
     v3_edit_controller** ctrl = nullptr;
     v3_audio_processor** proc = nullptr;
 
-    bool create(v3_plugin_factory** factory, const v3_tuid cid)
+    bool create(v3_plugin_factory** factory, const v3_tuid cid, v3_funknown** host = nullptr)
     {
         struct factory_vtbl { v3_funknown u; v3_plugin_factory f; };
         factory_vtbl* F = *reinterpret_cast<factory_vtbl**>(factory);
@@ -110,12 +123,12 @@ struct Instance {
             return false;
         v3_plugin_base** base = nullptr;
         (*reinterpret_cast<v3_funknown**>(comp))->query_interface(comp, v3_plugin_base_iid, reinterpret_cast<void**>(&base));
-        if (!base || (*reinterpret_cast<v3_plugin_base_cpp_vtbl**>(base))->b.initialize(base, nullptr) != V3_OK)
+        if (!base || (*reinterpret_cast<v3_plugin_base_cpp_vtbl**>(base))->b.initialize(base, host) != V3_OK)
             return false;
         query(comp, v3_edit_controller_iid, reinterpret_cast<void**>(&ctrl));
         query(comp, v3_audio_processor_iid, reinterpret_cast<void**>(&proc));
         // a single component hands out its edit controller, which the host initialises too
-        return ctrl && proc && E()->b.initialize(ctrl, nullptr) == V3_OK;
+        return ctrl && proc && E()->b.initialize(ctrl, host) == V3_OK;
     }
     static void query(void* obj, const v3_tuid iid, void** out)
     {
@@ -230,10 +243,216 @@ static int tsigCheck(v3_plugin_factory** factory, const v3_tuid cid)
     return failures == 0 ? 0 : 1;
 }
 
+// a stand-in for REAPER: IHostApplication that also answers IReaperHostApplication
+// (reaper_vst3_interfaces.h), whose getReaperParent(2) is the take while inTake is set
+namespace fakereaper {
+struct Item { double position; };
+struct Take { Item* item; double offset, rate; };
+static Item gItem { 2.0 };
+static Take gTake { &gItem, 0.75, 1.5 };
+static bool inTake = false;
+
+static const v3_tuid kReaperIid = V3_ID(0x79655E36, 0x77EE4267, 0xA573FEF7, 0x4912C27C);
+struct ReaperVtbl {
+    v3_funknown u;
+    void* (V3_API* get_reaper_api)(void*, const char*);
+    void* (V3_API* get_reaper_parent)(void*, uint32_t);
+    void* (V3_API* reaper_extended)(void*, uint32_t, void*, void*, void*);
+};
+struct HostVtbl { v3_funknown u; v3_host_application h; };
+struct Reaper { const ReaperVtbl* vtbl; };
+struct Host { const HostVtbl* vtbl; };
+static Reaper gReaper;
+static Host gHost;
+
+static void* takeItem(void* take) { return static_cast<Take*>(take)->item; }
+static double itemValue(void* item, const char* name)
+{
+    return std::strcmp(name, "D_POSITION") == 0 ? static_cast<Item*>(item)->position : 0.0;
+}
+static double takeValue(void* take, const char* name)
+{
+    const Take* t = static_cast<Take*>(take);
+    return std::strcmp(name, "D_STARTOFFS") == 0 ? t->offset : std::strcmp(name, "D_PLAYRATE") == 0 ? t->rate : 0.0;
+}
+static uint32_t V3_API refcount(void*) { return 1; }
+static v3_result V3_API query(void* self, const v3_tuid iid, void** obj)
+{
+    if (v3_tuid_match(iid, kReaperIid)) {
+        *obj = &gReaper;
+        return V3_OK;
+    }
+    if (v3_tuid_match(iid, v3_funknown_iid) || v3_tuid_match(iid, v3_host_application_iid)) {
+        *obj = &gHost;
+        return V3_OK;
+    }
+    *obj = nullptr;
+    return V3_NO_INTERFACE;
+    (void)self;
+}
+static void* V3_API api(void*, const char* name)
+{
+    if (std::strcmp(name, "GetMediaItemTake_Item") == 0)
+        return reinterpret_cast<void*>(takeItem);
+    if (std::strcmp(name, "GetMediaItemInfo_Value") == 0)
+        return reinterpret_cast<void*>(itemValue);
+    if (std::strcmp(name, "GetMediaItemTakeInfo_Value") == 0)
+        return reinterpret_cast<void*>(takeValue);
+    return nullptr;
+}
+static void* V3_API parent(void*, uint32_t w) { return w == 2 && inTake ? &gTake : nullptr; }
+static void* V3_API extended(void*, uint32_t, void*, void*, void*) { return nullptr; }
+static v3_result V3_API name(void*, v3_str_128 n)
+{
+    const char* s = "REAPER";
+    for (int i = 0; i < 7; ++i)
+        n[i] = int16_t(s[i]);
+    return V3_OK;
+}
+static v3_result V3_API create(void*, v3_tuid, v3_tuid, void** obj)
+{
+    *obj = nullptr;
+    return V3_NOT_IMPLEMENTED;
+}
+static v3_funknown** host()
+{
+    static const ReaperVtbl kReaper = { { query, refcount, refcount }, api, parent, extended };
+    static const HostVtbl kHost = { { query, refcount, refcount }, { name, create } };
+    gReaper.vtbl = &kReaper;
+    gHost.vtbl = &kHost;
+    return reinterpret_cast<v3_funknown**>(&gHost);
+}
+} // namespace fakereaper
+
+// renders 3 s of a test signal from project position start (samples), as the host given (none:
+// outside REAPER), with the state key=value loaded first when key is set
+static std::vector<float> renderAt(v3_plugin_factory** factory, const v3_tuid cid, v3_funknown** host,
+                                   int64_t start, const char* key, const char* value)
+{
+    Instance a;
+    std::vector<float> res;
+    if (!a.create(factory, cid, host))
+        return res;
+    if (key) {
+        MemStream ms;
+        // DPF's VST3 state: strings ended by '\0', the whole ended by '\xfe' (DistrhoPluginVST3.cpp getState)
+        std::string st = std::string("__dpf_state_begin__\xff") + key + "\xff" + value + "\xff__dpf_state_end__\xff\xfe";
+        std::replace(st.begin(), st.end(), '\xff', '\0');
+        ms.data.assign(st.begin(), st.end());
+        ms.data.push_back(0);
+        a.C()->c.set_state(a.comp, ms.handle());
+    }
+    a.activate();
+    a.P()->p.set_processing(a.proc, 1);
+    const int32_t block = 256;
+    const double sr = 48000.0;
+    struct Bus { std::vector<std::vector<float>> mem; std::vector<float*> ptr; };
+    std::vector<Bus> buses[2];
+    std::vector<v3_audio_bus_buffers> bufs[2];
+    for (int dir = 0; dir < 2; ++dir) {
+        const int32_t n = a.C()->c.get_bus_count(a.comp, V3_AUDIO, dir == 0 ? V3_INPUT : V3_OUTPUT);
+        buses[dir].resize(size_t(n));
+        bufs[dir].resize(size_t(n));
+        for (int32_t k = 0; k < n; ++k) {
+            v3_bus_info info {};
+            a.C()->c.get_bus_info(a.comp, V3_AUDIO, dir == 0 ? V3_INPUT : V3_OUTPUT, k, &info);
+            Bus& bus = buses[dir][size_t(k)];
+            bus.mem.assign(size_t(info.channel_count), std::vector<float>(size_t(block), 0.0f));
+            for (auto& m : bus.mem)
+                bus.ptr.push_back(m.data());
+            bufs[dir][size_t(k)].num_channels = info.channel_count;
+            bufs[dir][size_t(k)].channel_buffers_32 = bus.ptr.data();
+        }
+    }
+    v3_process_context ctx {};
+    ctx.state = V3_PROCESS_CTX_PLAYING | V3_PROCESS_CTX_PROJECT_TIME_VALID | V3_PROCESS_CTX_TEMPO_VALID |
+                V3_PROCESS_CTX_TIME_SIG_VALID;
+    ctx.sample_rate = sr;
+    ctx.bpm = 120.0;
+    ctx.time_sig_numerator = 4;
+    ctx.time_sig_denom = 4;
+    v3_process_data data {};
+    data.nframes = block;
+    data.num_input_buses = int32_t(bufs[0].size());
+    data.num_output_buses = int32_t(bufs[1].size());
+    data.inputs = bufs[0].data();
+    data.outputs = bufs[1].data();
+    data.ctx = &ctx;
+    for (int64_t pos = 0; pos < int64_t(3 * sr); pos += block) {
+        ctx.project_time_in_samples = start + pos;
+        ctx.continuous_time_in_samples = pos;
+        ctx.project_time_quarters = double(start + pos) / sr * 2.0;
+        // a noise-like signal with energy in every band, the same at the same pos in every render
+        for (Bus& bus : buses[0])
+            for (size_t c = 0; c < bus.mem.size(); ++c)
+                for (int32_t i = 0; i < block; ++i) {
+                    const double t = double(pos + i);
+                    bus.mem[c][size_t(i)] = float(0.3 * std::sin(0.0571 * t * double(c + 1)) + 0.2 * std::sin(0.731 * t)
+                                                  + 0.1 * std::sin(2.113 * t + 0.5 * std::sin(0.003 * t)));
+                }
+        a.P()->p.process(a.proc, &data);
+        for (Bus& bus : buses[1])
+            for (auto& m : bus.mem)
+                res.insert(res.end(), m.begin(), m.end());
+    }
+    a.P()->p.set_processing(a.proc, 0);
+    return res;
+}
+
+static double maxDiff(const std::vector<float>& a, const std::vector<float>& b)
+{
+    if (a.size() != b.size() || a.empty())
+        return 1e9;
+    double d = 0.0;
+    for (size_t i = 0; i < a.size(); ++i)
+        d = std::max(d, double(std::fabs(a[i] - b[i])));
+    return d;
+}
+
+static int takeCheck(v3_plugin_factory** factory, const v3_tuid cid, const char* key, const char* value)
+{
+    const double sr = 48000.0;
+    const fakereaper::Take& t = fakereaper::gTake;
+    // 4.0 s into the take, i.e. 4.0 s of take time from the take's start in the source / playrate
+    const int64_t takeTime = int64_t(4.0 * sr);
+    const int64_t shift = std::llround((t.offset / t.rate - t.item->position) * sr);
+    const int64_t project = takeTime - shift;
+    v3_funknown** host = fakereaper::host();
+
+    const std::vector<float> atTakeTime = renderAt(factory, cid, nullptr, takeTime, key, value);
+    const std::vector<float> atProject = renderAt(factory, cid, nullptr, project, key, value);
+    fakereaper::inTake = true;
+    const std::vector<float> takeFx = renderAt(factory, cid, host, project, key, value);
+    fakereaper::inTake = false;
+    const std::vector<float> trackFx = renderAt(factory, cid, host, project, key, value);
+    if (atTakeTime.empty()) {
+        std::fprintf(stderr, "cannot render\n");
+        return 2;
+    }
+    int failures = 0;
+    const double dTake = maxDiff(takeFx, atTakeTime);
+    const double dTrack = maxDiff(trackFx, atProject);
+    std::printf("take FX (project %.4f s) against outside REAPER at the take time %.4f s: max diff %.3g%s\n",
+                double(project) / sr, double(takeTime) / sr, dTake, dTake != 0.0 ? "  FAIL" : "");
+    std::printf("track FX against outside REAPER at the project position: max diff %.3g%s\n",
+                dTrack, dTrack != 0.0 ? "  FAIL" : "");
+    failures += dTake != 0.0;
+    failures += dTrack != 0.0;
+    if (key) {
+        // the state makes the position audible: the take time and the project position differ
+        const double dPos = maxDiff(atTakeTime, atProject);
+        std::printf("take time against project position (must differ): max diff %.3g%s\n",
+                    dPos, dPos < 1e-3 ? "  FAIL" : "");
+        failures += dPos < 1e-3;
+    }
+    std::printf("%d failure(s)\n", failures);
+    return failures == 0 ? 0 : 1;
+}
+
 int main(int argc, char** argv)
 {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: vst3_param_test <plugin.so> [--tsig]\n");
+        std::fprintf(stderr, "usage: vst3_param_test <plugin.so> [--tsig | --take [<state key> <state value>]]\n");
         return 2;
     }
     void* lib = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
@@ -273,6 +492,9 @@ int main(int argc, char** argv)
 
     if (argc > 2 && std::strcmp(argv[2], "--tsig") == 0)
         return tsigCheck(reinterpret_cast<v3_plugin_factory**>(factory), cid);
+    if (argc > 2 && std::strcmp(argv[2], "--take") == 0)
+        return takeCheck(reinterpret_cast<v3_plugin_factory**>(factory), cid,
+                         argc > 4 ? argv[3] : nullptr, argc > 4 ? argv[4] : nullptr);
 
     Instance a;
     if (!a.create(reinterpret_cast<v3_plugin_factory**>(factory), cid)) {
