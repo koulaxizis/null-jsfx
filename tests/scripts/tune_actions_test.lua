@@ -119,7 +119,7 @@ reaper = {
       d.mute = src.mute
       table.insert(P.tracks, index_of(P.tracks, src) + 1, d)
       reaper.SetOnlyTrackSelected(d)
-    elseif cmd == 40436 then -- apply FX as new take (MIDI output): the notes Pitch to MIDI hears
+    elseif cmd == (P.apply_cmd or 40436) then -- apply FX (MIDI output): the notes Pitch to MIDI hears, in the active take
       for _, t in ipairs(P.tracks) do
         for _, it in ipairs(t.items) do
           if it.sel then
@@ -133,7 +133,9 @@ reaper = {
     end
   end,
   kbd_getTextFromCmd = function(cmd)
-    if cmd == 40436 then return "Item: Apply track/take FX to items as new take (MIDI output)" end
+    -- REAPER 7.86's name, measured on Christos's PC 2026-12-20; a test can set an older name or id
+    if cmd == (P.apply_cmd or 40436) then return P.apply_name or "Item: Apply track/take FX to items (MIDI output)" end
+    if cmd == 40437 then return "Item: Apply track/take FX to items (mono output)" end
     return ""
   end,
   TrackFX_GetCount = function(tr) return #tr.fx end,
@@ -333,7 +335,16 @@ do
     near("third start", c[2].s, 2.2); near("third end", c[2].e, 3.0)
     near("cut end", c[3].e, 4.0)
   end
-  check("apply command by name", R.apply_command() == 40436)
+  check("apply command by name (REAPER 7.86)", R.apply_command() == 40436)
+  P.apply_name = "Item: Apply track/take FX to items as new take (MIDI output)"
+  check("apply command by its older name", R.apply_command() == 40436)
+  P.apply_name = "Apply track/take FX to items (MIDI output)"
+  check("apply command without the section prefix", R.apply_command() == 40436)
+  P.apply_name = "Item: Apply track/take FX to items (mono output)"
+  check("a mono or stereo variant is not taken", R.apply_command() == nil)
+  P.apply_name, P.apply_cmd = nil, 41999
+  check("apply command searched by name elsewhere", R.apply_command() == 41999)
+  P.apply_cmd = nil
 end
 
 do
