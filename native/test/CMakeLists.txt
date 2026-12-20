@@ -9,7 +9,8 @@
 # (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
 # (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
-# vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). A plugin can pass
+# vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). vst3take_spectral_edit
+# checks the VST3 as a REAPER take FX against itself at the take's time (2026-12-20). A plugin can pass
 # extra arguments (e.g. --tol 1e-4) in plugins/<name>/compare_args.txt.
 
 set(YSFX_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/.build/ysfx" CACHE PATH "ysfx source tree with build/libysfx.a")
@@ -140,6 +141,11 @@ foreach(_p ${NULL_BUILT_PLUGINS})
       set(_vst3 "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.vst3/Contents/${_vst3_arch}-linux/null_jsfx_${_p}.so")
     endif()
     add_test(NAME vst3params_${_p} COMMAND vst3_param_test "${_vst3}")
+    # a REAPER take FX gets the take's time as its position, as the JSFX and the CLAP do
+    # (2026-12-20, DPF patch vst3-reaper-take.patch); Spectral Edit with one edit, so it is audible
+    if(_p STREQUAL "spectral_edit")
+      add_test(NAME vst3take_${_p} COMMAND vst3_param_test "${_vst3}" --take edits "4.5 5.5 20 20000 -40;")
+    endif()
   endif()
   if(EXISTS "${_jsfx_dir}/gfx/${_p}_gfx.jsfx")
     add_test(NAME gfx_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_jsfx_dir}/gfx/${_p}_gfx.jsfx" --tol 0)
