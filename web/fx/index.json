@@ -2213,7 +2213,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 24,
-   "bytes": 135450
+   "bytes": 135980
   },
   {
    "id": "choir",
@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 64,
-   "bytes": 333803
+   "bytes": 335439
   },
   {
    "id": "pluck",
@@ -2677,7 +2677,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 73565
+   "bytes": 73984
   }
  ]
 }

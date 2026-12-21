@@ -102,6 +102,10 @@ steps, so they line up with its percussion.
 | 57 | Jhaptaal | India (tala) | 10 matras | 2+3+2+3 | 10 8ths | 60-100 | high |
 | 58 | Teentaal | India (tala) | 16 matras | 4+4+4+4 | 16 8ths | 50-100 | high |
 | 59 | Gutgeori | Korea (jangdan) | 12/8 | 3+3+3+3 | 12 triplets | 70-90 | low |
+| 60 | Zagorisios (Ζαγορίσιος) | Greece: Epirus (Zagori) | 5/4 | 5 quarter beats | 20 16ths | 60-90 | medium |
+| 61 | Beratis (Μπεράτης) | Greece: Epirus | 8/4 | 3+2+3 (slow, quick, slow) | 32 16ths | 50-70 | medium |
+| 62 | Leventikos (Λεβέντικος) | Greece: Macedonia | 12/8 (7/8 + 5/8) | 3+2+2+3+2 | 24 16ths | 80-110 | medium |
+| 63 | Mandilatos (Μαντηλάτος) | Greece: Thrace | 7/8 | 2+2+3 | 14 16ths | 100-130 | medium |
 
 ## Patterns, notes and sources
 
@@ -2132,6 +2136,126 @@ strum      D..d.UD..d.U
 
 Sources: https://en.wikipedia.org/wiki/Jangdan.
 
+### 60. Zagorisios (Ζαγορίσιος)
+
+Greece: Epirus (Zagori); 5/4 (5 quarter beats); tempo 60-90; World Groove option 60; confidence medium.
+Men's dance of the Zagori villages; meter confirmed by two sources, the pattern is drafted by rule (beta, check by ear).
+
+```
+davul      X...s...x...s...s...
+defi       x.g.g.g.x.g.g.g.g.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X...s...x.x.ggggsssX
+fill defi       x.g.g.g.x.g.X.......
+end davul       X...s...x...X...X...
+end defi        x.g.g.g.x.g.g.......
+```
+
+Bass World Phrase and Strum World Rhythm: option 58 (Zagorisios).
+
+Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.......l.......f...
+strum      D...U...d...U...U...
+```
+
+Sources: http://www.greekfolkmusicanddance.com/bookdance.php; https://folkdancefootnotes.org/dance/a-real-folk-dance-what-is-it/1st-generation-dances/zagorisios-valle-zagorishte-zagori-greece-albania/.
+
+### 61. Beratis (Μπεράτης)
+
+Greece: Epirus; 8/4 (3+2+3 (slow, quick, slow)); tempo 50-70; World Groove option 61; confidence medium.
+Slow, heavy men's dance, a relative of the Tsamiko; some Thessalian versions are in 2/4 or 7/8 (pattern drafted by rule, beta).
+
+```
+davul      X.......s...x...s...x.......s...
+defi       x...g...g...x...g...x...g...g...
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.......s...x...s...x.x.ggggsssX
+fill defi       x...g...g...x...g...x...X.......
+end davul       X.......s...x...s...X.......X...
+end defi        x...g...g...x...g...x...........
+```
+
+Bass World Phrase and Strum World Rhythm: option 59 (Beratis).
+
+Band: Epirus kompania (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...........l.......f...........
+strum      D.......U...d.......D.......U...
+```
+
+Sources: http://www.greekfolkmusicanddance.com/bookdance.php; https://folkdancemusings.blogspot.com/2015/10/beratis-greece.html.
+
+### 62. Leventikos (Λεβέντικος)
+
+Greece: Macedonia; 12/8 (7/8 + 5/8) (3+2+2+3+2); tempo 80-110; World Groove option 62; confidence medium.
+Steps slow-quick-quick-slow-quick; the beat lengths vary between villages (pattern drafted by rule, beta).
+
+```
+davul      X.....s...s...x.....s...
+defi       x.g.g.x.g.x.g.x.g.g.x.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X.....s...s...x.x.ggsssX
+fill defi       x.g.g.x.g.x.g.x.g.X.....
+end davul       X.....s...s...X.....X...
+end defi        x.g.g.x.g.x.g.x.g.......
+```
+
+Bass World Phrase and Strum World Rhythm: option 60 (Leventikos).
+
+Band: Macedonian brass band (Florina, Kozani, Pella, Kilkis) (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r.....l...f...r.....l...
+strum      D...U.d.U.d.U.D...U.d.U.
+```
+
+Sources: https://en.wikipedia.org/wiki/Leventikos; http://www.greekfolkmusicanddance.com/bookdance.php.
+
+### 63. Mandilatos (Μαντηλάτος)
+
+Greece: Thrace; 7/8 (2+2+3); tempo 100-130; World Groove option 63; confidence medium.
+Couples' wedding dance with a handkerchief; also given as 7/16 (pattern drafted by rule, beta).
+
+```
+davul      X...s...x...s.
+defi       x.g.x.g.x.g.g.
+```
+
+Fill (A1, or every Fill Every cycles) and ending (A#1: this cycle, then a last stroke on the one):
+
+```
+fill davul      X...s...x.ggsX
+fill defi       x.g.x.g.X.....
+end davul       X...s...X...X.
+end defi        x.g.x.g.x.....
+```
+
+Bass World Phrase and Strum World Rhythm: option 61 (Mandilatos).
+
+Band: Thrace (see Bands and styles). Parts, on the same steps:
+
+```
+bass       r...f...l.....
+strum      D.U.d.U.D...U.
+```
+
+Sources: https://en.wikipedia.org/wiki/Greek_dances; https://songlines.co.uk/review/thrace-the-paths-of-dionysus.
+
 ## Bands and styles
 
 Who plays these rhythms and how: a starting point for writing a whole band (midi-sketch, the orOS
@@ -2145,7 +2269,7 @@ from the sources named, to be checked by ear.
 - **Roles:** The klarino leads with long held notes, glides between them and dense grace-note ornaments; the violin doubles or answers it. The laouto keeps the meter with a bass note on the strong beats and short chords between, and the defi marks the dance steps. Slow songs and laments (mirologi) and the shepherd tune skaros are in free rhythm: the klarino improvises over a held drone (ison) from the laouto or violin.
 - **Melody:** Mostly pentatonic (anhemitonic) melodies, often polyphonic in the villages (iso-polyphony); wide vibrato and slides on the klarino; phrases end on a long held note.
 - **With NULL JSFX:** Wind (Epirus Klarino preset) as lead, String Ensemble or a second Wind (Flute model) as violin, Pluck or Strum + Pluck for the laouto, Bass playing the rhythm's bass part, Percussion with defi; Dromos Usak or a pentatonic Scale for the melody.
-- **Rhythms here:** Pogonisios, Fisouni.
+- **Rhythms here:** Pogonisios, Fisouni, Zagorisios, Beratis.
 - **Sources:** https://en.wikipedia.org/wiki/Music_of_Epirus_(Greece); https://folkworks.org/?p=938; https://www.nybooks.com/articles/2018/06/28/christopher-king-epirus-danse-macabre/.
 
 ### Mainland klarino kompania (Roumeli, Thessaly, Peloponnese) (Κομπανία της Στερεάς, της Θεσσαλίας και του Μοριά)
@@ -2165,6 +2289,7 @@ from the sources named, to be checked by ear.
 - **Roles:** The clarinet or trumpet plays the tune with fast ornaments; a second trumpet harmonises in thirds; the trombone and baritone play offbeat chords and short counter-lines; the tuba plays root and fifth on the strong beats; the daouli plays the dance pattern in the odd meters (7/8, 9/8, 11/16).
 - **Melody:** Balkan modes and dromoi (Hijaz, Usak), fast runs, vibrato on held notes.
 - **With NULL JSFX:** Wind (Brass Trumpet, Brass Trombone, Brass Tuba presets) on three tracks with the FX chain Brass Band, Wind (Clarinet) as lead, Percussion with davul; the rhythm's bass part for the tuba.
+- **Rhythms here:** Leventikos.
 - **Sources:** https://en.wikipedia.org/wiki/Music_of_Macedonia_(Greece); https://www.romarchive.eu/en/music/balkan/zourna-and-daouli-greece/.
 
 ### Zournas and daouli (Ζουρνάδες και νταούλι)
@@ -2183,7 +2308,7 @@ from the sources named, to be checked by ear.
 - **Roles:** The gaida or kaval leads; the gaida's drone sounds the whole time; the daouli or toumbeleki keeps the dance (zonaradikos 6/8, baintouska 2/4, the 7/8 and 9/8 dances).
 - **Melody:** Modal tunes over a drone, fast ornamentation (gaida), breathy low register (kaval).
 - **With NULL JSFX:** Wind (Gaida preset) plus a held drone (Wind Flogera or a Pluck/Organ note on the tonic), Wind (Kaval preset), Percussion with davul.
-- **Rhythms here:** Zonaradikos, Baintouska.
+- **Rhythms here:** Zonaradikos, Baintouska, Mandilatos.
 - **Sources:** https://en.wikipedia.org/wiki/Gaida; https://en.wikipedia.org/wiki/Kaval; https://en.wikipedia.org/wiki/Greek_folk_music.
 
 ### Crete (Κρήτη)

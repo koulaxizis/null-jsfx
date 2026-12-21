@@ -58,7 +58,7 @@ static const DiceParam kDice[] = {
     { 5, 10.0f, 100.0f, 1.0f, false },
     { 6, 0.0f, 20.0f, 1.0f, false },
     { 7, 0.0f, 100.0f, 1.0f, false },
-    { 8, 0.0f, 57.0f, 1.0f, false },
+    { 8, 0.0f, 61.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 
