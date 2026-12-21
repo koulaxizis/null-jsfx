@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 262373
+   "bytes": 264999
   },
   {
    "id": "fm",
@@ -2465,7 +2465,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 113511
+   "bytes": 113518
   },
   {
    "id": "wind",

@@ -552,6 +552,7 @@ def doc(rhythms):
            "  whose meter changes, place the rhythm where a cycle starts (a whole number of cycles from bar 1).",
            "- **NULL Drum Machine:** the rhythms with a kit part are also Pattern options (after Industrial); the",
            "  Pattern number is given below. Its grid is sixteenths, so a 9/8 rhythm is 18 steps.",
+           "  A1 (MIDI 33) plays a fill on the last beat of the cycle and A#1 (MIDI 34) an ending (beta, after 4.6).",
            "- **NULL Bass and NULL Strum (beta):** the rhythms on 8ths or 16ths are also options of Bass's **World",
            "  Phrase** (its bass part, played on the key held from C2 up, A1 chooses it again after a Phrase key) and",
            "  Strum's **World Rhythm** (its strokes on the chord held). The option number is given below.",
