@@ -6,6 +6,6 @@
     "test": "node ardour_test.cjs && node ui_test.cjs"
   },
   "dependencies": {
-    "playwright": "1.66.0"
+    "playwright": "1.66.1"
   }
 }
