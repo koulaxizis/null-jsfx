@@ -12,7 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Widens the stereo image while staying mono-compatible: a delayed, high-passed copy
   // of the mid signal is added to the left and subtracted from the right. When the mix
   // is summed to mono the two copies cancel, so nothing is lost; the low end (below
@@ -40,8 +40,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   amount = slider1 / 100;
   hp_c = exp(-2 * $pi * 250 / srate);

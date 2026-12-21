@@ -16,7 +16,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Two broad first-order shelves, the gentle bass and treble controls of a hi-fi amplifier
   // or a console channel. Each shelf is a one-pole low-pass at its corner: the bass shelf
   // adds (gain - 1) of the low band, the treble shelf adds (gain - 1) of what lies above

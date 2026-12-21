@@ -18,7 +18,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Leslie-style rotary speaker. The signal is split at 800 Hz: the highs go to a
   // spinning horn, the lows to a spinning drum. Each rotor changes volume, tone and
   // pitch (Doppler) as it turns, and two virtual microphones, left and right, pick it
@@ -55,8 +55,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   speed = slider1;
   horn_target = speed == 0 ? 0.8 : speed == 1 ? 6.7 : 0;

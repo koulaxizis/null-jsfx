@@ -28,7 +28,7 @@ out_pin:Right
 options:maxmem=33554432
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // 6.1 s per channel: a whole note (1/1) down to 40 bpm (6 s); slower tempos are clamped
 
   // soft saturation: a tanh-like curve, slope 1 at 0, flat at |x| = 3
@@ -121,8 +121,8 @@ options:maxmem=33554432
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   feedback = slider2 / 100 * 0.95;
   mix_amt = slider3 / 100;

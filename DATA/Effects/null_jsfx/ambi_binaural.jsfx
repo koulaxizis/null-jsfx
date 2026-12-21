@@ -17,7 +17,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Plays first-order Ambisonics (AmbiX: ACN order W Y Z X, SN3D) on headphones. The sound field
   // is decoded to eight virtual speakers on the corners of a cube (azimuth -45, 45, -135 and 135
   // degrees, elevation +/-35.26; the suite's convention, azimuth negative to the left), and each
@@ -174,8 +174,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   maxre = slider1 >= 0.5;
   g1 = maxre ? 1 / sqrt(3) : 1;

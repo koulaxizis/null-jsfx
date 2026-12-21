@@ -29,7 +29,7 @@ out_pin:Band 4 Left
 out_pin:Band 4 Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Builds multiband chains from any plugin: Split puts the input (channels 1/2) through a
   // Linkwitz-Riley 4th-order (24 dB/oct) crossover into 2, 3 or 4 bands, band 1 (lowest) on
   // channels 1/2, band 2 on 3/4, band 3 on 5/6 and band 4 on 7/8. The lower bands go through
@@ -115,8 +115,8 @@ out_pin:Band 4 Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   merge = slider1;
   nb = max(2, min(4, floor(slider2 + 0.5)));

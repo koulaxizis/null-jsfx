@@ -21,7 +21,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
 
   // one Park-Miller step (x * 16807 mod 2^31 - 1, exact in doubles)
   function ap_pm(x) ( x *= 16807; x - floor(x / 2147483647) * 2147483647; );
@@ -78,8 +78,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   depth_pct = slider2 / 100;
   mix_amt = slider3 / 100;

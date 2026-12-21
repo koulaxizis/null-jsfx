@@ -18,7 +18,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep the held sample, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // A digital degrader. Drive raises the level first. Anti Alias On puts a 12 dB/oct low-pass
   // at 0.45 x Sample Rate before the decimator, for the clean, filtered sound of an old sampler;
   // Off lets the aliasing through. The decimator holds each sample for 1 / Sample Rate seconds
@@ -53,8 +53,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   q = 2 ^ (slider1 - 1);
   inc = slider2 / srate;

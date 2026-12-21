@@ -67,7 +67,8 @@ public:
         update();
     }
 
-    // play and seek keep the tail (ext_noinit), so only a new sample rate clears it
+    // the tail is cleared in setSampleRate, at a new rate and at every activate (REAPER: Play,
+    // seek and render, where it runs the JSFX's @init too)
     void process(const float* inL, const float* inR, float* outL, float* outR, uint32_t frames) noexcept
     {
         if (fLines.empty())

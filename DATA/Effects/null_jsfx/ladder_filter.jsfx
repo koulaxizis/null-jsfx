@@ -17,7 +17,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Moog-style 4-pole (24 dB/oct) ladder filter, zero-delay-feedback design so it stays
   // stable and in tune up to 20 kHz and at full resonance. Drive saturates the input
   // of the ladder for the classic growl. Oversampling (appended in 2.7) runs the ladder at 2x
@@ -204,8 +204,8 @@ out_pin:Right
   );
 
 @block
-  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
-  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
+  // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample

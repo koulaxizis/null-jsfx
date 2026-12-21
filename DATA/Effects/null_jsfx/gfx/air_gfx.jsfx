@@ -14,7 +14,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Air (../air.jsfx) with its own interface: same audio code, plus @gfx.
   // A broad high shelf for the very top of the spectrum. At 100 it lifts 9 dB, and its
   // corner moves from 16 kHz down to 10 kHz as the amount grows, so small amounts only
