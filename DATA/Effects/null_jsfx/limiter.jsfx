@@ -18,7 +18,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Limiter:   look-ahead limiter; the gain starts falling before a peak arrives.
   // Clipper:   soft clipper, no delay.
   // Brickwall: like Limiter but the gain drops instantly, so nothing passes the ceiling.
@@ -94,8 +94,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   mode = slider1;
   ceiling = 10 ^ (slider3 / 20);
@@ -108,8 +108,8 @@ out_pin:Right
   att = mode == 2 || look < 1 ? 1 : 1 - exp(-5 / look);
 
 @block
-  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
-  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
+  // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample

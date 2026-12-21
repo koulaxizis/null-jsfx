@@ -18,7 +18,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // An algorithmic reverb built on an 8-line feedback delay network. Each side goes through a
   // pre-delay and two Schroeder all-passes (input diffusion), then feeds every other line of
   // the network. Each line is read with a slowly moving length (Detune: eight sine LFOs from
@@ -70,8 +70,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   typ = slider1;
   tm = typ == 0 ? 1 : typ == 1 ? 1.7 : typ == 2 ? 3 : 5;

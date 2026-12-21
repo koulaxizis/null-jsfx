@@ -18,7 +18,7 @@ out_pin:Z
 out_pin:X
 
 @init
-  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Turns the four capsule signals of a tetrahedral microphone (A-format) into first-order
   // Ambisonics (B-format, AmbiX: ACN order W Y Z X, SN3D). Pins 1-4 take the capsules in the
   // usual order FLU FRD BLD BRU (front-left-up, front-right-down, back-left-down, back-right-up,

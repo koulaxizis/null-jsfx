@@ -18,7 +18,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Spectral Freeze (../spectral_freeze.jsfx) with its own interface: same audio code, plus @gfx.
   gfx_ext_retina = 1;
   // Captures the spectrum of the sound at the moment Freeze is switched on and holds

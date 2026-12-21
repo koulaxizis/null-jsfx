@@ -23,7 +23,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Resonance Suppressor (../resonance_suppressor.jsfx) with its own interface: same audio code, plus @gfx.
   // Dynamic resonance suppression: finds the frequencies that stick out of the sound at each
   // moment and turns down just those. Every 512 samples the last 2048 of both channels go
@@ -274,8 +274,8 @@ out_pin:Right
   update();
 
 @block
-  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
-  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
+  // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample

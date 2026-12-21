@@ -367,27 +367,27 @@ test("options:maxmem raises the memory to 32M slots, as in EEL2", function () {
 
 // ---- transport start: @init runs again only where the effect did not set ext_noinit ---------
 
-test("ext_noinit: a Delay tail goes on through Play, the Spectrum Analyzer starts fresh", function () {
+test("ext_noinit: a Delay starts fresh at Play, a Loudness Meter goes on", function () {
+  // REAPER resets the VST3/CLAP at Play, seek and render, and runs @init of a JSFX without
+  // ext_noinit then (measured in REAPER 7.86, 2026-12-21, Bible II.1); Delay no longer sets it
   var sr = 48000, n = sr / 2;
-  function tail(id, sliders) {
-    var e = new HOST.Effect(fx(id), R, { srate: sr, blockSize: 256, sliders: sliders });
-    var x = [new Float64Array(n), new Float64Array(n)];
-    x[0][0] = x[1][0] = 1;
-    e.setTime({ tempo: 120, playing: false });
-    run(e, x, 256);                          // the impulse goes in with the transport stopped
-    e.setTime({ tempo: 120, playing: true, position: 0, beat: 0 });
-    return { e: e, y: run(e, [x[0].subarray(256), x[1].subarray(256)], n - 256) };
-  }
-  // Delay at 250 ms, 100 % wet: the echo comes 250 ms after the impulse, after Play
-  var d = tail("delay", { 1: 250, 3: 100 }), peak = 0;
-  for (var i = 0; i < d.y[0].length; i++) peak = Math.max(peak, Math.abs(d.y[0][i]));
-  assert.ok(peak > 0.1, "the echo survives the transport start (peak " + peak + ")");
-  assert.strictEqual(d.e.inst.getHost("ext_noinit"), 1);
-  // the analyzer keeps REAPER's reset at Play: @init runs again on the next block
-  var e = new HOST.Effect(fx("spectrum_analyzer"), R, { srate: sr, blockSize: 256 });
+  var d = new HOST.Effect(fx("delay"), R, { srate: sr, blockSize: 256, sliders: { 1: 250, 3: 100 } });
+  var x = [new Float64Array(n), new Float64Array(n)];
+  x[0][0] = x[1][0] = 1;
+  d.setTime({ tempo: 120, playing: false });
+  run(d, x, 256);                            // the impulse goes in with the transport stopped
+  d.setTime({ tempo: 120, playing: true, position: 0, beat: 0 });
+  assert.strictEqual(d.mustInit, true);
+  var y = run(d, [x[0].subarray(256), x[1].subarray(256)], n - 256), peak = 0;
+  for (var i = 0; i < y[0].length; i++) peak = Math.max(peak, Math.abs(y[0][i]), Math.abs(y[1][i]));
+  assert.strictEqual(peak, 0, "no echo of the impulse from before Play");
+  assert.ok(!d.inst.getHost("ext_noinit"));
+  // an effect that keeps its state through Play (a running measurement) still sets it
+  var e = new HOST.Effect(fx("loudness_meter"), R, { srate: sr, blockSize: 256 });
   e.setTime({ tempo: 120, playing: false });
   e.setTime({ tempo: 120, playing: true });
-  assert.strictEqual(e.mustInit, true);
+  assert.strictEqual(e.inst.getHost("ext_noinit"), 1);
+  assert.ok(!e.mustInit);
 });
 
 // ---- instruments: MIDI, transport, @serialize, the interface's shared state ----------------
