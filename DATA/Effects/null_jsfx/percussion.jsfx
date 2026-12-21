@@ -375,8 +375,10 @@ out_pin:Right
     i = s - floor(s / g_len) * g_len;
     qb = pb;
     // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove (0),
-    // the fill (1), the ending (2), the last stroke (3), nothing until restarted (4)
-    wf = g_cur > 8 && (fe > 0 || vari > 0 || w_md > 0 || f_req || e_req);
+    // the fill (1), the ending (2), the last stroke (3), nothing until restarted (4). The cycle is
+    // tracked on every step of a World Groove (after 4.6), so A1 or A#1 at Fill Every Off waits for
+    // the next cycle instead of starting a new one at the next step
+    wf = g_cur > 8;
     wf ? (
       c = floor(s / g_len);
       c != w_c ? (

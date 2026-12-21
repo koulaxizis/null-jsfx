@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 64,
-   "bytes": 333947
+   "bytes": 333752
   },
   {
    "id": "pluck",
@@ -2395,7 +2395,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 150157
+   "bytes": 150163
   },
   {
    "id": "sample_keys",
@@ -2479,7 +2479,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 22,
-   "bytes": 139243
+   "bytes": 139893
   }
  ],
  "midi": [
