@@ -94,23 +94,41 @@ out_pin:Right
     g1st = g2st = 0;
     seed = 12345;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    ev_len = max(1, floor(srate / slider1));
+    pitch = slider7 ? 2 ^ (slider6 / 12) : 1;
+    gate_depth = slider4 / 100;
+    rev_chance = slider8;
+    tape_len = max(1, srate * slider10 / 1000);
+    grain_len = max(16, floor(srate * slider12 / 1000));
+    mix = slider14 / 100;
+    trig_midi = slider15 >= 0.5;
+    pitch_m = 2 ^ (slider6 / 12);
+  );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  ev_len = max(1, floor(srate / slider1));
-  pitch = slider7 ? 2 ^ (slider6 / 12) : 1;
-  gate_depth = slider4 / 100;
-  rev_chance = slider8;
-  tape_len = max(1, srate * slider10 / 1000);
-  grain_len = max(16, floor(srate * slider12 / 1000));
-  mix = slider14 / 100;
-  trig_midi = slider15 >= 0.5;
-  pitch_m = 2 ^ (slider6 / 12);
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a jump while
+  // playing: a JSFX cannot tell a seek from a loop wrap, where REAPER keeps the VST3/CLAP
+  // going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // MIDI: every message passes through; notes are applied at their offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
