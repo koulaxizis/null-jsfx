@@ -371,6 +371,28 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
       --sets "${_sfz_sets}")
     set_tests_properties(setfile_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set
       ENVIRONMENT "HOME=${_sfz_home};XDG_CONFIG_HOME=${_sfz_home};APPDATA=${_sfz_home};USERPROFILE=${_sfz_home}")
+    # 4.6.1: a relative "setfile" (studio/sfz-test.txt, as orOS Studio writes it) is found below
+    # the null_jsfx_keys folders in order: setfile_rel has the set in REAPER's Data folder of its
+    # home, setfile_relhome only in the home folder (no Data folder) and names it with \.
+    set(_sfz_rel_home "${CMAKE_CURRENT_BINARY_DIR}/sfz_rel_home")
+    if(APPLE)
+      set(_sfz_rel_data "${_sfz_rel_home}/Library/Application Support/REAPER/Data")
+    else()
+      set(_sfz_rel_data "${_sfz_rel_home}/REAPER/Data")
+    endif()
+    add_test(NAME sfz_set_make_rel COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/sfz_set.js" "${_sfz_rel_data}")
+    set_tests_properties(sfz_set_make_rel PROPERTIES FIXTURES_SETUP sfz_set_rel)
+    add_test(NAME setfile_rel_sample_keys COMMAND compare "${_jsfx_dir}/sample_keys.jsfx" "${_sk_bin}" --cc 1
+      --data-root "${_sfz_dir}" --file 13=0 --clap-state "setfile=studio/sfz-test.txt" --sets "${_sfz_sets}")
+    set_tests_properties(setfile_rel_sample_keys PROPERTIES FIXTURES_REQUIRED "sfz_set;sfz_set_rel"
+      ENVIRONMENT "HOME=${_sfz_rel_home};XDG_CONFIG_HOME=${_sfz_rel_home};APPDATA=${_sfz_rel_home};USERPROFILE=${_sfz_rel_home}")
+    set(_sfz_relhome "${CMAKE_CURRENT_BINARY_DIR}/sfz_relhome")
+    add_test(NAME sfz_set_make_relhome COMMAND "${NODE_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/sfz_set.js" "${_sfz_relhome}")
+    set_tests_properties(sfz_set_make_relhome PROPERTIES FIXTURES_SETUP sfz_set_relhome)
+    add_test(NAME setfile_relhome_sample_keys COMMAND compare "${_jsfx_dir}/sample_keys.jsfx" "${_sk_bin}" --cc 1
+      --data-root "${_sfz_dir}" --file 13=0 --clap-state "setfile=studio\\sfz-test.txt" --sets "${_sfz_sets}")
+    set_tests_properties(setfile_relhome_sample_keys PROPERTIES FIXTURES_REQUIRED "sfz_set;sfz_set_relhome"
+      ENVIRONMENT "HOME=${_sfz_relhome};XDG_CONFIG_HOME=${_sfz_relhome}/none;APPDATA=${_sfz_relhome}/none;USERPROFILE=${_sfz_relhome}")
   endif()
   add_test(NAME setfile_gfx_sample_keys COMMAND compare "${_jsfx_dir}/sample_keys.jsfx"
     "${_jsfx_dir}/gfx/sample_keys_gfx.jsfx" --tol 0 --cc 1 --data-root "${_sfz_dir}" --file 13=0 --sets "${_sfz_sets}")
