@@ -185,17 +185,37 @@ out_pin:Right
     i = 0;
     loop(10, NTBR[i] = -150; i += 1;);
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    nt_auto = slider2;
+    nt_tm = slider1 == 0;
+    nt_ts = slider1 == 1;
+    nt_td = slider1 == 2;
+    nt_gm = (slider6 ? -1 : 1) * 10 ^ (slider5 / 20);
+  );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  nt_auto = slider2;
-  nt_tm = slider1 == 0;
-  nt_ts = slider1 == 1;
-  nt_td = slider1 == 2;
-  nt_gm = (slider6 ? -1 : 1) * 10 ^ (slider5 / 20);
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a jump while
+  // playing: a JSFX cannot tell a seek from a loop wrap, where REAPER keeps the VST3/CLAP
+  // going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
 
 @sample
   NTML[nt_wp] = spl0;

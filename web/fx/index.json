@@ -797,7 +797,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 16,
-   "bytes": 108496
+   "bytes": 108767
   },
   {
    "id": "mid_side_matrix",
@@ -1217,7 +1217,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 25,
-   "bytes": 99976
+   "bytes": 100249
   },
   {
    "id": "wah",
@@ -1427,7 +1427,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 69645
+   "bytes": 70062
   },
   {
    "id": "downmix_check",
@@ -1497,7 +1497,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 15,
-   "bytes": 75989
+   "bytes": 76299
   },
   {
    "id": "granular_delay",
@@ -1539,7 +1539,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 114908
+   "bytes": 115203
   },
   {
    "id": "key_detect",
@@ -1623,7 +1623,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 86908
+   "bytes": 87178
   },
   {
    "id": "null_test",
@@ -1637,7 +1637,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 6,
-   "bytes": 63954
+   "bytes": 64283
   },
   {
    "id": "oscilloscope",
@@ -1693,7 +1693,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 86941
+   "bytes": 87223
   },
   {
    "id": "reference",
@@ -1707,7 +1707,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 4,
-   "bytes": 57484
+   "bytes": 57760
   },
   {
    "id": "resonance_suppressor",
@@ -1735,7 +1735,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 68025
+   "bytes": 68315
   },
   {
    "id": "reverser",
@@ -1847,7 +1847,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 5,
-   "bytes": 75111
+   "bytes": 75386
   },
   {
    "id": "spectral_freeze",
@@ -1903,7 +1903,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 29,
-   "bytes": 118674
+   "bytes": 118944
   },
   {
    "id": "stereo_scope",
@@ -2071,7 +2071,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 28,
-   "bytes": 172773
+   "bytes": 173031
   },
   {
    "id": "assisted_deesser",
@@ -2085,7 +2085,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 145225
+   "bytes": 145482
   },
   {
    "id": "assisted_delay",
@@ -2099,7 +2099,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 26,
-   "bytes": 176072
+   "bytes": 176329
   },
   {
    "id": "assisted_eq",
@@ -2113,7 +2113,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 40,
-   "bytes": 277906
+   "bytes": 278163
   },
   {
    "id": "assisted_gate",
@@ -2127,7 +2127,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 139915
+   "bytes": 140172
   },
   {
    "id": "assisted_limiter",
@@ -2141,7 +2141,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 23,
-   "bytes": 136516
+   "bytes": 136774
   },
   {
    "id": "assisted_monitor_correction",
@@ -2169,7 +2169,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 26,
-   "bytes": 192904
+   "bytes": 193161
   },
   {
    "id": "assisted_saturation",
@@ -2183,7 +2183,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 20,
-   "bytes": 133032
+   "bytes": 133289
   },
   {
    "id": "assisted_width",
@@ -2197,7 +2197,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 27,
-   "bytes": 151813
+   "bytes": 152070
   }
  ],
  "instruments": [
