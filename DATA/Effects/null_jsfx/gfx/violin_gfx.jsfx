@@ -329,7 +329,8 @@ out_pin:Right
     ka = 1 - exp(-4.6 / (slider10 * 0.001 * srate));
     kr = 1 - exp(-4.6 / (slider11 * 0.001 * srate));
     kg = slider12 > 0 ? 1 - exp(-4.6 / (slider12 * 0.001 * srate)) : 1;
-    vol = 10 ^ (slider13 / 20);
+    // 11 dB below the first version (beta, 4.6): the suite's instrument level at the defaults
+    vol = 10 ^ ((slider13 - 11) / 20);
     bend_r = slider18;
     glide_src = max(0, min(2, floor(slider19 + 0.5)));
     gl_ms = slider12;

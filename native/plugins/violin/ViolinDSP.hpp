@@ -94,7 +94,8 @@ public:
         fKa = 1.0 - std::exp(-4.6 / (v[9] * 0.001 * fSr));
         fKr = 1.0 - std::exp(-4.6 / (v[10] * 0.001 * fSr));
         fKg = v[11] > 0.0 ? 1.0 - std::exp(-4.6 / (v[11] * 0.001 * fSr)) : 1.0;
-        fVol = std::pow(10.0, v[12] / 20.0);
+        // 11 dB below the first version (beta, 4.6): the suite's instrument level at the defaults
+        fVol = std::pow(10.0, (v[12] - 11) / 20.0);
         bendR = v[17];
         glideSrc = int(std::max(0.0, std::min(2.0, std::floor(v[18] + 0.5))));
         glMs = v[11];
