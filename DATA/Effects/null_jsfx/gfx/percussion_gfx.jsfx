@@ -1608,8 +1608,10 @@ out_pin:Right
   mq_i = 0;
 
   playing = play_state & 1;
-  // the transport starting again plays the World Groove after an ending
-  playing && !pl_was ? ( w_md = 0; w_c = -1000000; );
+  // the transport starting again plays the World Groove after an ending, and the noise and the
+  // variations start from their seeds, so every Play and render from a point sounds the same
+  // (the noise runs while stopped too; REAPER 7.86, 2026-12-21, Bible II.1)
+  playing && !pl_was ? ( w_md = 0; w_c = -1000000; seed = 22222; vx = 54321; hx = 12345; );
   pl_was = playing;
   b_inc = tempo / (60 * srate);
   b_0 = qn_pos;
