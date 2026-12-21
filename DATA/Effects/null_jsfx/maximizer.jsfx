@@ -237,54 +237,71 @@ out_pin:Right
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    in_gain = 10 ^ (slider1 / 20);
+    ceiling = 10 ^ (slider2 / 20);
+    rel = exp(-1 / (slider3 * srate / 1000));
+    look = floor(slider4 * srate / 1000 + 0.5);
+    tpk = slider13;
+    delta = slider14;
+    pdc_delay = look + (tpk ? 6 : 0); pdc_lat = pdc_delay;
+    att = look < 1 ? 1 : 1 - exp(-5 / look);
+    // Output Gain is a trim (cut only), applied after the ceiling clamp, so the
+    // output can never exceed Ceiling; use Input Gain to make it louder.
+    out_gain = 10 ^ (min(slider5, 0) / 20);
+    link = slider6;
+    dith = slider7;
+    dt_q = slider7 == 1 ? 32768 : 8388608;
+    nshape = slider8;
+    character = slider9;
+    warm_k = 1 / (4 * ceiling * ceiling);
+    mb = slider10;
+    // Linkwitz-Riley crossovers: two Butterworth sections each (RBJ, Q = 0.7071), and an
+    // all-pass at the high crossover on the low band so the three bands sum flat
+    mb_w = 2 * $pi * min(slider11, srate * 0.45) / srate;
+    mb_cs = cos(mb_w);
+    mb_al = sin(mb_w) / (2 * sqrt(0.5));
+    mb_a0 = 1 + mb_al;
+    x1_lb0 = (1 - mb_cs) / 2 / mb_a0;
+    x1_lb1 = (1 - mb_cs) / mb_a0;
+    x1_hb0 = (1 + mb_cs) / 2 / mb_a0;
+    x1_hb1 = -(1 + mb_cs) / mb_a0;
+    x1_a1 = -2 * mb_cs / mb_a0;
+    x1_a2 = (1 - mb_al) / mb_a0;
+    mb_w = 2 * $pi * min(slider12, srate * 0.45) / srate;
+    mb_cs = cos(mb_w);
+    mb_al = sin(mb_w) / (2 * sqrt(0.5));
+    mb_a0 = 1 + mb_al;
+    x2_lb0 = (1 - mb_cs) / 2 / mb_a0;
+    x2_lb1 = (1 - mb_cs) / mb_a0;
+    x2_hb0 = (1 + mb_cs) / 2 / mb_a0;
+    x2_hb1 = -(1 + mb_cs) / mb_a0;
+    x2_a1 = -2 * mb_cs / mb_a0;
+    x2_a2 = (1 - mb_al) / mb_a0;
+  );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  in_gain = 10 ^ (slider1 / 20);
-  ceiling = 10 ^ (slider2 / 20);
-  rel = exp(-1 / (slider3 * srate / 1000));
-  look = floor(slider4 * srate / 1000 + 0.5);
-  tpk = slider13;
-  delta = slider14;
-  pdc_delay = look + (tpk ? 6 : 0); pdc_lat = pdc_delay;
-  att = look < 1 ? 1 : 1 - exp(-5 / look);
-  // Output Gain is a trim (cut only), applied after the ceiling clamp, so the
-  // output can never exceed Ceiling; use Input Gain to make it louder.
-  out_gain = 10 ^ (min(slider5, 0) / 20);
-  link = slider6;
-  dith = slider7;
-  dt_q = slider7 == 1 ? 32768 : 8388608;
-  nshape = slider8;
-  character = slider9;
-  warm_k = 1 / (4 * ceiling * ceiling);
-  mb = slider10;
-  // Linkwitz-Riley crossovers: two Butterworth sections each (RBJ, Q = 0.7071), and an
-  // all-pass at the high crossover on the low band so the three bands sum flat
-  mb_w = 2 * $pi * min(slider11, srate * 0.45) / srate;
-  mb_cs = cos(mb_w);
-  mb_al = sin(mb_w) / (2 * sqrt(0.5));
-  mb_a0 = 1 + mb_al;
-  x1_lb0 = (1 - mb_cs) / 2 / mb_a0;
-  x1_lb1 = (1 - mb_cs) / mb_a0;
-  x1_hb0 = (1 + mb_cs) / 2 / mb_a0;
-  x1_hb1 = -(1 + mb_cs) / mb_a0;
-  x1_a1 = -2 * mb_cs / mb_a0;
-  x1_a2 = (1 - mb_al) / mb_a0;
-  mb_w = 2 * $pi * min(slider12, srate * 0.45) / srate;
-  mb_cs = cos(mb_w);
-  mb_al = sin(mb_w) / (2 * sqrt(0.5));
-  mb_a0 = 1 + mb_al;
-  x2_lb0 = (1 - mb_cs) / 2 / mb_a0;
-  x2_lb1 = (1 - mb_cs) / mb_a0;
-  x2_hb0 = (1 + mb_cs) / 2 / mb_a0;
-  x2_hb1 = -(1 + mb_cs) / mb_a0;
-  x2_a1 = -2 * mb_cs / mb_a0;
-  x2_a2 = (1 - mb_al) / mb_a0;
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
   // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;

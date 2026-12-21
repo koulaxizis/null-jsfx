@@ -259,31 +259,48 @@ out_pin:Right
     vib_ph = 0; vib_env = 0; vib = 0;
     vib_k = 1 - exp(-1 / (srate * 0.25));
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    key = slider1;
+    smask = slider2 == 0 ? 4095 : slider2 == 1 ? 2741 : slider2 == 2 ? 1453 : slider2 == 3 ? 2477 :
+            slider2 == 4 ? 661 : slider2 == 5 ? 1193 : slider2 == 6 ? 1257 : slider2 == 7 ? 1709 : 1717;
+    // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
+    dr = floor(slider11 + 0.5);
+    dr >= 1 ? smask = dr == 1 ? 1451 : dr == 2 ? 1459 : dr == 3 ? 2483 :
+                     dr == 4 ? 1437 : dr == 5 ? 1717 : dr == 6 ? 1741 : dr == 7 ? 2515 : dr == 8 ? 1707 : 2509;
+    rk = slider3 > 0 ? 1 - exp((-hop_s * 1000) / slider3) : 1;
+    hum = slider4 / 100;
+    hum_c = 1 - exp(-hop_s / 0.15);
+    transp = slider5;
+    thr = 0.05 + (0.3 * slider6) / 100;
+    mix = slider7 / 100;
+    midi_on = slider8 >= 0.5;
+    vib_w = ((2 * $pi) * slider9) / srate;
+    vib_d = slider10 / 100;
+    nn_dry = slider12 >= 0.5;
+  );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  key = slider1;
-  smask = slider2 == 0 ? 4095 : slider2 == 1 ? 2741 : slider2 == 2 ? 1453 : slider2 == 3 ? 2477 :
-          slider2 == 4 ? 661 : slider2 == 5 ? 1193 : slider2 == 6 ? 1257 : slider2 == 7 ? 1709 : 1717;
-  // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
-  dr = floor(slider11 + 0.5);
-  dr >= 1 ? smask = dr == 1 ? 1451 : dr == 2 ? 1459 : dr == 3 ? 2483 :
-                   dr == 4 ? 1437 : dr == 5 ? 1717 : dr == 6 ? 1741 : dr == 7 ? 2515 : dr == 8 ? 1707 : 2509;
-  rk = slider3 > 0 ? 1 - exp((-hop_s * 1000) / slider3) : 1;
-  hum = slider4 / 100;
-  hum_c = 1 - exp(-hop_s / 0.15);
-  transp = slider5;
-  thr = 0.05 + (0.3 * slider6) / 100;
-  mix = slider7 / 100;
-  midi_on = slider8 >= 0.5;
-  vib_w = ((2 * $pi) * slider9) / srate;
-  vib_d = slider10 / 100;
-  nn_dry = slider12 >= 0.5;
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
   // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;

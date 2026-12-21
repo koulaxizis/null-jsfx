@@ -276,6 +276,16 @@ options:maxmem=33554432
     // depends only on its settings
     seed = 12345;
   );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    // the input history, the spectra of past input and the output; the IR (H) and a build stay
+    memset(0, 0, acc_o + FS);
+    memset(X_l, 0, 2 * P_max * FS);
+    pos = 0; slot = 0;
+    lc1 = lc2 = hc1 = hc2 = 0;
+    lcr1 = lcr2 = hcr1 = 0;
+  );
   null_init();
 
 @slider
@@ -300,6 +310,12 @@ options:maxmem=33554432
   out = 10 ^ (slider8 / 20);
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
   // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;

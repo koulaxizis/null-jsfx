@@ -228,34 +228,51 @@ out_pin:Right
     c_ph = 1;
     c_hl = c_hr = 0;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    pat[0] = floor(slider1 + 0.5); pat[1] = floor(slider2 + 0.5); pat[2] = floor(slider3 + 0.5); pat[3] = floor(slider4 + 0.5);
+    pat[4] = floor(slider5 + 0.5); pat[5] = floor(slider6 + 0.5); pat[6] = floor(slider7 + 0.5); pat[7] = floor(slider8 + 0.5);
+    pat[8] = floor(slider9 + 0.5); pat[9] = floor(slider10 + 0.5); pat[10] = floor(slider11 + 0.5); pat[11] = floor(slider12 + 0.5);
+    pat[12] = floor(slider13 + 0.5); pat[13] = floor(slider14 + 0.5); pat[14] = floor(slider15 + 0.5); pat[15] = floor(slider16 + 0.5);
+    len_sel = floor(slider17 + 0.5);
+    // steps per beat: 1/8, 1/16, 1/32, 1/8T, 1/16T
+    spb = len_sel == 0 ? 2 : len_sel == 1 ? 4 : len_sel == 2 ? 8 : len_sel == 3 ? 3 : 6;
+    nsteps = max(1, min(16, floor(slider18 + 0.5)));
+    sw = slider19 / 150;                     // 2/3 of a step at 100%
+    rep_sel = floor(slider20 + 0.5);
+    rep_beats = rep_sel == 0 ? 0.25 : rep_sel == 1 ? 0.125 : 0.0625;
+    f_lc = log(min(slider21, f_top));   // below Nyquist at any sample rate
+    crush = slider22 / 100;
+    c_q = 2 ^ (1 - (16 - 12 * crush));      // quantiser step: 16 bits down to 4
+    c_inc = 1 / (1 + 15 * crush);            // sample-and-hold: every 1 to 16 samples
+    inc_dn = (1 - 2 ^ (-slider23 / 12)) / win;
+    inc_up = (1 - 2 ^ (slider23 / 12)) / win;
+    mix = slider24 / 100;
+    midi_on = slider25 >= 0.5;
+    slider26 >= 0.5 ? gen_make();
+  );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  pat[0] = floor(slider1 + 0.5); pat[1] = floor(slider2 + 0.5); pat[2] = floor(slider3 + 0.5); pat[3] = floor(slider4 + 0.5);
-  pat[4] = floor(slider5 + 0.5); pat[5] = floor(slider6 + 0.5); pat[6] = floor(slider7 + 0.5); pat[7] = floor(slider8 + 0.5);
-  pat[8] = floor(slider9 + 0.5); pat[9] = floor(slider10 + 0.5); pat[10] = floor(slider11 + 0.5); pat[11] = floor(slider12 + 0.5);
-  pat[12] = floor(slider13 + 0.5); pat[13] = floor(slider14 + 0.5); pat[14] = floor(slider15 + 0.5); pat[15] = floor(slider16 + 0.5);
-  len_sel = floor(slider17 + 0.5);
-  // steps per beat: 1/8, 1/16, 1/32, 1/8T, 1/16T
-  spb = len_sel == 0 ? 2 : len_sel == 1 ? 4 : len_sel == 2 ? 8 : len_sel == 3 ? 3 : 6;
-  nsteps = max(1, min(16, floor(slider18 + 0.5)));
-  sw = slider19 / 150;                     // 2/3 of a step at 100%
-  rep_sel = floor(slider20 + 0.5);
-  rep_beats = rep_sel == 0 ? 0.25 : rep_sel == 1 ? 0.125 : 0.0625;
-  f_lc = log(min(slider21, f_top));   // below Nyquist at any sample rate
-  crush = slider22 / 100;
-  c_q = 2 ^ (1 - (16 - 12 * crush));      // quantiser step: 16 bits down to 4
-  c_inc = 1 / (1 + 15 * crush);            // sample-and-hold: every 1 to 16 samples
-  inc_dn = (1 - 2 ^ (-slider23 / 12)) / win;
-  inc_up = (1 - 2 ^ (slider23 / 12)) / win;
-  mix = slider24 / 100;
-  midi_on = slider25 >= 0.5;
-  slider26 >= 0.5 ? gen_make();
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the

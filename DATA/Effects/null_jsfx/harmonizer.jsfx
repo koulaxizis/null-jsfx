@@ -353,59 +353,77 @@ out_pin:Right
     sus = 0;                           // the sustain pedal is down
     m_ofs = m_1 = m_2 = m_3 = 0;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    sped = slider18 >= 0.5;
+    !sped ? sus_up();
+    r1 = 2 ^ ((slider1 + slider5 / 100) / 12);
+    r2 = 2 ^ ((slider2 - slider5 / 100) / 12);
+    g1 = 10 ^ (slider3 / 20);
+    g2 = 10 ^ (slider4 / 20);
+    nv = slider13 + 2;
+    r3 = 2 ^ ((slider14 + slider5 / 200) / 12);
+    r4 = 2 ^ ((slider15 - slider5 / 200) / 12);
+    g3 = 10 ^ (slider16 / 20);
+    g4 = 10 ^ (slider17 / 20);
+    base3 = slider6 * 1.71 * srate / 1000;
+    base4 = slider6 * 2.09 * srate / 1000;
+    fb3 = floor(base3 + 0.5);
+    fb4 = floor(base4 + 0.5);
+    base1 = slider6 * srate / 1000;
+    base2 = slider6 * 1.37 * srate / 1000;
+    sp = slider7 / 100;
+    dry_g = cos(slider8 / 100 * $pi / 2);
+    wet_g = sin(slider8 / 100 * $pi / 2);
+    hmode = slider9;
+    hkey = slider10;
+    hmask = slider11 == 0 ? 2741 : slider11 == 1 ? 1453 : slider11 == 2 ? 1709 : slider11 == 3 ? 1717 :
+            slider11 == 4 ? 2477 : slider11 == 5 ? 661 : 1193;
+    // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
+    hdr = floor(slider19 + 0.5);
+    hdr >= 1 ? hmask = hdr == 1 ? 1451 : hdr == 2 ? 1459 : hdr == 3 ? 2483 :
+                       hdr == 4 ? 1437 : hdr == 5 ? 1717 : hdr == 6 ? 1741 : hdr == 7 ? 2515 : hdr == 8 ? 1707 : 2509;
+    fmt = slider12 >= 0.5;
+    adv = hmode > 0 || fmt;
+    fb1 = floor(base1 + 0.5);
+    fb2 = floor(base2 + 0.5);
+    hmode == 1 ? (
+      cur < 0 ? cur = 60 + hkey;
+      set_iv();
+      hgt1 = hgt2 = hgt3 = hgt4 = 1;
+    ) : hmode == 2 ? (
+      midi_iv();
+    ) : (
+      ht1 = slider1 + slider5 / 100;
+      ht2 = slider2 - slider5 / 100;
+      ht3 = slider14 + slider5 / 200;
+      ht4 = slider15 - slider5 / 200;
+      hgt1 = hgt2 = hgt3 = hgt4 = 1;
+    );
+  );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    v1s.ph = v2s.ph = 0;               // the shifters' phases (left to start at 0 at load)
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  sped = slider18 >= 0.5;
-  !sped ? sus_up();
-  r1 = 2 ^ ((slider1 + slider5 / 100) / 12);
-  r2 = 2 ^ ((slider2 - slider5 / 100) / 12);
-  g1 = 10 ^ (slider3 / 20);
-  g2 = 10 ^ (slider4 / 20);
-  nv = slider13 + 2;
-  r3 = 2 ^ ((slider14 + slider5 / 200) / 12);
-  r4 = 2 ^ ((slider15 - slider5 / 200) / 12);
-  g3 = 10 ^ (slider16 / 20);
-  g4 = 10 ^ (slider17 / 20);
-  base3 = slider6 * 1.71 * srate / 1000;
-  base4 = slider6 * 2.09 * srate / 1000;
-  fb3 = floor(base3 + 0.5);
-  fb4 = floor(base4 + 0.5);
-  base1 = slider6 * srate / 1000;
-  base2 = slider6 * 1.37 * srate / 1000;
-  sp = slider7 / 100;
-  dry_g = cos(slider8 / 100 * $pi / 2);
-  wet_g = sin(slider8 / 100 * $pi / 2);
-  hmode = slider9;
-  hkey = slider10;
-  hmask = slider11 == 0 ? 2741 : slider11 == 1 ? 1453 : slider11 == 2 ? 1709 : slider11 == 3 ? 1717 :
-          slider11 == 4 ? 2477 : slider11 == 5 ? 661 : 1193;
-  // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
-  hdr = floor(slider19 + 0.5);
-  hdr >= 1 ? hmask = hdr == 1 ? 1451 : hdr == 2 ? 1459 : hdr == 3 ? 2483 :
-                     hdr == 4 ? 1437 : hdr == 5 ? 1717 : hdr == 6 ? 1741 : hdr == 7 ? 2515 : hdr == 8 ? 1707 : 2509;
-  fmt = slider12 >= 0.5;
-  adv = hmode > 0 || fmt;
-  fb1 = floor(base1 + 0.5);
-  fb2 = floor(base2 + 0.5);
-  hmode == 1 ? (
-    cur < 0 ? cur = 60 + hkey;
-    set_iv();
-    hgt1 = hgt2 = hgt3 = hgt4 = 1;
-  ) : hmode == 2 ? (
-    midi_iv();
-  ) : (
-    ht1 = slider1 + slider5 / 100;
-    ht2 = slider2 - slider5 / 100;
-    ht3 = slider14 + slider5 / 200;
-    ht4 = slider15 - slider5 / 200;
-    hgt1 = hgt2 = hgt3 = hgt4 = 1;
-  );
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // MIDI: every message passes through; notes are applied at their offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

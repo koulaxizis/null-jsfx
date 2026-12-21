@@ -618,6 +618,11 @@ out_pin:Right
 
     update();
   );
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+  );
   null_init();
 
 @slider
@@ -627,6 +632,12 @@ out_pin:Right
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // the host tempo, read once per block (120 bpm when the host gives none)
   ad_nb = tempo > 0 ? tempo : 120;
   ad_nb != ad_bpm ? ( ad_bpm = ad_nb; update(); );

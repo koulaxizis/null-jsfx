@@ -465,6 +465,12 @@ out_pin:Right
   );
   // ---- end of factory presets ----
 
+  // the audio state at a transport start or a jump (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
@@ -472,6 +478,12 @@ out_pin:Right
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a loop wrap, where
+  // REAPER keeps the VST3/CLAP going by default, nor at a seek while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
   // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
