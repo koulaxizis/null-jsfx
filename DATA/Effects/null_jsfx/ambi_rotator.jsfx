@@ -22,7 +22,7 @@ out_pin:Z
 out_pin:X
 
 @init
-  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Turns, tilts and mirrors a first-order Ambisonics sound field. Pins 1-4 carry AmbiX (ACN order
   // W Y Z X, SN3D) by default; Input Format FuMa reads them as FuMa (W X Y Z, W at -3 dB) and
   // Output Format FuMa writes FuMa, so the plugin also converts between the two.

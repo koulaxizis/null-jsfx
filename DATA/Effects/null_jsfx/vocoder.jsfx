@@ -21,7 +21,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // 16-band channel vocoder. The modulator (your voice) is the LEFT input; the carrier
   // is either the RIGHT input (route a synth there) or a built-in saw, pulse or noise
   // oscillator at Carrier Pitch. The voice's level in each band is measured and imposed
@@ -158,8 +158,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   src = slider1;
   inc = slider2 / srate;

@@ -19,7 +19,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Clips peaks at Ceiling. Input drives the signal into the clipper; Knee rounds the corner
   // (0 = hard clip; above it the part of the wave over Ceiling x (1 - Knee) bends into the
   // ceiling along a tanh curve, which never reaches it). Oversampling runs the clipper at 2, 4
@@ -176,8 +176,8 @@ out_pin:Right
   tr = osf > 4 ? chr.a3 : osf > 2 ? chr.a2 : osf > 1 ? chr.a1 : chr.a0;
 
 @block
-  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
-  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
+  // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample

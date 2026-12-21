@@ -12,7 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // One knob that brings a voice forward: a light compressor (threshold -24 dBFS, ratio up to
   // 3:1, 5 ms attack, 120 ms release, up to +3 dB make-up), a presence lift around 3.5 kHz (up to
   // +5 dB) that eases off by up to half while the compressor works hard (so loud words do not
@@ -50,8 +50,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   cl_a = slider1 / 100;
   cl_ratio = 1 + 2 * cl_a;

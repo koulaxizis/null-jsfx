@@ -28,7 +28,7 @@ out_pin:Ltr
 out_pin:Rtr
 
 @init
-  ext_noinit = 1;              // play and seek keep the LFE filter state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Decodes first-order Ambisonics (AmbiX: ACN order W Y Z X, SN3D) to speakers, on the bed pins
   // of NULL Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr; the pins a layout does not
   // use stay silent): Stereo (L R at 30 degrees), Quad (L R at 45, Ls Rs at 135), 5.1, 7.1 and
