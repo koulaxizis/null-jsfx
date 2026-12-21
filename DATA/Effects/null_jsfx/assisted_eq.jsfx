@@ -934,16 +934,13 @@ out_pin:Right
   update();
 
 @block
-  // a transport start (Play, Record, a render) or a seek while playing: REAPER resets the
-  // VST3/CLAP there, so the audio state starts again; what Learn found, files and saved state
-  // stay. Not at a loop wrap, where REAPER keeps the VST3/CLAP going by default: it ends the
-  // block before a wrap early, while a seek follows a whole block (Bible II.1)
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again; what Learn found, files and saved state stay. Not at a jump while
+  // playing: a JSFX cannot tell a seek from a loop wrap, where REAPER keeps the VST3/CLAP
+  // going by default (Bible II.1)
   null_pl = play_state == 1 || play_state == 5;
-  null_pl && (!null_plw || (abs(play_position - null_pp) > 0.1 && null_pn >= null_bn)) ? null_tr();
+  null_pl && !null_plw ? null_tr();
   null_plw = null_pl;
-  null_pp = play_position + samplesblock / srate;
-  null_pn = samplesblock;
-  null_bn = max(null_bn, samplesblock);
   // Learn turned on starts listening; turned off early, it finishes with what it heard
   // (0.5 s at least) or gives up. Checked per block, however the slider was set.
   // Learn Reference (since 4.3) does the same with the reference on pins 3/4; Learn cancels it.

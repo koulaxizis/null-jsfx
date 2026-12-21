@@ -128,8 +128,8 @@ static int sets_noinit(const char *path)
 }
 
 // mode 0: a fresh instance plays 1 s from 0. Mode 1: it plays 0.75 s first, stops (0.25 s of
-// silence with the transport stopped), then plays from 0 again. Mode 2: it plays 0.75 s in whole
-// blocks, then the position jumps back to 0 while playing (a seek). Only the second pass is kept.
+// silence with the transport stopped), then plays from 0 again. Only the second pass is kept.
+// A jump while playing is not reset (a seek looks like a loop wrap to a JSFX), so not tested.
 static bool render(const char *path, int set, int mode, Out &o)
 {
     ysfx_t *fx = open_fx(path);
@@ -146,8 +146,7 @@ static bool render(const char *path, int set, int mode, Out &o)
     if (mode > 0) {
         const uint64_t first = (uint64_t)(kSr * 0.75);
         for (uint64_t n = 0; n < first; n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng);
-        if (mode == 1)
-            for (uint64_t n = first; n < first + (uint64_t)(kSr * 0.25); n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng, false);
+        for (uint64_t n = first; n < first + (uint64_t)(kSr * 0.25); n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng, false);
     }
     rng.seed(7);
     const uint64_t total = (uint64_t)kSr;
@@ -161,7 +160,7 @@ int main(int argc, char **argv)
     double tol = 0;
     int failed = 0, count = 0;
     static const char *set_name[] = {"defaults", "max", "random"};
-    static const char *mode_name[] = {"", "Stop and Play from 0", "a seek back to 0 while playing"};
+    static const char *mode_name[] = {"", "Stop and Play from 0"};
     for (int a = 1; a < argc; ++a) {
         if (!strcmp(argv[a], "--tol") && a + 1 < argc) { tol = atof(argv[++a]); continue; }
         const char *path = argv[a];
@@ -184,7 +183,7 @@ int main(int argc, char **argv)
         for (int set = 0; set < 3 && (errors.empty() || errors.back().compare(0, 17, "does not compile:")); ++set) {
             Out fresh;
             if (!render(path, set, 0, fresh)) { errors.push_back("does not compile:\n" + g_log); break; }
-            for (int mode = 1; mode <= 2; ++mode) {
+            for (int mode = 1; mode <= 1; ++mode) {
                 Out again;
                 render(path, set, mode, again);
                 double maxd = 0;
