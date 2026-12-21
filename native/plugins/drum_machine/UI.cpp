@@ -233,7 +233,11 @@ protected:
         }
         dtext(591.0f, 71.0f, ALIGN_CENTER, 7.0f, 1.0f, theme::kMuted, 0.6f, "STEPS", true);
         const int songN = songSections(), songK = songSection();
-        if (songN > 0)
+        // a fill or an ending that plays (after 4.6)
+        const int fillMode = taps() ? int(std::lround(taps()->aux[nulldrum::kTracks + 1].load(std::memory_order_relaxed))) : 0;
+        if (fillMode > 0)
+            dtext(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kText, 0.9f, fillMode == 1 ? "FILL" : fillMode == 2 ? "ENDING" : "ENDED", true);
+        else if (songN > 0)
         {
             std::snprintf(buf, sizeof(buf), "SONG %d", songK + 1);
             dtext(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kMuted, 0.6f, buf, true);

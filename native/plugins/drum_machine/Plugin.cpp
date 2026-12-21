@@ -195,6 +195,7 @@ protected:
         for (int t = 0; t < nulldrum::kTracks; ++t)
             taps.aux[t].store(float(fDsp.hits[t]), std::memory_order_relaxed);
         taps.aux[nulldrum::kTracks].store(float(fDsp.songK), std::memory_order_relaxed);
+        taps.aux[nulldrum::kTracks + 1].store(float(fDsp.step >= 0 ? fDsp.fillMode : 0), std::memory_order_relaxed);
     }
 
 private:
