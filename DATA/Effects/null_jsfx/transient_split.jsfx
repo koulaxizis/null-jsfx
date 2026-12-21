@@ -19,7 +19,7 @@ out_pin:Tonal Left
 out_pin:Tonal Right
 
 @init
-  ext_noinit = 1;              // play and seek keep the detector, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Splits the signal into its transient part (the attack of each hit) and its tonal part
   // (the body and the tail), with no frequency bands: a weight w between 0 and 1 says how much
   // of each sample is transient, and the two parts are x * w and x * (1 - w), so they always

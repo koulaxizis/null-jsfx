@@ -20,7 +20,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Tremolo (../tremolo.jsfx) with its own interface: same audio code, plus @gfx.
   // Shape: every LFO starts at 0 rising and peaks a quarter cycle in, like the sine.
   // Square is a hard-clipped sine whose edges take about 2 ms (no clicks), the saws turn
@@ -259,8 +259,8 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   update();
 

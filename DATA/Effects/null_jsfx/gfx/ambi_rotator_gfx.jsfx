@@ -24,7 +24,7 @@ out_pin:Z
 out_pin:X
 
 @init
-  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Ambi Rotator (../ambi_rotator.jsfx) with its own interface: same audio code, plus @gfx.
   gfx_ext_retina = 1;
   // Turns, tilts and mirrors a first-order Ambisonics sound field. Pins 1-4 carry AmbiX (ACN order

@@ -22,7 +22,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // A wah pedal: a resonant band-pass (TPT state-variable filter, normalised to 0 dB at its
   // peak, then lifted by the resonance) swept by the pedal on an exponential curve.
   // Classic: 400 Hz to 2.2 kHz, high Q. Vocal: two formant peaks (300-800 Hz and 900 Hz-2.4 kHz)
@@ -67,8 +67,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   pedal = slider1 / 100;
   mode = floor(slider2 + 0.5);

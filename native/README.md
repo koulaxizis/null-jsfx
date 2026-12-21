@@ -297,6 +297,12 @@ A track FX and other hosts keep the project position. The ctest `vst3take_spectr
 carried that restart out later, at a random point of a render, and the cleared delay line of a
 latency plugin left a gap of digital silence as long as its latency (2047 samples in Spectral
 Edit). The ctest `reset_<name>` (`test/reset_test.cpp`) checks it for every plugin.
+`vst3-pitchbend.patch`: a VST3 host sends pitch bend as the parameter that `IMidiMapping` assigns
+to it, normalised 0..1. DPF turned it back into the 14-bit value as `normalized * 16384` clamped to
+16384, so full up (1.0, as REAPER sends it) gave an MSB of 128, which is no MIDI data byte, and Wind
+and Violin bent down by the whole range instead of up. The clamp is now 16383; the center 0.5 stays
+8192. The ctest `vst3bend_<name>` (`vst3_param_test --pitchbend`) checks it for every plugin with
+MIDI input.
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git

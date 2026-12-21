@@ -38,7 +38,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Step Filter (../step_filter.jsfx) with its own interface: same audio code, plus @gfx.
   // A filter whose cutoff follows a sequence of up to 16 steps. One step = Step Length at the
   // host tempo; while the transport plays the step is taken from beat_position, so the

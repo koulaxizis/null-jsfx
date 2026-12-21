@@ -25,7 +25,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Hit Layer (../hit_layer.jsfx) with its own interface: same audio code, plus @gfx.
   // A layer under every hit: a transient detector (a fast and a slow envelope of the mono sum;
   // a hit is the fast one rising 6 dB over the slow one above Threshold, then 30 ms before the
@@ -200,8 +200,8 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   update();
 
