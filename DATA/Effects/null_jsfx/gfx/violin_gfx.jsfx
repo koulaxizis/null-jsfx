@@ -2,7 +2,7 @@ desc:NULL Violin GFX
 author: Christos Koulaxizis
 tags: instrument violin fiddle bowed string solo physical model waveguide bow mono synth midi folk klezmer epirus gui
 //category: Instruments
-//NULL JSFX v4.5 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
