@@ -24,7 +24,7 @@ out_pin:Right
 options:maxmem=33554432
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // A multi-head tape echo. One tape loop per channel is written by the record head and read
   // by three playback heads at 1x, 2x and 3x the Repeat Time (or the synced note). The heads
   // the Heads selector picks are summed into ONE feedback loop: worn-tape band limit (12 dB/oct
@@ -174,8 +174,8 @@ options:maxmem=33554432
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   // heads (bits 1, 2, 4) and the spring (bit 8) of the 12 modes
   hm = slider3 < 0.5 ? 1 : slider3 < 1.5 ? 2 : slider3 < 2.5 ? 4 : slider3 < 3.5 ? 3 : slider3 < 4.5 ? 5 :

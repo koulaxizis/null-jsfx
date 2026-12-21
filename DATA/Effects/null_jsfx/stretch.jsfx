@@ -12,7 +12,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Granular "stretch" texture. Negative values drop the pitch (up to one octave) and
   // smear the sound with long overlapping grains, for a slowed-down, tape-stretched
   // feel; positive values raise the pitch with shorter, tighter grains. 0 is untouched.
@@ -44,8 +44,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   v = slider1 / 100;
   ratio = 2 ^ v;

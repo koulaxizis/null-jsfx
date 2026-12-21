@@ -358,11 +358,16 @@ public:
         std::copy(ev, ev + fNumEv, fEv);
         fEvIdx = 0;
         fPlaying = playing;
-        // the transport starting again plays the World Groove after an ending
+        // the transport starting again plays the World Groove after an ending, and the noise and
+        // the variations start from their seeds, so every Play and render from a point sounds the
+        // same (the noise runs while stopped too)
         if (playing && !fPlWas)
         {
             wMd = 0;
             wC = -1000000;
+            fSeed = 22222;
+            fVx = 54321;
+            fHx = 12345;
         }
         fPlWas = playing;
         fInc = tempo / (60 * fSr);

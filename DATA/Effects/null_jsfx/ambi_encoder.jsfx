@@ -19,7 +19,7 @@ out_pin:Z
 out_pin:X
 
 @init
-  ext_noinit = 1;              // play and seek keep the glide state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Encodes a mono or stereo track into first-order Ambisonics, AmbiX: ACN channel order
   // (W Y Z X on pins 1-4) and SN3D normalisation, as YouTube 360, IEM and SPARTA read it. A
   // source at azimuth a and elevation e (the suite's convention: azimuth negative to the left,

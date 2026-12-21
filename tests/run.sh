@@ -38,8 +38,20 @@
 #                           change while loaded, as REAPER does it under ext_noinit (@init does not
 #                           run again, only srate moves): 44.1 -> 48 kHz sounds like a fresh 48 kHz
 #                           instance (0), defaults, all at maximum and a random slider set
+#  15. tests/transport_reset_test - (2026-12-21) every JSFX given (plain and GFX, not instruments
+#                           and MIDI effects): after Stop and Play from 0 it
+#                           sounds like a fresh instance (0), as REAPER resets the VST3/CLAP there
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
+#        tests/run.sh --part <part> [plugin.jsfx ...]
+#                                         only one part of the checks above, so CI can run the parts as
+#                                         parallel jobs (test.yml job test); together they are the whole run:
+#                                           render  - 1, 2 and 4 (lint, renders, GFX library)
+#                                           suites  - 3, 5 and 7 to 12 (chains, Assisted, the state and
+#                                                     file tests of single plugins)
+#                                           display - 6, 13 and 14 (presets, GFX display memory, sample
+#                                                     rate change)
+#                                         a new check goes into one of the parts (want below)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(dirname "$here")"
@@ -153,70 +165,92 @@ if [ ! -x "$build/srate_change_test" ] || [ "$here/srate_change_test.cpp" -nt "$
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/srate_change_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/srate_change_test"
 fi
 
+if [ ! -x "$build/transport_reset_test" ] || [ "$here/transport_reset_test.cpp" -nt "$build/transport_reset_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/transport_reset_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/transport_reset_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/transport_reset_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
+
+part=all
+if [ "${1:-}" = --part ]; then
+  part="${2:-}"
+  case "$part" in render|suites|display) ;; *) echo "run.sh: --part needs render, suites or display" >&2; exit 2 ;; esac
+  shift 2
+fi
+# true when this run includes the given part (all of them without --part)
+want() { [ "$part" = all ] || [ "$part" = "$1" ]; }
 
 chains=0
 if [ $# -eq 0 ]; then set -- "$root"/DATA/Effects/null_jsfx/*.jsfx "$root"/DATA/Effects/null_jsfx/gfx/*.jsfx; chains=1; fi
 status=0
-python3 "$here/lint.py" "$@" || status=1
-"$build/jsfx_test" "$@" || status=1
-if [ $chains -eq 1 ]; then
+if want render; then
+  python3 "$here/lint.py" "$@" || status=1
+  "$build/jsfx_test" "$@" || status=1
+  if [ $chains -eq 1 ]; then
+    "$build/jsfx_test" "$here/gfx_hist_test.jsfx" || status=1
+  fi
+fi
+if want suites && [ $chains -eq 1 ]; then
   "$build/chain_test" "$root/DATA/Effects" "$root"/DATA/FXChains/*/*.RfxChain || status=1
-  "$build/jsfx_test" "$here/gfx_hist_test.jsfx" || status=1
   "$build/assisted_test" "$root/DATA/Effects/null_jsfx" || status=1
   "$build/assisted_corpus_test" "$root/DATA/Effects/null_jsfx" ${NULL_ASSISTED_CORPUS:+"$NULL_ASSISTED_CORPUS"} 2>/dev/null | grep -v '^     ' || status=1
 fi
-nf=$chains
-for f in "$@"; do case "$f" in */noise_reduction.jsfx|*/noise_reduction_gfx.jsfx) nf=1 ;; esac; done
-if [ $nf -eq 1 ]; then
-  python3 "$here/make_noise_wavs.py" "$build/noise" >/dev/null
-  "$build/noise_file_test" "$root/DATA/Effects/null_jsfx" "$build/noise" || status=1
-fi
-rt=$chains
-for f in "$@"; do case "$f" in */room_tone.jsfx|*/room_tone_gfx.jsfx) rt=1 ;; esac; done
-if [ $rt -eq 1 ]; then
-  "$build/room_tone_state_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
-fi
-sp=$chains
-for f in "$@"; do case "$f" in */sampler.jsfx|*/sampler_gfx.jsfx) sp=1 ;; esac; done
-if [ $sp -eq 1 ]; then
-  rm -rf "$build/sampler_path"
-  "$build/sampler_path_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_path" 2>/dev/null | grep -v '^ok ' || status=1
-fi
-mc=$chains
-for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done
-if [ $mc -eq 1 ]; then
-  "$build/monitor_correction_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
-fi
-ff=$chains
-for f in "$@"; do case "$f" in */feedback_finder.jsfx|*/feedback_finder_gfx.jsfx) ff=1 ;; esac; done
-if [ $ff -eq 1 ]; then
-  "$build/feedback_finder_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
-fi
-rf=$chains
-for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done
-if [ $rf -eq 1 ]; then
-  "$build/riff_edit_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+# the tests of single plugins (7 to 12): with no plugins given, or with their plugin
+if want suites; then
+  nf=$chains
+  for f in "$@"; do case "$f" in */noise_reduction.jsfx|*/noise_reduction_gfx.jsfx) nf=1 ;; esac; done
+  if [ $nf -eq 1 ]; then
+    python3 "$here/make_noise_wavs.py" "$build/noise" >/dev/null
+    "$build/noise_file_test" "$root/DATA/Effects/null_jsfx" "$build/noise" || status=1
+  fi
+  rt=$chains
+  for f in "$@"; do case "$f" in */room_tone.jsfx|*/room_tone_gfx.jsfx) rt=1 ;; esac; done
+  if [ $rt -eq 1 ]; then
+    "$build/room_tone_state_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+  fi
+  sp=$chains
+  for f in "$@"; do case "$f" in */sampler.jsfx|*/sampler_gfx.jsfx) sp=1 ;; esac; done
+  if [ $sp -eq 1 ]; then
+    rm -rf "$build/sampler_path"
+    "$build/sampler_path_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_path" 2>/dev/null | grep -v '^ok ' || status=1
+  fi
+  mc=$chains
+  for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done
+  if [ $mc -eq 1 ]; then
+    "$build/monitor_correction_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
+  fi
+  ff=$chains
+  for f in "$@"; do case "$f" in */feedback_finder.jsfx|*/feedback_finder_gfx.jsfx) ff=1 ;; esac; done
+  if [ $ff -eq 1 ]; then
+    "$build/feedback_finder_test" "$root/DATA/Effects/null_jsfx" | grep -v '^     ' || status=1
+  fi
+  rf=$chains
+  for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done
+  if [ $rf -eq 1 ]; then
+    "$build/riff_edit_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+  fi
 fi
 # the GFX JSFX given with their display code running (the window open), twelve per process; not
 # again in a run at other sample rates (it runs at 48 kHz)
 gfx=()
 for f in "$@"; do case "$f" in */gfx/*_gfx.jsfx) gfx+=("$f") ;; esac; done
-if [ ${#gfx[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ]; then
+if [ ${#gfx[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ] && want display; then
   printf '%s\n' "${gfx[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/gfx_memory_test" --shared "$here/gfx_shared.txt" | grep -v '^ok ' || status=1
 fi
 # the presets of the plain JSFX given (the GFX versions carry the same ones), ten plugins per process;
 # not again in a run at other sample rates (NULL_TEST_RATES), which tests the same presets at 48 kHz
 plain=()
 for f in "$@"; do case "$f" in */gfx/*|*/tests/*) ;; *.jsfx) plain+=("$f") ;; esac; done
-if [ ${#plain[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ]; then
+if [ ${#plain[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ] && want display; then
   printf '%s\n' "${plain[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 10 "$build/preset_test" "$here/preset_levels.txt" || status=1
 fi
 # a sample rate change while loaded (REAPER under ext_noinit), plain and GFX, twelve per process; not
 # again in a run at other sample rates (it moves 44.1 kHz to 48 kHz)
 rated=()
 for f in "$@"; do case "$f" in */tests/*) ;; *.jsfx) rated+=("$f") ;; esac; done
-if [ ${#rated[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ]; then
+if [ ${#rated[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ] && want display; then
   printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/srate_change_test" | grep -v '^ok ' || status=1
+  # Stop and Play start like a fresh instance (REAPER resets the VST3/CLAP there)
+  printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/transport_reset_test" | grep -v '^ok ' || status=1
 fi
 exit $status

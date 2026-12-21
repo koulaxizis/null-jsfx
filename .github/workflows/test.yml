@@ -20,8 +20,16 @@ permissions:
 
 jobs:
   test:
+    # tests/run.sh in three parallel parts (--part, see its header); together they are the whole
+    # run. In one job it took 20-24 of the job's 30 minutes and hit the timeout on 2026-12-21; each
+    # part now takes well under half of it, and a part that grows too long is split again here
+    name: test (${{ matrix.part }})
     timeout-minutes: 30
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [render, suites, display]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -37,7 +45,28 @@ jobs:
           path: .sounds
           key: sounds-${{ hashFiles('sounds.lock') }}
       - run: tools/fetch_sounds.sh
-      - run: tests/run.sh
+      - run: tests/run.sh --part "$PART"
+        env:
+          PART: ${{ matrix.part }}
+
+  checks:
+    # the odd sample rates and every check that is not tests/run.sh, beside the parts of job test
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/.build/ysfx
+          key: ysfx-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
+      - run: sudo apt-get install -y nasm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .sounds
+          key: sounds-${{ hashFiles('sounds.lock') }}
+      - run: tools/fetch_sounds.sh
       # odd and very low sample rates (8 kHz phone audio, 22.05 kHz, and two odd rates of
       # clap-validator): every filter must stay below Nyquist; the plain JSFX share their audio
       # code with the GFX versions, so they are enough here
