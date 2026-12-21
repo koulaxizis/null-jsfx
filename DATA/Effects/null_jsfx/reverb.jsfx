@@ -26,7 +26,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Ducking dips the wet signal while the dry input is loud (10 ms attack, 250 ms release),
   // so the tail fills the gaps. Gate Threshold above -80 dB gates the wet signal for the
   // classic gated reverb: it stays open while the input's peak (20 ms release) is above the
@@ -153,8 +153,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   room = 0.25 + 0.75 * (slider1 / 100);
   k = room * sc;

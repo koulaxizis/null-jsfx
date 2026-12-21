@@ -18,7 +18,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep the sweep and the noise going, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Test tones at a known level, for calibrating speakers and checking the wiring:
   //   - Sine at Frequency; Level is its peak (a full-scale sine is 0 dBFS)
   //   - Sweep: a logarithmic sweep from 20 Hz to 20 kHz over Sweep Time, then again; Level peak

@@ -30,7 +30,7 @@ out_pin:Ltr
 out_pin:Rtr
 
 @init
-  ext_noinit = 1;              // play and seek keep the LFE filter state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Ambi Decoder (../ambi_decoder.jsfx) with its own interface: same audio code, plus @gfx.
   gfx_ext_retina = 1;
   // Decodes first-order Ambisonics (AmbiX: ACN order W Y Z X, SN3D) to speakers, on the bed pins

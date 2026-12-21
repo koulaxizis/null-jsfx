@@ -340,6 +340,9 @@ out_pin:Perc Right
   // General MIDI drum notes to voices
   function note_on(n, v)
   (
+    // A1 and A#1 ask for a fill and an ending (after 4.6)
+    n == 33 ? f_req = 1 :
+    n == 34 ? e_req = 1 :
     n == 35 || n == 36 ? trig(0, v) :
     n == 38 || n == 40 ? trig(1, v) :
     n == 39 ? trig(2, v) :
@@ -360,7 +363,7 @@ out_pin:Perc Right
   );
 
   // one sequencer step on every track: its value in the track's own length
-  function play_step(s) local(t, len, i, v, vel, b, po)
+  function play_step(s) local(t, len, i, v, vel, b, po, c, j)
   (
     // Song: the section of this bar and its pattern
     song_n > 0 ? (
@@ -372,6 +375,23 @@ out_pin:Perc Right
     );
     // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
     po = pb >= FACT ? OVF + (pb - FACT) / 170 * 160 : 0;
+    // fills and endings (after 4.6): the cycle is a bar in the song, else the pattern's longest
+    // track; its last beat (4 steps, half of a cycle under 8) is the fill zone. At a new cycle the
+    // mode goes on from an ending (2: ending, 3: last stroke, 4: nothing until the transport
+    // starts again), else back to the pattern (0); a fill (1) or an ending asked for plays in this
+    // cycle while the zone is still ahead, else in the next one
+    w_l = 16;
+    song_n == 0 ? (
+      w_l = 1;
+      t = 0;
+      loop(NT, len = max(1, pb[160 + t]); pb < FACT ? len = min(16, len); w_l = max(w_l, len); t += 1;);
+    );
+    w_z = w_l >= 8 ? 4 : floor(w_l / 2);
+    c = floor(s / w_l);
+    j = s - c * w_l - (w_l - w_z);
+    c != w_c ? ( w_c = c; w_md = w_md >= 2 ? min(4, w_md + 1) : 0; );
+    w_md < 2 && e_req && j <= 0 ? ( w_md = 2; e_req = 0; );
+    w_md == 0 && f_req && j <= 0 ? ( w_md = 1; f_req = 0; );
     t = 0;
     loop(NT,
       len = max(1, pb[160 + t]);
@@ -390,6 +410,16 @@ out_pin:Perc Right
         pr_x = pm(pr_x);
         v = pr_x / 2147483647 < 0.5 * prob ? 1 : 0;
       );
+      // in the zone, a fill keeps the kick and runs snare, snare, high tom, low tom (accent); an
+      // ending rolls the snare up to an accent with the low tom; then the last stroke on the one
+      // (kick and cymbal, accents) and silence
+      w_md == 1 && j >= 0 ? (
+        v = t == 0 ? v : t == 1 ? (j < w_z - 2 ? 1 : 0) : t == 7 ? (j == w_z - 2 ? 1 : 0) : t == 6 ? (j == w_z - 1 ? 2 : 0) : 0;
+      ) : w_md == 2 && j >= 0 ? (
+        v = t == 1 ? (j < w_z - 1 ? 4 : 2) : t == 6 ? (j == w_z - 1 ? 2 : 0) : 0;
+      ) : w_md == 3 ? (
+        v = s - c * w_l == 0 && (t == 0 || t == 9) ? 2 : 0;
+      ) : w_md == 4 ? v = 0;
       v > 0 ? (
         vel = v == 2 ? 1 : 1 - 0.5 * acc;
         v == 3 ? ( trig(t, vel * 0.5); PEND[t] = flam_n; PVEL[t] = vel; ) :
@@ -455,6 +485,12 @@ out_pin:Perc Right
     // block): Greek (chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, tik 5/8 and more),
     // Turkish, Arab, Balkan (aksak 9/8, rachenitsa 7/8, kopanitsa 11/16) and Latin and European
     // dances; a 9/8 track is 18 sixteenths long. The rhythm reference is tools/RHYTHMS.md.
+    // Fills and endings (after 4.6, beta): A1 (MIDI 33) asks for a fill, A#1 (34) for an ending, in
+    // any pattern or song. The fill takes the last beat of the cycle (a bar in the song, else the
+    // pattern's longest track): the kick stays, the rest gives way to snare, snare, high tom and an
+    // accented low tom. The ending rolls the snare into an accent with the low tom, plays a last
+    // stroke on the next one (kick and cymbal) and then nothing until the transport starts again.
+    // Without A1 or A#1 it plays as before.
     //
     // Memory: 0..169 the User pattern (10 tracks x 16 steps, then 10 lengths), 10000.. the
     // factory patterns (170 each), 4000.. the MIDI notes of the block, 5000.. per-voice values,
@@ -972,7 +1008,7 @@ out_pin:Perc Right
   // the sequencer runs while the host plays; the pattern is the User one (memory 0) or a factory
   // one, or in the song the section's (play_step picks it)
   seq_on = (play_state & 1) && (pat > 0 || song_n > 0);
-  !seq_on ? ( last_s = -1000; song_k = 0; );
+  !seq_on ? ( last_s = -1000; song_k = 0; w_md = 0; w_c = -1000000; f_req = 0; e_req = 0; );
   pb = gen_on && pat > 0 ? GEN : pat <= 1 ? 0 : FACT + (pat - 2) * 170;
   b_inc = tempo / (60 * srate);
   b_0 = qn_pos;

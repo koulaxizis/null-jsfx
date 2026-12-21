@@ -19,7 +19,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Spectral Blur (../spectral_blur.jsfx) with its own interface: same audio code, plus @gfx.
   // Blurs the sound in the frequency domain (2048-point FFT, Hann windows, 4x overlap). Each
   // bin's magnitude is smoothed over time (Smear: up to 150 ms on the way up, 3 s on the way
@@ -226,8 +226,8 @@ out_pin:Right
   update();
 
 @block
-  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
-  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
+  // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample

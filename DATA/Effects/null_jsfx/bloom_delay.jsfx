@@ -20,7 +20,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // A delay whose repeats bloom into a reverb: in the loop, after the delay line, a low-pass
   // (Damping), a 30 Hz high-pass and four allpass diffusers (different lengths per side) that
   // Bloom blends in, so each repeat comes back softer and more smeared than the last. The
@@ -84,8 +84,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   bd_sync = slider2;
   bd_note = bd_beats(slider2);

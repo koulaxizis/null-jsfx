@@ -14,7 +14,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // NULL Doubler (../doubler.jsfx) with its own interface: same audio code, plus @gfx.
   // Automatic double tracking: two copies of the input, each delayed 12-30 ms with a
   // slow, slightly different pitch drift (a few cents), are placed left and right
@@ -151,8 +151,8 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   update();
 

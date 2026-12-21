@@ -14,7 +14,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // Finds samples that jump far away from the recent signal (clicks, pops, digital
   // spikes), marks Window samples from there as damaged, and redraws them as a straight
   // line between the good samples on either side. The output is delayed by
@@ -89,8 +89,8 @@ out_pin:Right
   ratio = crackle ? 3 + slider1 / 100 * 17 : 4 + slider1 / 100 * 26;
 
 @block
-  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
-  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
+  // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample

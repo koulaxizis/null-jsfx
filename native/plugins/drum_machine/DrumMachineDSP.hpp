@@ -162,6 +162,9 @@ public:
         std::fill(grH, grH + kNumOutputs, 0.0);
         prX = 0;
         songK = 0;
+        fillMode = 0;
+        fCyc = -1000000;
+        fReqF = fReqE = false;
     }
 
     // @slider, from the 64 slider values in order
@@ -312,6 +315,9 @@ public:
         {
             fLastS = -1000;
             songK = 0;
+            fillMode = 0;
+            fCyc = -1000000;
+            fReqF = fReqE = false;
         }
         fPb = fGenOn && fPat > 0 ? fGen : fPat <= 1 ? fUser : fFactory[int(fPat) - 2];
         fInc = tempo / (60 * fSr);
@@ -343,7 +349,10 @@ public:
     // General MIDI drum notes to voices
     void noteOn(int n, double v)
     {
-        if (n == 35 || n == 36) trig(0, v);
+        // A1 and A#1 ask for a fill and an ending (after 4.6)
+        if (n == 33) fReqF = true;
+        else if (n == 34) fReqE = true;
+        else if (n == 35 || n == 36) trig(0, v);
         else if (n == 38 || n == 40) trig(1, v);
         else if (n == 39) trig(2, v);
         else if (n == 37) trig(3, v);
@@ -566,6 +575,7 @@ public:
     // song's section that plays
     double step = -1;
     int songK = 0;
+    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence (after 4.6)
     uint32_t hits[kTracks] = {};
 
 private:
@@ -608,6 +618,31 @@ private:
         // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
         const bool fact = fPb != fUser && fPb != fGen;
         const double* po = fact ? fPb + kPatternSize : nullptr;
+        // fills and endings (after 4.6): the cycle is a bar in the song, else the pattern's
+        // longest track; its last beat (4 steps, half of a cycle under 8) is the fill zone (w_l,
+        // w_z, w_md, w_c in the JSFX)
+        double cl = 16;
+        if (fSongN == 0)
+        {
+            cl = 1;
+            for (int t = 0; t < kTracks; ++t)
+            {
+                double len = std::max(1.0, fPb[kTracks * kSteps + t]);
+                if (!fact)
+                    len = std::min(16.0, len);
+                cl = std::max(cl, len);
+            }
+        }
+        const double z = cl >= 8 ? 4 : std::floor(cl / 2);
+        const double c = std::floor(s / cl);
+        const double j = s - c * cl - (cl - z);
+        if (c != fCyc)
+        {
+            fCyc = c;
+            fillMode = fillMode >= 2 ? std::min(4, fillMode + 1) : 0;
+        }
+        if (fillMode < 2 && fReqE && j <= 0) { fillMode = 2; fReqE = false; }
+        if (fillMode == 0 && fReqF && j <= 0) { fillMode = 1; fReqF = false; }
         for (int t = 0; t < kTracks; ++t)
         {
             double len = std::max(1.0, fPb[kTracks * kSteps + t]);
@@ -640,6 +675,15 @@ private:
                 prX = pm(prX);
                 v = prX / 2147483647 < 0.5 * fProb ? 1 : 0;
             }
+            // the fill zone, the ending, the last stroke on the one, then silence
+            if (fillMode == 1 && j >= 0)
+                v = t == 0 ? v : t == 1 ? (j < z - 2 ? 1 : 0) : t == 7 ? (j == z - 2 ? 1 : 0) : t == 6 ? (j == z - 1 ? 2 : 0) : 0;
+            else if (fillMode == 2 && j >= 0)
+                v = t == 1 ? (j < z - 1 ? 4 : 2) : t == 6 ? (j == z - 1 ? 2 : 0) : 0;
+            else if (fillMode == 3)
+                v = s - c * cl == 0 && (t == 0 || t == 9) ? 2 : 0;
+            else if (fillMode == 4)
+                v = 0;
             if (v > 0)
             {
                 const double vel = v == 2 ? 1 : 1 - 0.5 * fAcc;
@@ -674,6 +718,8 @@ private:
     const double* fPb = fUser;
     double fInc = 0, fB0 = 0, fFlamN = 1, fRollN = 1, fLastS = -1000;
     double fPend[kTracks] = {}, fPVel[kTracks] = {};
+    double fCyc = -1000000; // the cycle of the last step (fills and endings)
+    bool fReqF = false, fReqE = false;
     double fSeed = 22222;
     double grPh = 0, grHl = 0, grHr = 0;
     double fGo[kNumOutputs] = {}, grH[kNumOutputs] = {};

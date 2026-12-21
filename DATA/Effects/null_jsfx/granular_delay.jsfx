@@ -20,7 +20,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // A delay that plays back in small grains. Density grains per second are started;
   // each one reads a short window (Grain Size) from Delay Time ago, randomly moved by
   // Spray, at the chosen Pitch, sometimes backwards (Reverse), panned randomly by
@@ -60,8 +60,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   dtime = slider1 * srate / 1000;
   glen = max(32, floor(slider2 * srate / 1000));

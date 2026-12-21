@@ -17,7 +17,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
   // A large, smooth reverb (4-line feedback delay network with a Hadamard mixing
   // matrix) whose tail is fed through a pitch shifter and back into the network. Each
   // round trip the tail climbs another interval, building the bright, organ-like
@@ -56,8 +56,8 @@ out_pin:Right
   null_init();
 
 @slider
-  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
-  // runs again first, as at load (Bible II.1)
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   sz = 0.4 + slider1 / 100 * 0.6;
   // mutually prime-ish line lengths (ms)
