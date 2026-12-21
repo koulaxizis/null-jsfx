@@ -87,6 +87,8 @@ endif()
 #                     the tempo), never steady_time; VST3 always project_time_in_samples; before 0 it is 0
 #   vst3-idle-params.patch  VST3 setParamNormalized reaches the plugin without a process() call
 #                     (REAPER with its audio engine stopped), as DPF's separate controller already did
+#   vst3-pitchbend.patch  VST3 pitch bend from the host's MIDI controller parameter: full up (1.0) is
+#                     16383, not 16384 (an MSB of 128, which plugins got as full down)
 #   vst3-reaper-take.patch  in REAPER, a take FX's frame is the take's time (project position - item
 #                     position + start offset / playrate, through IReaperHostApplication), as REAPER gives
 #                     a JSFX (play_position) and a CLAP; REAPER gives a VST3 the project position

@@ -6,7 +6,8 @@
 # against DATA/Effects/null_jsfx/gfx/<name>_gfx.jsfx, state_<name> checks its state round trip
 # (state_test.cpp, needs no ysfx), reset_<name> that reset() clears it at once (reset_test.cpp, needs
 # no ysfx), vst3params_<name> its parameters set while the host calls no process()
-# (vst3_param_test.cpp, needs no ysfx). A plugin that follows the host's beat position
+# (vst3_param_test.cpp, needs no ysfx), vst3bend_<name> its pitch bend at full up and elsewhere
+# (vst3_param_test.cpp --pitchbend, 2026-12-21). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
 # (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
 # vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). vst3take_spectral_edit
@@ -141,6 +142,11 @@ foreach(_p ${NULL_BUILT_PLUGINS})
       set(_vst3 "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.vst3/Contents/${_vst3_arch}-linux/null_jsfx_${_p}.so")
     endif()
     add_test(NAME vst3params_${_p} COMMAND vst3_param_test "${_vst3}")
+    # the pitch bend a host hands over as a normalised parameter reaches the plugin as the right
+    # 14-bit value, full up (1.0) included (2026-12-21, DPF patch vst3-pitchbend.patch); a plugin
+    # without MIDI input skips it
+    add_test(NAME vst3bend_${_p} COMMAND vst3_param_test "${_vst3}" --pitchbend)
+    set_tests_properties(vst3bend_${_p} PROPERTIES SKIP_RETURN_CODE 77)
     # a REAPER take FX gets the take's time as its position, as the JSFX and the CLAP do
     # (2026-12-20, DPF patch vst3-reaper-take.patch); Spectral Edit with one edit, so it is audible
     if(_p STREQUAL "spectral_edit")
