@@ -1,12 +1,12 @@
-// Transport reset test (2026-12-21): a JSFX must start a Play and a render the way its VST3/CLAP
-// does in REAPER. REAPER 7.86 resets the VST3/CLAP at every Play, Record and render (and at a seek
-// while playing, but not at a loop wrap by default), and runs @init there for a JSFX without
+// Transport reset test (2026-12-21): a JSFX must start a Play, a render and a seek the way its
+// VST3/CLAP does in REAPER. REAPER 7.86 resets the VST3/CLAP at every Play, Record, render and
+// seek while playing (not at a loop wrap by default), and runs @init there for a JSFX without
 // `ext_noinit` (measured on a portable REAPER, Bible II.1); a JSFX with `ext_noinit = 1` must
-// clear its audio state (lines, tails, filters, envelopes, noise) itself when the transport
-// starts, keeping what it learnt, loaded or saved (`null_tr`, Bible II.1). For every JSFX given,
-// with the defaults, every slider at its maximum and a random set: 1 s played from 0 after 0.75 s
-// of playing and a Stop must sound and send MIDI exactly (default --tol 0) like 1 s played from 0
-// by a fresh instance. The signal is the srate_change_test's (stereo, a sidechain pulse, a note every
+// clear its audio state (lines, tails, filters, envelopes, noise) itself there, keeping what it
+// learnt, loaded or saved (`null_tr`, Bible II.1). For every JSFX given, with the defaults, every
+// slider at its maximum and a random set: 1 s played from 0 after 0.75 s of playing and a Stop,
+// and after a seek back to 0, must sound and send MIDI exactly (default --tol 0) like 1 s played
+// from 0 by a fresh instance. The signal is the srate_change_test's (stereo, a sidechain pulse, a note every
 // 1/8 s on channel 1). Instruments and MIDI effects are left out (Bible B43).
 // Usage: transport_reset_test [--tol x] <plugin.jsfx> ...
 // Exit code is the number of plugins that failed.
@@ -128,7 +128,8 @@ static int sets_noinit(const char *path)
 }
 
 // mode 0: a fresh instance plays 1 s from 0. Mode 1: it plays 0.75 s first, stops (0.25 s of
-// silence with the transport stopped), then plays from 0 again. Only the second pass is kept.
+// silence with the transport stopped), then plays from 0 again. Mode 2: it plays 0.75 s in whole
+// blocks, then the position jumps back to 0 while playing (a seek). Only the second pass is kept.
 static bool render(const char *path, int set, int mode, Out &o)
 {
     ysfx_t *fx = open_fx(path);
@@ -145,7 +146,8 @@ static bool render(const char *path, int set, int mode, Out &o)
     if (mode > 0) {
         const uint64_t first = (uint64_t)(kSr * 0.75);
         for (uint64_t n = 0; n < first; n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng);
-        for (uint64_t n = first; n < first + (uint64_t)(kSr * 0.25); n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng, false);
+        if (mode == 1)
+            for (uint64_t n = first; n < first + (uint64_t)(kSr * 0.25); n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng, false);
     }
     rng.seed(7);
     const uint64_t total = (uint64_t)kSr;
@@ -159,7 +161,7 @@ int main(int argc, char **argv)
     double tol = 0;
     int failed = 0, count = 0;
     static const char *set_name[] = {"defaults", "max", "random"};
-    static const char *mode_name[] = {"", "Stop and Play from 0"};
+    static const char *mode_name[] = {"", "Stop and Play from 0", "a seek back to 0 while playing"};
     for (int a = 1; a < argc; ++a) {
         if (!strcmp(argv[a], "--tol") && a + 1 < argc) { tol = atof(argv[++a]); continue; }
         const char *path = argv[a];
@@ -182,7 +184,7 @@ int main(int argc, char **argv)
         for (int set = 0; set < 3 && (errors.empty() || errors.back().compare(0, 17, "does not compile:")); ++set) {
             Out fresh;
             if (!render(path, set, 0, fresh)) { errors.push_back("does not compile:\n" + g_log); break; }
-            for (int mode = 1; mode <= 1; ++mode) {
+            for (int mode = 1; mode <= 2; ++mode) {
                 Out again;
                 render(path, set, mode, again);
                 double maxd = 0;

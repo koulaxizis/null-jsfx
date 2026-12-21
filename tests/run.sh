@@ -39,8 +39,8 @@
 #                           run again, only srate moves): 44.1 -> 48 kHz sounds like a fresh 48 kHz
 #                           instance (0), defaults, all at maximum and a random slider set
 #  15. tests/transport_reset_test - (2026-12-21) every JSFX given (plain and GFX, not instruments
-#                           and MIDI effects): after Stop and Play from 0 it sounds like a fresh
-#                           instance (0), as REAPER resets the VST3/CLAP at Play and render
+#                           and MIDI effects): after Stop and Play from 0, and a seek back to 0, it
+#                           sounds like a fresh instance (0), as REAPER resets the VST3/CLAP there
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 #        tests/run.sh --part <part> [plugin.jsfx ...]
@@ -250,7 +250,7 @@ rated=()
 for f in "$@"; do case "$f" in */tests/*) ;; *.jsfx) rated+=("$f") ;; esac; done
 if [ ${#rated[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ] && want display; then
   printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/srate_change_test" | grep -v '^ok ' || status=1
-  # Stop and Play starts like a fresh instance (REAPER resets the VST3/CLAP there)
+  # Stop and Play, and a seek, start like a fresh instance (REAPER resets the VST3/CLAP there)
   printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/transport_reset_test" | grep -v '^ok ' || status=1
 fi
 exit $status
