@@ -28,24 +28,9 @@ out_pin:Right
   // Mod sweeps the delay time with a slow LFO (0.35 Hz, up to 4 ms, the sides a quarter turn
   // apart); Sync locks the time to the project tempo (120 bpm when the host gives none) and
   // the time glides (80 ms) to a new value. Width narrows the wet signal towards mono.
-  bd_n = ceil(srate * 4) + 8;  // 4 s per channel: a 1/1 note at 60 bpm
-  bd_bl = 0;
-  bd_br = bd_n;
-  bd_wp = 0;
-  bd_dt = -1;                  // the delay time in samples; -1 until the first sample sets it
-  bd_glide = 1 - exp(-1 / (0.08 * srate));
-  bd_hpc = 1 - exp(-2 * $pi * 30 / srate);
-  bd_g = 0.6;
-  bd_lfo = 0;
-  bd_lpl = bd_lpr = bd_hpl = bd_hpr = 0;
-  bd_ol = bd_or = 0;
 
-  // allpass k (0 to 7, left 0-3, right 4-7) at base b with n samples
-  bd_m = 2 * bd_n;
   function bd_ap_init(ms) ( this.b = bd_m; this.n = max(1, floor(ms * 0.001 * srate + 0.5)); this.p = 0; bd_m += this.n; );
-  a0.bd_ap_init(4.77); a1.bd_ap_init(3.59); a2.bd_ap_init(12.73); a3.bd_ap_init(9.30);
-  a4.bd_ap_init(5.21); a5.bd_ap_init(3.97); a6.bd_ap_init(11.83); a7.bd_ap_init(8.71);
-  memset(0, 0, bd_m); freembuf(bd_m);
+
   function bd_ap(x) local(z, w)
   (
     z = this.b[this.p];
@@ -55,7 +40,9 @@ out_pin:Right
     this.p >= this.n ? this.p = 0;
     z + bd_g * w;
   );
+
   function bd_sat(x) local(e) ( e = exp(2 * max(-20, min(20, x))); (e - 1) / (e + 1); );
+
   // the value d samples behind the write position in the line at b, interpolated
   function bd_read(b, d) local(rp, i0, i1, fr)
   (
@@ -68,10 +55,38 @@ out_pin:Right
     i1 >= bd_n ? i1 = 0;
     b[i0] + (b[i1] - b[i0]) * fr;
   );
+
   // the note length (beats) of Sync 1 to 7
   function bd_beats(v) ( v == 1 ? 0.25 : v == 2 ? 0.5 : v == 3 ? 0.75 : v == 4 ? 1 : v == 5 ? 1.5 : v == 6 ? 2 : 4; );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    bd_n = ceil(srate * 4) + 8;  // 4 s per channel: a 1/1 note at 60 bpm
+    bd_bl = 0;
+    bd_br = bd_n;
+    bd_wp = 0;
+    bd_dt = -1;                  // the delay time in samples; -1 until the first sample sets it
+    bd_glide = 1 - exp(-1 / (0.08 * srate));
+    bd_hpc = 1 - exp(-2 * $pi * 30 / srate);
+    bd_g = 0.6;
+    bd_lfo = 0;
+    bd_lpl = bd_lpr = bd_hpl = bd_hpr = 0;
+    bd_ol = bd_or = 0;
+
+    // allpass k (0 to 7, left 0-3, right 4-7) at base b with n samples
+    bd_m = 2 * bd_n;
+    a0.bd_ap_init(4.77); a1.bd_ap_init(3.59); a2.bd_ap_init(12.73); a3.bd_ap_init(9.30);
+    a4.bd_ap_init(5.21); a5.bd_ap_init(3.97); a6.bd_ap_init(11.83); a7.bd_ap_init(8.71);
+    memset(0, 0, bd_m); freembuf(bd_m);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   bd_sync = slider2;
   bd_note = bd_beats(slider2);
   bd_ms = slider1;

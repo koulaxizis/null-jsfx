@@ -23,12 +23,6 @@ out_pin:Right
   // focused attack. Pinch sets the all-passes' Q: low spreads the delay over a wide band, high
   // concentrates it at Frequency. Stereo detunes the two channels a quarter octave apart.
   // Frequency, Pinch, Mix and Mode glide (20 ms) so changes do not click.
-  stl = 0;     // left chain: 64 stages x (ic1, ic2)
-  str = 128;   // right chain
-  memset(stl, 0, 256);
-  freembuf(str + 128);
-  ks = 1 - exp(-1 / (0.02 * srate));
-  snap = 1;
 
   // all-pass coefficients for the smoothed values (log frequencies lfl / lfr, log Q lq)
   function coefs() local(g)
@@ -44,7 +38,23 @@ out_pin:Right
     ar3 = g * ar2;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    stl = 0;     // left chain: 64 stages x (ic1, ic2)
+    str = 128;   // right chain
+    memset(stl, 0, 256);
+    freembuf(str + 128);
+    ks = 1 - exp(-1 / (0.02 * srate));
+    snap = 1;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   tl = log(min(slider1 * (slider5 > 0.5 ? 0.8409 : 1), srate * 0.45));
   tr = log(min(slider1 * (slider5 > 0.5 ? 1.1892 : 1), srate * 0.45));
   tq = log(0.25 * 40 ^ (slider3 / 100));

@@ -28,39 +28,6 @@ out_pin:Right
   // the peaks between the samples. It sees the signal 6 samples late, so the audio waits 6
   // samples more (pdc_delay = Lookahead + 6). Listen Delta plays what is taken away: the driven
   // input minus the output.
-  max_look = ceil(srate * 0.011) + 2 + 6;
-  buf_l = 0;
-  buf_r = buf_l + max_look;
-  memset(buf_l, 0, 2 * max_look);
-  freembuf(buf_r + max_look);
-  wpos = 0;
-  hold_val = 0;
-  hold_cnt = 0;
-  gain = 1;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-  // True Peak: the interpolator (4 phases x 12 taps) and the last 12 inputs per channel,
-  // mirrored 12 slots on so the taps read straight
-  tp_c = buf_r + max_look;
-  tp_xl = tp_c + 48;
-  tp_xr = tp_xl + 24;
-  memset(tp_xl, 0, 48);
-  freembuf(tp_xr + 24);
-  tp_i = 0;
-  loop(48,
-    tp_c[tp_i] =
-      tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
-      tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
-      tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
-      tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
-      tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
-      tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
-      tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
-      tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
-      tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
-    tp_i += 1;
-  );
-  tp_w = 0;
 
   // the true peak of the stereo pair, 6 samples late: the larger of the sample 6 back and the
   // four interpolated values around it
@@ -86,16 +53,64 @@ out_pin:Right
     pk;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    max_look = ceil(srate * 0.011) + 2 + 6;
+    buf_l = 0;
+    buf_r = buf_l + max_look;
+    memset(buf_l, 0, 2 * max_look);
+    freembuf(buf_r + max_look);
+    wpos = 0;
+    hold_val = 0;
+    hold_cnt = 0;
+    gain = 1;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+    // True Peak: the interpolator (4 phases x 12 taps) and the last 12 inputs per channel,
+    // mirrored 12 slots on so the taps read straight
+    tp_c = buf_r + max_look;
+    tp_xl = tp_c + 48;
+    tp_xr = tp_xl + 24;
+    memset(tp_xl, 0, 48);
+    freembuf(tp_xr + 24);
+    tp_i = 0;
+    loop(48,
+      tp_c[tp_i] =
+        tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
+        tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
+        tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
+        tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
+        tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
+        tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
+        tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
+        tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
+        tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
+      tp_i += 1;
+    );
+    tp_w = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   mode = slider1;
   ceiling = 10 ^ (slider3 / 20);
   drive = 10 ^ ((slider3 - slider2) / 20);
   look = mode == 1 ? 0 : floor(slider5 * srate / 1000 + 0.5);
   tpk = mode != 1 && slider6;
   delta = slider7;
-  pdc_delay = look + (tpk ? 6 : 0);
+  pdc_delay = look + (tpk ? 6 : 0); pdc_lat = pdc_delay;
   rel = exp(-1 / max(1, slider4 * srate / 1000));
   att = mode == 2 || look < 1 ? 1 : 1 - exp(-5 / look);
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   in_l = spl0 * drive;

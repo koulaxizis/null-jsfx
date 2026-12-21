@@ -34,20 +34,6 @@ out_pin:Right
   // bumps from point to point. A point at or above 45% of the sample rate is left out. With
   // every point at 0 dB the filters are bypassed and the plugin is transparent. Mix blends
   // with the dry signal, Output sets the level. Zero latency.
-  NB = 10;
-  FQ = 0;     // point frequencies (10)
-  GB = 16;    // filter gains in dB (10)
-  CO = 32;    // coefficients, 5 per filter: b0 b1 b2 a1 a2 (50)
-  ST = 96;    // filter states, 8 per filter: x1 x2 y1 y2 left, then right (80)
-  MT = 192;   // interaction matrix, row = point, column = filter, stride 10 (100)
-  WM = 320;   // solver work matrix (100)
-  RH = 448;   // right-hand side (10)
-  SX = 464;   // solution (10)
-  TG = 480;   // targets (10)
-  ER = 496;   // error at the points (10)
-  i = 0;
-  loop(NB, FQ[i] = 1000 * 2 ^ (i - 5); i += 1;);
-  memset(ST, 0, 80);
 
   // peaking filter (RBJ) at f Hz, g dB, quality q into de_b0 .. de_a2
   function de_design(f, g, q) local(w, c, s, al, A, a0)
@@ -131,7 +117,31 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    NB = 10;
+    FQ = 0;     // point frequencies (10)
+    GB = 16;    // filter gains in dB (10)
+    CO = 32;    // coefficients, 5 per filter: b0 b1 b2 a1 a2 (50)
+    ST = 96;    // filter states, 8 per filter: x1 x2 y1 y2 left, then right (80)
+    MT = 192;   // interaction matrix, row = point, column = filter, stride 10 (100)
+    WM = 320;   // solver work matrix (100)
+    RH = 448;   // right-hand side (10)
+    SX = 464;   // solution (10)
+    TG = 480;   // targets (10)
+    ER = 496;   // error at the points (10)
+    i = 0;
+    loop(NB, FQ[i] = 1000 * 2 ^ (i - 5); i += 1;);
+    memset(ST, 0, 80);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   TG[0] = slider1; TG[1] = slider2; TG[2] = slider3; TG[3] = slider4; TG[4] = slider5;
   TG[5] = slider6; TG[6] = slider7; TG[7] = slider8; TG[8] = slider9; TG[9] = slider10;
   de_q = 1.5 * 0.4 ^ (slider11 / 100);

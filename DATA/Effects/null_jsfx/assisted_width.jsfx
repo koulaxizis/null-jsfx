@@ -58,26 +58,7 @@ out_pin:Right
   // Before Learn only the low band changes. Learn Reference (pins 3/4, a separate input in the
   // VST3/CLAP) learns a reference song's mid and high S/M; Use Reference aims at them. Listen
   // Side plays the side alone.
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_mono = 0; as_boost = 32; as_mid = 64; as_high = 80; as_par = 96; as_nt = 7; as_ns = 5; as_end = 128;
-  as_mono[0] = 150; as_mono[1] = 120; as_mono[2] = 200; as_mono[3] = 150; as_mono[4] = 120; as_mono[5] = 150; as_mono[6] = 150; as_mono[7] = 150;
-  as_mono[8] = 150; as_mono[9] = 150; as_mono[10] = 120; as_mono[11] = 150; as_mono[12] = 150; as_mono[13] = 100; as_mono[14] = 150; as_mono[15] = 100;
-  as_mono[16] = 150; as_mono[17] = 150; as_mono[18] = 120; as_mono[19] = 100; as_mono[20] = 120; as_mono[21] = 120; as_mono[22] = 250; as_mono[23] = 250;
-  as_mono[24] = 250;
-  as_boost[0] = 3; as_boost[1] = 6; as_boost[2] = 2; as_boost[3] = 6; as_boost[4] = 4; as_boost[5] = 3; as_boost[6] = 3; as_boost[7] = 3;
-  as_boost[8] = 6; as_boost[9] = 1; as_boost[10] = 6; as_boost[11] = 6; as_boost[12] = 6; as_boost[13] = 8; as_boost[14] = 6; as_boost[15] = 6;
-  as_boost[16] = 6; as_boost[17] = 0; as_boost[18] = 2; as_boost[19] = 6; as_boost[20] = 6; as_boost[21] = 6; as_boost[22] = 2; as_boost[23] = 2;
-  as_boost[24] = 2;
-  as_mid[0] = -9; as_mid[1] = -10; as_mid[2] = -9; as_mid[3] = -12; as_mid[4] = -20; as_mid[5] = -30; as_mid[6] = -14; as_mid[7] = -8;
-  as_mid[8] = -12; as_mid[9] = -7; as_mid[10] = -11; as_mid[11] = -30; as_mid[12] = -16; as_mid[13] = -8;
-  as_high[0] = -6; as_high[1] = -9; as_high[2] = -3; as_high[3] = -8; as_high[4] = -18; as_high[5] = -30; as_high[6] = -12; as_high[7] = -2;
-  as_high[8] = -10; as_high[9] = -4; as_high[10] = -10; as_high[11] = -30; as_high[12] = -14; as_high[13] = -5;
-  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
-  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
-  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
-  as_par[24] = 2;
-  as_split = 4000; as_cut = 12; as_monosm = -30; as_corr = 0.2;
-  // END tables
+
   // BEGIN learn (tools/build_assisted.py, do not edit)
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
@@ -400,21 +381,6 @@ out_pin:Right
   );
   // END learn
 
-  // memory: tables from 0; per window from 1000 (320 each): the mid and side power of the low,
-  // mid and high bands, and the L*R, L*L and R*R sums; the shared analysis from 4000
-  wd_pml = 1000; wd_pmm = 1320; wd_pmh = 1640; wd_psl = 1960; wd_psm = 2280; wd_psh = 2600;
-  wd_clr = 2920; wd_cll = 3240; wd_crr = 3560;
-  al_base = 4000;
-  al_setup();
-  // (4.3) the Reference File's chunk (al_rf_open), after everything else
-  al_rfb = max(al_base + al_size, as_end);
-  freembuf(al_rfb + al_rfn);
-  wd_on = 0;
-  wd_ref = 0;
-  wd_prev = 0;
-  wd_rprev = 0;
-  wd_l1 = wd_l2 = wd_h1 = wd_h2 = 0;
-
   // a Butterworth low-pass (RBJ, Q 0.7071) at f Hz: wd_b0, wd_b1 (b2 = b0), wd_a1, wd_a2
   function wd_lp(f) local(w, al, cs)
   (
@@ -515,9 +481,6 @@ out_pin:Right
     update();
   );
 
-  update();
-
-
   // the Learn analysis of one sample, wd_a and wd_b: from @sample (the track, or the reference
   // on pins 3/4), or from the Reference File in @block (4.3)
   function wd_listen()
@@ -565,7 +528,54 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_mono = 0; as_boost = 32; as_mid = 64; as_high = 80; as_par = 96; as_nt = 7; as_ns = 5; as_end = 128;
+  as_mono[0] = 150; as_mono[1] = 120; as_mono[2] = 200; as_mono[3] = 150; as_mono[4] = 120; as_mono[5] = 150; as_mono[6] = 150; as_mono[7] = 150;
+  as_mono[8] = 150; as_mono[9] = 150; as_mono[10] = 120; as_mono[11] = 150; as_mono[12] = 150; as_mono[13] = 100; as_mono[14] = 150; as_mono[15] = 100;
+  as_mono[16] = 150; as_mono[17] = 150; as_mono[18] = 120; as_mono[19] = 100; as_mono[20] = 120; as_mono[21] = 120; as_mono[22] = 250; as_mono[23] = 250;
+  as_mono[24] = 250;
+  as_boost[0] = 3; as_boost[1] = 6; as_boost[2] = 2; as_boost[3] = 6; as_boost[4] = 4; as_boost[5] = 3; as_boost[6] = 3; as_boost[7] = 3;
+  as_boost[8] = 6; as_boost[9] = 1; as_boost[10] = 6; as_boost[11] = 6; as_boost[12] = 6; as_boost[13] = 8; as_boost[14] = 6; as_boost[15] = 6;
+  as_boost[16] = 6; as_boost[17] = 0; as_boost[18] = 2; as_boost[19] = 6; as_boost[20] = 6; as_boost[21] = 6; as_boost[22] = 2; as_boost[23] = 2;
+  as_boost[24] = 2;
+  as_mid[0] = -9; as_mid[1] = -10; as_mid[2] = -9; as_mid[3] = -12; as_mid[4] = -20; as_mid[5] = -30; as_mid[6] = -14; as_mid[7] = -8;
+  as_mid[8] = -12; as_mid[9] = -7; as_mid[10] = -11; as_mid[11] = -30; as_mid[12] = -16; as_mid[13] = -8;
+  as_high[0] = -6; as_high[1] = -9; as_high[2] = -3; as_high[3] = -8; as_high[4] = -18; as_high[5] = -30; as_high[6] = -12; as_high[7] = -2;
+  as_high[8] = -10; as_high[9] = -4; as_high[10] = -10; as_high[11] = -30; as_high[12] = -14; as_high[13] = -5;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_split = 4000; as_cut = 12; as_monosm = -30; as_corr = 0.2;
+  // END tables
+
+    // memory: tables from 0; per window from 1000 (320 each): the mid and side power of the low,
+    // mid and high bands, and the L*R, L*L and R*R sums; the shared analysis from 4000
+    wd_pml = 1000; wd_pmm = 1320; wd_pmh = 1640; wd_psl = 1960; wd_psm = 2280; wd_psh = 2600;
+    wd_clr = 2920; wd_cll = 3240; wd_crr = 3560;
+    al_base = 4000;
+    al_setup();
+    // (4.3) the Reference File's chunk (al_rf_open), after everything else
+    al_rfb = max(al_base + al_size, as_end);
+    freembuf(al_rfb + al_rfn);
+    wd_on = 0;
+    wd_ref = 0;
+    wd_prev = 0;
+    wd_rprev = 0;
+    wd_l1 = wd_l2 = wd_h1 = wd_h2 = 0;
+
+    update();
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -17,13 +17,6 @@ out_pin:Right
   // of the mid signal is added to the left and subtracted from the right. When the mix
   // is summed to mono the two copies cancel, so nothing is lost; the low end (below
   // ~250 Hz) is left alone so the bass stays centred.
-  buf_size = ceil(srate * 0.05);
-  buf = 0;
-  memset(buf, 0, buf_size);
-  freembuf(buf + buf_size);
-  wpos = 0;
-  hp_x = hp_y = 0;
-  a1 = a2 = 0;
 
   function tap(ms) local(rp)
   (
@@ -32,7 +25,24 @@ out_pin:Right
     buf[rp];
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 0.05);
+    buf = 0;
+    memset(buf, 0, buf_size);
+    freembuf(buf + buf_size);
+    wpos = 0;
+    hp_x = hp_y = 0;
+    a1 = a2 = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   amount = slider1 / 100;
   hp_c = exp(-2 * $pi * 250 / srate);
   width = amount * 0.7;

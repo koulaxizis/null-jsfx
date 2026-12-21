@@ -32,18 +32,6 @@ out_pin:Right
   // elsewhere). Nothing is added while learning or before a profile exists. The profile survives
   // playback starts and is saved with the project (@serialize, since 4.3); at another sample rate
   // it is mapped by frequency, at the same level per Hz. No latency.
-  N = 2048; H = N / 4; NB = N / 2 + 1;
-  fft_l = 0; fft_r = 2 * N;          // 2N slots each, neither crosses a 65536 boundary
-  win = 4 * N;
-  in_l = win + N; in_r = in_l + N;
-  out_l = in_r + N; out_r = out_l + N;
-  ppl = out_r + N;                   // learnt profile: summed power, left
-  ppr = ppl + NB;                    // summed power, right
-  pcr = ppr + NB;                    // summed cross spectrum left x conj(right), real
-  pci = pcr + NB;                    // and imaginary
-  ptmp = pci + NB;                   // the four, copied: a profile being mapped to a new rate
-  freembuf(ptmp + 4 * NB);
-  memset(win, 0, ppl - win);
 
   // the profile (the four sums, lcount frames) at sample rate from_sr mapped to srate by
   // frequency, linear between bins, nothing above its Nyquist (nothing was learnt there); the
@@ -67,25 +55,6 @@ out_pin:Right
       c += 1;
     );
   );
-
-  // the profile survives @init (playback start); a new sample rate maps it (4.3; it was cleared)
-  prof_sr != srate ? (
-    lcount > 0 && prof_sr > 0 ? rt_map(prof_sr) : (memset(ppl, 0, 4 * NB); lcount = 0);
-    learning = 0; prof_sr = srate;
-  );
-  i = 0;
-  loop(N, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / N); i += 1);
-  // white noise of power p learns p x sum(w^2) = p x 3N/8 per bin; the inverse FFT of N bins
-  // of that power has N times it, and overlap-added squared Hann windows at 4x sum to 1.5:
-  // (4 / (3N))^2 x N x 3N/8 x 1.5 = 1
-  oscale = 4 / (3 * N);
-  di = exp(-1 / (0.01 * srate));     // input power detector: 10 ms, a gap is found quickly
-  df = exp(-1 / (0.05 * srate));     // fill power detector: 50 ms, the fill is steady
-  // Park-Miller generator in exact double arithmetic (seed * 16807 < 2^53), so the fill is the
-  // same on every host and CPU
-  seed = 12345;
-  ipos = 0; opos = 0; cnt = 0; filled = 0;
-  ein = 0; efl = 0; hc = 0; g = 0;
 
   function rt_rand()
   (
@@ -167,7 +136,48 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    N = 2048; H = N / 4; NB = N / 2 + 1;
+    fft_l = 0; fft_r = 2 * N;          // 2N slots each, neither crosses a 65536 boundary
+    win = 4 * N;
+    in_l = win + N; in_r = in_l + N;
+    out_l = in_r + N; out_r = out_l + N;
+    ppl = out_r + N;                   // learnt profile: summed power, left
+    ppr = ppl + NB;                    // summed power, right
+    pcr = ppr + NB;                    // summed cross spectrum left x conj(right), real
+    pci = pcr + NB;                    // and imaginary
+    ptmp = pci + NB;                   // the four, copied: a profile being mapped to a new rate
+    freembuf(ptmp + 4 * NB);
+    memset(win, 0, ppl - win);
+
+    // the profile survives @init (playback start); a new sample rate maps it (4.3; it was cleared)
+    prof_sr != srate ? (
+      lcount > 0 && prof_sr > 0 ? rt_map(prof_sr) : (memset(ppl, 0, 4 * NB); lcount = 0);
+      learning = 0; prof_sr = srate;
+    );
+    i = 0;
+    loop(N, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / N); i += 1);
+    // white noise of power p learns p x sum(w^2) = p x 3N/8 per bin; the inverse FFT of N bins
+    // of that power has N times it, and overlap-added squared Hann windows at 4x sum to 1.5:
+    // (4 / (3N))^2 x N x 3N/8 x 1.5 = 1
+    oscale = 4 / (3 * N);
+    di = exp(-1 / (0.01 * srate));     // input power detector: 10 ms, a gap is found quickly
+    df = exp(-1 / (0.05 * srate));     // fill power detector: 50 ms, the fill is steady
+    // Park-Miller generator in exact double arithmetic (seed * 16807 < 2^53), so the fill is the
+    // same on every host and CPU
+    seed = 12345;
+    ipos = 0; opos = 0; cnt = 0; filled = 0;
+    ein = 0; efl = 0; hc = 0; g = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   learn = slider1;
   thp = 10 ^ (slider2 / 10);         // Threshold as a power
   lvl = 10 ^ (slider3 / 20);

@@ -34,6 +34,10 @@
 #                           REAPER does with the window open: the sound and MIDI stay the same (0), and
 #                           the display writes no memory the plain JSFX uses (tests/gfx_shared.txt
 #                           lists the buffers the audio fills for the display alone)
+#  14. tests/srate_change_test - (2026-12-20) every JSFX given (plain and GFX) after a sample rate
+#                           change while loaded, as REAPER does it under ext_noinit (@init does not
+#                           run again, only srate moves): 44.1 -> 48 kHz sounds like a fresh 48 kHz
+#                           instance (0), defaults, all at maximum and a random slider set
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 set -euo pipefail
@@ -145,6 +149,10 @@ if [ ! -x "$build/gfx_memory_test" ] || [ "$here/gfx_memory_test.cpp" -nt "$buil
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/gfx_memory_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/gfx_memory_test"
 fi
 
+if [ ! -x "$build/srate_change_test" ] || [ "$here/srate_change_test.cpp" -nt "$build/srate_change_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/srate_change_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/srate_change_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/srate_change_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 chains=0
@@ -203,5 +211,12 @@ plain=()
 for f in "$@"; do case "$f" in */gfx/*|*/tests/*) ;; *.jsfx) plain+=("$f") ;; esac; done
 if [ ${#plain[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ]; then
   printf '%s\n' "${plain[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 10 "$build/preset_test" "$here/preset_levels.txt" || status=1
+fi
+# a sample rate change while loaded (REAPER under ext_noinit), plain and GFX, twelve per process; not
+# again in a run at other sample rates (it moves 44.1 kHz to 48 kHz)
+rated=()
+for f in "$@"; do case "$f" in */tests/*) ;; *.jsfx) rated+=("$f") ;; esac; done
+if [ ${#rated[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ]; then
+  printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/srate_change_test" | grep -v '^ok ' || status=1
 fi
 exit $status

@@ -47,36 +47,9 @@ out_pin:Right
   // the wow), so the highs smear and the mono sum dulls; Dropouts are short random losses of
   // the tape's contact (20 to 80 ms, deeper and more often as it rises): the level dips and the
   // top end goes dull. They are drawn every 64 samples from their own exact Park-Miller seed.
-  buf_size = 1024;
-  while (buf_size < ceil(0.008 * srate)) ( buf_size *= 2; );
-  base = floor(0.003 * srate);
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-  pdc_delay = base;
-  buf_l = 0;
-  buf_r = buf_size;
-  // the oversampling stages after the lines: halfband taps, then a block per channel
-  E1 = 2 * buf_size; D1 = E1 + 32;  // stage 1 (63 taps): 32 even-phase taps, x2 for the upsampler
-  E2 = E1 + 64;      D2 = E1 + 76;  // stage 2 (23 taps): 12
-  freembuf(E1 + 896);
-  memset(buf_l, 0, 2 * buf_size);
-  memset(E1, 0, 896);
-  os_prev = -1;
-  wpos = 0;
-  wow_p1 = 0; wow_p2 = 0.3; flt_p1 = 0; flt_p2 = 0.6;
-  seed_l = 13579;
-  seed_r = 97531;
-  seed_d = 24680;
-  do_c = do_n = do_t = do_e = 0;
-  do_lp_l = do_lp_r = 0;
-  sat_b = 0.1;                      // bias of the curve: even harmonics
-  sat_a = 0.2;                      // memory of the saturator's own error
-  sat_u_l = sat_y_l = sat_u_r = sat_y_r = 0;
-  nz_l = nz_r = 0;
-  ex_l = eh_l = ee_l = dx_l = dh_l = de_l = 0;
-  ex_r = eh_r = ee_r = dx_r = dh_r = de_r = 0;
 
   function soft(v) ( v / sqrt(1 + v * v); );
+
   function sat_curve(v) ( soft(v + sat_b) - soft(sat_b); );
 
   // modified Bessel function I0 (series), for the Kaiser window
@@ -117,9 +90,6 @@ out_pin:Right
       i += 1;
     );
   );
-
-  hb_design(E1, D1, 63, 7.5);
-  hb_design(E2, D2, 23, 8);
 
   // 2x upsampler, polyphase: one input sample in, hb_o0 (even) and hb_o1 (odd) out.
   // s[0] = write position, s[1 ..] = the last n inputs, stored twice
@@ -171,8 +141,6 @@ out_pin:Right
     this.pd = b + 258;        // 8
     this.dr = b + 266;        // 64
   );
-  chl.ch_init(E1 + 128);
-  chr.ch_init(E1 + 512);
 
   // the saturation with its memory (su, sy) at osf x the sample rate for one driven sample x;
   // c = the channel's oversampling buffers and its pad position c.pw
@@ -234,18 +202,21 @@ out_pin:Right
     b0 = (1 - cos(w)) / 2 / (1 + al); b1 = (1 - cos(w)) / (1 + al); b2 = b0;
     a1 = -2 * cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
   );
+
   function bq_hp(f, q) local(w, al) instance(b0, b1, b2, a1, a2)
   (
     w = 2 * $pi * min(f, 0.45 * srate) / srate; al = sin(w) / (2 * q);
     b0 = (1 + cos(w)) / 2 / (1 + al); b1 = -(1 + cos(w)) / (1 + al); b2 = b0;
     a1 = -2 * cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
   );
+
   function bq_peak(f, q, db) local(w, al, A) instance(b0, b1, b2, a1, a2)
   (
     w = 2 * $pi * min(f, 0.45 * srate) / srate; al = sin(w) / (2 * q); A = 10 ^ (db / 40);
     b0 = (1 + al * A) / (1 + al / A); b1 = -2 * cos(w) / (1 + al / A); b2 = (1 - al * A) / (1 + al / A);
     a1 = b1; a2 = (1 - al / A) / (1 + al / A);
   );
+
   function bq(x) local(y) instance(b0, b1, b2, a1, a2, z1, z2)
   (
     y = b0 * x + z1;
@@ -267,6 +238,7 @@ out_pin:Right
     em_b1 = (wc - g * k) / (k + wc);
     em_a1 = (wc - k) / (k + wc);
   );
+
   function pre(x) local(y) instance(x1, y1)
   (
     y = em_b0 * x + em_b1 * x1 - em_a1 * y1;
@@ -274,6 +246,7 @@ out_pin:Right
     abs(y1) < 0.000000000000000000001 ? y1 = 0;
     y;
   );
+
   function de(x) local(y) instance(x1, y1)
   (
     y = (x + em_a1 * x1 - em_b1 * y1) / em_b0;
@@ -282,7 +255,51 @@ out_pin:Right
     y;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = 1024;
+    while (buf_size < ceil(0.008 * srate)) ( buf_size *= 2; );
+    base = floor(0.003 * srate);
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+    pdc_delay = base; pdc_lat = pdc_delay;
+    buf_l = 0;
+    buf_r = buf_size;
+    // the oversampling stages after the lines: halfband taps, then a block per channel
+    E1 = 2 * buf_size; D1 = E1 + 32;  // stage 1 (63 taps): 32 even-phase taps, x2 for the upsampler
+    E2 = E1 + 64;      D2 = E1 + 76;  // stage 2 (23 taps): 12
+    freembuf(E1 + 896);
+    memset(buf_l, 0, 2 * buf_size);
+    memset(E1, 0, 896);
+    os_prev = -1;
+    wpos = 0;
+    wow_p1 = 0; wow_p2 = 0.3; flt_p1 = 0; flt_p2 = 0.6;
+    seed_l = 13579;
+    seed_r = 97531;
+    seed_d = 24680;
+    do_c = do_n = do_t = do_e = 0;
+    do_lp_l = do_lp_r = 0;
+    sat_b = 0.1;                      // bias of the curve: even harmonics
+    sat_a = 0.2;                      // memory of the saturator's own error
+    sat_u_l = sat_y_l = sat_u_r = sat_y_r = 0;
+    nz_l = nz_r = 0;
+    ex_l = eh_l = ee_l = dx_l = dh_l = de_l = 0;
+    ex_r = eh_r = ee_r = dx_r = dh_r = de_r = 0;
+
+    hb_design(E1, D1, 63, 7.5);
+    hb_design(E2, D2, 23, 8);
+
+    chl.ch_init(E1 + 128);
+    chr.ch_init(E1 + 512);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   drive = 10 ^ (slider1 / 20);
   speed = slider2;
   bump_db = slider3;
@@ -331,13 +348,18 @@ out_pin:Right
   os < 0.5 ? ( osf = 1; lat = 0; pad = 0; ) :
   os < 1.5 ? ( osf = 2; lat = 31; pad = 0; ) :
              ( osf = 4; lat = 37; pad = 2; );
-  pdc_delay = base + lat;
+  pdc_delay = base + lat; pdc_lat = pdc_delay;
   // a new rate starts the oversampling filters from silence
   osf != os_prev ? (
     memset(E1 + 128, 0, 768);
     chl.pw = chr.pw = 0;
     os_prev = osf;
   );
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   // transport: two slow and two fast sines (one tape, so both channels move together)

@@ -33,62 +33,6 @@ out_pin:Right
   // hours in constant memory. @gfx shows the readouts and the loudness history.
   ext_noinit = 1;              // REAPER must not restart the measurement at every play
 
-  lm_sb = 0;                   // 30 sub-block energies (ring)
-  lm_hs = 64;                  // short-term history, 3000 x 100 ms
-  lm_hm = 3064;                // momentary history, 3000 x 100 ms
-  LM_NB = 9000;                // histogram bins: 0.01 LU from -70 LUFS
-  lm_ic = 6100;                // integrated: block count per bin
-  lm_ie = lm_ic + LM_NB;       // integrated: block energy sum per bin
-  lm_rc = lm_ie + LM_NB;       // LRA: short-term block count per bin
-  lm_tc = lm_rc + LM_NB;       // true peak: 4 phases x 12 taps
-  lm_xl = lm_tc + 48;          // true peak input history, 24 slots per channel (12, mirrored)
-  lm_xr = lm_xl + 24;
-  freembuf(lm_xr + 24);
-  memset(0, 0, lm_xr + 24);
-
-  // K-weighting at this sample rate (the BS.1770 48 kHz filters re-derived, as in libebur128)
-  lm_k = tan($pi * 1681.974450955533 / srate);
-  lm_vh = 10 ^ (3.999843853973347 / 20);
-  lm_vb = lm_vh ^ 0.4996667741545416;
-  lm_q = 0.7071752369554196;
-  lm_a0 = 1 + lm_k / lm_q + lm_k * lm_k;
-  lm_b0 = (lm_vh + lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
-  lm_b1 = 2 * (lm_k * lm_k - lm_vh) / lm_a0;
-  lm_b2 = (lm_vh - lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
-  lm_a1 = 2 * (lm_k * lm_k - 1) / lm_a0;
-  lm_a2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_a0;
-  lm_k = tan($pi * 38.13547087602444 / srate);
-  lm_q = 0.5003270373238773;
-  lm_c0 = 1 + lm_k / lm_q + lm_k * lm_k;
-  lm_c1 = 2 * (lm_k * lm_k - 1) / lm_c0;
-  lm_c2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_c0;
-  lm_z1l = lm_z2l = lm_z3l = lm_z4l = 0;
-  lm_z1r = lm_z2r = lm_z3r = lm_z4r = 0;
-
-  // true-peak interpolator, BS.1770-4 Annex 2
-  lm_i = 0;
-  loop(48,
-    lm_tc[lm_i] =
-      lm_i ==  0 ?  0.0017089843750 : lm_i ==  1 ?  0.0109863281250 : lm_i ==  2 ? -0.0196533203125 :
-      lm_i ==  3 ?  0.0332031250000 : lm_i ==  4 ? -0.0594482421875 : lm_i ==  5 ?  0.1373291015625 :
-      lm_i ==  6 ?  0.9721679687500 : lm_i ==  7 ? -0.1022949218750 : lm_i ==  8 ?  0.0476074218750 :
-      lm_i ==  9 ? -0.0266113281250 : lm_i == 10 ?  0.0148925781250 : lm_i == 11 ? -0.0083007812500 :
-      lm_i == 12 ? -0.0291748046875 : lm_i == 13 ?  0.0292968750000 : lm_i == 14 ? -0.0517578125000 :
-      lm_i == 15 ?  0.0891113281250 : lm_i == 16 ? -0.1665039062500 : lm_i == 17 ?  0.4650878906250 :
-      lm_i == 18 ?  0.7797851562500 : lm_i == 19 ? -0.2003173828125 : lm_i == 20 ?  0.1015625000000 :
-      lm_i == 21 ? -0.0582275390625 : lm_i == 22 ?  0.0330810546875 : lm_i == 23 ? -0.0189208984375 :
-      lm_tc[47 - lm_i];   // phases 2 and 3 are phases 1 and 0 reversed
-    lm_i += 1;
-  );
-  lm_tw = 0;
-
-  lm_n = floor(srate * 0.1 + 0.5);   // samples per 100 ms sub-block
-  lm_acc = 0;
-  lm_cnt = 0;
-  lm_sbw = 0;
-  lm_was_play = 0;
-  lm_rst_last = slider5;
-
   // loudness of a mean-square energy, -200 for silence
   function lm_db(p) ( p > 0 ? -0.691 + 10 * log10(p) : -200; );
 
@@ -177,8 +121,71 @@ out_pin:Right
     lm_hn = min(3000, lm_hn + 1);
   );
 
-  lm_reset();
-  lm_m = lm_s = -200;
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    lm_sb = 0;                   // 30 sub-block energies (ring)
+    lm_hs = 64;                  // short-term history, 3000 x 100 ms
+    lm_hm = 3064;                // momentary history, 3000 x 100 ms
+    LM_NB = 9000;                // histogram bins: 0.01 LU from -70 LUFS
+    lm_ic = 6100;                // integrated: block count per bin
+    lm_ie = lm_ic + LM_NB;       // integrated: block energy sum per bin
+    lm_rc = lm_ie + LM_NB;       // LRA: short-term block count per bin
+    lm_tc = lm_rc + LM_NB;       // true peak: 4 phases x 12 taps
+    lm_xl = lm_tc + 48;          // true peak input history, 24 slots per channel (12, mirrored)
+    lm_xr = lm_xl + 24;
+    freembuf(lm_xr + 24);
+    memset(0, 0, lm_xr + 24);
+
+    // K-weighting at this sample rate (the BS.1770 48 kHz filters re-derived, as in libebur128)
+    lm_k = tan($pi * 1681.974450955533 / srate);
+    lm_vh = 10 ^ (3.999843853973347 / 20);
+    lm_vb = lm_vh ^ 0.4996667741545416;
+    lm_q = 0.7071752369554196;
+    lm_a0 = 1 + lm_k / lm_q + lm_k * lm_k;
+    lm_b0 = (lm_vh + lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
+    lm_b1 = 2 * (lm_k * lm_k - lm_vh) / lm_a0;
+    lm_b2 = (lm_vh - lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
+    lm_a1 = 2 * (lm_k * lm_k - 1) / lm_a0;
+    lm_a2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_a0;
+    lm_k = tan($pi * 38.13547087602444 / srate);
+    lm_q = 0.5003270373238773;
+    lm_c0 = 1 + lm_k / lm_q + lm_k * lm_k;
+    lm_c1 = 2 * (lm_k * lm_k - 1) / lm_c0;
+    lm_c2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_c0;
+    lm_z1l = lm_z2l = lm_z3l = lm_z4l = 0;
+    lm_z1r = lm_z2r = lm_z3r = lm_z4r = 0;
+
+    // true-peak interpolator, BS.1770-4 Annex 2
+    lm_i = 0;
+    loop(48,
+      lm_tc[lm_i] =
+        lm_i ==  0 ?  0.0017089843750 : lm_i ==  1 ?  0.0109863281250 : lm_i ==  2 ? -0.0196533203125 :
+        lm_i ==  3 ?  0.0332031250000 : lm_i ==  4 ? -0.0594482421875 : lm_i ==  5 ?  0.1373291015625 :
+        lm_i ==  6 ?  0.9721679687500 : lm_i ==  7 ? -0.1022949218750 : lm_i ==  8 ?  0.0476074218750 :
+        lm_i ==  9 ? -0.0266113281250 : lm_i == 10 ?  0.0148925781250 : lm_i == 11 ? -0.0083007812500 :
+        lm_i == 12 ? -0.0291748046875 : lm_i == 13 ?  0.0292968750000 : lm_i == 14 ? -0.0517578125000 :
+        lm_i == 15 ?  0.0891113281250 : lm_i == 16 ? -0.1665039062500 : lm_i == 17 ?  0.4650878906250 :
+        lm_i == 18 ?  0.7797851562500 : lm_i == 19 ? -0.2003173828125 : lm_i == 20 ?  0.1015625000000 :
+        lm_i == 21 ? -0.0582275390625 : lm_i == 22 ?  0.0330810546875 : lm_i == 23 ? -0.0189208984375 :
+        lm_tc[47 - lm_i];   // phases 2 and 3 are phases 1 and 0 reversed
+      lm_i += 1;
+    );
+    lm_tw = 0;
+
+    lm_n = floor(srate * 0.1 + 0.5);   // samples per 100 ms sub-block
+    lm_acc = 0;
+    lm_cnt = 0;
+    lm_sbw = 0;
+    lm_was_play = 0;
+    lm_rst_last = slider5;
+
+    lm_reset();
+    lm_m = lm_s = -200;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -278,6 +285,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

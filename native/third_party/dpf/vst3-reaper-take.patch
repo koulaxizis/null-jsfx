@@ -1,0 +1,112 @@
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 96bc7203..6a073473 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -262,6 +262,23 @@ v3_plugin_view** dpf_plugin_view_create(v3_host_application** host, void* instan
+  *
+  * The low-level VST3 stuff comes after.
+  */
++// --------------------------------------------------------------------------------------------------------------------
++// NULL JSFX: REAPER's IReaperHostApplication (reaper_vst3_interfaces.h of the REAPER SDK, "available from
++// IHostApplication in REAPER v5.02+"), so that a take FX gets the take's time as its frame (see process()).
++
++struct null_reaper_host_application {
++    void* (V3_API* get_reaper_api)(void* self, const char* funcname);
++    void* (V3_API* get_reaper_parent)(void* self, uint32_t w); // track 1, take 2, project 3, fxdsp 4, trackchan 5
++    void* (V3_API* reaper_extended)(void* self, uint32_t call, void* parm1, void* parm2, void* parm3);
++};
++
++static constexpr const v3_tuid null_reaper_host_application_iid =
++    V3_ID(0x79655E36, 0x77EE4267, 0xA573FEF7, 0x4912C27C);
++
++struct null_reaper_host_application_cpp : v3_funknown {
++    null_reaper_host_application reaper;
++};
++
+ class PluginVst3
+ {
+     /* Buses: count possible buses we can provide to the host, in case they are not yet defined by the developer.
+@@ -663,6 +680,23 @@ public:
+         }
+        #endif
+ 
++       #if DISTRHO_PLUGIN_WANT_TIMEPOS
++        // NULL JSFX: in REAPER, the calls that give a take FX its take's position (process())
++        if (host != nullptr
++            && v3_cpp_obj_query_interface(host, null_reaper_host_application_iid, &fReaperHost) == V3_OK
++            && fReaperHost != nullptr)
++        {
++            null_reaper_host_application_cpp* const r = *reinterpret_cast<null_reaper_host_application_cpp**>(fReaperHost);
++            fReaperTakeItem  = reinterpret_cast<void* (*)(void*)>(r->reaper.get_reaper_api(fReaperHost, "GetMediaItemTake_Item"));
++            fReaperItemValue = reinterpret_cast<double (*)(void*, const char*)>(r->reaper.get_reaper_api(fReaperHost, "GetMediaItemInfo_Value"));
++            fReaperTakeValue = reinterpret_cast<double (*)(void*, const char*)>(r->reaper.get_reaper_api(fReaperHost, "GetMediaItemTakeInfo_Value"));
++        }
++        else
++        {
++            fReaperHost = nullptr;
++        }
++       #endif
++
+        #if !DISTRHO_PLUGIN_HAS_UI
+         // unused
+         return; (void)host;
+@@ -671,6 +705,14 @@ public:
+ 
+     ~PluginVst3()
+     {
++       #if DISTRHO_PLUGIN_WANT_TIMEPOS
++        if (fReaperHost != nullptr)
++        {
++            v3_cpp_obj_unref(fReaperHost);
++            fReaperHost = nullptr;
++        }
++       #endif
++
+         if (fCachedParameterValues != nullptr)
+         {
+             delete[] fCachedParameterValues;
+@@ -1413,8 +1455,30 @@ public:
+             // (V3_PROCESS_CTX_PROJECT_TIME_VALID is kProjectTimeMusicValid, the quarter-note
+             // position). continuous_time_in_samples is a free-running counter, not the song
+             // position, so it is not used. A position before 0 (pre-roll) is 0, as in CLAP.
+-            fTimePosition.frame = ctx->project_time_in_samples > 0
+-                                ? static_cast<uint64_t>(ctx->project_time_in_samples) : 0;
++            int64_t frame = ctx->project_time_in_samples;
++
++            // NULL JSFX: REAPER hands a take FX's VST3 the project position, while a JSFX take FX gets
++            // play_position = the take's time (position in the item + start offset / playrate, Bible
++            // C35) and a CLAP take FX the same as song_pos_seconds. So a take FX moves its frame by the
++            // take's start: frame - item position + start offset / playrate, as the JSFX and the CLAP.
++            // A track FX has no parent take and keeps the project position.
++            if (fReaperHost != nullptr && fReaperTakeItem != nullptr && fReaperItemValue != nullptr && fReaperTakeValue != nullptr)
++            {
++                null_reaper_host_application_cpp* const r = *reinterpret_cast<null_reaper_host_application_cpp**>(fReaperHost);
++                if (void* const take = r->reaper.get_reaper_parent(fReaperHost, 2))
++                {
++                    if (void* const item = fReaperTakeItem(take))
++                    {
++                        const double position = fReaperItemValue(item, "D_POSITION");
++                        const double offset   = fReaperTakeValue(take, "D_STARTOFFS");
++                        const double rate     = fReaperTakeValue(take, "D_PLAYRATE");
++                        const double shift    = (rate > 0.0 ? offset / rate : offset) - position;
++                        frame += static_cast<int64_t>(std::llround(shift * fPlugin.getSampleRate()));
++                    }
++                }
++            }
++
++            fTimePosition.frame = frame > 0 ? static_cast<uint64_t>(frame) : 0;
+ 
+             if (ctx->state & V3_PROCESS_CTX_TEMPO_VALID)
+                 fTimePosition.bbt.beatsPerMinute = ctx->bpm;
+@@ -2510,6 +2574,11 @@ private:
+    #endif
+    #if DISTRHO_PLUGIN_WANT_TIMEPOS
+     TimePosition fTimePosition;
++    // NULL JSFX: REAPER's host interface and the take calls it hands out (null outside REAPER)
++    null_reaper_host_application** fReaperHost = nullptr;
++    void* (*fReaperTakeItem)(void* take) = nullptr;
++    double (*fReaperItemValue)(void* item, const char* parmname) = nullptr;
++    double (*fReaperTakeValue)(void* take, const char* parmname) = nullptr;
+    #endif
+ 
+     // ----------------------------------------------------------------------------------------------------------------

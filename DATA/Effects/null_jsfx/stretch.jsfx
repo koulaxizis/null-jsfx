@@ -16,14 +16,6 @@ out_pin:Right
   // Granular "stretch" texture. Negative values drop the pitch (up to one octave) and
   // smear the sound with long overlapping grains, for a slowed-down, tape-stretched
   // feel; positive values raise the pitch with shorter, tighter grains. 0 is untouched.
-  max_win = ceil(srate * 0.25);
-  buf_size = max_win + 4;
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  memset(buf_l, 0, 2 * buf_size);
-  freembuf(buf_r + buf_size);
-  wpos = 0;
-  ph = 0;
 
   function tap(buf, delay) local(rp, i, f, i2)
   (
@@ -36,7 +28,25 @@ out_pin:Right
     buf[i] + (buf[i2] - buf[i]) * f;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    max_win = ceil(srate * 0.25);
+    buf_size = max_win + 4;
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    memset(buf_l, 0, 2 * buf_size);
+    freembuf(buf_r + buf_size);
+    wpos = 0;
+    ph = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   v = slider1 / 100;
   ratio = 2 ^ v;
   // grain length: 40 ms at 0, up to 240 ms fully down, 25 ms fully up

@@ -58,6 +58,7 @@ out_pin:Right
     this.xl2 = this.xl1; this.xl1 = x; this.yl2 = this.yl1; this.yl1 = y;
     y;
   );
+
   function bp_r(x) local(y)
   (
     y = this.b0 * (x - this.xr2) - this.a1 * this.yr1 - this.a2 * this.yr2;
@@ -79,7 +80,17 @@ out_pin:Right
     r += (A - 1) * br;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   e1.setup(slider1, slider3, slider2, slider4);
   e2.setup(slider5, slider7, slider6, slider8);
   e3.setup(slider9, slider11, slider10, slider12);

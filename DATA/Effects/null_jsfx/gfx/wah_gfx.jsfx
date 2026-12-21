@@ -38,17 +38,6 @@ out_pin:Right
   // Level match: a narrow band-pass keeps only a small part of a full mix, so the wah is
   // brought back to the level of its input (both powers smoothed over 1 s, the gain held
   // between -12 and +24 dB): the pedal changes the tone, not the loudness.
-  ps = 0.5;
-  ps_first = 1;
-  env = 0;
-  lfo_p = 0;
-  fa_l.ic1 = fa_l.ic2 = fa_r.ic1 = fa_r.ic2 = 0;
-  fb_l.ic1 = fb_l.ic2 = fb_r.ic1 = fb_r.ic2 = 0;
-  ps_c = 1 - exp(-1 / (0.015 * srate));
-  lm_c = 1 - exp(-1 / srate);
-  lm_i = lm_w = 0;
-  lm_d = 10 ^ -20;
-  lm_e = 10 ^ -10;
 
   // TPT state-variable band-pass: returns the band-pass output v1 for coefficients
   // (a1, a2, a3) of the filter set g
@@ -61,6 +50,25 @@ out_pin:Right
     this.ic2 = 2 * v2 - this.ic2;
     v1;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ps = 0.5;
+    ps_first = 1;
+    env = 0;
+    lfo_p = 0;
+    fa_l.ic1 = fa_l.ic2 = fa_r.ic1 = fa_r.ic2 = 0;
+    fb_l.ic1 = fb_l.ic2 = fb_r.ic1 = fb_r.ic2 = 0;
+    ps_c = 1 - exp(-1 / (0.015 * srate));
+    lm_c = 1 - exp(-1 / srate);
+    lm_i = lm_w = 0;
+    lm_d = 10 ^ -20;
+    lm_e = 10 ^ -10;
+  );
+  null_init();
 
   function update()
   (
@@ -180,6 +188,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

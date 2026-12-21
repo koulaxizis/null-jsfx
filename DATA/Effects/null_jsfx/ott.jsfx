@@ -33,6 +33,7 @@ out_pin:Right
     n = 1 / (1 + sqrt(2) * k + k * k);
     this.b0 = k * k * n; this.b1 = 2 * this.b0; this.a1 = 2 * (k * k - 1) * n; this.a2 = (1 - sqrt(2) * k + k * k) * n;
   );
+
   function lp_run(x) local(y)
   (
     y = this.b0 * x + this.s1;
@@ -53,7 +54,17 @@ out_pin:Right
     10 ^ (g / 20);
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   // each filter stage is its own object (coefficients + state), per channel
   a1l.lp_set(88); a2l.lp_set(88); a1r.lp_set(88); a2r.lp_set(88);
   b1l.lp_set(2500); b2l.lp_set(2500); b1r.lp_set(2500); b2r.lp_set(2500);

@@ -31,53 +31,12 @@ out_pin:Right
   // and Pitch Correction.
   ext_noinit = 1;
   // NULL Key Detect (../key_detect.jsfx) with its own interface: same audio code, plus @gfx.
-  KD_N = 16384;
-  KD_H = 4096;
-  KD_F = 0;                    // FFT (2N)
-  KD_IN = 2 * KD_N;            // input ring (N)
-  KD_W = KD_IN + KD_N;         // Hann window (N)
-  KD_PC = KD_W + KD_N;         // per bin: semitone 0..60 = C2..C7 (-1 = not used)
-  KD_WT = KD_PC + KD_N / 2;    // per bin: weight
-  KD_C = KD_WT + KD_N / 2;     // the running chroma (12)
-  KD_FR = KD_C + 12;           // one frame's chroma (12)
-  KD_PR = KD_FR + 12;          // profiles: major (12), minor (12), Krumhansl then Temperley
-  KD_R = KD_PR + 48;           // the 24 correlations: major keys 0..11, minor keys 12..23
-  KD_SM = KD_R + 24;           // one frame's semitones C2..C7 (61)
-  freembuf(KD_SM + 61);
-  memset(KD_IN, 0, KD_SM + 61 - KD_IN);
-  kd_i = 0;
-  loop(KD_N, KD_W[kd_i] = 0.5 - 0.5 * cos(2 * $pi * kd_i / KD_N); kd_i += 1;);
+
   function kd_prof(o, a, b, c, d, e, f, g, h, i, j, k, l)
   (
     KD_PR[o] = a; KD_PR[o + 1] = b; KD_PR[o + 2] = c; KD_PR[o + 3] = d; KD_PR[o + 4] = e; KD_PR[o + 5] = f;
     KD_PR[o + 6] = g; KD_PR[o + 7] = h; KD_PR[o + 8] = i; KD_PR[o + 9] = j; KD_PR[o + 10] = k; KD_PR[o + 11] = l;
   );
-  kd_prof(0, 6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88);   // Krumhansl major
-  kd_prof(12, 6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17);  // Krumhansl minor
-  kd_prof(24, 5, 2, 3.5, 2, 4.5, 4, 2, 4.5, 2, 3.5, 1.5, 4);                            // Temperley major
-  kd_prof(36, 5, 2, 3.5, 4.5, 2, 4, 2, 4.5, 3.5, 2, 1.5, 4);                            // Temperley minor
-  // the semitone and weight of every bin from 65 Hz to 2.1 kHz
-  kd_k = 0;
-  loop(KD_N / 2,
-    kd_fq = kd_k * srate / KD_N;
-    kd_fq >= 65 && kd_fq <= 2100 ? (
-      kd_p = 12 * log(kd_fq / 440) / log(2) + 69;
-      kd_nt = floor(kd_p + 0.5);
-      KD_PC[kd_k] = kd_nt - 36;
-      KD_WT[kd_k] = max(0, 1 - 2 * abs(kd_p - kd_nt));
-    ) : (
-      KD_PC[kd_k] = -1;
-      KD_WT[kd_k] = 0;
-    );
-    kd_k += 1;
-  );
-  kd_pos = 0;
-  kd_cnt = 0;
-  kd_key = -1;                 // the key: 0..11 major, 12..23 minor, -1 none yet
-  kd_conf = 0;
-  kd_key2 = -1;
-  kd_conf2 = 0;
-  kd_frames = 0;
 
   // one frame: the chroma of the last N samples, then the keys
   function kd_frame() local(i, k, e, m, re, im, mx, mean, sx, j, md, t, pm, sp, sxy, sxx, syy, r)
@@ -163,6 +122,56 @@ out_pin:Right
       );
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    KD_N = 16384;
+    KD_H = 4096;
+    KD_F = 0;                    // FFT (2N)
+    KD_IN = 2 * KD_N;            // input ring (N)
+    KD_W = KD_IN + KD_N;         // Hann window (N)
+    KD_PC = KD_W + KD_N;         // per bin: semitone 0..60 = C2..C7 (-1 = not used)
+    KD_WT = KD_PC + KD_N / 2;    // per bin: weight
+    KD_C = KD_WT + KD_N / 2;     // the running chroma (12)
+    KD_FR = KD_C + 12;           // one frame's chroma (12)
+    KD_PR = KD_FR + 12;          // profiles: major (12), minor (12), Krumhansl then Temperley
+    KD_R = KD_PR + 48;           // the 24 correlations: major keys 0..11, minor keys 12..23
+    KD_SM = KD_R + 24;           // one frame's semitones C2..C7 (61)
+    freembuf(KD_SM + 61);
+    memset(KD_IN, 0, KD_SM + 61 - KD_IN);
+    kd_i = 0;
+    loop(KD_N, KD_W[kd_i] = 0.5 - 0.5 * cos(2 * $pi * kd_i / KD_N); kd_i += 1;);
+    kd_prof(0, 6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88);   // Krumhansl major
+    kd_prof(12, 6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17);  // Krumhansl minor
+    kd_prof(24, 5, 2, 3.5, 2, 4.5, 4, 2, 4.5, 2, 3.5, 1.5, 4);                            // Temperley major
+    kd_prof(36, 5, 2, 3.5, 4.5, 2, 4, 2, 4.5, 3.5, 2, 1.5, 4);                            // Temperley minor
+    // the semitone and weight of every bin from 65 Hz to 2.1 kHz
+    kd_k = 0;
+    loop(KD_N / 2,
+      kd_fq = kd_k * srate / KD_N;
+      kd_fq >= 65 && kd_fq <= 2100 ? (
+        kd_p = 12 * log(kd_fq / 440) / log(2) + 69;
+        kd_nt = floor(kd_p + 0.5);
+        KD_PC[kd_k] = kd_nt - 36;
+        KD_WT[kd_k] = max(0, 1 - 2 * abs(kd_p - kd_nt));
+      ) : (
+        KD_PC[kd_k] = -1;
+        KD_WT[kd_k] = 0;
+      );
+      kd_k += 1;
+    );
+    kd_pos = 0;
+    kd_cnt = 0;
+    kd_key = -1;                 // the key: 0..11 major, 12..23 minor, -1 none yet
+    kd_conf = 0;
+    kd_key2 = -1;
+    kd_conf2 = 0;
+    kd_frames = 0;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -267,6 +276,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

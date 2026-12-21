@@ -31,26 +31,6 @@ out_pin:Right
   // reflections that do not fall with distance, so the direct-to-room ratio is the distance cue
   // and the sound leaves the head. Input Stereo: the left input at Azimuth - Width, the right one
   // at Azimuth + Width. No latency.
-  BL = 4096;                         // per-source ring buffers (ITD up to 0.75 ms at 768 kHz)
-  buf_a = 0; buf_b = BL;
-  ref_buf = 2 * BL;                  // early reflections: one mono ring buffer
-  RL = ceil(0.03 * srate) + 2;
-  freembuf(ref_buf + RL);
-  memset(0, 0, ref_buf + RL);
-  pos = 0; rpos = 0;
-  sk = 1 - exp(-1 / (0.02 * srate)); // 20 ms glide of the ear delays
-  // the six reflections: time (ms), gain, left and right weights
-  r1t = 2.9; r1g = 0.62; r1l = 1; r1r = 0.35;
-  r2t = 5.3; r2g = -0.55; r2l = 0.35; r2r = 1;
-  r3t = 8.1; r3g = 0.47; r3l = 0.8; r3r = 0.6;
-  r4t = 11.6; r4g = -0.41; r4l = 0.6; r4r = 0.8;
-  r5t = 15.2; r5g = 0.34; r5l = 1; r5r = 0.2;
-  r6t = 19.7; r6g = -0.28; r6l = 0.2; r6r = 1;
-  r1d = floor(r1t / 1000 * srate); r2d = floor(r2t / 1000 * srate); r3d = floor(r3t / 1000 * srate);
-  r4d = floor(r4t / 1000 * srate); r5d = floor(r5t / 1000 * srate); r6d = floor(r6t / 1000 * srate);
-  rlp_c = 1 - exp(-2 * $pi * min(5000, 0.45 * srate) / srate); // the reflections are darker
-  rlp_l = rlp_r = 0;
-  first = 1;
 
   function clear() instance(lp, x1, x2, y1, y2, n1, n2, m1, m2, dlc, drc, hl1, hly, hr1, hry)
   (
@@ -147,9 +127,39 @@ out_pin:Right
     z;
   );
 
-  sa.clear(); sb.clear();
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    BL = 4096;                         // per-source ring buffers (ITD up to 0.75 ms at 768 kHz)
+    buf_a = 0; buf_b = BL;
+    ref_buf = 2 * BL;                  // early reflections: one mono ring buffer
+    RL = ceil(0.03 * srate) + 2;
+    freembuf(ref_buf + RL);
+    memset(0, 0, ref_buf + RL);
+    pos = 0; rpos = 0;
+    sk = 1 - exp(-1 / (0.02 * srate)); // 20 ms glide of the ear delays
+    // the six reflections: time (ms), gain, left and right weights
+    r1t = 2.9; r1g = 0.62; r1l = 1; r1r = 0.35;
+    r2t = 5.3; r2g = -0.55; r2l = 0.35; r2r = 1;
+    r3t = 8.1; r3g = 0.47; r3l = 0.8; r3r = 0.6;
+    r4t = 11.6; r4g = -0.41; r4l = 0.6; r4r = 0.8;
+    r5t = 15.2; r5g = 0.34; r5l = 1; r5r = 0.2;
+    r6t = 19.7; r6g = -0.28; r6l = 0.2; r6r = 1;
+    r1d = floor(r1t / 1000 * srate); r2d = floor(r2t / 1000 * srate); r3d = floor(r3t / 1000 * srate);
+    r4d = floor(r4t / 1000 * srate); r5d = floor(r5t / 1000 * srate); r6d = floor(r6t / 1000 * srate);
+    rlp_c = 1 - exp(-2 * $pi * min(5000, 0.45 * srate) / srate); // the reflections are darker
+    rlp_l = rlp_r = 0;
+    first = 1;
+
+    sa.clear(); sb.clear();
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   dist = slider3;
   room = slider4 / 100;
   hrad = slider5 / 200;              // Head Size is the diameter, in cm

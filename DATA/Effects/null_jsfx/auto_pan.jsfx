@@ -22,23 +22,6 @@ out_pin:Right
 
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
-  phase = 0;
-  calc_rate = 2;
-  phase_inc = 6.28318530717958 * calc_rate / srate;
-  tempo_sync = 0;
-  mult = 0.5;
-  // Mode: SINE moves the level with a sine LFO (the original plugin). The step modes jump between
-  // pan positions instead, one step per LFO cycle (Rate, or one Subdivision note with Tempo Sync):
-  // 2 STEPS = L R, 4 STEPS = L C R C, 8 STEPS = a stepped sweep L to R and back, L-C-R and
-  // R-C-L = three-step paths. Smoothing glides into each step over that share of it (raised
-  // cosine, at least 1 ms so steps never click).
-  // Pattern (appended 2026-11-18): On plays, in place of Mode, a pattern of Pattern Steps pan
-  // positions drawn from Pattern Seed (a Park-Miller stream in exact doubles; nine positions from
-  // L to R, never the same one twice in a row; more steps add to the end), stepping and gliding
-  // as the step modes do.
-  PP = 0;      // the pattern's 16 positions
-  ap_step = 0;
-  ap_n = 2;
 
   // one Park-Miller step (x * 16807 mod 2^31 - 1, exact in doubles)
   function ap_pm(x) ( x *= 16807; x - floor(x / 2147483647) * 2147483647; );
@@ -70,7 +53,34 @@ out_pin:Right
     m == 4 ? 1 - k : k - 1;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    phase = 0;
+    calc_rate = 2;
+    phase_inc = 6.28318530717958 * calc_rate / srate;
+    tempo_sync = 0;
+    mult = 0.5;
+    // Mode: SINE moves the level with a sine LFO (the original plugin). The step modes jump between
+    // pan positions instead, one step per LFO cycle (Rate, or one Subdivision note with Tempo Sync):
+    // 2 STEPS = L R, 4 STEPS = L C R C, 8 STEPS = a stepped sweep L to R and back, L-C-R and
+    // R-C-L = three-step paths. Smoothing glides into each step over that share of it (raised
+    // cosine, at least 1 ms so steps never click).
+    // Pattern (appended 2026-11-18): On plays, in place of Mode, a pattern of Pattern Steps pan
+    // positions drawn from Pattern Seed (a Park-Miller stream in exact doubles; nine positions from
+    // L to R, never the same one twice in a row; more steps add to the end), stepping and gliding
+    // as the step modes do.
+    PP = 0;      // the pattern's 16 positions
+    ap_step = 0;
+    ap_n = 2;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   depth_pct = slider2 / 100;
   mix_amt = slider3 / 100;
   tempo_sync = slider4;

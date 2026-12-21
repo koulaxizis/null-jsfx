@@ -45,69 +45,6 @@ out_pin:Right
   // (delayed by the latency, as the Mix), with a 10 ms crossfade, instead of falling back to
   // Key + Scale; the note's time is kept in a ring with the audio, so the fade happens where
   // the note starts and ends in the delayed output. Scale (the default) is the old sound.
-  dec = max(1, floor(srate / 11025 + 0.5));
-  fa = srate / dec;
-  tmax = ceil(fa / 70);
-  tmin = max(2, floor(fa / 1000));
-  hop = 64;
-  hop_s = (hop * dec) / srate;
-  // (EEL2 binds '-' tighter than '+' and '/' tighter than '*': mixed chains are bracketed
-  // left to right so that the VST3/CLAP port computes the same doubles)
-  hm = ceil(srate / 70);             // longest period, the largest grain half-length
-  mlag = tmax * dec + floor((hop * dec) / 2); // age of the pitch estimate (centre of the frame)
-  lat = mlag + ceil(1.5 * hm) + 4;
-  bs = lat + 2 * hm + 16;            // ring length
-  in_l = 0; in_r = bs;               // input rings
-  acc_l = 2 * bs; acc_r = 3 * bs;    // output accumulators
-  acc_w = 4 * bs;                    // sum of the grain windows
-  dbuf = 5 * bs; dbs = 1024;         // decimated analysis ring
-  frm = dbuf + dbs;                  // one analysis frame (2 * tmax)
-  cmn = frm + 1024;                  // YIN cumulative mean normalised difference
-  amk = cmn + 512;                   // ring of the last 64 analysis marks
-  lpb = amk + 64;                    // the low-passed mono signal, for the pitch marks
-  memset(0, 0, lpb + bs);
-  freembuf(lpb + bs);
-  pdc_delay = lat;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-
-  hold_n = floor(0.06 / hop_s) + 1;  // keep the correction through ~60 ms dropouts
-  t_uv = floor(srate / 200);         // grain period for unvoiced sounds
-  ln2 = log(2);
-  gd = floor(srate * 0.00035 + 0.5); // delay of the analysis low-pass
-
-  // analysis filters: 50 Hz one-pole high-pass, 4th-order Butterworth low-pass at 1.2 kHz
-  hp_c = exp((-2 * $pi * 50) / srate);
-  lw = (2 * $pi * 1200) / srate;
-  lc = cos(lw);
-  la = sin(lw) / (2 * 0.5411961);
-  b0a = (1 - lc) / 2 / (1 + la); b1a = (1 - lc) / (1 + la);
-  a1a = (-2 * lc) / (1 + la); a2a = (1 - la) / (1 + la);
-  la = sin(lw) / (2 * 1.3065630);
-  b0b = (1 - lc) / 2 / (1 + la); b1b = (1 - lc) / (1 + la);
-  a1b = (-2 * lc) / (1 + la); a2b = (1 - la) / (1 + la);
-  hp_x = hp_y = 0;
-  xa1 = xa2 = ya1 = ya2 = 0;
-  xb1 = xb2 = yb1 = yb2 = 0;
-
-  wp = 0; nabs = 0;
-  dcnt = 0; dw = 0; hcnt = 0;
-  per = per_a = t_uv; am_last = 0; mk = 0; s_next = 0;
-  voiced = 0; was_v = 0; uvc = hold_n + 1;
-  tf = tmax; det = 0; ms = 0; tgt = 60; sh = sh_a = 0; sh_t = 0;
-  // MIDI: when each note 0..127 was pressed (0 = not held), this block's events
-  held = lpb + bs;
-  evq = held + 128;
-  memset(held, 0, 128);
-  gring = evq + 1024;               // ring: a note was held at this input sample
-  memset(gring, 0, bs);
-  freembuf(gring + bs);
-  nf_g = 1;                          // No Note: the wet share now (0..1)
-  nf_k = 1 / max(1, floor(srate * 0.01));
-  stamp = 0; m_note = -1;
-  m_ofs = m_1 = m_2 = m_3 = 0;
-  vib_ph = 0; vib_env = 0; vib = 0;
-  vib_k = 1 - exp(-1 / (srate * 0.25));
 
   // YIN on the last 2 * tmax decimated samples: sets voiced and tf (period, decimated samples)
   function analyze() local(i, j, k, t, s, d, e, a, b, c, den, tau)
@@ -254,7 +191,80 @@ out_pin:Right
     t1;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    dec = max(1, floor(srate / 11025 + 0.5));
+    fa = srate / dec;
+    tmax = ceil(fa / 70);
+    tmin = max(2, floor(fa / 1000));
+    hop = 64;
+    hop_s = (hop * dec) / srate;
+    // (EEL2 binds '-' tighter than '+' and '/' tighter than '*': mixed chains are bracketed
+    // left to right so that the VST3/CLAP port computes the same doubles)
+    hm = ceil(srate / 70);             // longest period, the largest grain half-length
+    mlag = tmax * dec + floor((hop * dec) / 2); // age of the pitch estimate (centre of the frame)
+    lat = mlag + ceil(1.5 * hm) + 4;
+    bs = lat + 2 * hm + 16;            // ring length
+    in_l = 0; in_r = bs;               // input rings
+    acc_l = 2 * bs; acc_r = 3 * bs;    // output accumulators
+    acc_w = 4 * bs;                    // sum of the grain windows
+    dbuf = 5 * bs; dbs = 1024;         // decimated analysis ring
+    frm = dbuf + dbs;                  // one analysis frame (2 * tmax)
+    cmn = frm + 1024;                  // YIN cumulative mean normalised difference
+    amk = cmn + 512;                   // ring of the last 64 analysis marks
+    lpb = amk + 64;                    // the low-passed mono signal, for the pitch marks
+    memset(0, 0, lpb + bs);
+    freembuf(lpb + bs);
+    pdc_delay = lat; pdc_lat = pdc_delay;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+
+    hold_n = floor(0.06 / hop_s) + 1;  // keep the correction through ~60 ms dropouts
+    t_uv = floor(srate / 200);         // grain period for unvoiced sounds
+    ln2 = log(2);
+    gd = floor(srate * 0.00035 + 0.5); // delay of the analysis low-pass
+
+    // analysis filters: 50 Hz one-pole high-pass, 4th-order Butterworth low-pass at 1.2 kHz
+    hp_c = exp((-2 * $pi * 50) / srate);
+    lw = (2 * $pi * 1200) / srate;
+    lc = cos(lw);
+    la = sin(lw) / (2 * 0.5411961);
+    b0a = (1 - lc) / 2 / (1 + la); b1a = (1 - lc) / (1 + la);
+    a1a = (-2 * lc) / (1 + la); a2a = (1 - la) / (1 + la);
+    la = sin(lw) / (2 * 1.3065630);
+    b0b = (1 - lc) / 2 / (1 + la); b1b = (1 - lc) / (1 + la);
+    a1b = (-2 * lc) / (1 + la); a2b = (1 - la) / (1 + la);
+    hp_x = hp_y = 0;
+    xa1 = xa2 = ya1 = ya2 = 0;
+    xb1 = xb2 = yb1 = yb2 = 0;
+
+    wp = 0; nabs = 0;
+    dcnt = 0; dw = 0; hcnt = 0;
+    per = per_a = t_uv; am_last = 0; mk = 0; s_next = 0;
+    voiced = 0; was_v = 0; uvc = hold_n + 1;
+    tf = tmax; det = 0; ms = 0; tgt = 60; sh = sh_a = 0; sh_t = 0;
+    // MIDI: when each note 0..127 was pressed (0 = not held), this block's events
+    held = lpb + bs;
+    evq = held + 128;
+    memset(held, 0, 128);
+    gring = evq + 1024;               // ring: a note was held at this input sample
+    memset(gring, 0, bs);
+    freembuf(gring + bs);
+    nf_g = 1;                          // No Note: the wet share now (0..1)
+    nf_k = 1 / max(1, floor(srate * 0.01));
+    stamp = 0; m_note = -1;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+    vib_ph = 0; vib_env = 0; vib = 0;
+    vib_k = 1 - exp(-1 / (srate * 0.25));
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   key = slider1;
   smask = slider2 == 0 ? 4095 : slider2 == 1 ? 2741 : slider2 == 2 ? 1453 : slider2 == 3 ? 2477 :
           slider2 == 4 ? 661 : slider2 == 5 ? 1193 : slider2 == 6 ? 1257 : slider2 == 7 ? 1709 : 1717;
@@ -274,6 +284,9 @@ out_pin:Right
   nn_dry = slider12 >= 0.5;
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // MIDI: every message passes through; notes are applied at their offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

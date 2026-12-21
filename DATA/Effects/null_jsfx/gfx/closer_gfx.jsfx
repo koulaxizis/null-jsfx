@@ -20,19 +20,7 @@ out_pin:Right
   // 3:1, 5 ms attack, 120 ms release, up to +3 dB make-up), a presence lift around 3.5 kHz (up to
   // +5 dB) that eases off by up to half while the compressor works hard (so loud words do not
   // get harsh), and a proximity lift below 180 Hz (up to +2.5 dB). At 0 it is untouched.
-  cl_f = min(3500, 0.45 * srate);
-  cl_w = 2 * $pi * cl_f / srate;
-  cl_al = sin(cl_w) / (2 * 0.9);
-  cl_a0 = 1 + cl_al;
-  cl_b0 = cl_al / cl_a0;
-  cl_b2 = -cl_al / cl_a0;
-  cl_a1 = -2 * cos(cl_w) / cl_a0;
-  cl_a2 = (1 - cl_al) / cl_a0;
-  cl_lc = 1 - exp(-2 * $pi * min(180, 0.45 * srate) / srate);
-  cl_att = 1 - exp(-1 / (0.005 * srate));
-  cl_rel = 1 - exp(-1 / (0.12 * srate));
-  cl_thr = -24;
-  cl_e = 0;
+
   // the presence band: a band-pass biquad with 0 dB at its peak
   function bp(x) local(y)
   (
@@ -41,7 +29,29 @@ out_pin:Right
     this.y2 = this.y1; this.y1 = y;
     y;
   );
+
   function lp(x) ( this.y += (x - this.y) * cl_lc; );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    cl_f = min(3500, 0.45 * srate);
+    cl_w = 2 * $pi * cl_f / srate;
+    cl_al = sin(cl_w) / (2 * 0.9);
+    cl_a0 = 1 + cl_al;
+    cl_b0 = cl_al / cl_a0;
+    cl_b2 = -cl_al / cl_a0;
+    cl_a1 = -2 * cos(cl_w) / cl_a0;
+    cl_a2 = (1 - cl_al) / cl_a0;
+    cl_lc = 1 - exp(-2 * $pi * min(180, 0.45 * srate) / srate);
+    cl_att = 1 - exp(-1 / (0.005 * srate));
+    cl_rel = 1 - exp(-1 / (0.12 * srate));
+    cl_thr = -24;
+    cl_e = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -163,6 +173,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

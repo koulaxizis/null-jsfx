@@ -29,8 +29,6 @@ out_pin:Right
   // stays locked to the beat grid. Stereo Phase delays the right channel's LFO (180 =
   // auto-pan). Harmonic: a 12 dB/oct crossover at 800 Hz splits each channel, the lows
   // follow the LFO and the highs the inverted LFO (vintage harmonic tremolo).
-  phase = 0;
-  xo_l1 = xo_l2 = xo_r1 = xo_r2 = 0;
 
   // the LFO (-1..1) of the current Shape at phase ph (radians)
   function tr_lfo(ph) local(u)
@@ -58,6 +56,16 @@ out_pin:Right
     sq_g = max(1, 1 / max(0.000001, 6.28318530717958 * hz * 0.002));
     saw_w = max(0.0001, min(0.5, hz * 0.002));
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    phase = 0;
+    xo_l1 = xo_l2 = xo_r1 = xo_r2 = 0;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -251,6 +259,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

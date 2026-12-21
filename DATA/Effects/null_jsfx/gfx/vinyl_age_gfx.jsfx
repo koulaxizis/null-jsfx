@@ -26,41 +26,7 @@ out_pin:Right
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
 // NULL Vinyl Age (../vinyl_age.jsfx) with its own interface: same audio code, plus @gfx.
-/* The wow/flutter delay line sits at a fixed 50 ms centre, so the dry signal is read
-   from the same buffer at exactly that delay: dry and wet stay time-aligned at any Mix.
-   The 50 ms is reported to the host as plug-in delay compensation.
-   RPM: the wow follows the turntable speed (0.5 Hz at 33, 45/33 and 78/33 times that at 45 and 78);
-   78 also gives the narrow band of a shellac disc. Scratches are sparse, louder clicks (a sharp
-   tick and a softer thump) at random intervals; Mono folds the record path to mono. */
-buf_size = ceil(srate * 0.15);
-base_samps = floor(0.05 * srate);
-pdc_bot_ch = 0;
-pdc_top_ch = 2;
-pdc_delay = base_samps;
-buf_l = 0;
-buf_r = buf_size;
-freembuf(buf_r + buf_size);
-memset(buf_l, 0, 2 * buf_size);
-write_pos = 0;
-lp1_l = 0; lp2_l = 0;
-lp1_r = 0; lp2_r = 0;
-crackle_env = 0;
-crackle_cnt = 0;
-noise_seed_l = 12345;
-noise_seed_r = 67890;
-crackle_seed = 24680;
-wow_phase = 0;
-flutter_phase = 0;
-sr_cnt = 0;
-hold_l = 0;
-hold_r = 0;
-scratch_seed = 86420;
-sc_cnt = 0;
-sc_next = floor(0.5 * srate);
-sc_e1 = sc_e2 = 0;
-sc_gl = sc_gr = 1;
 
-/* RBJ biquads for the shellac band: type 0 high-pass, 1 low-pass, 2 peaking */
 function sh_set(type, f, q, db) local(w, cs, al, A, a0) instance(b0, b1, b2, a1, a2)
 (
   w = 2 * $pi * min(f, srate * 0.45) / srate; cs = cos(w); al = sin(w) / (2 * q); A = 10 ^ (db / 40);
@@ -69,14 +35,59 @@ function sh_set(type, f, q, db) local(w, cs, al, A, a0) instance(b0, b1, b2, a1,
   (b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A);
   b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0;
 );
+
 function sh_bq(x) local(y) instance(b0, b1, b2, a1, a2, x1, x2, y1, y2)
 (
   y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
   x2 = x1; x1 = x; y2 = y1; y1 = y;
   y;
 );
+
 function sh_clr() instance(x1, x2, y1, y2) ( x1 = x2 = y1 = y2 = 0; );
-shh_l.sh_clr(); shh_r.sh_clr(); shl_l.sh_clr(); shl_r.sh_clr(); shp_l.sh_clr(); shp_r.sh_clr();
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  /* The wow/flutter delay line sits at a fixed 50 ms centre, so the dry signal is read
+     from the same buffer at exactly that delay: dry and wet stay time-aligned at any Mix.
+     The 50 ms is reported to the host as plug-in delay compensation.
+     RPM: the wow follows the turntable speed (0.5 Hz at 33, 45/33 and 78/33 times that at 45 and 78);
+     78 also gives the narrow band of a shellac disc. Scratches are sparse, louder clicks (a sharp
+     tick and a softer thump) at random intervals; Mono folds the record path to mono. */
+  buf_size = ceil(srate * 0.15);
+  base_samps = floor(0.05 * srate);
+  pdc_bot_ch = 0;
+  pdc_top_ch = 2;
+  pdc_delay = base_samps; pdc_lat = pdc_delay;
+  buf_l = 0;
+  buf_r = buf_size;
+  freembuf(buf_r + buf_size);
+  memset(buf_l, 0, 2 * buf_size);
+  write_pos = 0;
+  lp1_l = 0; lp2_l = 0;
+  lp1_r = 0; lp2_r = 0;
+  crackle_env = 0;
+  crackle_cnt = 0;
+  noise_seed_l = 12345;
+  noise_seed_r = 67890;
+  crackle_seed = 24680;
+  wow_phase = 0;
+  flutter_phase = 0;
+  sr_cnt = 0;
+  hold_l = 0;
+  hold_r = 0;
+  scratch_seed = 86420;
+  sc_cnt = 0;
+  sc_next = floor(0.5 * srate);
+  sc_e1 = sc_e2 = 0;
+  sc_gl = sc_gr = 1;
+
+  /* RBJ biquads for the shellac band: type 0 high-pass, 1 low-pass, 2 peaking */
+  shh_l.sh_clr(); shh_r.sh_clr(); shl_l.sh_clr(); shl_r.sh_clr(); shp_l.sh_clr(); shp_r.sh_clr();
+  );
+  null_init();
 gfx_ext_retina = 1;
 
 function update()
@@ -203,7 +214,15 @@ function update()
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
 update();
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
 in_l = spl0;

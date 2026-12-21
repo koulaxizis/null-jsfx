@@ -37,26 +37,34 @@ out_pin:Right
   // the layer follows the strength of the hit (0 to 24 dB above Threshold); at 0% every hit
   // plays the same. Width gives the noise a second, independent noise on the right channel.
   // Dry sets how much of the input is kept (0 = the layer alone).
-  hl_fast = hl_slow = 0;
-  hl_armed = 1;
-  hl_hold = 0;
-  hl_te = hl_ne = hl_pe = 0;
-  hl_ph = 0;
-  hl_lv = 0;
-  hl_seed1 = 12345;
-  hl_seed2 = 54321;
-  hl_ic1l = hl_ic2l = hl_ic1r = hl_ic2r = 0;
-  hl_flash = 0;                // display only: set on a hit, falls off
-  hl_fa = exp(-1 / (0.0001 * srate));
-  hl_fr = exp(-1 / (0.005 * srate));
-  hl_sa = exp(-1 / (0.01 * srate));
-  hl_sr = exp(-1 / (0.1 * srate));
 
   function hl_pm(x)
   (
     x *= 16807;
     x - floor(x / 2147483647) * 2147483647;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    hl_fast = hl_slow = 0;
+    hl_armed = 1;
+    hl_hold = 0;
+    hl_te = hl_ne = hl_pe = 0;
+    hl_ph = 0;
+    hl_lv = 0;
+    hl_seed1 = 12345;
+    hl_seed2 = 54321;
+    hl_ic1l = hl_ic2l = hl_ic1r = hl_ic2r = 0;
+    hl_flash = 0;                // display only: set on a hit, falls off
+    hl_fa = exp(-1 / (0.0001 * srate));
+    hl_fr = exp(-1 / (0.005 * srate));
+    hl_sa = exp(-1 / (0.01 * srate));
+    hl_sr = exp(-1 / (0.1 * srate));
+  );
+  null_init();
   gfx_ext_retina = 1;
   // interface only: detector and layer peak meters, 300 ms release
   hl_mrel = exp(-1 / (0.3 * srate));
@@ -192,6 +200,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

@@ -26,13 +26,6 @@ out_pin:Right
   // Stereo delay whose time is wobbled by an LFO (tape-style warble); the repeats are
   // filtered and saturated inside the feedback loop, so they degrade as they repeat.
   // The right channel's LFO runs a quarter cycle behind the left for width.
-  buf_size = ceil(srate * 1.1);
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  memset(buf_l, 0, 2 * buf_size);
-  freembuf(buf_r + buf_size);
-  wpos = 0;
-  phase = 0;
 
   function tap(buf, delay) local(rp, i, fr, i2)
   (
@@ -62,6 +55,21 @@ out_pin:Right
     // tanh approximation, then back down so distortion does not change the level much
     d * (27 + d2) / (27 + 9 * d2) / (1 + dist_amt);
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 1.1);
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    memset(buf_l, 0, 2 * buf_size);
+    freembuf(buf_r + buf_size);
+    wpos = 0;
+    phase = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -179,6 +187,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

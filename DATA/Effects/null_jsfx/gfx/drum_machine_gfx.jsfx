@@ -86,78 +86,13 @@ out_pin:Perc Right
   // The voice of each General MIDI drum note, shown in REAPER's piano roll (REAPER 7.83+:
   // set_midi_note_name(type 0 = note, note, channel -1 = all, name); an older REAPER and the
   // test tools skip this preprocessor block, Bible B17).
-  <?
-  jsfx_has_set_midi_note_name ? (
-    printf("set_midi_note_name(0, 35, -1, \"Kick\");\n");
-    printf("set_midi_note_name(0, 36, -1, \"Kick\");\n");
-    printf("set_midi_note_name(0, 37, -1, \"Rim\");\n");
-    printf("set_midi_note_name(0, 38, -1, \"Snare\");\n");
-    printf("set_midi_note_name(0, 39, -1, \"Clap\");\n");
-    printf("set_midi_note_name(0, 40, -1, \"Snare\");\n");
-    printf("set_midi_note_name(0, 41, -1, \"Low Tom\");\n");
-    printf("set_midi_note_name(0, 42, -1, \"Closed Hat\");\n");
-    printf("set_midi_note_name(0, 43, -1, \"Low Tom\");\n");
-    printf("set_midi_note_name(0, 44, -1, \"Closed Hat\");\n");
-    printf("set_midi_note_name(0, 45, -1, \"Low Tom\");\n");
-    printf("set_midi_note_name(0, 46, -1, \"Open Hat\");\n");
-    printf("set_midi_note_name(0, 47, -1, \"High Tom\");\n");
-    printf("set_midi_note_name(0, 48, -1, \"High Tom\");\n");
-    printf("set_midi_note_name(0, 49, -1, \"Cymbal\");\n");
-    printf("set_midi_note_name(0, 50, -1, \"High Tom\");\n");
-    printf("set_midi_note_name(0, 51, -1, \"Cymbal\");\n");
-    printf("set_midi_note_name(0, 52, -1, \"Cymbal\");\n");
-    printf("set_midi_note_name(0, 55, -1, \"Cymbal\");\n");
-    printf("set_midi_note_name(0, 56, -1, \"Cowbell\");\n");
-    printf("set_midi_note_name(0, 57, -1, \"Cymbal\");\n");
-    printf("set_midi_note_name(0, 59, -1, \"Cymbal\");\n");
-  );
-  ?>
   // NULL Drum Machine (../drum_machine.jsfx) with its own interface: same audio code, plus @gfx.
-  // A drum machine with ten synthesized voices (no samples) and a 16-step sequencer that
-  // follows the host's tempo and transport. MIDI notes (General MIDI drum map) play the voices
-  // at any time. It takes the best of the classics:
-  //   - TR-808: the voice circuits (sine kick, two-tone snare, three-burst clap, six-square
-  //     metal for the hats and cymbal, two-square cowbell), Accent, the closed hat choking the
-  //     open hat
-  //   - TR-909: the punchy kick (click and fast pitch sweep at high Tone), Snappy, Flam steps
-  //   - LinnDrum / MPC: Swing 50-75 %, Roll steps (note repeat), velocity from MIDI
-  //   - SP-1200: Grit (fewer bits, lower sample rate) for the whole kit
-  //   - Simmons SDS-V: tom pitch sweeps (Tone); CR-78 / TR-606: the clave (Rim Tone)
-  //   - Elektron / DrumBrute: a length of 1 to 16 steps per track (polyrhythm)
-  // The sequencer plays the selected pattern while the host plays; "User" is the pattern drawn
-  // in the GFX version, saved with the project; "Off" leaves only MIDI. Probability skips
-  // unaccented steps (a Park-Miller draw from Seed), Generate plays a pattern made from Seed,
-  // Density and Style instead of the selected one, Kit moves every voice's Level, Tune, Decay
-  // and Tone by a set of offsets, and Outputs Groups puts the kick on pins 1/2, snare, clap and
-  // rim on 3/4, the hats and cymbal on 5/6, the toms and cowbell on 7/8. Song On plays the
-  // song instead of the Pattern: up to 8 sections in turn (up to the first End), each a pattern
-  // for 1 to 16 bars, counted from the start of the project, set in the GFX version and saved
-  // with the project. A Chance step plays half the time (times Probability). At their defaults
-  // (100 %, Off, Manual, Main, Off) the kit sounds as before. Since 4.5 the Pattern list ends
-  // with 31 rhythms of the world that suit a drum kit, from tools/rhythms.json (the kit rhythms
-  // block): Greek (chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, tik 5/8 and more),
-  // Turkish, Arab, Balkan (aksak 9/8, rachenitsa 7/8, kopanitsa 11/16) and Latin and European
-  // dances; a 9/8 track is 18 sixteenths long. The rhythm reference is tools/RHYTHMS.md.
-  //
-  // Memory: 0..169 the User pattern (10 tracks x 16 steps, then 10 lengths), 10000.. the
-  // factory patterns (170 each), 4000.. the MIDI notes of the block, 5000.. per-voice values,
-  // 9000.. the generated pattern, 9200.. the kits, 9600.. the group outputs, 9610.. their Grit,
-  // 9620.. the song: 8 sections' patterns (0 End, 1 User, 2.. factory), then their bars;
-  // 20000.. the factory patterns' steps 17..32 (160 each).
-  // Step values: 0 off, 1 hit, 2 accent, 3 flam, 4 roll, 5 chance.
-  ext_tail_size = -1;
-  NT = 10;
-  FACT = 10000;
-  MQ = 4000;
-  VL = 5000; VPL = 5010; VPR = 5020; PEND = 5030; PVEL = 5040; HIT = 5050;
-  GEN = 9000; KITM = 9200; GO = 9600; GH = 9610; SONG = 9620; SBAR = 9628;
-  OVF = 20000;
-  ser_ver = 2;
 
   // pattern k (0 = the User pattern, 1.. the factory ones): track t from a string of 16 steps
   // ". x X f r" (off, hit, accent, flam, roll) and the track's length. A factory track may be
   // longer (up to 32 steps, 4.5): its steps 17.. go to the pattern's overflow at OVF (160 each)
   function pat_code(c) ( c == 'x' ? 1 : c == 'X' ? 2 : c == 'f' ? 3 : c == 'r' ? 4 : 0; );
+
   function pat_set(k, t, str, len) local(b, i, o)
   (
     b = k == 0 ? 0 : FACT + (k - 1) * 170;
@@ -175,129 +110,488 @@ out_pin:Perc Right
     );
     b[160 + t] = len;
   );
+
   function pat_clear(k) local(t)
   (
     t = 0;
     loop(NT, pat_set(k, t, "................", 16); t += 1;);
   );
 
-  // the User pattern starts as a basic beat, once (REAPER runs @init again at every playback
-  // start; the pattern a project saved arrives in @serialize after the first @init)
-  !dm_ready ? (
-    pat_clear(0);
-    pat_set(0, 0, "x...x...x...x...", 16);
-    pat_set(0, 1, "....x.......x...", 16);
-    pat_set(0, 4, "x.x.x.x.x.x.x.x.", 16);
-    // the song starts as three bars of House and one of Breakbeat
-    memset(SONG, 0, 8);
-    memset(SBAR, 4, 8);
-    SONG[0] = 2; SBAR[0] = 3;
-    SONG[1] = 6; SBAR[1] = 1;
-    dm_ready = 1;
+  // Kit: per kit k (1..8) and voice t, offsets added to the voice's Level (dB), Tune (st),
+  // Decay (%) and Tone (%) sliders, the result kept in the slider's range
+  function kit_set(k, t, lev, tune, dec, tone) local(b)
+  (
+    b = KITM + ((k - 1) * 10 + t) * 4;
+    b[0] = lev; b[1] = tune; b[2] = dec; b[3] = tone;
   );
 
-  // factory patterns, in the order of the Pattern slider after Off and User
-  pat_clear(1); // House
-  pat_set(1, 0, "X...x...X...x...", 16);
-  pat_set(1, 2, "....x.......x...", 16);
-  pat_set(1, 3, "..............x.", 16);
-  pat_set(1, 4, "x...x...x...x...", 16);
-  pat_set(1, 5, "..x...x...x...x.", 16);
-  pat_clear(2); // Techno: the rim runs over 6 steps against the bar
-  pat_set(2, 0, "X...x...X...x...", 16);
-  pat_set(2, 3, "..x..x..........", 6);
-  pat_set(2, 4, "xxXxxxXxxxXxxxXx", 16);
-  pat_set(2, 6, "..........x.....", 16);
-  pat_set(2, 9, "..x...x...x...x.", 16);
-  pat_clear(3); // Boom Bap
-  pat_set(3, 0, "X......xx.x.....", 16);
-  pat_set(3, 1, "....X.......X...", 16);
-  pat_set(3, 4, "x.x.x.x.x.x.x...", 16);
-  pat_set(3, 5, "..............x.", 16);
-  pat_clear(4); // Electro
-  pat_set(4, 0, "X.....x...x..x..", 16);
-  pat_set(4, 1, "....x.......x...", 16);
-  pat_set(4, 2, "....x.......X...", 16);
-  pat_set(4, 4, "xxxxxxxxxxxxxxxx", 16);
-  pat_set(4, 8, "..x..x....x..x..", 16);
-  pat_clear(5); // Breakbeat
-  pat_set(5, 0, "X.x.......xx....", 16);
-  pat_set(5, 1, "....X..x.x..X..x", 16);
-  pat_set(5, 4, "x.x.x.x.x.x.x.x.", 16);
-  pat_set(5, 9, "X...............", 16);
-  pat_clear(6); // Trap: hat rolls, half-time snare
-  pat_set(6, 0, "X......x..x.....", 16);
-  pat_set(6, 1, "........X.......", 16);
-  pat_set(6, 2, "........x.......", 16);
-  pat_set(6, 4, "x.x.x.r.x.x.rrx.", 16);
-  pat_clear(7); // Disco
-  pat_set(7, 0, "X...x...X...x...", 16);
-  pat_set(7, 1, "....x.......x...", 16);
-  pat_set(7, 4, "x...x...x...x...", 16);
-  pat_set(7, 5, "..X...X...X...X.", 16);
-  pat_set(7, 6, ".............x..", 16);
-  pat_set(7, 7, "..............x.", 16);
-  pat_clear(8); // Synth Pop
-  pat_set(8, 0, "X.......x.x.....", 16);
-  pat_set(8, 1, "....X.......X...", 16);
-  pat_set(8, 2, "....x.......x...", 16);
-  pat_set(8, 4, "x.x.x.x.x.x.x.x.", 16);
-  pat_set(8, 9, "X...............", 16);
-  pat_clear(9); // Dembow
-  pat_set(9, 0, "X...x...X...x...", 16);
-  pat_set(9, 1, "...x..x....x..x.", 16);
-  pat_set(9, 4, "x.x.x.x.x.x.x.x.", 16);
-  pat_set(9, 3, "...x..f....x..x.", 16);
-  pat_clear(10); // Bossa
-  pat_set(10, 0, "X..xx..xX..xx..x", 16);
-  pat_set(10, 3, "x..x..x...x.x...", 16);
-  pat_set(10, 4, "xxXxxxXxxxXxxxXx", 16);
-  pat_set(10, 6, "...........x....", 16);
-  pat_clear(11); // Rock
-  pat_set(11, 0, "X.....x.X.x.....", 16);
-  pat_set(11, 1, "....X.......X...", 16);
-  pat_set(11, 4, "x.x.x.x.x.x.x.x.", 16);
-  pat_set(11, 9, "X...............", 16);
-  pat_clear(12); // Funk: ghost notes on the snare
-  pat_set(12, 0, "X.x...x...x..x..", 16);
-  pat_set(12, 1, "....X..x.x.xX...", 16);
-  pat_set(12, 4, "xxXxxxXxxxXxxx.x", 16);
-  pat_set(12, 5, "..............x.", 16);
-  pat_clear(13); // UK Garage: two-step kick
-  pat_set(13, 0, "X.........x.....", 16);
-  pat_set(13, 1, "....X.......X...", 16);
-  pat_set(13, 3, "...x......x..x..", 16);
-  pat_set(13, 4, "..x...x...x...x.", 16);
-  pat_clear(14); // Jungle: a chopped break
-  pat_set(14, 0, "X.x.......X.....", 16);
-  pat_set(14, 1, "....X..x.x..X.r.", 16);
-  pat_set(14, 4, "x.xxx.x.x.xxx.x.", 16);
-  pat_set(14, 9, "X...............", 16);
-  pat_clear(15); // Afrobeat: the bell runs over 12 steps against the bar
-  pat_set(15, 0, "X.....x...X..x..", 16);
-  pat_set(15, 1, "....x.......x..x", 16);
-  pat_set(15, 4, "x.xxx.xxx.xxx.xx", 16);
-  pat_set(15, 6, ".............x..", 16);
-  pat_set(15, 8, "x.x.xx.x.x.x....", 12);
-  pat_clear(16); // Reggae: one drop
-  pat_set(16, 0, "........X.......", 16);
-  pat_set(16, 3, "........X.......", 16);
-  pat_set(16, 4, "x.x.x.x.x.x.x...", 16);
-  pat_set(16, 5, "..............x.", 16);
-  pat_clear(17); // Footwork: the rim every third step
-  pat_set(17, 0, "X..x..x...X..x..", 16);
-  pat_set(17, 2, "....x.......X...", 16);
-  pat_set(17, 3, "..x.............", 3);
-  pat_set(17, 4, "x.x.x.x.x.x.x.x.", 16);
-  pat_set(17, 6, "x..x..x..x..x...", 16);
-  pat_clear(18); // Industrial: the rim over 7 steps, the bell over 9
-  pat_set(18, 0, "X..xX...X..xX.x.", 16);
-  pat_set(18, 1, "....X.......X...", 16);
-  pat_set(18, 2, "....x.......x.x.", 16);
-  pat_set(18, 3, "x.x.xx..........", 7);
-  pat_set(18, 4, "xxxxxxxxxxxxxxxx", 16);
-  pat_set(18, 8, "..x..x..x.......", 9);
-  pat_set(18, 9, "X...............", 16);
+  // a slider value with the Kit's offset (Manual: the value itself)
+  function kp(v, t, j, lo, hi)
+  (
+    kit > 0 ? max(lo, min(hi, v + KITM[((kit - 1) * 10 + t) * 4 + j])) : v;
+  );
+
+  // one Park-Miller step (the same as the noise), for Probability and Generate
+  function pm(x)
+  (
+    x *= 16807;
+    x - floor(x / 2147483647) * 2147483647;
+  );
+
+  // Generate: per style s and voice t, the weight of each step (1..9, '.' never)
+  function gen_w(k)
+  (
+    k == 0 ? "9..29...9..29.3." : // Four Floor
+    k == 1 ? "....3.......3..." :
+    k == 2 ? "....8.......8..." :
+    k == 3 ? "..2...2...2..3.2" :
+    k == 4 ? "5353535353535353" :
+    k == 5 ? "..8...8...8...8." :
+    k == 6 ? "...............2" :
+    k == 7 ? "..............2." :
+    k == 8 ? "................" :
+    k == 9 ? "1..............." :
+    k == 10 ? "9.4.....27.4..2." : // Breakbeat
+    k == 11 ? "....9..3.3..9..3" :
+    k == 12 ? "................" :
+    k == 13 ? "..2.....2.....2." :
+    k == 14 ? "7.6.7.6.7.6.7.6." :
+    k == 15 ? "...........4...." :
+    k == 16 ? ".............3.." :
+    k == 17 ? "..............3." :
+    k == 18 ? "................" :
+    k == 19 ? "6..............." :
+    k == 20 ? "9......4..6....." : // Half Time
+    k == 21 ? "........9......." :
+    k == 22 ? "........6......." :
+    k == 23 ? "...2......2...2." :
+    k == 24 ? "6.6.6.5.6.6.5.5." :
+    k == 25 ? "..............3." :
+    k == 26 ? "................" :
+    k == 27 ? "................" :
+    k == 28 ? "................" :
+    k == 29 ? "3..............." :
+    k == 30 ? "9.....6...7..5.." : // Electro
+    k == 31 ? "....9.......9..." :
+    k == 32 ? "....7.......7..." :
+    k == 33 ? "................" :
+    k == 34 ? "8686868686868686" :
+    k == 35 ? "................" :
+    k == 36 ? "..........3....." :
+    k == 37 ? "............3..." :
+    k == 38 ? "..5..5....5..5.." :
+    k == 39 ? "................" :
+    k == 40 ? "9..69..69..69..6" : // Latin
+    k == 41 ? "................" :
+    k == 42 ? "................" :
+    k == 43 ? "8..8..8...8.8..." :
+    k == 44 ? "6666666666666666" :
+    k == 45 ? "................" :
+    k == 46 ? "......5.......5." :
+    k == 47 ? "...4.......4...." :
+    k == 48 ? "5.5.5.5.5.5.5.5." :
+    k == 49 ? "................" :
+    k == 50 ? "9.3.3.3.6.3.3.3." : // Random
+    k == 51 ? "2.2.7.2.2.2.7.2." :
+    k == 52 ? "1.1.3.1.1.1.3.1." :
+    k == 53 ? "2222222222222222" :
+    k == 54 ? "5555555555555555" :
+    k == 55 ? "1.2.1.2.1.2.1.2." :
+    k == 56 ? "1111111111111111" :
+    k == 57 ? "1111111111111111" :
+    k == 58 ? "1.1.1.1.1.1.1.1." :
+    k == 59 ? "3..............." :
+    "................";
+  );
+
+  // the generated pattern from Seed, Density and Style: two draws per step (hit, then
+  // accent, roll or flam), always the same count so a higher Density only adds hits
+  function gen_make() local(x, st, d, t, i, c, w, p, r1, r2, v, str)
+  (
+    st = max(0, min(5, floor(slider61 + 0.5)));
+    d = slider60 / 100;
+    x = seed_v * 7 + st * 1000 + 12345;
+    loop(4, x = pm(x));
+    t = 0;
+    loop(NT,
+      str = gen_w(st * 10 + t);
+      i = 0;
+      loop(16,
+        x = pm(x); r1 = x / 2147483647;
+        x = pm(x); r2 = x / 2147483647;
+        c = str_getchar(str, i);
+        w = c >= '1' && c <= '9' ? (c - '0') / 9 : 0;
+        p = min(1, w * 2 * d);
+        v = 0;
+        r1 < p ? ( v = w > 0.99 && r2 < 0.5 ? 2 : (t == 4 && r2 > 0.92 ? 4 : (t == 1 && r2 > 0.94 ? 3 : 1)); );
+        GEN[t * 16 + i] = v;
+        i += 1;
+      );
+      GEN[160 + t] = 16;
+      t += 1;
+    );
+  );
+
+  // ---- building blocks ----------------------------------------------------------------------
+  // state-variable filter (TPT): svf_set(cutoff, Q) then svf(x); lp, bp, hp are the outputs
+  function svf_set(fc, q)
+  (
+    this.g = tan($pi * min(fc, 0.45 * srate) / srate);
+    this.k = 1 / q;
+    this.a1 = 1 / (1 + this.g * (this.g + this.k));
+    this.a2 = this.g * this.a1;
+    this.a3 = this.g * this.a2;
+  );
+
+  function svf(x) local(v1, v2, v3)
+  (
+    v3 = x - this.s2;
+    v1 = this.a1 * this.s1 + this.a2 * v3;
+    v2 = this.s2 + this.a2 * this.s1 + this.a3 * v3;
+    this.s1 = 2 * v1 - this.s1;
+    this.s2 = 2 * v2 - this.s2;
+    this.lp = v2;
+    this.bp = v1;
+    this.hp = x - this.k * v1 - v2;
+  );
+
+  // band-limited square (PolyBLEP) at phase p (0..1) with phase step dt
+  function blep(t, dt)
+  (
+    t < dt ? ( t /= dt; t + t - t * t - 1; ) :
+    t > 1 - dt ? ( t = (t - 1) / dt; t * t + t + t + 1; ) : 0;
+  );
+
+  function square(p, dt) local(q)
+  (
+    q = p + 0.5;
+    q -= floor(q);
+    (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
+  );
+
+  // the TR-808 metal: six squares at 205.3, 304.4, 369.6, 522.7, 540 and 800 Hz times r
+  function metal_set(r)
+  (
+    this.d1 = 205.3 * r / srate; this.d2 = 304.4 * r / srate; this.d3 = 369.6 * r / srate;
+    this.d4 = 522.7 * r / srate; this.d5 = 540 * r / srate; this.d6 = 800 * r / srate;
+  );
+
+  function metal_reset()
+  (
+    this.p1 = 0; this.p2 = 0.13; this.p3 = 0.29; this.p4 = 0.41; this.p5 = 0.57; this.p6 = 0.73;
+  );
+
+  function metal() local(y)
+  (
+    y = square(this.p1, this.d1) + square(this.p2, this.d2) + square(this.p3, this.d3)
+      + square(this.p4, this.d4) + square(this.p5, this.d5) + square(this.p6, this.d6);
+    this.p1 += this.d1; this.p1 -= floor(this.p1);
+    this.p2 += this.d2; this.p2 -= floor(this.p2);
+    this.p3 += this.d3; this.p3 -= floor(this.p3);
+    this.p4 += this.d4; this.p4 -= floor(this.p4);
+    this.p5 += this.d5; this.p5 -= floor(this.p5);
+    this.p6 += this.d6; this.p6 -= floor(this.p6);
+    y / 6;
+  );
+
+  // decay coefficient for a time constant in seconds
+  function dcy(tau) ( exp(-1 / (tau * srate)); );
+
+  // tom (low and high): sine with a downward pitch sweep (Simmons at high Tone) and a stick click
+  function tom_set(f, d, o)
+  (
+    this.f0 = f;
+    this.sw = 0.15 + 1.6 * o;
+    this.pc = dcy(0.03 + 0.12 * o);
+    this.ac = dcy(0.05 + 0.6 * d * d + 0.1 * d);
+    this.nc = dcy(0.004);
+  );
+
+  function tom_trig(v) ( this.ph = 0; this.env = v; this.pe = 1; this.ne = v; this.on = 1; );
+
+  function tom(n) local(y)
+  (
+    y = 0;
+    this.on ? (
+      this.ph += this.f0 * (1 + this.sw * this.pe) / srate;
+      this.ph -= floor(this.ph);
+      y = sin(2 * $pi * this.ph) * this.env + n * 0.08 * this.ne;
+      this.pe *= this.pc;
+      this.env *= this.ac;
+      this.ne *= this.nc;
+      this.env < 0.000001 ? this.on = 0;
+    );
+    y;
+  );
+
+  // ---- voices ---------------------------------------------------------------------------------
+  function trig(t, v)
+  (
+    HIT[t] = v;
+    t == 0 ? ( k_ph = 0; k_env = v; k_pe = 1; k_ce = v; k_on = 1; ) :
+    t == 1 ? ( s_ph1 = 0; s_ph2 = 0; s_pe = 1; s_be = v; s_ne = v; s_on = 1; ) :
+    t == 2 ? ( c_t = 0; c_env = 1; c_vel = v; c_on = 1; ) :
+    t == 3 ? ( r_ph1 = 0; r_ph2 = 0; r_ph3 = 0; r_env = v; r_on = 1; ) :
+    t == 4 ? ( h_m.metal_reset(); h_env = v; h_on = 1; o_choke = 1; ) :
+    t == 5 ? ( o_m.metal_reset(); o_env = v; o_on = 1; o_choke = 0; ) :
+    t == 6 ? lt.tom_trig(v) :
+    t == 7 ? ht.tom_trig(v) :
+    t == 8 ? ( b_p1 = 0; b_p2 = 0.25; b_e1 = 0.7 * v; b_e2 = 0.3 * v; b_on = 1; ) :
+    t == 9 ? ( y_m.metal_reset(); y_env = v; y_on = 1; );
+  );
+
+  // General MIDI drum notes to voices
+  function note_on(n, v)
+  (
+    n == 35 || n == 36 ? trig(0, v) :
+    n == 38 || n == 40 ? trig(1, v) :
+    n == 39 ? trig(2, v) :
+    n == 37 ? trig(3, v) :
+    n == 42 || n == 44 ? trig(4, v) :
+    n == 46 ? trig(5, v) :
+    n == 41 || n == 43 || n == 45 ? trig(6, v) :
+    n == 47 || n == 48 || n == 50 ? trig(7, v) :
+    n == 56 ? trig(8, v) :
+    n == 49 || n == 51 || n == 52 || n == 55 || n == 57 || n == 59 ? trig(9, v);
+  );
+
+  function pan_set(t, lev, p)
+  (
+    VL[t] = 10 ^ (lev / 20);
+    VPL[t] = sqrt(2) * cos((p / 100 + 1) * $pi / 4);
+    VPR[t] = sqrt(2) * sin((p / 100 + 1) * $pi / 4);
+  );
+
+  // one sequencer step on every track: its value in the track's own length
+  function play_step(s) local(t, len, i, v, vel, b, po)
+  (
+    // Song: the section of this bar and its pattern
+    song_n > 0 ? (
+      b = floor(s / 16);
+      b -= floor(b / song_len) * song_len;
+      song_k = 0;
+      loop(song_n - 1, b >= SBAR[song_k] ? ( b -= SBAR[song_k]; song_k += 1; ); );
+      pb = SONG[song_k] <= 1 ? 0 : FACT + (SONG[song_k] - 2) * 170;
+    );
+    // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
+    po = pb >= FACT ? OVF + (pb - FACT) / 170 * 160 : 0;
+    t = 0;
+    loop(NT,
+      len = max(1, pb[160 + t]);
+      pb < FACT ? len = min(16, len);
+      i = s - floor(s / len) * len;
+      v = i < 16 ? pb[t * 16 + i] : po[t * 16 + i - 16];
+      // Probability: an unaccented step plays when the draw is below it
+      v > 0 && prob < 1 && v != 2 && v != 5 ? (
+        pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
+        pr_x = pm(pr_x);
+        pr_x / 2147483647 >= prob ? v = 0;
+      );
+      // Chance: a hit when the draw is below half of Probability
+      v == 5 ? (
+        pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
+        pr_x = pm(pr_x);
+        v = pr_x / 2147483647 < 0.5 * prob ? 1 : 0;
+      );
+      v > 0 ? (
+        vel = v == 2 ? 1 : 1 - 0.5 * acc;
+        v == 3 ? ( trig(t, vel * 0.5); PEND[t] = flam_n; PVEL[t] = vel; ) :
+        v == 4 ? ( trig(t, vel); PEND[t] = roll_n; PVEL[t] = vel * 0.8; ) :
+        trig(t, vel);
+      );
+      t += 1;
+    );
+  );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    <?
+    jsfx_has_set_midi_note_name ? (
+      printf("set_midi_note_name(0, 35, -1, \"Kick\");\n");
+      printf("set_midi_note_name(0, 36, -1, \"Kick\");\n");
+      printf("set_midi_note_name(0, 37, -1, \"Rim\");\n");
+      printf("set_midi_note_name(0, 38, -1, \"Snare\");\n");
+      printf("set_midi_note_name(0, 39, -1, \"Clap\");\n");
+      printf("set_midi_note_name(0, 40, -1, \"Snare\");\n");
+      printf("set_midi_note_name(0, 41, -1, \"Low Tom\");\n");
+      printf("set_midi_note_name(0, 42, -1, \"Closed Hat\");\n");
+      printf("set_midi_note_name(0, 43, -1, \"Low Tom\");\n");
+      printf("set_midi_note_name(0, 44, -1, \"Closed Hat\");\n");
+      printf("set_midi_note_name(0, 45, -1, \"Low Tom\");\n");
+      printf("set_midi_note_name(0, 46, -1, \"Open Hat\");\n");
+      printf("set_midi_note_name(0, 47, -1, \"High Tom\");\n");
+      printf("set_midi_note_name(0, 48, -1, \"High Tom\");\n");
+      printf("set_midi_note_name(0, 49, -1, \"Cymbal\");\n");
+      printf("set_midi_note_name(0, 50, -1, \"High Tom\");\n");
+      printf("set_midi_note_name(0, 51, -1, \"Cymbal\");\n");
+      printf("set_midi_note_name(0, 52, -1, \"Cymbal\");\n");
+      printf("set_midi_note_name(0, 55, -1, \"Cymbal\");\n");
+      printf("set_midi_note_name(0, 56, -1, \"Cowbell\");\n");
+      printf("set_midi_note_name(0, 57, -1, \"Cymbal\");\n");
+      printf("set_midi_note_name(0, 59, -1, \"Cymbal\");\n");
+    );
+    ?>
+    // A drum machine with ten synthesized voices (no samples) and a 16-step sequencer that
+    // follows the host's tempo and transport. MIDI notes (General MIDI drum map) play the voices
+    // at any time. It takes the best of the classics:
+    //   - TR-808: the voice circuits (sine kick, two-tone snare, three-burst clap, six-square
+    //     metal for the hats and cymbal, two-square cowbell), Accent, the closed hat choking the
+    //     open hat
+    //   - TR-909: the punchy kick (click and fast pitch sweep at high Tone), Snappy, Flam steps
+    //   - LinnDrum / MPC: Swing 50-75 %, Roll steps (note repeat), velocity from MIDI
+    //   - SP-1200: Grit (fewer bits, lower sample rate) for the whole kit
+    //   - Simmons SDS-V: tom pitch sweeps (Tone); CR-78 / TR-606: the clave (Rim Tone)
+    //   - Elektron / DrumBrute: a length of 1 to 16 steps per track (polyrhythm)
+    // The sequencer plays the selected pattern while the host plays; "User" is the pattern drawn
+    // in the GFX version, saved with the project; "Off" leaves only MIDI. Probability skips
+    // unaccented steps (a Park-Miller draw from Seed), Generate plays a pattern made from Seed,
+    // Density and Style instead of the selected one, Kit moves every voice's Level, Tune, Decay
+    // and Tone by a set of offsets, and Outputs Groups puts the kick on pins 1/2, snare, clap and
+    // rim on 3/4, the hats and cymbal on 5/6, the toms and cowbell on 7/8. Song On plays the
+    // song instead of the Pattern: up to 8 sections in turn (up to the first End), each a pattern
+    // for 1 to 16 bars, counted from the start of the project, set in the GFX version and saved
+    // with the project. A Chance step plays half the time (times Probability). At their defaults
+    // (100 %, Off, Manual, Main, Off) the kit sounds as before. Since 4.5 the Pattern list ends
+    // with 31 rhythms of the world that suit a drum kit, from tools/rhythms.json (the kit rhythms
+    // block): Greek (chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, tik 5/8 and more),
+    // Turkish, Arab, Balkan (aksak 9/8, rachenitsa 7/8, kopanitsa 11/16) and Latin and European
+    // dances; a 9/8 track is 18 sixteenths long. The rhythm reference is tools/RHYTHMS.md.
+    //
+    // Memory: 0..169 the User pattern (10 tracks x 16 steps, then 10 lengths), 10000.. the
+    // factory patterns (170 each), 4000.. the MIDI notes of the block, 5000.. per-voice values,
+    // 9000.. the generated pattern, 9200.. the kits, 9600.. the group outputs, 9610.. their Grit,
+    // 9620.. the song: 8 sections' patterns (0 End, 1 User, 2.. factory), then their bars;
+    // 20000.. the factory patterns' steps 17..32 (160 each).
+    // Step values: 0 off, 1 hit, 2 accent, 3 flam, 4 roll, 5 chance.
+    ext_tail_size = -1;
+    NT = 10;
+    FACT = 10000;
+    MQ = 4000;
+    VL = 5000; VPL = 5010; VPR = 5020; PEND = 5030; PVEL = 5040; HIT = 5050;
+    GEN = 9000; KITM = 9200; GO = 9600; GH = 9610; SONG = 9620; SBAR = 9628;
+    OVF = 20000;
+    ser_ver = 2;
+
+    // the User pattern starts as a basic beat, once (REAPER runs @init again at every playback
+    // start; the pattern a project saved arrives in @serialize after the first @init)
+    !dm_ready ? (
+      pat_clear(0);
+      pat_set(0, 0, "x...x...x...x...", 16);
+      pat_set(0, 1, "....x.......x...", 16);
+      pat_set(0, 4, "x.x.x.x.x.x.x.x.", 16);
+      // the song starts as three bars of House and one of Breakbeat
+      memset(SONG, 0, 8);
+      memset(SBAR, 4, 8);
+      SONG[0] = 2; SBAR[0] = 3;
+      SONG[1] = 6; SBAR[1] = 1;
+      dm_ready = 1;
+    );
+
+    // factory patterns, in the order of the Pattern slider after Off and User
+    pat_clear(1); // House
+    pat_set(1, 0, "X...x...X...x...", 16);
+    pat_set(1, 2, "....x.......x...", 16);
+    pat_set(1, 3, "..............x.", 16);
+    pat_set(1, 4, "x...x...x...x...", 16);
+    pat_set(1, 5, "..x...x...x...x.", 16);
+    pat_clear(2); // Techno: the rim runs over 6 steps against the bar
+    pat_set(2, 0, "X...x...X...x...", 16);
+    pat_set(2, 3, "..x..x..........", 6);
+    pat_set(2, 4, "xxXxxxXxxxXxxxXx", 16);
+    pat_set(2, 6, "..........x.....", 16);
+    pat_set(2, 9, "..x...x...x...x.", 16);
+    pat_clear(3); // Boom Bap
+    pat_set(3, 0, "X......xx.x.....", 16);
+    pat_set(3, 1, "....X.......X...", 16);
+    pat_set(3, 4, "x.x.x.x.x.x.x...", 16);
+    pat_set(3, 5, "..............x.", 16);
+    pat_clear(4); // Electro
+    pat_set(4, 0, "X.....x...x..x..", 16);
+    pat_set(4, 1, "....x.......x...", 16);
+    pat_set(4, 2, "....x.......X...", 16);
+    pat_set(4, 4, "xxxxxxxxxxxxxxxx", 16);
+    pat_set(4, 8, "..x..x....x..x..", 16);
+    pat_clear(5); // Breakbeat
+    pat_set(5, 0, "X.x.......xx....", 16);
+    pat_set(5, 1, "....X..x.x..X..x", 16);
+    pat_set(5, 4, "x.x.x.x.x.x.x.x.", 16);
+    pat_set(5, 9, "X...............", 16);
+    pat_clear(6); // Trap: hat rolls, half-time snare
+    pat_set(6, 0, "X......x..x.....", 16);
+    pat_set(6, 1, "........X.......", 16);
+    pat_set(6, 2, "........x.......", 16);
+    pat_set(6, 4, "x.x.x.r.x.x.rrx.", 16);
+    pat_clear(7); // Disco
+    pat_set(7, 0, "X...x...X...x...", 16);
+    pat_set(7, 1, "....x.......x...", 16);
+    pat_set(7, 4, "x...x...x...x...", 16);
+    pat_set(7, 5, "..X...X...X...X.", 16);
+    pat_set(7, 6, ".............x..", 16);
+    pat_set(7, 7, "..............x.", 16);
+    pat_clear(8); // Synth Pop
+    pat_set(8, 0, "X.......x.x.....", 16);
+    pat_set(8, 1, "....X.......X...", 16);
+    pat_set(8, 2, "....x.......x...", 16);
+    pat_set(8, 4, "x.x.x.x.x.x.x.x.", 16);
+    pat_set(8, 9, "X...............", 16);
+    pat_clear(9); // Dembow
+    pat_set(9, 0, "X...x...X...x...", 16);
+    pat_set(9, 1, "...x..x....x..x.", 16);
+    pat_set(9, 4, "x.x.x.x.x.x.x.x.", 16);
+    pat_set(9, 3, "...x..f....x..x.", 16);
+    pat_clear(10); // Bossa
+    pat_set(10, 0, "X..xx..xX..xx..x", 16);
+    pat_set(10, 3, "x..x..x...x.x...", 16);
+    pat_set(10, 4, "xxXxxxXxxxXxxxXx", 16);
+    pat_set(10, 6, "...........x....", 16);
+    pat_clear(11); // Rock
+    pat_set(11, 0, "X.....x.X.x.....", 16);
+    pat_set(11, 1, "....X.......X...", 16);
+    pat_set(11, 4, "x.x.x.x.x.x.x.x.", 16);
+    pat_set(11, 9, "X...............", 16);
+    pat_clear(12); // Funk: ghost notes on the snare
+    pat_set(12, 0, "X.x...x...x..x..", 16);
+    pat_set(12, 1, "....X..x.x.xX...", 16);
+    pat_set(12, 4, "xxXxxxXxxxXxxx.x", 16);
+    pat_set(12, 5, "..............x.", 16);
+    pat_clear(13); // UK Garage: two-step kick
+    pat_set(13, 0, "X.........x.....", 16);
+    pat_set(13, 1, "....X.......X...", 16);
+    pat_set(13, 3, "...x......x..x..", 16);
+    pat_set(13, 4, "..x...x...x...x.", 16);
+    pat_clear(14); // Jungle: a chopped break
+    pat_set(14, 0, "X.x.......X.....", 16);
+    pat_set(14, 1, "....X..x.x..X.r.", 16);
+    pat_set(14, 4, "x.xxx.x.x.xxx.x.", 16);
+    pat_set(14, 9, "X...............", 16);
+    pat_clear(15); // Afrobeat: the bell runs over 12 steps against the bar
+    pat_set(15, 0, "X.....x...X..x..", 16);
+    pat_set(15, 1, "....x.......x..x", 16);
+    pat_set(15, 4, "x.xxx.xxx.xxx.xx", 16);
+    pat_set(15, 6, ".............x..", 16);
+    pat_set(15, 8, "x.x.xx.x.x.x....", 12);
+    pat_clear(16); // Reggae: one drop
+    pat_set(16, 0, "........X.......", 16);
+    pat_set(16, 3, "........X.......", 16);
+    pat_set(16, 4, "x.x.x.x.x.x.x...", 16);
+    pat_set(16, 5, "..............x.", 16);
+    pat_clear(17); // Footwork: the rim every third step
+    pat_set(17, 0, "X..x..x...X..x..", 16);
+    pat_set(17, 2, "....x.......X...", 16);
+    pat_set(17, 3, "..x.............", 3);
+    pat_set(17, 4, "x.x.x.x.x.x.x.x.", 16);
+    pat_set(17, 6, "x..x..x..x..x...", 16);
+    pat_clear(18); // Industrial: the rim over 7 steps, the bell over 9
+    pat_set(18, 0, "X..xX...X..xX.x.", 16);
+    pat_set(18, 1, "....X.......X...", 16);
+    pat_set(18, 2, "....x.......x.x.", 16);
+    pat_set(18, 3, "x.x.xx..........", 7);
+    pat_set(18, 4, "xxxxxxxxxxxxxxxx", 16);
+    pat_set(18, 8, "..x..x..x.......", 9);
+    pat_set(18, 9, "X...............", 16);
   // BEGIN kit rhythms (generated by tools/build_rhythms.py from tools/rhythms.json; do not edit)
   // factory 19..49 (4.5): the rhythms of the world that suit a drum kit, in the order of
   // tools/rhythms.json: kick on the doum, snare on the tek, rim on the weak tek, closed hat on the
@@ -439,321 +733,45 @@ out_pin:Perc Right
   pat_set(49, 4, "x...x...x...", 12);
   // END kit rhythms
 
-  // Kit: per kit k (1..8) and voice t, offsets added to the voice's Level (dB), Tune (st),
-  // Decay (%) and Tone (%) sliders, the result kept in the slider's range
-  function kit_set(k, t, lev, tune, dec, tone) local(b)
-  (
-    b = KITM + ((k - 1) * 10 + t) * 4;
-    b[0] = lev; b[1] = tune; b[2] = dec; b[3] = tone;
-  );
-  // Deep Boom
-  kit_set(1, 0, 0, -2, 40, -50); kit_set(1, 1, 0, 0, 0, -10); kit_set(1, 2, 0, 0, 0, 0); kit_set(1, 3, 0, 0, 0, 0); kit_set(1, 4, 0, 0, 0, -30);
-  kit_set(1, 5, 0, 0, 0, -30); kit_set(1, 6, 0, 0, 20, -30); kit_set(1, 7, 0, 0, 20, -30); kit_set(1, 8, 0, 0, 0, 0); kit_set(1, 9, 0, 0, 10, -20);
-  // Punch Box
-  kit_set(2, 0, 0, 0, -10, 50); kit_set(2, 1, 0, 1, 0, 25); kit_set(2, 2, 0, 0, -10, 10); kit_set(2, 3, 0, 0, 0, 0); kit_set(2, 4, 0, 0, -10, 40);
-  kit_set(2, 5, 0, 0, 0, 40); kit_set(2, 6, 0, 0, 0, 0); kit_set(2, 7, 0, 0, 0, 0); kit_set(2, 8, -3, 0, 0, 0); kit_set(2, 9, 0, 0, 0, 30);
-  // Vintage
-  kit_set(3, 0, -2, 3, -30, -40); kit_set(3, 1, -2, 2, -20, -20); kit_set(3, 2, -6, 0, -20, -20); kit_set(3, 3, 0, 0, -10, 100); kit_set(3, 4, -2, 0, -20, -30);
-  kit_set(3, 5, -3, 0, -20, -30); kit_set(3, 6, 0, 3, -20, -30); kit_set(3, 7, 0, 3, -20, -30); kit_set(3, 8, 0, 2, -10, -20); kit_set(3, 9, -6, 0, -20, -30);
-  // Pop Studio
-  kit_set(4, 0, 0, 0, 0, 10); kit_set(4, 1, 0, -1, 20, 10); kit_set(4, 2, 0, 0, 0, 30); kit_set(4, 3, -3, 0, 0, 0); kit_set(4, 4, 0, 0, 0, 20);
-  kit_set(4, 5, 0, 0, 0, 20); kit_set(4, 6, 0, 0, 10, 20); kit_set(4, 7, 0, 0, 10, 20); kit_set(4, 8, -6, 0, 0, 0); kit_set(4, 9, 0, 0, 20, 40);
-  // Lo-Fi Dust
-  kit_set(5, 0, 0, -1, -15, 10); kit_set(5, 1, 0, -2, -15, 10); kit_set(5, 2, -3, -1, -20, 0); kit_set(5, 3, -3, 0, 0, 0); kit_set(5, 4, -6, -2, -20, 20);
-  kit_set(5, 5, -6, -2, -20, 20); kit_set(5, 6, 0, 0, 0, 0); kit_set(5, 7, 0, 0, 0, 0); kit_set(5, 8, -6, 0, 0, 0); kit_set(5, 9, -9, -2, -20, 0);
-  // Industrial
-  kit_set(6, 0, 2, -1, -20, 50); kit_set(6, 1, 2, -3, 10, 50); kit_set(6, 2, 0, -2, 20, 50); kit_set(6, 3, 0, -3, 20, 0); kit_set(6, 4, 0, -3, 0, 70);
-  kit_set(6, 5, 0, -3, 0, 70); kit_set(6, 6, 0, -3, 30, 70); kit_set(6, 7, 0, -3, 30, 70); kit_set(6, 8, 0, -5, 20, 50); kit_set(6, 9, 0, -3, 30, 50);
-  // Minimal
-  kit_set(7, 0, 0, 1, -30, 30); kit_set(7, 1, -3, 3, -30, 20); kit_set(7, 2, -3, 2, -30, 0); kit_set(7, 3, 0, 2, -20, 50); kit_set(7, 4, 0, 2, -30, 50);
-  kit_set(7, 5, -3, 2, -30, 40); kit_set(7, 6, 0, 0, -20, 0); kit_set(7, 7, 0, 0, -20, 0); kit_set(7, 8, -6, 2, -20, 0); kit_set(7, 9, -6, 0, -30, 0);
-  // Big Room
-  kit_set(8, 0, 2, -2, 20, 30); kit_set(8, 1, 1, -2, 30, 30); kit_set(8, 2, 1, -1, 40, 40); kit_set(8, 3, 0, 0, 0, 0); kit_set(8, 4, 0, 0, 0, 30);
-  kit_set(8, 5, 0, 0, 20, 30); kit_set(8, 6, 2, -2, 40, 50); kit_set(8, 7, 2, -2, 40, 50); kit_set(8, 8, -3, 0, 0, 0); kit_set(8, 9, 1, 0, 40, 50);
+    // Deep Boom
+    kit_set(1, 0, 0, -2, 40, -50); kit_set(1, 1, 0, 0, 0, -10); kit_set(1, 2, 0, 0, 0, 0); kit_set(1, 3, 0, 0, 0, 0); kit_set(1, 4, 0, 0, 0, -30);
+    kit_set(1, 5, 0, 0, 0, -30); kit_set(1, 6, 0, 0, 20, -30); kit_set(1, 7, 0, 0, 20, -30); kit_set(1, 8, 0, 0, 0, 0); kit_set(1, 9, 0, 0, 10, -20);
+    // Punch Box
+    kit_set(2, 0, 0, 0, -10, 50); kit_set(2, 1, 0, 1, 0, 25); kit_set(2, 2, 0, 0, -10, 10); kit_set(2, 3, 0, 0, 0, 0); kit_set(2, 4, 0, 0, -10, 40);
+    kit_set(2, 5, 0, 0, 0, 40); kit_set(2, 6, 0, 0, 0, 0); kit_set(2, 7, 0, 0, 0, 0); kit_set(2, 8, -3, 0, 0, 0); kit_set(2, 9, 0, 0, 0, 30);
+    // Vintage
+    kit_set(3, 0, -2, 3, -30, -40); kit_set(3, 1, -2, 2, -20, -20); kit_set(3, 2, -6, 0, -20, -20); kit_set(3, 3, 0, 0, -10, 100); kit_set(3, 4, -2, 0, -20, -30);
+    kit_set(3, 5, -3, 0, -20, -30); kit_set(3, 6, 0, 3, -20, -30); kit_set(3, 7, 0, 3, -20, -30); kit_set(3, 8, 0, 2, -10, -20); kit_set(3, 9, -6, 0, -20, -30);
+    // Pop Studio
+    kit_set(4, 0, 0, 0, 0, 10); kit_set(4, 1, 0, -1, 20, 10); kit_set(4, 2, 0, 0, 0, 30); kit_set(4, 3, -3, 0, 0, 0); kit_set(4, 4, 0, 0, 0, 20);
+    kit_set(4, 5, 0, 0, 0, 20); kit_set(4, 6, 0, 0, 10, 20); kit_set(4, 7, 0, 0, 10, 20); kit_set(4, 8, -6, 0, 0, 0); kit_set(4, 9, 0, 0, 20, 40);
+    // Lo-Fi Dust
+    kit_set(5, 0, 0, -1, -15, 10); kit_set(5, 1, 0, -2, -15, 10); kit_set(5, 2, -3, -1, -20, 0); kit_set(5, 3, -3, 0, 0, 0); kit_set(5, 4, -6, -2, -20, 20);
+    kit_set(5, 5, -6, -2, -20, 20); kit_set(5, 6, 0, 0, 0, 0); kit_set(5, 7, 0, 0, 0, 0); kit_set(5, 8, -6, 0, 0, 0); kit_set(5, 9, -9, -2, -20, 0);
+    // Industrial
+    kit_set(6, 0, 2, -1, -20, 50); kit_set(6, 1, 2, -3, 10, 50); kit_set(6, 2, 0, -2, 20, 50); kit_set(6, 3, 0, -3, 20, 0); kit_set(6, 4, 0, -3, 0, 70);
+    kit_set(6, 5, 0, -3, 0, 70); kit_set(6, 6, 0, -3, 30, 70); kit_set(6, 7, 0, -3, 30, 70); kit_set(6, 8, 0, -5, 20, 50); kit_set(6, 9, 0, -3, 30, 50);
+    // Minimal
+    kit_set(7, 0, 0, 1, -30, 30); kit_set(7, 1, -3, 3, -30, 20); kit_set(7, 2, -3, 2, -30, 0); kit_set(7, 3, 0, 2, -20, 50); kit_set(7, 4, 0, 2, -30, 50);
+    kit_set(7, 5, -3, 2, -30, 40); kit_set(7, 6, 0, 0, -20, 0); kit_set(7, 7, 0, 0, -20, 0); kit_set(7, 8, -6, 2, -20, 0); kit_set(7, 9, -6, 0, -30, 0);
+    // Big Room
+    kit_set(8, 0, 2, -2, 20, 30); kit_set(8, 1, 1, -2, 30, 30); kit_set(8, 2, 1, -1, 40, 40); kit_set(8, 3, 0, 0, 0, 0); kit_set(8, 4, 0, 0, 0, 30);
+    kit_set(8, 5, 0, 0, 20, 30); kit_set(8, 6, 2, -2, 40, 50); kit_set(8, 7, 2, -2, 40, 50); kit_set(8, 8, -3, 0, 0, 0); kit_set(8, 9, 1, 0, 40, 50);
 
-  // a slider value with the Kit's offset (Manual: the value itself)
-  function kp(v, t, j, lo, hi)
-  (
-    kit > 0 ? max(lo, min(hi, v + KITM[((kit - 1) * 10 + t) * 4 + j])) : v;
+    // all voices quiet, sequencer waiting for the next step
+    k_on = s_on = c_on = r_on = h_on = o_on = b_on = y_on = 0;
+    lt.on = ht.on = 0;
+    memset(PEND, 0, NT);
+    last_s = -1000;
+    seed = 22222;
+    gr_ph = 0; gr_hl = gr_hr = 0;
+    memset(GH, 0, 8);
+    pr_x = 0;
+    song_k = 0;
+    dm_preview = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
   );
-
-  // one Park-Miller step (the same as the noise), for Probability and Generate
-  function pm(x)
-  (
-    x *= 16807;
-    x - floor(x / 2147483647) * 2147483647;
-  );
-
-  // Generate: per style s and voice t, the weight of each step (1..9, '.' never)
-  function gen_w(k)
-  (
-    k == 0 ? "9..29...9..29.3." : // Four Floor
-    k == 1 ? "....3.......3..." :
-    k == 2 ? "....8.......8..." :
-    k == 3 ? "..2...2...2..3.2" :
-    k == 4 ? "5353535353535353" :
-    k == 5 ? "..8...8...8...8." :
-    k == 6 ? "...............2" :
-    k == 7 ? "..............2." :
-    k == 8 ? "................" :
-    k == 9 ? "1..............." :
-    k == 10 ? "9.4.....27.4..2." : // Breakbeat
-    k == 11 ? "....9..3.3..9..3" :
-    k == 12 ? "................" :
-    k == 13 ? "..2.....2.....2." :
-    k == 14 ? "7.6.7.6.7.6.7.6." :
-    k == 15 ? "...........4...." :
-    k == 16 ? ".............3.." :
-    k == 17 ? "..............3." :
-    k == 18 ? "................" :
-    k == 19 ? "6..............." :
-    k == 20 ? "9......4..6....." : // Half Time
-    k == 21 ? "........9......." :
-    k == 22 ? "........6......." :
-    k == 23 ? "...2......2...2." :
-    k == 24 ? "6.6.6.5.6.6.5.5." :
-    k == 25 ? "..............3." :
-    k == 26 ? "................" :
-    k == 27 ? "................" :
-    k == 28 ? "................" :
-    k == 29 ? "3..............." :
-    k == 30 ? "9.....6...7..5.." : // Electro
-    k == 31 ? "....9.......9..." :
-    k == 32 ? "....7.......7..." :
-    k == 33 ? "................" :
-    k == 34 ? "8686868686868686" :
-    k == 35 ? "................" :
-    k == 36 ? "..........3....." :
-    k == 37 ? "............3..." :
-    k == 38 ? "..5..5....5..5.." :
-    k == 39 ? "................" :
-    k == 40 ? "9..69..69..69..6" : // Latin
-    k == 41 ? "................" :
-    k == 42 ? "................" :
-    k == 43 ? "8..8..8...8.8..." :
-    k == 44 ? "6666666666666666" :
-    k == 45 ? "................" :
-    k == 46 ? "......5.......5." :
-    k == 47 ? "...4.......4...." :
-    k == 48 ? "5.5.5.5.5.5.5.5." :
-    k == 49 ? "................" :
-    k == 50 ? "9.3.3.3.6.3.3.3." : // Random
-    k == 51 ? "2.2.7.2.2.2.7.2." :
-    k == 52 ? "1.1.3.1.1.1.3.1." :
-    k == 53 ? "2222222222222222" :
-    k == 54 ? "5555555555555555" :
-    k == 55 ? "1.2.1.2.1.2.1.2." :
-    k == 56 ? "1111111111111111" :
-    k == 57 ? "1111111111111111" :
-    k == 58 ? "1.1.1.1.1.1.1.1." :
-    k == 59 ? "3..............." :
-    "................";
-  );
-  // the generated pattern from Seed, Density and Style: two draws per step (hit, then
-  // accent, roll or flam), always the same count so a higher Density only adds hits
-  function gen_make() local(x, st, d, t, i, c, w, p, r1, r2, v, str)
-  (
-    st = max(0, min(5, floor(slider61 + 0.5)));
-    d = slider60 / 100;
-    x = seed_v * 7 + st * 1000 + 12345;
-    loop(4, x = pm(x));
-    t = 0;
-    loop(NT,
-      str = gen_w(st * 10 + t);
-      i = 0;
-      loop(16,
-        x = pm(x); r1 = x / 2147483647;
-        x = pm(x); r2 = x / 2147483647;
-        c = str_getchar(str, i);
-        w = c >= '1' && c <= '9' ? (c - '0') / 9 : 0;
-        p = min(1, w * 2 * d);
-        v = 0;
-        r1 < p ? ( v = w > 0.99 && r2 < 0.5 ? 2 : (t == 4 && r2 > 0.92 ? 4 : (t == 1 && r2 > 0.94 ? 3 : 1)); );
-        GEN[t * 16 + i] = v;
-        i += 1;
-      );
-      GEN[160 + t] = 16;
-      t += 1;
-    );
-  );
-
-  // ---- building blocks ----------------------------------------------------------------------
-  // state-variable filter (TPT): svf_set(cutoff, Q) then svf(x); lp, bp, hp are the outputs
-  function svf_set(fc, q)
-  (
-    this.g = tan($pi * min(fc, 0.45 * srate) / srate);
-    this.k = 1 / q;
-    this.a1 = 1 / (1 + this.g * (this.g + this.k));
-    this.a2 = this.g * this.a1;
-    this.a3 = this.g * this.a2;
-  );
-  function svf(x) local(v1, v2, v3)
-  (
-    v3 = x - this.s2;
-    v1 = this.a1 * this.s1 + this.a2 * v3;
-    v2 = this.s2 + this.a2 * this.s1 + this.a3 * v3;
-    this.s1 = 2 * v1 - this.s1;
-    this.s2 = 2 * v2 - this.s2;
-    this.lp = v2;
-    this.bp = v1;
-    this.hp = x - this.k * v1 - v2;
-  );
-
-  // band-limited square (PolyBLEP) at phase p (0..1) with phase step dt
-  function blep(t, dt)
-  (
-    t < dt ? ( t /= dt; t + t - t * t - 1; ) :
-    t > 1 - dt ? ( t = (t - 1) / dt; t * t + t + t + 1; ) : 0;
-  );
-  function square(p, dt) local(q)
-  (
-    q = p + 0.5;
-    q -= floor(q);
-    (p < 0.5 ? 1 : -1) + blep(p, dt) - blep(q, dt);
-  );
-
-  // the TR-808 metal: six squares at 205.3, 304.4, 369.6, 522.7, 540 and 800 Hz times r
-  function metal_set(r)
-  (
-    this.d1 = 205.3 * r / srate; this.d2 = 304.4 * r / srate; this.d3 = 369.6 * r / srate;
-    this.d4 = 522.7 * r / srate; this.d5 = 540 * r / srate; this.d6 = 800 * r / srate;
-  );
-  function metal_reset()
-  (
-    this.p1 = 0; this.p2 = 0.13; this.p3 = 0.29; this.p4 = 0.41; this.p5 = 0.57; this.p6 = 0.73;
-  );
-  function metal() local(y)
-  (
-    y = square(this.p1, this.d1) + square(this.p2, this.d2) + square(this.p3, this.d3)
-      + square(this.p4, this.d4) + square(this.p5, this.d5) + square(this.p6, this.d6);
-    this.p1 += this.d1; this.p1 -= floor(this.p1);
-    this.p2 += this.d2; this.p2 -= floor(this.p2);
-    this.p3 += this.d3; this.p3 -= floor(this.p3);
-    this.p4 += this.d4; this.p4 -= floor(this.p4);
-    this.p5 += this.d5; this.p5 -= floor(this.p5);
-    this.p6 += this.d6; this.p6 -= floor(this.p6);
-    y / 6;
-  );
-
-  // decay coefficient for a time constant in seconds
-  function dcy(tau) ( exp(-1 / (tau * srate)); );
-
-  // tom (low and high): sine with a downward pitch sweep (Simmons at high Tone) and a stick click
-  function tom_set(f, d, o)
-  (
-    this.f0 = f;
-    this.sw = 0.15 + 1.6 * o;
-    this.pc = dcy(0.03 + 0.12 * o);
-    this.ac = dcy(0.05 + 0.6 * d * d + 0.1 * d);
-    this.nc = dcy(0.004);
-  );
-  function tom_trig(v) ( this.ph = 0; this.env = v; this.pe = 1; this.ne = v; this.on = 1; );
-  function tom(n) local(y)
-  (
-    y = 0;
-    this.on ? (
-      this.ph += this.f0 * (1 + this.sw * this.pe) / srate;
-      this.ph -= floor(this.ph);
-      y = sin(2 * $pi * this.ph) * this.env + n * 0.08 * this.ne;
-      this.pe *= this.pc;
-      this.env *= this.ac;
-      this.ne *= this.nc;
-      this.env < 0.000001 ? this.on = 0;
-    );
-    y;
-  );
-
-  // ---- voices ---------------------------------------------------------------------------------
-  function trig(t, v)
-  (
-    HIT[t] = v;
-    t == 0 ? ( k_ph = 0; k_env = v; k_pe = 1; k_ce = v; k_on = 1; ) :
-    t == 1 ? ( s_ph1 = 0; s_ph2 = 0; s_pe = 1; s_be = v; s_ne = v; s_on = 1; ) :
-    t == 2 ? ( c_t = 0; c_env = 1; c_vel = v; c_on = 1; ) :
-    t == 3 ? ( r_ph1 = 0; r_ph2 = 0; r_ph3 = 0; r_env = v; r_on = 1; ) :
-    t == 4 ? ( h_m.metal_reset(); h_env = v; h_on = 1; o_choke = 1; ) :
-    t == 5 ? ( o_m.metal_reset(); o_env = v; o_on = 1; o_choke = 0; ) :
-    t == 6 ? lt.tom_trig(v) :
-    t == 7 ? ht.tom_trig(v) :
-    t == 8 ? ( b_p1 = 0; b_p2 = 0.25; b_e1 = 0.7 * v; b_e2 = 0.3 * v; b_on = 1; ) :
-    t == 9 ? ( y_m.metal_reset(); y_env = v; y_on = 1; );
-  );
-
-  // General MIDI drum notes to voices
-  function note_on(n, v)
-  (
-    n == 35 || n == 36 ? trig(0, v) :
-    n == 38 || n == 40 ? trig(1, v) :
-    n == 39 ? trig(2, v) :
-    n == 37 ? trig(3, v) :
-    n == 42 || n == 44 ? trig(4, v) :
-    n == 46 ? trig(5, v) :
-    n == 41 || n == 43 || n == 45 ? trig(6, v) :
-    n == 47 || n == 48 || n == 50 ? trig(7, v) :
-    n == 56 ? trig(8, v) :
-    n == 49 || n == 51 || n == 52 || n == 55 || n == 57 || n == 59 ? trig(9, v);
-  );
-
-  function pan_set(t, lev, p)
-  (
-    VL[t] = 10 ^ (lev / 20);
-    VPL[t] = sqrt(2) * cos((p / 100 + 1) * $pi / 4);
-    VPR[t] = sqrt(2) * sin((p / 100 + 1) * $pi / 4);
-  );
-
-  // one sequencer step on every track: its value in the track's own length
-  function play_step(s) local(t, len, i, v, vel, b, po)
-  (
-    // Song: the section of this bar and its pattern
-    song_n > 0 ? (
-      b = floor(s / 16);
-      b -= floor(b / song_len) * song_len;
-      song_k = 0;
-      loop(song_n - 1, b >= SBAR[song_k] ? ( b -= SBAR[song_k]; song_k += 1; ); );
-      pb = SONG[song_k] <= 1 ? 0 : FACT + (SONG[song_k] - 2) * 170;
-    );
-    // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
-    po = pb >= FACT ? OVF + (pb - FACT) / 170 * 160 : 0;
-    t = 0;
-    loop(NT,
-      len = max(1, pb[160 + t]);
-      pb < FACT ? len = min(16, len);
-      i = s - floor(s / len) * len;
-      v = i < 16 ? pb[t * 16 + i] : po[t * 16 + i - 16];
-      // Probability: an unaccented step plays when the draw is below it
-      v > 0 && prob < 1 && v != 2 && v != 5 ? (
-        pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
-        pr_x = pm(pr_x);
-        pr_x / 2147483647 >= prob ? v = 0;
-      );
-      // Chance: a hit when the draw is below half of Probability
-      v == 5 ? (
-        pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
-        pr_x = pm(pr_x);
-        v = pr_x / 2147483647 < 0.5 * prob ? 1 : 0;
-      );
-      v > 0 ? (
-        vel = v == 2 ? 1 : 1 - 0.5 * acc;
-        v == 3 ? ( trig(t, vel * 0.5); PEND[t] = flam_n; PVEL[t] = vel; ) :
-        v == 4 ? ( trig(t, vel); PEND[t] = roll_n; PVEL[t] = vel * 0.8; ) :
-        trig(t, vel);
-      );
-      t += 1;
-    );
-  );
-
-  // all voices quiet, sequencer waiting for the next step
-  k_on = s_on = c_on = r_on = h_on = o_on = b_on = y_on = 0;
-  lt.on = ht.on = 0;
-  memset(PEND, 0, NT);
-  last_s = -1000;
-  seed = 22222;
-  gr_ph = 0; gr_hl = gr_hr = 0;
-  memset(GH, 0, 8);
-  pr_x = 0;
-  song_k = 0;
-  dm_preview = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -1168,6 +1186,9 @@ out_pin:Perc Right
   ser_ver = 2;
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -35,31 +35,11 @@ out_pin:Right
   //   a little, as real speakers do); Room adds six early reflections
   //   (4 to 22 ms, low passed at 5 kHz), different for each ear.
   // Then Mix with the dry signal and Output. No latency.
-  XF_DL = 0;                   // far-ear delay lines (256 each)
-  XF_DR = 256;
-  XF_RL = 512;                 // room delay lines (8192 each)
-  XF_RR = XF_RL + 8192;
-  XF_T = XF_RR + 8192;         // room taps: delay ms (left ear, right ear), gain, source side
-  freembuf(XF_T + 32);
-  memset(0, 0, XF_T);
-  XF_T[0] = 4.3;  XF_T[1] = 4.67; XF_T[2] = 0.62; XF_T[3] = 0;
-  XF_T[4] = 6.1;  XF_T[5] = 5.81; XF_T[6] = 0.53; XF_T[7] = 1;
-  XF_T[8] = 8.9;  XF_T[9] = 9.43; XF_T[10] = 0.45; XF_T[11] = 0;
-  XF_T[12] = 11.4; XF_T[13] = 10.99; XF_T[14] = 0.37; XF_T[15] = 1;
-  XF_T[16] = 15.7; XF_T[17] = 16.31; XF_T[18] = 0.29; XF_T[19] = 0;
-  XF_T[20] = 21.2; XF_T[21] = 20.73; XF_T[22] = 0.22; XF_T[23] = 1;
-  xf_w = xf_rw = 0;
-  xf_lol = xf_lor = xf_hil = xf_hir = xf_asl = xf_asr = 0;
-  xf_nl1 = xf_nr1 = xf_ynl = xf_ynr = 0;
-  xf_fl1 = xf_fr1 = xf_yfl = xf_yfr = 0;
-  xf_rlp_l = xf_rlp_r = 0;
-  // the head-shadow coefficients, set by xf_hsf in @slider
-  xf_nb0 = xf_nb1 = xf_na1 = xf_fb0 = xf_fb1 = xf_fa1 = 0;
-  xf_rlpa = exp(-2 * $pi * min(5000, srate * 0.45) / srate);
 
   // Brown-Duda head shadow, bilinear: H(s) = (alpha s + beta) / (s + beta), beta = 2 c / a,
   // alpha = 1.05 + 0.95 cos(phi / 150 x 180 deg) for incidence phi degrees from the ear axis
   function xf_alpha(phi) ( 1.05 + 0.95 * cos(phi / 150 * $pi); );
+
   function xf_hsf(al, b0*, b1*, a1*) local(be, k)
   (
     be = 2 * 343 / 0.0875;
@@ -68,6 +48,35 @@ out_pin:Right
     b1 = (be - al * k) / (k + be);
     a1 = (be - k) / (k + be);
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    XF_DL = 0;                   // far-ear delay lines (256 each)
+    XF_DR = 256;
+    XF_RL = 512;                 // room delay lines (8192 each)
+    XF_RR = XF_RL + 8192;
+    XF_T = XF_RR + 8192;         // room taps: delay ms (left ear, right ear), gain, source side
+    freembuf(XF_T + 32);
+    memset(0, 0, XF_T);
+    XF_T[0] = 4.3;  XF_T[1] = 4.67; XF_T[2] = 0.62; XF_T[3] = 0;
+    XF_T[4] = 6.1;  XF_T[5] = 5.81; XF_T[6] = 0.53; XF_T[7] = 1;
+    XF_T[8] = 8.9;  XF_T[9] = 9.43; XF_T[10] = 0.45; XF_T[11] = 0;
+    XF_T[12] = 11.4; XF_T[13] = 10.99; XF_T[14] = 0.37; XF_T[15] = 1;
+    XF_T[16] = 15.7; XF_T[17] = 16.31; XF_T[18] = 0.29; XF_T[19] = 0;
+    XF_T[20] = 21.2; XF_T[21] = 20.73; XF_T[22] = 0.22; XF_T[23] = 1;
+    xf_w = xf_rw = 0;
+    xf_lol = xf_lor = xf_hil = xf_hir = xf_asl = xf_asr = 0;
+    xf_nl1 = xf_nr1 = xf_ynl = xf_ynr = 0;
+    xf_fl1 = xf_fr1 = xf_yfl = xf_yfr = 0;
+    xf_rlp_l = xf_rlp_r = 0;
+    // the head-shadow coefficients, set by xf_hsf in @slider
+    xf_nb0 = xf_nb1 = xf_na1 = xf_fb0 = xf_fb1 = xf_fa1 = 0;
+    xf_rlpa = exp(-2 * $pi * min(5000, srate * 0.45) / srate);
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -213,6 +222,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

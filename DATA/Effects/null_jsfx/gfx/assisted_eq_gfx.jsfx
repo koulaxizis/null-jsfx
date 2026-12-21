@@ -88,62 +88,7 @@ out_pin:Right
   // each gets a narrow cut (Q res_q) of res_k times its excess over res_dead dB, at most res_max
   // dB, times Amount, when it lies in the source's res_range (none on Mix). Old projects keep
   // their learned values (the new ones stay at their defaults, which change nothing).
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_flav = 30000; as_thp = 30072; as_tlp = 30088; as_sref = 30104; as_shpl = 30232; as_shph = 30264; as_rlo = 30296; as_rhi = 30328;
-  as_par = 30360; as_nt = 7; as_ns = 5; as_end = 30392;
-  as_flav[0] = 0; as_flav[1] = 0; as_flav[2] = 0; as_flav[3] = 0; as_flav[4] = 0; as_flav[5] = 1.5; as_flav[6] = 0; as_flav[7] = 0;
-  as_flav[8] = -1.5; as_flav[9] = -1.5; as_flav[10] = -0.5; as_flav[11] = -1; as_flav[12] = 0; as_flav[13] = 1; as_flav[14] = 2.5; as_flav[15] = 1;
-  as_flav[16] = -2; as_flav[17] = 0; as_flav[18] = 1.5; as_flav[19] = 0; as_flav[20] = -1; as_flav[21] = -1.5; as_flav[22] = 0; as_flav[23] = 2.5;
-  as_flav[24] = -1; as_flav[25] = -1; as_flav[26] = -2; as_flav[27] = 0; as_flav[28] = 1.5; as_flav[29] = 0; as_flav[30] = 0; as_flav[31] = 0;
-  as_flav[32] = 2; as_flav[33] = 0; as_flav[34] = 0; as_flav[35] = 0; as_flav[36] = -0.5; as_flav[37] = 0; as_flav[38] = 0.5; as_flav[39] = 3;
-  as_flav[40] = 1; as_flav[41] = 0.5; as_flav[42] = 1; as_flav[43] = -0.5; as_flav[44] = -2.5; as_flav[45] = 1; as_flav[46] = -1.5; as_flav[47] = -0.5;
-  as_flav[48] = 1; as_flav[49] = 1.5; as_flav[50] = 1; as_flav[51] = 0.5; as_flav[52] = 0; as_flav[53] = -1.5; as_flav[54] = -3; as_flav[55] = -1;
-  as_flav[56] = -1.5; as_flav[57] = 0; as_flav[58] = 1; as_flav[59] = -0.5; as_flav[60] = 0; as_flav[61] = -0.5; as_flav[62] = 0; as_flav[63] = 0.5;
-  as_flav[64] = 0; as_flav[65] = 0.5; as_flav[66] = -0.5; as_flav[67] = 0; as_flav[68] = 0.5; as_flav[69] = 1;
-  as_thp[0] = 0; as_thp[1] = 0; as_thp[2] = 0; as_thp[3] = 0; as_thp[4] = 100; as_thp[5] = 80; as_thp[6] = 300; as_thp[7] = 0;
-  as_thp[8] = 40; as_thp[9] = 0; as_thp[10] = 0; as_thp[11] = 80; as_thp[12] = 60; as_thp[13] = 0;
-  as_tlp[0] = 0; as_tlp[1] = 0; as_tlp[2] = 0; as_tlp[3] = 0; as_tlp[4] = 0; as_tlp[5] = 0; as_tlp[6] = 3400; as_tlp[7] = 0;
-  as_tlp[8] = 12000; as_tlp[9] = 0; as_tlp[10] = 0; as_tlp[11] = 0; as_tlp[12] = 0; as_tlp[13] = 0;
-  as_sref[0] = -6; as_sref[1] = 0; as_sref[2] = 0; as_sref[3] = 0; as_sref[4] = -2; as_sref[5] = 2; as_sref[6] = 0; as_sref[7] = -1;
-  as_sref[8] = 0; as_sref[9] = 0; as_sref[10] = 8; as_sref[11] = 3; as_sref[12] = -2; as_sref[13] = -6; as_sref[14] = -12; as_sref[15] = 0;
-  as_sref[16] = 0; as_sref[17] = 0; as_sref[18] = 0; as_sref[19] = -2; as_sref[20] = 0; as_sref[21] = 0; as_sref[22] = 0; as_sref[23] = 0;
-  as_sref[24] = 0; as_sref[25] = -5; as_sref[26] = 0; as_sref[27] = 0; as_sref[28] = 0; as_sref[29] = -2; as_sref[30] = -8; as_sref[31] = -1;
-  as_sref[32] = 0; as_sref[33] = 0; as_sref[34] = -1; as_sref[35] = -5; as_sref[36] = 0; as_sref[37] = 0; as_sref[38] = 1; as_sref[39] = -2;
-  as_sref[40] = -9; as_sref[41] = -2; as_sref[42] = 0; as_sref[43] = 0; as_sref[44] = 0; as_sref[45] = -6; as_sref[46] = 0; as_sref[47] = 0;
-  as_sref[48] = 1; as_sref[49] = -4; as_sref[50] = -4; as_sref[51] = 0; as_sref[52] = 0; as_sref[53] = 0; as_sref[54] = -1; as_sref[55] = -3;
-  as_sref[56] = 1; as_sref[57] = 0; as_sref[58] = 0; as_sref[59] = -6; as_sref[60] = 0; as_sref[61] = 0; as_sref[62] = 0; as_sref[63] = 0;
-  as_sref[64] = -2; as_sref[65] = 0; as_sref[66] = 0; as_sref[67] = -1; as_sref[68] = -1; as_sref[69] = -2; as_sref[70] = -4; as_sref[71] = 0;
-  as_sref[72] = 0; as_sref[73] = 1; as_sref[74] = -1; as_sref[75] = -2; as_sref[76] = 0; as_sref[77] = -1; as_sref[78] = 0; as_sref[79] = -2;
-  as_sref[80] = -4; as_sref[81] = 0; as_sref[82] = 0; as_sref[83] = 1; as_sref[84] = -3; as_sref[85] = 6; as_sref[86] = 0; as_sref[87] = -4;
-  as_sref[88] = -2; as_sref[89] = -6; as_sref[90] = -2; as_sref[91] = 0; as_sref[92] = 0; as_sref[93] = 0; as_sref[94] = 0; as_sref[95] = -6;
-  as_sref[96] = -2; as_sref[97] = 0; as_sref[98] = 0; as_sref[99] = 2; as_sref[100] = 2; as_sref[101] = 0; as_sref[102] = -1; as_sref[103] = 0;
-  as_sref[104] = 0; as_sref[105] = -4; as_sref[106] = 0; as_sref[107] = 0; as_sref[108] = 0; as_sref[109] = 0; as_sref[110] = 8; as_sref[111] = 3;
-  as_sref[112] = -2; as_sref[113] = -4; as_sref[114] = -10; as_sref[115] = 10; as_sref[116] = 2; as_sref[117] = -4; as_sref[118] = -8; as_sref[119] = -14;
-  as_sref[120] = 7; as_sref[121] = 3; as_sref[122] = -1; as_sref[123] = -5; as_sref[124] = -12;
-  as_shpl[0] = 60; as_shpl[1] = 20; as_shpl[2] = 20; as_shpl[3] = 40; as_shpl[4] = 20; as_shpl[5] = 70; as_shpl[6] = 100; as_shpl[7] = 70;
-  as_shpl[8] = 120; as_shpl[9] = 70; as_shpl[10] = 70; as_shpl[11] = 70; as_shpl[12] = 30; as_shpl[13] = 40; as_shpl[14] = 80; as_shpl[15] = 50;
-  as_shpl[16] = 70; as_shpl[17] = 20; as_shpl[18] = 60; as_shpl[19] = 80; as_shpl[20] = 20; as_shpl[21] = 80; as_shpl[22] = 20; as_shpl[23] = 20;
-  as_shpl[24] = 30;
-  as_shph[0] = 120; as_shph[1] = 40; as_shph[2] = 35; as_shph[3] = 100; as_shph[4] = 30; as_shph[5] = 110; as_shph[6] = 150; as_shph[7] = 110;
-  as_shph[8] = 200; as_shph[9] = 120; as_shph[10] = 120; as_shph[11] = 110; as_shph[12] = 60; as_shph[13] = 100; as_shph[14] = 150; as_shph[15] = 90;
-  as_shph[16] = 120; as_shph[17] = 35; as_shph[18] = 100; as_shph[19] = 200; as_shph[20] = 40; as_shph[21] = 150; as_shph[22] = 35; as_shph[23] = 30;
-  as_shph[24] = 45;
-  as_rlo[0] = 150; as_rlo[1] = 60; as_rlo[2] = 40; as_rlo[3] = 80; as_rlo[4] = 0; as_rlo[5] = 150; as_rlo[6] = 200; as_rlo[7] = 150;
-  as_rlo[8] = 150; as_rlo[9] = 120; as_rlo[10] = 80; as_rlo[11] = 80; as_rlo[12] = 80; as_rlo[13] = 80; as_rlo[14] = 80; as_rlo[15] = 80;
-  as_rlo[16] = 80; as_rlo[17] = 40; as_rlo[18] = 150; as_rlo[19] = 300; as_rlo[20] = 60; as_rlo[21] = 60; as_rlo[22] = 40; as_rlo[23] = 30;
-  as_rlo[24] = 40;
-  as_rhi[0] = 6000; as_rhi[1] = 8000; as_rhi[2] = 1000; as_rhi[3] = 8000; as_rhi[4] = 0; as_rhi[5] = 6000; as_rhi[6] = 8000; as_rhi[7] = 6000;
-  as_rhi[8] = 6000; as_rhi[9] = 5000; as_rhi[10] = 8000; as_rhi[11] = 8000; as_rhi[12] = 8000; as_rhi[13] = 8000; as_rhi[14] = 8000; as_rhi[15] = 8000;
-  as_rhi[16] = 8000; as_rhi[17] = 500; as_rhi[18] = 8000; as_rhi[19] = 10000; as_rhi[20] = 8000; as_rhi[21] = 8000; as_rhi[22] = 1000; as_rhi[23] = 800;
-  as_rhi[24] = 1200;
-  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
-  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
-  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
-  as_par[24] = 2;
-  as_k = 0.6; as_dead = 1.5; as_cut = -6; as_boost = 4;
-  as_rdb = 4; as_rdead = 2; as_rk = 0.7; as_rmax = 6; as_rq = 4.3;
-  as_sib_thr = 9; as_sib_scale = 0.5;
-  // END tables
+
   // BEGIN learn (tools/build_assisted.py, do not edit)
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
@@ -465,43 +410,6 @@ out_pin:Right
     );
   );
   // END learn
-
-  // memory: tables and the resonances 0-199, analysis bands from 200, EQ stages from 600; per window: the band
-  // energies from 1000, the levels from 10300; the sixth-octave bank from 10624, its window
-  // energies from 11100; the shared analysis from 25000
-  ae_nb = 29;
-  ae_nb6 = 43;
-  ae_pw = 1000; ae_lv = 10300;
-  ae_l6 = 10624; ae_wa6 = 10668; ae_f6 = 10720; ae_d0 = 10770; ae_d1 = 10820; ae_d2 = 10870;
-  ae_y1 = 10920; ae_y2 = 10970; ae_p6 = 11100;
-  ae_nwmax = 320;
-  al_base = 25000;
-  al_setup();
-  ae_rref = as_end;
-  // (4.3) the Reference File's chunk (al_rf_open), after everything else
-  al_rfb = max(al_base + al_size, as_end + 8);
-  freembuf(al_rfb + al_rfn);
-  ae_f = 200; ae_c0 = 240; ae_c1 = 280; ae_c2 = 320; ae_z1 = 360; ae_z2 = 400;
-  ae_wa = 440; ae_acc = 480; ae_dev = 520;
-  ae_k = 0;
-  loop(ae_nb,
-    ae_f[ae_k] = 1000 * 10 ^ ((ae_k - 16) / 10);
-    ae_k += 1;
-  );
-  ae_k = 0;
-  loop(ae_nb6,
-    ae_f6[ae_k] = 1000 * 2 ^ ((ae_k - 24) / 6);
-    ae_k += 1;
-  );
-  // EQ stages: 0 HPF, 1 low shelf, 2 mud, 3 honk, 4 presence, 5 air shelf, 6 LPF, 7-9 the
-  // learned resonances; coefficients b0 b1 b2 a1 a2 at 600 + 5 * stage, state l1 l2 r1 r2 at
-  // 650 + 4 * stage
-  ae_cf = 600; ae_st = 650; ae_ns = 10;
-  memset(ae_st, 0, 4 * ae_ns);
-  ae_on = 0;
-  ae_prev = 0;
-  ae_ref = 0;
-  ae_rprev = 0;
 
   // a third-octave RBJ band-pass, its bandwidth set in the digital domain (no warping)
   function ae_band(i) local(w, x, al)
@@ -870,10 +778,6 @@ out_pin:Right
     );
   );
 
-  ae_mreg = 128; ae_g = 136; ae_used = 144; ae_rf = 188; ae_rx = 192; ae_rg = 196;
-  update();
-
-
   // the Learn analysis of one sample, ae_a and ae_b: from @sample (the track, or the reference
   // on pins 3/4), or from the Reference File in @block (4.3)
   function ae_listen()
@@ -916,6 +820,110 @@ out_pin:Right
       ae_n >= ae_need ? ae_finish();
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_flav = 30000; as_thp = 30072; as_tlp = 30088; as_sref = 30104; as_shpl = 30232; as_shph = 30264; as_rlo = 30296; as_rhi = 30328;
+  as_par = 30360; as_nt = 7; as_ns = 5; as_end = 30392;
+  as_flav[0] = 0; as_flav[1] = 0; as_flav[2] = 0; as_flav[3] = 0; as_flav[4] = 0; as_flav[5] = 1.5; as_flav[6] = 0; as_flav[7] = 0;
+  as_flav[8] = -1.5; as_flav[9] = -1.5; as_flav[10] = -0.5; as_flav[11] = -1; as_flav[12] = 0; as_flav[13] = 1; as_flav[14] = 2.5; as_flav[15] = 1;
+  as_flav[16] = -2; as_flav[17] = 0; as_flav[18] = 1.5; as_flav[19] = 0; as_flav[20] = -1; as_flav[21] = -1.5; as_flav[22] = 0; as_flav[23] = 2.5;
+  as_flav[24] = -1; as_flav[25] = -1; as_flav[26] = -2; as_flav[27] = 0; as_flav[28] = 1.5; as_flav[29] = 0; as_flav[30] = 0; as_flav[31] = 0;
+  as_flav[32] = 2; as_flav[33] = 0; as_flav[34] = 0; as_flav[35] = 0; as_flav[36] = -0.5; as_flav[37] = 0; as_flav[38] = 0.5; as_flav[39] = 3;
+  as_flav[40] = 1; as_flav[41] = 0.5; as_flav[42] = 1; as_flav[43] = -0.5; as_flav[44] = -2.5; as_flav[45] = 1; as_flav[46] = -1.5; as_flav[47] = -0.5;
+  as_flav[48] = 1; as_flav[49] = 1.5; as_flav[50] = 1; as_flav[51] = 0.5; as_flav[52] = 0; as_flav[53] = -1.5; as_flav[54] = -3; as_flav[55] = -1;
+  as_flav[56] = -1.5; as_flav[57] = 0; as_flav[58] = 1; as_flav[59] = -0.5; as_flav[60] = 0; as_flav[61] = -0.5; as_flav[62] = 0; as_flav[63] = 0.5;
+  as_flav[64] = 0; as_flav[65] = 0.5; as_flav[66] = -0.5; as_flav[67] = 0; as_flav[68] = 0.5; as_flav[69] = 1;
+  as_thp[0] = 0; as_thp[1] = 0; as_thp[2] = 0; as_thp[3] = 0; as_thp[4] = 100; as_thp[5] = 80; as_thp[6] = 300; as_thp[7] = 0;
+  as_thp[8] = 40; as_thp[9] = 0; as_thp[10] = 0; as_thp[11] = 80; as_thp[12] = 60; as_thp[13] = 0;
+  as_tlp[0] = 0; as_tlp[1] = 0; as_tlp[2] = 0; as_tlp[3] = 0; as_tlp[4] = 0; as_tlp[5] = 0; as_tlp[6] = 3400; as_tlp[7] = 0;
+  as_tlp[8] = 12000; as_tlp[9] = 0; as_tlp[10] = 0; as_tlp[11] = 0; as_tlp[12] = 0; as_tlp[13] = 0;
+  as_sref[0] = -6; as_sref[1] = 0; as_sref[2] = 0; as_sref[3] = 0; as_sref[4] = -2; as_sref[5] = 2; as_sref[6] = 0; as_sref[7] = -1;
+  as_sref[8] = 0; as_sref[9] = 0; as_sref[10] = 8; as_sref[11] = 3; as_sref[12] = -2; as_sref[13] = -6; as_sref[14] = -12; as_sref[15] = 0;
+  as_sref[16] = 0; as_sref[17] = 0; as_sref[18] = 0; as_sref[19] = -2; as_sref[20] = 0; as_sref[21] = 0; as_sref[22] = 0; as_sref[23] = 0;
+  as_sref[24] = 0; as_sref[25] = -5; as_sref[26] = 0; as_sref[27] = 0; as_sref[28] = 0; as_sref[29] = -2; as_sref[30] = -8; as_sref[31] = -1;
+  as_sref[32] = 0; as_sref[33] = 0; as_sref[34] = -1; as_sref[35] = -5; as_sref[36] = 0; as_sref[37] = 0; as_sref[38] = 1; as_sref[39] = -2;
+  as_sref[40] = -9; as_sref[41] = -2; as_sref[42] = 0; as_sref[43] = 0; as_sref[44] = 0; as_sref[45] = -6; as_sref[46] = 0; as_sref[47] = 0;
+  as_sref[48] = 1; as_sref[49] = -4; as_sref[50] = -4; as_sref[51] = 0; as_sref[52] = 0; as_sref[53] = 0; as_sref[54] = -1; as_sref[55] = -3;
+  as_sref[56] = 1; as_sref[57] = 0; as_sref[58] = 0; as_sref[59] = -6; as_sref[60] = 0; as_sref[61] = 0; as_sref[62] = 0; as_sref[63] = 0;
+  as_sref[64] = -2; as_sref[65] = 0; as_sref[66] = 0; as_sref[67] = -1; as_sref[68] = -1; as_sref[69] = -2; as_sref[70] = -4; as_sref[71] = 0;
+  as_sref[72] = 0; as_sref[73] = 1; as_sref[74] = -1; as_sref[75] = -2; as_sref[76] = 0; as_sref[77] = -1; as_sref[78] = 0; as_sref[79] = -2;
+  as_sref[80] = -4; as_sref[81] = 0; as_sref[82] = 0; as_sref[83] = 1; as_sref[84] = -3; as_sref[85] = 6; as_sref[86] = 0; as_sref[87] = -4;
+  as_sref[88] = -2; as_sref[89] = -6; as_sref[90] = -2; as_sref[91] = 0; as_sref[92] = 0; as_sref[93] = 0; as_sref[94] = 0; as_sref[95] = -6;
+  as_sref[96] = -2; as_sref[97] = 0; as_sref[98] = 0; as_sref[99] = 2; as_sref[100] = 2; as_sref[101] = 0; as_sref[102] = -1; as_sref[103] = 0;
+  as_sref[104] = 0; as_sref[105] = -4; as_sref[106] = 0; as_sref[107] = 0; as_sref[108] = 0; as_sref[109] = 0; as_sref[110] = 8; as_sref[111] = 3;
+  as_sref[112] = -2; as_sref[113] = -4; as_sref[114] = -10; as_sref[115] = 10; as_sref[116] = 2; as_sref[117] = -4; as_sref[118] = -8; as_sref[119] = -14;
+  as_sref[120] = 7; as_sref[121] = 3; as_sref[122] = -1; as_sref[123] = -5; as_sref[124] = -12;
+  as_shpl[0] = 60; as_shpl[1] = 20; as_shpl[2] = 20; as_shpl[3] = 40; as_shpl[4] = 20; as_shpl[5] = 70; as_shpl[6] = 100; as_shpl[7] = 70;
+  as_shpl[8] = 120; as_shpl[9] = 70; as_shpl[10] = 70; as_shpl[11] = 70; as_shpl[12] = 30; as_shpl[13] = 40; as_shpl[14] = 80; as_shpl[15] = 50;
+  as_shpl[16] = 70; as_shpl[17] = 20; as_shpl[18] = 60; as_shpl[19] = 80; as_shpl[20] = 20; as_shpl[21] = 80; as_shpl[22] = 20; as_shpl[23] = 20;
+  as_shpl[24] = 30;
+  as_shph[0] = 120; as_shph[1] = 40; as_shph[2] = 35; as_shph[3] = 100; as_shph[4] = 30; as_shph[5] = 110; as_shph[6] = 150; as_shph[7] = 110;
+  as_shph[8] = 200; as_shph[9] = 120; as_shph[10] = 120; as_shph[11] = 110; as_shph[12] = 60; as_shph[13] = 100; as_shph[14] = 150; as_shph[15] = 90;
+  as_shph[16] = 120; as_shph[17] = 35; as_shph[18] = 100; as_shph[19] = 200; as_shph[20] = 40; as_shph[21] = 150; as_shph[22] = 35; as_shph[23] = 30;
+  as_shph[24] = 45;
+  as_rlo[0] = 150; as_rlo[1] = 60; as_rlo[2] = 40; as_rlo[3] = 80; as_rlo[4] = 0; as_rlo[5] = 150; as_rlo[6] = 200; as_rlo[7] = 150;
+  as_rlo[8] = 150; as_rlo[9] = 120; as_rlo[10] = 80; as_rlo[11] = 80; as_rlo[12] = 80; as_rlo[13] = 80; as_rlo[14] = 80; as_rlo[15] = 80;
+  as_rlo[16] = 80; as_rlo[17] = 40; as_rlo[18] = 150; as_rlo[19] = 300; as_rlo[20] = 60; as_rlo[21] = 60; as_rlo[22] = 40; as_rlo[23] = 30;
+  as_rlo[24] = 40;
+  as_rhi[0] = 6000; as_rhi[1] = 8000; as_rhi[2] = 1000; as_rhi[3] = 8000; as_rhi[4] = 0; as_rhi[5] = 6000; as_rhi[6] = 8000; as_rhi[7] = 6000;
+  as_rhi[8] = 6000; as_rhi[9] = 5000; as_rhi[10] = 8000; as_rhi[11] = 8000; as_rhi[12] = 8000; as_rhi[13] = 8000; as_rhi[14] = 8000; as_rhi[15] = 8000;
+  as_rhi[16] = 8000; as_rhi[17] = 500; as_rhi[18] = 8000; as_rhi[19] = 10000; as_rhi[20] = 8000; as_rhi[21] = 8000; as_rhi[22] = 1000; as_rhi[23] = 800;
+  as_rhi[24] = 1200;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_k = 0.6; as_dead = 1.5; as_cut = -6; as_boost = 4;
+  as_rdb = 4; as_rdead = 2; as_rk = 0.7; as_rmax = 6; as_rq = 4.3;
+  as_sib_thr = 9; as_sib_scale = 0.5;
+  // END tables
+
+    // memory: tables and the resonances 0-199, analysis bands from 200, EQ stages from 600; per window: the band
+    // energies from 1000, the levels from 10300; the sixth-octave bank from 10624, its window
+    // energies from 11100; the shared analysis from 25000
+    ae_nb = 29;
+    ae_nb6 = 43;
+    ae_pw = 1000; ae_lv = 10300;
+    ae_l6 = 10624; ae_wa6 = 10668; ae_f6 = 10720; ae_d0 = 10770; ae_d1 = 10820; ae_d2 = 10870;
+    ae_y1 = 10920; ae_y2 = 10970; ae_p6 = 11100;
+    ae_nwmax = 320;
+    al_base = 25000;
+    al_setup();
+    ae_rref = as_end;
+    // (4.3) the Reference File's chunk (al_rf_open), after everything else
+    al_rfb = max(al_base + al_size, as_end + 8);
+    freembuf(al_rfb + al_rfn);
+    ae_f = 200; ae_c0 = 240; ae_c1 = 280; ae_c2 = 320; ae_z1 = 360; ae_z2 = 400;
+    ae_wa = 440; ae_acc = 480; ae_dev = 520;
+    ae_k = 0;
+    loop(ae_nb,
+      ae_f[ae_k] = 1000 * 10 ^ ((ae_k - 16) / 10);
+      ae_k += 1;
+    );
+    ae_k = 0;
+    loop(ae_nb6,
+      ae_f6[ae_k] = 1000 * 2 ^ ((ae_k - 24) / 6);
+      ae_k += 1;
+    );
+    // EQ stages: 0 HPF, 1 low shelf, 2 mud, 3 honk, 4 presence, 5 air shelf, 6 LPF, 7-9 the
+    // learned resonances; coefficients b0 b1 b2 a1 a2 at 600 + 5 * stage, state l1 l2 r1 r2 at
+    // 650 + 4 * stage
+    ae_cf = 600; ae_st = 650; ae_ns = 10;
+    memset(ae_st, 0, 4 * ae_ns);
+    ae_on = 0;
+    ae_prev = 0;
+    ae_ref = 0;
+    ae_rprev = 0;
+
+    ae_mreg = 128; ae_g = 136; ae_used = 144; ae_rf = 188; ae_rx = 192; ae_rg = 196;
+    update();
+  );
+  null_init();
 
   // ---- factory presets: generated by tools/build_presets.py, do not edit ----
   ng_pre_n = 32;
@@ -1100,6 +1108,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -29,14 +29,6 @@ out_pin:Right
   // Feedback sends the wet back into the lines; High Cut (off at 20 kHz) is a one-pole
   // low-pass on the wet. Tempo Sync sets one LFO cycle to a note at the host tempo, locked
   // to beat_position while the transport plays. The defaults are the original chorus.
-  buf_size = ceil(srate * 0.1);
-  delay_l = 0;
-  delay_r = delay_l + buf_size;
-  memset(delay_l, 0, 2 * buf_size);
-  freembuf(delay_r + buf_size);
-  wpos = 0;
-  phase = 0;
-  hc_l = hc_r = 0;
 
   // the delay line buf read lfo (-1..1) along the sweep, linearly interpolated
   function ch_tap(buf, lfo) local(rp, ri, rf, a, b)
@@ -57,7 +49,25 @@ out_pin:Right
     s == 8 ? 2 / 3 : s == 9 ? 1 / 3 : s == 10 ? 1.5 : 0.75;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 0.1);
+    delay_l = 0;
+    delay_r = delay_l + buf_size;
+    memset(delay_l, 0, 2 * buf_size);
+    freembuf(delay_r + buf_size);
+    wpos = 0;
+    phase = 0;
+    hc_l = hc_r = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   rate = slider1;
   depth = slider2;
   mix_amt = slider3 / 100;

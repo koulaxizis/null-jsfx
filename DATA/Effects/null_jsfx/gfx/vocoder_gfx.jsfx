@@ -25,57 +25,6 @@ out_pin:Right
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
   // NULL Vocoder (../vocoder.jsfx) with its own interface: same audio code, plus @gfx.
-  gfx_ext_retina = 1;
-  // 16-band channel vocoder. The modulator (your voice) is the LEFT input; the carrier
-  // is either the RIGHT input (route a synth there) or a built-in saw, pulse or noise
-  // oscillator at Carrier Pitch. The voice's level in each band is measured and imposed
-  // on the same band of the carrier, so the carrier "speaks". Formant Shift moves the
-  // carrier bands up or down for smaller/bigger voices; Sibilance lets the voice's
-  // highs (s, t, ch) through so words stay clear. Stereo Width spreads the bands:
-  // even bands lean left, odd bands lean right (equal power; 0% = mono centre,
-  // 100% = alternate bands hard left / hard right). The sibilance stays centred.
-  // Mode Talkbox (4.0) replaces the 16 bands with linear prediction, as a talkbox does:
-  // every quarter of a 32 ms window the voice (pre-emphasised, Hann windowed) gets an
-  // all-pole model of order srate / 1000 + 2 (at most 40) by Levinson-Durbin; the carrier
-  // (pre-emphasised unless it is the noise, and brought to a steady level) goes through that
-  // model as a lattice whose coefficients glide over the quarter, scaled to the voice's level
-  // and de-emphasised. The result is centred; Formant Shift, Attack, Release and Stereo Width
-  // shape the Channel mode only. Sibilance, Mix and Output work in both.
-  nb = 16;
-  // memory: 32 slots per band = modulator coefs [0..2], carrier coefs [3..5],
-  // modulator filter state [8..15], carrier filter state [16..23], envelope [24],
-  // left/right band gains [25..26]
-  TBP = min(40, floor(srate / 1000) + 2);   // the order
-  TBN = floor(0.032 * srate);                 // the window
-  TBH = max(1, floor(TBN / 4));               // the hop
-  TBK = nb * 32;               // reflection coefficients in use (41)
-  TBG = TBK + 41;              // their targets (41)
-  TBD = TBG + 41;              // their steps (41)
-  TBB = TBD + 41;              // the lattice's backward state (41)
-  TBA = TBB + 41;              // prediction coefficients (41)
-  TBT = TBA + 41;              // scratch (41)
-  TBR = TBT + 41;              // autocorrelation (41)
-  TBE = TBR + 41;              // the model's level at the 16 band centres, for the display (16)
-  TBM = TBE + 16;              // the voice ring (N)
-  TBW = TBM + TBN;             // the Hann window (N)
-  TBF = TBW + TBN;             // one windowed frame (N)
-  freembuf(TBF + TBN);
-  memset(0, 0, TBF + TBN);
-  tb_ww = 0;
-  i = 0;
-  loop(TBN, TBW[i] = 0.5 - 0.5 * cos(2 * $pi * (i + 0.5) / TBN); tb_ww += TBW[i] * TBW[i]; i += 1;);
-  tb_wp = tb_cnt = 0;
-  tb_mx = tb_cx = tb_y = 0;    // pre-emphasis memories, the de-emphasis output
-  tb_ce = 0;                   // the carrier's power
-  tb_g = tb_gt = tb_gd = 0;    // the gain, its target and step
-  tb_ca = exp(-1 / (0.02 * srate));
-  tb_e8 = 10 ^ -8;
-  tb_e10 = 10 ^ -10;
-  TBL = 1.25;                  // the Talkbox level against the Channel mode
-  osc = 0;
-  sib_x = sib_y = 0;
-  // noise carrier: Park-Miller generator in exact double arithmetic (same on every CPU)
-  seed = 12345;
 
   // band-pass coefficients for band i at centre f (stored in the band's block)
   function set_bp(b, f) local(w, al, n)
@@ -85,6 +34,7 @@ out_pin:Right
     n = 1 / (1 + al);
     b[0] = al * n; b[1] = -2 * cos(w) * n; b[2] = (1 - al) * n;
   );
+
   // two cascaded band-passes (steeper bands); state at s[0..3], s[4..7]
   function bp2(b, s, x) local(y)
   (
@@ -95,6 +45,7 @@ out_pin:Right
     s[5] = s[4]; s[4] = x; s[7] = s[6]; s[6] = y;
     y;
   );
+
   // one analysis: the model of the last N samples of the voice, then the steps towards it
   function tb_frame() local(i, j, acc, k, e, re, im, w, f, stop)
   (
@@ -151,6 +102,65 @@ out_pin:Right
       i += 1;
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    nb = 16;
+    // memory: 32 slots per band = modulator coefs [0..2], carrier coefs [3..5],
+    // modulator filter state [8..15], carrier filter state [16..23], envelope [24],
+    // left/right band gains [25..26]
+    TBP = min(40, floor(srate / 1000) + 2);   // the order
+    TBN = floor(0.032 * srate);                 // the window
+    TBH = max(1, floor(TBN / 4));               // the hop
+    TBK = nb * 32;               // reflection coefficients in use (41)
+    TBG = TBK + 41;              // their targets (41)
+    TBD = TBG + 41;              // their steps (41)
+    TBB = TBD + 41;              // the lattice's backward state (41)
+    TBA = TBB + 41;              // prediction coefficients (41)
+    TBT = TBA + 41;              // scratch (41)
+    TBR = TBT + 41;              // autocorrelation (41)
+    TBE = TBR + 41;              // the model's level at the 16 band centres, for the display (16)
+    TBM = TBE + 16;              // the voice ring (N)
+    TBW = TBM + TBN;             // the Hann window (N)
+    TBF = TBW + TBN;             // one windowed frame (N)
+    freembuf(TBF + TBN);
+    memset(0, 0, TBF + TBN);
+    tb_ww = 0;
+    i = 0;
+    loop(TBN, TBW[i] = 0.5 - 0.5 * cos(2 * $pi * (i + 0.5) / TBN); tb_ww += TBW[i] * TBW[i]; i += 1;);
+    tb_wp = tb_cnt = 0;
+    tb_mx = tb_cx = tb_y = 0;    // pre-emphasis memories, the de-emphasis output
+    tb_ce = 0;                   // the carrier's power
+    tb_g = tb_gt = tb_gd = 0;    // the gain, its target and step
+    tb_ca = exp(-1 / (0.02 * srate));
+    tb_e8 = 10 ^ -8;
+    tb_e10 = 10 ^ -10;
+    TBL = 1.25;                  // the Talkbox level against the Channel mode
+    osc = 0;
+    sib_x = sib_y = 0;
+    // noise carrier: Park-Miller generator in exact double arithmetic (same on every CPU)
+    seed = 12345;
+  );
+  null_init();
+  gfx_ext_retina = 1;
+  // 16-band channel vocoder. The modulator (your voice) is the LEFT input; the carrier
+  // is either the RIGHT input (route a synth there) or a built-in saw, pulse or noise
+  // oscillator at Carrier Pitch. The voice's level in each band is measured and imposed
+  // on the same band of the carrier, so the carrier "speaks". Formant Shift moves the
+  // carrier bands up or down for smaller/bigger voices; Sibilance lets the voice's
+  // highs (s, t, ch) through so words stay clear. Stereo Width spreads the bands:
+  // even bands lean left, odd bands lean right (equal power; 0% = mono centre,
+  // 100% = alternate bands hard left / hard right). The sibilance stays centred.
+  // Mode Talkbox (4.0) replaces the 16 bands with linear prediction, as a talkbox does:
+  // every quarter of a 32 ms window the voice (pre-emphasised, Hann windowed) gets an
+  // all-pole model of order srate / 1000 + 2 (at most 40) by Levinson-Durbin; the carrier
+  // (pre-emphasised unless it is the noise, and brought to a steady level) goes through that
+  // model as a lattice whose coefficients glide over the quarter, scaled to the voice's level
+  // and de-emphasised. The result is centred; Formant Shift, Attack, Release and Stereo Width
+  // shape the Channel mode only. Sibilance, Mix and Output work in both.
 
   function update()
   (
@@ -281,6 +291,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

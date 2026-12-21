@@ -52,20 +52,7 @@ out_pin:Right
   // The limiter is Limiter's Brickwall mode with True Peak on and a fixed look-ahead
   // (lookahead_ms; the audio waits look-ahead + 6 samples, reported as latency). Listen Delta
   // plays what is taken away.
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_lufs = 0; as_tp = 8; as_rel = 16; as_par = 48; as_nt = 7; as_ns = 5; as_end = 80;
-  as_lufs[0] = -14; as_lufs[1] = -16; as_lufs[2] = -16; as_lufs[3] = -23; as_lufs[4] = -9; as_lufs[5] = -10; as_lufs[6] = -20.5;
-  as_tp[0] = -1; as_tp[1] = -1; as_tp[2] = -1; as_tp[3] = -1; as_tp[4] = -1; as_tp[5] = -0.3; as_tp[6] = -3;
-  as_rel[0] = 80; as_rel[1] = 30; as_rel[2] = 150; as_rel[3] = 100; as_rel[4] = 200; as_rel[5] = 80; as_rel[6] = 80; as_rel[7] = 80;
-  as_rel[8] = 80; as_rel[9] = 80; as_rel[10] = 100; as_rel[11] = 100; as_rel[12] = 100; as_rel[13] = 250; as_rel[14] = 100; as_rel[15] = 250;
-  as_rel[16] = 100; as_rel[17] = 30; as_rel[18] = 30; as_rel[19] = 30; as_rel[20] = 50; as_rel[21] = 30; as_rel[22] = 150; as_rel[23] = 200;
-  as_rel[24] = 150;
-  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
-  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
-  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
-  as_par[24] = 2;
-  as_g_lo = -24; as_g_hi = 12; as_look = 2;
-  // END tables
+
   // BEGIN learn (tools/build_assisted.py, do not edit)
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
@@ -388,71 +375,6 @@ out_pin:Right
   );
   // END learn
 
-  // memory: tables from 0; loudness histogram counts and power sums (700 bins each, 0.1 LU from
-  // -70 LUFS) from 2000 and 3000; the last four 100 ms sums from 3800; the shared analysis from
-  // 4000; the limiter's buffers from 8000
-  lm_kc = 2000; lm_kp = 3000; lm_nkh = 700;
-  lm_sub = 3800;
-  al_base = 4000;
-  al_setup();
-  lm_on = 0;
-  lm_ref = 0;
-  lm_prev = 0;
-  lm_rprev = 0;
-
-  // K-weighting at this sample rate (as Loudness Meter)
-  lm_k = tan($pi * 1681.974450955533 / srate);
-  lm_vh = 10 ^ (3.999843853973347 / 20);
-  lm_vb = lm_vh ^ 0.4996667741545416;
-  lm_q = 0.7071752369554196;
-  lm_a0 = 1 + lm_k / lm_q + lm_k * lm_k;
-  lm_b0 = (lm_vh + lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
-  lm_b1 = 2 * (lm_k * lm_k - lm_vh) / lm_a0;
-  lm_b2 = (lm_vh - lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
-  lm_a1 = 2 * (lm_k * lm_k - 1) / lm_a0;
-  lm_a2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_a0;
-  lm_k = tan($pi * 38.13547087602444 / srate);
-  lm_q = 0.5003270373238773;
-  lm_c0 = 1 + lm_k / lm_q + lm_k * lm_k;
-  lm_c1 = 2 * (lm_k * lm_k - 1) / lm_c0;
-  lm_c2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_c0;
-
-  // the limiter (as limiter.jsfx): look-ahead buffers, then the true-peak interpolator (4 phases
-  // x 12 taps) and the last 12 inputs per channel, mirrored 12 slots on so the taps read straight
-  max_look = ceil(srate * 0.011) + 2 + 6;
-  buf_l = 8000;
-  buf_r = buf_l + max_look;
-  memset(buf_l, 0, 2 * max_look);
-  tp_c = buf_r + max_look;
-  tp_xl = tp_c + 48;
-  tp_xr = tp_xl + 24;
-  memset(tp_xl, 0, 48);
-  // (4.3) the Reference File's chunk (al_rf_open), after everything else
-  al_rfb = max(tp_xr + 24, as_end);
-  freembuf(al_rfb + al_rfn);
-  wpos = 0;
-  hold_val = 0;
-  hold_cnt = 0;
-  gain = 1;
-  peak = 0;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
-  tp_i = 0;
-  loop(48,
-    tp_c[tp_i] =
-      tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
-      tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
-      tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
-      tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
-      tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
-      tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
-      tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
-      tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
-      tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
-    tp_i += 1;
-  );
-  tp_w = 0;
-
   // the true peak of the stereo pair, 6 samples late: the larger of the sample 6 back and the
   // four interpolated values around it
   function tpeak(xl, xr) local(pk, ph, al, ar, j)
@@ -492,6 +414,7 @@ out_pin:Right
   );
 
   function lm_round(v) ( floor(v * 10 + 0.5) / 10; );
+
   function lm_pdb(x) ( x > 0 ? 10 * log10(x) : -200; );
 
   function update() local(amt, lt)
@@ -511,7 +434,7 @@ out_pin:Right
     drive = 10 ^ ((lm_cdb - lm_thr) / 20);
     look = floor(as_look * srate / 1000 + 0.5);
     delta = slider8;
-    pdc_delay = look + 6;
+    pdc_delay = look + 6; pdc_lat = pdc_delay;
     rel = exp(-1 / max(1, lm_rel * srate / 1000));
   );
 
@@ -561,9 +484,6 @@ out_pin:Right
     update();
   );
 
-  update();
-
-
   // the Learn analysis of one sample, lm_a and lm_b: from @sample (the track, or the reference
   // on pins 3/4), or from the Reference File in @block (4.3)
   function lm_listen()
@@ -603,10 +523,104 @@ out_pin:Right
     al_nw >= 300 ? lm_finish();
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_lufs = 0; as_tp = 8; as_rel = 16; as_par = 48; as_nt = 7; as_ns = 5; as_end = 80;
+  as_lufs[0] = -14; as_lufs[1] = -16; as_lufs[2] = -16; as_lufs[3] = -23; as_lufs[4] = -9; as_lufs[5] = -10; as_lufs[6] = -20.5;
+  as_tp[0] = -1; as_tp[1] = -1; as_tp[2] = -1; as_tp[3] = -1; as_tp[4] = -1; as_tp[5] = -0.3; as_tp[6] = -3;
+  as_rel[0] = 80; as_rel[1] = 30; as_rel[2] = 150; as_rel[3] = 100; as_rel[4] = 200; as_rel[5] = 80; as_rel[6] = 80; as_rel[7] = 80;
+  as_rel[8] = 80; as_rel[9] = 80; as_rel[10] = 100; as_rel[11] = 100; as_rel[12] = 100; as_rel[13] = 250; as_rel[14] = 100; as_rel[15] = 250;
+  as_rel[16] = 100; as_rel[17] = 30; as_rel[18] = 30; as_rel[19] = 30; as_rel[20] = 50; as_rel[21] = 30; as_rel[22] = 150; as_rel[23] = 200;
+  as_rel[24] = 150;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_g_lo = -24; as_g_hi = 12; as_look = 2;
+  // END tables
+
+    // memory: tables from 0; loudness histogram counts and power sums (700 bins each, 0.1 LU from
+    // -70 LUFS) from 2000 and 3000; the last four 100 ms sums from 3800; the shared analysis from
+    // 4000; the limiter's buffers from 8000
+    lm_kc = 2000; lm_kp = 3000; lm_nkh = 700;
+    lm_sub = 3800;
+    al_base = 4000;
+    al_setup();
+    lm_on = 0;
+    lm_ref = 0;
+    lm_prev = 0;
+    lm_rprev = 0;
+
+    // K-weighting at this sample rate (as Loudness Meter)
+    lm_k = tan($pi * 1681.974450955533 / srate);
+    lm_vh = 10 ^ (3.999843853973347 / 20);
+    lm_vb = lm_vh ^ 0.4996667741545416;
+    lm_q = 0.7071752369554196;
+    lm_a0 = 1 + lm_k / lm_q + lm_k * lm_k;
+    lm_b0 = (lm_vh + lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
+    lm_b1 = 2 * (lm_k * lm_k - lm_vh) / lm_a0;
+    lm_b2 = (lm_vh - lm_vb * lm_k / lm_q + lm_k * lm_k) / lm_a0;
+    lm_a1 = 2 * (lm_k * lm_k - 1) / lm_a0;
+    lm_a2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_a0;
+    lm_k = tan($pi * 38.13547087602444 / srate);
+    lm_q = 0.5003270373238773;
+    lm_c0 = 1 + lm_k / lm_q + lm_k * lm_k;
+    lm_c1 = 2 * (lm_k * lm_k - 1) / lm_c0;
+    lm_c2 = (1 - lm_k / lm_q + lm_k * lm_k) / lm_c0;
+
+    // the limiter (as limiter.jsfx): look-ahead buffers, then the true-peak interpolator (4 phases
+    // x 12 taps) and the last 12 inputs per channel, mirrored 12 slots on so the taps read straight
+    max_look = ceil(srate * 0.011) + 2 + 6;
+    buf_l = 8000;
+    buf_r = buf_l + max_look;
+    memset(buf_l, 0, 2 * max_look);
+    tp_c = buf_r + max_look;
+    tp_xl = tp_c + 48;
+    tp_xr = tp_xl + 24;
+    memset(tp_xl, 0, 48);
+    // (4.3) the Reference File's chunk (al_rf_open), after everything else
+    al_rfb = max(tp_xr + 24, as_end);
+    freembuf(al_rfb + al_rfn);
+    wpos = 0;
+    hold_val = 0;
+    hold_cnt = 0;
+    gain = 1;
+    peak = 0;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+    tp_i = 0;
+    loop(48,
+      tp_c[tp_i] =
+        tp_i ==  0 ?  0.0017089843750 : tp_i ==  1 ?  0.0109863281250 : tp_i ==  2 ? -0.0196533203125 :
+        tp_i ==  3 ?  0.0332031250000 : tp_i ==  4 ? -0.0594482421875 : tp_i ==  5 ?  0.1373291015625 :
+        tp_i ==  6 ?  0.9721679687500 : tp_i ==  7 ? -0.1022949218750 : tp_i ==  8 ?  0.0476074218750 :
+        tp_i ==  9 ? -0.0266113281250 : tp_i == 10 ?  0.0148925781250 : tp_i == 11 ? -0.0083007812500 :
+        tp_i == 12 ? -0.0291748046875 : tp_i == 13 ?  0.0292968750000 : tp_i == 14 ? -0.0517578125000 :
+        tp_i == 15 ?  0.0891113281250 : tp_i == 16 ? -0.1665039062500 : tp_i == 17 ?  0.4650878906250 :
+        tp_i == 18 ?  0.7797851562500 : tp_i == 19 ? -0.2003173828125 : tp_i == 20 ?  0.1015625000000 :
+        tp_i == 21 ? -0.0582275390625 : tp_i == 22 ?  0.0330810546875 : tp_i == 23 ? -0.0189208984375 :
+        tp_c[47 - tp_i];   // phases 2 and 3 are phases 1 and 0 reversed
+      tp_i += 1;
+    );
+    tp_w = 0;
+
+    update();
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // Learn turned on starts listening; turned off early, it finishes with what it heard
   // (0.5 s at least) or gives up. Checked per block, however the slider was set.
   // Learn Reference does the same with the reference on pins 3/4; Learn cancels it.

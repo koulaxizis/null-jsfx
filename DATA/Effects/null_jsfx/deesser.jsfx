@@ -30,17 +30,27 @@ out_pin:Right
   // measured: Suppress Freq (0 = Target), Suppress Q and Suppress Shape (Band: a band-pass;
   // Shelf: everything above Suppress Freq, a high-pass). At their defaults the measured band is
   // also the one turned down, as before.
-  threshold = 10 ^ (-30 / 20);
-  thr_auto = threshold;
-  att = exp(-1 / (0.0005 * srate));
-  rel = exp(-1 / (0.06 * srate));
-  env = 0;
-  x1l = x2l = y1l = y2l = 0;
-  x1r = x2r = y1r = y2r = 0;
-  sx1l = sx2l = sy1l = sy2l = 0;
-  sx1r = sx2r = sy1r = sy2r = 0;
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    threshold = 10 ^ (-30 / 20);
+    thr_auto = threshold;
+    att = exp(-1 / (0.0005 * srate));
+    rel = exp(-1 / (0.06 * srate));
+    env = 0;
+    x1l = x2l = y1l = y2l = 0;
+    x1r = x2r = y1r = y2r = 0;
+    sx1l = sx2l = sy1l = sy2l = 0;
+    sx1r = sx2r = sy1r = sy2r = 0;
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   w0 = 2 * $pi * min(slider1, srate * 0.45) / srate;
   q = 2;
   alpha = sin(w0) / (2 * q);

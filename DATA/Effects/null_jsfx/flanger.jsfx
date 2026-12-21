@@ -29,19 +29,6 @@ out_pin:Right
   // cancels it there, like two tape machines. The defaults are the original flanger.
   // Barber Pole Up or Down turns the LFO into a ramp read by two taps half a sweep apart,
   // each faded in and out, so the sweep seems to rise or fall for ever.
-  buf_size = ceil(srate * 0.05);
-  delay_l = 0;
-  delay_r = delay_l + buf_size;
-  dry_l = delay_r + buf_size;
-  dry_r = dry_l + buf_size;
-  memset(delay_l, 0, 4 * buf_size);
-  freembuf(dry_r + buf_size);
-  wpos = 0;
-  phase = 0;
-  fb_l = 0;
-  fb_r = 0;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
 
   // the cycle in beats of Tempo Sync option s (1..11)
   function fl_cycle(s)
@@ -59,6 +46,7 @@ out_pin:Right
     rf = rp - ri;
     b[ri] + (b[ri >= buf_size - 1 ? 0 : ri + 1] - b[ri]) * rf;
   );
+
   // two taps half a sweep apart on a ramp p (0..1), faded with sin(pi p): Up makes the delay
   // fall (the notches rise), Down makes it rise
   function fl_pair(b, p) local(q)
@@ -69,7 +57,30 @@ out_pin:Right
     sin($pi * q) * fl_tap(b, manual + depth * (bp == 1 ? 1 - q : q));
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 0.05);
+    delay_l = 0;
+    delay_r = delay_l + buf_size;
+    dry_l = delay_r + buf_size;
+    dry_r = dry_l + buf_size;
+    memset(delay_l, 0, 4 * buf_size);
+    freembuf(dry_r + buf_size);
+    wpos = 0;
+    phase = 0;
+    fb_l = 0;
+    fb_r = 0;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   rate = slider1;
   depth = slider2;
   fb_amt = slider3 / 100 * 0.7;
@@ -81,10 +92,13 @@ out_pin:Right
   st_off = slider7 * $pi / 180;
   tz = slider8 >= 0.5;
   tz_delay = floor((manual + depth * 0.5) * srate / 1000 + 0.5);
-  pdc_delay = tz ? tz_delay : 0;
+  pdc_delay = tz ? tz_delay : 0; pdc_lat = pdc_delay;
   bp = slider9;
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the

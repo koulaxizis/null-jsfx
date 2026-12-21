@@ -26,9 +26,6 @@ out_pin:Right
   //   Attack Shape: boosts or softens the first milliseconds of each hit,
   //   Decay: each detected hit starts a timer; after 20 ms the tail fades out with
   //   this time constant, so lower values give a shorter, tighter kick.
-  fast = slow = 0;
-  t = 1000000;
-  armed = 1;
 
   function peak(freq, q, gain) local(w, c, al, A, a0)
   (
@@ -37,16 +34,29 @@ out_pin:Right
     this.b0 = (1 + al * A) / a0; this.b1 = -2 * c / a0; this.b2 = (1 - al * A) / a0;
     this.a1 = -2 * c / a0; this.a2 = (1 - al / A) / a0;
   );
+
   function eq_l(x) local(y)
   (
     y = this.b0 * x + this.b1 * this.xl1 + this.b2 * this.xl2 - this.a1 * this.yl1 - this.a2 * this.yl2;
     this.xl2 = this.xl1; this.xl1 = x; this.yl2 = this.yl1; this.yl1 = y; y;
   );
+
   function eq_r(x) local(y)
   (
     y = this.b0 * x + this.b1 * this.xr1 + this.b2 * this.xr2 - this.a1 * this.yr1 - this.a2 * this.yr2;
     this.xr2 = this.xr1; this.xr1 = x; this.yr2 = this.yr1; this.yr1 = y; y;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    fast = slow = 0;
+    t = 1000000;
+    armed = 1;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -159,6 +169,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

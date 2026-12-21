@@ -29,15 +29,6 @@ out_pin:Right
   // Spray, at the chosen Pitch, sometimes backwards (Reverse), panned randomly by
   // Stereo Spread. The grain cloud is fed back into the delay line (Feedback), so the
   // texture keeps evolving. Up to 16 grains sound at once.
-  buf_size = ceil(srate * 3);
-  bl = 0; br = bl + buf_size;
-  gr = br + buf_size;            // grain table: 16 grains x 6 values
-  freembuf(gr + 96);
-  memset(bl, 0, 2 * buf_size + 96);
-  wpos = 0;
-  next_grain = 0;
-  fb_l = fb_r = 0;
-  seed = 12345;
 
   // Park-Miller generator in exact double arithmetic, so the grains are the same on every
   // CPU; returns 0 < value < 1
@@ -54,6 +45,23 @@ out_pin:Right
     i2 = i + 1; i2 >= buf_size ? i2 = 0;
     buf[i] + (buf[i2] - buf[i]) * f;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 3);
+    bl = 0; br = bl + buf_size;
+    gr = br + buf_size;            // grain table: 16 grains x 6 values
+    freembuf(gr + 96);
+    memset(bl, 0, 2 * buf_size + 96);
+    wpos = 0;
+    next_grain = 0;
+    fb_l = fb_r = 0;
+    seed = 12345;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -161,6 +169,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

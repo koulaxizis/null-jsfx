@@ -63,39 +63,7 @@ out_pin:Right
   // pauses do not pull them down; and it stores the source the signal suggests, its voiced share
   // and its pitch in the hidden sliders after Auto Source. With Auto Source On, Learn also sets
   // Source to that suggestion.
-  // BEGIN tables (tools/build_assisted.py, do not edit)
-  as_note = 0; as_pp = 16; as_rep = 32; as_lc = 48; as_hc = 80; as_mix = 96; as_mixm = 128; as_duck = 144;
-  as_duckm = 176; as_par = 192; as_nt = 7; as_ns = 5; as_end = 224;
-  as_note[0] = 1; as_note[1] = 1.5; as_note[2] = 0.5; as_note[3] = 0.75; as_note[4] = 0; as_note[5] = 0; as_note[6] = 0.75; as_note[7] = 1;
-  as_note[8] = 0.75; as_note[9] = 0.5; as_note[10] = 1; as_note[11] = 0; as_note[12] = 1; as_note[13] = 1;
-  as_pp[0] = 0; as_pp[1] = 0; as_pp[2] = 1; as_pp[3] = 1; as_pp[4] = 0; as_pp[5] = 0; as_pp[6] = 0; as_pp[7] = 1;
-  as_pp[8] = 0; as_pp[9] = 1; as_pp[10] = 0; as_pp[11] = 0; as_pp[12] = 0; as_pp[13] = 0;
-  as_rep[0] = 3; as_rep[1] = 4; as_rep[2] = 3; as_rep[3] = 2; as_rep[4] = 1; as_rep[5] = 1; as_rep[6] = 5; as_rep[7] = 3;
-  as_rep[8] = 4; as_rep[9] = 2; as_rep[10] = 3; as_rep[11] = 1; as_rep[12] = 3; as_rep[13] = 3;
-  as_lc[0] = 300; as_lc[1] = 200; as_lc[2] = 120; as_lc[3] = 200; as_lc[4] = 250; as_lc[5] = 300; as_lc[6] = 300; as_lc[7] = 300;
-  as_lc[8] = 300; as_lc[9] = 300; as_lc[10] = 200; as_lc[11] = 200; as_lc[12] = 200; as_lc[13] = 200; as_lc[14] = 200; as_lc[15] = 200;
-  as_lc[16] = 200; as_lc[17] = 200; as_lc[18] = 200; as_lc[19] = 200; as_lc[20] = 200; as_lc[21] = 200; as_lc[22] = 120; as_lc[23] = 150;
-  as_lc[24] = 120;
-  as_hc[0] = 6000; as_hc[1] = 3500; as_hc[2] = 10000; as_hc[3] = 5000; as_hc[4] = 3000; as_hc[5] = 4000; as_hc[6] = 2500; as_hc[7] = 12000;
-  as_hc[8] = 3000; as_hc[9] = 7000; as_hc[10] = 2800; as_hc[11] = 4000; as_hc[12] = 6000; as_hc[13] = 6000;
-  as_mix[0] = 0.2; as_mix[1] = 0.12; as_mix[2] = 0.05; as_mix[3] = 0.22; as_mix[4] = 0.1; as_mix[5] = 0.2; as_mix[6] = 0.2; as_mix[7] = 0.15;
-  as_mix[8] = 0.15; as_mix[9] = 0.05; as_mix[10] = 0.22; as_mix[11] = 0.22; as_mix[12] = 0.22; as_mix[13] = 0.22; as_mix[14] = 0.25; as_mix[15] = 0.22;
-  as_mix[16] = 0.22; as_mix[17] = 0.02; as_mix[18] = 0.12; as_mix[19] = 0.06; as_mix[20] = 0.12; as_mix[21] = 0.12; as_mix[22] = 0.05; as_mix[23] = 0.02;
-  as_mix[24] = 0.05;
-  as_mixm[0] = 1; as_mixm[1] = 1; as_mixm[2] = 1; as_mixm[3] = 0.8; as_mixm[4] = 0.6; as_mixm[5] = 0.2; as_mixm[6] = 1.2; as_mixm[7] = 0.9;
-  as_mixm[8] = 1.1; as_mixm[9] = 0.8; as_mixm[10] = 1; as_mixm[11] = 0.1; as_mixm[12] = 0.8; as_mixm[13] = 1;
-  as_duck[0] = 8; as_duck[1] = 3; as_duck[2] = 0; as_duck[3] = 4; as_duck[4] = 3; as_duck[5] = 8; as_duck[6] = 8; as_duck[7] = 8;
-  as_duck[8] = 8; as_duck[9] = 10; as_duck[10] = 4; as_duck[11] = 4; as_duck[12] = 4; as_duck[13] = 4; as_duck[14] = 4; as_duck[15] = 4;
-  as_duck[16] = 4; as_duck[17] = 0; as_duck[18] = 3; as_duck[19] = 3; as_duck[20] = 3; as_duck[21] = 3; as_duck[22] = 0; as_duck[23] = 0;
-  as_duck[24] = 0;
-  as_duckm[0] = 1; as_duckm[1] = 0.8; as_duckm[2] = 1; as_duckm[3] = 1.3; as_duckm[4] = 1; as_duckm[5] = 1.5; as_duckm[6] = 0.5; as_duckm[7] = 1;
-  as_duckm[8] = 0.7; as_duckm[9] = 1.3; as_duckm[10] = 0.8; as_duckm[11] = 1.5; as_duckm[12] = 1; as_duckm[13] = 1;
-  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
-  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
-  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
-  as_par[24] = 2;
-  as_slap = 90; as_br_ref = -18; as_br_db = 12; as_hc_lo = 1000; as_hc_hi = 16000;
-  // END tables
+
   // BEGIN learn (tools/build_assisted.py, do not edit)
   al_rel = 20; al_yth = 0.15; al_cons_hi = 0.05; al_dr_crest = 13; al_dr_onr = 1;
   al_dr_voiced = 0.4; al_dr_spread = 2; al_dr_hspread = 15; al_dr_high = 0.05; al_hs_floor = -30;
@@ -418,40 +386,6 @@ out_pin:Right
   );
   // END learn
 
-  // memory: tables 0-71; level histogram (800 bins) from 1000; the delay lines from 2000
-  ad_lh = 1000; ad_nlh = 800;
-  ad_size = ceil(3.05 * srate);
-  ad_bl = 2000;
-  ad_br = ad_bl + ad_size;
-  memset(ad_bl, 0, 2 * ad_size);
-  // the window energies above 4 kHz and in all (320 each), then the shared analysis
-  ad_hw = ad_br + ad_size; ad_mw = ad_hw + 320;
-  al_base = ad_mw + 320;
-  al_setup();
-  // (4.3) the Reference File's chunk (al_rf_open), after everything else
-  al_rfb = max(al_base + al_size, as_end);
-  freembuf(al_rfb + al_rfn);
-  ad_wp = 0;
-  ad_d = 1;
-  ad_on = 0;
-  ad_prev = 0;
-  ad_ref = 0;
-  ad_rprev = 0;
-  ad_env = 0;
-  ad_duckg = 1;
-  ad_lcl = ad_lcr = ad_hcl = ad_hcr = 0;
-  ad_bpm = 120;
-  ad_ef = 1 - exp(-1 / (0.005 * srate));
-  ad_es = 1 - exp(-1 / (0.1 * srate));
-  ad_dka = 1 - exp(-1 / (0.01 * srate));
-  ad_dkr = 1 - exp(-1 / (0.25 * srate));
-  // the brightness detector: a 4 kHz high-pass (RBJ, Q 0.7071)
-  ad_w = 2 * $pi * min(4000, 0.45 * srate) / srate;
-  ad_a = sin(ad_w) / (2 * 0.7071067811865476);
-  ad_cs = cos(ad_w);
-  ad_h0 = (1 + ad_cs) / 2 / (1 + ad_a); ad_h1 = -(1 + ad_cs) / (1 + ad_a);
-  ad_h3 = -2 * ad_cs / (1 + ad_a); ad_h4 = (1 - ad_a) / (1 + ad_a);
-
   function ad_start()
   (
     memset(ad_lh, 0, ad_nlh);
@@ -577,9 +511,6 @@ out_pin:Right
     );
   );
 
-  update();
-
-
   // the Learn analysis of one sample, ad_a and ad_b: from @sample (the track, or the reference
   // on pins 3/4), or from the Reference File in @block (4.3)
   function ad_listen()
@@ -614,6 +545,83 @@ out_pin:Right
       ad_n >= ad_need ? ad_finish();
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  // BEGIN tables (tools/build_assisted.py, do not edit)
+  as_note = 0; as_pp = 16; as_rep = 32; as_lc = 48; as_hc = 80; as_mix = 96; as_mixm = 128; as_duck = 144;
+  as_duckm = 176; as_par = 192; as_nt = 7; as_ns = 5; as_end = 224;
+  as_note[0] = 1; as_note[1] = 1.5; as_note[2] = 0.5; as_note[3] = 0.75; as_note[4] = 0; as_note[5] = 0; as_note[6] = 0.75; as_note[7] = 1;
+  as_note[8] = 0.75; as_note[9] = 0.5; as_note[10] = 1; as_note[11] = 0; as_note[12] = 1; as_note[13] = 1;
+  as_pp[0] = 0; as_pp[1] = 0; as_pp[2] = 1; as_pp[3] = 1; as_pp[4] = 0; as_pp[5] = 0; as_pp[6] = 0; as_pp[7] = 1;
+  as_pp[8] = 0; as_pp[9] = 1; as_pp[10] = 0; as_pp[11] = 0; as_pp[12] = 0; as_pp[13] = 0;
+  as_rep[0] = 3; as_rep[1] = 4; as_rep[2] = 3; as_rep[3] = 2; as_rep[4] = 1; as_rep[5] = 1; as_rep[6] = 5; as_rep[7] = 3;
+  as_rep[8] = 4; as_rep[9] = 2; as_rep[10] = 3; as_rep[11] = 1; as_rep[12] = 3; as_rep[13] = 3;
+  as_lc[0] = 300; as_lc[1] = 200; as_lc[2] = 120; as_lc[3] = 200; as_lc[4] = 250; as_lc[5] = 300; as_lc[6] = 300; as_lc[7] = 300;
+  as_lc[8] = 300; as_lc[9] = 300; as_lc[10] = 200; as_lc[11] = 200; as_lc[12] = 200; as_lc[13] = 200; as_lc[14] = 200; as_lc[15] = 200;
+  as_lc[16] = 200; as_lc[17] = 200; as_lc[18] = 200; as_lc[19] = 200; as_lc[20] = 200; as_lc[21] = 200; as_lc[22] = 120; as_lc[23] = 150;
+  as_lc[24] = 120;
+  as_hc[0] = 6000; as_hc[1] = 3500; as_hc[2] = 10000; as_hc[3] = 5000; as_hc[4] = 3000; as_hc[5] = 4000; as_hc[6] = 2500; as_hc[7] = 12000;
+  as_hc[8] = 3000; as_hc[9] = 7000; as_hc[10] = 2800; as_hc[11] = 4000; as_hc[12] = 6000; as_hc[13] = 6000;
+  as_mix[0] = 0.2; as_mix[1] = 0.12; as_mix[2] = 0.05; as_mix[3] = 0.22; as_mix[4] = 0.1; as_mix[5] = 0.2; as_mix[6] = 0.2; as_mix[7] = 0.15;
+  as_mix[8] = 0.15; as_mix[9] = 0.05; as_mix[10] = 0.22; as_mix[11] = 0.22; as_mix[12] = 0.22; as_mix[13] = 0.22; as_mix[14] = 0.25; as_mix[15] = 0.22;
+  as_mix[16] = 0.22; as_mix[17] = 0.02; as_mix[18] = 0.12; as_mix[19] = 0.06; as_mix[20] = 0.12; as_mix[21] = 0.12; as_mix[22] = 0.05; as_mix[23] = 0.02;
+  as_mix[24] = 0.05;
+  as_mixm[0] = 1; as_mixm[1] = 1; as_mixm[2] = 1; as_mixm[3] = 0.8; as_mixm[4] = 0.6; as_mixm[5] = 0.2; as_mixm[6] = 1.2; as_mixm[7] = 0.9;
+  as_mixm[8] = 1.1; as_mixm[9] = 0.8; as_mixm[10] = 1; as_mixm[11] = 0.1; as_mixm[12] = 0.8; as_mixm[13] = 1;
+  as_duck[0] = 8; as_duck[1] = 3; as_duck[2] = 0; as_duck[3] = 4; as_duck[4] = 3; as_duck[5] = 8; as_duck[6] = 8; as_duck[7] = 8;
+  as_duck[8] = 8; as_duck[9] = 10; as_duck[10] = 4; as_duck[11] = 4; as_duck[12] = 4; as_duck[13] = 4; as_duck[14] = 4; as_duck[15] = 4;
+  as_duck[16] = 4; as_duck[17] = 0; as_duck[18] = 3; as_duck[19] = 3; as_duck[20] = 3; as_duck[21] = 3; as_duck[22] = 0; as_duck[23] = 0;
+  as_duck[24] = 0;
+  as_duckm[0] = 1; as_duckm[1] = 0.8; as_duckm[2] = 1; as_duckm[3] = 1.3; as_duckm[4] = 1; as_duckm[5] = 1.5; as_duckm[6] = 0.5; as_duckm[7] = 1;
+  as_duckm[8] = 0.7; as_duckm[9] = 1.3; as_duckm[10] = 0.8; as_duckm[11] = 1.5; as_duckm[12] = 1; as_duckm[13] = 1;
+  as_par[0] = 0; as_par[1] = 1; as_par[2] = 2; as_par[3] = 3; as_par[4] = 4; as_par[5] = 0; as_par[6] = 0; as_par[7] = 0;
+  as_par[8] = 0; as_par[9] = 0; as_par[10] = 3; as_par[11] = 3; as_par[12] = 3; as_par[13] = 3; as_par[14] = 3; as_par[15] = 3;
+  as_par[16] = 3; as_par[17] = 1; as_par[18] = 1; as_par[19] = 1; as_par[20] = 1; as_par[21] = 1; as_par[22] = 2; as_par[23] = 2;
+  as_par[24] = 2;
+  as_slap = 90; as_br_ref = -18; as_br_db = 12; as_hc_lo = 1000; as_hc_hi = 16000;
+  // END tables
+
+    // memory: tables 0-71; level histogram (800 bins) from 1000; the delay lines from 2000
+    ad_lh = 1000; ad_nlh = 800;
+    ad_size = ceil(3.05 * srate);
+    ad_bl = 2000;
+    ad_br = ad_bl + ad_size;
+    memset(ad_bl, 0, 2 * ad_size);
+    // the window energies above 4 kHz and in all (320 each), then the shared analysis
+    ad_hw = ad_br + ad_size; ad_mw = ad_hw + 320;
+    al_base = ad_mw + 320;
+    al_setup();
+    // (4.3) the Reference File's chunk (al_rf_open), after everything else
+    al_rfb = max(al_base + al_size, as_end);
+    freembuf(al_rfb + al_rfn);
+    ad_wp = 0;
+    ad_d = 1;
+    ad_on = 0;
+    ad_prev = 0;
+    ad_ref = 0;
+    ad_rprev = 0;
+    ad_env = 0;
+    ad_duckg = 1;
+    ad_lcl = ad_lcr = ad_hcl = ad_hcr = 0;
+    ad_bpm = 120;
+    ad_ef = 1 - exp(-1 / (0.005 * srate));
+    ad_es = 1 - exp(-1 / (0.1 * srate));
+    ad_dka = 1 - exp(-1 / (0.01 * srate));
+    ad_dkr = 1 - exp(-1 / (0.25 * srate));
+    // the brightness detector: a 4 kHz high-pass (RBJ, Q 0.7071)
+    ad_w = 2 * $pi * min(4000, 0.45 * srate) / srate;
+    ad_a = sin(ad_w) / (2 * 0.7071067811865476);
+    ad_cs = cos(ad_w);
+    ad_h0 = (1 + ad_cs) / 2 / (1 + ad_a); ad_h1 = -(1 + ad_cs) / (1 + ad_a);
+    ad_h3 = -2 * ad_cs / (1 + ad_a); ad_h4 = (1 - ad_a) / (1 + ad_a);
+
+    update();
+  );
+  null_init();
 
   // ---- factory presets: generated by tools/build_presets.py, do not edit ----
   ng_pre_n = 29;
@@ -775,6 +783,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -152,20 +152,6 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
-  NV = 16;
-  MQ = 4000;
-  VOX = 6000;
-  SBUF = 65536;
-  SMAX = 4194304;
-  // voice values: on, note, gain, position, rate, stage (1 attack, 2 decay/sustain, 3 release),
-  // envelope, filter envelope, filter states (L, R), age, key held, held by the pedal, loop
-  // declick (L, R), last output (L, R), filter update count, filter coefficients, in the loop,
-  // key offset (semitones)
-  V_ON = 0; V_NOTE = 1; V_GAIN = 2; V_POS = 3; V_RATE = 4; V_ST = 5; V_ENV = 6; V_FE = 7;
-  V_S1L = 8; V_S2L = 9; V_S1R = 10; V_S2R = 11; V_AGE = 12; V_HELD = 13; V_PED = 14;
-  V_TL = 15; V_TR = 16; V_LL = 17; V_LR = 18; V_FC = 19; V_A1 = 20; V_A2 = 21; V_A3 = 22;
-  V_IN = 24; V_KST = 25; V_END = 26; // V_END: where the voice stops (the sample's or its slice's end)
 
   // the built-in sound at the current rate: a soft electric piano at C4 (mono, 1.5 s). REAPER
   // can run @init and @slider before it knows the rate (srate 0, e.g. while the audio device is
@@ -242,6 +228,7 @@ out_pin:Right
     i = max(0, min(nfr - 1, i));
     SBUF[i * nch + min(c, nch - 1)];
   );
+
   // 4-point Hermite at position q (0..nfr-1) of channel c
   function herm(q, c) local(i, f, xm, x0, x1, x2, c1, c2, c3)
   (
@@ -253,6 +240,7 @@ out_pin:Right
     c3 = 0.5 * (x2 - xm) + 1.5 * (x0 - x1);
     ((c3 * f + c2) * f + c1) * f + x0;
   );
+
   // the sample read at playing position p (forward, or from the end with Reverse)
   function rd(p, c) ( herm(rev ? nfr - 1 - p : p, c); );
 
@@ -262,6 +250,7 @@ out_pin:Right
     r = 2 ^ ((vb[V_KST] + g_st) / 12);
     vb[V_RATE] = r * base_r;
   );
+
   function rates() local(i)
   (
     i = 0;
@@ -274,6 +263,7 @@ out_pin:Right
     vb[V_ON] ? ( tl += vb[V_LL]; tr += vb[V_LR]; );
     vb[V_ON] = 0;
   );
+
   function kill_all() local(i) ( i = 0; loop(NV, v_kill(VOX + i * 32); i += 1;); );
 
   function note_on(n, v) local(i, b, vb, ba, bv, k, vs, ve)
@@ -319,6 +309,7 @@ out_pin:Right
       );
     );
   );
+
   function note_off(n) local(i, vb)
   (
     i = 0;
@@ -331,6 +322,7 @@ out_pin:Right
       i += 1;
     );
   );
+
   // the sustain pedal let go, or all notes off: the notes no key holds release
   function release_free(all) local(i, vb)
   (
@@ -357,16 +349,6 @@ out_pin:Right
     vb[V_A2] = g * vb[V_A1];
     vb[V_A3] = g * vb[V_A2];
   );
-
-  memset(VOX, 0, NV * 32);
-  last_file = -1;
-  age = 0;
-  ped = 0;
-  bend = 0;
-  tl = tr = 0;
-  sm_preview = 0;
-  sm_load = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
 
   // @slider (also from @block when the rate changed)
   function update()
@@ -430,7 +412,41 @@ out_pin:Right
     rates();
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 16;
+    MQ = 4000;
+    VOX = 6000;
+    SBUF = 65536;
+    SMAX = 4194304;
+    // voice values: on, note, gain, position, rate, stage (1 attack, 2 decay/sustain, 3 release),
+    // envelope, filter envelope, filter states (L, R), age, key held, held by the pedal, loop
+    // declick (L, R), last output (L, R), filter update count, filter coefficients, in the loop,
+    // key offset (semitones)
+    V_ON = 0; V_NOTE = 1; V_GAIN = 2; V_POS = 3; V_RATE = 4; V_ST = 5; V_ENV = 6; V_FE = 7;
+    V_S1L = 8; V_S2L = 9; V_S1R = 10; V_S2R = 11; V_AGE = 12; V_HELD = 13; V_PED = 14;
+    V_TL = 15; V_TR = 16; V_LL = 17; V_LR = 18; V_FC = 19; V_A1 = 20; V_A2 = 21; V_A3 = 22;
+    V_IN = 24; V_KST = 25; V_END = 26; // V_END: where the voice stops (the sample's or its slice's end)
+
+    memset(VOX, 0, NV * 32);
+    last_file = -1;
+    age = 0;
+    ped = 0;
+    bend = 0;
+    tl = tr = 0;
+    sm_preview = 0;
+    sm_load = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   tun_set(slider24, slider25);
   update();
 

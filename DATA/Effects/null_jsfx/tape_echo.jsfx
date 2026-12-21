@@ -35,47 +35,6 @@ options:maxmem=33554432
   // spring_reverb.jsfx) is fed with the input and the echoes and added at the Spring level.
   // Freeze stops recording and loops what is on the tape (the longest active head's length).
 
-  // tape: a power of two that holds 3 x a dotted quarter at 40 bpm (6.75 s), the wow swing
-  // and the interpolation
-  buf_size = 1024;
-  while (buf_size < ceil(srate * 6.8) + 16) ( buf_size *= 2; );
-  buf_mask = buf_size - 1;
-  buf_l = 0;
-  buf_r = buf_size;
-  // spring tank: 40 all-pass stages and a loop line per spring
-  sp_stages = 40;
-  sp_max = ceil(srate * 0.08);
-  sp_apl = 2 * buf_size;
-  sp_apr = sp_apl + sp_stages;
-  sp_ll = sp_apr + sp_stages;
-  sp_lr = sp_ll + sp_max;
-  memset(0, 0, sp_lr + sp_max);
-  freembuf(sp_lr + sp_max);
-  wpos = 0;
-  sp_w = 0;
-
-  d_max = floor(srate * 2.25);        // the longest 1x head: a dotted quarter at 40 bpm
-  d_min = floor(srate * 0.02);
-  d_t = d_s = floor(srate * 0.3);
-  d_first = 1;                        // the first block sets the motor at speed (no glide)
-  ds_c = 1 - exp(-1 / (0.12 * srate)); // motor inertia: a time change glides (pitch sweep)
-  wf_p1 = 0; wf_p2 = 0.3; wf_p3 = 0; wf_p4 = 0.6;
-  wf_i1 = 0.55 / srate; wf_i2 = 1.37 / srate; wf_i3 = 6.9 / srate; wf_i4 = 11.3 / srate;
-  lc_a = 1 - exp(-2 * $pi * 90 / srate);
-  lc_l = lc_r = 0;
-  hc_l.z1 = hc_l.z2 = hc_r.z1 = hc_r.z2 = 0;
-  bs_l.z1 = bs_l.z2 = bs_r.z1 = bs_r.z2 = 0;
-  tr_l.z1 = tr_l.z2 = tr_r.z1 = tr_r.z2 = 0;
-  sp_len_l = floor(srate * 0.0437);
-  sp_len_r = floor(srate * 0.0531);
-  sp_a = 0.56;
-  sp_gl = min(0.97, 10 ^ (-3 * (sp_len_l / srate + sp_stages * 0.0001) / 2.2));
-  sp_gr = min(0.97, 10 ^ (-3 * (sp_len_r / srate + sp_stages * 0.0001) / 2.2));
-  sp_tc = exp(-2 * $pi * 3500 / srate);
-  sp_hc = exp(-2 * $pi * 120 / srate);
-  sp_hx = sp_hy = sp_lpl = sp_lpr = 0;
-  rv_was = 0;
-
   // RBJ biquads (normalised), transposed direct form II; f is held below 0.45 x srate
   function te_lp(f, q) local(w, al) instance(b0, b1, b2, a1, a2)
   (
@@ -83,6 +42,7 @@ options:maxmem=33554432
     b0 = (1 - cos(w)) / 2 / (1 + al); b1 = (1 - cos(w)) / (1 + al); b2 = b0;
     a1 = -2 * cos(w) / (1 + al); a2 = (1 - al) / (1 + al);
   );
+
   function te_shelf(f, db, high) local(w, cs, A, sa, a0) instance(b0, b1, b2, a1, a2)
   (
     w = 2 * $pi * min(f, 0.45 * srate) / srate; cs = cos(w); A = 10 ^ (db / 40);
@@ -103,6 +63,7 @@ options:maxmem=33554432
       a2 = ((A + 1) + (A - 1) * cs - sa) / a0;
     );
   );
+
   function te_bq(x) local(y) instance(b0, b1, b2, a1, a2, z1, z2)
   (
     y = b0 * x + z1;
@@ -112,8 +73,6 @@ options:maxmem=33554432
     abs(z2) < 0.000000000000000000001 ? z2 = 0;
     y;
   );
-  hc_l.te_lp(4500, 0.707);
-  hc_r.te_lp(4500, 0.707);
 
   // 4-point cubic (Hermite) read at pos (fractional samples behind wpos) from tape b
   function te_tap(b, pos) local(rp, i, fr, xm1, x0, x1, x2, c1, c2, c3)
@@ -134,6 +93,7 @@ options:maxmem=33554432
 
   // tape saturation: an asymmetric soft curve, slope 1 at 0, bounded at about 1 / sat_g
   function te_soft(v) ( v / sqrt(1 + v * v); );
+
   function te_sat(x) ( (te_soft(x * sat_g + sat_b) - te_soft(sat_b)) * sat_comp; );
 
   // the spring's dispersive all-pass chain (states in apb[0..sp_stages-1])
@@ -163,7 +123,60 @@ options:maxmem=33554432
     f_loop = floor(h_max * d_t + 0.5);
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    // tape: a power of two that holds 3 x a dotted quarter at 40 bpm (6.75 s), the wow swing
+    // and the interpolation
+    buf_size = 1024;
+    while (buf_size < ceil(srate * 6.8) + 16) ( buf_size *= 2; );
+    buf_mask = buf_size - 1;
+    buf_l = 0;
+    buf_r = buf_size;
+    // spring tank: 40 all-pass stages and a loop line per spring
+    sp_stages = 40;
+    sp_max = ceil(srate * 0.08);
+    sp_apl = 2 * buf_size;
+    sp_apr = sp_apl + sp_stages;
+    sp_ll = sp_apr + sp_stages;
+    sp_lr = sp_ll + sp_max;
+    memset(0, 0, sp_lr + sp_max);
+    freembuf(sp_lr + sp_max);
+    wpos = 0;
+    sp_w = 0;
+
+    d_max = floor(srate * 2.25);        // the longest 1x head: a dotted quarter at 40 bpm
+    d_min = floor(srate * 0.02);
+    d_t = d_s = floor(srate * 0.3);
+    d_first = 1;                        // the first block sets the motor at speed (no glide)
+    ds_c = 1 - exp(-1 / (0.12 * srate)); // motor inertia: a time change glides (pitch sweep)
+    wf_p1 = 0; wf_p2 = 0.3; wf_p3 = 0; wf_p4 = 0.6;
+    wf_i1 = 0.55 / srate; wf_i2 = 1.37 / srate; wf_i3 = 6.9 / srate; wf_i4 = 11.3 / srate;
+    lc_a = 1 - exp(-2 * $pi * 90 / srate);
+    lc_l = lc_r = 0;
+    hc_l.z1 = hc_l.z2 = hc_r.z1 = hc_r.z2 = 0;
+    bs_l.z1 = bs_l.z2 = bs_r.z1 = bs_r.z2 = 0;
+    tr_l.z1 = tr_l.z2 = tr_r.z1 = tr_r.z2 = 0;
+    sp_len_l = floor(srate * 0.0437);
+    sp_len_r = floor(srate * 0.0531);
+    sp_a = 0.56;
+    sp_gl = min(0.97, 10 ^ (-3 * (sp_len_l / srate + sp_stages * 0.0001) / 2.2));
+    sp_gr = min(0.97, 10 ^ (-3 * (sp_len_r / srate + sp_stages * 0.0001) / 2.2));
+    sp_tc = exp(-2 * $pi * 3500 / srate);
+    sp_hc = exp(-2 * $pi * 120 / srate);
+    sp_hx = sp_hy = sp_lpl = sp_lpr = 0;
+    rv_was = 0;
+
+    hc_l.te_lp(4500, 0.707);
+    hc_r.te_lp(4500, 0.707);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   // heads (bits 1, 2, 4) and the spring (bit 8) of the 12 modes
   hm = slider3 < 0.5 ? 1 : slider3 < 1.5 ? 2 : slider3 < 2.5 ? 4 : slider3 < 3.5 ? 3 : slider3 < 4.5 ? 5 :
        slider3 < 5.5 ? 6 : slider3 < 6.5 ? 7 : slider3 < 7.5 ? 9 : slider3 < 8.5 ? 11 : slider3 < 9.5 ? 14 :

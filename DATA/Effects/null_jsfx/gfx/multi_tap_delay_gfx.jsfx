@@ -34,14 +34,6 @@ out_pin:Right
   // and is panned left and right in turn, by Spread. Feedback sends the last tap back into the
   // line. Low Cut and High Cut (12 dB/oct) shape the echoes only, and Mix blends them with the
   // dry signal.
-  bufn = floor(4 * srate);
-  BL = 0;
-  BR = bufn;
-  TP = 2 * bufn;               // tap positions (8), then levels (8), left gains (8), right gains (8)
-  memset(0, 0, 2 * bufn + 32);
-  wp = 0;
-  h1l = h2l = h1r = h2r = 0;
-  l1l = l2l = l1r = l2r = 0;
 
   // RBJ biquad coefficients: kind 0 = high-pass, 1 = low-pass, Q = 1/sqrt(2)
   function mt_bq(kind, f) local(w0, cw, al, a0)
@@ -84,6 +76,22 @@ out_pin:Right
       k += 1;
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    bufn = floor(4 * srate);
+    BL = 0;
+    BR = bufn;
+    TP = 2 * bufn;               // tap positions (8), then levels (8), left gains (8), right gains (8)
+    memset(0, 0, 2 * bufn + 32);
+    wp = 0;
+    h1l = h2l = h1r = h2r = 0;
+    l1l = l2l = l1r = l2r = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -190,6 +198,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

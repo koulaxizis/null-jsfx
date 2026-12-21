@@ -30,12 +30,6 @@ out_pin:Right
   // Tone low-passes the signal that moves it, Bias offsets it (asymmetry), Spread turns the
   // right channel's movement the other way (width), Mix blends with the dry signal, which is
   // delayed by the same centre time so the blend does not comb.
-  pd_n = ceil(srate * 0.008) + 8;
-  pd_bl = 0;
-  pd_br = pd_n;
-  memset(0, 0, pd_n * 2); freembuf(pd_n * 2);
-  pd_wp = 0;
-  pd_ml = pd_mr = 0;
 
   // the value delay samples behind the write position in the buffer at b, interpolated
   function pd_read(b, d) local(rp, i0, i1, fr)
@@ -48,6 +42,20 @@ out_pin:Right
     i1 >= pd_n ? i1 = 0;
     b[i0] + (b[i1] - b[i0]) * fr;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    pd_n = ceil(srate * 0.008) + 8;
+    pd_bl = 0;
+    pd_br = pd_n;
+    memset(0, 0, pd_n * 2); freembuf(pd_n * 2);
+    pd_wp = 0;
+    pd_ml = pd_mr = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -160,6 +168,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

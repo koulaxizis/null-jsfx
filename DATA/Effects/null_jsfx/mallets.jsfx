@@ -141,18 +141,6 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
-  NV = 24;
-  NM = 6;
-  MQ = 0;
-  KD = 2048;
-  v_note = 2304; v_gate = 2336; v_env = 2368; v_pend = 2400; v_pvel = 2432; v_age = 2464;
-  v_gl = 2496; v_gr = 2528; v_rel = 2560; v_ai = 2592;
-  v_ch = 2624; v_pr = 2656; v_bf = 2688; v_pch = 2720; CHB = 2752; CHP = 2768; RPM = 2784; RPL = 2800;
-  p_w = 3936;
-  p_s1 = 3072; p_s2 = 3216; p_cf = 3360; p_df = 3504; p_e = 3648; p_r = 3792;
-  MT = 4096;
-  tpi = 2 * $pi;
 
   // the models, 24 values each: six mode ratios (to the key's pitch), six levels, six decays
   // (s at C4), the level, the decay factor per octave, and 1 when Resonator acts on the lowest
@@ -162,24 +150,12 @@ out_pin:Right
     MT[mw] = a; MT[mw + 1] = b; MT[mw + 2] = c; MT[mw + 3] = d; MT[mw + 4] = e; MT[mw + 5] = f;
     mw += 6;
   );
+
   function mend(g, k, r)
   (
     MT[mw] = g; MT[mw + 1] = k; MT[mw + 2] = r;
     mw += 6;
   );
-  mw = 0;
-  // Marimba
-  mrow(1, 3.99, 9.9, 17.6, 0, 0); mrow(1, 0.3, 0.12, 0.04, 0, 0); mrow(1.4, 0.5, 0.18, 0.08, 0, 0); mend(0.9, 0.6, 1);
-  // Xylophone
-  mrow(1, 3, 6.1, 9.7, 14.3, 0); mrow(1, 0.55, 0.3, 0.15, 0.06, 0); mrow(0.7, 0.35, 0.15, 0.08, 0.05, 0); mend(0.8, 0.65, 1);
-  // Vibraphone
-  mrow(1, 4, 10, 17.3, 0, 0); mrow(1, 0.25, 0.1, 0.03, 0, 0); mrow(6, 2.5, 0.8, 0.3, 0, 0); mend(0.8, 0.75, 1);
-  // Glockenspiel
-  mrow(1, 2.76, 5.4, 8.93, 13.34, 0); mrow(1, 0.35, 0.25, 0.12, 0.06, 0); mrow(4.5, 2.5, 1.2, 0.6, 0.3, 0); mend(0.6, 0.8, 0);
-  // Tubular Bells
-  mrow(0.618, 1.209, 2, 2.988, 4.175, 5.55); mrow(0.25, 0.5, 1, 0.8, 0.55, 0.3); mrow(5, 7, 6, 4.5, 3, 2); mend(0.4, 0.85, 0);
-  // Timpani
-  mrow(1, 1.5, 1.98, 2.44, 2.94, 0.63); mrow(1, 0.5, 0.35, 0.2, 0.12, 0.6); mrow(2.2, 1.5, 1.2, 0.9, 0.7, 0.15); mend(0.55, 0.7, 1);
 
   function v_start(v, n, vel, ch) local(f, oc, kdec, vn, g, h, tc, x, w0, b, k, r, a, t, w, rr)
   (
@@ -289,6 +265,7 @@ out_pin:Right
       );
     );
   );
+
   function note_off(n, ch) local(v)
   (
     KD[n] = 0;
@@ -297,12 +274,14 @@ out_pin:Right
       loop(NV, v_pend[v] < 0 && v_note[v] == n && (!mpe || v_ch[v] == ch) ? v_gate[v] = 0; v += 1;);
     );
   );
+
   function sus_off() local(v)
   (
     sus = 0;
     v = 0;
     loop(NV, v_pend[v] < 0 && v_note[v] >= 0 && KD[v_note[v]] == 0 ? v_gate[v] = 0; v += 1;);
   );
+
   function all_off() local(v)
   (
     memset(KD, 0, 128);
@@ -310,6 +289,7 @@ out_pin:Right
     v = 0;
     loop(NV, v_gate[v] = 0; v_rel[v] = min(v_rel[v], 0.999); v += 1;);
   );
+
   // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
   // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
   function rpn(ch, c, v)
@@ -324,6 +304,7 @@ out_pin:Right
       );
     );
   );
+
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
@@ -342,17 +323,53 @@ out_pin:Right
     );
   );
 
-  v = 0;
-  loop(NV, v_note[v] = -1; v_gate[v] = 0; v_env[v] = 0; v_pend[v] = -1; v_rel[v] = 1; v += 1;);
-  memset(KD, 0, 128);
-  sus = 0; age = 0;
-  memset(v_ch, 0, 192);
-  memset(RPM, 127, 32);
-  cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
-  mt_ph = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 24;
+    NM = 6;
+    MQ = 0;
+    KD = 2048;
+    v_note = 2304; v_gate = 2336; v_env = 2368; v_pend = 2400; v_pvel = 2432; v_age = 2464;
+    v_gl = 2496; v_gr = 2528; v_rel = 2560; v_ai = 2592;
+    v_ch = 2624; v_pr = 2656; v_bf = 2688; v_pch = 2720; CHB = 2752; CHP = 2768; RPM = 2784; RPL = 2800;
+    p_w = 3936;
+    p_s1 = 3072; p_s2 = 3216; p_cf = 3360; p_df = 3504; p_e = 3648; p_r = 3792;
+    MT = 4096;
+    tpi = 2 * $pi;
+
+    mw = 0;
+    // Marimba
+    mrow(1, 3.99, 9.9, 17.6, 0, 0); mrow(1, 0.3, 0.12, 0.04, 0, 0); mrow(1.4, 0.5, 0.18, 0.08, 0, 0); mend(0.9, 0.6, 1);
+    // Xylophone
+    mrow(1, 3, 6.1, 9.7, 14.3, 0); mrow(1, 0.55, 0.3, 0.15, 0.06, 0); mrow(0.7, 0.35, 0.15, 0.08, 0.05, 0); mend(0.8, 0.65, 1);
+    // Vibraphone
+    mrow(1, 4, 10, 17.3, 0, 0); mrow(1, 0.25, 0.1, 0.03, 0, 0); mrow(6, 2.5, 0.8, 0.3, 0, 0); mend(0.8, 0.75, 1);
+    // Glockenspiel
+    mrow(1, 2.76, 5.4, 8.93, 13.34, 0); mrow(1, 0.35, 0.25, 0.12, 0.06, 0); mrow(4.5, 2.5, 1.2, 0.6, 0.3, 0); mend(0.6, 0.8, 0);
+    // Tubular Bells
+    mrow(0.618, 1.209, 2, 2.988, 4.175, 5.55); mrow(0.25, 0.5, 1, 0.8, 0.55, 0.3); mrow(5, 7, 6, 4.5, 3, 2); mend(0.4, 0.85, 0);
+    // Timpani
+    mrow(1, 1.5, 1.98, 2.44, 2.94, 0.63); mrow(1, 0.5, 0.35, 0.2, 0.12, 0.6); mrow(2.2, 1.5, 1.2, 0.9, 0.7, 0.15); mend(0.55, 0.7, 1);
+
+    v = 0;
+    loop(NV, v_note[v] = -1; v_gate[v] = 0; v_env[v] = 0; v_pend[v] = -1; v_rel[v] = 1; v += 1;);
+    memset(KD, 0, 128);
+    sus = 0; age = 0;
+    memset(v_ch, 0, 192);
+    memset(RPM, 127, 32);
+    cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
+    mt_ph = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   tun_set(slider12, slider13);
   mpe = slider14 >= 0.5;
   mpe_sm = 1 - exp(-1000 / (5 * srate));

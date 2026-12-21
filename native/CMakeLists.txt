@@ -87,6 +87,9 @@ endif()
 #                     the tempo), never steady_time; VST3 always project_time_in_samples; before 0 it is 0
 #   vst3-idle-params.patch  VST3 setParamNormalized reaches the plugin without a process() call
 #                     (REAPER with its audio engine stopped), as DPF's separate controller already did
+#   vst3-reaper-take.patch  in REAPER, a take FX's frame is the take's time (project position - item
+#                     position + start offset / playrate, through IReaperHostApplication), as REAPER gives
+#                     a JSFX (play_position) and a CLAP; REAPER gives a VST3 the project position
 file(GLOB _dpf_patches "${CMAKE_CURRENT_SOURCE_DIR}/third_party/dpf/*.patch")
 list(SORT _dpf_patches)
 set(_dpf_patch_command PATCH_COMMAND git reset -q --hard ${DPF_GIT_SHA})

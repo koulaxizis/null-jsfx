@@ -17,16 +17,22 @@ out_pin:Right
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
 // NULL Chorus One (../chorus_one.jsfx) with its own interface: same audio code, plus @gfx.
 // Two delay lines (left/right) long enough for the deepest modulation at any sample rate
-buf_size = ceil(srate * 0.05);
-delay_buf_l = 0;
-delay_buf_r = delay_buf_l + buf_size;
-memset(delay_buf_l, 0, 2 * buf_size);
-freembuf(delay_buf_r + buf_size);
-delay_head_l = delay_head_r = 0;
-lfo_phase = 0;
-fb_l = fb_r = 0;
-gfx_ext_retina = 1;
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  buf_size = ceil(srate * 0.05);
+  delay_buf_l = 0;
+  delay_buf_r = delay_buf_l + buf_size;
+  memset(delay_buf_l, 0, 2 * buf_size);
+  freembuf(delay_buf_r + buf_size);
+  delay_head_l = delay_head_r = 0;
+  lfo_phase = 0;
+  fb_l = fb_r = 0;
+  );
+  null_init();
+gfx_ext_retina = 1;
 function update()
 (
     // Map slider to chorus parameters
@@ -126,6 +132,9 @@ function chorus_view_ms(t, sgn) local(p, tv)
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
 update();
 
 @sample

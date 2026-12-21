@@ -65,35 +65,6 @@ out_pin:Right
   // a list of effects; two Park-Miller draws per step pick whether it plays (the chance is
   // min(1, weight * 2 * Density)) and which effect, so the same Seed always makes the same
   // pattern and a higher Density only adds steps.
-  buf_size = ceil(srate * 4);
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  pat = buf_r + buf_size;      // the 16 steps
-  evq = pat + 16;              // this block's MIDI notes: offset, status, note, velocity
-  held = evq + 1024;           // C3..G3: the order each held note was pressed in, 0 = up
-  memset(buf_l, 0, held + 8);
-  freembuf(held + 8);
-  wpos = 0;
-  step_pos = 0;
-  last_k = -1;
-  cur_e = 0;
-  cur_step = 0;
-  vc = 0;                      // the voice now playing (0 = va, 1 = vb); the other fades out
-  va.e = 0; va.vg = 1; va.el = 0;
-  vb.e = 0; vb.vg = 0; vb.el = 0;
-  stamp = 0;
-  midi_e = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
-  fw = max(1, floor(0.002 * srate));      // seam fades inside an effect
-  xinc = 1 / max(1, floor(0.004 * srate)); // voice crossfade per sample
-  win = floor(srate * 0.06);              // pitch shifter window
-  f_top = min(16000, srate * 0.4);
-  f_lf = log(f_top);
-  f_a = 1 - exp(-1 / (0.015 * srate));
-  f_g = 0;
-  c_g = 0;
-  c_ph = 1;
-  c_hl = c_hr = 0;
 
   // read a buffer at a (fractional) position, wrapping once
   function rd(buf, p) local(i, f, i2)
@@ -195,6 +166,7 @@ out_pin:Right
     st == 3 ? "......5.......69" : // Dub
     "5555555555555555";            // Random
   );
+
   // ... and the effects it picks from (1 Repeat .. 8 Crush)
   function gen_fx(st)
   (
@@ -224,6 +196,43 @@ out_pin:Right
       i += 1;
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 4);
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    pat = buf_r + buf_size;      // the 16 steps
+    evq = pat + 16;              // this block's MIDI notes: offset, status, note, velocity
+    held = evq + 1024;           // C3..G3: the order each held note was pressed in, 0 = up
+    memset(buf_l, 0, held + 8);
+    freembuf(held + 8);
+    wpos = 0;
+    step_pos = 0;
+    last_k = -1;
+    cur_e = 0;
+    cur_step = 0;
+    vc = 0;                      // the voice now playing (0 = va, 1 = vb); the other fades out
+    va.e = 0; va.vg = 1; va.el = 0;
+    vb.e = 0; vb.vg = 0; vb.el = 0;
+    stamp = 0;
+    midi_e = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+    fw = max(1, floor(0.002 * srate));      // seam fades inside an effect
+    xinc = 1 / max(1, floor(0.004 * srate)); // voice crossfade per sample
+    win = floor(srate * 0.06);              // pitch shifter window
+    f_top = min(16000, srate * 0.4);
+    f_lf = log(f_top);
+    f_a = 1 - exp(-1 / (0.015 * srate));
+    f_g = 0;
+    c_g = 0;
+    c_ph = 1;
+    c_hl = c_hr = 0;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -376,6 +385,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

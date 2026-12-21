@@ -37,43 +37,6 @@ out_pin:Right
   // band, the delay, the gain, how sure the match is, and BIT-IDENTICAL when the difference has
   // been exactly zero for a second.
   ext_noinit = 1;
-  NTW = 16384;                 // the analysis window and every ring
-  NTH = 4096;
-  NTX = 0;                     // FFT buffer A (2W complex, on a 65536 boundary)
-  NTY = 65536;                 // FFT buffer B
-  NTCS = 131072;               // the averaged cross spectrum (2 * 2W)
-  NTML = NTCS + 4 * NTW;       // rings: main left, right, sidechain left, right, difference left, right
-  NTMR = NTML + NTW;
-  NTSL = NTMR + NTW;
-  NTSR = NTSL + NTW;
-  NTDL = NTSR + NTW;
-  NTDR = NTDL + NTW;
-  NTBM = NTDR + NTW;           // per band: the main's energy (10)
-  NTBD = NTBM + 10;            // the difference's energy (10)
-  NTBR = NTBD + 10;            // the difference against the main, dB (10)
-  freembuf(NTBR + 10);
-  memset(0, 0, NTBR + 10);
-  nt_wp = 0;
-  nt_cnt = 0;
-  nt_lag = 0;                  // the found delay (samples; positive: the main lags)
-  nt_conf = 0;                 // the match: the correlation at the delay, 0..1
-  nt_cand = 0;                 // a new delay, and the frames in a row it won
-  nt_cn = 0;
-  nt_sms = nt_sss = 0;         // least-squares sums
-  nt_ga = 0;                   // the found gain
-  nt_ed = nt_em = 0;           // energies for the null depth
-  nt_zc = 0;                   // samples since the difference was not exactly zero
-  nt_heard = 0;                // samples since the main was not silent
-  nt_xm = 0; nt_xs = 0; nt_xd = 1;
-  nt_xr = 1 / (0.01 * srate);
-  nt_la = exp(-1 / (0.5 * srate));
-  nt_da = exp(-1 / (0.3 * srate));
-  nt_th = 10 ^ (-70 / 20);
-  nt_e20 = 10 ^ -20;
-  nt_e30 = 10 ^ -30;
-  nt_e300 = 10 ^ -300;
-  i = 0;
-  loop(10, NTBR[i] = -150; i += 1;);
 
   // the energy per octave band of the rings l and r (the last NTW samples) into e: left as
   // the real part and right as the imaginary part of one FFT, so bin k and bin 2W - k together
@@ -182,6 +145,51 @@ out_pin:Right
     );
   );
 
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    NTW = 16384;                 // the analysis window and every ring
+    NTH = 4096;
+    NTX = 0;                     // FFT buffer A (2W complex, on a 65536 boundary)
+    NTY = 65536;                 // FFT buffer B
+    NTCS = 131072;               // the averaged cross spectrum (2 * 2W)
+    NTML = NTCS + 4 * NTW;       // rings: main left, right, sidechain left, right, difference left, right
+    NTMR = NTML + NTW;
+    NTSL = NTMR + NTW;
+    NTSR = NTSL + NTW;
+    NTDL = NTSR + NTW;
+    NTDR = NTDL + NTW;
+    NTBM = NTDR + NTW;           // per band: the main's energy (10)
+    NTBD = NTBM + 10;            // the difference's energy (10)
+    NTBR = NTBD + 10;            // the difference against the main, dB (10)
+    freembuf(NTBR + 10);
+    memset(0, 0, NTBR + 10);
+    nt_wp = 0;
+    nt_cnt = 0;
+    nt_lag = 0;                  // the found delay (samples; positive: the main lags)
+    nt_conf = 0;                 // the match: the correlation at the delay, 0..1
+    nt_cand = 0;                 // a new delay, and the frames in a row it won
+    nt_cn = 0;
+    nt_sms = nt_sss = 0;         // least-squares sums
+    nt_ga = 0;                   // the found gain
+    nt_ed = nt_em = 0;           // energies for the null depth
+    nt_zc = 0;                   // samples since the difference was not exactly zero
+    nt_heard = 0;                // samples since the main was not silent
+    nt_xm = 0; nt_xs = 0; nt_xd = 1;
+    nt_xr = 1 / (0.01 * srate);
+    nt_la = exp(-1 / (0.5 * srate));
+    nt_da = exp(-1 / (0.3 * srate));
+    nt_th = 10 ^ (-70 / 20);
+    nt_e20 = 10 ^ -20;
+    nt_e30 = 10 ^ -30;
+    nt_e300 = 10 ^ -300;
+    i = 0;
+    loop(10, NTBR[i] = -150; i += 1;);
+  );
+  null_init();
+
   gfx_ext_retina = 1;
 
   function update()
@@ -283,6 +291,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

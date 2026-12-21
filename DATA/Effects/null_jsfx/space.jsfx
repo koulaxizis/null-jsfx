@@ -31,24 +31,6 @@ out_pin:Right
   // Galaxy 3-30 s, exponential over Decay), the detune depth (0.5 ms, Galaxy 1.5 ms) and the
   // diffusion (0.6, Galaxy 0.7). Line lengths glide (50 ms) so Type and Size do not click.
   // States below 1e-15 are cleared so silence stays free of denormals.
-  lmax = ceil(0.26 * srate) + 8;
-  pmax = ceil(0.25 * srate) + 8;
-  amax = ceil(0.03 * srate) + 8;
-  pb = 8 * lmax;
-  ab = pb + 2 * pmax;
-  st = ab + 4 * amax;
-  // st: 0-7 line lengths (gliding), 8-15 their targets, 16-23 line gains, 24-31 damping
-  // states, 32-39 LFO phases, 40-47 the lines' outputs, 48-55 line lengths at Size 1 in the
-  // Room (ms), 56-63 LFO steps, 64-67 all-pass lengths (gliding), 68-71 their targets,
-  // 72-75 all-pass lengths at Size 1 in the Room (ms)
-  memset(0, 0, st + 76);
-  freembuf(st + 76);
-  st[48] = 9.7; st[49] = 11.3; st[50] = 13.1; st[51] = 14.9;
-  st[52] = 17.3; st[53] = 19.9; st[54] = 22.1; st[55] = 24.7;
-  st[72] = 1.31; st[73] = 1.97; st[74] = 1.43; st[75] = 2.11;
-  wp = pw = aw = 0;
-  ks = 1 - exp(-1 / (0.05 * srate));
-  snap = 1;
 
   // Schroeder all-pass of n samples on the buffer at b
   function sp_ap(x, b, n) local(rp, d, w)
@@ -62,7 +44,35 @@ out_pin:Right
     d - apg * w;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    lmax = ceil(0.26 * srate) + 8;
+    pmax = ceil(0.25 * srate) + 8;
+    amax = ceil(0.03 * srate) + 8;
+    pb = 8 * lmax;
+    ab = pb + 2 * pmax;
+    st = ab + 4 * amax;
+    // st: 0-7 line lengths (gliding), 8-15 their targets, 16-23 line gains, 24-31 damping
+    // states, 32-39 LFO phases, 40-47 the lines' outputs, 48-55 line lengths at Size 1 in the
+    // Room (ms), 56-63 LFO steps, 64-67 all-pass lengths (gliding), 68-71 their targets,
+    // 72-75 all-pass lengths at Size 1 in the Room (ms)
+    memset(0, 0, st + 76);
+    freembuf(st + 76);
+    st[48] = 9.7; st[49] = 11.3; st[50] = 13.1; st[51] = 14.9;
+    st[52] = 17.3; st[53] = 19.9; st[54] = 22.1; st[55] = 24.7;
+    st[72] = 1.31; st[73] = 1.97; st[74] = 1.43; st[75] = 2.11;
+    wp = pw = aw = 0;
+    ks = 1 - exp(-1 / (0.05 * srate));
+    snap = 1;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   typ = slider1;
   tm = typ == 0 ? 1 : typ == 1 ? 1.7 : typ == 2 ? 3 : 5;
   sz = 0.5 * 2 ^ (slider2 / 50);

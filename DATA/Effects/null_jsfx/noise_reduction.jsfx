@@ -42,29 +42,6 @@ out_pin:Right
   // The profile in use, from a file or from Learn, is saved with the project (@serialize), so it
   // comes back even when the file has moved; at another sample rate it is read from the file
   // again, or else mapped by frequency. Latency: 2047 samples (reported to REAPER).
-  N = 2048; H = N / 4; NB = N / 2 + 1;
-  U = 4;                             // auto: sub-windows of the minimum search
-  fft_l = 0; fft_r = 2 * N;          // 2N slots each, neither crosses a 65536 boundary
-  win = 4 * N;
-  in_l = win + N; in_r = in_l + N;
-  out_l = in_r + N; out_r = out_l + N;
-  pw = out_r + N;                    // smoothed power per bin
-  gs = pw + NB;                      // gain per bin after attack/release
-  gt = gs + NB;                      // power smoothed across frequency, then raw gain
-  ap = gt + NB;                      // auto: smoothed power
-  am = ap + NB;                      // auto: minimum of the current sub-window
-  as = am + NB;                      // auto: minima of the last U sub-windows
-  nz = as + U * NB;                  // noise magnitude in use (display)
-  dsp = nz + NB;                     // spectrum (display)
-  psum = dsp + NB;                   // learnt profile: summed magnitudes
-  ptmp = psum + NB;                  // a profile as average magnitudes (file, state, new rate)
-  nf_l = ptmp + NB; nf_r = nf_l + N; // noise file: the last N resampled samples per channel
-  NFV = 65536;                       // noise file: values read per chunk
-  nf_buf = nf_r + N;                 // noise file: the chunk (interleaved)
-  freembuf(nf_buf + NFV);
-  memset(win, 0, psum - win);
-  i = 0;
-  loop(N, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / N); i += 1);
 
   // the profile at sample rate from_sr (average magnitudes in ptmp) mapped to srate by
   // frequency, linear between bins, the top bin held above its Nyquist
@@ -80,38 +57,6 @@ out_pin:Right
     );
     lcount = 1;
   );
-
-  // the profile survives @init (playback start); a new sample rate maps it by frequency, and
-  // a profile from a file is read from the file again
-  !nf_init ? (nf_init = 1; nf_cur = slider10);
-  prof_sr != srate ? (
-    lcount > 0 && prof_sr > 0 ? (
-      i = 0;
-      loop(NB, ptmp[i] = psum[i] / lcount; i += 1);
-      nr_map(prof_sr);
-      prof_src == 1 && slider11 >= 0.5 ? nf_req = 1;
-    ) : (
-      memset(psum, 0, NB); lcount = 0; prof_src = 0; prof_len = 0;
-    );
-    learning = 0;
-    prof_sr = srate;
-  );
-  i = 0;
-  loop(NB, gs[i] = 1; am[i] = 1000000000000000000000000000000; i += 1);
-  i = 0;
-  loop(U * NB, as[i] = 1000000000000000000000000000000; i += 1);
-  // overlap-added squared Hann windows at 4x sum to 1.5; ifft() does not divide by N
-  oscale = 2 / (3 * N);
-  aa = exp(-H / (0.05 * srate));     // auto: 50 ms power smoothing
-  V = max(1, floor(0.6 * srate / H + 0.5)); // auto: frames per sub-window (0.6 s)
-  // auto: the minimum of the smoothed power, times this, matches the mean magnitude^2 of
-  // steady noise (the learnt profile); measured from 44.1 to 192 kHz
-  abias = 2 * (srate / 48000) ^ (-0.28);
-  ipos = 0; opos = 0; cnt = 0; filled = 0;
-  afc = 0; aslot = 0; astarted = 0;
-  pdc_delay = N - 1;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
 
   // analyse the last N samples, estimate the noise, compute and smooth the gains, apply
   // them to both channels and overlap-add the result
@@ -304,7 +249,72 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    N = 2048; H = N / 4; NB = N / 2 + 1;
+    U = 4;                             // auto: sub-windows of the minimum search
+    fft_l = 0; fft_r = 2 * N;          // 2N slots each, neither crosses a 65536 boundary
+    win = 4 * N;
+    in_l = win + N; in_r = in_l + N;
+    out_l = in_r + N; out_r = out_l + N;
+    pw = out_r + N;                    // smoothed power per bin
+    gs = pw + NB;                      // gain per bin after attack/release
+    gt = gs + NB;                      // power smoothed across frequency, then raw gain
+    ap = gt + NB;                      // auto: smoothed power
+    am = ap + NB;                      // auto: minimum of the current sub-window
+    as = am + NB;                      // auto: minima of the last U sub-windows
+    nz = as + U * NB;                  // noise magnitude in use (display)
+    dsp = nz + NB;                     // spectrum (display)
+    psum = dsp + NB;                   // learnt profile: summed magnitudes
+    ptmp = psum + NB;                  // a profile as average magnitudes (file, state, new rate)
+    nf_l = ptmp + NB; nf_r = nf_l + N; // noise file: the last N resampled samples per channel
+    NFV = 65536;                       // noise file: values read per chunk
+    nf_buf = nf_r + N;                 // noise file: the chunk (interleaved)
+    freembuf(nf_buf + NFV);
+    memset(win, 0, psum - win);
+    i = 0;
+    loop(N, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / N); i += 1);
+
+    // the profile survives @init (playback start); a new sample rate maps it by frequency, and
+    // a profile from a file is read from the file again
+    !nf_init ? (nf_init = 1; nf_cur = slider10);
+    prof_sr != srate ? (
+      lcount > 0 && prof_sr > 0 ? (
+        i = 0;
+        loop(NB, ptmp[i] = psum[i] / lcount; i += 1);
+        nr_map(prof_sr);
+        prof_src == 1 && slider11 >= 0.5 ? nf_req = 1;
+      ) : (
+        memset(psum, 0, NB); lcount = 0; prof_src = 0; prof_len = 0;
+      );
+      learning = 0;
+      prof_sr = srate;
+    );
+    i = 0;
+    loop(NB, gs[i] = 1; am[i] = 1000000000000000000000000000000; i += 1);
+    i = 0;
+    loop(U * NB, as[i] = 1000000000000000000000000000000; i += 1);
+    // overlap-added squared Hann windows at 4x sum to 1.5; ifft() does not divide by N
+    oscale = 2 / (3 * N);
+    aa = exp(-H / (0.05 * srate));     // auto: 50 ms power smoothing
+    V = max(1, floor(0.6 * srate / H + 0.5)); // auto: frames per sub-window (0.6 s)
+    // auto: the minimum of the smoothed power, times this, matches the mean magnitude^2 of
+    // steady noise (the learnt profile); measured from 44.1 to 192 kHz
+    abias = 2 * (srate / 48000) ^ (-0.28);
+    ipos = 0; opos = 0; cnt = 0; filled = 0;
+    afc = 0; aslot = 0; astarted = 0;
+    pdc_delay = N - 1; pdc_lat = pdc_delay;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   learn = slider1;
   auto_on = slider2;
   gfloor = 10 ^ (-slider3 / 20);
@@ -317,6 +327,9 @@ out_pin:Right
   mix = slider9 / 100;
 
 @block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
   // the noise file: a new file, or Use Noise File switched On without a profile from a file,
   // is read here (at a block start, never in @sample); Use Noise File Off empties the profile
   nf_on = slider11 >= 0.5;

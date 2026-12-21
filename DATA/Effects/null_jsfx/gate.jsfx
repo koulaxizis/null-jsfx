@@ -25,47 +25,57 @@ out_pin:Right
 
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
-  pk_decay = exp(-1 / (0.0045 * srate)); // peak-envelope fall, 4.5 ms at any sample rate
-  threshold_db = -40;
-  attack_ms = 10;
-  release_ms = 200;
-  sc_hpf = 0;
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    pk_decay = exp(-1 / (0.0045 * srate)); // peak-envelope fall, 4.5 ms at any sample rate
+    threshold_db = -40;
+    attack_ms = 10;
+    release_ms = 200;
+    sc_hpf = 0;
   
-  threshold_lin = pow(10, threshold_db / 20);
+    threshold_lin = pow(10, threshold_db / 20);
   
-  attack_time = srate * attack_ms / 1000;
-  release_time = srate * release_ms / 1000;
+    attack_time = srate * attack_ms / 1000;
+    release_time = srate * release_ms / 1000;
   
-  at = attack_time > 1 ? attack_time : 1;
-  rt = release_time > 1 ? release_time : 1;
+    at = attack_time > 1 ? attack_time : 1;
+    rt = release_time > 1 ? release_time : 1;
   
-  attack_coef = 1 - exp(-1 / at);
-  release_coef = 1 - exp(-1 / rt);
+    attack_coef = 1 - exp(-1 / at);
+    release_coef = 1 - exp(-1 / rt);
   
-  gate_level = 0;
-  env_peak_l = 0;
-  env_peak_r = 0;
-  sc_lpf_l = 0;
-  sc_lpf_r = 0;
-  sc_lpf_coef = 0;
-  // Hold keeps the gate open that long after the level falls below Threshold; Lookahead delays
-  // the audio (not the detector) so the gate opens before the hit (reported as latency);
-  // External listens to pins 3/4; Sidechain LPF low-passes the detector (off at 20 kHz);
-  // Flip turns the gate into a ducker (the signal goes down to Range above Threshold).
-  // Tone Release (appended in 2.8, off at 0) closes a low-pass as the gate closes: the audio
-  // crossfades from itself (gate open) to a one-pole low-pass of itself (gate closed), whose
-  // corner goes from 20 kHz down to 500 Hz as Tone Release rises; the gain follows as before.
-  tr_l = tr_r = 0;
-  hold_n = 0;
-  sc_lp_l = sc_lp_r = 0;
-  la_buf = 0;
-  la_size = floor(0.01 * srate) + 2;   // up to 10 ms, per channel, from memory 0
-  memset(la_buf, 0, 2 * la_size);
-  la_pos = 0;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
+    gate_level = 0;
+    env_peak_l = 0;
+    env_peak_r = 0;
+    sc_lpf_l = 0;
+    sc_lpf_r = 0;
+    sc_lpf_coef = 0;
+    // Hold keeps the gate open that long after the level falls below Threshold; Lookahead delays
+    // the audio (not the detector) so the gate opens before the hit (reported as latency);
+    // External listens to pins 3/4; Sidechain LPF low-passes the detector (off at 20 kHz);
+    // Flip turns the gate into a ducker (the signal goes down to Range above Threshold).
+    // Tone Release (appended in 2.8, off at 0) closes a low-pass as the gate closes: the audio
+    // crossfades from itself (gate open) to a one-pole low-pass of itself (gate closed), whose
+    // corner goes from 20 kHz down to 500 Hz as Tone Release rises; the gain follows as before.
+    tr_l = tr_r = 0;
+    hold_n = 0;
+    sc_lp_l = sc_lp_r = 0;
+    la_buf = 0;
+    la_size = floor(0.01 * srate) + 2;   // up to 10 ms, per channel, from memory 0
+    memset(la_buf, 0, 2 * la_size);
+    la_pos = 0;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   threshold_db = slider1;
   attack_ms = slider2;
   release_ms = slider3;
@@ -90,13 +100,18 @@ out_pin:Right
 
   hold_s = floor(slider6 * srate / 1000 + 0.5);
   la_n = floor(slider7 * srate / 1000 + 0.5);
-  pdc_delay = la_n;
+  pdc_delay = la_n; pdc_lat = pdc_delay;
   sc_ext = slider8 >= 0.5;
   sc_lp_on = slider9 < 20000;
   sc_lp_on ? sc_lp_coef = 1 - exp(-2 * $pi * slider9 / srate);
   flip = slider10 >= 0.5;
   tr_on = slider11 > 0;
   tr_c = 1 - exp(-2 * $pi * min(20000 * 0.025 ^ (slider11 / 100), 0.45 * srate) / srate);
+
+@block
+  // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes, and with
+  // ext_noinit @init does not run again to set them: say them again every block (else uncompensated)
+  pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
 
 @sample
   // detector input: the track, or pins 3/4 (External)

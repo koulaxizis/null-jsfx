@@ -20,13 +20,6 @@ out_pin:Right
   // slow, slightly different pitch drift (a few cents), are placed left and right
   // around the original, like a second take of the same part. Amount sets how loud
   // and how wide the doubles are.
-  buf_size = ceil(srate * 0.05);
-  buf = 0;
-  freembuf(buf + buf_size);
-  memset(buf, 0, buf_size);
-  wpos = 0;
-  ph1 = 0;
-  ph2 = 0.37;
 
   function tap(delay_ms) local(rp, i, f, i2)
   (
@@ -38,6 +31,21 @@ out_pin:Right
     i2 >= buf_size ? i2 = 0;
     buf[i] + (buf[i2] - buf[i]) * f;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 0.05);
+    buf = 0;
+    freembuf(buf + buf_size);
+    memset(buf, 0, buf_size);
+    wpos = 0;
+    ph1 = 0;
+    ph2 = 0.37;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -143,6 +151,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

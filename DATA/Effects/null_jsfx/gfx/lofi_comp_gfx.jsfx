@@ -26,17 +26,6 @@ out_pin:Right
   // -40 dBFS, ratio 2:1 to 20:1, 1 ms attack, its own make-up), then a slow pitch drift (Wow:
   // two slow LFOs move a short delay, up to 4 ms), then an old sampler: a low-pass and a
   // sample-and-hold at Sample Rate (off at or above the project rate) and quantising to Bits.
-  lf_n = ceil(srate * 0.01) + 4;
-  lf_bl = 0;
-  lf_br = lf_n;
-  memset(0, 0, lf_n * 2); freembuf(lf_n * 2);
-  lf_wp = 0;
-  lf_att = 1 - exp(-1 / (0.001 * srate));
-  lf_e = 0;
-  lf_p1 = lf_p2 = 0;
-  lf_ph = 1;
-  lf_hl = lf_hr = 0;
-  lf_al = lf_ar = 0;
 
   // the value d samples behind the write position (0 = the sample just written), interpolated
   function lf_read(b, d) local(rp, i0, i1, fr)
@@ -50,6 +39,25 @@ out_pin:Right
     i1 >= lf_n ? i1 = 0;
     b[i0] + (b[i1] - b[i0]) * fr;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    lf_n = ceil(srate * 0.01) + 4;
+    lf_bl = 0;
+    lf_br = lf_n;
+    memset(0, 0, lf_n * 2); freembuf(lf_n * 2);
+    lf_wp = 0;
+    lf_att = 1 - exp(-1 / (0.001 * srate));
+    lf_e = 0;
+    lf_p1 = lf_p2 = 0;
+    lf_ph = 1;
+    lf_hl = lf_hr = 0;
+    lf_al = lf_ar = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -166,6 +174,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

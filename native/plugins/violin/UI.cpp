@@ -39,7 +39,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 19, NullKnobsUI::kSelect, "ORNAMENT", 2, -1, false },
     { 20, NullKnobsUI::kSelect, "ORN KEYS", 2, -1, false },
     { 21, NullKnobsUI::kSelect, "STEP", 2, -1, false },
-    { 22, NullKnobsUI::kKnob, "SPEED", 2, -1, false },
+    { 22, NullKnobsUI::kKnob, "ORN SPEED", 2, -1, false },
 };
 static constexpr uint32_t kNumControls = sizeof(kControls) / sizeof(kControls[0]);
 
