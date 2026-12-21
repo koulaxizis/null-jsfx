@@ -356,6 +356,7 @@ out_pin:Right
     o_st = max(0, min(2, floor(slider21 + 0.5))) + 1;
     o_T = slider22 * 0.001 * srate;
     koo = 1 - exp(-4.6 / (0.003 * srate));
+  kbs = 1 - exp(-4.6 / (0.03 * srate));
     kof = 1 - exp(-4.6 / (slider22 * 0.002 * srate));
     ksm = 1 - exp(-1000 / (10 * srate));
     vol = 10 ^ (slider12 / 20);
@@ -591,6 +592,13 @@ out_pin:Right
     ) : ( otg = 0; odip = 1; );
     oo += (otg - oo) * (o_fall ? kof : koo);
     // (a bend stays within an octave of the model's range, where the bore still plays)
+    // the flute's bend slides over 30 ms (after 4.6): a jump of an octave down would leave its
+    // bore on the third mode, a twelfth above the note
+    model == 0 ? (
+      bt = mpe ? mst_r * CHB[0] + (w_ch > 0 ? mpe_r * CHB[w_ch] : 0) : bend_r * bendv;
+      bs += (bt - bs) * kbs;
+      np = max(n_lo - 12, min(n_hi + 12, ncur + bs + oo));
+    ) :
     np = mpe ? max(n_lo - 12, min(n_hi + 12, ncur + mst_r * CHB[0] + (w_ch > 0 ? mpe_r * CHB[w_ch] : 0) + oo))
              : max(n_lo - 12, min(n_hi + 12, ncur + bend_r * bendv + oo));
     f = 440 * 2 ^ ((np - 69) / 12);
@@ -615,8 +623,10 @@ out_pin:Right
       DB[wb] = pd; wb += 1; wb >= DL ? wb = 0;
       pd = rd(DB, wb, d * 0.25);
       j = max(-1, min(1, pd * (pd * pd - 1)));
-      DA[wa] = j + 0.5 * t; wa += 1; wa >= DL ? wa = 0;
-      y = 0.176 * t * (0.35 + 0.65 * br);
+      // as the jet stops (gt below 1, the last of a release) the bore is damped and faded out
+      // (after 4.6): left ringing, only its even modes lived on, an octave above the note
+      DA[wa] = (j + 0.5 * t) * (0.5 + 0.5 * gt); wa += 1; wa >= DL ? wa = 0;
+      y = 0.176 * t * (0.35 + 0.65 * br) * gt * gt;
     ) :
     model == 1 ? (
       // clarinet: bore of half a period, reed table 0.7 - 0.3 x

@@ -17,6 +17,6 @@
   ["Down-Up Strum", {"Model": "Steel Guitar", "Brightness": 55, "Strum": "Down-Up", "Strum Rate": "Eighths", "Strum Spread": 14}],
   ["Bouzouki", {"Model": "Steel Guitar", "Pick Position": 10, "Brightness": 80, "Decay": 70, "Body": 30}],
   ["Epirus Laouto", {"Model": "Laouto", "Pick Position": 15, "Brightness": 40, "Body": 65, "Width": 40}],
-  ["Laiko Bouzouki", {"Model": "Bouzouki", "Pick Position": 10, "Brightness": 70, "Body": 40, "Width": 50}],
+  ["Laiko Bouzouki", {"Model": "Bouzouki", "Pick Position": 10, "Brightness": 70, "Body": 40, "Width": 50, "Volume (dB)": -4}],
   ["Smyrna Outi", {"Model": "Outi", "Pick Position": 20, "Brightness": 45, "Body": 70, "Width": 40}]
 ]

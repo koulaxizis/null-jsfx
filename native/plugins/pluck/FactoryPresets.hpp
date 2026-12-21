@@ -31,7 +31,7 @@ static const FactoryPreset kPresets[] = {
     { "Down-Up Strum", { 1.0f, 18.0f, 55.0f, 100.0f, 150.0f, 50.0f, 50.0f, 60.0f, 3.0f, 1.0f, 14.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
     { "Bouzouki", { 1.0f, 10.0f, 80.0f, 70.0f, 150.0f, 30.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
     { "Epirus Laouto", { 8.0f, 15.0f, 40.0f, 100.0f, 150.0f, 65.0f, 40.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
-    { "Laiko Bouzouki", { 9.0f, 10.0f, 70.0f, 100.0f, 150.0f, 40.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
+    { "Laiko Bouzouki", { 9.0f, 10.0f, 70.0f, 100.0f, 150.0f, 40.0f, 50.0f, 60.0f, 0.0f, 1.0f, 20.0f, -4.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
     { "Smyrna Outi", { 10.0f, 20.0f, 45.0f, 100.0f, 150.0f, 70.0f, 40.0f, 60.0f, 0.0f, 1.0f, 20.0f, 0.0f, 0.0f, 0.0f, 48.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);

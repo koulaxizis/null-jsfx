@@ -1,0 +1,23 @@
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 7295c892..57f49eb4 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -473,10 +473,16 @@ class PluginVst3
+                 eventStorage.midi[2] = 0;
+                 break;
+             case 129:
++            {
++                // NULL JSFX: the 14-bit value is 0..16383. normalized 1.0 (full up, as REAPER sends it)
++                // gave 16384, an LSB of 0 and an MSB of 128, which is no MIDI data byte and was read
++                // as full down. The center 0.5 stays 8192.
++                const int value = std::max(0, std::min(16383, (int)(normalized * 16384)));
+                 eventStorage.type = CC_Pitchbend;
+-                eventStorage.midi[1] = std::max(0, std::min(16384, (int)(normalized * 16384))) & 0x7f;
+-                eventStorage.midi[2] = std::max(0, std::min(16384, (int)(normalized * 16384))) >> 7;
++                eventStorage.midi[1] = value & 0x7f;
++                eventStorage.midi[2] = value >> 7;
+                 break;
++            }
+             default:
+                 eventStorage.type = CC_Normal;
+                 eventStorage.midi[1] = cc;
