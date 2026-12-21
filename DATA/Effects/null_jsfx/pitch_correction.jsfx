@@ -14,7 +14,7 @@ slider7:100<0,100,1>Mix (%)
 slider8:0<0,1,1{Scale,MIDI}>Target
 slider9:5<0,10,0.1>Vibrato Rate (Hz)
 slider10:0<0,100,1>Vibrato Depth (cents)
-slider11:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
+slider11:0<0,11,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>Dromos
 slider12:0<0,1,1{Scale,Dry}>No Note
 
 in_pin:Left
@@ -40,7 +40,7 @@ out_pin:Right
   // falls back to Key + Scale); every MIDI message passes through. Vibrato adds a sine
   // vibrato of Vibrato Depth cents at Vibrato Rate to the corrected voice; it fades in over
   // about 0.25 s on every new note (off at Depth 0).
-  // Dromos (4.5), when not Off, tunes to one of nine Greek dromoi (tempered) instead of Scale.
+  // Dromos (4.5), when not Off, tunes to one of eleven Greek dromoi (tempered) instead of Scale.
   // No Note (4.5) Dry, with Target MIDI: where no MIDI note is held the voice passes dry
   // (delayed by the latency, as the Mix), with a 10 ms crossfade, instead of falling back to
   // Key + Scale; the note's time is kept in a ring with the audio, so the fade happens where
@@ -265,10 +265,11 @@ out_pin:Right
     key = slider1;
     smask = slider2 == 0 ? 4095 : slider2 == 1 ? 2741 : slider2 == 2 ? 1453 : slider2 == 3 ? 2477 :
             slider2 == 4 ? 661 : slider2 == 5 ? 1193 : slider2 == 6 ? 1257 : slider2 == 7 ? 1709 : 1717;
-    // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
+    // Dromos (4.5), when not Off, stands in for Scale: eleven Greek dromoi (tempered)
     dr = floor(slider11 + 0.5);
     dr >= 1 ? smask = dr == 1 ? 1451 : dr == 2 ? 1459 : dr == 3 ? 2483 :
-                     dr == 4 ? 1437 : dr == 5 ? 1717 : dr == 6 ? 1741 : dr == 7 ? 2515 : dr == 8 ? 1707 : 2509;
+                     dr == 4 ? 1437 : dr == 5 ? 1717 : dr == 6 ? 1741 : dr == 7 ? 2515 : dr == 8 ? 1707 : dr == 9 ? 2509 :
+                     dr == 10 ? 2745 : 2489;
     rk = slider3 > 0 ? 1 - exp((-hop_s * 1000) / slider3) : 1;
     hum = slider4 / 100;
     hum_c = 1 - exp(-hop_s / 0.15);

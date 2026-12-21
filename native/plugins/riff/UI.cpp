@@ -40,7 +40,7 @@ static const NullKnobsUI::Control kControls[] = {
 static const char* const kNoteNames[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 static const char* const kScaleNames[] = { "MAJOR", "MINOR", "HARMONIC MINOR", "MELODIC MINOR", "DORIAN", "PHRYGIAN",
                                            "LYDIAN", "MIXOLYDIAN", "LOCRIAN", "MAJOR PENTATONIC", "MINOR PENTATONIC",
-                                           "BLUES", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
+                                           "BLUES", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
 
 // the Rhythm Lock switch, the Freeze switch and the piano roll in the display (design units)
 static constexpr float kLockX = 372.0f, kLockY = 65.0f, kLockW = 84.0f, kLockH = 18.0f;

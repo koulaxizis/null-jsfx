@@ -11,7 +11,7 @@ slider2:0<0,11,1{Major,Minor,Harmonic Minor,Melodic Minor,Dorian,Phrygian,Lydian
 slider3:0<0,4,1{Nearest,Up,Down,White Keys,Filter}>-Mode
 slider4:0<-12,12,1>-Transpose (st)
 slider5:0<-3,3,1>-Octave
-slider6:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>-Dromos
+slider6:0<0,11,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>-Dromos
 
 in_pin:Left
 in_pin:Right
@@ -25,7 +25,7 @@ out_pin:Right
   // (then moved by Transpose) and the black keys are silent. The audio passes through untouched. Every note-on that goes out is remembered with
   // the key that made it, so the key's note-off always ends exactly that note, even when the
   // settings change while it is held; a pitch two keys share stays on until both are released.
-  // Dromos (4.5), when not Off, uses one of nine Greek dromoi (tempered) instead of Scale.
+  // Dromos (4.5), when not Off, uses one of eleven Greek dromoi (tempered) instead of Scale.
   ext_noinit = 1;
   ACT = 0;       // per input channel * 128 + note: 1 while the key is held
   SN = 2048;     // how many notes the key sounds (0 or 1)
@@ -72,6 +72,8 @@ out_pin:Right
   sc_scl(18, 7, 0, 1, 4, 6, 7, 8, 11);   // Pireotikos (Dromos)
   sc_scl(19, 7, 0, 1, 3, 5, 7, 9, 10);   // Kiourdi (Dromos)
   sc_scl(20, 7, 0, 2, 3, 6, 7, 8, 11);   // Niavent (Dromos)
+  sc_scl(21, 7, 0, 3, 4, 5, 7, 9, 11);   // Houzam (Dromos, after 4.6)
+  sc_scl(22, 7, 0, 3, 4, 5, 7, 8, 11);   // Segiah (Dromos, after 4.6)
 
   // the note input note n plays, or -1 for none
   function sc_map(n) local(t, oc, pc, w, m, dd, du, r, ok)
@@ -304,7 +306,7 @@ out_pin:Right
   function sc_scale_name(s) ( s == 0 ? "MAJOR" : s == 1 ? "MINOR" : s == 2 ? "HARMONIC MINOR" : s == 3 ? "MELODIC MINOR" :
                               s == 4 ? "DORIAN" : s == 5 ? "PHRYGIAN" : s == 6 ? "LYDIAN" : s == 7 ? "MIXOLYDIAN" : s == 8 ? "LOCRIAN" :
                               s == 9 ? "MAJOR PENTATONIC" : s == 10 ? "MINOR PENTATONIC" : s == 11 ? "BLUES" :
-                              s == 12 ? "USAK" : s == 13 ? "HIJAZ" : s == 14 ? "HIJAZKIAR" : s == 15 ? "SABAH" : s == 16 ? "RAST" : s == 17 ? "NIKRIZ" : s == 18 ? "PIREOTIKOS" : s == 19 ? "KIOURDI" : "NIAVENT"; );
+                              s == 12 ? "USAK" : s == 13 ? "HIJAZ" : s == 14 ? "HIJAZKIAR" : s == 15 ? "SABAH" : s == 16 ? "RAST" : s == 17 ? "NIKRIZ" : s == 18 ? "PIREOTIKOS" : s == 19 ? "KIOURDI" : s == 20 ? "NIAVENT" : s == 21 ? "HOUZAM" : "SEGIAH"; );
 
   // a note with its octave (C4 = 60)
   function sc_note(dst, n) ( sprintf(dst, "%s%d", kb_name(n % 12), floor(n / 12) - 1); );
@@ -314,7 +316,7 @@ out_pin:Right
   strcpy(#ng_h_ix, "");
   ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6);
   ng_hist_init();
-  ng_dice_add(1, 0, 11, 1, 0); ng_dice_add(2, 0, 11, 1, 0); ng_dice_add(3, 0, 4, 1, 0); ng_dice_add(4, -12, 12, 1, 0); ng_dice_add(5, -3, 3, 1, 0); ng_dice_add(6, 0, 9, 1, 0);
+  ng_dice_add(1, 0, 11, 1, 0); ng_dice_add(2, 0, 11, 1, 0); ng_dice_add(3, 0, 4, 1, 0); ng_dice_add(4, -12, 12, 1, 0); ng_dice_add(5, -3, 3, 1, 0); ng_dice_add(6, 0, 11, 1, 0);
 
   function ng_preset_load(p)
   (
@@ -399,7 +401,7 @@ out_pin:Right
     i == 3 ? s = "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always";
     i == 4 ? s = "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in";
     i == 5 ? s = "Moves the result up or down by octaves (-3 to +3)";
-    i == 6 ? s = "Beta (4.5): one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or";
+    i == 6 ? s = "Beta (4.5): one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi";
     s;
   );
 
@@ -510,7 +512,7 @@ out_pin:Right
   ng_select_ctl(1, "KEY", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
   ng_select_ctl(2, "SCALE", "MAJOR|MINOR|HARM|MELODIC|DORIAN|PHRYG|LYDIAN|MIXO|LOCRIAN|MAJ PEN|MIN PEN|BLUES", 0) ? update();
   ng_select_ctl(3, "MODE", "NEAR|UP|DOWN|WHITE|FILTER", 0) ? update();
-  ng_select_ctl(6, "DROMOS", "OFF|USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS|KIOURDI|NIAVENT", 0) ? update();
+  ng_select_ctl(6, "DROMOS", "OFF|USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS|KIOURDI|NIAVENT|HOUZAM|SEGIAH", 0) ? update();
   sprintf(#v4, slider4 > 0 ? "+%d st" : "%d st", slider4);
   ng_knob_ctl(4, "TRANSPOSE", #v4, -12, 12, 0, 1, 1) ? update();
   sprintf(#v5, slider5 > 0 ? "+%d" : "%d", slider5);

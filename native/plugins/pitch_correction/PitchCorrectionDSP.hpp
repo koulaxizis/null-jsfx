@@ -112,11 +112,11 @@ public:
                    double mixPct, bool targetMidi = false, double vibRateHz = 5.0, double vibDepthCents = 0.0,
                    bool noNoteDry = false)
     {
-        // the Scale slider's masks, then the nine dromoi (4.5) of the Dromos slider (9..17)
+        // the Scale slider's masks, then the eleven dromoi (4.5) of the Dromos slider (9..19)
         static constexpr int kMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717,
-                                          1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509 };
+                                          1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509, 2745, 2489 };
         fKey = double(key);
-        fMask = kMasks[std::max(0, std::min(17, scale))];
+        fMask = kMasks[std::max(0, std::min(19, scale))];
         fRk = retuneMs > 0.0 ? 1.0 - std::exp(-fHopS * 1000.0 / retuneMs) : 1.0;
         fHum = humanizePct / 100.0;
         fHumC = 1.0 - std::exp(-fHopS / 0.15);

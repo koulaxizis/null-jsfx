@@ -22,7 +22,7 @@ slider15:-12<-12,12,1>Voice 4 Interval (semitones)
 slider16:-6<-48,0,0.5>Voice 3 Level (dB)
 slider17:-6<-48,0,0.5>Voice 4 Level (dB)
 slider18:0<0,1,1{Off,On}>Sustain Pedal
-slider19:0<0,9,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent}>Dromos
+slider19:0<0,11,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>Dromos
 
 in_pin:Left
 in_pin:Right
@@ -286,7 +286,7 @@ out_pin:Right
     // Mode Scale and MIDI and Formant Preserve track the input pitch as pitch_correction.jsfx
     // does (YIN on a band-limited mono copy decimated to about 11 kHz, 70 Hz to 1 kHz, a new
     // estimate every 64 decimated samples). Scale: Voice 1/2 Interval count degrees of Key +
-    // Scale (or Dromos, 4.5: one of nine Greek dromoi, tempered, when not Off) from the sung
+    // Scale (or Dromos, 4.5: one of eleven Greek dromoi, tempered, when not Off) from the sung
     // note (snapped to the scale, with hysteresis), so +2 is the third and
     // +4 the fifth above in the key; the voices keep the singer's own intonation, and unpitched
     // sound keeps the last intervals. MIDI: voice 1 sings the latest held MIDI note and voice 2
@@ -380,10 +380,11 @@ out_pin:Right
     hkey = slider10;
     hmask = slider11 == 0 ? 2741 : slider11 == 1 ? 1453 : slider11 == 2 ? 1709 : slider11 == 3 ? 1717 :
             slider11 == 4 ? 2477 : slider11 == 5 ? 661 : 1193;
-    // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
+    // Dromos (4.5), when not Off, stands in for Scale: eleven Greek dromoi (tempered)
     hdr = floor(slider19 + 0.5);
     hdr >= 1 ? hmask = hdr == 1 ? 1451 : hdr == 2 ? 1459 : hdr == 3 ? 2483 :
-                       hdr == 4 ? 1437 : hdr == 5 ? 1717 : hdr == 6 ? 1741 : hdr == 7 ? 2515 : hdr == 8 ? 1707 : 2509;
+                       hdr == 4 ? 1437 : hdr == 5 ? 1717 : hdr == 6 ? 1741 : hdr == 7 ? 2515 : hdr == 8 ? 1707 : hdr == 9 ? 2509 :
+                     hdr == 10 ? 2745 : 2489;
     fmt = slider12 >= 0.5;
     adv = hmode > 0 || fmt;
     fb1 = floor(base1 + 0.5);

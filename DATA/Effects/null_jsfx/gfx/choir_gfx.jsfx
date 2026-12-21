@@ -21,7 +21,7 @@ slider12:100<0,100,1>-Stereo (%)
 slider13:0<0,1,1{Off,On}>-MPE
 slider14:48<0,96,1>-MPE Bend Range (st)
 slider15:0<-24,12,0.1>-Volume (dB)
-slider16:0<0,18,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8}>-Tuning
+slider16:0<0,19,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,Maqam Huzam}>-Tuning
 slider17:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Tuning Root
 
 in_pin:none
@@ -136,7 +136,8 @@ out_pin:Right
     t < 8.5 ? ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = 0; tc6 = -50; tc7 = 0; tc8 = 0; tc9 = -50; tc10 = 0; tc11 = -50; ) :  // Maqam Sikah
     t < 9.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = 0; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Shur
     t < 10.5 ? ( tc0 = 0; tc1 = 0; tc2 = -60; tc3 = 0; tc4 = 0; tc5 = 0; tc6 = 0; tc7 = -60; tc8 = 0; tc9 = 0; tc10 = 0; tc11 = 0; ) :  // Dastgah Segah
-    tun_user(floor(t + 0.5) - 10);  // User 1-8
+    t < 18.5 ? tun_user(floor(t + 0.5) - 10) :  // User 1-8
+    ( tc0 = 0; tc1 = 0; tc2 = -50; tc3 = 0; tc4 = -50; tc5 = -50; tc6 = 0; tc7 = 0; tc8 = -50; tc9 = -50; tc10 = 0; tc11 = -50; );  // Maqam Huzam
   );
   function tun_s(n) local(p)
   (
@@ -438,7 +439,7 @@ out_pin:Right
   strcpy(#ng_h_ix, "");
   ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17);
   ng_hist_init();
-  ng_dice_add(1, 0, 4, 0.01, 0); ng_dice_add(2, 1, 8, 1, 0); ng_dice_add(3, 0, 40, 1, 0); ng_dice_add(4, 0, 100, 1, 0); ng_dice_add(5, 0, 100, 1, 0); ng_dice_add(6, 3, 8, 0.1, 0); ng_dice_add(7, 0, 4, 1, 0); ng_dice_add(8, 5, 3000, 1, 1); ng_dice_add(9, 20, 5000, 1, 1); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 100, 1, 0); ng_dice_add(12, 0, 100, 1, 0); ng_dice_add(13, 0, 1, 1, 0); ng_dice_add(14, 0, 96, 1, 0); ng_dice_add(16, 0, 18, 1, 0); ng_dice_add(17, 0, 11, 1, 0);
+  ng_dice_add(1, 0, 4, 0.01, 0); ng_dice_add(2, 1, 8, 1, 0); ng_dice_add(3, 0, 40, 1, 0); ng_dice_add(4, 0, 100, 1, 0); ng_dice_add(5, 0, 100, 1, 0); ng_dice_add(6, 3, 8, 0.1, 0); ng_dice_add(7, 0, 4, 1, 0); ng_dice_add(8, 5, 3000, 1, 1); ng_dice_add(9, 20, 5000, 1, 1); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 100, 1, 0); ng_dice_add(12, 0, 100, 1, 0); ng_dice_add(13, 0, 1, 1, 0); ng_dice_add(14, 0, 96, 1, 0); ng_dice_add(16, 0, 19, 1, 0); ng_dice_add(17, 0, 11, 1, 0);
 
   function ng_preset_load(p)
   (
@@ -783,7 +784,7 @@ out_pin:Right
   ng_knob_ctl(14, "BEND RANGE", #ch_s14, 0, 96, 48, 1, 0) ? update();
   sprintf(#ch_s15, "%+.1f dB", slider15);
   ng_knob_ctl(15, "VOLUME", #ch_s15, -24, 12, 0, 0.1, 0) ? update();
-  ng_select_ctl(16, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|DAS SHUR|DAS SEGAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8", 0) ? update();
+  ng_select_ctl(16, "TUNING", "EQUAL|SOFT 2ND|MAK RAST|MAK USSAK|MAK HUSEYNI|MAK HICAZ|MAQ RAST|MAQ BAYATI|MAQ SIKAH|DAS SHUR|DAS SEGAH|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8|MAQ HUZAM", 0) ? update();
   ng_select_ctl(17, "ROOT", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
 
   ng_end();

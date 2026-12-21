@@ -941,7 +941,7 @@
       "How many chords the generated progression has: 4 or 8 (the last one always leads home)",
       "Major or minor harmony for the generated progression",
       "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys (Off = every new key press advances)",
-      "Beta (4.5): builds the chords of Chord mode in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
+      "Beta (4.5): builds the chords of Chord mode in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
     ],
     "uses": [
       "Play full chords with one finger on any MIDI instrument, always in key",
@@ -2086,7 +2086,7 @@
       "Level of voice 3",
       "Level of voice 4",
       "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal",
-      "Beta (4.5): in Mode Scale, the voices count the degrees of one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Instant backing vocal harmonies",
@@ -3109,7 +3109,7 @@
       "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)",
       "Speed of the added vibrato",
       "Width of the added vibrato, which fades in on every new note (0 = off)",
-      "Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): tunes the voice to one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
       "Beta (4.5): what Target MIDI does where no MIDI note is held: Scale tunes to Key and Scale as before; Dry lets the voice through untouched there (with a short crossfade), so only the notes you drew are tuned. The REAPER action “Tune with MIDI targets” sets it up."
     ],
     "uses": [
@@ -3360,7 +3360,7 @@
       "How often Mutate draws a new variation, in cycles of the riff's Steps",
       "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses",
       "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
-      "Beta (4.5): plays the riff in one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
       "Beta (4.5): On plays your edited pattern instead of the seed's. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed's pattern again and keeps the edits for later.",
       "Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed's pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play."
     ],
@@ -3577,7 +3577,7 @@
       "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always Down, dropped (Filter), or White Keys, where C, D, E, F, G, A and B play the scale's degrees from the key and the black keys are silent.",
       "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in White Keys mode it moves what the keys play).",
       "Moves the result up or down by octaves (-3 to +3).",
-      "Beta (4.5): one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi or Niavent), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
+      "Beta (4.5): one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Never hit a wrong note: every key snaps into the song's key",

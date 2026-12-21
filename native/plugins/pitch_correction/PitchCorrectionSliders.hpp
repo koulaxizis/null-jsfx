@@ -17,7 +17,7 @@ static const char* const kScaleOptions[] = { "CHROM", "MAJOR", "MINOR", "HARM MI
                                              "PENTA MIN", "BLUES", "DORIAN", "MIXOLYD" };
 static const char* const kTargetOptions[] = { "SCALE", "MIDI" };
 static const char* const kNoNoteOptions[] = { "SCALE", "DRY" };
-static const char* const kDromosOptions[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
+static const char* const kDromosOptions[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
 
 // slider1..slider12 of pitch_correction.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
@@ -31,17 +31,17 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Target", "target", 0.0f, 1.0f, 0.0f, "", 1.0f, kTargetOptions },
     { "Vibrato Rate", "vibrato_rate", 0.0f, 10.0f, 5.0f, "Hz", 0.1f },
     { "Vibrato Depth", "vibrato_depth", 0.0f, 100.0f, 0.0f, "ct", 1.0f },
-    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosOptions },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosOptions },
     { "No Note", "no_note", 0.0f, 1.0f, 0.0f, "", 1.0f, kNoNoteOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // pitch classes of each Scale above the Key, bit n = n semitones (the JSFX's smask)
-// then the nine dromoi (4.5): Dromos, when not Off, stands in for Scale as index 8 + Dromos
+// then the eleven dromoi (4.5): Dromos, when not Off, stands in for Scale as index 8 + Dromos
 static constexpr int kScaleMasks[] = { 4095, 2741, 1453, 2477, 661, 1193, 1257, 1709, 1717,
-                                       1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509 };
+                                       1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509, 2745, 2489 };
 
-// the scale index setParams takes: Scale (0..8), or 8 + Dromos (9..17) when Dromos is not Off
+// the scale index setParams takes: Scale (0..8), or 8 + Dromos (9..19) when Dromos is not Off
 inline int scaleIndex(double scale, double dromos)
 {
     const int d = int(std::floor(dromos + 0.5));

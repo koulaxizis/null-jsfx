@@ -94,7 +94,7 @@ protected:
         const int c = cnt > 0 ? int(std::floor(sum / cnt + 0.5)) : 60;
         const float lo = float(c) - 7.5f, hi = float(c) + 7.5f;
         const int key = int(std::lround(value(0)));
-        const int mask = nullpitchcorrection::kScaleMasks[std::max(0, std::min(17, nullpitchcorrection::scaleIndex(value(1), value(10))))];
+        const int mask = nullpitchcorrection::kScaleMasks[std::max(0, std::min(19, nullpitchcorrection::scaleIndex(value(1), value(10))))];
         char buf[32];
         for (int k = c - 7; k <= c + 7; ++k)
         {

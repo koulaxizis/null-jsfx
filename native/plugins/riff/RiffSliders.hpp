@@ -18,7 +18,7 @@ static const char* const kRateOptions[] = { "1/8", "1/16", "1/32", "1/8T", "1/16
 static const char* const kEveryOptions[] = { "1 Cycle", "2 Cycles", "4 Cycles", "8 Cycles" };
 static const char* const kOffOnOptions[] = { "Off", "On" };
 static const char* const kSourceOptions[] = { "Scale", "Held Chord" };
-static const char* const kDromosOptions[] = { "Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent" };
+static const char* const kDromosOptions[] = { "Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent", "Houzam", "Segiah" };
 
 // slider1..slider19 of riff.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
@@ -38,7 +38,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Mutate Every", "mutate_every", 0.0f, 3.0f, 1.0f, "", 1.0f, kEveryOptions },
     { "Legato", "legato", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnOptions },
     { "Pitch Source", "pitch_source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceOptions },
-    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosOptions },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosOptions },
     { "Edit", "edit", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnOptions },
     { "Rotate", "rotate", -31.0f, 31.0f, 0.0f, "steps", 1.0f },
 };
@@ -48,7 +48,7 @@ static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 static const char* const kEveryShort[] = { "1 CYCLE", "2 CYCLES", "4 CYCLES", "8 CYCLES" };
 static const char* const kOffOnShort[] = { "OFF", "ON" };
 static const char* const kSourceShort[] = { "SCALE", "HELD CHORD" };
-static const char* const kDromosShort[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
+static const char* const kDromosShort[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
 static const char* const kScaleShort[] = { "MAJOR", "MINOR", "HARM", "MELODIC", "DORIAN", "PHRYG", "LYDIAN", "MIXO",
                                            "LOCRIAN", "MAJ PENT", "MIN PENT", "BLUES" };
 
@@ -60,7 +60,7 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     { "Mutate Every", "mutate_every", 0.0f, 3.0f, 1.0f, "", 1.0f, kEveryShort },
     { "Legato", "legato", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnShort },
     { "Pitch Source", "pitch_source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceShort },
-    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosShort },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosShort },
     { "Edit", "edit", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnShort },
     kSliders[18],
 };

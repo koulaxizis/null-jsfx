@@ -44,7 +44,7 @@ static const char* const kHints[] = {
     "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back",
     "Speed of the added vibrato",
     "Width of the added vibrato, which fades in on every new note (0 = off)",
-    "Beta (4.5): tunes the voice to one of nine Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz",
+    "Beta (4.5): tunes the voice to one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz",
     "Beta (4.5): what Target MIDI does where no MIDI note is held: Scale tunes to Key and Scale as before",
 };
 
@@ -65,7 +65,7 @@ static const DiceParam kDice[] = {
     { 7, 0.0f, 1.0f, 1.0f, false },
     { 8, 0.0f, 10.0f, 0.1f, false },
     { 9, 0.0f, 100.0f, 1.0f, false },
-    { 10, 0.0f, 9.0f, 1.0f, false },
+    { 10, 0.0f, 11.0f, 1.0f, false },
     { 11, 0.0f, 1.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
