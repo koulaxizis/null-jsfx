@@ -19,6 +19,13 @@
  * and every render must match the 4/4 one within 1e-6: the plugin's beat clock counts quarter
  * notes whatever the time signature (DPF patch time-signature.patch, nullQuarterPosition).
  *
+ * usage: vst3_param_test <plugin.so> --pitchbend
+ * checks the pitch bend instead (2026-12-21): the host sends a note and a pitch bend as the
+ * parameter IMidiMapping assigns to kPitchBend, normalised 0..1, as REAPER does. The plugin must
+ * get (and pass on, where it sends its MIDI on) 0, 4096, 8192, 12288 and 16383 for 0, 0.25, 0.5,
+ * 0.75 and full up, and full up as 1.0 must sound exactly like 16383/16384 (DPF patch
+ * vst3-pitchbend.patch). Exit code 77 (skipped) when the plugin takes no MIDI.
+ *
  * usage: vst3_param_test <plugin.so> --take [<state key> <state value>]
  * checks the REAPER take FX position instead (2026-12-20): a stand-in REAPER host
  * (IReaperHostApplication) puts the plugin in a take whose item starts at 2.0 s, with a start
@@ -36,6 +43,7 @@
 #include "travesty/bstream.h"
 #include "travesty/component.h"
 #include "travesty/edit_controller.h"
+#include "travesty/events.h"
 #include "travesty/factory.h"
 #include "travesty/host.h"
 
@@ -449,10 +457,248 @@ static int takeCheck(v3_plugin_factory** factory, const v3_tuid cid, const char*
     return failures == 0 ? 0 : 1;
 }
 
+// --pitchbend (2026-12-21): a host hands a VST3 the pitch bend as the parameter that
+// IMidiMapping::getMidiControllerAssignment gives for kPitchBend (129), normalised 0..1, as REAPER
+// does. DPF turned it back into the 14-bit value as normalized * 16384 clamped to 16384, so full up
+// (1.0) became an LSB of 0 and an MSB of 128, which is no MIDI data byte: a reader that keeps 7 bits
+// gets 0, full down (DPF patch vst3-pitchbend.patch clamps to 16383).
+namespace bend {
+struct Queue {
+    struct Vtbl { v3_funknown u; v3_param_value_queue q; };
+    const Vtbl* vtbl;
+    v3_param_id id = 0;
+    double value = 0.0;
+    static Queue* from(void* self) { return static_cast<Queue*>(self); }
+    static v3_result V3_API query(void* self, const v3_tuid, void** obj) { *obj = self; return V3_OK; }
+    static uint32_t V3_API refcount(void*) { return 1; }
+    static v3_param_id V3_API getId(void* self) { return from(self)->id; }
+    static int32_t V3_API count(void*) { return 1; }
+    static v3_result V3_API point(void* self, int32_t idx, int32_t* offset, double* v)
+    {
+        if (idx != 0)
+            return V3_INVALID_ARG;
+        *offset = 0;
+        *v = from(self)->value;
+        return V3_OK;
+    }
+    static v3_result V3_API add(void*, int32_t, double, int32_t* idx)
+    {
+        if (idx)
+            *idx = 0;
+        return V3_OK; // the output parameters: taken and dropped
+    }
+    Queue()
+    {
+        static const Vtbl kVtbl = { { query, refcount, refcount }, { getId, count, point, add } };
+        vtbl = &kVtbl;
+    }
+};
+struct Changes {
+    struct Vtbl { v3_funknown u; v3_param_changes c; };
+    const Vtbl* vtbl;
+    Queue* queue = nullptr; // none: no change in this block
+    static Changes* from(void* self) { return static_cast<Changes*>(self); }
+    static v3_result V3_API query(void* self, const v3_tuid, void** obj) { *obj = self; return V3_OK; }
+    static uint32_t V3_API refcount(void*) { return 1; }
+    static int32_t V3_API count(void* self) { return from(self)->queue ? 1 : 0; }
+    static v3_param_value_queue** V3_API data(void* self, int32_t idx)
+    {
+        return idx == 0 ? reinterpret_cast<v3_param_value_queue**>(from(self)->queue) : nullptr;
+    }
+    static v3_param_value_queue** V3_API add(void*, const v3_param_id*, int32_t* idx)
+    {
+        static Queue sink; // the output parameters the plugin reports go nowhere
+        if (idx)
+            *idx = 0;
+        return reinterpret_cast<v3_param_value_queue**>(&sink);
+    }
+    Changes()
+    {
+        static const Vtbl kVtbl = { { query, refcount, refcount }, { count, data, add } };
+        vtbl = &kVtbl;
+    }
+};
+struct Events {
+    struct Vtbl { v3_funknown u; v3_event_list e; };
+    const Vtbl* vtbl;
+    std::vector<v3_event> list;
+    static Events* from(void* self) { return static_cast<Events*>(self); }
+    static v3_result V3_API query(void* self, const v3_tuid, void** obj) { *obj = self; return V3_OK; }
+    static uint32_t V3_API refcount(void*) { return 1; }
+    static uint32_t V3_API count(void* self) { return uint32_t(from(self)->list.size()); }
+    static v3_result V3_API get(void* self, int32_t idx, v3_event* ev)
+    {
+        if (idx < 0 || size_t(idx) >= from(self)->list.size())
+            return V3_INVALID_ARG;
+        *ev = from(self)->list[size_t(idx)];
+        return V3_OK;
+    }
+    static v3_result V3_API add(void* self, v3_event* ev)
+    {
+        from(self)->list.push_back(*ev);
+        return V3_OK;
+    }
+    Events()
+    {
+        static const Vtbl kVtbl = { { query, refcount, refcount }, { count, get, add } };
+        vtbl = &kVtbl;
+    }
+    v3_event_list** handle() { return reinterpret_cast<v3_event_list**>(this); }
+};
+
+struct Result {
+    std::vector<float> audio;
+    std::vector<int> bends; // the 14-bit values of the pitch bends the plugin sends on, -1: a byte above 127
+    bool ok = false;
+};
+
+// one fresh instance: a note (C4) and the pitch bend `normalized` on channel 1 in the first block,
+// then 0.5 s; the audio of all outputs and the pitch bends the plugin passes on
+static Result render(v3_plugin_factory** factory, const v3_tuid cid, v3_param_id bendId, double normalized)
+{
+    Result r;
+    Instance a;
+    if (!a.create(factory, cid))
+        return r;
+    a.activate();
+    a.P()->p.set_processing(a.proc, 1);
+    const int32_t block = 256;
+    const double sr = 48000.0;
+    struct Bus { std::vector<std::vector<float>> mem; std::vector<float*> ptr; };
+    std::vector<Bus> buses[2];
+    std::vector<v3_audio_bus_buffers> bufs[2];
+    for (int dir = 0; dir < 2; ++dir) {
+        const int32_t n = a.C()->c.get_bus_count(a.comp, V3_AUDIO, dir == 0 ? V3_INPUT : V3_OUTPUT);
+        buses[dir].resize(size_t(n));
+        bufs[dir].resize(size_t(n));
+        for (int32_t k = 0; k < n; ++k) {
+            v3_bus_info info {};
+            a.C()->c.get_bus_info(a.comp, V3_AUDIO, dir == 0 ? V3_INPUT : V3_OUTPUT, k, &info);
+            Bus& bus = buses[dir][size_t(k)];
+            bus.mem.assign(size_t(info.channel_count), std::vector<float>(size_t(block), 0.0f));
+            for (auto& m : bus.mem)
+                bus.ptr.push_back(m.data());
+            bufs[dir][size_t(k)].num_channels = info.channel_count;
+            bufs[dir][size_t(k)].channel_buffers_32 = bus.ptr.data();
+        }
+    }
+    v3_process_context ctx {};
+    ctx.state = V3_PROCESS_CTX_PLAYING | V3_PROCESS_CTX_PROJECT_TIME_VALID | V3_PROCESS_CTX_TEMPO_VALID |
+                V3_PROCESS_CTX_TIME_SIG_VALID;
+    ctx.sample_rate = sr;
+    ctx.bpm = 120.0;
+    ctx.time_sig_numerator = 4;
+    ctx.time_sig_denom = 4;
+    Queue queue;
+    queue.id = bendId;
+    queue.value = normalized;
+    Changes changes, outChanges;
+    Events in, out;
+    v3_process_data data {};
+    data.nframes = block;
+    data.num_input_buses = int32_t(bufs[0].size());
+    data.num_output_buses = int32_t(bufs[1].size());
+    data.inputs = bufs[0].data();
+    data.outputs = bufs[1].data();
+    data.input_params = reinterpret_cast<v3_param_changes**>(&changes);
+    data.output_params = reinterpret_cast<v3_param_changes**>(&outChanges);
+    data.input_events = in.handle();
+    data.output_events = out.handle();
+    data.ctx = &ctx;
+    for (int64_t pos = 0; pos < int64_t(0.5 * sr); pos += block) {
+        ctx.project_time_in_samples = pos;
+        ctx.continuous_time_in_samples = pos;
+        ctx.project_time_quarters = double(pos) / sr * 2.0;
+        in.list.clear();
+        changes.queue = nullptr;
+        if (pos == 0) {
+            v3_event on {};
+            on.type = V3_EVENT_NOTE_ON;
+            on.note_on.channel = 0;
+            on.note_on.pitch = 60;
+            on.note_on.velocity = 0.8f;
+            on.note_on.note_id = -1;
+            in.list.push_back(on);
+            changes.queue = &queue;
+        }
+        for (Bus& bus : buses[0])
+            for (size_t c = 0; c < bus.mem.size(); ++c)
+                for (int32_t i = 0; i < block; ++i)
+                    bus.mem[c][size_t(i)] = float(0.5 * std::sin(0.0571 * double(pos + i) * double(c + 1)));
+        a.P()->p.process(a.proc, &data);
+        for (Bus& bus : buses[1])
+            for (auto& m : bus.mem)
+                r.audio.insert(r.audio.end(), m.begin(), m.end());
+    }
+    a.P()->p.set_processing(a.proc, 0);
+    for (const v3_event& e : out.list)
+        if (e.type == V3_EVENT_LEGACY_MIDI_CC_OUT && e.midi_cc_out.cc_number == 129) {
+            const int lsb = int(uint8_t(e.midi_cc_out.value)), msb = int(uint8_t(e.midi_cc_out.value2));
+            r.bends.push_back(lsb > 127 || msb > 127 ? -1 : (msb << 7) | lsb);
+        }
+    r.ok = true;
+    return r;
+}
+
+static int check(v3_plugin_factory** factory, const v3_tuid cid)
+{
+    Instance a;
+    if (!a.create(factory, cid)) {
+        std::fprintf(stderr, "cannot create the component\n");
+        return 2;
+    }
+    v3_midi_mapping** map = nullptr;
+    Instance::query(a.ctrl, v3_midi_mapping_iid, reinterpret_cast<void**>(&map));
+    v3_param_id bendId = 0;
+    struct map_vtbl { v3_funknown u; v3_midi_mapping m; };
+    if (!map || (*reinterpret_cast<map_vtbl**>(map))->m.get_midi_controller_assignment(map, 0, 0, 129, &bendId) != V3_OK) {
+        std::printf("no MIDI input: nothing to check\n");
+        return 77;
+    }
+    // the host's value -> the 14-bit value the plugin must get (center 0.5 = 8192, full up 16383)
+    struct Case { double normalized; int want; const char* what; };
+    const Case cases[] = {
+        { 0.0, 0, "full down" },
+        { 0.25, 4096, "half down" },
+        { 0.5, 8192, "center" },
+        { 0.75, 12288, "half up" },
+        { 16383.0 / 16384.0, 16383, "full up as 16383/16384" },
+        { 1.0, 16383, "full up as 1.0 (REAPER)" },
+    };
+    int failures = 0, passed = 0;
+    std::vector<Result> res;
+    for (const Case& c : cases) {
+        res.push_back(render(factory, cid, bendId, c.normalized));
+        const Result& r = res.back();
+        if (!r.ok) {
+            std::fprintf(stderr, "cannot render\n");
+            return 2;
+        }
+        if (r.bends.empty()) {
+            std::printf("%-26s %.6f: no pitch bend passed on (no MIDI output)\n", c.what, c.normalized);
+            continue;
+        }
+        const int got = r.bends.front();
+        const bool bad = r.bends.size() != 1 || got != c.want;
+        std::printf("%-26s %.6f -> %d (want %d)%s\n", c.what, c.normalized, got, c.want, bad ? "  FAIL" : "");
+        failures += bad;
+        passed += !bad;
+    }
+    // what the plugin plays: full up as 1.0 sounds exactly like full up as 16383/16384
+    const double d = maxDiff(res[5].audio, res[4].audio);
+    const double moved = maxDiff(res[5].audio, res[2].audio);
+    std::printf("audio, full up 1.0 against 16383/16384: max diff %.3g%s (against center: %.3g%s)\n",
+                d, d != 0.0 ? "  FAIL" : "", moved, moved == 0.0 ? ", the plugin ignores pitch bend" : "");
+    failures += d != 0.0;
+    std::printf("%d failure(s)\n", failures);
+    return failures == 0 ? 0 : 1;
+}
+} // namespace bend
+
 int main(int argc, char** argv)
 {
     if (argc < 2) {
-        std::fprintf(stderr, "usage: vst3_param_test <plugin.so> [--tsig | --take [<state key> <state value>]]\n");
+        std::fprintf(stderr, "usage: vst3_param_test <plugin.so> [--tsig | --pitchbend | --take [<state key> <state value>]]\n");
         return 2;
     }
     void* lib = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
@@ -492,6 +738,8 @@ int main(int argc, char** argv)
 
     if (argc > 2 && std::strcmp(argv[2], "--tsig") == 0)
         return tsigCheck(reinterpret_cast<v3_plugin_factory**>(factory), cid);
+    if (argc > 2 && std::strcmp(argv[2], "--pitchbend") == 0)
+        return bend::check(reinterpret_cast<v3_plugin_factory**>(factory), cid);
     if (argc > 2 && std::strcmp(argv[2], "--take") == 0)
         return takeCheck(reinterpret_cast<v3_plugin_factory**>(factory), cid,
                          argc > 4 ? argv[3] : nullptr, argc > 4 ? argv[4] : nullptr);
