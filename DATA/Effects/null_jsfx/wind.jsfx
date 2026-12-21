@@ -158,30 +158,6 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
-  MQ = 0;
-  KH = 2048; BT = 2200;
-  KC = 2300; CHB = 2430; CHP = 2446; RPM = 2462; RPL = 2478;
-  DL = ceil(srate * 0.06) + 16;
-  DA = 4096; DB = DA + DL;
-  freembuf(DB + DL);
-  memset(0, 0, DB + DL);
-  tpi = 2 * $pi;
-  seed = 12345;
-  held = 0; korder = 0; sus = 0; gate = 0;
-  ncur = -1; ntgt = 60; vel = 0; ctrl_v = 0; lev = 0; env = 0; br = 0;
-  bendv = 0; cc1 = cc2 = cc11 = at = 0;
-  cc5 = 0; kgn = 1; ok_k = 0; o_kind = 0; ot = 0; oo = 0; otg = 0; odip = 1; o_fall = 0; o_up = o_dn = 0;
-  memset(RPM, 127, 32);
-  w_ch = 0; cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
-  tn = 0; vph = 0; nz = nz1 = 0;
-  wa = wb = 0;
-  model_was = -1;
-  tone_y = 0;
-  // brass: cents the bore is made longer by, per note from E2 (40) every 4 semitones to E6 (88)
-  // (measured with tools/tune_wind.js)
-  BT[0] = 115.5; BT[1] = 99.7; BT[2] = 86.4; BT[3] = 76.3; BT[4] = 68.6; BT[5] = 35.8; BT[6] = 18.3;
-  BT[7] = 16.8; BT[8] = 19.6; BT[9] = 35.4; BT[10] = 41.1; BT[11] = 33.3; BT[12] = 27.6;
 
   // Park-Miller in exact double arithmetic, uniform in (-1, 1)
   function noise()
@@ -246,6 +222,7 @@ out_pin:Right
     !gate || ncur < 0 ? ( ncur = ntgt; tn = 0; );
     gate = 1;
   );
+
   function key_off(n, ch) local(i, best, bo)
   (
     KH[n] > 0 && (!mpe || KC[n] == ch) ? ( KH[n] = 0; held -= 1; );
@@ -256,11 +233,13 @@ out_pin:Right
     best >= 0 ? ( ntgt = fold(best); ntgt += tun_s(ntgt); w_ch = KC[best]; o_kind = 0; ) :
     !sus ? ( gate = 0; o_kind == 7 ? o_fall = 1; );
   );
+
   function all_off()
   (
     memset(KH, 0, 128);
     held = 0; sus = 0; gate = 0;
   );
+
   // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
   // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
   function rpn(ch, c, v)
@@ -275,6 +254,7 @@ out_pin:Right
       );
     );
   );
+
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
@@ -304,7 +284,41 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    MQ = 0;
+    KH = 2048; BT = 2200;
+    KC = 2300; CHB = 2430; CHP = 2446; RPM = 2462; RPL = 2478;
+    DL = ceil(srate * 0.06) + 16;
+    DA = 4096; DB = DA + DL;
+    freembuf(DB + DL);
+    memset(0, 0, DB + DL);
+    tpi = 2 * $pi;
+    seed = 12345;
+    held = 0; korder = 0; sus = 0; gate = 0;
+    ncur = -1; ntgt = 60; vel = 0; ctrl_v = 0; lev = 0; env = 0; br = 0;
+    bendv = 0; cc1 = cc2 = cc11 = at = 0;
+    cc5 = 0; kgn = 1; ok_k = 0; o_kind = 0; ot = 0; oo = 0; otg = 0; odip = 1; o_fall = 0; o_up = o_dn = 0;
+    memset(RPM, 127, 32);
+    w_ch = 0; cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
+    tn = 0; vph = 0; nz = nz1 = 0;
+    wa = wb = 0;
+    model_was = -1;
+    tone_y = 0;
+    // brass: cents the bore is made longer by, per note from E2 (40) every 4 semitones to E6 (88)
+    // (measured with tools/tune_wind.js)
+    BT[0] = 115.5; BT[1] = 99.7; BT[2] = 86.4; BT[3] = 76.3; BT[4] = 68.6; BT[5] = 35.8; BT[6] = 18.3;
+    BT[7] = 16.8; BT[8] = 19.6; BT[9] = 35.4; BT[10] = 41.1; BT[11] = 33.3; BT[12] = 27.6;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   tun_set(slider13, slider14);
   mpe = slider15 >= 0.5;
   mpe_sm = 1 - exp(-1000 / (5 * srate));

@@ -29,20 +29,6 @@ out_pin:Right
   // Tone is a tilt EQ on the wet signal: a one-pole split at 800 Hz, with the
   // highs raised by Tone/2 dB and the lows lowered by Tone/2 dB (and the reverse
   // for negative values). 0 dB is flat; -12 dB is dark, +12 dB is bright.
-  tone_l = 0;
-  tone_r = 0;
-  tone_alpha = 1 - exp(-2 * 3.14159265358979 * 800 / srate);
-
-  // Input (dB) drives the shaper harder or softer, Output (dB) sets the level after the mix;
-  // both are skipped at 0 dB. Emphasis is a first-order tilt around 800 Hz before the shaper
-  // (highs up and lows down by Emphasis/2 dB, or the reverse) and its exact inverse after it,
-  // so the saturation bites the highs (or the lows) harder while the clean tone stays the
-  // same; skipped at 0 dB. Oversampling runs the shaper at 2x or 4x the sample rate through
-  // the linear-phase halfband FIR stages of NULL Clipper (63 and 23 taps) so its harmonics
-  // do not fold back as aliasing; the dry signal is delayed to match.
-  // Latency (reported to the host): 0, 31 or 37 samples for Off, 2x and 4x.
-  E1 = 0;  D1 = 32;  // stage 1 (63 taps): 32 even-phase taps, x2 for the upsampler
-  E2 = 64; D2 = 76;  // stage 2 (23 taps): 12
 
   // modified Bessel function I0 (series), for the Kaiser window
   function bessel_i0(x) local(s, t, k, q)
@@ -82,9 +68,6 @@ out_pin:Right
       i += 1;
     );
   );
-
-  hb_design(E1, D1, 63, 7.5);
-  hb_design(E2, D2, 23, 8);
 
   // 2x upsampler, polyphase: one input sample in, hb_o0 (even) and hb_o1 (odd) out.
   // s[0] = write position, s[1 ..] = the last n inputs, stored twice
@@ -136,21 +119,6 @@ out_pin:Right
     this.pd = b + 258;        // 8
     this.dr = b + 266;        // 64
   );
-  chl.ch_init(128);
-  chr.ch_init(512);
-  // Channels Mid / Side (appended in 2.7) saturates only the mid or the side of the stereo pair;
-  // the other half waits here (64 slots) for the oversampling latency, then is added back
-  ms_buf = 896;
-  memset(ms_buf, 0, 64);
-  freembuf(960);
-
-  // Focus and Density (appended in 2.8, both off by default). Focus is a +9 dB peak (Q 0.7) at
-  // 100 Hz (Bass), 1 kHz (Mid) or 3 kHz (Presence) before the shaper and its exact inverse (the
-  // same peak at -9 dB) after it, so that band saturates first while the clean tone stays the
-  // same. Density follows the shaper (at its rate): y (1 + d) / (1 + d |y|), d = Density / 100,
-  // which lifts low levels by up to 6 dB and leaves full scale where it was: a thicker sound.
-  fa_xl1 = fa_xl2 = fa_yl1 = fa_yl2 = fa_xr1 = fa_xr2 = fa_yr1 = fa_yr2 = 0;
-  fb_xl1 = fb_xl2 = fb_yl1 = fb_yl2 = fb_xr1 = fb_xr2 = fb_yr1 = fb_yr2 = 0;
 
   // Density after the shaper
   function sat_dens(y) ( dn_on ? y * (1 + dn) / (1 + dn * abs(y)) : y; );
@@ -213,13 +181,54 @@ out_pin:Right
     y;
   );
 
-  em_xl = em_yl = em_xr = em_yr = 0;
-  de_xl = de_yl = de_xr = de_yr = 0;
-  os_prev = -1;
-  pw = 0;
-  dw = 0;
-  pdc_bot_ch = 0;
-  pdc_top_ch = 2;
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    tone_l = 0;
+    tone_r = 0;
+    tone_alpha = 1 - exp(-2 * 3.14159265358979 * 800 / srate);
+
+    // Input (dB) drives the shaper harder or softer, Output (dB) sets the level after the mix;
+    // both are skipped at 0 dB. Emphasis is a first-order tilt around 800 Hz before the shaper
+    // (highs up and lows down by Emphasis/2 dB, or the reverse) and its exact inverse after it,
+    // so the saturation bites the highs (or the lows) harder while the clean tone stays the
+    // same; skipped at 0 dB. Oversampling runs the shaper at 2x or 4x the sample rate through
+    // the linear-phase halfband FIR stages of NULL Clipper (63 and 23 taps) so its harmonics
+    // do not fold back as aliasing; the dry signal is delayed to match.
+    // Latency (reported to the host): 0, 31 or 37 samples for Off, 2x and 4x.
+    E1 = 0;  D1 = 32;  // stage 1 (63 taps): 32 even-phase taps, x2 for the upsampler
+    E2 = 64; D2 = 76;  // stage 2 (23 taps): 12
+
+    hb_design(E1, D1, 63, 7.5);
+    hb_design(E2, D2, 23, 8);
+
+    chl.ch_init(128);
+    chr.ch_init(512);
+    // Channels Mid / Side (appended in 2.7) saturates only the mid or the side of the stereo pair;
+    // the other half waits here (64 slots) for the oversampling latency, then is added back
+    ms_buf = 896;
+    memset(ms_buf, 0, 64);
+    freembuf(960);
+
+    // Focus and Density (appended in 2.8, both off by default). Focus is a +9 dB peak (Q 0.7) at
+    // 100 Hz (Bass), 1 kHz (Mid) or 3 kHz (Presence) before the shaper and its exact inverse (the
+    // same peak at -9 dB) after it, so that band saturates first while the clean tone stays the
+    // same. Density follows the shaper (at its rate): y (1 + d) / (1 + d |y|), d = Density / 100,
+    // which lifts low levels by up to 6 dB and leaves full scale where it was: a thicker sound.
+    fa_xl1 = fa_xl2 = fa_yl1 = fa_yl2 = fa_xr1 = fa_xr2 = fa_yr1 = fa_yr2 = 0;
+    fb_xl1 = fb_xl2 = fb_yl1 = fb_yl2 = fb_xr1 = fb_xr2 = fb_yr1 = fb_yr2 = 0;
+
+    em_xl = em_yl = em_xr = em_yr = 0;
+    de_xl = de_yl = de_xr = de_yr = 0;
+    os_prev = -1;
+    pw = 0;
+    dw = 0;
+    pdc_bot_ch = 0;
+    pdc_top_ch = 2;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -418,6 +427,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

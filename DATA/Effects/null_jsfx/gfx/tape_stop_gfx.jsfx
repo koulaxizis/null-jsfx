@@ -20,22 +20,28 @@ options:maxmem=33554432
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
   // NULL Tape Stop (../tape_stop.jsfx) with its own interface: same audio code, plus @gfx.
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate * 12);
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    memset(buf_l, 0, 2 * buf_size);
+    freembuf(buf_r + buf_size);
+    write_pos = 0;
+    read_pos = 0;
+    rate = 1;
+    state = 0;
+    timer = 0;
+    wet = 0;
+    fade_step = 1 / (0.01 * srate);
+  );
+  null_init();
   gfx_ext_retina = 1;
   // Idle: the audio passes untouched. Trigger: playback slows to a stop over Stop Time,
   // then spins back up over Start Time and fades back to the live signal.
-  buf_size = ceil(srate * 12);
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  memset(buf_l, 0, 2 * buf_size);
-  freembuf(buf_r + buf_size);
-  write_pos = 0;
-  read_pos = 0;
-  rate = 1;
-  state = 0;
-  timer = 0;
-  wet = 0;
-  fade_step = 1 / (0.01 * srate);
-
   function update()
   (
     stop_samples = max(1, srate * slider2 / 1000);
@@ -139,6 +145,9 @@ options:maxmem=33554432
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

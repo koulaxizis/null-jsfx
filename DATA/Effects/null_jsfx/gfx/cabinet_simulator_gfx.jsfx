@@ -42,17 +42,27 @@ out_pin:Right
     );
     this.b0 /= a0; this.b1 /= a0; this.b2 /= a0; this.a1 /= a0; this.a2 /= a0;
   );
+
   function run(x) local(y)
   (
     y = this.b0 * x + this.b1 * this.x1 + this.b2 * this.x2 - this.a1 * this.y1 - this.a2 * this.y2;
     this.x2 = this.x1; this.x1 = x; this.y2 = this.y1; this.y1 = y; y;
   );
+
   // the same coefficients go to both channels
   function set_stage(type, freq, q, gain)
   (
     this.l.biquad(type, freq, q, gain);
     this.r.biquad(type, freq, q, gain);
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+  );
+  null_init();
 
   function update()
   (
@@ -220,6 +230,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

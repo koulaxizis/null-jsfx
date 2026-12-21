@@ -47,70 +47,6 @@ out_pin:Right
   // Clear, held when it no longer rings. The list: up to 8, ringing first, then by persistence
   // and prominence, none within 3 bins of one listed before it.
   ext_noinit = 1;
-  FF_H = 512;                  // frames of history per track
-  FF_T = 32;                   // tracks
-  ff_ring = 0;                 // input ring, 65536
-  ff_win = 65536;              // Hann window, N
-  ff_buf = 131072;             // FFT buffer, 2N, does not cross a 65536 boundary
-  ff_db = 196608;              // level of each bin (dB), N/2 + 1
-  ff_cs = 217088;              // running sum of ff_db, N/2 + 2
-  ff_spec = 237568;            // smoothed power for the display, N/2 + 1
-  ff_ton = 258048;             // per track: in use
-  ff_tbin = ff_ton + 64;       // centre bin
-  ff_tlat = ff_tbin + 64;      // latched (Latch: it rang once)
-  ff_tcnt = ff_tlat + 64;      // hits in the window
-  ff_tnew = ff_tcnt + 64;      // hit in this frame
-  ff_tok = ff_tnew + 64;       // rings now
-  ff_df_ = ff_tok + 64;        // shown: frequency (Hz)
-  ff_dp_ = ff_df_ + 64;        // shown: persistence (0..1)
-  ff_dr_ = ff_dp_ + 64;        // shown: mean prominence (dB)
-  ff_dg_ = ff_dr_ + 64;        // shown: growth (dB/s)
-  ff_hhit = 262144;            // history: hit (FF_T x FF_H)
-  ff_hdb = ff_hhit + 16384;    // history: level at the centre bin (dB)
-  ff_hpr = ff_hdb + 16384;     // history: prominence at the centre bin (dB)
-  ff_hf = ff_hpr + 16384;      // history: interpolated frequency (Hz)
-  ff_ord = 327680;             // sort order
-  ff_lf = 327744;              // the list: frequency (Hz)
-  ff_lb = ff_lf + 8;           // GEQ band (Hz)
-  ff_lc = ff_lb + 8;           // cut (dB)
-  ff_lp = ff_lc + 8;           // persistence (0..1)
-  ff_lr = ff_lp + 8;           // prominence (dB)
-  ff_lg = ff_lr + 8;           // growth (dB/s)
-  ff_ll = ff_lg + 8;           // 1 rings now, 0 held
-  ff_lk = ff_ll + 8;           // centre bin
-  ff_iso = 327872;             // the 31 ISO 1/3-octave bands
-  ff_ck = 327936;              // this frame's hits: bin, N/4 + 16
-  ff_cp = ff_ck + 8208;        // this frame's hits: prominence (dB)
-  freembuf(ff_cp + 8208);
-  memset(0, 0, ff_cp + 8208);
-  ff_i = 0;
-  loop(31,
-    ff_iso[ff_i] = ff_i == 0 ? 20 : ff_i == 1 ? 25 : ff_i == 2 ? 31.5 : ff_i == 3 ? 40 : ff_i == 4 ? 50 :
-      ff_i == 5 ? 63 : ff_i == 6 ? 80 : ff_i == 7 ? 100 : ff_i == 8 ? 125 : ff_i == 9 ? 160 : ff_i == 10 ? 200 :
-      ff_i == 11 ? 250 : ff_i == 12 ? 315 : ff_i == 13 ? 400 : ff_i == 14 ? 500 : ff_i == 15 ? 630 :
-      ff_i == 16 ? 800 : ff_i == 17 ? 1000 : ff_i == 18 ? 1250 : ff_i == 19 ? 1600 : ff_i == 20 ? 2000 :
-      ff_i == 21 ? 2500 : ff_i == 22 ? 3150 : ff_i == 23 ? 4000 : ff_i == 24 ? 5000 : ff_i == 25 ? 6300 :
-      ff_i == 26 ? 8000 : ff_i == 27 ? 10000 : ff_i == 28 ? 12500 : ff_i == 29 ? 16000 : 20000;
-    ff_i += 1;
-  );
-  ff_n = srate > 132300 ? 32768 : srate > 66150 ? 16384 : 8192;
-  ff_nb = ff_n / 2 + 1;
-  ff_hop = ff_n / 4;
-  ff_df = srate / ff_n;
-  ff_norm = 16 / (ff_n * ff_n);
-  ff_rc = exp(-ff_hop / (srate * 0.3));
-  ff_t2 = max(3, floor(2 * srate / ff_hop + 0.5));
-  ff_i = 0;
-  loop(ff_n, ff_win[ff_i] = 0.5 - 0.5 * cos(2 * $pi * ff_i / ff_n); ff_i += 1;);
-  ff_wp = 0;
-  ff_hc = 0;
-  ff_fc = 0;                   // frames since Clear
-  ff_hp = 0;                   // history write position
-  ff_ln = 0;                   // rings listed
-  ff_mem = -1;
-  ff_lon = 0;                  // Listen: a ring to play
-  ff_x1 = ff_x2 = ff_y1 = ff_y2 = 0;
-  ff_b0 = ff_a1 = ff_a2 = 0;
 
   // a track's history, emptied
   function ff_track_clear(s) local(b)
@@ -133,7 +69,6 @@ out_pin:Right
     ff_fc = 0;
     ff_ln = 0;
   );
-  ff_clear();
 
   // prominence of bin k: its level minus the mean of its 1/3-octave neighbourhood
   function ff_prom(k) local(h, a, b)
@@ -372,6 +307,80 @@ out_pin:Right
     );
   );
 
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    FF_H = 512;                  // frames of history per track
+    FF_T = 32;                   // tracks
+    ff_ring = 0;                 // input ring, 65536
+    ff_win = 65536;              // Hann window, N
+    ff_buf = 131072;             // FFT buffer, 2N, does not cross a 65536 boundary
+    ff_db = 196608;              // level of each bin (dB), N/2 + 1
+    ff_cs = 217088;              // running sum of ff_db, N/2 + 2
+    ff_spec = 237568;            // smoothed power for the display, N/2 + 1
+    ff_ton = 258048;             // per track: in use
+    ff_tbin = ff_ton + 64;       // centre bin
+    ff_tlat = ff_tbin + 64;      // latched (Latch: it rang once)
+    ff_tcnt = ff_tlat + 64;      // hits in the window
+    ff_tnew = ff_tcnt + 64;      // hit in this frame
+    ff_tok = ff_tnew + 64;       // rings now
+    ff_df_ = ff_tok + 64;        // shown: frequency (Hz)
+    ff_dp_ = ff_df_ + 64;        // shown: persistence (0..1)
+    ff_dr_ = ff_dp_ + 64;        // shown: mean prominence (dB)
+    ff_dg_ = ff_dr_ + 64;        // shown: growth (dB/s)
+    ff_hhit = 262144;            // history: hit (FF_T x FF_H)
+    ff_hdb = ff_hhit + 16384;    // history: level at the centre bin (dB)
+    ff_hpr = ff_hdb + 16384;     // history: prominence at the centre bin (dB)
+    ff_hf = ff_hpr + 16384;      // history: interpolated frequency (Hz)
+    ff_ord = 327680;             // sort order
+    ff_lf = 327744;              // the list: frequency (Hz)
+    ff_lb = ff_lf + 8;           // GEQ band (Hz)
+    ff_lc = ff_lb + 8;           // cut (dB)
+    ff_lp = ff_lc + 8;           // persistence (0..1)
+    ff_lr = ff_lp + 8;           // prominence (dB)
+    ff_lg = ff_lr + 8;           // growth (dB/s)
+    ff_ll = ff_lg + 8;           // 1 rings now, 0 held
+    ff_lk = ff_ll + 8;           // centre bin
+    ff_iso = 327872;             // the 31 ISO 1/3-octave bands
+    ff_ck = 327936;              // this frame's hits: bin, N/4 + 16
+    ff_cp = ff_ck + 8208;        // this frame's hits: prominence (dB)
+    freembuf(ff_cp + 8208);
+    memset(0, 0, ff_cp + 8208);
+    ff_i = 0;
+    loop(31,
+      ff_iso[ff_i] = ff_i == 0 ? 20 : ff_i == 1 ? 25 : ff_i == 2 ? 31.5 : ff_i == 3 ? 40 : ff_i == 4 ? 50 :
+        ff_i == 5 ? 63 : ff_i == 6 ? 80 : ff_i == 7 ? 100 : ff_i == 8 ? 125 : ff_i == 9 ? 160 : ff_i == 10 ? 200 :
+        ff_i == 11 ? 250 : ff_i == 12 ? 315 : ff_i == 13 ? 400 : ff_i == 14 ? 500 : ff_i == 15 ? 630 :
+        ff_i == 16 ? 800 : ff_i == 17 ? 1000 : ff_i == 18 ? 1250 : ff_i == 19 ? 1600 : ff_i == 20 ? 2000 :
+        ff_i == 21 ? 2500 : ff_i == 22 ? 3150 : ff_i == 23 ? 4000 : ff_i == 24 ? 5000 : ff_i == 25 ? 6300 :
+        ff_i == 26 ? 8000 : ff_i == 27 ? 10000 : ff_i == 28 ? 12500 : ff_i == 29 ? 16000 : 20000;
+      ff_i += 1;
+    );
+    ff_n = srate > 132300 ? 32768 : srate > 66150 ? 16384 : 8192;
+    ff_nb = ff_n / 2 + 1;
+    ff_hop = ff_n / 4;
+    ff_df = srate / ff_n;
+    ff_norm = 16 / (ff_n * ff_n);
+    ff_rc = exp(-ff_hop / (srate * 0.3));
+    ff_t2 = max(3, floor(2 * srate / ff_hop + 0.5));
+    ff_i = 0;
+    loop(ff_n, ff_win[ff_i] = 0.5 - 0.5 * cos(2 * $pi * ff_i / ff_n); ff_i += 1;);
+    ff_wp = 0;
+    ff_hc = 0;
+    ff_fc = 0;                   // frames since Clear
+    ff_hp = 0;                   // history write position
+    ff_ln = 0;                   // rings listed
+    ff_mem = -1;
+    ff_lon = 0;                  // Listen: a ring to play
+    ff_x1 = ff_x2 = ff_y1 = ff_y2 = 0;
+    ff_b0 = ff_a1 = ff_a2 = 0;
+
+    ff_clear();
+  );
+  null_init();
+
   function update()
   (
     ff_lo = slider1;
@@ -484,6 +493,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -29,10 +29,6 @@ out_pin:Right
   // each side of zero. Smooth sweeps a 12 dB/oct low-pass after it from 20 kHz (0 %) down to
   // 0.45 x Sample Rate (100 %), which takes the edge off the steps. Mix blends with the dry
   // signal and Output sets the level. A Sample Rate at or above srate holds nothing.
-  ph = 1;
-  hl = hr = 0;
-  a1l = a2l = a1r = a2r = 0;
-  s1l = s2l = s1r = s2r = 0;
 
   // RBJ low-pass coefficients, Q = 1/sqrt(2)
   function bc_lp(f) local(w0, cw, al, a0)
@@ -47,6 +43,18 @@ out_pin:Right
     this.a1 = -2 * cw / a0;
     this.a2 = (1 - al) / a0;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ph = 1;
+    hl = hr = 0;
+    a1l = a2l = a1r = a2r = 0;
+    s1l = s2l = s1r = s2r = 0;
+  );
+  null_init();
   gfx_ext_retina = 1;
 
   function update()
@@ -150,6 +158,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

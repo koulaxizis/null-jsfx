@@ -34,27 +34,6 @@ out_pin:Right
   // its own sample; an all notes off (CC 120/123) also ends the note sounding. The audio passes
   // through.
   ext_noinit = 1;
-  Q = 0;                       // incoming messages of the block: offset, status, data 1, data 2
-  QMAX = 256;
-  qn = qi = 0;
-  BUF = 1024;                  // the kept samples, oldest first (up to 2048); the window starts at bs
-  DF = 4096;                   // the difference function (up to 1024)
-  HOP = 64;
-  dn = floor(srate / 11025 + 0.5);
-  dn = max(1, dn);
-  dsr = srate / dn;
-  dc = 0;                      // samples until the next kept one
-  bn = 0;                      // kept samples in BUF
-  hc = 0;                      // kept samples since the last analysis
-  h1 = h2 = a1 = a2 = b1 = b2 = 0;
-  cur = -1;                    // the note sounding (before Transpose), -1 = none
-  sent = -1;                   // the note sent
-  cand = -1;
-  cand_t = 0;
-  quiet_t = 0;
-  bend = 8192;
-  det_f = 0;
-  det_lvl = -120;
 
   function pm_bq(kind, f, q) local(w0, cw, al, a0)
   (
@@ -168,7 +147,38 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    Q = 0;                       // incoming messages of the block: offset, status, data 1, data 2
+    QMAX = 256;
+    qn = qi = 0;
+    BUF = 1024;                  // the kept samples, oldest first (up to 2048); the window starts at bs
+    DF = 4096;                   // the difference function (up to 1024)
+    HOP = 64;
+    dn = floor(srate / 11025 + 0.5);
+    dn = max(1, dn);
+    dsr = srate / dn;
+    dc = 0;                      // samples until the next kept one
+    bn = 0;                      // kept samples in BUF
+    hc = 0;                      // kept samples since the last analysis
+    h1 = h2 = a1 = a2 = b1 = b2 = 0;
+    cur = -1;                    // the note sounding (before Transpose), -1 = none
+    sent = -1;                   // the note sent
+    cand = -1;
+    cand_t = 0;
+    quiet_t = 0;
+    bend = 8192;
+    det_f = 0;
+    det_lvl = -120;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   thr_db = slider1;
   lo = min(slider2, slider3);
   hi = max(slider2, slider3);

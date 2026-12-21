@@ -33,22 +33,10 @@ out_pin:Right
   // Retrigger starts the cycle again at every note-on (free running only). Incoming MIDI passes
   // through untouched, in time order with what the LFO sends. The audio passes through.
   ext_noinit = 1;
-  EV = 0;        // the block's incoming messages: offset, status, data 1, data 2 (4 each)
-  EVMAX = 1024;
-  TICK = 64;
-  bpos = 0;
-  cur_t = 0;
-  ph = 0;
-  cyc = -1;
-  last_sent = -1;
-  seed_was = -1;
-  dest_was = -1;
-  r_prev = r_cur = 0;
-  out_u = 0.5;
-  out_p = 0;
 
   // one Park-Miller step in exact doubles, a value in [-1, 1)
   function lf_rnd() ( rs *= 16807; rs -= floor(rs / 2147483647) * 2147483647; rs / 2147483648 * 2 - 1; );
+
   function lf_next() ( r_prev = r_cur; r_cur = lf_rnd(); );
 
   // the wave at phase p (0..1), -1..1
@@ -106,6 +94,27 @@ out_pin:Right
     );
     midisend(ofs, a, b, c);
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    EV = 0;        // the block's incoming messages: offset, status, data 1, data 2 (4 each)
+    EVMAX = 1024;
+    TICK = 64;
+    bpos = 0;
+    cur_t = 0;
+    ph = 0;
+    cyc = -1;
+    last_sent = -1;
+    seed_was = -1;
+    dest_was = -1;
+    r_prev = r_cur = 0;
+    out_u = 0.5;
+    out_p = 0;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
   function update()
@@ -244,6 +253,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

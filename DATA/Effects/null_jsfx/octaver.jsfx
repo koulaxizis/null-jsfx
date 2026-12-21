@@ -26,26 +26,36 @@ out_pin:Right
   //   Up: the tracked signal full-wave rectified (twice the frequency), normalised, DC removed
   //   and also following the envelope.
   // The voices are mixed, low-passed at Tone (two one-poles, round) and added to the dry signal.
-  dc_r = 1 - 2 * $pi * 20 / srate;
-  up_r = 1 - 2 * $pi * 30 / srate;
-  env_a = 1 - exp(-1 / (0.001 * srate));
-  env_r = 1 - exp(-1 / (0.06 * srate));
-  env_s = 1 - exp(-1 / (0.008 * srate));
-  trk_rel = exp(-1 / (0.1 * srate));
-  sm_k = 1 - exp(-1 / (0.01 * srate));
-  dc_x1 = dc_y = 0;
-  env1 = env = 0;
-  t1 = t2 = tenv = 0;
-  sch = -1;
-  ff1 = ff2 = 1;
-  up_x1 = up_y = 0;
-  lp1 = lp2 = 0;
-  sm_first = 1;
 
   // one-pole glide of v to t, snapped when it is there
   function glide(v, t) ( v += sm_k * (t - v); abs(t - v) < 0.000000000001 ? t : v; );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    dc_r = 1 - 2 * $pi * 20 / srate;
+    up_r = 1 - 2 * $pi * 30 / srate;
+    env_a = 1 - exp(-1 / (0.001 * srate));
+    env_r = 1 - exp(-1 / (0.06 * srate));
+    env_s = 1 - exp(-1 / (0.008 * srate));
+    trk_rel = exp(-1 / (0.1 * srate));
+    sm_k = 1 - exp(-1 / (0.01 * srate));
+    dc_x1 = dc_y = 0;
+    env1 = env = 0;
+    t1 = t2 = tenv = 0;
+    sch = -1;
+    ff1 = ff2 = 1;
+    up_x1 = up_y = 0;
+    lp1 = lp2 = 0;
+    sm_first = 1;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   t_gd = slider1 / 100;
   t_g1 = slider2 / 100 * 0.7;
   t_g2 = slider3 / 100 * 0.7;

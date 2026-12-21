@@ -32,17 +32,6 @@ out_pin:Right
   // cut about the amount. Only the bands between Low Cut and High Cut duck. The gains are worked
   // out every 16 samples; zero latency. Channels picks stereo, mid or side; Listen Delta plays
   // what is taken.
-  SD_KC = 0;      // key band pass per band: b0 a1 a2 (b1 = 0, b2 = -b0)
-  SD_KS = 96;     // key filter state per band, two stages: x1 x2 y1 y2, x1 x2 y1 y2
-  SD_ENV = 352;   // key level per band (amplitude)
-  SD_GR = 384;    // gain reduction per band (dB, positive = cut)
-  SD_MC = 416;    // track bell per band: b0 b1 b2 a1 a2
-  SD_MS = 576;    // track state per band: x1 x2 y1 y2 for L (or mid / side), then R
-  SD_CW = 832;    // per band: cos(w), alpha of the bell, on (inside Low Cut .. High Cut)
-  SD_AL = 864;
-  SD_ON = 896;
-  memset(0, 0, 928);
-  sd_cnt = 0;
 
   // the bells' coefficients from the current gain reductions
   function sd_bells() local(k, aa, a0, c)
@@ -115,7 +104,28 @@ out_pin:Right
     sd_gains();
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    SD_KC = 0;      // key band pass per band: b0 a1 a2 (b1 = 0, b2 = -b0)
+    SD_KS = 96;     // key filter state per band, two stages: x1 x2 y1 y2, x1 x2 y1 y2
+    SD_ENV = 352;   // key level per band (amplitude)
+    SD_GR = 384;    // gain reduction per band (dB, positive = cut)
+    SD_MC = 416;    // track bell per band: b0 b1 b2 a1 a2
+    SD_MS = 576;    // track state per band: x1 x2 y1 y2 for L (or mid / side), then R
+    SD_CW = 832;    // per band: cos(w), alpha of the bell, on (inside Low Cut .. High Cut)
+    SD_AL = 864;
+    SD_ON = 896;
+    memset(0, 0, 928);
+    sd_cnt = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

@@ -28,24 +28,6 @@ out_pin:Right
   // time. A note-off follows the groove at its own place, never before its note-on; other
   // messages keep their place (the latency later).
   ext_noinit = 1;
-  ACT = 0;       // per input channel * 128 + note: 1 while the key is held
-  ONT = 2048;    // per key: when its note-on goes out
-  CNT = 4096;    // per output channel * 128 + note: how many keys hold it
-  HR = 6144;     // the last 16 notes, for the display: beat in, beat out, velocity in, out
-  Q = 6208;      // the queue of outgoing messages: time, status, data 1, data 2 (4 each)
-  QMAX = 2048;
-  DL = Q + QMAX * 4;  // the audio delay (the latency): left, right per sample
-  DN = floor(srate * 0.06) + 2;
-  memset(0, 0, DL + DN * 2);
-  dw = 0;        // where the next sample goes
-  qn = 0;        // messages queued
-  bpos = 0;      // samples since the start
-  fb = 0;        // the free-running beat (transport stopped) at the block start
-  was_play = 0;
-  pm = 1;
-  pm_seed = -1;
-  hr_i = 0;      // the next display slot
-  hr_n = 0;      // notes in the display
 
   function hu_put(t, a, b, c) local(i)
   (
@@ -161,6 +143,32 @@ out_pin:Right
       midisend(ofs, a, b, c);
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ACT = 0;       // per input channel * 128 + note: 1 while the key is held
+    ONT = 2048;    // per key: when its note-on goes out
+    CNT = 4096;    // per output channel * 128 + note: how many keys hold it
+    HR = 6144;     // the last 16 notes, for the display: beat in, beat out, velocity in, out
+    Q = 6208;      // the queue of outgoing messages: time, status, data 1, data 2 (4 each)
+    QMAX = 2048;
+    DL = Q + QMAX * 4;  // the audio delay (the latency): left, right per sample
+    DN = floor(srate * 0.06) + 2;
+    memset(0, 0, DL + DN * 2);
+    dw = 0;        // where the next sample goes
+    qn = 0;        // messages queued
+    bpos = 0;      // samples since the start
+    fb = 0;        // the free-running beat (transport stopped) at the block start
+    was_play = 0;
+    pm = 1;
+    pm_seed = -1;
+    hr_i = 0;      // the next display slot
+    hr_n = 0;      // notes in the display
+  );
+  null_init();
 
   gfx_ext_retina = 1;
   function update()
@@ -286,6 +294,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

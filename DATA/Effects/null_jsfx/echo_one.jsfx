@@ -18,20 +18,30 @@ out_pin:Right
   // steps up, the feedback, the wet level and the ping-pong spread rise, and the repeats get
   // darker (a low-pass falling from 7 to 3 kHz and a 150 Hz high-pass in the loop). The delay
   // time glides (80 ms) to its new value, so a change sounds like tape, never a click.
-  ec_n = ceil(srate * 2) + 4;  // 2 s per channel: a 1/4 note down to 30 bpm
-  ec_bl = 0;
-  ec_br = ec_n;
-  memset(0, 0, ec_n * 2); freembuf(ec_n * 2);
-  ec_wp = 0;
-  ec_dt = -1;                  // the delay time in samples; -1 until the first sample sets it
-  ec_glide = 1 - exp(-1 / (0.08 * srate));
-  ec_hpc = 1 - exp(-2 * $pi * 150 / srate);
-  ec_lpl = ec_lpr = ec_hpl = ec_hpr = 0;
 
   // the note length (beats) for an Amount from 0 to 100
   function ec_beats(v) ( v < 25 ? 0.25 : v < 50 ? 0.5 : v < 75 ? 0.75 : 1; );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ec_n = ceil(srate * 2) + 4;  // 2 s per channel: a 1/4 note down to 30 bpm
+    ec_bl = 0;
+    ec_br = ec_n;
+    memset(0, 0, ec_n * 2); freembuf(ec_n * 2);
+    ec_wp = 0;
+    ec_dt = -1;                  // the delay time in samples; -1 until the first sample sets it
+    ec_glide = 1 - exp(-1 / (0.08 * srate));
+    ec_hpc = 1 - exp(-2 * $pi * 150 / srate);
+    ec_lpl = ec_lpr = ec_hpl = ec_hpr = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   ec_a = slider1 / 100;
   ec_note = ec_beats(slider1);
   ec_fb = 0.12 + ec_a * 0.5;

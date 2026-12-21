@@ -23,18 +23,6 @@ out_pin:Right
   // makes the characteristic "chirp" and "drip") inside a feedback delay loop. The
   // left and right springs have different lengths. Tension sets how strong the chirp
   // is, Drip boosts the splashy echo on transients, Tone sets how dark the tank is.
-  stages = 40;
-  max_line = ceil(srate * 0.08);
-  max_pre = ceil(srate * 0.1) + 2;
-  ap_l = 0; ap_r = ap_l + stages;
-  line_l = ap_r + stages; line_r = line_l + max_line;
-  pre = line_r + max_line;
-  freembuf(pre + max_pre);
-  memset(ap_l, 0, pre + max_pre);
-  wpos = 0; ppos = 0;
-  lp_l = lp_r = 0; hp_x = hp_y = 0;
-  len_l = floor(srate * 0.0437);
-  len_r = floor(srate * 0.0531);
 
   // cascade of first-order all-pass filters (states in apb[0..stages-1])
   function disperse(x, apb) local(i, y, s)
@@ -50,7 +38,29 @@ out_pin:Right
     x;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    stages = 40;
+    max_line = ceil(srate * 0.08);
+    max_pre = ceil(srate * 0.1) + 2;
+    ap_l = 0; ap_r = ap_l + stages;
+    line_l = ap_r + stages; line_r = line_l + max_line;
+    pre = line_r + max_line;
+    freembuf(pre + max_pre);
+    memset(ap_l, 0, pre + max_pre);
+    wpos = 0; ppos = 0;
+    lp_l = lp_r = 0; hp_x = hp_y = 0;
+    len_l = floor(srate * 0.0437);
+    len_r = floor(srate * 0.0531);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   // all-pass coefficient: more Tension = stronger dispersion
   a = 0.35 + slider2 / 100 * 0.35;
   g_l = 10 ^ (-3 * (len_l / srate + stages * 0.0001) / slider1);

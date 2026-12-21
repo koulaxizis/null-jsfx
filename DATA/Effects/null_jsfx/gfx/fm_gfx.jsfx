@@ -162,25 +162,12 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
-  NV = 8;
-  MQ = 1000;
-  VI = 2200;
-  OPS = 2300;   // per operator k: [k*8] ratio, +1 index or level, +2 attack step, +3 decay,
-                // +4 sustain, +5 release, +6 velocity sensitivity
-  MM = 2360;    // MM[i * 4 + j]: operator j modulates operator i (0-based)
-  CR = 2380;    // CR[i]: operator i is heard
-  VM = 2500;
-  CHB = 3200; CHP = 3216; CHT = 3232; KCH = 3300;
-  RPM = 3248; RPL = 3264;
-  memset(RPM, 127, 32);
-  rp_was = 0; rp_r = -1;
-  FXM = 700000;
 
   // ---- voices (v0 .. v7): this.st 1 while any carrier sounds, this.gate the key, this.sus held by
   // the pedal; this.m: [0..3] phases, [4..7] envelopes, [8..11] stages (0 off, 1 attack,
   // 2 decay/sustain, 4 release), [12..15] velocity factors, [16..17] the feedback history
   function vinit(i) ( this.m = VM + i * 20; this.st = 0; this.gate = 0; this.sus = 0; this.note = -1; this.ord = 0; this.ch = 0; this.pp = 0; this.tt = 0; );
+
   function vinfo(i) ( VI[i * 4] = this.st; VI[i * 4 + 1] = this.note; VI[i * 4 + 2] = this.ord; VI[i * 4 + 3] = this.gate; );
 
   function vstart(n, v) local(m, k, s)
@@ -201,13 +188,16 @@ out_pin:Right
     this.st = 1;
     ord_n += 1; this.ord = ord_n;
   );
+
   function vrelease() local(m)
   (
     m = this.m;
     this.st > 0 ? ( m[8] = m[8] > 0 ? 4 : 0; m[9] = m[9] > 0 ? 4 : 0; m[10] = m[10] > 0 ? 4 : 0; m[11] = m[11] > 0 ? 4 : 0; );
     this.gate = 0; this.sus = 0;
   );
+
   function voff(n) ( this.gate && this.note == n && (!mpe || this.ch == cur_ch) ? ( sus_on ? ( this.gate = 0; this.sus = 1; ) : this.vrelease(); ); );
+
   function vpedal() ( this.sus ? this.vrelease(); );
 
   // one operator's envelope (stage in m[8 + k], level in m[4 + k])
@@ -272,7 +262,9 @@ out_pin:Right
     best == 0 ? v0.vstart(n, v) : best == 1 ? v1.vstart(n, v) : best == 2 ? v2.vstart(n, v) : best == 3 ? v3.vstart(n, v) :
     best == 4 ? v4.vstart(n, v) : best == 5 ? v5.vstart(n, v) : best == 6 ? v6.vstart(n, v) : v7.vstart(n, v);
   );
+
   function note_off(n) ( v0.voff(n); v1.voff(n); v2.voff(n); v3.voff(n); v4.voff(n); v5.voff(n); v6.voff(n); v7.voff(n); );
+
   function all_off()
   (
     sus_on = 0;
@@ -290,6 +282,7 @@ out_pin:Right
       mpe_r = rp_r;
     );
   );
+
   function midi_in(st, d1, d2) local(c)
   (
     c = st & 0xF0;
@@ -329,28 +322,50 @@ out_pin:Right
     o[6] = vel / 100;
   );
 
-  CHN = 16384;
-  CHL = FXM; CHR = CHL + CHN;
-  RVN = ceil(0.07 * srate) + 2;
-  RVB = CHR + CHN;
-  RVS = 2400; RVP = 2410; RVG = 2420; RVL = 2430; RVT = 2440; RVY = 2450;
-  RVL[0] = floor(31.3 * srate / 1000); RVL[1] = floor(37.9 * srate / 1000);
-  RVL[2] = floor(41.1 * srate / 1000); RVL[3] = floor(43.7 * srate / 1000);
-  RVL[4] = floor(47.9 * srate / 1000); RVL[5] = floor(53.3 * srate / 1000);
-  RVL[6] = floor(59.1 * srate / 1000); RVL[7] = floor(67.7 * srate / 1000);
 
-  // everything silent
-  v0.vinit(0); v1.vinit(1); v2.vinit(2); v3.vinit(3); v4.vinit(4); v5.vinit(5); v6.vinit(6); v7.vinit(7);
-  memset(VM, 0, NV * 20);
-  memset(CHL, 0, 2 * CHN); ch_w = 0;
-  memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); memset(RVP, 0, 8);
-  ch_on = rv_on = 0;
-  ord_n = 0;
-  sus_on = 0; mwheel = 0; bend = 0;
-  memset(CHB, 0, 48); memset(KCH, 0, 128);
-  cur_ch = 0; mpe_was = 0;
-  vib_ph = 0; ch_ph = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 8;
+    MQ = 1000;
+    VI = 2200;
+    OPS = 2300;   // per operator k: [k*8] ratio, +1 index or level, +2 attack step, +3 decay,
+                  // +4 sustain, +5 release, +6 velocity sensitivity
+    MM = 2360;    // MM[i * 4 + j]: operator j modulates operator i (0-based)
+    CR = 2380;    // CR[i]: operator i is heard
+    VM = 2500;
+    CHB = 3200; CHP = 3216; CHT = 3232; KCH = 3300;
+    RPM = 3248; RPL = 3264;
+    memset(RPM, 127, 32);
+    rp_was = 0; rp_r = -1;
+    FXM = 700000;
+
+    CHN = 16384;
+    CHL = FXM; CHR = CHL + CHN;
+    RVN = ceil(0.07 * srate) + 2;
+    RVB = CHR + CHN;
+    RVS = 2400; RVP = 2410; RVG = 2420; RVL = 2430; RVT = 2440; RVY = 2450;
+    RVL[0] = floor(31.3 * srate / 1000); RVL[1] = floor(37.9 * srate / 1000);
+    RVL[2] = floor(41.1 * srate / 1000); RVL[3] = floor(43.7 * srate / 1000);
+    RVL[4] = floor(47.9 * srate / 1000); RVL[5] = floor(53.3 * srate / 1000);
+    RVL[6] = floor(59.1 * srate / 1000); RVL[7] = floor(67.7 * srate / 1000);
+
+    // everything silent
+    v0.vinit(0); v1.vinit(1); v2.vinit(2); v3.vinit(3); v4.vinit(4); v5.vinit(5); v6.vinit(6); v7.vinit(7);
+    memset(VM, 0, NV * 20);
+    memset(CHL, 0, 2 * CHN); ch_w = 0;
+    memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); memset(RVP, 0, 8);
+    ch_on = rv_on = 0;
+    ord_n = 0;
+    sus_on = 0; mwheel = 0; bend = 0;
+    memset(CHB, 0, 48); memset(KCH, 0, 128);
+    cur_ch = 0; mpe_was = 0;
+    vib_ph = 0; ch_ph = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -622,6 +637,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

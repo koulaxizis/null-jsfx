@@ -152,26 +152,6 @@ out_pin:Right
   // END tuning
   gfx_ext_retina = 1;
   ext_noinit = 1;
-  ext_tail_size = -1;
-  MQ = 0;
-  KH = 2048;
-  KC = 2300; CHB = 2430; CHP = 2446; RPM = 2462; RPL = 2478;
-  DL = ceil(srate * 0.06) + 16;
-  DA = 4096; DB = DA + DL;
-  freembuf(DB + DL);
-  memset(0, 0, DB + DL);
-  tpi = 2 * $pi;
-  held = 0; korder = 0; sus = 0; gate = 0;
-  ncur = -1; ntgt = 60; vel = 0; ctrl_v = 0; lev = 0; env = 0; br = 0;
-  bendv = 0; cc1 = cc2 = cc11 = at = 0;
-  cc5 = 0; kgn = 1; ok_k = 0; o_kind = 0; ot = 0; oo = 0; otg = 0; odip = 1; o_fall = 0; o_up = o_dn = 0;
-  memset(RPM, 127, 32);
-  w_ch = 0; cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
-  tn = 0; vph = 0;
-  wa = wb = 0;
-  tone_y = 0;
-  sf = 0; bo1 = bo2 = 0; r1a = r1b = r2a = r2b = r3a = r3b = 0;
-  n_lo = 55; n_hi = 100;
 
   // a read between samples of line b (write position w), d samples back
   function rd(b, w, d) local(p, i, f, j)
@@ -220,6 +200,7 @@ out_pin:Right
     !gate || ncur < 0 ? ( ncur = ntgt; tn = 0; );
     gate = 1;
   );
+
   function key_off(n, ch) local(i, best, bo)
   (
     KH[n] > 0 && (!mpe || KC[n] == ch) ? ( KH[n] = 0; held -= 1; );
@@ -230,11 +211,13 @@ out_pin:Right
     best >= 0 ? ( ntgt = fold(best); ntgt += tun_s(ntgt); w_ch = KC[best]; o_kind = 0; ) :
     !sus ? ( gate = 0; o_kind == 7 ? o_fall = 1; );
   );
+
   function all_off()
   (
     memset(KH, 0, 128);
     held = 0; sus = 0; gate = 0;
   );
+
   // a resonance of the body (a band-pass of 0 dB at its peak, b (x - x2)): the coefficients for f Hz, q
   function res_set(f, q) local(w, al)
   (
@@ -244,6 +227,7 @@ out_pin:Right
     rs_a1 = -2 * cos(w) / (1 + al);
     rs_a2 = (1 - al) / (1 + al);
   );
+
   // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
   // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
   function rpn(ch, c, v)
@@ -258,6 +242,7 @@ out_pin:Right
       );
     );
   );
+
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
@@ -286,6 +271,34 @@ out_pin:Right
       mpe ? rpn(cur_ch, d1, d2);
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    MQ = 0;
+    KH = 2048;
+    KC = 2300; CHB = 2430; CHP = 2446; RPM = 2462; RPL = 2478;
+    DL = ceil(srate * 0.06) + 16;
+    DA = 4096; DB = DA + DL;
+    freembuf(DB + DL);
+    memset(0, 0, DB + DL);
+    tpi = 2 * $pi;
+    held = 0; korder = 0; sus = 0; gate = 0;
+    ncur = -1; ntgt = 60; vel = 0; ctrl_v = 0; lev = 0; env = 0; br = 0;
+    bendv = 0; cc1 = cc2 = cc11 = at = 0;
+    cc5 = 0; kgn = 1; ok_k = 0; o_kind = 0; ot = 0; oo = 0; otg = 0; odip = 1; o_fall = 0; o_up = o_dn = 0;
+    memset(RPM, 127, 32);
+    w_ch = 0; cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
+    tn = 0; vph = 0;
+    wa = wb = 0;
+    tone_y = 0;
+    sf = 0; bo1 = bo2 = 0; r1a = r1b = r2a = r2b = r3a = r3b = 0;
+    n_lo = 55; n_hi = 100;
+  );
+  null_init();
 
   // for the display: the white keys, and the bow of the last 100 frames (2500..2599)
   function wd_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
@@ -458,6 +471,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

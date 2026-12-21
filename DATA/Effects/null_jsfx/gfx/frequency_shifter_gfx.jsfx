@@ -21,20 +21,6 @@ out_pin:Right
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
   // NULL Frequency Shifter (../frequency_shifter.jsfx) with its own interface: same audio code,
   // plus @gfx.
-  gfx_ext_retina = 1;
-  // Bode-style frequency shifter: every frequency in the signal moves up (or down) by
-  // the same number of Hz, unlike a pitch shifter. Small shifts give phasing/beating,
-  // larger ones turn harmonic sounds metallic and bell-like. A Hilbert transform (two
-  // allpass chains, Niemitalo design) produces the quadrature pair; a sine/cosine
-  // oscillator then shifts it. Stereo Offset shifts the right channel by a different
-  // amount; Feedback sends the output back in for a spiralling "barber-pole" sound.
-  // Feedback Delay puts a delay line (up to 1 s) inside that loop: every echo comes back
-  // shifted once more, so the repeats climb (or fall) in steps. At 0 ms the loop is the
-  // one-sample loop it always was.
-  bufn = floor(srate) + 2;
-  L.base = 0;
-  R.base = bufn;
-  memset(0, 0, 2 * bufn);
 
   // first-order-in-z^2 allpass section: y = a*(x + y[n-2]) - x[n-2]
   function ap(x, a) local(y)
@@ -44,6 +30,7 @@ out_pin:Right
     this.y2 = this.y1; this.y1 = y;
     y;
   );
+
   // returns the real part, the imaginary part goes to this.im
   function hilbert(x) local(re, im)
   (
@@ -54,6 +41,7 @@ out_pin:Right
     this.imd = im;
     re;
   );
+
   function shift(x, inc) local(re, f)
   (
     this.ph += inc;
@@ -77,6 +65,28 @@ out_pin:Right
     this.wp >= bufn ? this.wp = 0;
     this.fb;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    bufn = floor(srate) + 2;
+    L.base = 0;
+    R.base = bufn;
+    memset(0, 0, 2 * bufn);
+  );
+  null_init();
+  gfx_ext_retina = 1;
+  // Bode-style frequency shifter: every frequency in the signal moves up (or down) by
+  // the same number of Hz, unlike a pitch shifter. Small shifts give phasing/beating,
+  // larger ones turn harmonic sounds metallic and bell-like. A Hilbert transform (two
+  // allpass chains, Niemitalo design) produces the quadrature pair; a sine/cosine
+  // oscillator then shifts it. Stereo Offset shifts the right channel by a different
+  // amount; Feedback sends the output back in for a spiralling "barber-pole" sound.
+  // Feedback Delay puts a delay line (up to 1 s) inside that loop: every echo comes back
+  // shifted once more, so the repeats climb (or fall) in steps. At 0 ms the loop is the
+  // one-sample loop it always was.
 
   function update()
   (
@@ -184,6 +194,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @sample

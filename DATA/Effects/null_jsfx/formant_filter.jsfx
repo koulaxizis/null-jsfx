@@ -15,11 +15,6 @@ out_pin:Right
 
 @init
   ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
-  PI=3.14159265358979;
-  // Filter state is never reset: changing or automating Vowel, Gain or Q keeps the
-  // filters running, and the formant frequencies glide (~15 ms) to the new vowel
-  // instead of jumping, so there are no clicks.
-  first=1;
 
   // RBJ band-pass (constant 0 dB peak gain) coefficients at frequency f
   function bp_set(f) instance(b0,b2,a1,a2) local(w0,alpha,a0inv)
@@ -33,7 +28,22 @@ out_pin:Right
     a2=a0inv*(1-alpha);
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    PI=3.14159265358979;
+    // Filter state is never reset: changing or automating Vowel, Gain or Q keeps the
+    // filters running, and the formant frequencies glide (~15 ms) to the new vowel
+    // instead of jumping, so there are no clicks.
+    first=1;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   vowel=slider1;
   g=exp(slider2*0.11512925464970228420);
   q=max(1,slider3);

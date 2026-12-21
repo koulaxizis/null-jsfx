@@ -142,34 +142,6 @@ out_pin:Right
   // CPU: a resonator that has fallen 100 dB is dropped (each voice is looked at every 256
   // samples), so a voice costs less as it dies away and ends when it has none left.
   ext_noinit = 1;
-  ext_tail_size = -1;
-  MQ = 0;
-  KD = 2048; KV = 2176;
-  NV = 16; NP = 24;
-  V_key = 2304; V_n = V_key + NV; V_lv = V_n + NV; V_lr = V_lv + NV; V_dm = V_lr + NV;
-  V_at = V_dm + NV; V_ta = V_at + NV; V_gl = V_ta + NV; V_gr = V_gl + NV; V_bt = V_gr + NV;
-  V_bv = V_bt + NV;
-  RB = 2560; RS = NP * 2 * 7;
-  MP = RB + NV * RS;
-  freembuf(MP + NP * 2);
-  tpi = 2 * $pi;
-  memset(KD, 0, 128);
-  memset(KV, 0, 128);
-  k = 0;
-  loop(128, KV[k] = -1; k += 1;);
-  memset(V_key, 0, NV * 11);
-  k = 0;
-  loop(NV, V_key[k] = -1; k += 1;);
-  memset(RB, 0, NV * RS);
-  sus = 0; soft = 0;
-  pc = 0; pv = 0;
-  seed = 4711;
-  th_lp = 0;
-  b1x1 = b1x2 = b1y1 = b1y2 = 0;
-  b2x1 = b2x2 = b2y1 = b2y2 = 0;
-  b3x1 = b3x2 = b3y1 = b3y2 = 0;
-  b4x1 = b4x2 = b4y1 = b4y2 = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
 
   // RBJ peaking filter coefficients into b0..a2 of the namespace
   function peak(f, gdb, q) instance(b0, b1, b2, a1, a2) local(A, w, al, cw, a0)
@@ -321,17 +293,20 @@ out_pin:Right
     KD[n] = 1;
     strike(n, vel);
   );
+
   function note_off(n)
   (
     KD[n] = 0;
     KV[n] >= 0 && !lifted(n) ? v_damp(KV[n], 1);
   );
+
   function sus_off() local(i)
   (
     sus = 0;
     i = 0;
     loop(NV, V_key[i] >= 0 && !V_dm[i] && !lifted(V_key[i]) ? v_damp(i, 1); i += 1;);
   );
+
   function all_off() local(i)
   (
     memset(KD, 0, 128);
@@ -339,6 +314,7 @@ out_pin:Right
     i = 0;
     loop(NV, V_key[i] >= 0 && !V_dm[i] && V_key[i] <= 90 ? v_damp(i, 1); i += 1;);
   );
+
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
@@ -350,6 +326,42 @@ out_pin:Right
       d1 == 123 || d1 == 120 ? all_off();
     );
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    MQ = 0;
+    KD = 2048; KV = 2176;
+    NV = 16; NP = 24;
+    V_key = 2304; V_n = V_key + NV; V_lv = V_n + NV; V_lr = V_lv + NV; V_dm = V_lr + NV;
+    V_at = V_dm + NV; V_ta = V_at + NV; V_gl = V_ta + NV; V_gr = V_gl + NV; V_bt = V_gr + NV;
+    V_bv = V_bt + NV;
+    RB = 2560; RS = NP * 2 * 7;
+    MP = RB + NV * RS;
+    freembuf(MP + NP * 2);
+    tpi = 2 * $pi;
+    memset(KD, 0, 128);
+    memset(KV, 0, 128);
+    k = 0;
+    loop(128, KV[k] = -1; k += 1;);
+    memset(V_key, 0, NV * 11);
+    k = 0;
+    loop(NV, V_key[k] = -1; k += 1;);
+    memset(RB, 0, NV * RS);
+    sus = 0; soft = 0;
+    pc = 0; pv = 0;
+    seed = 4711;
+    th_lp = 0;
+    b1x1 = b1x2 = b1y1 = b1y2 = 0;
+    b2x1 = b2x2 = b2y1 = b2y2 = 0;
+    b3x1 = b3x2 = b3y1 = b3y2 = 0;
+    b4x1 = b4x2 = b4y1 = b4y2 = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  null_init();
 
   // for the display: the white keys
   function pn_white(pc) ( pc == 0 || pc == 2 || pc == 4 || pc == 5 || pc == 7 || pc == 9 || pc == 11; );
@@ -483,6 +495,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

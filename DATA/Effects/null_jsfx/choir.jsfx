@@ -144,52 +144,8 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
-  MQ = 0;
-  KD = 2048; K_g = 2176; K_e = 2304; K_ch = 2432; K_v = 2560; K_t = 2688;
-  K_tl = 2816; K_tr = 2944; K_ta = 3072; K_s0 = 3200; K_sf = 3328; K_dt = 3456;
-  K_pp = 3584; K_tt = 3712;
-  S_ph = 4096; S_det = 5120; S_vr = 6144; S_vp = 7168; S_dr = 8192; S_inc = 9216;
-  FT = 10240; CO = 10560; ST = 10848; BUS = 11136; SACT = 11152;
-  CHB = 11200; CHP = 11216; CHT = 11232; PANL = 11300; PANR = 11308;
-  RPM = 11248; RPL = 11264;
-  memset(RPM, 127, 32);
-  rp_was = 0; rp_r = -1;
-  freembuf(11400);
-  memset(0, 0, 11400);
-  tpi = 2 * $pi;
-  k = 0;
-  loop(128, K_dt[k] = 440 * 2 ^ ((k + tun_s(k) - 69) / 12) / srate; k += 1;);
-  sus = 0; bendv = 0; mwheel = 0; vw = 0; cur_ch = 0; mpe_was = 0;
-  klo = 128; khi = -1;               // the range of keys sounding or held
-  ctl = 0;                           // samples to the next control tick (every 16)
-  vowel_c = -1; width_c = -1;        // the vowel and width the coefficients were made for
-  seed = 12345;
 
-  // the formant tables: soprano, alto, tenor, bass x A, E, I, O, U x (5 frequencies in Hz,
-  // 5 levels in dB, 5 bandwidths in Hz)
-  ftp = FT;
   function ft5(a, b, c, d, e) ( ftp[0] = a; ftp[1] = b; ftp[2] = c; ftp[3] = d; ftp[4] = e; ftp += 5; );
-  ft5(800, 1150, 2900, 3900, 4950); ft5(0, -6, -32, -20, -50); ft5(80, 90, 120, 130, 140);
-  ft5(350, 2000, 2800, 3600, 4950); ft5(0, -20, -15, -40, -56); ft5(60, 100, 120, 150, 200);
-  ft5(270, 2140, 2950, 3900, 4950); ft5(0, -12, -26, -26, -44); ft5(60, 90, 100, 120, 120);
-  ft5(450, 800, 2830, 3800, 4950); ft5(0, -11, -22, -22, -50); ft5(70, 80, 100, 130, 135);
-  ft5(325, 700, 2700, 3800, 4950); ft5(0, -16, -35, -40, -60); ft5(50, 60, 170, 180, 200);
-  ft5(800, 1150, 2800, 3500, 4950); ft5(0, -4, -20, -36, -60); ft5(80, 90, 120, 130, 140);
-  ft5(400, 1600, 2700, 3300, 4950); ft5(0, -24, -30, -35, -60); ft5(60, 80, 120, 150, 200);
-  ft5(350, 1700, 2700, 3700, 4950); ft5(0, -20, -30, -36, -60); ft5(50, 100, 120, 150, 200);
-  ft5(450, 800, 2830, 3500, 4950); ft5(0, -9, -16, -28, -55); ft5(70, 80, 100, 130, 135);
-  ft5(325, 700, 2530, 3500, 4950); ft5(0, -12, -30, -40, -64); ft5(50, 60, 170, 180, 200);
-  ft5(650, 1080, 2650, 2900, 3250); ft5(0, -6, -7, -8, -22); ft5(80, 90, 120, 130, 140);
-  ft5(400, 1700, 2600, 3200, 3580); ft5(0, -14, -12, -14, -20); ft5(70, 80, 100, 120, 120);
-  ft5(290, 1870, 2800, 3250, 3540); ft5(0, -15, -18, -20, -30); ft5(40, 90, 100, 120, 120);
-  ft5(400, 800, 2600, 2800, 3000); ft5(0, -10, -12, -12, -26); ft5(40, 80, 100, 120, 120);
-  ft5(350, 600, 2700, 2900, 3300); ft5(0, -20, -17, -14, -26); ft5(40, 60, 100, 120, 120);
-  ft5(600, 1040, 2250, 2450, 2750); ft5(0, -7, -9, -9, -20); ft5(60, 70, 110, 120, 130);
-  ft5(400, 1620, 2400, 2800, 3100); ft5(0, -12, -9, -12, -18); ft5(40, 80, 100, 120, 120);
-  ft5(250, 1750, 2600, 3050, 3340); ft5(0, -30, -16, -22, -28); ft5(60, 90, 100, 120, 120);
-  ft5(400, 750, 2400, 2600, 2900); ft5(0, -11, -21, -20, -40); ft5(40, 80, 100, 120, 120);
-  ft5(350, 600, 2400, 2675, 2950); ft5(0, -20, -32, -28, -36); ft5(40, 80, 100, 120, 120);
 
   // Park-Miller in exact double arithmetic, uniform in (0, 1)
   function rnd()
@@ -274,6 +230,7 @@ out_pin:Right
     sections(n);
     K_g[n] = 1;
   );
+
   function note_off(n, ch)
   (
     !mpe || K_ch[n] == ch ? (
@@ -281,18 +238,21 @@ out_pin:Right
       !sus ? K_g[n] = 0;
     );
   );
+
   function sus_off() local(k)
   (
     sus = 0;
     k = 0;
     loop(128, KD[k] == 0 ? K_g[k] = 0; k += 1;);
   );
+
   function all_off()
   (
     memset(KD, 0, 128);
     memset(K_g, 0, 128);
     sus = 0;
   );
+
   // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets a member channel's bend
   // range in semitones (in place of MPE Bend Range until MPE is turned off), CC 38 adds cents
   function rpn(ch, c, v)
@@ -304,6 +264,7 @@ out_pin:Right
       mpe_r = rp_r;
     );
   );
+
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
@@ -358,7 +319,62 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    MQ = 0;
+    KD = 2048; K_g = 2176; K_e = 2304; K_ch = 2432; K_v = 2560; K_t = 2688;
+    K_tl = 2816; K_tr = 2944; K_ta = 3072; K_s0 = 3200; K_sf = 3328; K_dt = 3456;
+    K_pp = 3584; K_tt = 3712;
+    S_ph = 4096; S_det = 5120; S_vr = 6144; S_vp = 7168; S_dr = 8192; S_inc = 9216;
+    FT = 10240; CO = 10560; ST = 10848; BUS = 11136; SACT = 11152;
+    CHB = 11200; CHP = 11216; CHT = 11232; PANL = 11300; PANR = 11308;
+    RPM = 11248; RPL = 11264;
+    memset(RPM, 127, 32);
+    rp_was = 0; rp_r = -1;
+    freembuf(11400);
+    memset(0, 0, 11400);
+    tpi = 2 * $pi;
+    k = 0;
+    loop(128, K_dt[k] = 440 * 2 ^ ((k + tun_s(k) - 69) / 12) / srate; k += 1;);
+    sus = 0; bendv = 0; mwheel = 0; vw = 0; cur_ch = 0; mpe_was = 0;
+    klo = 128; khi = -1;               // the range of keys sounding or held
+    ctl = 0;                           // samples to the next control tick (every 16)
+    vowel_c = -1; width_c = -1;        // the vowel and width the coefficients were made for
+    seed = 12345;
+
+    // the formant tables: soprano, alto, tenor, bass x A, E, I, O, U x (5 frequencies in Hz,
+    // 5 levels in dB, 5 bandwidths in Hz)
+    ftp = FT;
+    ft5(800, 1150, 2900, 3900, 4950); ft5(0, -6, -32, -20, -50); ft5(80, 90, 120, 130, 140);
+    ft5(350, 2000, 2800, 3600, 4950); ft5(0, -20, -15, -40, -56); ft5(60, 100, 120, 150, 200);
+    ft5(270, 2140, 2950, 3900, 4950); ft5(0, -12, -26, -26, -44); ft5(60, 90, 100, 120, 120);
+    ft5(450, 800, 2830, 3800, 4950); ft5(0, -11, -22, -22, -50); ft5(70, 80, 100, 130, 135);
+    ft5(325, 700, 2700, 3800, 4950); ft5(0, -16, -35, -40, -60); ft5(50, 60, 170, 180, 200);
+    ft5(800, 1150, 2800, 3500, 4950); ft5(0, -4, -20, -36, -60); ft5(80, 90, 120, 130, 140);
+    ft5(400, 1600, 2700, 3300, 4950); ft5(0, -24, -30, -35, -60); ft5(60, 80, 120, 150, 200);
+    ft5(350, 1700, 2700, 3700, 4950); ft5(0, -20, -30, -36, -60); ft5(50, 100, 120, 150, 200);
+    ft5(450, 800, 2830, 3500, 4950); ft5(0, -9, -16, -28, -55); ft5(70, 80, 100, 130, 135);
+    ft5(325, 700, 2530, 3500, 4950); ft5(0, -12, -30, -40, -64); ft5(50, 60, 170, 180, 200);
+    ft5(650, 1080, 2650, 2900, 3250); ft5(0, -6, -7, -8, -22); ft5(80, 90, 120, 130, 140);
+    ft5(400, 1700, 2600, 3200, 3580); ft5(0, -14, -12, -14, -20); ft5(70, 80, 100, 120, 120);
+    ft5(290, 1870, 2800, 3250, 3540); ft5(0, -15, -18, -20, -30); ft5(40, 90, 100, 120, 120);
+    ft5(400, 800, 2600, 2800, 3000); ft5(0, -10, -12, -12, -26); ft5(40, 80, 100, 120, 120);
+    ft5(350, 600, 2700, 2900, 3300); ft5(0, -20, -17, -14, -26); ft5(40, 60, 100, 120, 120);
+    ft5(600, 1040, 2250, 2450, 2750); ft5(0, -7, -9, -9, -20); ft5(60, 70, 110, 120, 130);
+    ft5(400, 1620, 2400, 2800, 3100); ft5(0, -12, -9, -12, -18); ft5(40, 80, 100, 120, 120);
+    ft5(250, 1750, 2600, 3050, 3340); ft5(0, -30, -16, -22, -28); ft5(60, 90, 100, 120, 120);
+    ft5(400, 750, 2400, 2600, 2900); ft5(0, -11, -21, -20, -40); ft5(40, 80, 100, 120, 120);
+    ft5(350, 600, 2400, 2675, 2950); ft5(0, -20, -32, -28, -36); ft5(40, 80, 100, 120, 120);
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   tun_set(slider16, slider17);
   tk = 0; loop(128, K_dt[tk] = 440 * 2 ^ ((tk + tun_s(tk) - 69) / 12) / srate; tk += 1;);
   vowel = max(0, min(4, slider1));

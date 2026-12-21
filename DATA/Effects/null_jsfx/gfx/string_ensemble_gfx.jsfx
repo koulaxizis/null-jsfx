@@ -135,31 +135,7 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
   // NULL String Ensemble (../string_ensemble.jsfx) with its own interface: same audio code, plus @gfx.
-  gfx_ext_retina = 1;
-  MQ = 0;
-  KD = 2048; K_g = 2176; K_e = 2304; K_dt = 2432; K_ph = 2560;
-  K_ch = 2688; K_pp = 2816; CHB = 2944; CHP = 2960; RPM = 2976; RPL = 2992;
-  DB = 4096; DL = 16384;
-  freembuf(DB + DL);
-  tpi = 2 * $pi;
-  memset(KD, 0, 128 * 5);
-  memset(K_ch, 0, 128 * 2 + 32);
-  memset(RPM, 127, 32);
-  memset(DB, 0, DL);
-  k = 0;
-  loop(128, K_dt[k] = 440 * 2 ^ ((k + tun_s(k) - 69) / 12) / 2 / srate; k += 1;);
-  sus = 0; bend = 1; mod = 0;
-  cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
-  klo = 128; khi = -1;               // the range of keys sounding or held
-  t_s = 0;                           // samples since @init: the free-running oscillators' clock
-  dpos = 0;
-  ps = 0; pf = 0;
-  lp1 = lp2 = 0;
-  f1x1 = f1x2 = f1y1 = f1y2 = 0;
-  f2x1 = f2x2 = f2y1 = f2y2 = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
 
   // RBJ peaking filter coefficients into b0..a2 of the namespace
   function peak(f, gdb, q) instance(b0, b1, b2, a1, a2) local(A, w, al, cw, a0)
@@ -175,8 +151,6 @@ out_pin:Right
     a1 = -2 * cw / a0;
     a2 = (1 - al / A) / a0;
   );
-  pk1.peak(450, 4, 1.2);
-  pk2.peak(2800, 3, 1.5);
 
   // a PolyBLEP sawtooth at phase t (0..1) with increment dt
   function saw(t, dt) local(x, y)
@@ -200,6 +174,7 @@ out_pin:Right
     );
     K_g[n] = 1;
   );
+
   function note_off(n, ch)
   (
     !mpe || K_ch[n] == ch ? (
@@ -207,18 +182,21 @@ out_pin:Right
       !sus ? K_g[n] = 0;
     );
   );
+
   function sus_off() local(k)
   (
     sus = 0;
     k = 0;
     loop(128, KD[k] == 0 ? K_g[k] = 0; k += 1;);
   );
+
   function all_off()
   (
     memset(KD, 0, 128);
     memset(K_g, 0, 128);
     sus = 0;
   );
+
   // RPN 0 with MPE on: CC 101 and 100 choose the parameter, CC 6 sets the bend range in
   // semitones, CC 38 adds cents; on a member channel the members' range, on channel 1 the master's
   function rpn(ch, c, v)
@@ -233,6 +211,7 @@ out_pin:Right
       );
     );
   );
+
   function midi_ev(st, d1, d2) local(t)
   (
     t = st & 0xF0;
@@ -261,6 +240,41 @@ out_pin:Right
     p1 = p0 - 1; p1 < 0 ? p1 += DL;
     DB[p0] + (DB[p1] - DB[p0]) * fr;
   );
+
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    MQ = 0;
+    KD = 2048; K_g = 2176; K_e = 2304; K_dt = 2432; K_ph = 2560;
+    K_ch = 2688; K_pp = 2816; CHB = 2944; CHP = 2960; RPM = 2976; RPL = 2992;
+    DB = 4096; DL = 16384;
+    freembuf(DB + DL);
+    tpi = 2 * $pi;
+    memset(KD, 0, 128 * 5);
+    memset(K_ch, 0, 128 * 2 + 32);
+    memset(RPM, 127, 32);
+    memset(DB, 0, DL);
+    k = 0;
+    loop(128, K_dt[k] = 440 * 2 ^ ((k + tun_s(k) - 69) / 12) / 2 / srate; k += 1;);
+    sus = 0; bend = 1; mod = 0;
+    cur_ch = 0; mpe_was = 0; rp_r = -1; mst_r = 2;
+    klo = 128; khi = -1;               // the range of keys sounding or held
+    t_s = 0;                           // samples since @init: the free-running oscillators' clock
+    dpos = 0;
+    ps = 0; pf = 0;
+    lp1 = lp2 = 0;
+    f1x1 = f1x2 = f1y1 = f1y2 = 0;
+    f2x1 = f2x2 = f2y1 = f2y2 = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+
+    pk1.peak(450, 4, 1.2);
+    pk2.peak(2800, 3, 1.5);
+  );
+  null_init();
+  gfx_ext_retina = 1;
 
 
   // for the display: the white keys, and the magnitude of a biquad of the namespace at w
@@ -415,6 +429,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

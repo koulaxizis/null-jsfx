@@ -34,13 +34,6 @@ out_pin:Right
   // A new kick while one rings fades the old one out over 3 ms (two voices), so retriggers
   // do not click. The noise generator steps every sample, played or not.
   // Memory: 4000.. the MIDI of the block, 100.. the two voices (16 values each).
-  ext_tail_size = -1;
-  MQ = 4000;
-  VB = 100;                    // voice k at VB + k * 16: on, phase, pitch env, amp env,
-                               // click env, click filter, velocity gain, f0, fade, fade rate
-  memset(VB, 0, 32);
-  k_last = 1;                  // the voice that started last
-  seed = 12345;
 
   // tanh (EEL2 has none): (e^2x - 1) / (e^2x + 1), clamped
   function k_tanh(x) local(e)
@@ -70,7 +63,24 @@ out_pin:Right
     );
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    MQ = 4000;
+    VB = 100;                    // voice k at VB + k * 16: on, phase, pitch env, amp env,
+                                 // click env, click filter, velocity gain, f0, fade, fade rate
+    memset(VB, 0, 32);
+    k_last = 1;                  // the voice that started last
+    seed = 12345;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   pitch = slider1;
   follow = slider2 >= 0.5;
   sw = slider3 / 12;

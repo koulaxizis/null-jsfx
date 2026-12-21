@@ -112,6 +112,32 @@ def check_display_memory(text):
             if int(v) < end]
 
 
+def check_rate_change(text, path):
+    """Under ext_noinit = 1 REAPER does not run @init again when the sample rate changes; it runs
+    @slider, with the new srate (REAPER 7.86, measured 2026-12-20, Bible II.1). A plugin whose @init
+    uses srate keeps its setup in function null_init(), which starts with null_sr = srate, and the
+    first statement of @slider runs it again when srate moved. tests/srate_change_test checks the
+    sound. A GFX JSFX follows its plain file (its display code may read srate on its own)."""
+    def section(name):
+        m = re.search(r"^" + name + r"\b[^\n]*\n(.*?)(?=^@|\Z)", text, flags=re.M | re.S)
+        return strip_comments(m.group(1)) if m else ""
+    init = section("@init")
+    if path.name.endswith("_gfx.jsfx") and path.parent.name == "gfx":
+        plain = path.parent.parent / (path.name[:-len("_gfx.jsfx")] + ".jsfx")
+        if plain.exists() and "function null_init()" not in plain.read_text(encoding="utf-8"):
+            return []
+    if not re.search(r"\bext_noinit\s*=\s*1\b", init) or not re.search(r"\bsrate\b", init):
+        return []
+    errors = []
+    if not re.search(r"\bfunction\s+null_init\s*\(\s*\)\s*\(\s*null_sr\s*=\s*srate\s*;", init):
+        errors.append("ext_noinit = 1 and @init uses srate: the setup goes into function null_init(), "
+                      "starting with 'null_sr = srate;' (Bible II.1)")
+    if not re.match(r"\s*srate\s*!=\s*null_sr\s*\?\s*null_init\s*\(\s*\)\s*;", section("@slider")):
+        errors.append("ext_noinit = 1 and @init uses srate: @slider must start with "
+                      "'srate != null_sr ? null_init();' (REAPER runs @slider, not @init, at a new rate)")
+    return errors
+
+
 def check(path):
     errors = []
     text = path.read_text(encoding="utf-8")
@@ -215,6 +241,7 @@ def check(path):
             continue
         errors.append(f"'{name}' is read but never assigned (EEL2 treats it as 0)")
     errors += check_display_memory(text)
+    errors += check_rate_change(text, path)
     for name in sorted(called - functions - BUILTINS):
         if name in ("function", "local", "instance", "static", "global", "loop", "while"):
             continue

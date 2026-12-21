@@ -180,20 +180,6 @@ out_pin:Right
   );
   // END tuning
   ext_noinit = 1;
-  ext_tail_size = -1;
-  NV = 8;
-  MQ = 1000;
-  UD = 2100; UPL = 2110; UPR = 2120;
-  VI = 2200;
-  KEYS = 3000;
-  CHB = 3200; CHP = 3216; CHT = 3232; KCH = 3300;
-  RPM = 3248; RPL = 3264;
-  memset(RPM, 127, 32);
-  rp_was = 0; rp_r = -1;
-  VM = 2500;
-  WS = 30000; WB = 33000;
-  WT = 100000;
-  FXM = 700000;
 
   // ---- wavetables (made once; they do not depend on the sample rate) -----------------------
   // a frame's spectrum (natural bin order) in WS, then per octave level L the bins above
@@ -225,6 +211,7 @@ out_pin:Right
 
   // the time-domain tables: one cycle at phase t (0..1) for frame position k (0..1)
   function wt_tri(t) ( t < 0.25 ? 4 * t : t < 0.75 ? 2 - 4 * t : 4 * t - 4; );
+
   function wt_shape(tb, k, t) local(s, i, a, x, y, g, q)
   (
     tb == 0 ? (
@@ -305,8 +292,6 @@ out_pin:Right
       tb += 1;
     );
   );
-  !wt_ready ? ( wt_make(); wt_ready = 1; );
-  wt_ufile = -1;               // the user table is read again at the next @slider
 
   // ---- building blocks ----------------------------------------------------------------------
   function blep(t, dt)
@@ -314,6 +299,7 @@ out_pin:Right
     t < dt ? ( t /= dt; t + t - t * t - 1; ) :
     t > 1 - dt ? ( t = (t - 1) / dt; t * t + t + t + 1; ) : 0;
   );
+
   // the Analog waves at phase p with phase step dt: saw, square (PolyBLEP), triangle, sine
   function osc(w, p, dt) local(q)
   (
@@ -322,6 +308,7 @@ out_pin:Right
     w == 2 ? ( p < 0.5 ? 4 * p - 1 : 3 - 4 * p; ) :
     sin(2 * $pi * p);
   );
+
   // a table read at phase p from octave level lv: two frames around Position, each linear
   function wt_read(p, lv) local(x, i0, i1, fi, b, a, c)
   (
@@ -332,18 +319,21 @@ out_pin:Right
     c = b[i0] + (b[i1] - b[i0]) * fi;
     a + (c - a) * wt_f;
   );
+
   // the octave level for frequency f: the highest harmonic stays under 0.45 * srate
   function wt_level(f) local(r)
   (
     r = f * 512 / (0.45 * srate);
     r <= 1 ? 0 : min(7, ceil(log(r) * 1.4426950408889634));
   );
+
   // soft clip (as the Drum Machine's Drive)
   function sat(x) local(u)
   (
     u = max(-3, min(3, x));
     u * (27 + u * u) / (27 + 9 * u * u);
   );
+
   // one state-variable filter stage (TPT) on the states s[0], s[1]; out 0 LP, 1 BP (unity
   // peak), 2 HP
   function svf_tick(x, s, a1, a2, a3, k, mode) local(v1, v2, v3)
@@ -361,6 +351,7 @@ out_pin:Right
   // this.sus held by the pedal, this.pc / this.pt pitch now and target, this.m its memory:
   // [0..3] Osc 1 phases, [4..7] Osc 2 phases, [8] sub phase, [10..17] filter states
   function vinit(i) ( this.m = VM + i * 20; this.st = 0; this.ae = 0; this.fe = 0; this.fs = 0; this.gate = 0; this.sus = 0; this.note = -1; this.ord = 0; this.ch = 0; this.pp = 0; this.tt = 0; );
+
   function vinfo(i) ( VI[i * 4] = this.st; VI[i * 4 + 1] = this.note; VI[i * 4 + 2] = this.ord; VI[i * 4 + 3] = this.gate; );
 
   // start (or take over) a note: a silent voice starts from fresh phases, a sounding one keeps
@@ -384,6 +375,7 @@ out_pin:Right
     this.st = 1; this.fs = 1;
     ord_n += 1; this.ord = ord_n;
   );
+
   // a new pitch without a new attack (legato)
   function vmove(n, glide)
   (
@@ -392,8 +384,11 @@ out_pin:Right
     this.pt = n + oct + tun_s(n);
     !glide || !glide_on ? this.pc = this.pt;
   );
+
   function vrelease() ( this.st > 0 ? ( this.st = 4; this.fs = 4; ); this.gate = 0; this.sus = 0; );
+
   function voff(n) ( this.gate && this.note == n && (!mpe || this.ch == cur_ch) ? ( sus_on ? ( this.gate = 0; this.sus = 1; ) : this.vrelease(); ); );
+
   function vpedal() ( this.sus ? this.vrelease(); );
 
   function vproc() local(m, f1, f2, dt1, dt2, l1, l2, k, d, p, q, s, sl, sr, x, fc, g, a1, a2, a3, a1b, a2b, a3b, kk, e)
@@ -530,6 +525,7 @@ out_pin:Right
       mpe_r = rp_r;
     );
   );
+
   function midi_in(st, d1, d2) local(c)
   (
     c = st & 0xF0;
@@ -554,24 +550,6 @@ out_pin:Right
     c == 0xE0 ? bend = (d2 * 128 + d1 - 8192) / 8192;
   );
 
-  // ---- effects --------------------------------------------------------------------------------
-  CHN = 16384;
-  CHL = FXM; CHR = CHL + CHN;
-  DLN = ceil(3 * srate) + 2;
-  DLL = CHR + CHN; DLR = DLL + DLN;
-  RVN = ceil(0.07 * srate) + 2;
-  RVB = DLR + DLN;
-  RVS = 2400; RVP = 2410; RVG = 2420; RVL = 2430; RVT = 2440; RVY = 2450;
-  // the reverb's eight lines (ms)
-  RVL[0] = floor(31.3 * srate / 1000); RVL[1] = floor(37.9 * srate / 1000);
-  RVL[2] = floor(41.1 * srate / 1000); RVL[3] = floor(43.7 * srate / 1000);
-  RVL[4] = floor(47.9 * srate / 1000); RVL[5] = floor(53.3 * srate / 1000);
-  RVL[6] = floor(59.1 * srate / 1000); RVL[7] = floor(67.7 * srate / 1000);
-
-  // ---- the user wavetable (4.0): table 8, read from Wavetable File ---------------------------
-  UFT = 40000;                 // one frame's FFT (up to 2 x 2048)
-  UFB = RVB + 8 * RVN + 16;    // the file
-  UFMAX = min(1048576, 8388000 - UFB);
   function wt_user_load() local(h, ch, rt, n, nf, N, F, fr, j, i, x, i0, fi, hh, k)
   (
     wt_user = 0;
@@ -637,21 +615,65 @@ out_pin:Right
     memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); memset(RVP, 0, 8);
   );
 
-  // everything silent
-  v0.vinit(0); v1.vinit(1); v2.vinit(2); v3.vinit(3); v4.vinit(4); v5.vinit(5); v6.vinit(6); v7.vinit(7);
-  memset(KEYS, 0, 128);
-  memset(VM, 0, NV * 20);
-  fx_clear();
-  ch_on = dl_on = rv_on = 0;
-  ord_n = 0; key_n = 0;
-  last_p = -1;
-  sus_on = 0; mwheel = 0; bend = 0;
-  memset(CHB, 0, 48); memset(KCH, 0, 128);
-  cur_ch = 0; mpe_was = 0;
-  lfo_ph = 0; lfo_v = 0; lfo_s = 0; lfo_r = 0; lfo_x = 4321;
-  ch_ph = 0;
-  seed = 22222;
-  m_ofs = m_1 = m_2 = m_3 = 0;
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 8;
+    MQ = 1000;
+    UD = 2100; UPL = 2110; UPR = 2120;
+    VI = 2200;
+    KEYS = 3000;
+    CHB = 3200; CHP = 3216; CHT = 3232; KCH = 3300;
+    RPM = 3248; RPL = 3264;
+    memset(RPM, 127, 32);
+    rp_was = 0; rp_r = -1;
+    VM = 2500;
+    WS = 30000; WB = 33000;
+    WT = 100000;
+    FXM = 700000;
+
+    !wt_ready ? ( wt_make(); wt_ready = 1; );
+    wt_ufile = -1;               // the user table is read again at the next @slider
+
+    // ---- effects --------------------------------------------------------------------------------
+    CHN = 16384;
+    CHL = FXM; CHR = CHL + CHN;
+    DLN = ceil(3 * srate) + 2;
+    DLL = CHR + CHN; DLR = DLL + DLN;
+    RVN = ceil(0.07 * srate) + 2;
+    RVB = DLR + DLN;
+    RVS = 2400; RVP = 2410; RVG = 2420; RVL = 2430; RVT = 2440; RVY = 2450;
+    // the reverb's eight lines (ms)
+    RVL[0] = floor(31.3 * srate / 1000); RVL[1] = floor(37.9 * srate / 1000);
+    RVL[2] = floor(41.1 * srate / 1000); RVL[3] = floor(43.7 * srate / 1000);
+    RVL[4] = floor(47.9 * srate / 1000); RVL[5] = floor(53.3 * srate / 1000);
+    RVL[6] = floor(59.1 * srate / 1000); RVL[7] = floor(67.7 * srate / 1000);
+
+    // ---- the user wavetable (4.0): table 8, read from Wavetable File ---------------------------
+    UFT = 40000;                 // one frame's FFT (up to 2 x 2048)
+    UFB = RVB + 8 * RVN + 16;    // the file
+    UFMAX = min(1048576, 8388000 - UFB);
+
+    // everything silent
+    v0.vinit(0); v1.vinit(1); v2.vinit(2); v3.vinit(3); v4.vinit(4); v5.vinit(5); v6.vinit(6); v7.vinit(7);
+    memset(KEYS, 0, 128);
+    memset(VM, 0, NV * 20);
+    fx_clear();
+    ch_on = dl_on = rv_on = 0;
+    ord_n = 0; key_n = 0;
+    last_p = -1;
+    sus_on = 0; mwheel = 0; bend = 0;
+    memset(CHB, 0, 48); memset(KCH, 0, 128);
+    cur_ch = 0; mpe_was = 0;
+    lfo_ph = 0; lfo_v = 0; lfo_s = 0; lfo_r = 0; lfo_x = 4321;
+    ch_ph = 0;
+    seed = 22222;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  null_init();
 
   gfx_ext_retina = 1;
 
@@ -960,6 +982,9 @@ out_pin:Right
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block

@@ -19,12 +19,6 @@ out_pin:Right
   // Adds a copy of the signal delayed by one period of Frequency, which puts peaks at
   // Frequency and its harmonics. Feed-Backward recirculates the delay for a ringing,
   // pitched tone. The output is level-compensated so high Feedback does not blow up.
-  buf_size = ceil(srate / 20) + 4;
-  buf_l = 0;
-  buf_r = buf_l + buf_size;
-  memset(buf_l, 0, 2 * buf_size);
-  freembuf(buf_r + buf_size);
-  wpos = 0;
 
   function tap(buf) local(rp, i, fr, i2)
   (
@@ -37,7 +31,23 @@ out_pin:Right
     buf[i] + (buf[i2] - buf[i]) * fr;
   );
 
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    buf_size = ceil(srate / 20) + 4;
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    memset(buf_l, 0, 2 * buf_size);
+    freembuf(buf_r + buf_size);
+    wpos = 0;
+  );
+  null_init();
+
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   fb = slider2;
   mode = slider3;
   delay = max(1, min(buf_size - 2, srate / slider1));
