@@ -2954,7 +2954,6 @@ const guides = {
     shot: 'assets/img/gfx/spectral_edit.png',
     video: 'assets/video/spectral_edit.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/spectral-edit/'
   },
   'spectral-freeze': {
