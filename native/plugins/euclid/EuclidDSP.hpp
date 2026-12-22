@@ -40,14 +40,18 @@ public:
         fSwd = p.swing / 100.0 * 0.25;
     }
 
-    // @init
+    // @init. A note still sounding (Run Always: REAPER resets the plugin at Play, Record and
+    // render while it plays) ends at the first sample after the reset, as the JSFX sends its
+    // note-off at the transport start, so no note hangs (Bible B43)
     void reset() noexcept
     {
         fQn = fQi = 0;
         fLastS = -1000.0;
         fFb = 0.0;
-        fOffLeft = 0;
-        fOnNote = fOnChan = -1;
+        if (fOffLeft > 0)
+            fOffLeft = 1;
+        else
+            fOnNote = fOnChan = -1;
         fCurStep = -1;
         fWasRun = false;
     }

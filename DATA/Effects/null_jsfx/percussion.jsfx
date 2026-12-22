@@ -74,7 +74,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  ext_noinit = 1;              // a seek while playing keeps the sound; a transport start resets it (null_tr)
   // Hand percussion with eleven synthesized voices (no samples) and a groove player that
   // follows the host's tempo:
   //   - conga and tumba (low conga), bongo high and low: a membrane of three sine modes
@@ -1140,6 +1140,183 @@ out_pin:Right
     memset(RF, 0, 12);
     pc_preview = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
+    // every voice (its filters, envelopes, phases and coefficients) as after loading, all 0: a
+    // transport start runs this too (null_tr), so every Play and render starts as a fresh
+    // instance; @slider and the next hit set the coefficients again (Bible II.1)
+    bh.c1 = bh.c2 = bh.c3 = bh.cn = bh.cno = bh.cns = bh.cp = bh.e1 = bh.e2 = bh.e3 = bh.f0 = bh.la = 0;
+    bh.lao = bh.las = bh.lb = bh.lbo = bh.lbs = bh.m1 = bh.m2 = bh.m3 = bh.na = bh.nb = bh.ne = bh.o1 = 0;
+    bh.o2 = bh.o3 = bh.p1 = bh.p2 = bh.p3 = bh.pa = bh.pe = bh.q1 = bh.q2 = bh.q3 = bl.c1 = bl.c2 = 0;
+    bl.c3 = bl.cn = bl.cno = bl.cns = bl.cp = bl.e1 = bl.e2 = bl.e3 = bl.f0 = bl.la = bl.lao = bl.las = 0;
+    bl.lb = bl.lbo = bl.lbs = bl.m1 = bl.m2 = bl.m3 = bl.na = bl.nb = bl.ne = bl.o1 = bl.o2 = bl.o3 = 0;
+    bl.p1 = bl.p2 = bl.p3 = bl.pa = bl.pe = bl.q1 = bl.q2 = bl.q3 = bn.c1 = bn.c2 = bn.c3 = bn.cn = 0;
+    bn.cno = bn.cns = bn.cp = bn.e1 = bn.e2 = bn.e3 = bn.f0 = bn.la = bn.lao = bn.las = bn.lb = bn.lbo = 0;
+    bn.lbs = bn.m1 = bn.m2 = bn.m3 = bn.na = bn.nb = bn.ne = bn.o1 = bn.o2 = bn.o3 = bn.p1 = bn.p2 = 0;
+    bn.p3 = bn.pa = bn.pe = bn.q1 = bn.q2 = bn.q3 = ca_bp.a1 = ca_bp.a2 = ca_bp.a3 = ca_bp.bp = 0;
+    ca_bp.g = ca_bp.hp = ca_bp.k = ca_bp.lp = ca_bp.s1 = ca_bp.s2 = ca_ca = ca_cb = ca_ea = ca_eb = 0;
+    ca_hp.a1 = ca_hp.a2 = ca_hp.a3 = ca_hp.bp = ca_hp.g = ca_hp.hp = ca_hp.k = ca_hp.lp = ca_hp.s1 = 0;
+    ca_hp.s2 = cb_bp.a1 = cb_bp.a2 = cb_bp.a3 = cb_bp.bp = cb_bp.g = cb_bp.hp = cb_bp.k = cb_bp.lp = 0;
+    cb_bp.s1 = cb_bp.s2 = cb_c1 = cb_c2 = cb_d1 = cb_d2 = cb_e1 = cb_e2 = cb_p1 = cb_p2 = cg.c1 = 0;
+    cg.c2 = cg.c3 = cg.cn = cg.cno = cg.cns = cg.cp = cg.e1 = cg.e2 = cg.e3 = cg.f0 = cg.la = cg.lao = 0;
+    cg.las = cg.lb = cg.lbo = cg.lbs = cg.m1 = cg.m2 = cg.m3 = cg.na = cg.nb = cg.ne = cg.o1 = cg.o2 = 0;
+    cg.o3 = cg.p1 = cg.p2 = cg.p3 = cg.pa = cg.pe = cg.q1 = cg.q2 = cg.q3 = cl_c = cl_cc = cl_ck = 0;
+    cl_d = cl_env = cl_ph = db.c1 = db.c2 = db.c3 = db.cn = db.cno = db.cns = db.cp = db.e1 = db.e2 = 0;
+    db.e3 = db.f0 = db.la = db.lao = db.las = db.lb = db.lbo = db.lbs = db.m1 = db.m2 = db.m3 = db.na = 0;
+    db.nb = db.ne = db.o1 = db.o2 = db.o3 = db.p1 = db.p2 = db.p3 = db.pa = db.pe = db.q1 = db.q2 = 0;
+    db.q3 = df.c1 = df.c2 = df.c3 = df.cn = df.cno = df.cns = df.cp = df.e1 = df.e2 = df.e3 = df.f0 = 0;
+    df.la = df.lao = df.las = df.lb = df.lbo = df.lbs = df.m1 = df.m2 = df.m3 = df.na = df.nb = df.ne = 0;
+    df.o1 = df.o2 = df.o3 = df.p1 = df.p2 = df.p3 = df.pa = df.pe = df.q1 = df.q2 = df.q3 = df_bp.a1 = 0;
+    df_bp.a2 = df_bp.a3 = df_bp.bp = df_bp.g = df_bp.hp = df_bp.k = df_bp.lp = df_bp.s1 = df_bp.s2 = 0;
+    df_hp.a1 = df_hp.a2 = df_hp.a3 = df_hp.bp = df_hp.g = df_hp.hp = df_hp.k = df_hp.lp = df_hp.s1 = 0;
+    df_hp.s2 = df_jc = df_je = df_jm = df_jo = df_m.d1 = df_m.d2 = df_m.d3 = df_m.d4 = df_m.d5 = 0;
+    df_m.d6 = df_m.p1 = df_m.p2 = df_m.p3 = df_m.p4 = df_m.p5 = df_m.p6 = dv.c1 = dv.c2 = dv.c3 = 0;
+    dv.cn = dv.cno = dv.cns = dv.cp = dv.e1 = dv.e2 = dv.e3 = dv.f0 = dv.la = dv.lao = dv.las = dv.lb = 0;
+    dv.lbo = dv.lbs = dv.m1 = dv.m2 = dv.m3 = dv.na = dv.nb = dv.ne = dv.o1 = dv.o2 = dv.o3 = dv.p1 = 0;
+    dv.p2 = dv.p3 = dv.pa = dv.pe = dv.q1 = dv.q2 = dv.q3 = gu_bp.a1 = gu_bp.a2 = gu_bp.a3 = gu_bp.bp = 0;
+    gu_bp.g = gu_bp.hp = gu_bp.k = gu_bp.lp = gu_bp.s1 = gu_bp.s2 = gu_d = gu_len = gu_long = gu_ph = 0;
+    gu_short = gu_t = gu_tc = gu_tk = gu_vel = sh_bp.a1 = sh_bp.a2 = sh_bp.a3 = sh_bp.bp = sh_bp.g = 0;
+    sh_bp.hp = sh_bp.k = sh_bp.lp = sh_bp.s1 = sh_bp.s2 = sh_ca = sh_cb = sh_ea = sh_eb = sh_hp.a1 = 0;
+    sh_hp.a2 = sh_hp.a3 = sh_hp.bp = sh_hp.g = sh_hp.hp = sh_hp.k = sh_hp.lp = sh_hp.s1 = sh_hp.s2 = 0;
+    tb_bc = tb_bp.a1 = tb_bp.a2 = tb_bp.a3 = tb_bp.bp = tb_bp.g = tb_bp.hp = tb_bp.k = tb_bp.lp = 0;
+    tb_bp.s1 = tb_bp.s2 = tb_env = tb_hp.a1 = tb_hp.a2 = tb_hp.a3 = tb_hp.bp = tb_hp.g = tb_hp.hp = 0;
+    tb_hp.k = tb_hp.lp = tb_hp.s1 = tb_hp.s2 = tb_m.d1 = tb_m.d2 = tb_m.d3 = tb_m.d4 = tb_m.d5 = 0;
+    tb_m.d6 = tb_m.p1 = tb_m.p2 = tb_m.p3 = tb_m.p4 = tb_m.p5 = tb_m.p6 = tb_per = tb_t = tb_tc = 0;
+    tb_vel = tr_cc = tr_ck = tr_d1 = tr_d2 = tr_d3 = tr_d4 = tr_e1 = tr_e2 = tr_e3 = tr_e4 = tr_f = 0;
+    tr_g2 = tr_g3 = tr_g4 = tr_mc = tr_mute = tr_o1 = tr_o2 = tr_o3 = tr_o4 = tr_p1 = tr_p2 = tr_p3 = 0;
+    tr_p4 = tu.c1 = tu.c2 = tu.c3 = tu.cn = tu.cno = tu.cns = tu.cp = tu.e1 = tu.e2 = tu.e3 = tu.f0 = 0;
+    tu.la = tu.lao = tu.las = tu.lb = tu.lbo = tu.lbs = tu.m1 = tu.m2 = tu.m3 = tu.na = tu.nb = tu.ne = 0;
+    tu.o1 = tu.o2 = tu.o3 = tu.p1 = tu.p2 = tu.p3 = tu.pa = tu.pe = tu.q1 = tu.q2 = tu.q3 = 0;
+    memset(HIT, 0, 20);
+  );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    w_sel = floor(slider53 + 0.5);
+    g_sel = w_sel > 0 ? 8 + w_sel : floor(slider1 + 0.5);
+    keys = slider2 >= 0.5;
+    gk = w_sel > 0;   // the World Groove key G#1 answers only while World Groove is not Off
+    fk = slider62 >= 0.5;   // the folk drums' keys answer only while Folk Drum Keys is On
+    fe = slider63 < 0.5 ? 0 : 2 ^ floor(slider63 + 0.5);   // Fill Every: 0, 2, 4 or 8 cycles
+    vari = slider64 / 100;
+    !keys ? keys_off();
+    sw = slider3 / 100;
+    acc = slider4 / 100;
+    hum = slider5 / 100;
+    room = slider6 / 100;
+    rm_wet = 0.1 * room;
+    x = slider7 / 100;
+    rm_fb = 0.6 + 0.28 * x;
+    rm_d = 0.35;
+    rm_sc = 0.5 + 0.8 * x;
+    room_len(0, 17.3, rm_sc); room_len(1, 21.1, rm_sc); room_len(2, 24.7, rm_sc); room_len(3, 28.9, rm_sc);
+    room_len(4, 17.9, rm_sc); room_len(5, 21.8, rm_sc); room_len(6, 25.3, rm_sc); room_len(7, 29.6, rm_sc);
+    room_len(8, 5.1, 1); room_len(9, 1.7, 1); room_len(10, 5.6, 1); room_len(11, 1.9, 1);
+    vol = 10 ^ (slider8 / 20);
+
+    // membranes: pitch, then the open stroke's time constant at Decay 0 and its growth
+    pan_set(0, slider9, slider12);
+    cg.mem_set(245 * 2 ^ (slider10 / 12), slider11 / 100, 0.06, 0.45);
+    pan_set(1, slider13, slider16);
+    tu.mem_set(178 * 2 ^ (slider14 / 12), slider15 / 100, 0.08, 0.55);
+    pan_set(2, slider17, slider20);
+    bh.mem_set(470 * 2 ^ (slider18 / 12), slider19 / 100, 0.035, 0.25);
+    pan_set(3, slider21, slider24);
+    bl.mem_set(335 * 2 ^ (slider22 / 12), slider23 / 100, 0.045, 0.3);
+
+    // shaker: noise through a band-pass and a high-pass, soft attack
+    pan_set(4, slider25, slider28);
+    r = 2 ^ (slider26 / 12);
+    d = slider27 / 100;
+    sh_bp.svf_set(5200 * r, 0.9);
+    sh_hp.svf_set(2800 * r, 0.7);
+    sh_ca = dcy(0.025 + 0.12 * d);
+    sh_cb = dcy(0.008);
+
+    // tambourine: three bursts 8 ms apart, then the jingles ring
+    pan_set(5, slider29, slider32);
+    r = 2 ^ (slider30 / 12);
+    d = slider31 / 100;
+    tb_m.metal_set(7.3 * r);
+    tb_bp.svf_set(7600 * r, 1.2);
+    tb_hp.svf_set(4500 * r, 0.7);
+    tb_per = floor(0.008 * srate);
+    tb_bc = dcy(0.006);
+    tb_tc = dcy(0.05 + 0.3 * d);
+
+    // cowbell: two squares through a band-pass
+    pan_set(6, slider33, slider36);
+    r = 2 ^ (slider34 / 12);
+    d = slider35 / 100;
+    cb_d1 = 587 * r / srate; cb_d2 = 845 * r / srate;
+    cb_bp.svf_set(1000 * r, 2.2);
+    cb_c1 = dcy(0.01);
+    cb_c2 = dcy(0.05 + 0.35 * d);
+
+    // claves: one high mode and a click
+    pan_set(7, slider37, slider40);
+    r = 2 ^ (slider38 / 12);
+    d = slider39 / 100;
+    cl_d = 2450 * r / srate;
+    cl_c = dcy(0.025 + 0.12 * d);
+    cl_cc = dcy(0.0007);
+
+    // guiro: ticks 60 per second (times the tune) through a band-pass under the stroke
+    pan_set(8, slider41, slider44);
+    r = 2 ^ (slider42 / 12);
+    d = slider43 / 100;
+    gu_d = 60 * r / srate;
+    x = 0.5 + d;
+    x *= srate;
+    gu_short = floor(0.085 * x);
+    gu_long = floor(0.28 * x);
+    gu_bp.svf_set(2600 * r, 1.6);
+    gu_tc = dcy(0.0015);
+
+    // cabasa: brighter noise with a quick attack
+    pan_set(9, slider45, slider48);
+    r = 2 ^ (slider46 / 12);
+    d = slider47 / 100;
+    ca_bp.svf_set(8200 * r, 1.4);
+    ca_hp.svf_set(6000 * r, 0.7);
+    ca_ca = dcy(0.02 + 0.12 * d);
+    ca_cb = dcy(0.0015);
+
+    // triangle: four bar modes (those above 0.45 * srate left out), open or muted
+    pan_set(10, slider49, slider52);
+    r = 2 ^ (slider50 / 12);
+    d = slider51 / 100;
+    tr_f = 1180 * r;
+    tr_d1 = tr_f / srate;
+    tr_d2 = tr_f * 2.76; tr_d2 = tr_d2 / srate;
+    tr_d3 = tr_f * 5.4; tr_d3 = tr_d3 / srate;
+    tr_d4 = tr_f * 8.93; tr_d4 = tr_d4 / srate;
+    tr_g2 = tr_d2 < 0.45; tr_g3 = tr_d3 < 0.45; tr_g4 = tr_d4 < 0.45;
+    t = 0.25 + 1.6 * d * d;
+    tr_o1 = dcy(t); tr_o2 = dcy(t * 0.85); tr_o3 = dcy(t * 0.7); tr_o4 = dcy(t * 0.55);
+    tr_mc = dcy(0.025);
+    tr_cc = dcy(0.0008);
+
+    // the folk drums (4.5): davul, darbuka and bendir are membranes as above (Decay 50 %, fixed
+    // pans), the defi a small membrane with a ring of jingles (six squares and noise)
+    pan_set(11, slider54, 0);
+    dv.mem_set(72 * 2 ^ (slider55 / 12), 0.5, 0.14, 0.6);
+    pan_set(12, slider56, 10);
+    db.mem_set(150 * 2 ^ (slider57 / 12), 0.5, 0.07, 0.3);
+    pan_set(13, slider58, -10);
+    bn.mem_set(88 * 2 ^ (slider59 / 12), 0.5, 0.1, 0.4);
+    pan_set(14, slider60, 25);
+    r = 2 ^ (slider61 / 12);
+    df.mem_set(320 * r, 0.5, 0.03, 0.08);
+    df_m.metal_set(6.1 * r);
+    df_bp.svf_set(6800 * r, 1.2);
+    df_hp.svf_set(4200 * r, 0.7);
+    df_jo = dcy(0.12);
+    df_jm = dcy(0.025);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
   );
   null_init();
 
@@ -1147,129 +1324,16 @@ out_pin:Right
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  w_sel = floor(slider53 + 0.5);
-  g_sel = w_sel > 0 ? 8 + w_sel : floor(slider1 + 0.5);
-  keys = slider2 >= 0.5;
-  gk = w_sel > 0;   // the World Groove key G#1 answers only while World Groove is not Off
-  fk = slider62 >= 0.5;   // the folk drums' keys answer only while Folk Drum Keys is On
-  fe = slider63 < 0.5 ? 0 : 2 ^ floor(slider63 + 0.5);   // Fill Every: 0, 2, 4 or 8 cycles
-  vari = slider64 / 100;
-  !keys ? keys_off();
-  sw = slider3 / 100;
-  acc = slider4 / 100;
-  hum = slider5 / 100;
-  room = slider6 / 100;
-  rm_wet = 0.1 * room;
-  x = slider7 / 100;
-  rm_fb = 0.6 + 0.28 * x;
-  rm_d = 0.35;
-  rm_sc = 0.5 + 0.8 * x;
-  room_len(0, 17.3, rm_sc); room_len(1, 21.1, rm_sc); room_len(2, 24.7, rm_sc); room_len(3, 28.9, rm_sc);
-  room_len(4, 17.9, rm_sc); room_len(5, 21.8, rm_sc); room_len(6, 25.3, rm_sc); room_len(7, 29.6, rm_sc);
-  room_len(8, 5.1, 1); room_len(9, 1.7, 1); room_len(10, 5.6, 1); room_len(11, 1.9, 1);
-  vol = 10 ^ (slider8 / 20);
-
-  // membranes: pitch, then the open stroke's time constant at Decay 0 and its growth
-  pan_set(0, slider9, slider12);
-  cg.mem_set(245 * 2 ^ (slider10 / 12), slider11 / 100, 0.06, 0.45);
-  pan_set(1, slider13, slider16);
-  tu.mem_set(178 * 2 ^ (slider14 / 12), slider15 / 100, 0.08, 0.55);
-  pan_set(2, slider17, slider20);
-  bh.mem_set(470 * 2 ^ (slider18 / 12), slider19 / 100, 0.035, 0.25);
-  pan_set(3, slider21, slider24);
-  bl.mem_set(335 * 2 ^ (slider22 / 12), slider23 / 100, 0.045, 0.3);
-
-  // shaker: noise through a band-pass and a high-pass, soft attack
-  pan_set(4, slider25, slider28);
-  r = 2 ^ (slider26 / 12);
-  d = slider27 / 100;
-  sh_bp.svf_set(5200 * r, 0.9);
-  sh_hp.svf_set(2800 * r, 0.7);
-  sh_ca = dcy(0.025 + 0.12 * d);
-  sh_cb = dcy(0.008);
-
-  // tambourine: three bursts 8 ms apart, then the jingles ring
-  pan_set(5, slider29, slider32);
-  r = 2 ^ (slider30 / 12);
-  d = slider31 / 100;
-  tb_m.metal_set(7.3 * r);
-  tb_bp.svf_set(7600 * r, 1.2);
-  tb_hp.svf_set(4500 * r, 0.7);
-  tb_per = floor(0.008 * srate);
-  tb_bc = dcy(0.006);
-  tb_tc = dcy(0.05 + 0.3 * d);
-
-  // cowbell: two squares through a band-pass
-  pan_set(6, slider33, slider36);
-  r = 2 ^ (slider34 / 12);
-  d = slider35 / 100;
-  cb_d1 = 587 * r / srate; cb_d2 = 845 * r / srate;
-  cb_bp.svf_set(1000 * r, 2.2);
-  cb_c1 = dcy(0.01);
-  cb_c2 = dcy(0.05 + 0.35 * d);
-
-  // claves: one high mode and a click
-  pan_set(7, slider37, slider40);
-  r = 2 ^ (slider38 / 12);
-  d = slider39 / 100;
-  cl_d = 2450 * r / srate;
-  cl_c = dcy(0.025 + 0.12 * d);
-  cl_cc = dcy(0.0007);
-
-  // guiro: ticks 60 per second (times the tune) through a band-pass under the stroke
-  pan_set(8, slider41, slider44);
-  r = 2 ^ (slider42 / 12);
-  d = slider43 / 100;
-  gu_d = 60 * r / srate;
-  x = 0.5 + d;
-  x *= srate;
-  gu_short = floor(0.085 * x);
-  gu_long = floor(0.28 * x);
-  gu_bp.svf_set(2600 * r, 1.6);
-  gu_tc = dcy(0.0015);
-
-  // cabasa: brighter noise with a quick attack
-  pan_set(9, slider45, slider48);
-  r = 2 ^ (slider46 / 12);
-  d = slider47 / 100;
-  ca_bp.svf_set(8200 * r, 1.4);
-  ca_hp.svf_set(6000 * r, 0.7);
-  ca_ca = dcy(0.02 + 0.12 * d);
-  ca_cb = dcy(0.0015);
-
-  // triangle: four bar modes (those above 0.45 * srate left out), open or muted
-  pan_set(10, slider49, slider52);
-  r = 2 ^ (slider50 / 12);
-  d = slider51 / 100;
-  tr_f = 1180 * r;
-  tr_d1 = tr_f / srate;
-  tr_d2 = tr_f * 2.76; tr_d2 = tr_d2 / srate;
-  tr_d3 = tr_f * 5.4; tr_d3 = tr_d3 / srate;
-  tr_d4 = tr_f * 8.93; tr_d4 = tr_d4 / srate;
-  tr_g2 = tr_d2 < 0.45; tr_g3 = tr_d3 < 0.45; tr_g4 = tr_d4 < 0.45;
-  t = 0.25 + 1.6 * d * d;
-  tr_o1 = dcy(t); tr_o2 = dcy(t * 0.85); tr_o3 = dcy(t * 0.7); tr_o4 = dcy(t * 0.55);
-  tr_mc = dcy(0.025);
-  tr_cc = dcy(0.0008);
-
-  // the folk drums (4.5): davul, darbuka and bendir are membranes as above (Decay 50 %, fixed
-  // pans), the defi a small membrane with a ring of jingles (six squares and noise)
-  pan_set(11, slider54, 0);
-  dv.mem_set(72 * 2 ^ (slider55 / 12), 0.5, 0.14, 0.6);
-  pan_set(12, slider56, 10);
-  db.mem_set(150 * 2 ^ (slider57 / 12), 0.5, 0.07, 0.3);
-  pan_set(13, slider58, -10);
-  bn.mem_set(88 * 2 ^ (slider59 / 12), 0.5, 0.1, 0.4);
-  pan_set(14, slider60, 25);
-  r = 2 ^ (slider61 / 12);
-  df.mem_set(320 * r, 0.5, 0.03, 0.08);
-  df_m.metal_set(6.1 * r);
-  df_bp.svf_set(6800 * r, 1.2);
-  df_hp.svf_set(4200 * r, 0.7);
-  df_jo = dcy(0.12);
-  df_jm = dcy(0.025);
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
@@ -1321,6 +1385,49 @@ out_pin:Right
       );
     );
   );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = 8388576;
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
   tsm_run = tsm_on;
   tsm_pb = beat_position;
   tsm_pp = play_position;
@@ -1350,7 +1457,8 @@ out_pin:Right
   playing && !pl_was ? ( w_md = 0; w_c = -1000000; seed = 22222; vx = 54321; hx = 12345; );
   pl_was = playing;
   b_inc = tempo / (60 * srate);
-  b_0 = qn_pos;
+  // the cycle starts again at every change of time signature (B39, Π14; qn_org 0 without one)
+  b_0 = qn_pos - qn_org;
   si = 0;
 
   // a voice heard from the interface (GFX version)

@@ -400,6 +400,8 @@ private:
         double rp = rbW - d;
         if (rp < 0)
             rp += rbSize;
+        if (rp >= rbSize) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+            rp = 0.0;
         const int i = int(std::floor(rp));
         const double f = rp - i;
         int i2 = i + 1;
@@ -503,6 +505,8 @@ private:
             double rp = vbW - fSr * (0.0002 + vibD * (0.5 + 0.5 * std::sin(2 * kPi * lfoPh)));
             if (rp < 0)
                 rp += vbSize;
+            if (rp >= vbSize) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+                rp = 0.0;
             const int i = int(std::floor(rp));
             const double f = rp - i;
             int i2 = i + 1;

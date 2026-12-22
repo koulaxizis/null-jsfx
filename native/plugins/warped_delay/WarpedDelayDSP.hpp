@@ -111,6 +111,8 @@ private:
         double rp = double(fW) - delay;
         if (rp < 0.0)
             rp += double(fSize);
+        if (rp >= double(fSize)) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+            rp = 0.0;
         const double i = std::floor(rp), fr = rp - i;
         double i2 = i + 1.0;
         if (i2 >= double(fSize))

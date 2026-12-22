@@ -150,7 +150,7 @@ public:
         reset();
     }
 
-    // what @init resets (REAPER runs it again at every transport start)
+    // what null_init() resets (the JSFX's null_tr() runs it at every transport start, Bible II.1)
     void reset()
     {
         kOn = sOn = cOn = rOn = hOn = oOn = bOn = yOn = false;
@@ -165,6 +165,21 @@ public:
         fillMode = 0;
         fCyc = -1000000;
         fReqF = fReqE = false;
+        // every voice as constructed (filters, envelopes, phases, coefficients): REAPER resets the
+        // CLAP at every Play and render and the JSFX's null_init() clears them the same way; the next
+        // setParams and hit set the coefficients again (Bible II.1)
+        kF0 = kSw = kPc = kAc = kCc = kCl = kPh = kEnv = kPe = kCe = 0;
+        sF1 = sF2 = sPc = sBc = sNc = sBg = sNg = sPh1 = sPh2 = sPe = sBe = sNe = 0;
+        cPer = cBc = cTc = cTail = cT = cEnv = cVel = 0;
+        rD1 = rD2 = rD3 = rC = rM = rPh1 = rPh2 = rPh3 = rEnv = 0;
+        hMx = hC = hEnv = 0;
+        oMx = oC = oKc = oEnv = 0;
+        oChoke = false;
+        bD1 = bD2 = bC1 = bC2 = bP1 = bP2 = bE1 = bE2 = 0;
+        yMx = yC = yEnv = 0;
+        sHp = cBp = hBp = hHp = oBp = oHp = bBp = yBp = yHp = Svf();
+        hM = oM = yM = Metal();
+        lt = ht = Tom();
     }
 
     // @slider, from the 64 slider values in order
@@ -291,7 +306,7 @@ public:
     double* song() { return fSong; }
 
     // @block: the note-ons of the block (offsets within it, velocity 0..1), the transport
-    void beginBlock(const Note* notes, uint32_t count, bool playing, double tempo, double beatPos)
+    void beginBlock(const Note* notes, uint32_t count, bool playing, double tempo, double beatPos, double origin = 0)
     {
         fNumNotes = std::min<uint32_t>(count, kMaxNotes);
         std::copy(notes, notes + fNumNotes, fNotes);
@@ -321,7 +336,9 @@ public:
         }
         fPb = fGenOn && fPat > 0 ? fGen : fPat <= 1 ? fUser : fFactory[int(fPat) - 2];
         fInc = tempo / (60 * fSr);
-        fB0 = beatPos;
+        // the pattern starts again at every change of time signature (Π14); the song counts its bars
+        // from the start of the project
+        fB0 = fSongN > 0 ? beatPos : beatPos - origin;
         fFlamN = std::max(1.0, std::floor(0.018 * fSr));
         fRollN = std::max(1.0, std::floor(7.5 / tempo * fSr));
         fSi = 0;

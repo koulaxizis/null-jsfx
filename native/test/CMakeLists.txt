@@ -5,11 +5,14 @@
 # presets_<name> does the same with each factory preset (<name>.jsfx.rpl), gfx_<name> runs it
 # against DATA/Effects/null_jsfx/gfx/<name>_gfx.jsfx, state_<name> checks its state round trip
 # (state_test.cpp, needs no ysfx), reset_<name> that reset() clears it at once (reset_test.cpp, needs
-# no ysfx), vst3params_<name> its parameters set while the host calls no process()
+# no ysfx), instreset_<name> that an instrument plays after notes, a Stop and reset() like a fresh
+# instance (instrument_reset_test.cpp, 2026-12-22), midi_hang_test that Euclid and Beat Gen end a
+# note sounding at a reset (midi_hang_test.cpp, 2026-12-22), vst3params_<name> its parameters set while the host calls no process()
 # (vst3_param_test.cpp, needs no ysfx), vst3bend_<name> its pitch bend at full up and elsewhere
 # (vst3_param_test.cpp --pitchbend, 2026-12-21). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
-# (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
+# (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19), clapfloor_<name> and
+# clapceil_<name> (4/4 with the CLAP's fixed-point position cut down or up, 2026-12-22) and
 # vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). vst3take_spectral_edit
 # checks the VST3 as a REAPER take FX against itself at the take's time (2026-12-20). A plugin can pass
 # extra arguments (e.g. --tol 1e-4) in plugins/<name>/compare_args.txt.
@@ -35,12 +38,23 @@ if(APPLE)
 endif()
 
 # reset_test: reset_<name> calls clap_plugin::reset() between two blocks and checks that the plugin
-# clears itself at once, with no restart request (DPF patch clap-reset.patch)
+# clears itself at once, with no restart request (DPF patch clap-reset.patch); reset_set_<name> the
+# same with every parameter at 37% of its range (Riser kept its state through a reset, 2026-12-22)
 add_executable(reset_test reset_test.cpp)
 target_include_directories(reset_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
 target_link_libraries(reset_test PRIVATE ${CMAKE_DL_LIBS})
 if(APPLE)
   set_target_properties(reset_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+endif()
+
+# instrument_reset_test: instreset_<name> plays notes with a playing transport, stops, calls reset()
+# and checks that the instrument then plays like a fresh instance (REAPER resets the CLAP at every
+# Play and render, Bible B43); an effect is skipped
+add_executable(instrument_reset_test instrument_reset_test.cpp)
+target_include_directories(instrument_reset_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
+target_link_libraries(instrument_reset_test PRIVATE ${CMAKE_DL_LIBS})
+if(APPLE)
+  set_target_properties(instrument_reset_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 
 # vst3_param_test: vst3params_<name> sets every parameter through the VST3 edit controller while
@@ -108,6 +122,17 @@ if(NULL_RACK_MODULES)
   add_test(NAME rack_test COMMAND rack_test)
 endif()
 
+# midi_hang_test (2026-12-22, B43): Euclid's and Beat Gen's DSP reset while a note sounds (Run
+# Always, REAPER resets the plugin at Play) ends that note at once and leaves none open; needs no
+# plugin binary
+if("euclid" IN_LIST NULL_BUILT_PLUGINS OR "beat_gen" IN_LIST NULL_BUILT_PLUGINS)
+  add_executable(midi_hang_test midi_hang_test.cpp)
+  if(APPLE)
+    set_target_properties(midi_hang_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+  endif()
+  add_test(NAME midi_hang_test COMMAND midi_hang_test)
+endif()
+
 foreach(_p ${NULL_BUILT_PLUGINS})
   set(_args)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${_p}/compare_args.txt")
@@ -131,6 +156,10 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   if(TARGET null_jsfx_${_p}-clap)
     add_test(NAME state_${_p} COMMAND state_test "${_bin}")
     add_test(NAME reset_${_p} COMMAND reset_test "${_bin}")
+    # the same with every parameter at 37% of its range, so plugins silent at their defaults count too
+    add_test(NAME reset_set_${_p} COMMAND reset_test "${_bin}" --set)
+    add_test(NAME instreset_${_p} COMMAND instrument_reset_test "${_bin}")
+    set_tests_properties(instreset_${_p} PROPERTIES SKIP_RETURN_CODE 77)
     add_test(NAME params_${_p} COMMAND params_dump "${_bin}" "${CMAKE_BINARY_DIR}/params/${_p}.json")
     set_tests_properties(params_${_p} PROPERTIES FIXTURES_SETUP param_dumps)
   endif()
@@ -169,6 +198,11 @@ foreach(_p ${NULL_BUILT_PLUGINS})
         add_test(NAME tsig78_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 7/8)
         # a project whose signature changes three times (2026-12-19): the JSFX learns the changes
         add_test(NAME tsigmap_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig-map 2/4:1,3/8:1,5/16:1,3/4)
+        # 4/4 playing, the JSFX with the exact double beat position and the CLAP with song_pos_beats
+        # cut down or up to its fixed point (2026-12-22, REAPER stable round 1: steps and LFO peaks
+        # on grid points fell a sample or a 64-sample tick apart)
+        add_test(NAME clapfloor_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --clap-pos floor)
+        add_test(NAME clapceil_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --clap-pos ceil)
       endif()
       if(TARGET null_jsfx_${_p}-vst3)
         add_test(NAME vst3tsig_${_p} COMMAND vst3_param_test "${_vst3}" --tsig)
@@ -265,6 +299,41 @@ foreach(_p bass strum)
     add_test(NAME changes_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" --changes 1)
   endif()
 endforeach()
+
+# Π14 (B39, after 4.6): Percussion's World Groove (Zeibekiko), a Drum Machine pattern (Boom Bap) and
+# Bass's World Phrase start their cycle again at each change of time signature, learnt in the
+# block that starts after it (qn_org in the JSFX transport block, NullSectionOrigin natively):
+# the CLAP and the GFX JSFX against the JSFX over 3/4 -> 9/8 and 2/4 -> 5/8 -> 3/4
+if(TARGET null_jsfx_percussion-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_percussion.clap/Contents/MacOS/null_jsfx_percussion")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_percussion.clap")
+  endif()
+  add_test(NAME section_percussion COMMAND compare "${_jsfx_dir}/percussion.jsfx" "${_bin}" --sets "1,0,50,50,0,15,50,0,0,0,50,15,0,0,50,-15,0,0,50,35,0,0,50,25,0,0,50,-35,0,0,50,40,0,0,50,-20,0,0,50,10,0,0,50,-45,0,0,50,45,0,0,50,-30,3,0,0,0,0,0,0,0,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_percussion COMMAND compare "${_jsfx_dir}/percussion.jsfx" "${_bin}" --sets "1,0,50,50,0,15,50,0,0,0,50,15,0,0,50,-15,0,0,50,35,0,0,50,25,0,0,50,-35,0,0,50,40,0,0,50,-20,0,0,50,10,0,0,50,-45,0,0,50,45,0,0,50,-30,3,0,0,0,0,0,0,0,0,0,0,0" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_percussion COMMAND compare "${_jsfx_dir}/percussion.jsfx" "${_jsfx_dir}/gfx/percussion_gfx.jsfx" --tol 0 --sets "1,0,50,50,0,15,50,0,0,0,50,15,0,0,50,-15,0,0,50,35,0,0,50,25,0,0,50,-35,0,0,50,40,0,0,50,-20,0,0,50,10,0,0,50,-45,0,0,50,45,0,0,50,-30,3,0,0,0,0,0,0,0,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+if(TARGET null_jsfx_drum_machine-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap/Contents/MacOS/null_jsfx_drum_machine")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap")
+  endif()
+  add_test(NAME section_drum_machine COMMAND compare "${_jsfx_dir}/drum_machine.jsfx" "${_bin}" --sets "4,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_drum_machine COMMAND compare "${_jsfx_dir}/drum_machine.jsfx" "${_bin}" --sets "4,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_drum_machine COMMAND compare "${_jsfx_dir}/drum_machine.jsfx" "${_jsfx_dir}/gfx/drum_machine_gfx.jsfx" --tol 0 --sets "4,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+if(TARGET null_jsfx_bass-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_bass.clap/Contents/MacOS/null_jsfx_bass")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_bass.clap")
+  endif()
+  add_test(NAME section_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_bin}" --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_bin}" --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_jsfx_dir}/gfx/bass_gfx.jsfx" --tol 0 --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 3/4:1,9/8)
 
 # 4.3: Spectral Edit acts only while the transport plays, on the edits of its state (the JSFX's
 # @serialize, the CLAP's "edits"). compare_args.txt plays the transport, gives both the same two

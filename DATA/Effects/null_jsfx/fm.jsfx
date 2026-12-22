@@ -364,59 +364,77 @@ out_pin:Right
     vib_ph = 0; ch_ph = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    tun_set(slider40, slider41);
+    alg = floor(slider1 + 0.5);
+    fb_k = slider2 / 100 * 1.5;
+    bright = 2 ^ (slider31 / 100 * (slider31 < 0 ? 2 : 1));
+    // the routing: MM[i * 4 + j] = operator j+1 modulates operator i+1
+    memset(MM, 0, 16);
+    alg == 0 ? ( MM[11] = 1; MM[6] = 1; MM[1] = 1; ) :
+    alg == 1 ? ( MM[6] = 1; MM[7] = 1; MM[1] = 1; ) :
+    alg == 2 ? ( MM[6] = 1; MM[1] = 1; MM[3] = 1; ) :
+    alg == 3 ? ( MM[11] = 1; MM[2] = 1; MM[1] = 1; ) :
+    alg == 4 ? ( MM[1] = 1; MM[11] = 1; ) :
+    alg == 5 ? ( MM[3] = 1; MM[7] = 1; MM[11] = 1; ) :
+    alg == 6 ? ( MM[11] = 1; );
+    CR[0] = 1;
+    CR[1] = alg >= 5;
+    CR[2] = alg >= 4;
+    CR[3] = alg >= 7;
+    ncar = CR[0] + CR[1] + CR[2] + CR[3];
+    out_g = 0.25 / sqrt(ncar);
+    op_set(0, slider3, slider4, slider5, slider6, slider7, slider8, slider9);
+    op_set(1, slider10, slider11, slider12, slider13, slider14, slider15, slider16);
+    op_set(2, slider17, slider18, slider19, slider20, slider21, slider22, slider23);
+    op_set(3, slider24, slider25, slider26, slider27, slider28, slider29, slider30);
+    ch_mix = slider32 / 100;
+    rv_mix = slider33 / 100;
+    rv_size = slider34 / 100;
+    rv_t60 = 0.3 + 7.7 * rv_size * rv_size;
+    rv_dc = 1 - exp(-2 * $pi * (10000 - 6000 * rv_size) / srate);
+    k = 0;
+    loop(8, RVG[k] = 10 ^ (-3 * RVL[k] / (srate * rv_t60)); k += 1; );
+    oct = 12 * floor(slider35 + 0.5);
+    bend_r = slider36;
+    vol = 10 ^ (slider37 / 20);
+    mpe = slider38 >= 0.5;
+    // RPN 0: MPE turned on or off goes back to MPE Bend Range
+    mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
+    rp_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider39;
+    mpe_sm = 1 - exp(-1000 / (5 * srate));
+    // MPE turned on starts from neutral channels
+    mpe && !mpe_was ? memset(CHB, 0, 48);
+    mpe_was = mpe;
+    ch_mix > 0 && !ch_on ? memset(CHL, 0, 2 * CHN);
+    rv_mix > 0 && !rv_on ? ( memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); );
+    ch_on = ch_mix > 0; rv_on = rv_mix > 0;
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  tun_set(slider40, slider41);
-  alg = floor(slider1 + 0.5);
-  fb_k = slider2 / 100 * 1.5;
-  bright = 2 ^ (slider31 / 100 * (slider31 < 0 ? 2 : 1));
-  // the routing: MM[i * 4 + j] = operator j+1 modulates operator i+1
-  memset(MM, 0, 16);
-  alg == 0 ? ( MM[11] = 1; MM[6] = 1; MM[1] = 1; ) :
-  alg == 1 ? ( MM[6] = 1; MM[7] = 1; MM[1] = 1; ) :
-  alg == 2 ? ( MM[6] = 1; MM[1] = 1; MM[3] = 1; ) :
-  alg == 3 ? ( MM[11] = 1; MM[2] = 1; MM[1] = 1; ) :
-  alg == 4 ? ( MM[1] = 1; MM[11] = 1; ) :
-  alg == 5 ? ( MM[3] = 1; MM[7] = 1; MM[11] = 1; ) :
-  alg == 6 ? ( MM[11] = 1; );
-  CR[0] = 1;
-  CR[1] = alg >= 5;
-  CR[2] = alg >= 4;
-  CR[3] = alg >= 7;
-  ncar = CR[0] + CR[1] + CR[2] + CR[3];
-  out_g = 0.25 / sqrt(ncar);
-  op_set(0, slider3, slider4, slider5, slider6, slider7, slider8, slider9);
-  op_set(1, slider10, slider11, slider12, slider13, slider14, slider15, slider16);
-  op_set(2, slider17, slider18, slider19, slider20, slider21, slider22, slider23);
-  op_set(3, slider24, slider25, slider26, slider27, slider28, slider29, slider30);
-  ch_mix = slider32 / 100;
-  rv_mix = slider33 / 100;
-  rv_size = slider34 / 100;
-  rv_t60 = 0.3 + 7.7 * rv_size * rv_size;
-  rv_dc = 1 - exp(-2 * $pi * (10000 - 6000 * rv_size) / srate);
-  k = 0;
-  loop(8, RVG[k] = 10 ^ (-3 * RVL[k] / (srate * rv_t60)); k += 1; );
-  oct = 12 * floor(slider35 + 0.5);
-  bend_r = slider36;
-  vol = 10 ^ (slider37 / 20);
-  mpe = slider38 >= 0.5;
-  // RPN 0: MPE turned on or off goes back to MPE Bend Range
-  mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
-  rp_was = mpe;
-  mpe_r = rp_r >= 0 ? rp_r : slider39;
-  mpe_sm = 1 - exp(-1000 / (5 * srate));
-  // MPE turned on starts from neutral channels
-  mpe && !mpe_was ? memset(CHB, 0, 48);
-  mpe_was = mpe;
-  ch_mix > 0 && !ch_on ? memset(CHL, 0, 2 * CHN);
-  rv_mix > 0 && !rv_on ? ( memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); );
-  ch_on = ch_mix > 0; rv_on = rv_mix > 0;
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

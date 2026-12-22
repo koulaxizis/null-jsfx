@@ -183,7 +183,9 @@ public:
             const double wLen = 2.0 * fNSteps;
             if (fStepPos >= wLen)
                 fStepPos -= wLen;
-            const double pw = fStepPos - wLen * std::floor(fStepPos / wLen);
+            // a step within 1/1000 of a sample starts here (CLAP's fixed-point position, Bible II.2)
+            const double pt = fStepPos + 0.001 * stepInc;
+            const double pw = pt - wLen * std::floor(pt / wLen);
             const double pr = std::floor(pw / 2.0);
             const double pq = pw - 2.0 * pr;
             double k, seg;

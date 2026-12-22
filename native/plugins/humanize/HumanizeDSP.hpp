@@ -226,9 +226,11 @@ private:
         return fGrv == 3 ? fGs : fGrv == 4 ? -fPs : 0.0;
     }
 
+    // the moves round with 0.5001, not 0.5: a half-sample move from CLAP's fixed-point beat
+    // position still rounds up, as from the JSFX's double (Bible II.2)
     double offTime(uint32_t ofs, int s) const
     {
-        return std::fmax(fPos + ofs + std::fmax(0.0, std::floor(fLat + groove(ofs) + 0.5)), fOnT[s]);
+        return std::fmax(fPos + ofs + std::fmax(0.0, std::floor(fLat + groove(ofs) + 0.5001)), fOnT[s]);
     }
 
     void noteOff(uint32_t ofs, int ch, int n, int v)
@@ -246,7 +248,7 @@ private:
         if (fAct[s])
             noteOff(ofs, ch, n, 0);
         const double u = pmRand(), w = pmRand();
-        const double d = std::fmax(0.0, std::floor(fLat + (2.0 * u - 1.0) * fTs + groove(ofs) + 0.5));
+        const double d = std::fmax(0.0, std::floor(fLat + (2.0 * u - 1.0) * fTs + groove(ofs) + 0.5001));
         const double vo = std::fmax(1.0, std::fmin(127.0, std::floor(v * (1.0 + fVa * (2.0 * w - 1.0)) + 0.5)));
         fAct[s] = 1;
         fOnT[s] = fPos + ofs + d;

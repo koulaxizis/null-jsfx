@@ -111,7 +111,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 38407
+   "bytes": 38460
   },
   {
    "id": "driver",
@@ -251,7 +251,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 42019
+   "bytes": 45758
   },
   {
    "id": "riser",
@@ -265,7 +265,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 42377
+   "bytes": 42569
   },
   {
    "id": "smoother",
@@ -321,7 +321,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 39881
+   "bytes": 39934
   },
   {
    "id": "sweeper",
@@ -489,7 +489,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 69299
+   "bytes": 73167
   },
   {
    "id": "click_repair",
@@ -685,7 +685,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 91012
+   "bytes": 94877
   },
   {
    "id": "flanger",
@@ -699,7 +699,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 70091
+   "bytes": 74069
   },
   {
    "id": "gate",
@@ -937,7 +937,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 76910
+   "bytes": 80878
   },
   {
    "id": "pitch_shifter",
@@ -951,7 +951,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 4,
-   "bytes": 46777
+   "bytes": 46830
   },
   {
    "id": "reverb",
@@ -1049,7 +1049,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 65483
+   "bytes": 65536
   },
   {
    "id": "speaker_sim",
@@ -1077,7 +1077,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 25,
-   "bytes": 88236
+   "bytes": 92114
   },
   {
    "id": "stereo_width",
@@ -1119,7 +1119,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 13,
-   "bytes": 93071
+   "bytes": 93126
   },
   {
    "id": "tape_echo",
@@ -1133,7 +1133,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 78163
+   "bytes": 78218
   },
   {
    "id": "test_signal",
@@ -1189,7 +1189,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 61953
+   "bytes": 65762
   },
   {
    "id": "vibrato",
@@ -1203,7 +1203,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 3,
-   "bytes": 44618
+   "bytes": 44671
   },
   {
    "id": "volume_shaper",
@@ -1217,7 +1217,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 25,
-   "bytes": 100249
+   "bytes": 104164
   },
   {
    "id": "wah",
@@ -1231,7 +1231,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 68612
+   "bytes": 72463
   },
   {
    "id": "ambi_binaural",
@@ -1329,7 +1329,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 85465
+   "bytes": 85520
   },
   {
    "id": "bass_management",
@@ -1525,7 +1525,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 59338
+   "bytes": 63160
   },
   {
    "id": "harmonizer",
@@ -1539,7 +1539,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 115430
+   "bytes": 115485
   },
   {
    "id": "key_detect",
@@ -1679,7 +1679,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 7,
-   "bytes": 54231
+   "bytes": 54284
   },
   {
    "id": "pitch_correction",
@@ -1777,7 +1777,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 54822
+   "bytes": 54875
   },
   {
    "id": "shimmer_reverb",
@@ -1791,7 +1791,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 53150
+   "bytes": 53203
   },
   {
    "id": "slicer",
@@ -1805,7 +1805,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 10,
-   "bytes": 79722
+   "bytes": 83637
   },
   {
    "id": "spectral_blur",
@@ -1903,7 +1903,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 29,
-   "bytes": 118944
+   "bytes": 122876
   },
   {
    "id": "stereo_scope",
@@ -1973,7 +1973,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 30,
-   "bytes": 116197
+   "bytes": 120112
   },
   {
    "id": "transient_split",
@@ -2015,7 +2015,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 72646
+   "bytes": 72701
   },
   {
    "id": "vocoder",
@@ -2057,7 +2057,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 54297
+   "bytes": 54350
   },
   {
    "id": "assisted_comp",
@@ -2213,7 +2213,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 24,
-   "bytes": 135980
+   "bytes": 140362
   },
   {
    "id": "choir",
@@ -2227,7 +2227,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 123668
+   "bytes": 123938
   },
   {
    "id": "drum_kit",
@@ -2241,7 +2241,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 56,
-   "bytes": 154890
+   "bytes": 155327
   },
   {
    "id": "drum_machine",
@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 264999
+   "bytes": 271773
   },
   {
    "id": "fm",
@@ -2269,7 +2269,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 41,
-   "bytes": 276780
+   "bytes": 277064
   },
   {
    "id": "granular",
@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 84576
+   "bytes": 84932
   },
   {
    "id": "keys",
@@ -2297,7 +2297,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 16,
-   "bytes": 126006
+   "bytes": 126276
   },
   {
    "id": "kick",
@@ -2311,7 +2311,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 10,
-   "bytes": 69256
+   "bytes": 69535
   },
   {
    "id": "mallets",
@@ -2325,7 +2325,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 15,
-   "bytes": 112699
+   "bytes": 112969
   },
   {
    "id": "modal_piano",
@@ -2339,7 +2339,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 104874
+   "bytes": 105144
   },
   {
    "id": "music_box",
@@ -2353,7 +2353,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 13,
-   "bytes": 110634
+   "bytes": 110904
   },
   {
    "id": "organ",
@@ -2367,7 +2367,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 139174
+   "bytes": 139554
   },
   {
    "id": "percussion",
@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 64,
-   "bytes": 335439
+   "bytes": 345011
   },
   {
    "id": "pluck",
@@ -2395,7 +2395,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 150459
+   "bytes": 154768
   },
   {
    "id": "sample_keys",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 169678
+   "bytes": 170401
   },
   {
    "id": "sampler",
@@ -2423,7 +2423,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 136961
+   "bytes": 137394
   },
   {
    "id": "string_ensemble",
@@ -2437,7 +2437,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 13,
-   "bytes": 97013
+   "bytes": 97284
   },
   {
    "id": "synth",
@@ -2451,7 +2451,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 50,
-   "bytes": 286688
+   "bytes": 290908
   },
   {
    "id": "violin",
@@ -2465,7 +2465,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 113812
+   "bytes": 114082
   },
   {
    "id": "wind",
@@ -2479,7 +2479,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 22,
-   "bytes": 140177
+   "bytes": 140502
   }
  ],
  "midi": [
@@ -2495,7 +2495,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 24,
-   "bytes": 117083
+   "bytes": 121006
   },
   {
    "id": "beat_gen",
@@ -2509,7 +2509,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 43,
-   "bytes": 116737
+   "bytes": 120651
   },
   {
    "id": "chords",
@@ -2523,7 +2523,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 128615
+   "bytes": 132563
   },
   {
    "id": "drum_trigger",
@@ -2551,7 +2551,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 61385
+   "bytes": 65191
   },
   {
    "id": "humanize",
@@ -2565,7 +2565,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 5,
-   "bytes": 68242
+   "bytes": 72084
   },
   {
    "id": "midi_lfo",
@@ -2579,7 +2579,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 72462
+   "bytes": 76653
   },
   {
    "id": "midi_monitor",
@@ -2621,7 +2621,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 58466
+   "bytes": 58804
   },
   {
    "id": "pitch_to_midi",
@@ -2649,7 +2649,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 125709
+   "bytes": 129626
   },
   {
    "id": "scale",

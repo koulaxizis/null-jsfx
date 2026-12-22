@@ -118,6 +118,8 @@ public:
                 double rp = fWp - (fLen[i] + fMd * std::sin(fPh[i]));
                 if (rp < 0.0)
                     rp += fLmax;
+                if (rp >= fLmax) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+                    rp = 0.0;
                 const double i0 = std::floor(rp);
                 const double fr = rp - i0;
                 int j0 = int(i0), j1 = j0 + 1;

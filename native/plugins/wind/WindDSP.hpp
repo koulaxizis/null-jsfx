@@ -169,6 +169,8 @@ private:
         double p = w - d;
         if (p < 0.0)
             p += fDL;
+        if (p >= fDL) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+            p = 0.0;
         const double i = std::floor(p);
         const double f = p - i;
         int j = int(i) + 1;

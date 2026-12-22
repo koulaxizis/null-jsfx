@@ -79,10 +79,11 @@ struct Shapes {
         return evalShape(s[i < 0 ? 0 : (i >= kNumShapes ? kNumShapes - 1 : i)], p);
     }
 
-    static double evalShape(const Shape& b, double p) noexcept
+    // e: a point within e after p already counts as passed (0 but on the host's grid)
+    static double evalShape(const Shape& b, double p, double e = 0.0) noexcept
     {
         int k = 0;
-        while (k < b.n - 2 && p >= b.x[k + 1])
+        while (k < b.n - 2 && p >= b.x[k + 1] - e)
             ++k;
         const double x0 = b.x[k], y0 = b.y[k], x1 = b.x[k + 1], y1 = b.y[k + 1];
         const int c = b.c[k];
@@ -212,9 +213,11 @@ public:
                 if (pos >= 1.0)
                     pos -= 1.0;
                 double p = pos + fPhase;
-                if (p >= 1.0)
+                // a point or the cycle's end within 1/1000 of a sample counts as passed (CLAP's
+                // fixed-point position, Bible II.2)
+                if (p >= 1.0 - 0.001 * inc)
                     p -= 1.0;
-                target = 1.0 - fDepth * (1.0 - Shapes::evalShape(sh, p));
+                target = 1.0 - fDepth * (1.0 - Shapes::evalShape(sh, p, 0.001 * inc));
             }
             else
             {

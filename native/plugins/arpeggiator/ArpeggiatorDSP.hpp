@@ -267,7 +267,9 @@ private:
         return grid(k) >= b - 0.000001 ? k : k + 1.0;
     }
 
-    double offset(double k) const { return std::fmax(0.0, std::ceil((grid(k) - fB0) / fBps - 0.000001)); }
+    // ar_ofs: a step within 1/1000 of a sample after a boundary falls on it, so CLAP's fixed-point
+    // beat position (2^-31 of a quarter) puts it on the same sample as the JSFX's double
+    double offset(double k) const { return std::fmax(0.0, std::ceil((grid(k) - fB0) / fBps - 0.001)); }
 
     void build()
     {

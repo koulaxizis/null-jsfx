@@ -545,63 +545,81 @@ out_pin:Right
     dc_xl = dc_yl = dc_xr = dc_yr = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    tun_set(slider16, slider17);
+    pz = max(0, min(2, floor(slider13 + 0.5)));
+    m_sel = max(0, min(10, floor(slider1 + 0.5)));
+    model = pz > 0 ? 7 + pz : m_sel > 7 ? m_sel + 2 : m_sel;
+    mb = MT + model * 24;
+    m_t60 = mb[0]; m_kt = mb[1]; m_lpb = mb[2]; m_exb = mb[3]; m_tw = mb[4]; m_twt = mb[5];
+    tri_m = mb[15]; m_gain = mb[16];
+    m_co = mb[17]; m_det = mb[18]; m_spl = mb[19];
+    pp = slider2 / 100;
+    lpb_e = min(0.9, m_lpb * 2 ^ ((50 - slider3) / 30));
+    exb_e = m_exb * 2 ^ ((slider3 - 50) / 25);
+    dsc = slider4 / 100;
+    r_c = exp(-6.907755 / (slider5 * 0.001 * srate));
+    rf_c = exp(-6.907755 / (0.04 * srate));
+    bm = slider6 / 100;
+    wid = 0.006 * slider7;
+    vs = slider8 / 100;
+    st_mode = floor(slider9 + 0.5);
+    st_rate = floor(slider10 + 0.5);
+    spb = st_rate == 0 ? 1 : st_rate == 1 ? 2 : st_rate == 2 ? 4 : 3;
+    t = slider11 * 0.001;
+    spread_s = floor(t * srate + 0.5);
+    vol = 10 ^ (slider12 / 20);
+    mpe = slider14 >= 0.5;
+    // RPN 0: MPE turned on or off goes back to MPE Bend Range
+    mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
+    rp_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider15;
+    mpe_sm = 1 - exp(-1000 / (5 * srate));
+    // MPE turned on starts from neutral channels
+    mpe && !mpe_was ? memset(CHB, 0, 32);
+    mpe_was = mpe;
+    tw_k = 1 - 2 ^ (-m_tw / 1200);
+    twc = exp(-1 / (m_twt * srate));
+    a_inc = 1 / (0.0005 * srate);
+    s_inc = 1 / (0.002 * srate);
+    pkc = exp(-1 / (0.03 * srate));
+    t = tpi * 20;
+    dc_r = 1 - t / srate;
+    // the body: three band-passes per side, the right one detuned by Width
+    t = 1 + 0.0006 * slider7;
+    bp_set(mb[6], mb[7]); bl_k1 = bp_k * mb[8]; bl_a11 = bp_a1; bl_a21 = bp_a2; bl_a31 = bp_a3;
+    bp_set(mb[9], mb[10]); bl_k2 = bp_k * mb[11]; bl_a12 = bp_a1; bl_a22 = bp_a2; bl_a32 = bp_a3;
+    bp_set(mb[12], mb[13]); bl_k3 = bp_k * mb[14]; bl_a13 = bp_a1; bl_a23 = bp_a2; bl_a33 = bp_a3;
+    bp_set(mb[6] * t, mb[7]); br_k1 = bp_k * mb[8]; br_a11 = bp_a1; br_a21 = bp_a2; br_a31 = bp_a3;
+    bp_set(mb[9] * t, mb[10]); br_k2 = bp_k * mb[11]; br_a12 = bp_a1; br_a22 = bp_a2; br_a32 = bp_a3;
+    bp_set(mb[12] * t, mb[13]); br_k3 = bp_k * mb[14]; br_a13 = bp_a1; br_a23 = bp_a2; br_a33 = bp_a3;
+    b_dry = 1 - 0.5 * bm;
+    b_wet = 1.5 * bm;
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  tun_set(slider16, slider17);
-  pz = max(0, min(2, floor(slider13 + 0.5)));
-  m_sel = max(0, min(10, floor(slider1 + 0.5)));
-  model = pz > 0 ? 7 + pz : m_sel > 7 ? m_sel + 2 : m_sel;
-  mb = MT + model * 24;
-  m_t60 = mb[0]; m_kt = mb[1]; m_lpb = mb[2]; m_exb = mb[3]; m_tw = mb[4]; m_twt = mb[5];
-  tri_m = mb[15]; m_gain = mb[16];
-  m_co = mb[17]; m_det = mb[18]; m_spl = mb[19];
-  pp = slider2 / 100;
-  lpb_e = min(0.9, m_lpb * 2 ^ ((50 - slider3) / 30));
-  exb_e = m_exb * 2 ^ ((slider3 - 50) / 25);
-  dsc = slider4 / 100;
-  r_c = exp(-6.907755 / (slider5 * 0.001 * srate));
-  rf_c = exp(-6.907755 / (0.04 * srate));
-  bm = slider6 / 100;
-  wid = 0.006 * slider7;
-  vs = slider8 / 100;
-  st_mode = floor(slider9 + 0.5);
-  st_rate = floor(slider10 + 0.5);
-  spb = st_rate == 0 ? 1 : st_rate == 1 ? 2 : st_rate == 2 ? 4 : 3;
-  t = slider11 * 0.001;
-  spread_s = floor(t * srate + 0.5);
-  vol = 10 ^ (slider12 / 20);
-  mpe = slider14 >= 0.5;
-  // RPN 0: MPE turned on or off goes back to MPE Bend Range
-  mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
-  rp_was = mpe;
-  mpe_r = rp_r >= 0 ? rp_r : slider15;
-  mpe_sm = 1 - exp(-1000 / (5 * srate));
-  // MPE turned on starts from neutral channels
-  mpe && !mpe_was ? memset(CHB, 0, 32);
-  mpe_was = mpe;
-  tw_k = 1 - 2 ^ (-m_tw / 1200);
-  twc = exp(-1 / (m_twt * srate));
-  a_inc = 1 / (0.0005 * srate);
-  s_inc = 1 / (0.002 * srate);
-  pkc = exp(-1 / (0.03 * srate));
-  t = tpi * 20;
-  dc_r = 1 - t / srate;
-  // the body: three band-passes per side, the right one detuned by Width
-  t = 1 + 0.0006 * slider7;
-  bp_set(mb[6], mb[7]); bl_k1 = bp_k * mb[8]; bl_a11 = bp_a1; bl_a21 = bp_a2; bl_a31 = bp_a3;
-  bp_set(mb[9], mb[10]); bl_k2 = bp_k * mb[11]; bl_a12 = bp_a1; bl_a22 = bp_a2; bl_a32 = bp_a3;
-  bp_set(mb[12], mb[13]); bl_k3 = bp_k * mb[14]; bl_a13 = bp_a1; bl_a23 = bp_a2; bl_a33 = bp_a3;
-  bp_set(mb[6] * t, mb[7]); br_k1 = bp_k * mb[8]; br_a11 = bp_a1; br_a21 = bp_a2; br_a31 = bp_a3;
-  bp_set(mb[9] * t, mb[10]); br_k2 = bp_k * mb[11]; br_a12 = bp_a1; br_a22 = bp_a2; br_a32 = bp_a3;
-  bp_set(mb[12] * t, mb[13]); br_k3 = bp_k * mb[14]; br_a13 = bp_a1; br_a23 = bp_a2; br_a33 = bp_a3;
-  b_dry = 1 - 0.5 * bm;
-  b_wet = 1.5 * bm;
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
@@ -653,6 +671,49 @@ out_pin:Right
       );
     );
   );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = 8388576;
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
   tsm_run = tsm_on;
   tsm_pb = beat_position;
   tsm_pp = play_position;
@@ -727,6 +788,7 @@ out_pin:Right
       w = v_w[v];
       rp = w - d;
       rp < 0 ? rp += lb;
+      rp >= lb ? rp = 0; // a tiny negative read point rounds up to lb
       i = floor(rp); fr = rp - i;
       i2 = i + 1; i2 >= lb ? i2 = 0;
       x = sbuf[i] + (sbuf[i2] - sbuf[i]) * fr;
@@ -759,6 +821,7 @@ out_pin:Right
         w = v_w1[v];
         rp = w - d1;
         rp < 0 ? rp += lb;
+        rp >= lb ? rp = 0; // a tiny negative read point rounds up to lb
         i = floor(rp); fr = rp - i;
         i2 = i + 1; i2 >= lb ? i2 = 0;
         x = sbuf[i] + (sbuf[i2] - sbuf[i]) * fr;
