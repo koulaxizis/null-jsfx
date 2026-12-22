@@ -34,7 +34,7 @@ static const NullKnobsUI::Control kControls[] = {
 
 static const char* const kScaleNames[] = { "MAJOR", "MINOR", "HARMONIC MINOR", "MELODIC MINOR", "DORIAN", "PHRYGIAN",
                                            "LYDIAN", "MIXOLYDIAN", "LOCRIAN",
-                                           "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
+                                           "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
 
 class UIChords : public NullKeyboardUI
 {

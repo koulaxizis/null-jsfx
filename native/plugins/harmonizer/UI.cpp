@@ -117,7 +117,7 @@ protected:
         // notes (MIDI); Formant Preserve
         static const char* const kScaleNames[] = { "MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "HARMONIC MINOR",
                                                    "PENTATONIC MAJOR", "PENTATONIC MINOR",
-                                                   "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
+                                                   "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
         const int mode = int(std::lround(value(8)));
         char buf[64], a[16], b[16];
         if (mode == 1)

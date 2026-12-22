@@ -124,11 +124,11 @@ public:
         fKey = s[9];
         static constexpr int kMasks[] = { 2741, 1453, 1709, 1717, 2477, 661, 1193 };
         fMask = kMasks[std::max(0, std::min(6, int(std::lround(s[10]))))];
-        // Dromos (4.5), when not Off, stands in for Scale: nine Greek dromoi (tempered)
-        static constexpr int kDromoi[] = { 1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509 };
+        // Dromos (4.5), when not Off, stands in for Scale: eleven Greek dromoi (tempered)
+        static constexpr int kDromoi[] = { 1451, 1459, 2483, 1437, 1717, 1741, 2515, 1707, 2509, 2745, 2489 };
         const int dr = int(std::floor(s[18] + 0.5));
         if (dr >= 1)
-            fMask = kDromoi[std::min(9, dr) - 1];
+            fMask = kDromoi[std::min(11, dr) - 1];
         fFmt = s[11] >= 0.5;
         fAdv = fMode > 0 || fFmt;
         fFb1 = int(std::floor(fBase1 + 0.5));

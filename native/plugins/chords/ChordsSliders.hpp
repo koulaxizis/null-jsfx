@@ -24,7 +24,7 @@ static const char* const kOffOnOptions[] = { "Off", "On" };
 static const char* const kLenOptions[] = { "4 Chords", "8 Chords" };
 static const char* const kMoodOptions[] = { "Major", "Minor" };
 static const char* const kAdvOptions[] = { "Off", "Every 4 Beats", "Every 2 Beats", "Every Beat" };
-static const char* const kDromosOptions[] = { "Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent" };
+static const char* const kDromosOptions[] = { "Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent", "Houzam", "Segiah" };
 
 // slider1..slider17 of chords.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
@@ -44,7 +44,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Generate Length", "generate_length", 0.0f, 1.0f, 0.0f, "", 1.0f, kLenOptions },
     { "Generate Mood", "generate_mood", 0.0f, 1.0f, 0.0f, "", 1.0f, kMoodOptions },
     { "Auto Advance", "auto_advance", 0.0f, 3.0f, 0.0f, "", 1.0f, kAdvOptions },
-    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosOptions },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
@@ -61,7 +61,7 @@ static const char* const kOffOnShort[] = { "OFF", "ON" };
 static const char* const kLenShort[] = { "4 CHORDS", "8 CHORDS" };
 static const char* const kMoodShort[] = { "MAJOR", "MINOR" };
 static const char* const kAdvShort[] = { "OFF", "4 BEATS", "2 BEATS", "1 BEAT" };
-static const char* const kDromosShort[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT" };
+static const char* const kDromosShort[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
 
 static const DISTRHO::SliderInfo kUiSliders[] = {
     { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeShort },
@@ -79,7 +79,7 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     { "Generate Length", "generate_length", 0.0f, 1.0f, 0.0f, "", 1.0f, kLenShort },
     { "Generate Mood", "generate_mood", 0.0f, 1.0f, 0.0f, "", 1.0f, kMoodShort },
     { "Auto Advance", "auto_advance", 0.0f, 3.0f, 0.0f, "", 1.0f, kAdvShort },
-    { "Dromos", "dromos", 0.0f, 9.0f, 0.0f, "", 1.0f, kDromosShort },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosShort },
 };
 
 } // namespace nullchords
