@@ -147,14 +147,19 @@ public:
         fMbLast = -0.5;
     }
 
-    // @init
+    // @init. A note still sounding (Run Always: REAPER resets the plugin at Play, Record and render
+    // while it plays) ends at the first sample after the reset, as the JSFX sends its note-off at
+    // the transport start, so no note hangs (Bible B43)
     void reset() noexcept
     {
         fQn = fQi = 0;
         fLastS = -1000.0;
         fFb = 0.0;
         for (int l = 0; l < kLanes; ++l)
-            fOffLeft[l] = 0, fOnNote[l] = 0, fOnChan[l] = 0;
+            if (fOffLeft[l] > 0)
+                fOffLeft[l] = 1;
+            else
+                fOnNote[l] = 0, fOnChan[l] = 0;
         fCurS = -1.0;
         fWasRun = false;
         fMbLast = -0.5;
