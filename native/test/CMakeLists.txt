@@ -279,6 +279,41 @@ foreach(_p bass strum)
   endif()
 endforeach()
 
+# Π14 (B39, after 4.6): Percussion's World Groove (Zeibekiko), a Drum Machine pattern (Boom Bap) and
+# Bass's World Phrase start their cycle again at each change of time signature, learnt in the
+# block that starts after it (qn_org in the JSFX transport block, NullSectionOrigin natively):
+# the CLAP and the GFX JSFX against the JSFX over 3/4 -> 9/8 and 2/4 -> 5/8 -> 3/4
+if(TARGET null_jsfx_percussion-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_percussion.clap/Contents/MacOS/null_jsfx_percussion")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_percussion.clap")
+  endif()
+  add_test(NAME section_percussion COMMAND compare "${_jsfx_dir}/percussion.jsfx" "${_bin}" --sets "1,0,50,50,0,15,50,0,0,0,50,15,0,0,50,-15,0,0,50,35,0,0,50,25,0,0,50,-35,0,0,50,40,0,0,50,-20,0,0,50,10,0,0,50,-45,0,0,50,45,0,0,50,-30,3,0,0,0,0,0,0,0,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_percussion COMMAND compare "${_jsfx_dir}/percussion.jsfx" "${_bin}" --sets "1,0,50,50,0,15,50,0,0,0,50,15,0,0,50,-15,0,0,50,35,0,0,50,25,0,0,50,-35,0,0,50,40,0,0,50,-20,0,0,50,10,0,0,50,-45,0,0,50,45,0,0,50,-30,3,0,0,0,0,0,0,0,0,0,0,0" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_percussion COMMAND compare "${_jsfx_dir}/percussion.jsfx" "${_jsfx_dir}/gfx/percussion_gfx.jsfx" --tol 0 --sets "1,0,50,50,0,15,50,0,0,0,50,15,0,0,50,-15,0,0,50,35,0,0,50,25,0,0,50,-35,0,0,50,40,0,0,50,-20,0,0,50,10,0,0,50,-45,0,0,50,45,0,0,50,-30,3,0,0,0,0,0,0,0,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+if(TARGET null_jsfx_drum_machine-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap/Contents/MacOS/null_jsfx_drum_machine")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap")
+  endif()
+  add_test(NAME section_drum_machine COMMAND compare "${_jsfx_dir}/drum_machine.jsfx" "${_bin}" --sets "4,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_drum_machine COMMAND compare "${_jsfx_dir}/drum_machine.jsfx" "${_bin}" --sets "4,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_drum_machine COMMAND compare "${_jsfx_dir}/drum_machine.jsfx" "${_jsfx_dir}/gfx/drum_machine_gfx.jsfx" --tol 0 --sets "4,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0" --play 1 --tsig-map 3/4:1,9/8)
+if(TARGET null_jsfx_bass-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_bass.clap/Contents/MacOS/null_jsfx_bass")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_bass.clap")
+  endif()
+  add_test(NAME section_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_bin}" --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_bin}" --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_jsfx_dir}/gfx/bass_gfx.jsfx" --tol 0 --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 3/4:1,9/8)
+
 # 4.3: Spectral Edit acts only while the transport plays, on the edits of its state (the JSFX's
 # @serialize, the CLAP's "edits"). compare_args.txt plays the transport, gives both the same two
 # edits and adds settings that move the item (anchor sliders), solo an edit and turn Edits Off;
