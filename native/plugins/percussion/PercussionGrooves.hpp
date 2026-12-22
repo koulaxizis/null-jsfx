@@ -13,8 +13,8 @@ namespace nullperc {
 
 static constexpr int kTracks = 15;
 static constexpr int kMaxSteps = 32;
-static constexpr int kNumGrooves = 67;
-static constexpr int kNumWorld = 59;
+static constexpr int kNumGrooves = 71;
+static constexpr int kNumWorld = 63;
 
 // per groove the length in steps, the steps per beat (4 sixteenths, 3 triplets, 2 eighths) and
 // 15 tracks of step codes (0 off, 1 hit, 2 accent, 3 ghost, 4 mute, 5 slap, 6 long)
@@ -87,6 +87,10 @@ static const Groove kGrooves[] = {
     { "Jhaptaal", 10, 2, { nullptr, "X.xx...xx.", "xsxxsssxxs", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Teentaal", 16, 2, { nullptr, "XxxxXxxxX....xxx", "xxxxxxxxxssssxxx", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Gutgeori", 12, 3, { nullptr, "X.....x.....", "x..x.sx..s..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Zagorisios", 20, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x...s...s...", nullptr, nullptr, "x.g.g.g.x.g.g.g.g.g." } },
+    { "Beratis", 32, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.......s...x...s...x.......s...", nullptr, nullptr, "x...g...g...x...g...x...g...g..." } },
+    { "Leventikos", 24, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....s...s...x.....s...", nullptr, nullptr, "x.g.g.x.g.x.g.x.g.g.x.g." } },
+    { "Mandilatos", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x...s.", nullptr, nullptr, "x.g.x.g.x.g.g." } },
 };
 static_assert(sizeof(kGrooves) / sizeof(kGrooves[0]) == kNumGrooves, "grooves");
 
@@ -151,6 +155,10 @@ static const Groove kFills[] = {
     { "Jhaptaal", 10, 2, { nullptr, "X.xx.xxggX", "xsxxsss...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Teentaal", 16, 2, { nullptr, "XxxxXxxxXxxxggxX", "xxxxxxxxxsss....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Gutgeori", 12, 3, { nullptr, "X.....xxxggX", "x..x.sx.....", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Zagorisios", 20, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x.x.ggggsssX", nullptr, nullptr, "x.g.g.g.x.g.X......." } },
+    { "Beratis", 32, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.......s...x...s...x.x.ggggsssX", nullptr, nullptr, "x...g...g...x...g...x...X......." } },
+    { "Leventikos", 24, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....s...s...x.x.ggsssX", nullptr, nullptr, "x.g.g.x.g.x.g.x.g.X....." } },
+    { "Mandilatos", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x.ggsX", nullptr, nullptr, "x.g.x.g.X....." } },
 };
 static const Groove kEndings[] = {
     { "Chasapiko", 8, 4, { "..s.....", "X...X.X.", nullptr, nullptr, ".g.g....", "X.g.x...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
@@ -212,16 +220,20 @@ static const Groove kEndings[] = {
     { "Jhaptaal", 10, 2, { nullptr, "X.xx...X..", "xsxxsssx..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Teentaal", 16, 2, { nullptr, "XxxxXxxxX...X.X.", "xxxxxxxxxssss...", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
     { "Gutgeori", 12, 3, { nullptr, "X.....x..X..", "x..x.sx..s..", nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr } },
+    { "Zagorisios", 20, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...x...X...X...", nullptr, nullptr, "x.g.g.g.x.g.g......." } },
+    { "Beratis", 32, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.......s...x...s...X.......X...", nullptr, nullptr, "x...g...g...x...g...x..........." } },
+    { "Leventikos", 24, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X.....s...s...X.....X...", nullptr, nullptr, "x.g.g.x.g.x.g.x.g......." } },
+    { "Mandilatos", 14, 4, { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, "X...s...X...X.", nullptr, nullptr, "x.g.x.g.x....." } },
 };
 static_assert(sizeof(kFills) / sizeof(kFills[0]) == kNumWorld, "fills");
 static_assert(sizeof(kEndings) / sizeof(kEndings[0]) == kNumWorld, "endings");
 
 // World Groove's options (slider53) and the interface's short names
-static const char* const kWorldOptions[] = { "Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Kamilierikos", "Antikrystos", "Aptaliko", "Syrtos Chaniotikos", "Pentozali", "Maleviziotis", "Sousta", "Siganos", "Ikariotikos", "Pogonisios", "Fisouni", "Tik", "Serra", "Omal", "Zonaradikos", "Baintouska", "Karagouna", "Duyek", "Curcuna", "Aksak", "Sofyan", "Maqsum", "Baladi", "Saidi", "Malfuf", "Wahda", "Ayyub", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Guaguanco", "Maracatu", "Buleria", "Solea", "Polka", "Waltz", "Jig", "Reel", "Keherwa", "Dadra", "Rupak", "Jhaptaal", "Teentaal", "Gutgeori" };
-static const char* const kWorldShort[] = { "OFF", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "JIG", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL", "GUTGEORI" };
+static const char* const kWorldOptions[] = { "Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Kamilierikos", "Antikrystos", "Aptaliko", "Syrtos Chaniotikos", "Pentozali", "Maleviziotis", "Sousta", "Siganos", "Ikariotikos", "Pogonisios", "Fisouni", "Tik", "Serra", "Omal", "Zonaradikos", "Baintouska", "Karagouna", "Duyek", "Curcuna", "Aksak", "Sofyan", "Maqsum", "Baladi", "Saidi", "Malfuf", "Wahda", "Ayyub", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Guaguanco", "Maracatu", "Buleria", "Solea", "Polka", "Waltz", "Jig", "Reel", "Keherwa", "Dadra", "Rupak", "Jhaptaal", "Teentaal", "Gutgeori", "Zagorisios", "Beratis", "Leventikos", "Mandilatos" };
+static const char* const kWorldShort[] = { "OFF", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "JIG", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL", "GUTGEORI", "ZAGORISIOS", "BERATIS", "LEVENTIKOS", "MANDILATOS" };
 // every groove by number (0 none) and the meter of a World Groove one, for the display
-static const char* const kGrooveNames[] = { "OFF", "SALSA", "BOSSA", "SAMBA", "CUMBIA", "AFRO BELL", "AFROBEAT", "REGGAETON", "POP", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "JIG", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL", "GUTGEORI" };
-static const char* const kGrooveMeters[] = { "", "", "", "", "", "", "", "", "", "4/4", "2/4", "9/8", "4/4", "7/8", "4/4", "9/8", "3/4", "2/4", "9/8", "9/8", "9/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "4/4", "9/8", "5/8", "7/16", "9/8", "6/8", "2/4", "4/4", "8/8", "10/8", "9/8", "4/4", "4/4", "4/4", "4/4", "2/4", "4/4", "2/4", "7/8", "11/16", "7/8", "4/4", "4/4", "2/4", "4/4", "4/4", "2/4", "4/4", "4/4", "12", "12", "2/4", "3/4", "6/8", "4/4", "8", "6", "7", "10", "16", "12/8" };
+static const char* const kGrooveNames[] = { "OFF", "SALSA", "BOSSA", "SAMBA", "CUMBIA", "AFRO BELL", "AFROBEAT", "REGGAETON", "POP", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "JIG", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL", "GUTGEORI", "ZAGORISIOS", "BERATIS", "LEVENTIKOS", "MANDILATOS" };
+static const char* const kGrooveMeters[] = { "", "", "", "", "", "", "", "", "", "4/4", "2/4", "9/8", "4/4", "7/8", "4/4", "9/8", "3/4", "2/4", "9/8", "9/8", "9/4", "2/4", "2/4", "2/4", "2/4", "2/4", "2/4", "4/4", "9/8", "5/8", "7/16", "9/8", "6/8", "2/4", "4/4", "8/8", "10/8", "9/8", "4/4", "4/4", "4/4", "4/4", "2/4", "4/4", "2/4", "7/8", "11/16", "7/8", "4/4", "4/4", "2/4", "4/4", "4/4", "2/4", "4/4", "4/4", "12", "12", "2/4", "3/4", "6/8", "4/4", "8", "6", "7", "10", "16", "12/8", "5/4", "8/4", "12/8", "7/8" };
 
 // step codes from a track string: ". x X g m s l" (off, hit, accent, ghost, mute, slap, long)
 inline int stepCode(char c)

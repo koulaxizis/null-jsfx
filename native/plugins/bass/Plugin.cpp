@@ -63,6 +63,10 @@ protected:
             else
                 beatPos = double(tp.frame) / getSampleRate() * tempo / 60.0;
         }
+        // where the current meter section began (Π14), as the JSFX's qn_org
+        const double origin = fOrigin.update(tp.playing, double(tp.frame) / getSampleRate(), beatPos,
+                                             tp.bbt.valid ? double(tp.bbt.beatsPerBar) : 0.0,
+                                             tp.bbt.valid ? double(tp.bbt.beatType) : 0.0);
 
         uint32_t n = 0;
         for (uint32_t i = 0; i < midiCount && n < uint32_t(nullbass::kMaxEvents); ++i)
@@ -73,7 +77,7 @@ protected:
             fEvents[n++] = { ev.frame, double(ev.data[0]), ev.size > 1 ? double(ev.data[1]) : 0.0,
                              ev.size > 2 ? double(ev.data[2]) : 0.0 };
         }
-        fDsp.beginBlock(fEvents, n, tp.playing, tempo, beatPos, taps.request.exchange(0));
+        fDsp.beginBlock(fEvents, n, tp.playing, tempo, beatPos - origin, taps.request.exchange(0));
         fDsp.process(outputs[0], outputs[1], frames);
 
         // the display: the note playing, the keys held, the phrase and its step
@@ -118,6 +122,7 @@ private:
     }
 
     nullbass::Bass fDsp;
+    NullSectionOrigin fOrigin;
     nullbass::MidiEv fEvents[nullbass::kMaxEvents];
     double fLast[nullbass::kNumParams] = {};
 
