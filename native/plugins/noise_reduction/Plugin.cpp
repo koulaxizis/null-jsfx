@@ -114,6 +114,7 @@ private:
         fDsp.setParams(value(0) >= 0.5f, value(1) >= 0.5f, std::round(value(2)), thr, std::round(value(4)),
                        std::round(value(5)), std::round(value(6)), value(7) >= 0.5f, std::round(value(8)));
         fDsp.setGate(value(9) >= 0.5f);
+        fDsp.setAutoMode(value(nullnr::kAutoModeParam) >= 0.5f);
     }
 
     // the Noise File's profile at the current sample rate (fStateLock held)

@@ -8,5 +8,7 @@
   ["Listen Removed Noise", {"Auto": "On", "Listen": "Removed noise"}],
   ["Field Recording Wind", {"Auto": "On", "Reduction": 8, "Threshold": 4, "Smoothing": 70, "Attack": 20, "Release": 300}],
   ["Guitar Amp Hiss", {"Auto": "On", "Reduction": 10, "Threshold": 2, "Smoothing": 60, "Attack": 10, "Release": 250}],
-  ["Parallel Denoise", {"Auto": "On", "Reduction": 24, "Threshold": 4, "Smoothing": 50, "Mix": 60}]
+  ["Parallel Denoise", {"Auto": "On", "Reduction": 24, "Threshold": 4, "Smoothing": 50, "Mix": 60}],
+  ["Podcast Voice", {"Auto": "On", "Auto Mode": "Pauses", "Reduction": 18, "Threshold": 6, "Smoothing": 50, "Attack": 5, "Release": 60}],
+  ["Radio Interview", {"Auto": "On", "Auto Mode": "Pauses", "Reduction": 24, "Threshold": 6, "Smoothing": 60, "Attack": 5, "Release": 80}]
 ]

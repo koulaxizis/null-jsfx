@@ -16,6 +16,9 @@ START_NAMESPACE_DISTRHO
 // 4.2: the cells drawn here over a placeholder: the Noise File (steps through the files of
 // null_jsfx_noise, like Convolution's IR File) and Clear (Use Noise File Off)
 static constexpr uint32_t kFileCell = 9, kClearCell = 11;
+// After 4.6: AUTO is one selector for two parameters, Auto and Auto Mode: OFF, MINIMUM (Auto On,
+// Minimum) and PAUSES (Auto On, Pauses), drawn over the Auto selector as in noise_reduction_gfx.jsfx
+static constexpr uint32_t kAutoCell = 1;
 
 static const NullKnobsUI::Control kControls[] = {
     { 0, NullKnobsUI::kSelect, "LEARN", 0, -1, false },
@@ -78,6 +81,7 @@ protected:
 
         const nullnr::View* v = view();
         const bool autoOn = value(1) >= 0.5f;
+        const bool pauses = value(nullnr::kAutoModeParam) >= 0.5f;
         const bool learning = v && v->mode.load(std::memory_order_relaxed) == 1;
         const float learnt = v ? v->learnt.load(std::memory_order_relaxed) : 0.0f;
         const int src = v ? v->source.load(std::memory_order_relaxed) : 0;
@@ -87,7 +91,7 @@ protected:
         // from the noise file (first 60 s only of a longer file) or none
         char buf[64];
         if (autoOn)
-            std::snprintf(buf, sizeof(buf), "AUTO");
+            std::snprintf(buf, sizeof(buf), pauses ? "AUTO: NOISE FROM THE PAUSES" : "AUTO");
         else if (learning)
             std::snprintf(buf, sizeof(buf), "LEARNING %.1f S", double(learnt));
         else if (src == 1)
@@ -198,7 +202,57 @@ protected:
             else
                 label(cx, ry + 44.0f, ALIGN_CENTER, 8.0f, 0.5f, on ? theme::kText : theme::kMuted, "CLEAR", true);
         }
+        // AUTO: the box again, with the three states
+        {
+            float cx, ry;
+            cell(kAutoCell, cx, ry);
+            const float pw = cellW(kAutoCell) - 10.0f;
+            beginPath();
+            roundedRect(cx - pw * 0.5f + 0.5f, ry + 33.5f, pw - 1.0f, 21.0f, 4.0f);
+            fillColor(col(theme::kBackground));
+            fill();
+            strokeColor(col(fAutoHover ? theme::kTrackHover : theme::kBorder));
+            strokeWidth(1.0f);
+            stroke();
+            static const char* const kStates[] = { "OFF", "MINIMUM", "PAUSES" };
+            const char* opt = kStates[autoState()];
+            // a long option shrinks to fit between the arrows (as ng_select_ctl)
+            float fs = 8.0f;
+            fontFace("noto-bold");
+            fontSize(fs * kNotoLineToEm);
+            textLetterSpacing(0.5f);
+            DGL_NAMESPACE::Rectangle<float> tb;
+            const float tw = textBounds(0.0f, 0.0f, opt, nullptr, tb);
+            textLetterSpacing(0.0f);
+            fontFace("noto");
+            if (tw > pw - 24.0f)
+                fs *= (pw - 24.0f) / tw;
+            label(cx, ry + 44.0f, ALIGN_CENTER, fs, 0.5f, theme::kText, opt, true);
+            drawArrow(cx - pw * 0.5f + 7.0f, ry + 44.0f, -1.0f);
+            drawArrow(cx + pw * 0.5f - 7.0f, ry + 44.0f, 1.0f);
+        }
         drawPresetMenu();
+    }
+
+    // AUTO: 0 OFF, 1 MINIMUM, 2 PAUSES
+    int autoState() const { return value(1) < 0.5f ? 0 : value(nullnr::kAutoModeParam) < 0.5f ? 1 : 2; }
+
+    void setAutoState(int st)
+    {
+        if (st == autoState())
+            return;
+        histTouch();
+        editParameter(1, true);
+        presetSet(1, st > 0 ? 1.0f : 0.0f);
+        editParameter(1, false);
+        if (st > 0)
+        {
+            editParameter(nullnr::kAutoModeParam, true);
+            presetSet(nullnr::kAutoModeParam, float(st - 1));
+            editParameter(nullnr::kAutoModeParam, false);
+        }
+        histEnd();
+        repaint();
     }
 
     void stepFile(int dir)
@@ -259,6 +313,16 @@ protected:
             return true;
         const float s = uiScale();
         const float x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s;
+        if (ev.button == 1 && hit(kAutoCell, x, y))
+        {
+            if (ev.press)
+            {
+                float cx, ry;
+                cell(kAutoCell, cx, ry);
+                setAutoState((autoState() + (x < cx ? 2 : 1)) % 3);
+            }
+            return true;
+        }
         if (ev.button == 1 && ev.press && hit(kFileCell, x, y))
         {
             float cx, ry;
@@ -279,11 +343,12 @@ protected:
     {
         const float s = uiScale();
         const float x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s;
-        const bool hf = hit(kFileCell, x, y), hc = hit(kClearCell, x, y);
-        if (hf != fFileHover || hc != fClearHover)
+        const bool hf = hit(kFileCell, x, y), hc = hit(kClearCell, x, y), ha = hit(kAutoCell, x, y);
+        if (hf != fFileHover || hc != fClearHover || ha != fAutoHover)
         {
             fFileHover = hf;
             fClearHover = hc;
+            fAutoHover = ha;
             repaint();
         }
         return NullKnobsUI::onMotion(ev);
@@ -304,6 +369,13 @@ protected:
         }
         if (hit(kClearCell, x, y))
             return true;
+        if (hit(kAutoCell, x, y))
+        {
+            const float d = float(ev.delta.getY()) + float(ev.delta.getX());
+            if (d != 0.0f)
+                setAutoState(d > 0.0f ? std::min(2, autoState() + 1) : std::max(0, autoState() - 1));
+            return true;
+        }
         return NullKnobsUI::onScroll(ev);
     }
 
@@ -318,7 +390,7 @@ protected:
 
 private:
     std::string fFileName, fFilePath;
-    bool fFileHover = false, fClearHover = false;
+    bool fFileHover = false, fClearHover = false, fAutoHover = false;
 };
 
 UI* createUI()

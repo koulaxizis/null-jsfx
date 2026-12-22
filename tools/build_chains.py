@@ -1304,12 +1304,16 @@ def find_slider(path, key):
 
 def module_index(stem, index):
     """A JSFX slider index (from 0) as the Rack module's value index: a module has no value for a
-    file slider (Convolution's IR File), so the sliders after one move down."""
-    text = (PLUGINS / f"{stem}.jsfx").read_text(encoding="utf-8")
+    file slider (Convolution's IR File) nor for its switch "Use <file slider>" (Noise Reduction's
+    Use Noise File, Bible R13), so the sliders after one move down."""
+    path = PLUGINS / f"{stem}.jsfx"
+    text = path.read_text(encoding="utf-8")
     files = [int(m.group(1)) - 1 for m in re.finditer(r"^slider(\d+):/", text, re.M)]
-    if index in files:
-        sys.exit(f"build_chains: {stem}: slider {index + 1} is a file slider, not a Rack value")
-    return index - sum(1 for f in files if f < index)
+    names = [sl[0] for sl in parse_sliders(path)]
+    skip = files + [k for k, n in enumerate(names) if any(n == "Use " + names[f] for f in files)]
+    if index in skip:
+        sys.exit(f"build_chains: {stem}: slider {index + 1} is a file slider or its switch, not a Rack value")
+    return index - sum(1 for f in skip if f < index)
 
 
 def log_sliders(path):

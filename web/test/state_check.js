@@ -50,7 +50,7 @@ var CASES = {
   noise_reduction: {
     state: function () { return learnt("noise_reduction", { 1: 0, 2: 0, 3: 18, 11: 0 }); },
     // Learn Off in every setting, so the loaded profile is what both play with
-    args: ["--sets", "0,0,18,3,50,10,150,0,100,0,0;0,1,24,6,20,5,300,0,100,0,0;0,0,12,0,80,20,100,1,70,0,0"]
+    args: ["--sets", "0,0,18,3,50,10,150,0,100,0,0,0;0,1,24,6,20,5,300,0,100,0,0,0;0,0,12,0,80,20,100,1,70,0,0,0;0,1,18,6,50,5,60,0,100,0,0,1"]
   },
   room_tone: {
     state: function () { return learnt("room_tone", { 1: 0, 6: 1 }); },

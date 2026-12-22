@@ -5,6 +5,8 @@
  * Off here. The learnt profile is the module's data (saveData / loadData, the plugin's
  * "noiseprofile" string), saved in the Rack's "noiseprofiles" state; a loaded profile comes back
  * as the plugin's does with Use Noise File Off.
+ * After 4.6: Auto Mode (value 9, after Mix: the module leaves out Use Noise File, Bible R13).
+ * An older Rack state has no value there: 0, Minimum, the sound of 4.6.
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  */
@@ -27,7 +29,7 @@ public:
     NoiseReductionModule()
     {
         for (uint32_t i = 0; i < nullnr::kNumModuleSliders; ++i)
-            fV[i] = DISTRHO::sliderDecimal(nullnr::kSliders[i].def);
+            fV[i] = DISTRHO::sliderDecimal(nullnr::kModuleSliders[i].def);
         fDsp.setSnapshot(&fSnap);
     }
 
@@ -55,7 +57,7 @@ public:
     {
         if (index >= nullnr::kNumModuleSliders)
             return;
-        fV[index] = DISTRHO::jsfxValue(nullnr::kSliders[index], v);
+        fV[index] = DISTRHO::jsfxValue(nullnr::kModuleSliders[index], v);
         update();
     }
 
@@ -80,6 +82,7 @@ private:
         const double thr = -10.0 + std::round((double(fV[3]) + 10.0) / 0.5) * 0.5;
         fDsp.setParams(fV[0] >= 0.5f, fV[1] >= 0.5f, std::round(fV[2]), thr, std::round(fV[4]), std::round(fV[5]),
                        std::round(fV[6]), fV[7] >= 0.5f, std::round(fV[8]));
+        fDsp.setAutoMode(fV[9] >= 0.5f);
     }
 
     nullnr::NoiseReducer fDsp;
@@ -91,7 +94,7 @@ private:
 
 inline nulljsfx::Module* create() { return new NoiseReductionModule(); }
 
-static const nulljsfx::ModuleDesc kDesc = { "noise_reduction", "Noise Reduction", "Advanced", nullnr::kSliders,
+static const nulljsfx::ModuleDesc kDesc = { "noise_reduction", "Noise Reduction", "Advanced", nullnr::kModuleSliders,
                                             nullnr::kNumModuleSliders, create };
 
 } // namespace noise_reduction

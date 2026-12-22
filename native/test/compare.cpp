@@ -758,9 +758,10 @@ static bool renderModule(const std::string& id, double sr, const std::vector<dou
         std::fprintf(stderr, "no Rack module named %s\n", id.c_str());
         return false;
     }
-    // a module may stop short of the JSFX's last sliders: features the Rack does not have (Noise
-    // Reduction's Use Noise File, 4.2, which needs a file the Rack does not keep). They are left
-    // out here; without a file they do not change the sound.
+    // a module may stop short of the JSFX's last sliders: features the Rack does not have. The
+    // switch of a file slider ("Use <file slider>", Noise Reduction's Use Noise File, 4.2) is no
+    // module value (Bible R13): the caller leaves it out, so Noise Reduction's Auto Mode (after 4.6)
+    // is module value 9. Without a file it does not change the sound.
     if (desc->numSliders > values.size()) {
         std::fprintf(stderr, "module %s has %u sliders, the JSFX %zu (without file sliders)\n", id.c_str(), desc->numSliders, values.size());
         return false;
@@ -1054,6 +1055,19 @@ int main(int argc, char** argv)
             for (size_t k = 0; k < sl.size(); ++k)
                 if (!sl[k].path)
                     params.push_back(sets[i][k]);
+            // a Rack module: also without the switch of a file slider (Bible R13)
+            auto moduleValues = [&](const std::vector<double>& set) {
+                std::vector<double> p;
+                for (size_t k = 0; k < sl.size(); ++k) {
+                    bool fileSwitch = false;
+                    for (const Slider& f : sl)
+                        if (f.path && sl[k].name == "Use " + f.name)
+                            fileSwitch = true;
+                    if (!sl[k].path && !fileSwitch)
+                        p.push_back(set[k]);
+                }
+                return p;
+            };
             // --changes: the next setting from 1 s, the one after it from 2 s (JSFX: every slider,
             // the others: without the file sliders)
             Changes jsfxChanges, otherChanges;
@@ -1066,7 +1080,7 @@ int main(int argc, char** argv)
                         if (!sl[k].path)
                             p.push_back(set[k]);
                     jsfxChanges.push_back({ at, set });
-                    otherChanges.push_back({ at, p });
+                    otherChanges.push_back({ at, other.compare(0, 7, "module:") == 0 ? moduleValues(set) : p });
                 }
             // a Rack module has no sidechain bus: its JSFX hears the track on pins 3/4 as well
             const bool toModule = other.compare(0, 7, "module:") == 0;
@@ -1079,7 +1093,7 @@ int main(int argc, char** argv)
                 rendered = renderJsfx(other.c_str(), sr, sl, sets[i], in, sc, b, &mb, jsfxChanges);
 #ifdef NULL_MODULE_TEST
             else if (other.compare(0, 7, "module:") == 0)
-                rendered = renderModule(other.substr(7), sr, params, in, b, otherChanges);
+                rendered = renderModule(other.substr(7), sr, moduleValues(sets[i]), in, b, otherChanges);
 #endif
             else
                 rendered = renderClap(other.c_str(), sr, params, in, sc, b, first, &mb, otherChanges);
