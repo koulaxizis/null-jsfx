@@ -17,7 +17,8 @@ The block replaces the first statement of @block, between the lines
 in every plain and GFX JSFX that has it. A file still carrying the old single line
     qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
 (with its two comment lines) right after @block is converted. The list of change points lives in
-memory slots near the top of the plugin's memory (TOP - 128), which no plugin uses.
+memory slots near the top of the plugin's memory (TOP - 128, the section starts at TOP - 32),
+which no plugin uses.
 
 Usage: build_transport.py [--check]   (--check: exit 1 if a file is not up to date)
 """
@@ -85,6 +86,49 @@ BODY = """\
       );
     );
   );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = {obase};
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
   tsm_run = tsm_on;
   tsm_pb = beat_position;
   tsm_pp = play_position;
@@ -97,7 +141,7 @@ BODY = """\
 def block(text):
     m = MAXMEM.search(text)
     top = int(m.group(1)) if m else 8388608
-    return BEGIN + "\n" + BODY.format(base=top - 128) + END + "\n"
+    return BEGIN + "\n" + BODY.format(base=top - 128, obase=top - 32) + END + "\n"
 
 
 def update(text):

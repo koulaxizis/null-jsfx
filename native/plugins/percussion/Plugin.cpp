@@ -63,6 +63,10 @@ protected:
             else
                 beatPos = double(tp.frame) / getSampleRate() * tempo / 60.0;
         }
+        // where the current meter section began (Π14), as the JSFX's qn_org
+        const double origin = fOrigin.update(tp.playing, double(tp.frame) / getSampleRate(), beatPos,
+                                             tp.bbt.valid ? double(tp.bbt.beatsPerBar) : 0.0,
+                                             tp.bbt.valid ? double(tp.bbt.beatType) : 0.0);
         // REAPER runs the JSFX's @init again when the transport starts
         if (tp.playing && !fWasPlaying)
         {
@@ -79,7 +83,7 @@ protected:
             if (ev.size >= 1 && ev.size <= 3 && d[0] >= 0x80 && d[0] < 0xF0)
                 fEvents[n++] = { ev.frame, d[0], uint8_t(ev.size > 1 ? d[1] : 0), uint8_t(ev.size > 2 ? d[2] : 0) };
         }
-        fDsp.beginBlock(fEvents, n, tp.playing, tempo, beatPos);
+        fDsp.beginBlock(fEvents, n, tp.playing, tempo, beatPos - origin);
         if (const int req = taps.request.exchange(0))
             fDsp.trig(req - 1, 0, 1.0);
         fDsp.process(outputs, frames);
@@ -109,6 +113,7 @@ private:
     nullperc::Percussion fDsp;
     nullperc::MidiEv fEvents[nullperc::kMaxEvents];
     bool fWasPlaying = false;
+    NullSectionOrigin fOrigin;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginPercussion)
 };
