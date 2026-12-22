@@ -54,6 +54,9 @@ out_pin:Right
   (
     sync && (play_state & 1) ? (
       x = (qn_pos + (t - bpos) * tempo / (60 * srate)) / len;
+      // on a grid of 2^-20 of a cycle, so a host's beat position that is a hair off (CLAP's fixed
+      // point, 2^-31 of a quarter) gives the same phase and value at a peak or a cycle start
+      x = floor(x * 1048576 + 0.5) / 1048576;
       c = floor(x);
       ph = x - c;
       c != cyc ? ( cyc = c; lf_next(); );

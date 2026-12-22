@@ -9,7 +9,8 @@
 # (vst3_param_test.cpp, needs no ysfx), vst3bend_<name> its pitch bend at full up and elsewhere
 # (vst3_param_test.cpp --pitchbend, 2026-12-21). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
-# (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19) and
+# (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19), clapfloor_<name> and
+# clapceil_<name> (4/4 with the CLAP's fixed-point position cut down or up, 2026-12-22) and
 # vst3tsig_<name> (the VST3 in 9/8, 7/8, 6/8, 5/8 and 2/2 against itself in 4/4). vst3take_spectral_edit
 # checks the VST3 as a REAPER take FX against itself at the take's time (2026-12-20). A plugin can pass
 # extra arguments (e.g. --tol 1e-4) in plugins/<name>/compare_args.txt.
@@ -169,6 +170,11 @@ foreach(_p ${NULL_BUILT_PLUGINS})
         add_test(NAME tsig78_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig 7/8)
         # a project whose signature changes three times (2026-12-19): the JSFX learns the changes
         add_test(NAME tsigmap_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --tsig-map 2/4:1,3/8:1,5/16:1,3/4)
+        # 4/4 playing, the JSFX with the exact double beat position and the CLAP with song_pos_beats
+        # cut down or up to its fixed point (2026-12-22, REAPER stable round 1: steps and LFO peaks
+        # on grid points fell a sample or a 64-sample tick apart)
+        add_test(NAME clapfloor_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --clap-pos floor)
+        add_test(NAME clapceil_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_args} --play 1 --clap-pos ceil)
       endif()
       if(TARGET null_jsfx_${_p}-vst3)
         add_test(NAME vst3tsig_${_p} COMMAND vst3_param_test "${_vst3}" --tsig)

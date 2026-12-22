@@ -2495,7 +2495,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 24,
-   "bytes": 117083
+   "bytes": 117080
   },
   {
    "id": "beat_gen",
@@ -2579,7 +2579,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 72462
+   "bytes": 72530
   },
   {
    "id": "midi_monitor",

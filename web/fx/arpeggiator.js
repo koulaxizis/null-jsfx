@@ -199,7 +199,7 @@ f14_ar_step((V[37] + V[138]), V[42]);
 return 0;
 }
 function f13_ar_ofs(p0_k) {
-return R.max(0, Math.ceil((((f11_ar_g(p0_k) - V[130]) / V[120]) - 0.000001)));
+return R.max(0, Math.ceil((((f11_ar_g(p0_k) - V[130]) / V[120]) - 0.001)));
 }
 function f14_ar_step(p0_t, p1_k) {
 var t112, t113, t114, t115, t116, t117, t118, t135, t136, t137, t138, t139, t140, t141, t142, t143, t144;

@@ -289,6 +289,15 @@ static bool g_play = false;   // --play 1: effects get a playing transport too
 // leaves out the seconds timeline (song_pos_seconds), so the position comes from the beats.
 static bool g_steadyNone = false;
 static bool g_beatsOnly = false;
+// --clap-pos floor|ceil (2026-12-22): the CLAP's song_pos_beats and song_pos_seconds are cut to
+// their fixed point downwards or upwards (a host may cut either way) instead of to the
+// nearest, while the JSFX keeps the exact double, so a step on a grid point must still fall on
+// the same sample in both
+static int g_clapPos = 0; // -1 floor, 0 nearest, +1 ceil
+static int64_t clapFixed(double v)
+{
+    return g_clapPos < 0 ? int64_t(std::floor(v)) : g_clapPos > 0 ? int64_t(std::ceil(v)) : int64_t(std::llround(v));
+}
 static int g_tsigNum = 4, g_tsigDen = 4; // --tsig num/den: the transport's time signature
 static bool g_tsig = false;
 struct TsigSection { int num, den, bars; };
@@ -679,8 +688,8 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
             transport.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE
                             | (g_beatsOnly ? 0 : CLAP_TRANSPORT_HAS_SECONDS_TIMELINE)
                             | CLAP_TRANSPORT_HAS_TIME_SIGNATURE | CLAP_TRANSPORT_IS_PLAYING;
-            transport.song_pos_beats = clap_beattime(std::llround(pos / sr * 2.0 * double(CLAP_BEATTIME_FACTOR)));
-            transport.song_pos_seconds = clap_sectime(std::llround(pos / sr * double(CLAP_SECTIME_FACTOR)));
+            transport.song_pos_beats = clap_beattime(clapFixed(pos / sr * 2.0 * double(CLAP_BEATTIME_FACTOR)));
+            transport.song_pos_seconds = clap_sectime(clapFixed(pos / sr * double(CLAP_SECTIME_FACTOR)));
             transport.tempo = 120.0;
             transport.tsig_num = uint16_t(g_tsigNum);
             transport.tsig_denom = uint16_t(g_tsigDen);
@@ -883,6 +892,8 @@ int main(int argc, char** argv)
             g_play = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--steady"))
             g_steadyNone = std::atoi(argv[i + 1]) < 0;
+        else if (!std::strcmp(argv[i], "--clap-pos"))
+            g_clapPos = !std::strcmp(argv[i + 1], "floor") ? -1 : !std::strcmp(argv[i + 1], "ceil") ? 1 : 0;
         else if (!std::strcmp(argv[i], "--timeline"))
             g_beatsOnly = !std::strcmp(argv[i + 1], "beats");
         else if (!std::strcmp(argv[i], "--tsig")) {
