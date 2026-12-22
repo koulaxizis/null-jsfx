@@ -351,52 +351,83 @@ filename:63,null_jsfx_kits/user-16.txt
     );
   );
 
-  memset(VOX, 0, NV * 16);
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    // a new kit (or the first @slider after @init): read it, the voices stop
+    k = floor(slider1 + 0.5);
+    k = max(0, min(31, k));
+    k != last_kit ? (
+      kill_all();
+      load_kit(k);
+      last_kit = k;
+    );
+    slider7 != last_seed ? ( rs = max(1, floor(slider7)); last_seed = slider7; );
+    vol = 10 ^ (slider2 / 20);
+    vsens = slider3 / 100;
+    base_r = fsr / srate;
+    x = slider5;
+    x < 100 ? (
+      x /= 10;
+      x = 2 ^ x;
+      x *= 0.02 * srate;
+      dec_c = exp(-1 / x);
+    ) : dec_c = 1;
+    hum = slider6 / 100;
+    outs = slider8 >= 0.5;
+    kt = exp(-1 / (0.002 * srate));
+    pads();
+    // the voices that sound take the new tune
+    i = 0;
+    loop(NV,
+      vb = VOX + i * 16;
+      vb[V_ON] ? (
+        p = PAD + (max(36, min(51, vb[V_KEY])) - 36) * 4;
+        vb[V_RATE] = p[2];
+      );
+      i += 1;
+    );
+  );
+  // the setup (the voices, the round robin and the seed as at load; the kit stays loaded, last_kit
+  // is kept): run here, again from @slider when the sample rate changes and at a transport start
+  // (null_tr, Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    memset(VOX, 0, NV * 16);
+    memset(RRC, 0, ZMAX);
+    age = 0;
+    tl = tr = 0;
+    rs = 1;
+    last_seed = -1;
+    dk_preview = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
+
   last_kit = -1;
-  age = 0;
-  tl = tr = 0;
-  rs = 1;
-  last_seed = -1;
   kit_id = 0;
-  dk_preview = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
+  null_init();
 
 @slider
-  // a new kit (or the first @slider after @init): read it, the voices stop
-  k = floor(slider1 + 0.5);
-  k = max(0, min(31, k));
-  k != last_kit ? (
-    kill_all();
-    load_kit(k);
-    last_kit = k;
-  );
-  slider7 != last_seed ? ( rs = max(1, floor(slider7)); last_seed = slider7; );
-  vol = 10 ^ (slider2 / 20);
-  vsens = slider3 / 100;
-  base_r = fsr / srate;
-  x = slider5;
-  x < 100 ? (
-    x /= 10;
-    x = 2 ^ x;
-    x *= 0.02 * srate;
-    dec_c = exp(-1 / x);
-  ) : dec_c = 1;
-  hum = slider6 / 100;
-  outs = slider8 >= 0.5;
-  kt = exp(-1 / (0.002 * srate));
-  pads();
-  // the voices that sound take the new tune
-  i = 0;
-  loop(NV,
-    vb = VOX + i * 16;
-    vb[V_ON] ? (
-      p = PAD + (max(36, min(51, vb[V_KEY])) - 36) * 4;
-      vb[V_RATE] = p[2];
-    );
-    i += 1;
-  );
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

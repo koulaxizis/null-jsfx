@@ -82,7 +82,7 @@ out_pin:Perc Left
 out_pin:Perc Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  ext_noinit = 1;              // a seek while playing keeps the sound; a transport start resets it (null_tr)
   // The voice of each General MIDI drum note, shown in REAPER's piano roll (REAPER 7.83+:
   // set_midi_note_name(type 0 = note, note, channel -1 = all, name); an older REAPER and the
   // test tools skip this preprocessor block, Bible B17).
@@ -806,6 +806,30 @@ out_pin:Perc Right
     song_k = 0;
     dm_preview = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
+    // every voice (its filters, envelopes, phases and coefficients) as after loading, all 0: a
+    // transport start runs this too (null_tr), so every Play and render starts as a fresh
+    // instance; @slider and the next hit set the coefficients again (Bible II.1)
+    b_0 = b_bp.a1 = b_bp.a2 = b_bp.a3 = b_bp.bp = b_bp.g = b_bp.hp = b_bp.k = b_bp.lp = b_bp.s1 = 0;
+    b_bp.s2 = b_c1 = b_c2 = b_d1 = b_d2 = b_e1 = b_e2 = b_inc = b_p1 = b_p2 = c_bc = c_bp.a1 = c_bp.a2 = 0;
+    c_bp.a3 = c_bp.bp = c_bp.g = c_bp.hp = c_bp.k = c_bp.lp = c_bp.s1 = c_bp.s2 = c_env = c_per = c_t = 0;
+    c_tail = c_tc = c_vel = h_bp.a1 = h_bp.a2 = h_bp.a3 = h_bp.bp = h_bp.g = h_bp.hp = h_bp.k = 0;
+    h_bp.lp = h_bp.s1 = h_bp.s2 = h_c = h_env = h_hp.a1 = h_hp.a2 = h_hp.a3 = h_hp.bp = h_hp.g = 0;
+    h_hp.hp = h_hp.k = h_hp.lp = h_hp.s1 = h_hp.s2 = h_m.d1 = h_m.d2 = h_m.d3 = h_m.d4 = h_m.d5 = 0;
+    h_m.d6 = h_m.p1 = h_m.p2 = h_m.p3 = h_m.p4 = h_m.p5 = h_m.p6 = h_mx = ht.ac = ht.env = ht.f0 = 0;
+    ht.nc = ht.ne = ht.pc = ht.pe = ht.ph = ht.sw = k_ac = k_cc = k_ce = k_cl = k_env = k_f0 = k_pc = 0;
+    k_pe = k_ph = k_sw = lt.ac = lt.env = lt.f0 = lt.nc = lt.ne = lt.pc = lt.pe = lt.ph = lt.sw = 0;
+    o_bp.a1 = o_bp.a2 = o_bp.a3 = o_bp.bp = o_bp.g = o_bp.hp = o_bp.k = o_bp.lp = o_bp.s1 = o_bp.s2 = 0;
+    o_c = o_choke = o_env = o_hp.a1 = o_hp.a2 = o_hp.a3 = o_hp.bp = o_hp.g = o_hp.hp = o_hp.k = 0;
+    o_hp.lp = o_hp.s1 = o_hp.s2 = o_kc = o_m.d1 = o_m.d2 = o_m.d3 = o_m.d4 = o_m.d5 = o_m.d6 = o_m.p1 = 0;
+    o_m.p2 = o_m.p3 = o_m.p4 = o_m.p5 = o_m.p6 = o_mx = r_c = r_d1 = r_d2 = r_d3 = r_env = r_m = r_ph1 = 0;
+    r_ph2 = r_ph3 = s_bc = s_be = s_bg = s_f1 = s_f2 = s_hp.a1 = s_hp.a2 = s_hp.a3 = s_hp.bp = s_hp.g = 0;
+    s_hp.hp = s_hp.k = s_hp.lp = s_hp.s1 = s_hp.s2 = s_nc = s_ne = s_ng = s_pc = s_pe = s_ph1 = s_ph2 = 0;
+    y_bp.a1 = y_bp.a2 = y_bp.a3 = y_bp.bp = y_bp.g = y_bp.hp = y_bp.k = y_bp.lp = y_bp.s1 = y_bp.s2 = 0;
+    y_c = y_env = y_hp.a1 = y_hp.a2 = y_hp.a3 = y_hp.bp = y_hp.g = y_hp.hp = y_hp.k = y_hp.lp = 0;
+    y_hp.s1 = y_hp.s2 = y_m.d1 = y_m.d2 = y_m.d3 = y_m.d4 = y_m.d5 = y_m.d6 = y_m.p1 = y_m.p2 = y_m.p3 = 0;
+    y_m.p4 = y_m.p5 = y_m.p6 = y_mx = 0;
+    memset(HIT, 0, 10);
+    memset(GO, 0, 8);
   );
   null_init();
 
@@ -917,6 +941,12 @@ out_pin:Perc Right
     y_hp.svf_set(4000 * r, 0.7);
     y_c = dcy(0.25 + 0.2 * d + 2.2 * d * d);
     y_mx = 0.15 + 0.6 * o;
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
   );
 
   // ---- interface (GFX only) ----
@@ -1228,6 +1258,13 @@ out_pin:Perc Right
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the

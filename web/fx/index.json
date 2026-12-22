@@ -2213,7 +2213,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 24,
-   "bytes": 139940
+   "bytes": 140362
   },
   {
    "id": "choir",
@@ -2227,7 +2227,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 123668
+   "bytes": 123938
   },
   {
    "id": "drum_kit",
@@ -2241,7 +2241,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 56,
-   "bytes": 154890
+   "bytes": 155327
   },
   {
    "id": "drum_machine",
@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 268963
+   "bytes": 271773
   },
   {
    "id": "fm",
@@ -2269,7 +2269,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 41,
-   "bytes": 276780
+   "bytes": 277064
   },
   {
    "id": "granular",
@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 84646
+   "bytes": 84932
   },
   {
    "id": "keys",
@@ -2297,7 +2297,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 16,
-   "bytes": 126006
+   "bytes": 126276
   },
   {
    "id": "kick",
@@ -2311,7 +2311,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 10,
-   "bytes": 69256
+   "bytes": 69535
   },
   {
    "id": "mallets",
@@ -2325,7 +2325,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 15,
-   "bytes": 112699
+   "bytes": 112969
   },
   {
    "id": "modal_piano",
@@ -2339,7 +2339,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 104874
+   "bytes": 105144
   },
   {
    "id": "music_box",
@@ -2353,7 +2353,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 13,
-   "bytes": 110634
+   "bytes": 110904
   },
   {
    "id": "organ",
@@ -2367,7 +2367,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 139174
+   "bytes": 139444
   },
   {
    "id": "percussion",
@@ -2381,7 +2381,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 64,
-   "bytes": 339355
+   "bytes": 345011
   },
   {
    "id": "pluck",
@@ -2395,7 +2395,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 154387
+   "bytes": 154658
   },
   {
    "id": "sample_keys",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 169678
+   "bytes": 170401
   },
   {
    "id": "sampler",
@@ -2423,7 +2423,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 136961
+   "bytes": 137394
   },
   {
    "id": "string_ensemble",
@@ -2437,7 +2437,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 13,
-   "bytes": 97013
+   "bytes": 97284
   },
   {
    "id": "synth",
@@ -2451,7 +2451,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 50,
-   "bytes": 290616
+   "bytes": 290891
   },
   {
    "id": "violin",
@@ -2465,7 +2465,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 23,
-   "bytes": 113812
+   "bytes": 114082
   },
   {
    "id": "wind",
@@ -2479,7 +2479,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 22,
-   "bytes": 140177
+   "bytes": 140447
   }
  ],
  "midi": [
@@ -2579,7 +2579,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 76367
+   "bytes": 76653
   },
   {
    "id": "midi_monitor",
@@ -2621,7 +2621,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 58466
+   "bytes": 58804
   },
   {
    "id": "pitch_to_midi",
