@@ -26,6 +26,7 @@ out_pin:Right
   (
     rp = wpos - delay;
     rp < 0 ? rp += buf_size;
+    rp >= buf_size ? rp = 0; // a tiny negative read point rounds up to buf_size
     i = floor(rp);
     fr = rp - i;
     i2 = i + 1;

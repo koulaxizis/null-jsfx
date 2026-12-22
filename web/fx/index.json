@@ -111,7 +111,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 38407
+   "bytes": 38460
   },
   {
    "id": "driver",
@@ -321,7 +321,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 1,
-   "bytes": 39881
+   "bytes": 39934
   },
   {
    "id": "sweeper",
@@ -951,7 +951,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 4,
-   "bytes": 46777
+   "bytes": 46830
   },
   {
    "id": "reverb",
@@ -1049,7 +1049,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 65483
+   "bytes": 65536
   },
   {
    "id": "speaker_sim",
@@ -1119,7 +1119,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 13,
-   "bytes": 93071
+   "bytes": 93126
   },
   {
    "id": "tape_echo",
@@ -1133,7 +1133,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 78163
+   "bytes": 78218
   },
   {
    "id": "test_signal",
@@ -1203,7 +1203,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 3,
-   "bytes": 44618
+   "bytes": 44671
   },
   {
    "id": "volume_shaper",
@@ -1329,7 +1329,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 85465
+   "bytes": 85520
   },
   {
    "id": "bass_management",
@@ -1539,7 +1539,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 19,
-   "bytes": 115430
+   "bytes": 115485
   },
   {
    "id": "key_detect",
@@ -1679,7 +1679,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 7,
-   "bytes": 54231
+   "bytes": 54284
   },
   {
    "id": "pitch_correction",
@@ -1777,7 +1777,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 7,
-   "bytes": 54822
+   "bytes": 54875
   },
   {
    "id": "shimmer_reverb",
@@ -1791,7 +1791,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 6,
-   "bytes": 53150
+   "bytes": 53203
   },
   {
    "id": "slicer",
@@ -2015,7 +2015,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 11,
-   "bytes": 72646
+   "bytes": 72701
   },
   {
    "id": "vocoder",
@@ -2057,7 +2057,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 54297
+   "bytes": 54350
   },
   {
    "id": "assisted_comp",
@@ -2367,7 +2367,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 25,
-   "bytes": 139174
+   "bytes": 139284
   },
   {
    "id": "percussion",
@@ -2395,7 +2395,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 154387
+   "bytes": 154497
   },
   {
    "id": "sample_keys",
@@ -2479,7 +2479,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 22,
-   "bytes": 140177
+   "bytes": 140232
   }
  ],
  "midi": [

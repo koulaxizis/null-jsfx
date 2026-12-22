@@ -172,6 +172,7 @@ out_pin:Right
   (
     p = w - d;
     p < 0 ? p += DL;
+    p >= DL ? p = 0; // a tiny negative read point rounds up to DL
     i = floor(p); f = p - i;
     j = i + 1; j >= DL ? j = 0;
     b[i] + (b[j] - b[i]) * f;

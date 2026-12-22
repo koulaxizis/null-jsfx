@@ -80,6 +80,8 @@ private:
     {
         double rp = fWpos - delay;
         if (rp < 0.0) rp += fBufSize;
+        if (rp >= fBufSize) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+            rp = 0.0;
         const double i = std::floor(rp);
         const double f = rp - i;
         int i2 = int(i) + 1;

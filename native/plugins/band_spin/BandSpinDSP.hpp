@@ -122,6 +122,8 @@ public:
                 br[fWpos] = xr;
                 double rp = fWpos - p.dmax * 0.5 * (1.0 + cs);
                 if (rp < 0.0) rp += kBufLen;
+                if (rp >= kBufLen) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+                    rp = 0.0;
                 const int i0 = int(std::floor(rp));
                 const double fr = rp - i0;
                 int i1 = i0 + 1;

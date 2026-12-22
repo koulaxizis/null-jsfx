@@ -770,6 +770,7 @@ out_pin:Right
       w = v_w[v];
       rp = w - d;
       rp < 0 ? rp += lb;
+      rp >= lb ? rp = 0; // a tiny negative read point rounds up to lb
       i = floor(rp); fr = rp - i;
       i2 = i + 1; i2 >= lb ? i2 = 0;
       x = sbuf[i] + (sbuf[i2] - sbuf[i]) * fr;
@@ -802,6 +803,7 @@ out_pin:Right
         w = v_w1[v];
         rp = w - d1;
         rp < 0 ? rp += lb;
+        rp >= lb ? rp = 0; // a tiny negative read point rounds up to lb
         i = floor(rp); fr = rp - i;
         i2 = i + 1; i2 >= lb ? i2 = 0;
         x = sbuf[i] + (sbuf[i2] - sbuf[i]) * fr;

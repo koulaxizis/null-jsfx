@@ -90,6 +90,8 @@ private:
         double rp = double(fWp) - d;
         if (rp < 0.0)
             rp += double(fN);
+        if (rp >= double(fN)) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+            rp = 0.0;
         const int i0 = int(std::floor(rp));
         const double fr = rp - double(i0);
         int i1 = i0 + 1;

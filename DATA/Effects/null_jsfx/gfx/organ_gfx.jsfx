@@ -335,6 +335,7 @@ out_pin:Right
   (
     rp = rb_w - d;
     rp < 0 ? rp += rb_size;
+    rp >= rb_size ? rp = 0; // a tiny negative read point rounds up to rb_size
     i = floor(rp); f = rp - i;
     i2 = i + 1; i2 >= rb_size ? i2 = 0;
     buf[i] + (buf[i2] - buf[i]) * f;
@@ -673,6 +674,7 @@ out_pin:Right
     lfo_ph -= floor(lfo_ph);
     rp = vb_w - srate * (0.0002 + vib_d * (0.5 + 0.5 * sin(2 * $pi * lfo_ph)));
     rp < 0 ? rp += vb_size;
+    rp >= vb_size ? rp = 0; // a tiny negative read point rounds up to vb_size
     i = floor(rp); f = rp - i;
     i2 = i + 1; i2 >= vb_size ? i2 = 0;
     w = VB[i] + (VB[i2] - VB[i]) * f;
