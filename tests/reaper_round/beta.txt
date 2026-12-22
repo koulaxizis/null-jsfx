@@ -1,0 +1,2 @@
+36
+ambi_binaural ambi_decoder ambi_encoder ambi_mic ambi_rotator assisted_deesser assisted_gate assisted_limiter assisted_monitor_correction assisted_saturation assisted_width band_spin bass_presence beat_gen bloom_delay choir closer drum_kit echo_one feedback_finder hit_layer key_detect lofi_comp master_eq midi_monitor music_box null_test phase_distortion sample_keys smoother spectral_blur step_filter strum violin warmer wind
