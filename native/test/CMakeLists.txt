@@ -173,7 +173,7 @@ foreach(_p ${NULL_BUILT_PLUGINS})
         # 4/4 playing, the JSFX with the exact double beat position and the CLAP with song_pos_beats
         # cut down or up to its fixed point (2026-12-22, REAPER stable round 1: steps and LFO peaks
         # on grid points fell a sample or a 64-sample tick apart)
-        # Not yet for the plugins of Bible VIII A2 (they differ already with the transport playing at
+        # Not yet for the plugins of Bible VIII A3 (they differ already with the transport playing at
         # the nearest fixed point; their own fix thread adds them here)
         set(_clappos_open chorus flanger humanize phaser step_filter step_fx synth trance_gate volume_shaper)
         if(NOT _p IN_LIST _clappos_open)

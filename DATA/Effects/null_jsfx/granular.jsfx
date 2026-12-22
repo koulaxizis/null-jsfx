@@ -222,7 +222,10 @@ out_pin:Right
     memset(VOX, 0, NV * 16);
     memset(GRN, 0, NG * 16);
     seed = 12345;
-    last_file = -1;              // the first @slider reads the file
+    // the first @slider reads the file (or makes the built-in sound): a flag, not a
+    // last_file that cannot match, because slider1 is -1 when the samples folder is missing
+    // (REAPER 7.86), and -1 == -1 left the sound unmade and the plugin silent
+    load_due = 1;
   );
   null_init();
 
@@ -231,10 +234,11 @@ out_pin:Right
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
   // a new file (or the first @slider after @init): read it, the voices stop
-  slider1 != last_file ? (
+  slider1 != last_file || load_due ? (
     kill_all();
     load_sample();
     last_file = slider1;
+    load_due = 0;
   );
   base_r = fsr / srate;
   pos0 = slider2 / 100;
