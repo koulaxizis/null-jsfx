@@ -77,4 +77,74 @@ private:
     TimePosition fTime;
 };
 
+// Where the current meter section began, in quarter notes (Bible B39, Π14), as the JSFX transport
+// block (tools/build_transport.py) learns it into qn_org: the bar line at which the signature last
+// changed, found on the old meter's bar grid when a block starts with a new signature while the
+// transport plays on, at most 16 kept. 0 with none, so qn - origin is qn exactly. Call once per
+// block, in the JSFX's order.
+class NullSectionOrigin
+{
+public:
+    double update(bool playing, double seconds, double qn, double num, double den)
+    {
+        const double m = num > 0 ? num : 0;
+        const double d = den > 0 ? den : 0;
+        if (playing && fRun && d > 0 && fPd > 0 && m > 0 && fPm > 0 && (m != fPm || d != fPd) &&
+            seconds > fPp && seconds - fPp < 1 && qn >= fPq)
+        {
+            const double l = fPm * 4 / fPd;
+            const double q = fPo + std::ceil((fPq - fPo) / l - 0.000001) * l;
+            if (q <= qn + 0.000001)
+            {
+                int i = 0;
+                while (i < fN && fQ[i] < q - 0.001)
+                    i += 1;
+                if (i >= fN || std::fabs(fQ[i] - q) > 0.001)
+                {
+                    if (fN >= 16)
+                    {
+                        fN = 15;
+                        i = i < fN ? i : fN;
+                    }
+                    for (int j = fN; j > i; --j)
+                    {
+                        fQ[j] = fQ[j - 1];
+                        fS[j] = fS[j - 1];
+                    }
+                    fN += 1;
+                }
+                fQ[i] = q;
+                fS[i] = m * 1000 + d;
+            }
+        }
+        double org = 0;
+        if (fN > 0 && m > 0 && d > 0)
+        {
+            int i = fN - 1;
+            while (i >= 0 && fQ[i] > qn + 0.000001)
+                i -= 1;
+            if (i >= 0)
+            {
+                if (fS[i] == m * 1000 + d)
+                    org = fQ[i];
+                else if (qn - fQ[i] > 4 * m * 4 / d)
+                    fN = i; // another signature well inside the section: the signatures were edited
+            }
+        }
+        fPo = org;
+        fPm = m;
+        fPd = d;
+        fRun = playing;
+        fPp = seconds;
+        fPq = qn;
+        return org;
+    }
+
+private:
+    double fQ[16] = {}, fS[16] = {};
+    int fN = 0;
+    bool fRun = false;
+    double fPo = 0, fPm = 0, fPd = 0, fPp = 0, fPq = 0;
+};
+
 END_NAMESPACE_DISTRHO

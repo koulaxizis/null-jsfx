@@ -170,6 +170,10 @@ protected:
             else
                 beatPos = double(tp.frame) / getSampleRate() * tempo / 60.0;
         }
+        // where the current meter section began (Π14), as the JSFX's qn_org
+        const double origin = fOrigin.update(tp.playing, double(tp.frame) / getSampleRate(), beatPos,
+                                             tp.bbt.valid ? double(tp.bbt.beatsPerBar) : 0.0,
+                                             tp.bbt.valid ? double(tp.bbt.beatType) : 0.0);
         // REAPER runs the JSFX's @init again when the transport starts
         if (tp.playing && !fWasPlaying)
         {
@@ -186,7 +190,7 @@ protected:
             if (ev.size >= 3 && (d[0] & 0xF0) == 0x90 && d[2] > 0)
                 fNotes[n++] = { ev.frame, d[1], d[2] / 127.0 };
         }
-        fDsp.beginBlock(fNotes, n, tp.playing, tempo, beatPos);
+        fDsp.beginBlock(fNotes, n, tp.playing, tempo, beatPos, origin);
         if (const int req = taps.request.exchange(0))
             fDsp.trig(req - 1, 1.0);
         fDsp.process(outputs, frames);
@@ -221,6 +225,7 @@ private:
     double fPendingSong[nulldrum::kSongSize] = {};
     std::atomic<bool> fPendingSongReady { false };
     bool fWasPlaying = false;
+    NullSectionOrigin fOrigin;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginDrumMachine)
 };

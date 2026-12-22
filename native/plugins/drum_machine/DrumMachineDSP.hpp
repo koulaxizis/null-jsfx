@@ -291,7 +291,7 @@ public:
     double* song() { return fSong; }
 
     // @block: the note-ons of the block (offsets within it, velocity 0..1), the transport
-    void beginBlock(const Note* notes, uint32_t count, bool playing, double tempo, double beatPos)
+    void beginBlock(const Note* notes, uint32_t count, bool playing, double tempo, double beatPos, double origin = 0)
     {
         fNumNotes = std::min<uint32_t>(count, kMaxNotes);
         std::copy(notes, notes + fNumNotes, fNotes);
@@ -321,7 +321,9 @@ public:
         }
         fPb = fGenOn && fPat > 0 ? fGen : fPat <= 1 ? fUser : fFactory[int(fPat) - 2];
         fInc = tempo / (60 * fSr);
-        fB0 = beatPos;
+        // the pattern starts again at every change of time signature (Π14); the song counts its bars
+        // from the start of the project
+        fB0 = fSongN > 0 ? beatPos : beatPos - origin;
         fFlamN = std::max(1.0, std::floor(0.018 * fSr));
         fRollN = std::max(1.0, std::floor(7.5 / tempo * fSr));
         fSi = 0;

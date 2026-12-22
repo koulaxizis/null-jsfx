@@ -1,0 +1,19 @@
+### 2026-12-21 — The groove starts again where the time signature changes (Π14, after 4.6, beta)
+- **Why:** Christos approved Π14 as planned (2026-12-21: «Για το 1 και το 3, ναι σε όλα σύμφωνα με το πλάνο σου»). A groove placed after a meter change should begin on that bar's "one". Example: Zeibekiko after 4/4 → 9/8 used to start on step 14.
+- **How:**
+  - The JSFX transport block (`tools/build_transport.py`, in all 50 plain and GFX files) now also learns the bar line of every change of time signature, numerator or denominator. It does this while playing through the change, on the old meter's bar grid.
+  - The result goes into `qn_org`: up to 16 points at TOP − 32. Without one, `qn_org` is 0.
+  - Natively, `NullSectionOrigin` (`native/common/NullBeatClock.hpp`) does the same in the same order.
+- **Who counts from it:**
+  - Percussion: Groove and World Groove, with their fills.
+  - Drum Machine: patterns. The song still counts its bars from the project start.
+  - Bass: Phrase and World Phrase, as `qn_pos - qn_org`.
+  - Strum's World Rhythm follows the first key, so it is unchanged.
+- **Limits:**
+  - REAPER 7.86 does not split the block at a signature marker, and reports the new signature from the next block (measured on Christos's PC on 2026-12-21). So the "one" comes at most one block late: 1 to 3 ms in that measurement.
+  - Play started after a change that has not been played through counts as before.
+- **Tests:**
+  - New ctests `section_*`, `section2_*` and `section_gfx_*`: CLAP and GFX against the JSFX over 3/4 → 9/8 and 2/4 → 5/8 → 3/4, all PASS.
+  - The old and new JSFX differ there, as intended.
+  - R17: the existing `tsig98`, `tsig78`, `tsigmap` and plain compares pass. Old and new Tremolo and Step FX match at tolerance 0 over a meter map. Without a signature change, `qn_org` is 0 and `qn_pos - 0` is exact.
+- **Version:** after 4.6 (beta).
