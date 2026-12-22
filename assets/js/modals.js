@@ -3269,6 +3269,7 @@ const guides = {
     properties: 'Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER\'s full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/visualizer.png',
+    video: 'assets/video/visualizer.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/visualizer/'
