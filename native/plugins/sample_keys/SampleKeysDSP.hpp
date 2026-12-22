@@ -69,7 +69,8 @@ public:
         double pr = 0;
     };
 
-    // the JSFX's @init: every voice stops, the pedal lifts
+    // the JSFX's @init (and its null_tr() at a transport start, Bible II.1): every voice stops,
+    // the pedal lifts, the round robin starts again
     void setSampleRate(double sr)
     {
         tun.loadUser(); // Tuning User 1-8: the Scala files, read here off the audio thread
@@ -80,6 +81,7 @@ public:
         fTl = fTr = 0;
         fSus = false;
         std::fill(fRrc, fRrc + kZoneMax, 0.0);
+        std::fill(fZs, fZs + kZoneMax, 0.0); // with fStamp 0, as the JSFX's null_tr()
         fCc1 = fCc11 = 127;
         fExG = 1;
         fSeed = 1;
