@@ -155,8 +155,10 @@ out_pin:Right
     ar_g(k) >= b - 0.000001 ? k : k + 1;
   );
 
-  // the sample offset of step k in this block
-  function ar_ofs(k) ( max(0, ceil((ar_g(k) - b0) / bps - 0.000001)); );
+  // the sample offset of step k in this block; a step within 1/1000 of a sample after a sample
+  // boundary falls on it, so a host's beat position that is a hair off (CLAP's fixed point, 2^-31
+  // of a quarter) puts the step on the same sample (Bible II.2)
+  function ar_ofs(k) ( max(0, ceil((ar_g(k) - b0) / bps - 0.001)); );
 
   // the sequence: the notes by pitch (Played: as played), then the octaves above
   function ar_build() local(i, j, o, n, c, v, key)

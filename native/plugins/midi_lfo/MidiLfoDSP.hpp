@@ -146,7 +146,10 @@ private:
     {
         if (fP.sync && fPlaying)
         {
-            const double x = (fBeat + (t - fPos) * fTempo / (60.0 * fSr)) / fP.length;
+            double x = (fBeat + (t - fPos) * fTempo / (60.0 * fSr)) / fP.length;
+            // on a grid of 2^-20 of a cycle, so CLAP's fixed-point beat position (2^-31 of a
+            // quarter) gives the same phase and value as the JSFX's double
+            x = std::floor(x * 1048576.0 + 0.5) / 1048576.0;
             const double c = std::floor(x);
             fPh = x - c;
             if (c != fCyc)
