@@ -38,8 +38,8 @@
 #                           change while loaded, as REAPER does it under ext_noinit (@init does not
 #                           run again, only srate moves): 44.1 -> 48 kHz sounds like a fresh 48 kHz
 #                           instance (0), defaults, all at maximum and a random slider set
-#  15. tests/transport_reset_test - (2026-12-21) every JSFX given (plain and GFX, not instruments
-#                           and MIDI effects): after Stop and Play from 0 it
+#  15. tests/transport_reset_test - (2026-12-21) every JSFX given (plain and GFX; instruments since
+#                           2026-12-22, MIDI effects only with null_tr): after Stop and Play from 0 it
 #                           sounds like a fresh instance (0), as REAPER resets the VST3/CLAP there
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)

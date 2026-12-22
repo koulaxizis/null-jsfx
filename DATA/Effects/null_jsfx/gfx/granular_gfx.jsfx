@@ -265,6 +265,14 @@ out_pin:Right
     norm = 1 / sqrt(max(1, slider6 * slider5 / 1000));
     og = 10 ^ (slider14 / 20);
   );
+  // the audio state at a transport start (@block, Bible II.1)
+  // (the sound stays loaded: last_file is kept)
+  function null_tr()
+  (
+    kill_all();
+    seed = 12345;
+    update();
+  );
 
   // the waveform overview: the peak of each of OVN parts of the sound (both channels)
   function gr_overview() local(j, a, b, i, m, c)
@@ -441,6 +449,13 @@ out_pin:Right
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // the MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
