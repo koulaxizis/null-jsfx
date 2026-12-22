@@ -32,7 +32,7 @@ out_pin:Right
 
   function ps_tap(d) local(rp, i, f, i2)
   (
-    rp = ppos - d; rp < 0 ? rp += ps_size;
+    rp = ppos - d; rp < 0 ? rp += ps_size; rp >= ps_size ? rp = 0;
     i = floor(rp); f = rp - i;
     i2 = i + 1; i2 >= ps_size ? i2 = 0;
     ps[i] + (ps[i2] - ps[i]) * f;

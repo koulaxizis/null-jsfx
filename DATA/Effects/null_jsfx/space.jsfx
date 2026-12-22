@@ -136,6 +136,7 @@ out_pin:Right
     st[32 + i] >= 2 * $pi ? st[32 + i] -= 2 * $pi;
     rp = wp - (st[i] + md * sin(st[32 + i]));
     rp < 0 ? rp += lmax;
+    rp >= lmax ? rp = 0; // a tiny negative read point rounds up to lmax
     i0 = floor(rp);
     fr = rp - i0;
     i1 = i0 + 1;

@@ -19,7 +19,8 @@ out_pin:Right
   //   - a band of white noise swells in, centred an octave above the filter, so it rises with it
   //   - the stereo image widens (side boosted up to +6 dB)
   //   - a short diffuse wash (two allpass-smeared delays with feedback) blooms behind the sound
-  // All moves are smoothed (30 ms) so automation never zips. At 0 the signal is untouched.
+  // All moves are smoothed (30 ms) so automation never zips; after a load, Play or render the
+  // intensity starts at its setting, with clear filters. At 0 the signal is untouched.
 
   function svf_set(f, q) ( this.g = tan($pi * min(f, 0.45 * srate) / srate); this.k = 1 / q; );
 
@@ -49,6 +50,9 @@ out_pin:Right
     pl = pr = 0;
     sm = exp(-1 / (0.03 * srate));
     seed = 12345;
+    // a fresh start: filters clear, and @slider sets the intensity to its target at once
+    hl.s1 = hl.s2 = hr.s1 = hr.s2 = nl.s1 = nl.s2 = nr.s1 = nr.s2 = 0;
+    snap = 1;
   );
   null_init();
 
@@ -57,6 +61,11 @@ out_pin:Right
   // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
   srate != null_sr ? null_init();
   target = slider1 / 100;
+  // after a (re)start the intensity starts at its setting, as the native port does at activation
+  snap ? (
+    amt = target;
+    snap = 0;
+  );
 
 @block
   // coefficients follow the smoothed intensity once per block
