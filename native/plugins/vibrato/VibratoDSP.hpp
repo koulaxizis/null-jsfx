@@ -61,6 +61,8 @@ public:
             const double ds = (0.1 + fDepth * 0.5 * (1.0 + lfo)) * (fSr / 1000.0);
             double r = double(fW) - ds;
             r = r < 0.0 ? r + double(fSize) : r;
+            if (r >= double(fSize)) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+                r = 0.0;
             const double ri = std::floor(r), rf = r - ri;
             const size_t i1 = size_t(ri), i2 = ri >= double(fSize - 1) ? 0 : size_t(ri) + 1;
             const double dl = fL[i1] + (fL[i2] - fL[i1]) * rf;
