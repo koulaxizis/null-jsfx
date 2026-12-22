@@ -61,7 +61,7 @@ inline Settings settingsFor(double amt) noexcept
 
 class RiserProcessor {
 public:
-    // @init (does not touch amt or the filter states, like the JSFX)
+    // @init: clears the filters and lets the next setAmount (@slider) start the intensity at its target
     void setSampleRate(double sr)
     {
         fSr = sr;
@@ -73,9 +73,20 @@ public:
         fPl = fPr = 0;
         fSm = std::exp(-1.0 / (0.03 * sr));
         fSeed = 12345.0;
+        fHl = fHr = fNl = fNr = Svf();
+        fSnap = true;
     }
 
-    void setAmount(double v) noexcept { fTarget = v / 100.0; } // @slider
+    // @slider
+    void setAmount(double v) noexcept
+    {
+        fTarget = v / 100.0;
+        if (fSnap)
+        {
+            fAmt = fTarget;
+            fSnap = false;
+        }
+    }
     double smoothed() const noexcept { return fAmt; }
 
     template <typename T>
@@ -129,6 +140,7 @@ public:
 private:
     double fSr = 48000.0, fSm = 0.0, fSeed = 12345.0, fTarget = 0.0, fAmt = 0.0;
     int fBs = 1, fDl = 1, fDr = 1, fPl = 0, fPr = 0;
+    bool fSnap = true;
     std::vector<double> fBufL, fBufR;
     Svf fHl, fHr, fNl, fNr;
 };

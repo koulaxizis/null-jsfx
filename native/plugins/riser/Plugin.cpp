@@ -15,8 +15,7 @@ public:
     PluginRiser()
         : NullOneSliderPlugin({ "Intensity", "intensity", 0.0f, 100.0f, 0.0f, "%" })
     {
-        fDsp.setSampleRate(getSampleRate());
-        fDsp.setAmount(value());
+        reinit(getSampleRate());
     }
 
 protected:
@@ -29,9 +28,9 @@ protected:
 
     void valueChanged(double v) override { fDsp.setAmount(v); }
 
-    void onActivate() override { fDsp.setSampleRate(getSampleRate()); }
+    void onActivate() override { reinit(getSampleRate()); }
 
-    void sampleRateChanged(double newSampleRate) override { fDsp.setSampleRate(newSampleRate); }
+    void sampleRateChanged(double newSampleRate) override { reinit(newSampleRate); }
 
     void process(const float** inputs, float** outputs, uint32_t frames) override
     {
@@ -39,6 +38,13 @@ protected:
     }
 
 private:
+    // @init, then @slider with the current value (REAPER runs both at every Play and render)
+    void reinit(double sr)
+    {
+        fDsp.setSampleRate(sr);
+        fDsp.setAmount(value());
+    }
+
     nullriser::RiserProcessor fDsp;
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginRiser)
