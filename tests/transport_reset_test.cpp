@@ -7,7 +7,10 @@
 // slider at its maximum and a random set: 1 s played from 0 after 0.75 s of playing and a Stop,
 // and after a seek back to 0, must sound and send MIDI exactly (default --tol 0) like 1 s played
 // from 0 by a fresh instance. The signal is the srate_change_test's (stereo, a sidechain pulse, a note every
-// 1/8 s on channel 1). Instruments and MIDI effects are left out (Bible B43).
+// 1/8 s on channel 1); at the Stop the note it left sounding ends, as REAPER ends the notes of its items.
+// Instruments are covered since B43 (2026-12-22: their voices, noise, LFOs and round robin start again at
+// a transport start, keeping kits, samples, patterns and the song); MIDI effects only when they define
+// null_tr() (Note Echo): the others keep what they played through Play (Bible B43).
 // Usage: transport_reset_test [--tol x] <plugin.jsfx> ...
 // Exit code is the number of plugins that failed.
 #include "ysfx.h"
@@ -61,6 +64,7 @@ static std::vector<double> slider_set(ysfx_t *fx, int set)
 }
 
 static const uint32_t kBlock = 256;
+static int g_held = -1;   // the note the test signal left sounding
 
 static const double kSr = 48000;
 
@@ -87,6 +91,7 @@ static void run_block(ysfx_t *fx, Out &o, uint64_t n, uint32_t frames, double sr
         uint8_t note = (uint8_t)(48 + (k * 5) % 24), msg[3] = {0x90, note, (uint8_t)(60 + (k * 23) % 60)};
         ysfx_midi_event_t e = {0, off, 3, msg};
         ysfx_send_midi(fx, &e);
+        g_held = note;
         if (k >= 1) {
             uint8_t off_msg[3] = {0x80, (uint8_t)(48 + ((k - 1) * 5) % 24), 0};
             ysfx_midi_event_t e2 = {0, off, 3, off_msg};
@@ -146,6 +151,11 @@ static bool render(const char *path, int set, int mode, Out &o)
     if (mode > 0) {
         const uint64_t first = (uint64_t)(kSr * 0.75);
         for (uint64_t n = 0; n < first; n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng);
+        if (g_held >= 0) {   // Stop: REAPER ends the note its items left sounding
+            uint8_t off_msg[3] = {0x80, (uint8_t)g_held, 0};
+            ysfx_midi_event_t e2 = {0, 0, 3, off_msg};
+            ysfx_send_midi(fx, &e2);
+        }
         for (uint64_t n = first; n < first + (uint64_t)(kSr * 0.25); n += kBlock) run_block(fx, pre, n, kBlock, kSr, rng, false);
     }
     rng.seed(7);
@@ -167,14 +177,18 @@ int main(int argc, char **argv)
         const char *name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
         ++count;
         std::vector<std::string> errors;
-        // instruments and MIDI effects keep their notes and patterns through Play (Bible B43)
+        // MIDI effects keep what they played through Play unless they define null_tr() (Bible B43)
         {
             FILE *f = fopen(path, "r");
-            char line[256] = {0};
-            for (int i = 0; f && i < 4 && fgets(line, sizeof line, f); ++i) {}
+            char line[512] = {0}, cat[256] = {0};
+            bool tr = false;
+            for (int i = 0; f && fgets(line, sizeof line, f); ++i) {
+                if (i == 3) strncpy(cat, line, sizeof cat - 1);
+                if (strstr(line, "function null_tr()")) tr = true;
+            }
             if (f) fclose(f);
-            if (strstr(line, "//category: Instruments") || strstr(line, "//category: MIDI")) {
-                printf("ok   %s (instrument or MIDI effect: not covered, B43)\n", name);
+            if (strstr(cat, "//category: MIDI") && !tr) {
+                printf("ok   %s (MIDI effect without null_tr: not covered, B43)\n", name);
                 continue;
             }
         }
