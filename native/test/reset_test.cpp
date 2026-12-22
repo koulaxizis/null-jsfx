@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  *
- * usage: reset_test <plugin.clap> [--set]
+ * usage: reset_test <plugin.clap> [--set | --late]
  *
  * REAPER calls clap_plugin::reset() when a render or playback starts. DPF answered it with
  * clap_host::request_restart(), and the host then deactivated and activated the plugin at a time
@@ -22,6 +22,14 @@
  * defaults are checked too. Riser passed at its default (bypassed at 0) but kept its smoothed
  * intensity and filter states through a reset, so REAPER Play and render started differently
  * from the JSFX.
+ *
+ * --late (2026-12-22, Tilt, REAPER stable round 2): the values reach instance A only after its
+ * activation, before its first block: once through params.flush() (a state load or an edit on the
+ * main thread after activate, as REAPER may do when it opens a project with the audio device
+ * closed) and once as events of the first process(). Instance B gets them before activation. A
+ * JSFX runs @init and then @slider with the values before its first sample, so both must play the
+ * same, bit for bit: a value that arrives before the first block is where the plugin starts, not
+ * a change to glide to (Tilt's CLAP glided 2.9 ms from its default, 0.315 from the JSFX).
  */
 
 #include <clap/entry.h>
@@ -31,6 +39,7 @@
 #include <clap/plugin.h>
 
 #include <dlfcn.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -77,7 +86,7 @@ struct Runner {
     clap_output_events_t outEv { nullptr, dropEvent };
     clap_process_t pr {};
 
-    bool start(const clap_plugin_factory_t* factory, const char* id)
+    bool start(const clap_plugin_factory_t* factory, const char* id, bool setBefore = true)
     {
         plugin = factory->create_plugin(factory, &kHost, id);
         if (!plugin || !plugin->init(plugin))
@@ -108,7 +117,7 @@ struct Runner {
                 bufs[dir].push_back(b);
             }
         }
-        if (!gSet.empty()) {
+        if (setBefore && !gSet.empty()) {
             const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
             const clap_input_events_t in { nullptr, setCount, setGet };
             if (params)
@@ -128,6 +137,18 @@ struct Runner {
         return true;
     }
 
+    // hands over the --set values now, through params.flush()
+    void flushSet()
+    {
+        const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+        const clap_input_events_t in { nullptr, setCount, setGet };
+        if (params)
+            params->flush(plugin, &in, &outEv);
+    }
+
+    // the next process() carries the --set values as events at frame 0
+    bool setInFirstBlock = false;
+
     // plays kBlocks blocks of noise from `seed`; appends every output sample to `out` if given
     void play(uint32_t seed, std::vector<float>* out)
     {
@@ -136,7 +157,11 @@ struct Runner {
                 for (float* ch : p)
                     for (uint32_t i = 0; i < kFrames; ++i)
                         ch[i] = float(nextRandom(seed) * 2.0 - 1.0) * 0.5f;
+            const clap_input_events_t setEv { nullptr, setCount, setGet };
+            pr.in_events = setInFirstBlock ? &setEv : &inEv;
+            setInFirstBlock = false;
             plugin->process(plugin, &pr);
+            pr.in_events = &inEv;
             if (out)
                 for (auto& p : ptrs[1])
                     for (float* ch : p)
@@ -155,11 +180,68 @@ struct Runner {
     }
 };
 
+// the first sample (and the largest difference) where two renders differ; 0 differences: same
+static size_t compareOut(const std::vector<float>& x, const std::vector<float>& y, size_t& first, double& maxDiff)
+{
+    size_t diffs = 0;
+    first = x.size();
+    maxDiff = 0.0;
+    for (size_t i = 0; i < x.size() && i < y.size(); ++i) {
+        if (x[i] != y[i] && !(std::isnan(x[i]) && std::isnan(y[i]))) {
+            if (first == x.size())
+                first = i;
+            ++diffs;
+            maxDiff = std::fmax(maxDiff, std::fabs(double(x[i]) - double(y[i])));
+        }
+    }
+    return x.size() != y.size() ? std::max<size_t>(diffs, 1) : diffs;
+}
+
+// --late: the values after activation, before the first block, must play as if set before it
+static int lateTest(const clap_plugin_factory_t* factory, const char* id, const clap_plugin_entry_t* entry)
+{
+    Runner flushed, evented, ref;
+    std::vector<float> outF, outE, outR;
+    if (!flushed.start(factory, id, false) || !evented.start(factory, id, false) || !ref.start(factory, id)) {
+        std::fprintf(stderr, "create, init or activate failed\n");
+        return 1;
+    }
+    flushed.flushSet();
+    evented.setInFirstBlock = true;
+    flushed.play(7654321u, &outF);
+    evented.play(7654321u, &outE);
+    ref.play(7654321u, &outR);
+    flushed.stop();
+    evented.stop();
+    ref.stop();
+    entry->deinit();
+
+    int failures = 0;
+    const struct { const char* how; const std::vector<float>* out; } cases[] = {
+        { "through params.flush() after activate", &outF },
+        { "as events of the first process()", &outE },
+    };
+    for (const auto& c : cases) {
+        size_t first;
+        double maxDiff;
+        if (const size_t diffs = compareOut(*c.out, outR, first, maxDiff)) {
+            std::printf("FAILED: %s with the values %s differs from the values set before activation: %zu samples, first at %zu, max %.3g\n",
+                        id, c.how, diffs, first, maxDiff);
+            ++failures;
+        }
+    }
+    if (!failures)
+        std::printf("ok: %s starts at values handed after activation exactly as at values set before it (%zu samples, parameters at 37%%)\n",
+                    id, outR.size());
+    return failures ? 1 : 0;
+}
+
 int main(int argc, char** argv)
 {
-    const bool set = argc == 3 && std::strcmp(argv[2], "--set") == 0;
+    const bool late = argc == 3 && std::strcmp(argv[2], "--late") == 0;
+    const bool set = late || (argc == 3 && std::strcmp(argv[2], "--set") == 0);
     if (argc != 2 && !set) {
-        std::fprintf(stderr, "usage: %s <plugin.clap> [--set]\n", argv[0]);
+        std::fprintf(stderr, "usage: %s <plugin.clap> [--set | --late]\n", argv[0]);
         return 2;
     }
     const char* path = argv[1];
@@ -199,6 +281,9 @@ int main(int argc, char** argv)
         }
         p->destroy(p);
     }
+
+    if (late)
+        return lateTest(factory, id, entry);
 
     Runner a, b;
     std::vector<float> outA, outB;
