@@ -37,7 +37,8 @@ if(APPLE)
 endif()
 
 # reset_test: reset_<name> calls clap_plugin::reset() between two blocks and checks that the plugin
-# clears itself at once, with no restart request (DPF patch clap-reset.patch)
+# clears itself at once, with no restart request (DPF patch clap-reset.patch); reset_set_<name> the
+# same with every parameter at 37% of its range (Riser kept its state through a reset, 2026-12-22)
 add_executable(reset_test reset_test.cpp)
 target_include_directories(reset_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
 target_link_libraries(reset_test PRIVATE ${CMAKE_DL_LIBS})
@@ -143,6 +144,8 @@ foreach(_p ${NULL_BUILT_PLUGINS})
   if(TARGET null_jsfx_${_p}-clap)
     add_test(NAME state_${_p} COMMAND state_test "${_bin}")
     add_test(NAME reset_${_p} COMMAND reset_test "${_bin}")
+    # the same with every parameter at 37% of its range, so plugins silent at their defaults count too
+    add_test(NAME reset_set_${_p} COMMAND reset_test "${_bin}" --set)
     add_test(NAME instreset_${_p} COMMAND instrument_reset_test "${_bin}")
     set_tests_properties(instreset_${_p} PROPERTIES SKIP_RETURN_CODE 77)
     add_test(NAME params_${_p} COMMAND params_dump "${_bin}" "${CMAKE_BINARY_DIR}/params/${_p}.json")
