@@ -70,8 +70,11 @@ out_pin:Right
     ) : grv == 3 ? gs : grv == 4 ? -ps : 0;
   );
 
-  // when a note-off of key s at offset ofs goes out: on the groove, never before its note-on
-  function hu_off_t(ofs, s) ( max(bpos + ofs + max(0, floor(lat + hu_groove(ofs) + 0.5)), ONT[s]); );
+  // when a note-off of key s at offset ofs goes out: on the groove, never before its note-on.
+  // The moves are rounded to whole samples with half a sample and 1/10000 more, so a move of
+  // exactly half a sample from a host's beat position a hair off (CLAP's fixed point) still
+  // rounds up (its error stays under 1e-4 of a sample down to 20 bpm at 192 kHz; Bible II.2)
+  function hu_off_t(ofs, s) ( max(bpos + ofs + max(0, floor(lat + hu_groove(ofs) + 0.5001)), ONT[s]); );
 
   function hu_off(ofs, ch, n, v) local(s)
   (
@@ -88,7 +91,7 @@ out_pin:Right
     ACT[s] ? hu_off(ofs, ch, n, 0);
     u = hu_pm();
     w = hu_pm();
-    d = max(0, floor(lat + (2 * u - 1) * ts + hu_groove(ofs) + 0.5));
+    d = max(0, floor(lat + (2 * u - 1) * ts + hu_groove(ofs) + 0.5001));
     vo = max(1, min(127, floor(v * (1 + va * (2 * w - 1)) + 0.5)));
     ACT[s] = 1;
     ONT[s] = bpos + ofs + d;

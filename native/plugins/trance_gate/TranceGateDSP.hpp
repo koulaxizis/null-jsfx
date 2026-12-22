@@ -207,14 +207,16 @@ public:
             fRndPos += fStepInc;
             if (fStepPos >= 16.0)
                 fStepPos -= 16.0;
-            const double s = std::floor(fStepPos);
+            // a step within 1/1000 of a sample starts here (CLAP's fixed-point position, Bible II.2)
+            const double s = std::floor(fStepPos + 0.001 * fStepInc);
+            const double rs = std::floor(fRndPos + 0.001 * fStepInc);
             const double cur = s - 16.0 * std::floor(s / 16.0);
             fCur = int(cur + 0.0001);
             double on, onN;
             if (fMut > 0.0)
             {
                 // Mutate: a new variation at every cycle block
-                const double mb = std::floor(std::floor(fRndPos) / (16.0 * fP.mutEvery));
+                const double mb = std::floor(rs / (16.0 * fP.mutEvery));
                 if (std::fabs(mb - fMbLast) >= 0.00001) // EEL2 != is fuzzy
                 {
                     fMbLast = mb;
@@ -232,7 +234,7 @@ public:
             if (fProb < 1.0)
             {
                 // Probability: a new draw whenever the step changes
-                const double ri = std::floor(fRndPos);
+                const double ri = rs;
                 if (std::fabs(ri - fRndLast) >= 0.00001) // EEL2 != is fuzzy
                 {
                     fRndLast = ri;
@@ -248,7 +250,7 @@ public:
             {
                 // Flow: from this step's level to the next one's over the step
                 const double tn = 1.0 - fDepth * (1.0 - onN * kn);
-                const double tf = fStepPos - std::floor(fStepPos);
+                const double tf = fStepPos - s;
                 target += (tn - target) * (0.5 - 0.5 * std::cos(3.141592653589793 * tf));
             }
             if (target > fGain)

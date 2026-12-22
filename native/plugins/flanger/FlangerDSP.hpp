@@ -105,6 +105,7 @@ public:
             const double ds = (fManual + fDepth * 0.5 * (1.0 + lfo)) * (fSr / 1000.0);
             double r = double(fW) - ds;
             r = r < 0.0 ? r + double(fSize) : r;
+            if (r >= double(fSize)) r = 0.0; // a hair before the start: the start (see tap)
             double ri = std::floor(r), rf = r - ri;
             size_t i1 = size_t(ri), i2 = ri >= double(fSize - 1) ? 0 : size_t(ri) + 1;
             dl = fL[i1] + (fL[i2] - fL[i1]) * rf;
@@ -115,6 +116,7 @@ public:
                 const double md = fManual + fDepth * 0.5 * (1.0 + std::sin(ph + fStOff));
                 r = double(fW) - md * (fSr / 1000.0);
                 r = r < 0.0 ? r + double(fSize) : r;
+                if (r >= double(fSize)) r = 0.0;
                 ri = std::floor(r);
                 rf = r - ri;
                 i1 = size_t(ri);
@@ -154,6 +156,8 @@ private:
     {
         double r = double(fW) - ms * (fSr / 1000.0);
         r = r < 0.0 ? r + double(fSize) : r;
+        // a read a hair before the start (-1e-13) wraps to fSize itself, past the buffer: it is the start
+        if (r >= double(fSize)) r = 0.0;
         const double ri = std::floor(r), rf = r - ri;
         const size_t i1 = size_t(ri), i2 = ri >= double(fSize - 1) ? 0 : size_t(ri) + 1;
         return b[i1] + (b[i2] - b[i1]) * rf;

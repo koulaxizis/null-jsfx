@@ -441,11 +441,14 @@ out_pin:Right
   rnd_pos += step_inc;
   // keep the free-running counter small (the synced one is re-read every block)
   step_pos >= 16 ? step_pos -= 16;
-  s = floor(step_pos);
+  // a step that starts within 1/1000 of a sample after this one starts here, so a host's beat
+  // position a hair off (CLAP's fixed point) changes step on the same sample (Bible II.2)
+  s = floor(step_pos + 0.001 * step_inc);
+  rnd_s = floor(rnd_pos + 0.001 * step_inc);
   cur_step = s - 16 * floor(s / 16);       // also correct for negative positions (pre-roll)
   mut > 0 ? (
     // Mutate: a new variation at every cycle block
-    mb = floor(floor(rnd_pos) / (16 * mev));
+    mb = floor(rnd_s / (16 * mev));
     mb != mb_last ? ( mb_last = mb; tg_mut(mb); );
     on_c = PM[cur_step];
     on_n = PM[(cur_step + 1) % 16];
@@ -455,7 +458,7 @@ out_pin:Right
   );
   prob < 1 ? (
     // Probability: a new draw whenever the step changes
-    rnd_i = floor(rnd_pos);
+    rnd_i = rnd_s;
     rnd_i != rnd_last ? (
       rnd_last = rnd_i;
       rnd_keep = pm_step(rnd_i, rnd_seed) < prob;
@@ -471,7 +474,7 @@ out_pin:Right
   flow ? (
     // Flow: from this step's level to the next one's over the step
     t_n = 1 - gate_depth * (1 - on_n * k_n);
-    t_f = step_pos - floor(step_pos);
+    t_f = step_pos - s;
     target += (t_n - target) * (0.5 - 0.5 * cos($pi * t_f));
   );
 

@@ -152,11 +152,14 @@ public:
             if (fBarber)
             {
                 // the LFO is a ramp and two voices half a sweep apart take turns (pb_pair)
+                // a ramp's end within 1/1000 of a sample counts as passed (CLAP's fixed-point
+                // position, Bible II.2)
+                fBpE = 0.001 * fInc / (2.0 * M_PI);
                 double p = fPhase / kTwoPi;
                 if (fBarber == 2) p = 1.0 - p;
-                if (p >= 1.0) p -= 1.0;
+                if (p >= 1.0 - fBpE) p -= 1.0;
                 double pr = p + fStDeg / 360.0;
-                if (pr >= 1.0) pr -= 1.0;
+                if (pr >= 1.0 - fBpE) pr -= 1.0;
                 const double xl = inL[i], xr = inR[i];
                 const double wl = pair(fBla, fBlb, xl, p);
                 outL[i] = static_cast<T>(xl + wl * fMixW);
@@ -202,7 +205,7 @@ private:
     double pair(BarberVoice& a, BarberVoice& b, double x, double p) noexcept
     {
         double q = p + 0.5;
-        if (q >= 1.0) q -= 1.0;
+        if (q >= 1.0 - fBpE) q -= 1.0;
         const double da = fDMin + 2.0 * fDSc * p;
         const double db = fDMin + 2.0 * fDSc * q;
         const double sa = std::sin(M_PI * p);
@@ -216,7 +219,7 @@ private:
     double fStDeg = 0.0;
     int fBarber = 0;
     double fSr = 48000.0, fPhase = 0.0, fInc = 0.0, fMix = 0.3, fMixW = 0.3, fDMin = 0.0, fDSc = 0.0;
-    double fFeedback = 0.3, fStOff = 0.0, fSyncBeats = 1.0;
+    double fFeedback = 0.3, fStOff = 0.0, fSyncBeats = 1.0, fBpE = 0.0;
     double fLy[8] = {}, fLx[8] = {}, fRy[8] = {}, fRx[8] = {};
     double fLastL = 0.0, fLastR = 0.0;
     int fStages = 4, fSync = 0;

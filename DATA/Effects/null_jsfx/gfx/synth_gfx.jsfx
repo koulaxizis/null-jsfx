@@ -1110,9 +1110,9 @@ out_pin:Right
   bpm = tempo > 0 ? tempo : 120;
   lfo_sync > 0 ? (
     lfo_inc = bpm / (lfo_bpc * srate * 60);
-    // (a hair past the beat, so a host position a rounding error short of a cycle's start
-    // does not land just before it)
-    play_state & 1 ? ( lfo_ph = qn_pos / lfo_bpc + 0.000000001; lfo_ph -= floor(lfo_ph); );
+    // (1/1000 of a sample past the beat, so a host position a rounding error short of a cycle's
+    // start, such as CLAP's fixed point, does not land just before it; Bible II.2)
+    play_state & 1 ? ( lfo_ph = qn_pos / lfo_bpc + 0.001 * lfo_inc; lfo_ph -= floor(lfo_ph); );
   ) : lfo_inc = slider26 / srate;
   lfo_sm = 1 - exp(-1000 / (2 * srate));
   dl_len = max(1, min(DLN - 2, floor(dl_beats * 60 / bpm * srate)));
