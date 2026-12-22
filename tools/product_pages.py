@@ -105,29 +105,6 @@ def video(stem, label):
             f'<source src="/assets/video/{stem}.mp4" type="video/mp4"></video>')
 
 
-RACK_DIAGRAM = """<svg class="pp-diagram" viewBox="0 0 980 360" width="980" height="360" role="img" aria-label="How the sound goes through the Rack">
-<defs><marker id="pp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="pp-d-head"/></marker></defs>
-<path class="pp-d-wire" d="M58 190H112" marker-end="url(#pp-arrow)"/>
-<rect class="pp-d-node" x="112" y="160" width="86" height="60" rx="8"/><text class="pp-d-t" x="155" y="186">INPUT</text><text class="pp-d-s" x="155" y="204">gain · split</text>
-<path class="pp-d-wire" d="M198 190H236V70H262M236 150H262M236 230H262M236 310H262" />
-<g>
-<text class="pp-d-lane" x="270" y="52" text-anchor="start">LANE A</text><text class="pp-d-lane" x="270" y="132" text-anchor="start">LANE B</text><text class="pp-d-lane" x="270" y="212" text-anchor="start">LANE C</text><text class="pp-d-lane" x="270" y="292" text-anchor="start">LANE D</text>
-<rect class="pp-d-slot" x="262" y="56" width="70" height="28" rx="5"/><rect class="pp-d-slot" x="340" y="56" width="70" height="28" rx="5"/><rect class="pp-d-slot" x="418" y="56" width="70" height="28" rx="5"/><rect class="pp-d-slot" x="496" y="56" width="70" height="28" rx="5"/>
-<rect class="pp-d-slot" x="262" y="136" width="70" height="28" rx="5"/><rect class="pp-d-slot" x="340" y="136" width="70" height="28" rx="5"/>
-<rect class="pp-d-slot" x="262" y="216" width="70" height="28" rx="5"/>
-<rect class="pp-d-slot" x="262" y="296" width="70" height="28" rx="5"/>
-<path class="pp-d-wire" d="M332 70H340M410 70H418M488 70H496M332 150H340M566 70H604V190M410 150H604M332 230H604V190M332 310H604V190" />
-</g>
-<rect class="pp-d-node" x="604" y="160" width="96" height="60" rx="8"/><text class="pp-d-t" x="652" y="186">LANE MIX</text><text class="pp-d-s" x="652" y="204">gain · pan · solo</text>
-<path class="pp-d-wire" d="M700 190H754" marker-end="url(#pp-arrow)"/>
-<rect class="pp-d-node" x="754" y="160" width="96" height="60" rx="8"/><text class="pp-d-t" x="802" y="186">OUTPUT</text><text class="pp-d-s" x="802" y="204">gain · mix</text>
-<path class="pp-d-wire" d="M850 190H918" marker-end="url(#pp-arrow)"/>
-<path class="pp-d-loop" d="M802 160V18H155V160" marker-end="url(#pp-arrow)"/><text class="pp-d-s" x="480" y="12">feedback loop, from slot to slot</text>
-<circle class="pp-d-term" cx="40" cy="190" r="18"/><text class="pp-d-tt" x="40" y="194">IN</text>
-<circle class="pp-d-term" cx="936" cy="190" r="18"/><text class="pp-d-tt" x="936" y="194">OUT</text>
-<g class="pp-d-mods"><rect class="pp-d-src" x="290" y="336" width="400" height="22" rx="11"/><text class="pp-d-srct" x="490" y="352">MACROS · LFOS · ENVELOPE · SEQUENCER · MIDI → ANY VALUE</text></g>
-</svg>"""
-
 HUB_DIAGRAM = """<svg class="pp-diagram" viewBox="0 0 980 260" width="980" height="260" role="img" aria-label="How a new release reaches your computer through the Hub">
 <defs><marker id="pp-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="pp-d-head"/></marker></defs>
 <rect class="pp-d-node" x="20" y="96" width="170" height="68" rx="8"/><text class="pp-d-t" x="105" y="124">GITHUB RELEASE</text><text class="pp-d-s" x="105" y="144">packages + catalog</text>
@@ -143,6 +120,49 @@ HUB_DIAGRAM = """<svg class="pp-diagram" viewBox="0 0 980 260" width="980" heigh
 <rect class="pp-d-slot" x="748" y="144" width="212" height="32" rx="6"/><text class="pp-d-st" x="854" y="165">CLAP folder</text>
 <rect class="pp-d-slot" x="748" y="204" width="212" height="32" rx="6"/><text class="pp-d-st" x="854" y="225">LV2 (Linux) · AU (macOS)</text>
 </svg>"""
+
+
+RACK_FIGURE = IMG / "rack/how-it-works.svg"  # tools/site_visuals/rack_explainer.mjs (generated)
+
+
+def rack_explainer(n_modules, n_presets):
+    """"How it works": the Rack drawn as a bench rack (rack_explainer.mjs) beside six steps. As the
+    reader scrolls, assets/js/explainer.js lights the part of the figure that the step in view
+    describes (data-part); without JavaScript, or with reduced motion, the whole figure stays lit
+    and each step reads on its own. Every number is the Rack's own (RackParams.hpp)."""
+    if not RACK_FIGURE.exists():
+        return ""
+    steps = [
+        ("input", "In", "The sound comes in",
+         "Input sets the level that reaches the first slot, from -24 to +24 dB."),
+        ("slots", "Slots", "Eight slots, any module",
+         f"Each of the eight slots holds one of {n_modules} NULL modules, with the same DSP as its plugin. Drag a slot to reorder it, bypass it or set its own mix."),
+        ("bands", "Bands", "A slot on part of the sound",
+         "A slot can work on the full sound, on one of up to five bands at crossovers you choose, or on mid, side, left or right alone."),
+        ("lanes", "Lanes", "Four lanes side by side",
+         "Slots run on lanes A to D in parallel. Each lane has its own gain, pan, mute and solo before the lanes are mixed together."),
+        ("macros", "Macros", "One knob moves many",
+         "Eight macros, two LFOs, an envelope follower, a step sequencer and MIDI drive up to 32 routes. Here macro 1 moves three slots at once."),
+        ("feedback", "Feedback", "A loop from slot to slot",
+         "Feedback sends the output of a later slot back into an earlier one, up to 95 %."),
+        ("output", "Out", "Out, at the loudness you want",
+         f"Output and Mix set the level and the blend with the dry sound; the meter shows loudness and true peak. Start from any of {n_presets} presets."),
+    ]
+    items = "".join(
+        f'<li class="rx-step" data-step="{key}"><span class="pp-kicker">{i + 1:02d} · {kicker}</span>'
+        f"<h3>{title}</h3><p>{text}</p></li>"
+        for i, (key, kicker, title, text) in enumerate(steps))
+    figure = RACK_FIGURE.read_text(encoding="utf-8").strip()
+    return f"""
+            <link rel="stylesheet" href="/assets/css/iso.css">
+            <section class="pp-block rx" id="how-it-works">
+                <h2 class="pp-h">How it works</h2>
+                <div class="rx-wrap">
+                    <figure class="rx-figure iso" data-rx>{figure}<figcaption>Drawing · not to scale</figcaption></figure>
+                    <ol class="rx-steps">{items}</ol>
+                </div>
+            </section>
+            <script src="/assets/js/explainer.js" defer></script>"""
 
 
 def shell(title, desc, url, image, body, crumbs_name, ld):
@@ -273,11 +293,7 @@ def rack_page(plugins, chains, version):
          ["Lane Mix between lanes A and B", "Feedback from any slot to any earlier slot"],
          picture("rack", "lanes", "The Rack with the Parallel Drum Smash preset", W, H)),
     ])
-    diagram = f"""
-            <section class="pp-block">
-                <h2 class="pp-h">How the sound goes through it</h2>
-                <div class="pp-diagram-wrap" tabindex="0" role="region" aria-label="Diagram: how the sound goes through the Rack (scrolls sideways)">{RACK_DIAGRAM}</div>
-            </section>"""
+    diagram = rack_explainer(len(modules), len(presets))
     preset_html = []
     for g, title in (("Chain", "Chains"), ("Routing", "Routing"), ("Macro", "Macros"), ("Mastering", "Mastering")):
         names = groups.get(g, [])
