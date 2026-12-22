@@ -13,7 +13,7 @@
 namespace nullworld {
 
 static constexpr int kMaxSteps = 36;
-static constexpr int kNumWorld = 57;
+static constexpr int kNumWorld = 61;
 
 // the bass part (Bass Phrase steps), its accents ('a'), the strum part (D d U .) and the length
 struct Part { const char* name; const char* bass; const char* accents; const char* strum; int len; };
@@ -76,11 +76,15 @@ static const Part kParts[] = {
     { "Rupak", "r-....l-..f-..", "a.............", "D.....d...d...", 14 },
     { "Jhaptaal", "r-..l-....r-..f-....", "a.........a.........", "D...d.....D...d.....", 20 },
     { "Teentaal", "r-......l-......r-......f-......", "a.......a.......a...............", "D...d...D...d...D...d...d...d...", 32 },
+    { "Zagorisios", "r.......l.......f...", "a...................", "D...U...d...U...U...", 20 },
+    { "Beratis", "r...........l.......f...........", "a...................a...........", "D.......U...d.......D.......U...", 32 },
+    { "Leventikos", "r.....l...f...r.....l...", "a.............a.........", "D...U.d.U.d.U.D...U.d.U.", 24 },
+    { "Mandilatos", "r...f...l.....", "a.......a.....", "D.U.d.U.D...U.", 14 },
 };
 static_assert(sizeof(kParts) / sizeof(kParts[0]) == kNumWorld, "parts");
 
 // the options of both sliders and the interfaces' short names
-static const char* const kWorldOptions[] = { "Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Kamilierikos", "Antikrystos", "Aptaliko", "Syrtos Chaniotikos", "Pentozali", "Maleviziotis", "Sousta", "Siganos", "Ikariotikos", "Pogonisios", "Fisouni", "Tik", "Serra", "Omal", "Zonaradikos", "Baintouska", "Karagouna", "Duyek", "Curcuna", "Aksak", "Sofyan", "Maqsum", "Baladi", "Saidi", "Malfuf", "Wahda", "Ayyub", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Guaguanco", "Maracatu", "Buleria", "Solea", "Polka", "Waltz", "Reel", "Keherwa", "Dadra", "Rupak", "Jhaptaal", "Teentaal" };
-static const char* const kWorldShort[] = { "OFF", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL" };
+static const char* const kWorldOptions[] = { "Off", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Kamilierikos", "Antikrystos", "Aptaliko", "Syrtos Chaniotikos", "Pentozali", "Maleviziotis", "Sousta", "Siganos", "Ikariotikos", "Pogonisios", "Fisouni", "Tik", "Serra", "Omal", "Zonaradikos", "Baintouska", "Karagouna", "Duyek", "Curcuna", "Aksak", "Sofyan", "Maqsum", "Baladi", "Saidi", "Malfuf", "Wahda", "Ayyub", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Guaguanco", "Maracatu", "Buleria", "Solea", "Polka", "Waltz", "Reel", "Keherwa", "Dadra", "Rupak", "Jhaptaal", "Teentaal", "Zagorisios", "Beratis", "Leventikos", "Mandilatos" };
+static const char* const kWorldShort[] = { "OFF", "CHASAPIKO", "CHASAPOSERVIKO", "ZEIBEKIKO", "TSIFTETELI", "KALAMATIANOS", "SYRTOS", "KARSILAMAS", "TSAMIKO", "BALLOS", "KAMILIERIKOS", "ANTIKRYSTOS", "APTALIKO", "SYRTOS CHANIOTIKOS", "PENTOZALI", "MALEVIZIOTIS", "SOUSTA", "SIGANOS", "IKARIOTIKOS", "POGONISIOS", "FISOUNI", "TIK", "SERRA", "OMAL", "ZONARADIKOS", "BAINTOUSKA", "KARAGOUNA", "DUYEK", "CURCUNA", "AKSAK", "SOFYAN", "MAQSUM", "BALADI", "SAIDI", "MALFUF", "WAHDA", "AYYUB", "RACHENITSA", "KOPANITSA", "LESNOTO", "COCEK", "TANGO", "MERENGUE", "BACHATA", "CHA-CHA-CHA", "BAIAO", "GUAGUANCO", "MARACATU", "BULERIA", "SOLEA", "POLKA", "WALTZ", "REEL", "KEHERWA", "DADRA", "RUPAK", "JHAPTAAL", "TEENTAAL", "ZAGORISIOS", "BERATIS", "LEVENTIKOS", "MANDILATOS" };
 
 } // namespace nullworld
