@@ -4,5 +4,3 @@
 - **Files:** `DATA/Effects/null_jsfx/{chorus,flanger,phaser,step_filter,step_fx,trance_gate,volume_shaper,humanize,synth}.jsfx` and their `gfx/*_gfx.jsfx`, `native/plugins/{chorus,flanger,phaser,step_filter,step_fx,trance_gate,volume_shaper,humanize,synth}/*DSP.hpp`, `web/fx/*.js` and `web/fx/index.json` (generated), `native/test/CMakeLists.txt`, this Bible (II.2 `NullBeatClock.hpp`, V.1 row "CLAP fixed-point position", VIII A3 removed).
 - **Tests:** see the PR.
 - **Version:** goes into 4.6.1 (no version change in this PR).
-<!-- Part VII -->
-- **2026-12-22 · A delay read a hair before the buffer's start reads the start** — `rp < 0 ? rp + buf_size` alone can give `buf_size` itself, so every wrap is followed by `rp >= buf_size ? rp = 0` (0 is the value the read is a hair away from). (Claude, fix thread of rule 9.)
