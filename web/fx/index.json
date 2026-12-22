@@ -2579,7 +2579,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 76299
+   "bytes": 76585
   },
   {
    "id": "midi_monitor",
