@@ -329,32 +329,50 @@ out_pin:Right
     dm_c = exp(-1 / (0.01 * srate));
     wh_c = exp(-1 / (0.15 * srate));
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    tun_set(slider10, slider11);
+    mpe = slider12 >= 0.5;
+    mpe_sm = 1 - exp(-1000 / (5 * srate));
+    // MPE turned on or off starts from neutral channels and the default bend ranges
+    mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; );
+    mpe_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider13;
+    dsc = slider1 / 100;
+    bri = 2 ^ ((slider2 - 50) / 50);
+    body = slider3 / 100;
+    bx = 2 ^ ((50 - slider4) / 50);
+    bl1.bq_bp(240 * bx, 6); bl2.bq_bp(510 * bx, 8); bl3.bq_bp(980 * bx, 10); bl4.bq_bp(1850 * bx, 12);
+    br1.bq_bp(240 * bx * 1.04, 6); br2.bq_bp(510 * bx * 1.04, 8); br3.bq_bp(980 * bx * 1.04, 10); br4.bq_bp(1850 * bx * 1.04, 12);
+    mech = slider5 / 100;
+    wd_amt = slider6 / 100;
+    vs = slider7 / 100;
+    wd = slider8 / 100;
+    vol = 10 ^ (slider9 / 20);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  tun_set(slider10, slider11);
-  mpe = slider12 >= 0.5;
-  mpe_sm = 1 - exp(-1000 / (5 * srate));
-  // MPE turned on or off starts from neutral channels and the default bend ranges
-  mpe != mpe_was ? ( memset(CHB, 0, 32); memset(RPM, 127, 32); rp_r = -1; mst_r = 2; );
-  mpe_was = mpe;
-  mpe_r = rp_r >= 0 ? rp_r : slider13;
-  dsc = slider1 / 100;
-  bri = 2 ^ ((slider2 - 50) / 50);
-  body = slider3 / 100;
-  bx = 2 ^ ((50 - slider4) / 50);
-  bl1.bq_bp(240 * bx, 6); bl2.bq_bp(510 * bx, 8); bl3.bq_bp(980 * bx, 10); bl4.bq_bp(1850 * bx, 12);
-  br1.bq_bp(240 * bx * 1.04, 6); br2.bq_bp(510 * bx * 1.04, 8); br3.bq_bp(980 * bx * 1.04, 10); br4.bq_bp(1850 * bx * 1.04, 12);
-  mech = slider5 / 100;
-  wd_amt = slider6 / 100;
-  vs = slider7 / 100;
-  wd = slider8 / 100;
-  vol = 10 ^ (slider9 / 20);
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // the MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (

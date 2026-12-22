@@ -357,31 +357,49 @@ out_pin:Right
     b4x1 = b4x2 = b4y1 = b4y2 = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    tun_set(slider11, slider12);
+    hard = 2 ^ ((slider1 - 50) / 40);
+    dec = slider2 / 100;
+    uni = slider3;
+    inh = slider4 / 100;
+    noi = slider5 / 100;
+    velo = slider6 / 100;
+    dmp = exp(-6.907755 / (slider7 * 0.001 * srate));
+    bod = slider8 / 100;
+    wid = slider9 / 100;
+    vol = 10 ^ (slider10 / 20);
+    bl.peak(110, 6 * bod, 0.9);
+    bh.peak(2500, 3 * bod, 1.1);
+    th_c = exp(-tpi * 2500 / srate);
+    // a voice already damped takes the new Damper
+    i = 0;
+    loop(NV, V_key[i] >= 0 && V_dm[i] ? v_damp(i, 1); i += 1;);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  tun_set(slider11, slider12);
-  hard = 2 ^ ((slider1 - 50) / 40);
-  dec = slider2 / 100;
-  uni = slider3;
-  inh = slider4 / 100;
-  noi = slider5 / 100;
-  velo = slider6 / 100;
-  dmp = exp(-6.907755 / (slider7 * 0.001 * srate));
-  bod = slider8 / 100;
-  wid = slider9 / 100;
-  vol = 10 ^ (slider10 / 20);
-  bl.peak(110, 6 * bod, 0.9);
-  bh.peak(2500, 3 * bod, 1.1);
-  th_c = exp(-tpi * 2500 / srate);
-  // a voice already damped takes the new Damper
-  i = 0;
-  loop(NV, V_key[i] >= 0 && V_dm[i] ? v_damp(i, 1); i += 1;);
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // the MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
