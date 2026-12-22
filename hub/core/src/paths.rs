@@ -47,6 +47,40 @@ pub fn native_key_for<V>(os: &str, arm64: bool, native: &std::collections::BTree
     }
 }
 
+/// True for a Hub installed from the `.deb` (Linux): not an AppImage (its runtime sets
+/// `APPIMAGE`), running from `/usr` (not `/usr/local`, where nothing of dpkg goes) on a system
+/// with dpkg. Read once, so a self-update that replaces the file does not change the answer (#316).
+pub fn installed_from_deb() -> bool {
+    static DEB: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *DEB.get_or_init(|| {
+        if !cfg!(target_os = "linux") || env::var_os("APPIMAGE").is_some() {
+            return false;
+        }
+        let exe = env::current_exe().unwrap_or_default();
+        is_deb_path(&exe) && Path::new("/var/lib/dpkg/status").is_file()
+    })
+}
+
+fn is_deb_path(exe: &Path) -> bool {
+    exe.starts_with("/usr") && !exe.starts_with("/usr/local")
+}
+
+/// The key of the Hub's own download for this computer in the catalog's `hub.assets`:
+/// "Linux-deb" for a Hub installed from the `.deb` when the release lists one (4.6.1 on, #316),
+/// otherwise "<OS>". Hubs before 4.6.1 read only "<OS>", which stays the AppImage on Linux.
+pub fn hub_asset_key<V>(assets: &std::collections::BTreeMap<String, V>) -> String {
+    hub_asset_key_for(os_name(), installed_from_deb(), assets)
+}
+
+pub fn hub_asset_key_for<V>(os: &str, deb: bool, assets: &std::collections::BTreeMap<String, V>) -> String {
+    let key = format!("{os}-deb");
+    if deb && assets.contains_key(&key) {
+        key
+    } else {
+        os.to_string()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Targets {
     /// REAPER's resource folder (JSFX, GFX, FX chains, presets, remote)
@@ -185,7 +219,8 @@ pub fn display(p: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::native_key_for;
+    use super::{hub_asset_key_for, is_deb_path, native_key_for};
+    use std::path::Path;
     use std::collections::BTreeMap;
 
     #[test]
@@ -218,5 +253,25 @@ mod tests {
         assert_eq!(native_key_for("macOS", true, &new), "macOS");
         // a release from before the ARM64 packages: the x64 one, as before
         assert_eq!(native_key_for("Windows", true, &old), "Windows");
+    }
+
+    #[test]
+    fn hub_asset_key_takes_the_deb_only_for_a_deb_hub_and_a_release_that_has_it() {
+        let old: BTreeMap<String, ()> = ["Windows", "Linux", "macOS"].iter().map(|k| (k.to_string(), ())).collect();
+        let mut new = old.clone();
+        new.insert("Linux-deb".into(), ());
+        assert_eq!(hub_asset_key_for("Linux", true, &new), "Linux-deb");
+        assert_eq!(hub_asset_key_for("Linux", false, &new), "Linux");
+        // a catalog from before 4.6.1: the AppImage, as before (the Hub then opens it by hand)
+        assert_eq!(hub_asset_key_for("Linux", true, &old), "Linux");
+        assert_eq!(hub_asset_key_for("Windows", false, &new), "Windows");
+    }
+
+    #[test]
+    fn deb_hub_runs_from_usr() {
+        assert!(is_deb_path(Path::new("/usr/bin/null-jsfx-hub")));
+        assert!(!is_deb_path(Path::new("/usr/local/bin/null-jsfx-hub")));
+        assert!(!is_deb_path(Path::new("/home/me/Apps/NULL-JSFX-Hub-Linux.AppImage")));
+        assert!(!is_deb_path(Path::new("/tmp/.mount_NULLabc/usr/bin/null-jsfx-hub")));
     }
 }
