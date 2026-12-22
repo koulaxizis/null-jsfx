@@ -37,10 +37,12 @@ CHAIN_JS = re.compile(r"^<JS null_jsfx/(?:gfx/)?(\w+?)(?:_gfx)?\.jsfx\b", re.M)
 SCHEMA = 1
 OSES = ("Windows", "Linux", "macOS")
 
-# the Hub's own download per OS (made by .github/workflows/hub.yml)
+# the Hub's own download per OS (made by .github/workflows/hub.yml). "Linux" stays the AppImage,
+# the only key Hubs before 4.6.1 read; a Hub installed from the .deb takes "Linux-deb" (#316).
 HUB_ASSETS = {
     "Windows": "NULL-JSFX-Hub-Windows-Setup.exe",
     "Linux": "NULL-JSFX-Hub-Linux.AppImage",
+    "Linux-deb": "NULL-JSFX-Hub-Linux.deb",
     "macOS": "NULL-JSFX-Hub-macOS.dmg",
 }
 
