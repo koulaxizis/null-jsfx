@@ -31,7 +31,6 @@ const guides = {
     video: 'assets/video/bass_presence.mp4',
     studio: true,
     demo: 'bass_presence',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/bass-presence/'
   },
   'brighter': {
@@ -79,7 +78,6 @@ const guides = {
     shot: 'assets/img/gfx/closer.png',
     video: 'assets/video/closer.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/closer/'
   },
   'crunch': {
@@ -159,7 +157,6 @@ const guides = {
     shot: 'assets/img/gfx/echo_one.png',
     video: 'assets/video/echo_one.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/echo-one/'
   },
   'exciter': {
@@ -318,7 +315,6 @@ const guides = {
     shot: 'assets/img/gfx/smoother.png',
     video: 'assets/video/smoother.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/smoother/'
   },
   'snappy': {
@@ -414,7 +410,6 @@ const guides = {
     shot: 'assets/img/gfx/warmer.png',
     video: 'assets/video/warmer.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/warmer/'
   },
   'wetter': {
@@ -1048,7 +1043,6 @@ const guides = {
     video: 'assets/video/hit_layer.mp4',
     studio: true,
     demo: 'hit_layer',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/hit-layer/'
   },
   'limiter': {
@@ -1092,7 +1086,6 @@ const guides = {
     shot: 'assets/img/gfx/lofi_comp.png',
     video: 'assets/video/lofi_comp.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/lofi-comp/'
   },
   'master-eq': {
@@ -1131,7 +1124,6 @@ const guides = {
     shot: 'assets/img/gfx/master_eq.png',
     video: 'assets/video/master_eq.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/master-eq/'
   },
   'maximizer': {
@@ -1676,7 +1668,6 @@ const guides = {
     shot: 'assets/img/gfx/step_filter.png',
     video: 'assets/video/step_filter.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/step-filter/'
   },
   'stereo-width': {
@@ -2004,7 +1995,6 @@ const guides = {
     shot: 'assets/img/gfx/ambi_binaural.png',
     video: 'assets/video/ambi_binaural.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-binaural/'
   },
   'ambi-decoder': {
@@ -2024,7 +2014,6 @@ const guides = {
     shot: 'assets/img/gfx/ambi_decoder.png',
     video: 'assets/video/ambi_decoder.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-decoder/'
   },
   'ambi-encoder': {
@@ -2045,7 +2034,6 @@ const guides = {
     shot: 'assets/img/gfx/ambi_encoder.png',
     video: 'assets/video/ambi_encoder.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-encoder/'
   },
   'ambi-mic': {
@@ -2085,7 +2073,6 @@ const guides = {
     shot: 'assets/img/gfx/ambi_rotator.png',
     video: 'assets/video/ambi_rotator.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-rotator/'
   },
   'amp-simulator': {
@@ -2140,7 +2127,6 @@ const guides = {
     video: 'assets/video/band_spin.mp4',
     studio: true,
     demo: 'band_spin',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/band-spin/'
   },
   'bass-management': {
@@ -2207,7 +2193,6 @@ const guides = {
     shot: 'assets/img/gfx/bloom_delay.png',
     video: 'assets/video/bloom_delay.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/bloom-delay/'
   },
   'comb-filter': {
@@ -2622,7 +2607,6 @@ const guides = {
     shot: 'assets/img/gfx/null_test.png',
     video: 'assets/video/null_test.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/null-test/'
   },
   'oscilloscope': {
@@ -2690,7 +2674,6 @@ const guides = {
     shot: 'assets/img/gfx/phase_distortion.png',
     video: 'assets/video/phase_distortion.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/phase-distortion/'
   },
   'pitch-correction': {
@@ -2910,7 +2893,6 @@ const guides = {
     shot: 'assets/img/gfx/spectral_blur.png',
     video: 'assets/video/spectral_blur.mp4',
     studio: true,
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/spectral-blur/'
   },
   'spectral-ducker': {
@@ -3822,7 +3804,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/choir.png',
     video: 'assets/video/choir.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/choir/'
   },
   'drum-kit': {
@@ -4182,7 +4163,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/music_box.png',
     video: 'assets/video/music_box.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/music-box/'
   },
   'organ': {
@@ -4522,7 +4502,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/violin.png',
     video: 'assets/video/violin.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/violin/'
   },
   'wind': {
@@ -4558,7 +4537,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/wind.png',
     video: 'assets/video/wind.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/wind/'
   },
 
@@ -4654,7 +4632,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/beat_gen.png',
     video: 'assets/video/beat_gen.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/beat-gen/'
   },
   'chords': {
@@ -4790,7 +4767,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/midi_monitor.png',
     video: 'assets/video/midi_monitor.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/midi-monitor/'
   },
   'midi-utility': {
@@ -4934,7 +4910,6 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/strum.png',
     video: 'assets/video/strum.mp4',
-    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/strum/'
   }
 };
