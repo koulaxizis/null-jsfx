@@ -2,7 +2,8 @@
 //! system's Hub file and puts it in place.
 //! Windows: runs the setup in its passive mode (progress bar only), which starts the new Hub.
 //! macOS: copies the app out of the disk image over this one and starts it.
-//! Linux: replaces the AppImage; a Hub installed from the .deb opens the download instead.
+//! Linux: replaces the AppImage; a Hub installed from the .deb downloads the .deb (when the
+//! release lists one, 4.6.1 on, #316) and installs it through pkexec and apt-get, or opens it by hand.
 
 use null_hub_core::{package, paths, Catalog, Progress};
 use std::path::{Path, PathBuf};
@@ -16,7 +17,7 @@ pub enum Done {
 }
 
 pub fn run(catalog: &Catalog, data: &Path, progress: &mut dyn FnMut(Progress)) -> Result<Done, String> {
-    let file = catalog.hub.assets.get(paths::os_name()).ok_or("This release has no Hub for this system.")?;
+    let file = catalog.hub.assets.get(&paths::hub_asset_key(&catalog.hub.assets)).ok_or("This release has no Hub for this system.")?;
     let dir = data.join("hub-update").join(&catalog.hub.version);
     let _ = std::fs::remove_dir_all(data.join("hub-update"));
     let dest = dir.join(file);
@@ -77,6 +78,9 @@ fn install(dmg: &Path) -> Result<Done, String> {
 #[cfg(all(unix, not(target_os = "macos")))]
 fn install(image: &Path) -> Result<Done, String> {
     use std::os::unix::fs::PermissionsExt;
+    if image.extension().is_some_and(|e| e == "deb") {
+        return install_deb(image);
+    }
     // set by the AppImage runtime: the file this Hub runs from
     let Some(current) = std::env::var_os("APPIMAGE").map(PathBuf::from) else {
         return Ok(Done::Open(image.to_path_buf()));
@@ -87,6 +91,26 @@ fn install(image: &Path) -> Result<Done, String> {
     // replacing the file is safe while it runs: the running Hub keeps the old one open
     std::fs::rename(&staged, &current).map_err(|e| format!("{}: {e}", current.display()))?;
     let script = format!("sleep 2; exec '{}'", sh(&current));
+    Command::new("sh").args(["-c", &script]).spawn().map_err(|e| e.to_string())?;
+    Ok(Done::Restart)
+}
+
+/// A Hub installed from the .deb: pkexec asks for the password in the desktop's own dialog, and
+/// apt-get installs the new package over the old one. Without pkexec or a polkit agent, or when
+/// the user cancels, the .deb is opened by hand (the software centre installs it).
+#[cfg(all(unix, not(target_os = "macos")))]
+fn install_deb(deb: &Path) -> Result<Done, String> {
+    // read before the package replaces the file: then /proc/self/exe reads "... (deleted)"
+    let Ok(exe) = std::env::current_exe() else {
+        return Ok(Done::Open(deb.to_path_buf()));
+    };
+    // an absolute path, so apt-get takes it for a file and not a package name
+    let deb = std::fs::canonicalize(deb).map_err(|e| format!("{}: {e}", deb.display()))?;
+    let installed = Command::new("pkexec").args(["apt-get", "install", "-y"]).arg(&deb).status().is_ok_and(|s| s.success());
+    if !installed {
+        return Ok(Done::Open(deb));
+    }
+    let script = format!("sleep 2; exec '{}'", sh(&exe));
     Command::new("sh").args(["-c", &script]).spawn().map_err(|e| e.to_string())?;
     Ok(Done::Restart)
 }

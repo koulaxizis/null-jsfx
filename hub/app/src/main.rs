@@ -52,7 +52,7 @@ fn view(app: &App) -> View {
     let state = catalog.as_ref().map(|c| hub.scan(c)).unwrap_or_default();
     let update = catalog.as_ref().and_then(|c| {
         let v = hub_update(c)?;
-        let file = c.hub.assets.get(paths::os_name())?;
+        let file = c.hub.assets.get(&paths::hub_asset_key(&c.hub.assets))?;
         Some((v, format!("https://github.com/{}/releases/latest/download/{}", c.repo, file)))
     });
     View {
