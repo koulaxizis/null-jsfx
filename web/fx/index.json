@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 84576
+   "bytes": 84862
   },
   {
    "id": "keys",
@@ -2409,7 +2409,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 17,
-   "bytes": 169678
+   "bytes": 170401
   },
   {
    "id": "sampler",

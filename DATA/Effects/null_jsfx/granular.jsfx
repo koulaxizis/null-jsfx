@@ -224,35 +224,55 @@ out_pin:Right
     seed = 12345;
     last_file = -1;              // the first @slider reads the file
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    // a new file (or the first @slider after @init): read it, the voices stop
+    slider1 != last_file ? (
+      kill_all();
+      load_sample();
+      last_file = slider1;
+    );
+    base_r = fsr / srate;
+    pos0 = slider2 / 100;
+    spray = slider3 / 200;
+    scan_inc = slider4 / 100 / srate;
+    glen = max(16, floor(slider5 / 1000 * srate));
+    gap = srate / slider6;
+    pspread = slider7;
+    sspread = slider8 / 100;
+    rev = slider9 / 100;
+    root = slider10;
+    att_inc = 1 / max(1, slider11 / 1000 * srate);
+    rel_c = exp(-6.907755278982137 / max(1, slider12 / 1000 * srate));
+    vs = slider13 / 100;
+    norm = 1 / sqrt(max(1, slider6 * slider5 / 1000));
+    og = 10 ^ (slider14 / 20);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  // (the sound stays loaded: last_file is kept)
+  function null_tr()
+  (
+    kill_all();
+    seed = 12345;
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  // a new file (or the first @slider after @init): read it, the voices stop
-  slider1 != last_file ? (
-    kill_all();
-    load_sample();
-    last_file = slider1;
-  );
-  base_r = fsr / srate;
-  pos0 = slider2 / 100;
-  spray = slider3 / 200;
-  scan_inc = slider4 / 100 / srate;
-  glen = max(16, floor(slider5 / 1000 * srate));
-  gap = srate / slider6;
-  pspread = slider7;
-  sspread = slider8 / 100;
-  rev = slider9 / 100;
-  root = slider10;
-  att_inc = 1 / max(1, slider11 / 1000 * srate);
-  rel_c = exp(-6.907755278982137 / max(1, slider12 / 1000 * srate));
-  vs = slider13 / 100;
-  norm = 1 / sqrt(max(1, slider6 * slider5 / 1000));
-  og = 10 ^ (slider14 / 20);
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // the MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
