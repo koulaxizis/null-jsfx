@@ -86,6 +86,7 @@ M.go(function()
       if kind == "midi" and r.TrackFX_AddByName(t, "JS:probe/midi_probe.jsfx", false, -1) < 0 then error("probe not added") end
       if s[2] then
         if f[1] == "jsfx" or f[1] == "gfx" then
+          M.wait(M.PRESET_WAIT) -- REAPER 7.86 can corrupt its heap on a preset load into a JSFX just added
           if not r.TrackFX_SetPreset(t, i, s[2]) then say("PRESET FAILED", name, s[2]) end
         else
           local miss = {}
