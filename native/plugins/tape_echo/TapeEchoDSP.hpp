@@ -317,6 +317,8 @@ private:
         double rp = fW - pos;
         if (rp < 0.0)
             rp += fSize;
+        if (rp >= fSize) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+            rp = 0.0;
         const double fi = std::floor(rp);
         const double fr = rp - fi;
         const int i = int(fi);

@@ -605,6 +605,8 @@ private:
             double rp = w - d;
             if (rp < 0)
                 rp += lb;
+            if (rp >= lb) // a tiny negative read point rounds up to the length: read 0, as the JSFX
+                rp = 0.0;
             const int i = int(std::floor(rp));
             const double fr = rp - i;
             int i2 = i + 1;

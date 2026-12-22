@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  *
- * usage: reset_test <plugin.clap>
+ * usage: reset_test <plugin.clap> [--set]
  *
  * REAPER calls clap_plugin::reset() when a render or playback starts. DPF answered it with
  * clap_host::request_restart(), and the host then deactivated and activated the plugin at a time
@@ -16,10 +16,17 @@
  * The plugin must not ask for a restart, and A's output after the reset must equal B's, bit for
  * bit: the reset left nothing of the first noise behind and cut nothing out of the second.
  * Exit code 0 when both hold.
+ *
+ * --set (2026-12-22, Riser): both instances first get every parameter at 37% of its range (stepped
+ * ones rounded) through params.flush() before activation, so plugins that do nothing at their
+ * defaults are checked too. Riser passed at its default (bypassed at 0) but kept its smoothed
+ * intensity and filter states through a reset, so REAPER Play and render started differently
+ * from the JSFX.
  */
 
 #include <clap/entry.h>
 #include <clap/ext/audio-ports.h>
+#include <clap/ext/params.h>
 #include <clap/plugin-factory.h>
 #include <clap/plugin.h>
 
@@ -27,6 +34,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 static int gRestarts = 0;
@@ -41,6 +49,11 @@ static const clap_host_t kHost = {
 };
 
 static uint32_t noEvents(const clap_input_events_t*) { return 0; }
+
+// the parameter values --set gives before activation
+static std::vector<clap_event_param_value_t> gSet;
+static uint32_t setCount(const clap_input_events_t*) { return uint32_t(gSet.size()); }
+static const clap_event_header_t* setGet(const clap_input_events_t*, uint32_t i) { return &gSet[i].header; }
 static const clap_event_header_t* noEvent(const clap_input_events_t*, uint32_t) { return nullptr; }
 static bool dropEvent(const clap_output_events_t*, const clap_event_header_t*) { return true; }
 
@@ -95,6 +108,12 @@ struct Runner {
                 bufs[dir].push_back(b);
             }
         }
+        if (!gSet.empty()) {
+            const auto* params = static_cast<const clap_plugin_params_t*>(plugin->get_extension(plugin, CLAP_EXT_PARAMS));
+            const clap_input_events_t in { nullptr, setCount, setGet };
+            if (params)
+                params->flush(plugin, &in, &outEv);
+        }
         if (!plugin->activate(plugin, 48000.0, 1, kFrames))
             return false;
         plugin->start_processing(plugin);
@@ -138,8 +157,9 @@ struct Runner {
 
 int main(int argc, char** argv)
 {
-    if (argc != 2) {
-        std::fprintf(stderr, "usage: %s <plugin.clap>\n", argv[0]);
+    const bool set = argc == 3 && std::strcmp(argv[2], "--set") == 0;
+    if (argc != 2 && !set) {
+        std::fprintf(stderr, "usage: %s <plugin.clap> [--set]\n", argv[0]);
         return 2;
     }
     const char* path = argv[1];
@@ -155,6 +175,30 @@ int main(int argc, char** argv)
     }
     const auto* factory = static_cast<const clap_plugin_factory_t*>(entry->get_factory(CLAP_PLUGIN_FACTORY_ID));
     const char* id = factory->get_plugin_descriptor(factory, 0)->id;
+    if (set) {
+        // read the parameters from a scratch instance: every one at 37% of its range
+        const clap_plugin_t* p = factory->create_plugin(factory, &kHost, id);
+        if (!p || !p->init(p)) {
+            std::fprintf(stderr, "create or init failed\n");
+            return 1;
+        }
+        const auto* params = static_cast<const clap_plugin_params_t*>(p->get_extension(p, CLAP_EXT_PARAMS));
+        for (uint32_t i = 0, n = params ? params->count(p) : 0; i < n; ++i) {
+            clap_param_info_t info {};
+            if (!params->get_info(p, i, &info) || (info.flags & (CLAP_PARAM_IS_READONLY | CLAP_PARAM_IS_BYPASS)))
+                continue;
+            double v = info.min_value + 0.37 * (info.max_value - info.min_value);
+            if (info.flags & CLAP_PARAM_IS_STEPPED)
+                v = std::round(v);
+            clap_event_param_value_t e {};
+            e.header = { sizeof(e), 0, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_VALUE, 0 };
+            e.param_id = info.id;
+            e.note_id = e.port_index = e.channel = e.key = -1;
+            e.value = v;
+            gSet.push_back(e);
+        }
+        p->destroy(p);
+    }
 
     Runner a, b;
     std::vector<float> outA, outB;
@@ -191,7 +235,7 @@ int main(int argc, char** argv)
         ++failures;
     }
     if (!failures)
-        std::printf("ok: %s reset() clears it at once (%zu samples identical to a fresh instance, no restart)\n",
-                    id, outA.size());
+        std::printf("ok: %s reset() clears it at once (%zu samples identical to a fresh instance, no restart%s)\n",
+                    id, outA.size(), set ? ", parameters at 37%" : "");
     return failures ? 1 : 0;
 }
