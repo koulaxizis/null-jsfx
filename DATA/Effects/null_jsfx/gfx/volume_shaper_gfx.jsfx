@@ -70,12 +70,13 @@ out_pin:Right
   );
 
   // the level of shape s at cycle position p (0..1)
-  function vs_eval(s, p) local(b, n, i, x0, x1, y0, y1, c, t, u)
+  // e: a point within e after p already counts as passed (0 but on the host's grid)
+  function vs_eval(s, p, e) local(b, n, i, x0, x1, y0, y1, c, t, u)
   (
     b = SHAPES + s * 64;
     n = b[63];
     i = 0;
-    while (i < n - 2 && p >= b[(i + 1) * 3]) ( i += 1; );
+    while (i < n - 2 && p >= b[(i + 1) * 3] - e) ( i += 1; );
     x0 = b[i * 3]; y0 = b[i * 3 + 1]; c = b[i * 3 + 2];
     x1 = b[i * 3 + 3]; y1 = b[i * 3 + 4];
     t = x1 > x0 ? (p - x0) / (x1 - x0) : 1;
@@ -179,7 +180,7 @@ out_pin:Right
     q = x + slider5 / 100;
     q >= 1 ? q -= 1;
     // a one-shot (Trigger MIDI or Sidechain) stays at full level after its end
-    trig > 0 && x >= os_end ? 1 : 1 - slider3 / 100 * (1 - vs_eval(shape, q));
+    trig > 0 && x >= os_end ? 1 : 1 - slider3 / 100 * (1 - vs_eval(shape, q, 0));
   );
 
   // the audio state at a transport start or a jump (@block, Bible II.1)
@@ -447,8 +448,10 @@ out_pin:Right
     pos += inc;
     pos >= 1 ? pos -= 1;
     p = pos + phase;
-    p >= 1 ? p -= 1;
-    target = 1 - depth * (1 - vs_eval(shape, p));
+    // a point or the cycle's end within 1/1000 of a sample counts as passed, so a host's beat
+    // position a hair off (CLAP's fixed point) takes the same segment on the same sample (Bible II.2)
+    p >= 1 - 0.001 * inc ? p -= 1;
+    target = 1 - depth * (1 - vs_eval(shape, p, 0.001 * inc));
   ) : (
     // one-shot: a note-on due now, or the key's peak rising over Threshold (re-armed 6 dB
     // under it), starts the cycle again
@@ -475,7 +478,7 @@ out_pin:Right
     os_on ? (
       p = os_pos + phase;
       p >= 1 ? p -= 1;
-      target = 1 - depth * (1 - vs_eval(shape, p));
+      target = 1 - depth * (1 - vs_eval(shape, p, 0));
     ) : (
       target = 1;
     );

@@ -318,7 +318,9 @@ out_pin:Right
   step_pos += step_inc;
   // keep the free-running counter small (the synced one is re-read every block)
   step_pos >= 16 * sf_n ? step_pos -= 16 * sf_n;
-  s = floor(step_pos);
+  // a step that starts within 1/1000 of a sample after this one starts here, so a host's beat
+  // position a hair off (CLAP's fixed point) changes step on the same sample (Bible II.2)
+  s = floor(step_pos + 0.001 * step_inc);
   cur_step = s - sf_n * floor(s / sf_n);   // also correct for negative positions (pre-roll)
   v = SV[cur_step];
   glide > 0 ? (

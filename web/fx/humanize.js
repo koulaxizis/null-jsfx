@@ -125,7 +125,7 @@ var t48, t69, t70, t71, t72, t73, t74;
 (R.t((t48 = (V[27] + V[116]) + 0.00001, t48 > -1 && t48 < 65536 ? M0[t48 | 0] : MEM.rc(t48))) ? f10_hu_off(p0_ofs, p1_ch, p2_n, 0) : 0);
 (V[117] = R.d(f14_hu_pm()));
 (V[118] = R.d(f14_hu_pm()));
-(V[119] = R.max(0, Math.floor((((V[102] + (((2 * V[117]) - 1) * V[99])) + f13_hu_groove(p0_ofs)) + 0.5))));
+(V[119] = R.max(0, Math.floor((((V[102] + (((2 * V[117]) - 1) * V[99])) + f13_hu_groove(p0_ofs)) + 0.5001))));
 (V[120] = R.max(1, R.min(127, Math.floor(((p3_v * (1 + (V[56] * ((2 * V[118]) - 1)))) + 0.5)))));
 t69 = (V[27] + V[116]) + 0.00001; t69 = t69 > -1 && t69 < 8388608 ? t69 | 0 : -1;
 (t69 >= 0 && t69 < 65536 ? (M0[t69] = 1) : MEM.w(t69, 1));
@@ -187,7 +187,7 @@ return t64;
 }
 function f12_hu_off_t(p0_ofs, p1_s) {
 var t66;
-return R.max(((V[37] + p0_ofs) + R.max(0, Math.floor(((V[102] + f13_hu_groove(p0_ofs)) + 0.5)))), (t66 = (V[28] + p1_s) + 0.00001, t66 > -1 && t66 < 65536 ? M0[t66 | 0] : MEM.rc(t66)));
+return R.max(((V[37] + p0_ofs) + R.max(0, Math.floor(((V[102] + f13_hu_groove(p0_ofs)) + 0.5001)))), (t66 = (V[28] + p1_s) + 0.00001, t66 > -1 && t66 < 65536 ? M0[t66 | 0] : MEM.rc(t66)));
 }
 function f13_hu_groove(p0_ofs) {
 var t65;

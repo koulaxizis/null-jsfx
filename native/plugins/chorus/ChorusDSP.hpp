@@ -159,6 +159,8 @@ private:
     {
         double r = double(fW) - (fBase + lfo * fMod) * (fSr / 1000.0);
         r = r < 0.0 ? r + double(fSize) : r;
+        // a read a hair before the start (-1e-13) wraps to fSize itself, past the buffer: it is the start
+        if (r >= double(fSize)) r = 0.0;
         const double ri = std::floor(r), rf = r - ri;
         const size_t i1 = size_t(ri), i2 = ri >= double(fSize - 1) ? 0 : size_t(ri) + 1;
         const double a = buf[i1], b = buf[i2];

@@ -48,7 +48,7 @@ out_pin:Right
   function pb_pair(x, p) local(q, da, db)
   (
     q = p + 0.5;
-    q >= 1 ? q -= 1;
+    q >= 1 - bp_e ? q -= 1;
     da = d_min + 2 * d_sc * p;
     db = d_min + 2 * d_sc * q;
     sin($pi * p) * this.a.pb_run(x, (1 - da) / (1 + da)) + sin($pi * q) * this.b.pb_run(x, (1 - db) / (1 + db));
@@ -197,11 +197,14 @@ out_pin:Right
   // Barber Pole: the LFO becomes a ramp (up or down) and two voices take turns, so the
   // sweep seems to rise or fall for ever; Stereo Phase moves the right channel's ramp
   bp ? (
+    // a ramp's end within 1/1000 of a sample counts as passed, so a host's beat position a hair
+    // off (CLAP's fixed point) starts the voice's sweep again on the same sample (Bible II.2)
+    bp_e = 0.001 * lfo_inc / (2 * $pi);
     bp_p = lfo_phase / (2 * $pi);
     bp == 2 ? bp_p = 1 - bp_p;
-    bp_p >= 1 ? bp_p -= 1;
+    bp_p >= 1 - bp_e ? bp_p -= 1;
     bp_r = bp_p + slider7 / 360;
-    bp_r >= 1 ? bp_r -= 1;
+    bp_r >= 1 - bp_e ? bp_r -= 1;
     spl0 += vl.pb_pair(spl0, bp_p) * mix_w;
     spl1 += vr.pb_pair(spl1, st_on ? bp_r : bp_p) * mix_w;
   ) : (

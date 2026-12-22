@@ -489,7 +489,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 73112
+   "bytes": 73167
   },
   {
    "id": "click_repair",
@@ -699,7 +699,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 73904
+   "bytes": 74069
   },
   {
    "id": "gate",
@@ -937,7 +937,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 80772
+   "bytes": 80878
   },
   {
    "id": "pitch_shifter",
@@ -1077,7 +1077,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 25,
-   "bytes": 92093
+   "bytes": 92114
   },
   {
    "id": "stereo_width",
@@ -1217,7 +1217,7 @@
    "ins": 4,
    "outs": 2,
    "sliders": 25,
-   "bytes": 104104
+   "bytes": 104164
   },
   {
    "id": "wah",
@@ -1903,7 +1903,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 29,
-   "bytes": 122825
+   "bytes": 122876
   },
   {
    "id": "stereo_scope",
@@ -1973,7 +1973,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 30,
-   "bytes": 120065
+   "bytes": 120112
   },
   {
    "id": "transient_split",
@@ -2451,7 +2451,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 50,
-   "bytes": 290891
+   "bytes": 290908
   },
   {
    "id": "violin",
@@ -2565,7 +2565,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 5,
-   "bytes": 72078
+   "bytes": 72084
   },
   {
    "id": "midi_lfo",

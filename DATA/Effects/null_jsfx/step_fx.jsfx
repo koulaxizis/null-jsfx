@@ -432,7 +432,10 @@ out_pin:Right
   step_pos += step_inc;
   w_len = 2 * nsteps;
   step_pos >= w_len ? step_pos -= w_len;
-  pw = step_pos - w_len * floor(step_pos / w_len);
+  // a step that starts within 1/1000 of a sample after this one starts here, so a host's beat
+  // position a hair off (CLAP's fixed point) changes step on the same sample (Bible II.2)
+  pt = step_pos + 0.001 * step_inc;
+  pw = pt - w_len * floor(pt / w_len);
   pr = floor(pw / 2);
   pq = pw - 2 * pr;
   pq < 1 + sw ? (

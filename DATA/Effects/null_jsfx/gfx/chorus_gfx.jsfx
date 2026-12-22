@@ -38,6 +38,9 @@ out_pin:Right
   (
     rp = wpos - (base_delay + lfo * mod_amount) * srate / 1000;
     rp = rp < 0 ? rp + buf_size : rp;
+    // a read a hair before the start (-1e-13) wraps to buf_size itself, past the buffer: it is
+    // the start (Bible II.2)
+    rp >= buf_size ? rp = 0;
     ri = floor(rp);
     rf = rp - ri;
     a = buf[ri];

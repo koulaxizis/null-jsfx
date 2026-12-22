@@ -271,7 +271,7 @@ public:
             lfo_inc = bpm / (lfo_bpc * srate * 60);
             if (playing)
             {
-                lfo_ph = beatPos / lfo_bpc + 0.000000001;
+                lfo_ph = beatPos / lfo_bpc + 0.001 * lfo_inc; // 1/1000 of a sample past (Bible II.2)
                 lfo_ph -= std::floor(lfo_ph);
             }
         }

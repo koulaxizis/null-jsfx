@@ -95,7 +95,8 @@ public:
             fStepPos += fStepInc;
             if (fStepPos >= 16.0 * n)
                 fStepPos -= 16.0 * n;
-            const double s = std::floor(fStepPos);
+            // a step within 1/1000 of a sample starts here (CLAP's fixed-point position, Bible II.2)
+            const double s = std::floor(fStepPos + 0.001 * fStepInc);
             const double cur = s - n * std::floor(s / n);
             fCur = int(cur + 0.0001);
             double v = fSv[fCur & 15];
