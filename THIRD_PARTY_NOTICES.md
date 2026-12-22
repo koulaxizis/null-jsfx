@@ -10,6 +10,7 @@ their own licences. Their notices are reproduced here as those licences ask.
 | NanoVG and fontstash, Mikko Mononen | plugin drawing (inside DPF) | zlib |
 | stb_truetype and stb_image, Sean Barrett | font and image loading (inside NanoVG) | public domain |
 | CLAP headers, Alexandre Bique | CLAP plugins (inside DPF) | MIT |
+| Anatomy drawing kit, Ryan (wheresryan22/anatomy) | the site's Rack "How it works" figure and its styles (tools/site_visuals/anatomy/, assets/css/iso.css) | MIT |
 | Noto Sans, The Noto Project Authors | plugin and GFX font (the plugins embed a subset of it, Latin and Greek without hinting) | SIL Open Font License 1.1 (fonts/OFL.txt, NotoSans-OFL.txt) |
 | AndroidX WebKit, The Android Open Source Project | Remote for DAWs and Remote for Mixers | Apache License 2.0 |
 | Tauri and the Rust crates listed in hub/Cargo.lock | NULL JSFX Hub | MIT or Apache License 2.0 (each crate's own) |
@@ -79,6 +80,30 @@ dedication: "This is free and unencumbered software released into the public dom
 MIT License
 
 Copyright (c) 2021 Alexandre BIQUE
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Anatomy drawing kit
+
+MIT License
+
+Copyright (c) 2026 Ryan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

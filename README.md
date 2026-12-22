@@ -1,9 +1,9 @@
-# NULL JSFX — Audio Without Noise
+# NULL JSFX: Audio Without Noise
 
 <p align="center"><img src="assets/hardware/family.webp" alt="The NULL JSFX plugins as a family of hardware units, a 3D render" width="960"></p>
 <p align="center"><sub>3D render · software plugins</sub></p>
 
-191 professional audio plugins for Cockos Reaper. Pure EEL2 scripting, native sliders, zero dependencies. Free and open source.
+191 audio plugins for Cockos REAPER, written in pure EEL2 with REAPER's own sliders and no external dependencies. Free and open source (MIT).
 
 Every plugin also comes as **GFX** JSFX with its own interface, as **VST3 / CLAP** for any DAW (Windows, macOS, Linux), as **LV2** on Linux, and most effects also as a module of the **Rack**. All versions of a plugin sound the same.
 
@@ -54,11 +54,11 @@ Find plugins under **JS: NULL JSFX** in the FX browser. The GFX versions (`NULL 
 
 ## Properties
 
-- **Pure EEL2** — zero external dependencies
-- **Native Reaper sliders** — maximum stability, no graphical glitches
-- **CPU efficient** — designed for real-time processing
-- **Uniform header** — every file starts with name, author, tags, category and version
-- **Free and open source**
+- **Pure EEL2:** REAPER runs each file as it is, with no libraries to install.
+- **REAPER's own sliders:** the plain JSFX draw nothing themselves; the GFX versions add an interface with the same sound.
+- **Tested on every push:** CI renders every plugin and checks that each version sounds the same as its JSFX.
+- **Uniform header:** every file starts with name, author, tags, category and version.
+- **Free and open source** under the MIT License.
 
 ## Development
 
@@ -72,7 +72,7 @@ Visit [nulljsfx.tech](https://nulljsfx.tech) for interactive guides and document
 
 ## Author
 
-**Christos Koulaxizis** — [koulaxizis.gr](https://koulaxizis.gr)
+**Christos Koulaxizis**, [koulaxizis.gr](https://koulaxizis.gr)
 
 ## Free forever
 
@@ -82,7 +82,7 @@ If the plugins help you, you can [support NULL JSFX](https://nulljsfx.tech/suppo
 
 News of new versions and plugins: the [release notes](https://github.com/koulaxizis/null-jsfx/releases), the Hub's own notices and the [Updates feed on koulaxizis.gr](https://koulaxizis.gr/#updates), together with [noxpress](https://noxpress.tech) and [orOS](https://useoros.online).
 
-Need a hand? You can [hire me](https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx) for a custom effect (from €150), a preset pack (€45) or starter FX chains for REAPER (€30).
+You can also [hire me](https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx) for a custom effect (from €150), a preset pack (€45) or starter FX chains for REAPER (€30).
 
 ## License
 

@@ -74,6 +74,8 @@ jobs:
       - run: python3 tools/build_site.py --check
       # the WebP copies of the home page's large pictures match their sources (tools/site_images.py)
       - run: python3 tools/site_images.py --check
+      # the Rack's "How it works" figure and the kit styles match their generator (tools/site_visuals/rack_explainer.mjs)
+      - run: node tools/site_visuals/rack_explainer.mjs --check
       # the pictures of the FX chain pages exist and match the chains (tools/site_visuals/chain_shots.py)
       - run: python3 tools/site_visuals/chain_shots.py --check
       - run: python3 tools/build_chains.py --check
