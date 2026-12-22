@@ -760,6 +760,12 @@ out_pin:Right
     rv_mix > 0 && !rv_on ? ( memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); );
     ch_on = ch_mix > 0; dl_on = dl_mix > 0; rv_on = rv_mix > 0;
   );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
 
   // ---- interface (NULL Synth GFX: ../synth.jsfx with its own interface, same audio code) ----
   // a panel of the display: background, outline and title
@@ -989,6 +995,13 @@ out_pin:Right
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the

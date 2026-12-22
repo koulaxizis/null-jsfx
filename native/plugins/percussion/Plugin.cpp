@@ -63,7 +63,8 @@ protected:
             else
                 beatPos = double(tp.frame) / getSampleRate() * tempo / 60.0;
         }
-        // REAPER runs the JSFX's @init again when the transport starts
+        // a transport start resets the voices, as the JSFX's null_tr() does (REAPER also resets the
+        // CLAP itself there, Bible II.1)
         if (tp.playing && !fWasPlaying)
         {
             fDsp.reset();

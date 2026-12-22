@@ -76,7 +76,7 @@ out_pin:Left
 out_pin:Right
 
 @init
-  ext_noinit = 1;              // play and seek keep tails and state, as in the VST3/CLAP
+  ext_noinit = 1;              // a seek while playing keeps the sound; a transport start resets it (null_tr)
   // Hand percussion with eleven synthesized voices (no samples) and a groove player that
   // follows the host's tempo:
   //   - conga and tumba (low conga), bongo high and low: a membrane of three sine modes
@@ -1146,6 +1146,52 @@ out_pin:Right
     memset(RF, 0, 12);
     pc_preview = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
+    // every voice (its filters, envelopes, phases and coefficients) as after loading, all 0: a
+    // transport start runs this too (null_tr), so every Play and render starts as a fresh
+    // instance; @slider and the next hit set the coefficients again (Bible II.1)
+    bh.c1 = bh.c2 = bh.c3 = bh.cn = bh.cno = bh.cns = bh.cp = bh.e1 = bh.e2 = bh.e3 = bh.f0 = bh.la = 0;
+    bh.lao = bh.las = bh.lb = bh.lbo = bh.lbs = bh.m1 = bh.m2 = bh.m3 = bh.na = bh.nb = bh.ne = bh.o1 = 0;
+    bh.o2 = bh.o3 = bh.p1 = bh.p2 = bh.p3 = bh.pa = bh.pe = bh.q1 = bh.q2 = bh.q3 = bl.c1 = bl.c2 = 0;
+    bl.c3 = bl.cn = bl.cno = bl.cns = bl.cp = bl.e1 = bl.e2 = bl.e3 = bl.f0 = bl.la = bl.lao = bl.las = 0;
+    bl.lb = bl.lbo = bl.lbs = bl.m1 = bl.m2 = bl.m3 = bl.na = bl.nb = bl.ne = bl.o1 = bl.o2 = bl.o3 = 0;
+    bl.p1 = bl.p2 = bl.p3 = bl.pa = bl.pe = bl.q1 = bl.q2 = bl.q3 = bn.c1 = bn.c2 = bn.c3 = bn.cn = 0;
+    bn.cno = bn.cns = bn.cp = bn.e1 = bn.e2 = bn.e3 = bn.f0 = bn.la = bn.lao = bn.las = bn.lb = bn.lbo = 0;
+    bn.lbs = bn.m1 = bn.m2 = bn.m3 = bn.na = bn.nb = bn.ne = bn.o1 = bn.o2 = bn.o3 = bn.p1 = bn.p2 = 0;
+    bn.p3 = bn.pa = bn.pe = bn.q1 = bn.q2 = bn.q3 = ca_bp.a1 = ca_bp.a2 = ca_bp.a3 = ca_bp.bp = 0;
+    ca_bp.g = ca_bp.hp = ca_bp.k = ca_bp.lp = ca_bp.s1 = ca_bp.s2 = ca_ca = ca_cb = ca_ea = ca_eb = 0;
+    ca_hp.a1 = ca_hp.a2 = ca_hp.a3 = ca_hp.bp = ca_hp.g = ca_hp.hp = ca_hp.k = ca_hp.lp = ca_hp.s1 = 0;
+    ca_hp.s2 = cb_bp.a1 = cb_bp.a2 = cb_bp.a3 = cb_bp.bp = cb_bp.g = cb_bp.hp = cb_bp.k = cb_bp.lp = 0;
+    cb_bp.s1 = cb_bp.s2 = cb_c1 = cb_c2 = cb_d1 = cb_d2 = cb_e1 = cb_e2 = cb_p1 = cb_p2 = cg.c1 = 0;
+    cg.c2 = cg.c3 = cg.cn = cg.cno = cg.cns = cg.cp = cg.e1 = cg.e2 = cg.e3 = cg.f0 = cg.la = cg.lao = 0;
+    cg.las = cg.lb = cg.lbo = cg.lbs = cg.m1 = cg.m2 = cg.m3 = cg.na = cg.nb = cg.ne = cg.o1 = cg.o2 = 0;
+    cg.o3 = cg.p1 = cg.p2 = cg.p3 = cg.pa = cg.pe = cg.q1 = cg.q2 = cg.q3 = cl_c = cl_cc = cl_ck = 0;
+    cl_d = cl_env = cl_ph = db.c1 = db.c2 = db.c3 = db.cn = db.cno = db.cns = db.cp = db.e1 = db.e2 = 0;
+    db.e3 = db.f0 = db.la = db.lao = db.las = db.lb = db.lbo = db.lbs = db.m1 = db.m2 = db.m3 = db.na = 0;
+    db.nb = db.ne = db.o1 = db.o2 = db.o3 = db.p1 = db.p2 = db.p3 = db.pa = db.pe = db.q1 = db.q2 = 0;
+    db.q3 = df.c1 = df.c2 = df.c3 = df.cn = df.cno = df.cns = df.cp = df.e1 = df.e2 = df.e3 = df.f0 = 0;
+    df.la = df.lao = df.las = df.lb = df.lbo = df.lbs = df.m1 = df.m2 = df.m3 = df.na = df.nb = df.ne = 0;
+    df.o1 = df.o2 = df.o3 = df.p1 = df.p2 = df.p3 = df.pa = df.pe = df.q1 = df.q2 = df.q3 = df_bp.a1 = 0;
+    df_bp.a2 = df_bp.a3 = df_bp.bp = df_bp.g = df_bp.hp = df_bp.k = df_bp.lp = df_bp.s1 = df_bp.s2 = 0;
+    df_hp.a1 = df_hp.a2 = df_hp.a3 = df_hp.bp = df_hp.g = df_hp.hp = df_hp.k = df_hp.lp = df_hp.s1 = 0;
+    df_hp.s2 = df_jc = df_je = df_jm = df_jo = df_m.d1 = df_m.d2 = df_m.d3 = df_m.d4 = df_m.d5 = 0;
+    df_m.d6 = df_m.p1 = df_m.p2 = df_m.p3 = df_m.p4 = df_m.p5 = df_m.p6 = dv.c1 = dv.c2 = dv.c3 = 0;
+    dv.cn = dv.cno = dv.cns = dv.cp = dv.e1 = dv.e2 = dv.e3 = dv.f0 = dv.la = dv.lao = dv.las = dv.lb = 0;
+    dv.lbo = dv.lbs = dv.m1 = dv.m2 = dv.m3 = dv.na = dv.nb = dv.ne = dv.o1 = dv.o2 = dv.o3 = dv.p1 = 0;
+    dv.p2 = dv.p3 = dv.pa = dv.pe = dv.q1 = dv.q2 = dv.q3 = gu_bp.a1 = gu_bp.a2 = gu_bp.a3 = gu_bp.bp = 0;
+    gu_bp.g = gu_bp.hp = gu_bp.k = gu_bp.lp = gu_bp.s1 = gu_bp.s2 = gu_d = gu_len = gu_long = gu_ph = 0;
+    gu_short = gu_t = gu_tc = gu_tk = gu_vel = sh_bp.a1 = sh_bp.a2 = sh_bp.a3 = sh_bp.bp = sh_bp.g = 0;
+    sh_bp.hp = sh_bp.k = sh_bp.lp = sh_bp.s1 = sh_bp.s2 = sh_ca = sh_cb = sh_ea = sh_eb = sh_hp.a1 = 0;
+    sh_hp.a2 = sh_hp.a3 = sh_hp.bp = sh_hp.g = sh_hp.hp = sh_hp.k = sh_hp.lp = sh_hp.s1 = sh_hp.s2 = 0;
+    tb_bc = tb_bp.a1 = tb_bp.a2 = tb_bp.a3 = tb_bp.bp = tb_bp.g = tb_bp.hp = tb_bp.k = tb_bp.lp = 0;
+    tb_bp.s1 = tb_bp.s2 = tb_env = tb_hp.a1 = tb_hp.a2 = tb_hp.a3 = tb_hp.bp = tb_hp.g = tb_hp.hp = 0;
+    tb_hp.k = tb_hp.lp = tb_hp.s1 = tb_hp.s2 = tb_m.d1 = tb_m.d2 = tb_m.d3 = tb_m.d4 = tb_m.d5 = 0;
+    tb_m.d6 = tb_m.p1 = tb_m.p2 = tb_m.p3 = tb_m.p4 = tb_m.p5 = tb_m.p6 = tb_per = tb_t = tb_tc = 0;
+    tb_vel = tr_cc = tr_ck = tr_d1 = tr_d2 = tr_d3 = tr_d4 = tr_e1 = tr_e2 = tr_e3 = tr_e4 = tr_f = 0;
+    tr_g2 = tr_g3 = tr_g4 = tr_mc = tr_mute = tr_o1 = tr_o2 = tr_o3 = tr_o4 = tr_p1 = tr_p2 = tr_p3 = 0;
+    tr_p4 = tu.c1 = tu.c2 = tu.c3 = tu.cn = tu.cno = tu.cns = tu.cp = tu.e1 = tu.e2 = tu.e3 = tu.f0 = 0;
+    tu.la = tu.lao = tu.las = tu.lb = tu.lbo = tu.lbs = tu.m1 = tu.m2 = tu.m3 = tu.na = tu.nb = tu.ne = 0;
+    tu.o1 = tu.o2 = tu.o3 = tu.p1 = tu.p2 = tu.p3 = tu.pa = tu.pe = tu.q1 = tu.q2 = tu.q3 = 0;
+    memset(HIT, 0, 20);
   );
   null_init();
 
@@ -1274,6 +1320,12 @@ out_pin:Right
     df_hp.svf_set(4200 * r, 0.7);
     df_jo = dcy(0.12);
     df_jm = dcy(0.025);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
   );
 
   // ---- interface (GFX only) ----
@@ -1572,6 +1624,13 @@ out_pin:Right
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the

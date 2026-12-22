@@ -672,93 +672,111 @@ out_pin:Right
     seed = 22222;
     m_ofs = m_1 = m_2 = m_3 = 0;
   );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    tun_set(slider49, slider50);
+    engine = slider1 >= 0.5;
+    w1 = floor(slider2 + 0.5);
+    w2 = floor(slider3 + 0.5);
+    char_a = slider35 / 100;
+    char_g = 1 + 4 * char_a;
+    o2r = 2 ^ ((slider4 + (slider5 + 8 * char_a) / 100) / 12);
+    m2 = slider6 / 100; m1 = 1 - m2;
+    sub_a = slider7 / 100 * 0.8;
+    noise_a = slider8 / 100 * 0.5;
+    slider48 != wt_ufile ? ( wt_ufile = slider48; wt_user_load(); );
+    tbl = wt_user ? 8 : floor(slider9 + 0.5);
+    wt_pos = slider10 / 100;
+    fmode = floor(slider11 + 0.5);
+    slope = slider12 >= 0.5;
+    cutoff = slider13;
+    res = slider14 / 100;
+    q_main = slope ? 1.31 + 10.7 * res * res : 0.707 + 11.3 * res * res;
+    fenv_o = slider15 / 100 * 6;
+    kt = slider16 / 100;
+    f_inc = 1000 / (slider17 * srate);
+    f_dc = exp(-4.6 * 1000 / (slider18 * srate));
+    f_sus = slider19 / 100;
+    f_rc = exp(-4.6 * 1000 / (slider20 * srate));
+    a_inc = 1000 / (slider21 * srate);
+    a_dc = exp(-4.6 * 1000 / (slider22 * srate));
+    a_sus = slider23 / 100;
+    a_rc = exp(-4.6 * 1000 / (slider24 * srate));
+    lfo_shape = floor(slider25 + 0.5);
+    lfo_sync = floor(slider27 + 0.5);
+    lfo_bpc = lfo_sync == 1 ? 4 : lfo_sync == 2 ? 2 : lfo_sync == 3 ? 1 : lfo_sync == 4 ? 0.5 :
+              lfo_sync == 5 ? 0.25 : lfo_sync == 6 ? 2 / 3 : lfo_sync == 7 ? 1 / 3 : lfo_sync == 8 ? 1.5 : 0.75;
+    lfo_p = slider28;
+    lfo_f = slider29;
+    lfo_w = slider30 / 100;
+    glide_on = slider31 > 0;
+    gl_c = glide_on ? 1 - exp(-2.3 * 1000 / (slider31 * srate)) : 1;
+    vmode = floor(slider32 + 0.5);
+    nuni = max(1, min(4, floor(slider33 + 0.5)));
+    spread = slider34 / 100;
+    ug = 1 / sqrt(nuni);
+    k = 0;
+    loop(4,
+      u = nuni > 1 ? 2 * k / (nuni - 1) - 1 : 0;
+      UD[k] = 2 ^ ((25 * spread + 10 * char_a) * u / 1200);
+      UPL[k] = sqrt(2) * cos((spread * u + 1) * $pi / 4);
+      UPR[k] = sqrt(2) * sin((spread * u + 1) * $pi / 4);
+      k += 1;
+    );
+    ch_mix = slider36 / 100;
+    dl_mix = slider37 / 100;
+    dl_sel = floor(slider38 + 0.5);
+    dl_beats = dl_sel == 0 ? 0.25 : dl_sel == 1 ? 1 / 3 : dl_sel == 2 ? 0.5 : dl_sel == 3 ? 0.75 :
+               dl_sel == 4 ? 2 / 3 : dl_sel == 5 ? 1 : dl_sel == 6 ? 1.5 : 2;
+    dl_fb = slider39 / 100;
+    rv_mix = slider40 / 100;
+    rv_size = slider41 / 100;
+    rv_t60 = 0.3 + 7.7 * rv_size * rv_size;
+    rv_dc = 1 - exp(-2 * $pi * (10000 - 6000 * rv_size) / srate);
+    k = 0;
+    loop(8, RVG[k] = 10 ^ (-3 * RVL[k] / (srate * rv_t60)); k += 1; );
+    vs = slider42 / 100;
+    bend_r = slider43;
+    oct = 12 * floor(slider44 + 0.5);
+    vol = 10 ^ (slider45 / 20);
+    mpe = slider46 >= 0.5;
+    // RPN 0: MPE turned on or off goes back to MPE Bend Range
+    mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
+    rp_was = mpe;
+    mpe_r = rp_r >= 0 ? rp_r : slider47;
+    mpe_sm = 1 - exp(-1000 / (5 * srate));
+    // MPE turned on starts from neutral channels
+    mpe && !mpe_was ? memset(CHB, 0, 48);
+    mpe_was = mpe;
+    // an effect that comes back on starts from silence
+    ch_mix > 0 && !ch_on ? memset(CHL, 0, 2 * CHN);
+    dl_mix > 0 && !dl_on ? ( memset(DLL, 0, 2 * DLN); dl_ll = dl_lr = 0; );
+    rv_mix > 0 && !rv_on ? ( memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); );
+    ch_on = ch_mix > 0; dl_on = dl_mix > 0; rv_on = rv_mix > 0;
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
   null_init();
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
   // runs again first, as at load (Bible II.1)
   srate != null_sr ? null_init();
-  tun_set(slider49, slider50);
-  engine = slider1 >= 0.5;
-  w1 = floor(slider2 + 0.5);
-  w2 = floor(slider3 + 0.5);
-  char_a = slider35 / 100;
-  char_g = 1 + 4 * char_a;
-  o2r = 2 ^ ((slider4 + (slider5 + 8 * char_a) / 100) / 12);
-  m2 = slider6 / 100; m1 = 1 - m2;
-  sub_a = slider7 / 100 * 0.8;
-  noise_a = slider8 / 100 * 0.5;
-  slider48 != wt_ufile ? ( wt_ufile = slider48; wt_user_load(); );
-  tbl = wt_user ? 8 : floor(slider9 + 0.5);
-  wt_pos = slider10 / 100;
-  fmode = floor(slider11 + 0.5);
-  slope = slider12 >= 0.5;
-  cutoff = slider13;
-  res = slider14 / 100;
-  q_main = slope ? 1.31 + 10.7 * res * res : 0.707 + 11.3 * res * res;
-  fenv_o = slider15 / 100 * 6;
-  kt = slider16 / 100;
-  f_inc = 1000 / (slider17 * srate);
-  f_dc = exp(-4.6 * 1000 / (slider18 * srate));
-  f_sus = slider19 / 100;
-  f_rc = exp(-4.6 * 1000 / (slider20 * srate));
-  a_inc = 1000 / (slider21 * srate);
-  a_dc = exp(-4.6 * 1000 / (slider22 * srate));
-  a_sus = slider23 / 100;
-  a_rc = exp(-4.6 * 1000 / (slider24 * srate));
-  lfo_shape = floor(slider25 + 0.5);
-  lfo_sync = floor(slider27 + 0.5);
-  lfo_bpc = lfo_sync == 1 ? 4 : lfo_sync == 2 ? 2 : lfo_sync == 3 ? 1 : lfo_sync == 4 ? 0.5 :
-            lfo_sync == 5 ? 0.25 : lfo_sync == 6 ? 2 / 3 : lfo_sync == 7 ? 1 / 3 : lfo_sync == 8 ? 1.5 : 0.75;
-  lfo_p = slider28;
-  lfo_f = slider29;
-  lfo_w = slider30 / 100;
-  glide_on = slider31 > 0;
-  gl_c = glide_on ? 1 - exp(-2.3 * 1000 / (slider31 * srate)) : 1;
-  vmode = floor(slider32 + 0.5);
-  nuni = max(1, min(4, floor(slider33 + 0.5)));
-  spread = slider34 / 100;
-  ug = 1 / sqrt(nuni);
-  k = 0;
-  loop(4,
-    u = nuni > 1 ? 2 * k / (nuni - 1) - 1 : 0;
-    UD[k] = 2 ^ ((25 * spread + 10 * char_a) * u / 1200);
-    UPL[k] = sqrt(2) * cos((spread * u + 1) * $pi / 4);
-    UPR[k] = sqrt(2) * sin((spread * u + 1) * $pi / 4);
-    k += 1;
-  );
-  ch_mix = slider36 / 100;
-  dl_mix = slider37 / 100;
-  dl_sel = floor(slider38 + 0.5);
-  dl_beats = dl_sel == 0 ? 0.25 : dl_sel == 1 ? 1 / 3 : dl_sel == 2 ? 0.5 : dl_sel == 3 ? 0.75 :
-             dl_sel == 4 ? 2 / 3 : dl_sel == 5 ? 1 : dl_sel == 6 ? 1.5 : 2;
-  dl_fb = slider39 / 100;
-  rv_mix = slider40 / 100;
-  rv_size = slider41 / 100;
-  rv_t60 = 0.3 + 7.7 * rv_size * rv_size;
-  rv_dc = 1 - exp(-2 * $pi * (10000 - 6000 * rv_size) / srate);
-  k = 0;
-  loop(8, RVG[k] = 10 ^ (-3 * RVL[k] / (srate * rv_t60)); k += 1; );
-  vs = slider42 / 100;
-  bend_r = slider43;
-  oct = 12 * floor(slider44 + 0.5);
-  vol = 10 ^ (slider45 / 20);
-  mpe = slider46 >= 0.5;
-  // RPN 0: MPE turned on or off goes back to MPE Bend Range
-  mpe != rp_was ? ( memset(RPM, 127, 32); rp_r = -1; );
-  rp_was = mpe;
-  mpe_r = rp_r >= 0 ? rp_r : slider47;
-  mpe_sm = 1 - exp(-1000 / (5 * srate));
-  // MPE turned on starts from neutral channels
-  mpe && !mpe_was ? memset(CHB, 0, 48);
-  mpe_was = mpe;
-  // an effect that comes back on starts from silence
-  ch_mix > 0 && !ch_on ? memset(CHL, 0, 2 * CHN);
-  dl_mix > 0 && !dl_on ? ( memset(DLL, 0, 2 * DLN); dl_ll = dl_lr = 0; );
-  rv_mix > 0 && !rv_on ? ( memset(RVB, 0, 8 * RVN); memset(RVS, 0, 8); );
-  ch_on = ch_mix > 0; dl_on = dl_mix > 0; rv_on = rv_mix > 0;
+  update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // BEGIN transport (tools/build_transport.py, do not edit)
   // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
   // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the

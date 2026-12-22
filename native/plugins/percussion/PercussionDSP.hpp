@@ -204,7 +204,7 @@ public:
         reset();
     }
 
-    // what @init resets (REAPER runs it again at every transport start)
+    // what null_init() resets (the JSFX's null_tr() runs it at every transport start, Bible II.1)
     void reset()
     {
         cg.on = tu.on = bh.on = bl.on = false;
@@ -224,6 +224,24 @@ public:
         std::fill(fRoom.begin(), fRoom.end(), 0.0);
         std::fill(fRp, fRp + 12, 0.0);
         std::fill(fRf, fRf + 12, 0.0);
+        // every voice as constructed (filters, envelopes, phases, coefficients): REAPER resets the
+        // CLAP at every Play and render and the JSFX's null_init() clears them the same way; the next
+        // setParams and hit set the coefficients again (Bible II.1)
+        cg = tu = bh = bl = dv = db = bn = df = Membrane();
+        shBp = shHp = tbBp = tbHp = cbBp = guBp = caBp = caHp = dfBp = dfHp = Svf();
+        tbM = dfM = Metal();
+        shCa = shCb = shEa = shEb = 0;
+        tbPer = tbBc = tbTc = tbT = tbEnv = tbVel = 0;
+        cbD1 = cbD2 = cbC1 = cbC2 = cbP1 = cbP2 = cbE1 = cbE2 = 0;
+        clD = clC = clCc = clPh = clEnv = clCk = 0;
+        guD = guTc = guT = guPh = guTk = guVel = 0;
+        guShort = guLong = guLen = 1;
+        caCa = caCb = caEa = caEb = 0;
+        trD1 = trD2 = trD3 = trD4 = trG2 = trG3 = trG4 = 0;
+        trO1 = trO2 = trO3 = trO4 = trMc = trCc = 0;
+        trP1 = trP2 = trP3 = trP4 = trE1 = trE2 = trE3 = trE4 = trCk = 0;
+        trMute = false;
+        dfJo = dfJm = dfJe = dfJc = 0;
     }
 
     // @slider, from the 64 slider values in order
