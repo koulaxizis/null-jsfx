@@ -1,0 +1,23 @@
+desc:stable-round MIDI probe (test only)
+// Writes every MIDI event it receives into the audio: left = status/256 + data1/65536 + data2/16777216
+// (exact in 32-bit float), right = 1 on the sample of the event (events on one offset follow one per sample).
+// The events are passed on unchanged.
+in_pin:left
+in_pin:right
+out_pin:left
+out_pin:right
+@init
+q = 0; ext_noinit = 0;
+@block
+n = 0;
+while (midirecv(ofs, m1, m2, m3)) (
+  q[n * 4] = ofs; q[n * 4 + 1] = m1; q[n * 4 + 2] = m2; q[n * 4 + 3] = m3; n += 1;
+  midisend(ofs, m1, m2, m3);
+);
+k = 0; s = 0; last = -1;
+@sample
+spl0 = 0; spl1 = 0;
+k < n && q[k * 4] <= s ? (
+  spl0 = q[k * 4 + 1] / 256 + q[k * 4 + 2] / 65536 + q[k * 4 + 3] / 16777216; spl1 = 1; k += 1;
+);
+s += 1;
