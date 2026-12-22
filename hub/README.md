@@ -75,7 +75,10 @@ Things worth knowing:
   from the catalog in English, like the site. `ui_test.cjs` fails on any text without Greek.
 - **Updating the Hub** (`app/src/selfupdate.rs`). "Update the Hub" downloads this system's Hub
   from the release and puts it in place: the Windows setup in passive mode, the macOS app copied
-  out of the disk image, the AppImage replaced. A Hub installed from the .deb shows the file.
+  out of the disk image, the AppImage replaced. A Hub installed from the .deb (#316) takes the
+  catalog's `Linux-deb` file and installs it with `pkexec apt-get install`, then starts again; with
+  no pkexec, or when the password dialog is cancelled, it shows the file. Hubs before 4.6.1 read
+  only `Linux`, which stays the AppImage.
 - **Tray and notifications** (opt-in: "Start with the computer" in Settings). The Hub starts hidden
   with `--hidden`, stays in the tray, looks for a new release once a day, and shows one system
   notification per release when there are updates, new plugins or a new Hub (`Hub::notice`).
