@@ -1,0 +1,12 @@
+[
+  ["Calm Bloom", {"React": 30, "Chaos": 0, "Trails": 70, "Symmetry": "2", "Shape": "Bloom"}],
+  ["Kaleidoscope", {"React": 70, "Chaos": 10, "Trails": 60, "Symmetry": "8", "Shape": "Bloom"}],
+  ["Mandala", {"React": 50, "Chaos": 5, "Trails": 85, "Symmetry": "6", "Shape": "Rings"}],
+  ["Pulse Rings", {"React": 90, "Chaos": 10, "Trails": 30, "Symmetry": "1", "Shape": "Rings", "Color": "Level"}],
+  ["Stereo Orbit", {"React": 60, "Chaos": 0, "Trails": 40, "Symmetry": "1", "Shape": "Orbit"}],
+  ["Star Orbit", {"React": 70, "Chaos": 15, "Trails": 60, "Symmetry": "6", "Shape": "Orbit", "Color": "White"}],
+  ["Storm", {"React": 100, "Chaos": 80, "Trails": 50, "Symmetry": "4", "Shape": "Bloom", "Color": "Level"}],
+  ["Long Exposure", {"React": 60, "Chaos": 20, "Trails": 100, "Symmetry": "4", "Shape": "Orbit", "Color": "Graphite"}],
+  ["Sharp", {"React": 80, "Chaos": 0, "Trails": 0, "Symmetry": "2", "Shape": "Bloom", "Color": "White"}],
+  ["Smoke", {"React": 40, "Chaos": 40, "Trails": 90, "Symmetry": "8", "Shape": "Rings", "Color": "Graphite"}]
+]

@@ -2018,6 +2018,20 @@
    "bytes": 72701
   },
   {
+   "id": "visualizer",
+   "name": "Visualizer",
+   "category": "Advanced",
+   "tags": "visualizer visualiser visuals vj live video art kaleidoscope symmetry trails scope meter analyzer metering gui",
+   "gfx": [
+    560,
+    474
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 6,
+   "bytes": 56039
+  },
+  {
    "id": "vocoder",
    "name": "Vocoder",
    "category": "Advanced",
