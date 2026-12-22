@@ -252,6 +252,35 @@ static Result test_plugin(const char *path)
             if (r.peak > 100) { res.fail = true; res.errors.push_back(std::string("output blows up, peak ") + fmt(r.peak) + " (" + where + ")"); }
             if (preset == DEFAULTS && r.rms[0] < 1e-6 && r.rms[1] < 1e-6) { res.fail = true; res.errors.push_back(std::string("silent output (") + where + ")"); }
             else if (preset == DEFAULTS && (r.rms[0] < 1e-6 || r.rms[1] < 1e-6)) res.warnings.push_back(std::string("one channel silent (") + where + ")");
+            if (preset == DEFAULTS && sr == 48000 && r.rms[0] + r.rms[1] >= 1e-6) {
+                // a file slider whose folder is missing: REAPER sets it to -1 (7.86, 2026-12-22;
+                // Granular played nothing there), and the plugin must sound as with no file
+                for (uint32_t i = 0; i < ysfx_max_sliders; ++i) {
+                    if (!ysfx_slider_exists(fx, i) || !ysfx_slider_is_path(fx, i))
+                        continue;
+                    // a fresh instance (ext_noinit keeps the state of this one), the value set
+                    // before @init, as a project loads it: the first @slider sees -1
+                    ysfx_config_t *c2 = ysfx_config_new();
+                    ysfx_guess_file_roots(c2, path);
+                    ysfx_register_builtin_audio_formats(c2);
+                    ysfx_set_log_reporter(c2, &reporter);
+                    ysfx_t *f2 = ysfx_new(c2);
+                    ysfx_config_free(c2);
+                    ysfx_load_file(f2, path, 0);
+                    ysfx_compile(f2, ysfx_compile_no_gfx);
+                    ysfx_set_sample_rate(f2, sr);
+                    ysfx_set_block_size(f2, 256);
+                    apply_preset(f2, DEFAULTS, rng);
+                    ysfx_slider_set_value(f2, i, -1);
+                    ysfx_init(f2);
+                    Render m = render(f2, sr, 2.0, 0, midifx);
+                    ysfx_free(f2);
+                    if (m.rms[0] < 1e-6 && m.rms[1] < 1e-6) {
+                        res.fail = true;
+                        res.errors.push_back("silent output with slider" + std::to_string(i + 1) + " at -1 (its folder missing, as REAPER sets it)");
+                    }
+                }
+            }
             if (preset == DEFAULTS && sr == 48000 && ysfx_get_num_inputs(fx) > 0) {
                 // channel separation: feed one side only and look at the other side
                 ysfx_init(fx);
