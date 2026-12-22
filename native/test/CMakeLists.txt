@@ -6,7 +6,8 @@
 # against DATA/Effects/null_jsfx/gfx/<name>_gfx.jsfx, state_<name> checks its state round trip
 # (state_test.cpp, needs no ysfx), reset_<name> that reset() clears it at once (reset_test.cpp, needs
 # no ysfx), instreset_<name> that an instrument plays after notes, a Stop and reset() like a fresh
-# instance (instrument_reset_test.cpp, 2026-12-22), vst3params_<name> its parameters set while the host calls no process()
+# instance (instrument_reset_test.cpp, 2026-12-22), midi_hang_test that Euclid and Beat Gen end a
+# note sounding at a reset (midi_hang_test.cpp, 2026-12-22), vst3params_<name> its parameters set while the host calls no process()
 # (vst3_param_test.cpp, needs no ysfx), vst3bend_<name> its pitch bend at full up and elsewhere
 # (vst3_param_test.cpp --pitchbend, 2026-12-21). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
@@ -117,6 +118,17 @@ if(NULL_RACK_MODULES)
     set_target_properties(rack_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
   endif()
   add_test(NAME rack_test COMMAND rack_test)
+endif()
+
+# midi_hang_test (2026-12-22, B43): Euclid's and Beat Gen's DSP reset while a note sounds (Run
+# Always, REAPER resets the plugin at Play) ends that note at once and leaves none open; needs no
+# plugin binary
+if("euclid" IN_LIST NULL_BUILT_PLUGINS OR "beat_gen" IN_LIST NULL_BUILT_PLUGINS)
+  add_executable(midi_hang_test midi_hang_test.cpp)
+  if(APPLE)
+    set_target_properties(midi_hang_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+  endif()
+  add_test(NAME midi_hang_test COMMAND midi_hang_test)
 endif()
 
 foreach(_p ${NULL_BUILT_PLUGINS})
