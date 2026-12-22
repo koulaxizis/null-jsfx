@@ -41,6 +41,7 @@ out_pin:Right
   sp_tg = sp_pi + sp_nb;
   freembuf(sp_tg + sp_nb);
   memset(sp_win, 0, sp_tg + sp_nb - sp_win);
+  sp_tok = 0;                        // the Tilt table is empty: @block builds it
   sp_i = 0;
   loop(sp_n, sp_win[sp_i] = 0.5 - 0.5 * cos(2 * $pi * sp_i / sp_n); sp_i += 1);
   // Park-Miller generator in exact double arithmetic (0 < value < 1), so every CPU and the
@@ -120,11 +121,6 @@ out_pin:Right
     sp_sc = 1 - exp(-sp_h / max(1, 3 * sp_s * sp_s * srate));
     sp_sb = floor(slider2 * sp_n / srate + 0.5);
     sp_te = slider3 / (20 * log10(2));
-    sp_i = 0;
-    loop(sp_nb,
-      sp_tg[sp_i] = (min(10000, max(100, sp_i * srate / sp_n)) / 1000) ^ sp_te;
-      sp_i += 1;
-    );
     sp_gl = slider4 <= -90 ? 0 : 10 ^ (slider4 / 20) * sp_n / 4;
     sp_mix = slider5 / 100;
     sp_out = 10 ^ (slider6 / 20);
@@ -229,6 +225,20 @@ out_pin:Right
   // REAPER clears pdc_delay, pdc_bot_ch and pdc_top_ch when the sample rate changes; @init sets
   // them again then (no ext_noinit), and saying them every block keeps them in any host (Bible II.1)
   pdc_bot_ch = 0; pdc_top_ch = 2; pdc_delay = pdc_lat;
+  // The Tilt table is built here, on the audio thread only, when Tilt or the rate changed.
+  // REAPER 7.86 can run @slider of one instance on the main thread (a preset load) while the
+  // audio thread runs it too; this 1025-step pow() loop in @slider crashed REAPER there
+  // (access violation, stable round 2026-12-22, Bible II.1). @block runs before the samples
+  // of the block, as @slider did, so the sound is the same.
+  !sp_tok || sp_te != sp_tte || srate != sp_tsr ? (
+    sp_tok = 1; sp_tte = sp_te; sp_tsr = srate;
+    sp_ti = 0;
+    loop(sp_nb,
+      sp_tv = (min(10000, max(100, sp_ti * srate / sp_n)) / 1000) ^ sp_te;
+      sp_tg[sp_ti] = sp_tv;
+      sp_ti += 1;
+    );
+  );
 
 @sample
   sp_il[sp_ip] = spl0;
