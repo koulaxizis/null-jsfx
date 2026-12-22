@@ -174,7 +174,8 @@ protected:
         const double origin = fOrigin.update(tp.playing, double(tp.frame) / getSampleRate(), beatPos,
                                              tp.bbt.valid ? double(tp.bbt.beatsPerBar) : 0.0,
                                              tp.bbt.valid ? double(tp.bbt.beatType) : 0.0);
-        // REAPER runs the JSFX's @init again when the transport starts
+        // a transport start resets the voices, as the JSFX's null_tr() does (REAPER also resets the
+        // CLAP itself there, Bible II.1)
         if (tp.playing && !fWasPlaying)
         {
             fDsp.reset();

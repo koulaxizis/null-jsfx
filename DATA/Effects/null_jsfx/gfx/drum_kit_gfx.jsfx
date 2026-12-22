@@ -356,16 +356,6 @@ filename:63,null_jsfx_kits/user-16.txt
     );
   );
 
-  memset(VOX, 0, NV * 16);
-  last_kit = -1;
-  age = 0;
-  tl = tr = 0;
-  rs = 1;
-  last_seed = -1;
-  kit_id = 0;
-  dk_preview = 0;
-  m_ofs = m_1 = m_2 = m_3 = 0;
-
   function update()
   (
     // a new kit (or the first @slider after @init): read it, the voices stop
@@ -402,6 +392,30 @@ filename:63,null_jsfx_kits/user-16.txt
       i += 1;
     );
   );
+  // the setup (the voices, the round robin and the seed as at load; the kit stays loaded, last_kit
+  // is kept): run here, again from @slider when the sample rate changes and at a transport start
+  // (null_tr, Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    memset(VOX, 0, NV * 16);
+    memset(RRC, 0, ZMAX);
+    age = 0;
+    tl = tr = 0;
+    rs = 1;
+    last_seed = -1;
+    dk_preview = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
+  last_kit = -1;
+  kit_id = 0;
+  null_init();
 
   // ---- interface (GFX only, no audio effect) ----
   dk_sel = 0;
@@ -623,9 +637,19 @@ filename:63,null_jsfx_kits/user-16.txt
   // ---- end of factory presets ----
 
 @slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
   update();
 
 @block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
   // MIDI of this block, played at its offsets in @sample
   mq_n = 0;
   while (midirecv(m_ofs, m_1, m_2, m_3)) (
