@@ -374,6 +374,27 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "The drum the brushes play: Snare (with its wires), Floor Tom, Ride, Hi-Hat or Frame Drum";
+    i == 2 ? s = "The groove that plays in time with the host: Off (MIDI only), Custom (your own pattern, drawn in the two";
+    i == 3 ? s = "The steps of the Custom pattern: sixteenths or eighth-note triplets (the ready grooves bring their own)";
+    i == 4 ? s = "How many steps the Custom pattern has (1 to 16), so it can be 3/4 or 12/8 long";
+    i == 5 ? s = "Swing of the off-beat steps (0% straight, 100% a full triplet feel)";
+    i == 6 ? s = "Random timing and level of each tap (0 to 100%), repeatable from play to play with Seed";
+    i == 7 ? s = "Number that sets every random choice (1 to 999): the same Seed always plays the same way";
+    i == 8 ? s = "Level of the taps, the brush hitting the skin (0 to 100%)";
+    i == 9 ? s = "Level of the swirl, the brush sweeping round the skin (0 to 100%)";
+    i == 10 ? s = "How long one turn of the swirl takes: 1 beat, 2 beats or 1 bar";
+    i == 11 ? s = "Darker or brighter skin, wires and swirl (0 to 100%, 50% is the drum's own)";
+    i == 12 ? s = "Tuning of the drum (-12 to +12 semitones)";
+    i == 13 ? s = "How long the drum rings after a tap (0 to 100%, 50% is its natural length)";
+    i == 14 ? s = "How wide the taps and the swirl are spread in stereo (0 to 100%)";
+    i == 15 ? s = "How much room ambience is added (0 to 100%)";
+    i == 16 ? s = "How much the key velocity changes the level of a tap played by MIDI (0% plays every tap the same)";
+    i == 17 ? s = "The output level (-24 to +12 dB)";
+    i == 18 ? s = "The Custom pattern's taps, steps 1 to 8 (stored by the plugin; drawn in the TAPS lane)";
+    i == 19 ? s = "The Custom pattern's taps, steps 9 to 16 (stored by the plugin; drawn in the TAPS lane)";
+    i == 20 ? s = "The Custom pattern's swirl, steps 1 to 8 (stored by the plugin; drawn in the SWIRL lane)";
+    i == 21 ? s = "The Custom pattern's swirl, steps 9 to 16 (stored by the plugin; drawn in the SWIRL lane)";
     s;
   );
 

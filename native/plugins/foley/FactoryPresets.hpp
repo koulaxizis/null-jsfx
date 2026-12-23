@@ -39,18 +39,18 @@ static constexpr uint32_t kNumValues = 12;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "The sound: Wind (gusts over a low rumble), Rain (a hiss with drops), Fire (a roar with crackles and pops)",
+    "Continuous plays the sound by itself (a whoosh repeats, the typewriter types)",
+    "How strong the sound is: wind speed, how hard it rains, how big the fire, how fast the water and the",
+    "How much the sound moves by itself: the gusts, the flicker, the timing of the drops and keys (0 to 100%)",
+    "How long a whoosh lasts (100 ms to 4 s)",
+    "Moves the sound away: a darker, quieter sound with more room (0 to 100%)",
+    "How wide the sound is in stereo (0 to 100%)",
+    "Tilts the sound darker or brighter around 800 Hz (-100 to +100%)",
+    "Intensity follows the mod wheel (CC 1) until the Intensity slider moves again (Off: the mod wheel does",
+    "Number that sets every random choice (1 to 999): the same Seed always plays the same way",
+    "How much the key velocity changes a note's level (0% plays every note the same)",
+    "The output level (-24 to +12 dB)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

@@ -37,19 +37,19 @@ static constexpr uint32_t kNumValues = 13;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "How long every loop is: 1, 2, 4 or 8 bars of 4/4",
+    "How many equal slices the loops are cut into: 8, 16 or 32",
+    "Chance that a slice comes from another loop than Loop A (0% plays Loop A only)",
+    "Chance that a slice plays another place of its loop",
+    "Chance that a slice plays at all (100% every slice, lower leaves gaps)",
+    "Chance that a slice plays backwards",
+    "Chance that a slice plays its first half twice",
+    "Chance that a slice plays an octave up (twice as fast, twice) or down (its first half at half speed)",
+    "Number that sets every choice (1 to 999): the same Seed always gives the same mix",
+    "Draws a new pattern every loop, 2 loops or 4 loops from Seed and the position, so the mix keeps changing",
+    "Length of each slice (100% full); lower values cut every slice short with a fade",
+    "Through lets the track's own audio pass with the loops added; Muted plays the loops alone",
+    "The level of the loops (-24 to +12 dB)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

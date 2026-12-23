@@ -362,6 +362,19 @@ options:maxmem=33554432
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 5 ? s = "How long every loop is: 1, 2, 4 or 8 bars of 4/4";
+    i == 6 ? s = "How many equal slices the loops are cut into: 8, 16 or 32";
+    i == 7 ? s = "Chance that a slice comes from another loop than Loop A (0% plays Loop A only)";
+    i == 8 ? s = "Chance that a slice plays another place of its loop";
+    i == 9 ? s = "Chance that a slice plays at all (100% every slice, lower leaves gaps)";
+    i == 10 ? s = "Chance that a slice plays backwards";
+    i == 11 ? s = "Chance that a slice plays its first half twice";
+    i == 12 ? s = "Chance that a slice plays an octave up (twice as fast, twice) or down (its first half at half speed)";
+    i == 13 ? s = "Number that sets every choice (1 to 999): the same Seed always gives the same mix";
+    i == 14 ? s = "Draws a new pattern every loop, 2 loops or 4 loops from Seed and the position, so the mix keeps changing";
+    i == 15 ? s = "Length of each slice (100% full); lower values cut every slice short with a fade";
+    i == 16 ? s = "Through lets the track's own audio pass with the loops added; Muted plays the loops alone";
+    i == 17 ? s = "The level of the loops (-24 to +12 dB)";
     s;
   );
 
