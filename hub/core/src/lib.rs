@@ -843,7 +843,7 @@ impl Hub {
             }
         } else if req.extras_remove.iter().any(|e| e == extras::PRESETS) {
             for p in &catalog.plugins {
-                for f in [Format::Jsfx, Format::Gfx] {
+                for f in [Format::Jsfx, Format::Gfx, Format::Vst3, Format::Clap] {
                     plan.unmerges.extend(extras::preset_file(t, &p.id, f).filter(|(d, _)| d.is_file()));
                 }
             }
