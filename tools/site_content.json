@@ -1935,7 +1935,9 @@
       "Length of the Hann-windowed grain looped instead of the full slice",
       "Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into overlapping grains",
       "Dry/wet blend",
-      "What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in"
+      "What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular), and in beta F#3 to G#3 (Filter Sweep, Crush, Half Speed), with the velocity setting how much is mixed in",
+      "Beta: how long the F#3 Filter Sweep takes to close its resonant low-pass from 18 kHz to 200 Hz (MIDI Trigger only)",
+      "Beta: the bit depth of the G3 Crush, which also holds each value for a quarter of the 44.1 kHz rate (MIDI Trigger only)"
     ],
     "uses": [
       "Beat-repeat and stutter fills on drums",

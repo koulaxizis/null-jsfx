@@ -9,5 +9,6 @@
   ["Chopped Pad Gate", {"Stutter Length": 16, "Stutter": "OFF", "Gate": "ON", "Gate Depth": 100, "Mix": 100}],
   ["MIDI Stutter Pads", {"Trigger": "MIDI", "Pitch Shift (semitones)": 12, "Stutter Length": 16, "Gate Depth": 100, "Tape Stop Time": 400, "Grain Size": 80, "Mix": 100}],
   ["MIDI Glitch Kit", {"Trigger": "MIDI", "Pitch Shift (semitones)": 7, "Stutter Length": 32, "Gate Depth": 80, "Tape Stop Time": 250, "Grain Size": 40, "Mix": 100}],
-  ["MIDI Slow Tape Drops", {"Trigger": "MIDI", "Pitch Shift (semitones)": -12, "Stutter Length": 4, "Gate Depth": 60, "Tape Stop Time": 900, "Grain Size": 200, "Mix": 100}]
+  ["MIDI Slow Tape Drops", {"Trigger": "MIDI", "Pitch Shift (semitones)": -12, "Stutter Length": 4, "Gate Depth": 60, "Tape Stop Time": 900, "Grain Size": 200, "Mix": 100}],
+  ["Pocket Punch", {"Trigger": "MIDI", "Pitch Shift (semitones)": 12, "Stutter Length": 16, "Gate Depth": 100, "Tape Stop Time": 500, "Grain Size": 60, "Sweep Time (ms)": 1200, "Crush Bits": 5, "Mix": 100}]
 ]

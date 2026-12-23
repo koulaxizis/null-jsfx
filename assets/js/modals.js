@@ -2373,7 +2373,9 @@ const guides = {
       { name: 'Grain Size', range: '10 to 500 ms', desc: 'Length of the Hann-windowed grain looped instead of the full slice' },
       { name: 'Granular', range: 'OFF / ON', desc: 'Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into overlapping grains' },
       { name: 'Mix', range: '0 to 100%', desc: 'Dry/wet blend' },
-      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' }
+      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular), and in beta F#3 to G#3 (Filter Sweep, Crush, Half Speed), with the velocity setting how much is mixed in' },
+      { name: 'Sweep Time', range: '50 to 4000 ms', desc: 'Beta: how long the F#3 Filter Sweep takes to close its resonant low-pass from 18 kHz to 200 Hz (MIDI Trigger only)' },
+      { name: 'Crush Bits', range: '1 to 16', desc: 'Beta: the bit depth of the G3 Crush, which also holds each value for a quarter of the 44.1 kHz rate (MIDI Trigger only)' }
     ],
     uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation'],
     properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency.',

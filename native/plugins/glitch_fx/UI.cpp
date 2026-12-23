@@ -30,6 +30,8 @@ static const NullKnobsUI::Control kControls[] = {
     { 10, NullKnobsUI::kSelect, "TAPE STOP", 1, 1, false },
     { 9, NullKnobsUI::kKnob, "TAPE TIME", 1, 1, false },
     { 14, NullKnobsUI::kSelect, "TRIGGER", 1, 1, false },
+    { 15, NullKnobsUI::kKnob, "SWEEP", 1, 1, false },
+    { 16, NullKnobsUI::kKnob, "BITS", 1, 1, false },
 };
 
 class UIGlitchFx : public NullKnobsUI
@@ -108,16 +110,17 @@ protected:
         // Trigger MIDI: the held effects by name
         if (p.midi)
         {
-            static const char* const kNames[] = { "STUTTER", "GATE", "PITCH", "REVERSE", "TAPE STOP", "GRANULAR" };
-            char m[96] = "MIDI:";
-            for (int k = 0; k < 6; ++k)
+            static const char* const kNames[] = { "STUTTER", "GATE", "PITCH", "REVERSE", "TAPE STOP", "GRANULAR",
+                                                  "SWEEP", "CRUSH", "HALF SPEED" };
+            char m[128] = "MIDI:";
+            for (int k = 0; k < 9; ++k)
                 if (held & (1 << k))
                 {
                     std::strncat(m, " ", sizeof(m) - std::strlen(m) - 1);
                     std::strncat(m, kNames[k], sizeof(m) - std::strlen(m) - 1);
                 }
             if (!held)
-                std::snprintf(m, sizeof(m), "MIDI: HOLD C3 TO F3");
+                std::snprintf(m, sizeof(m), "MIDI: HOLD C3 TO G#3");
             label(fPX + 6.0f, fPY + 8.0f, ALIGN_LEFT, 8.0f, 0.0f, theme::kText, m);
         }
     }
@@ -128,6 +131,7 @@ protected:
         {
         case 0: std::snprintf(buf, n, "%.1f Hz", nullglitch::tenths(v)); break;
         case 1: std::snprintf(buf, n, "1/%d", int(std::lround(v))); break;
+        case 16: std::snprintf(buf, n, "%d bit", int(std::lround(v))); break;
         case 5:
             std::snprintf(buf, n, nullglitch::tenths(v) > 0.0 ? "+%.1f st" : "%.1f st", nullglitch::tenths(v));
             break;
