@@ -36,6 +36,34 @@ struct MidiEv {
     uint8_t st, d1, d2;
 };
 
+static constexpr int kEngMax = 8192;              // ENGMAX: Slice Mode Transient's windows
+
+// sl_analyse: the mean energy of each window of h frames (the first two channels), for Slice
+// Mode Transient; done off the audio thread for every sample, as the JSFX does when it needs it
+inline void makeEnergy(const double* buf, int nch, double nfr, std::vector<double>& eng, double& h)
+{
+    h = std::max(256.0, std::ceil(nfr / kEngMax));
+    const double nh = std::min(double(kEngMax), std::ceil(nfr / h));
+    eng.assign(size_t(nh), 0.0);
+    const int cc = std::min(nch, 2);
+    for (size_t j = 0; j < size_t(nh); ++j)
+    {
+        const double a = double(j) * h;
+        const double b = std::min(nfr, a + h);
+        double e = 0;
+        for (double i = a; i < b; i += 1)
+            for (int c = 0; c < cc; ++c)
+            {
+                double x = buf[size_t(i) * size_t(nch) + size_t(c)];
+                x *= x;
+                e += x;
+            }
+        double x = b - a;
+        x *= cc;
+        eng[j] = e / x;
+    }
+}
+
 // the waveform the display draws: the peak of each of kOverview parts (both channels)
 inline void makeOverview(const double* buf, int nch, double nfr, float* ov)
 {
@@ -82,17 +110,20 @@ public:
         fTl = fTr = 0;
         fPvLeft = 0;
         makeBuiltin();
+        ++smpId; // a new built-in sound: Transient finds its slices again
         if (!fFileOk)
             useBuiltin();
     }
 
     // a new sample (interleaved, nch channels at fileRate), or none (empty): the voices stop,
-    // the file plays (else the built-in sound). The vector is swapped in; the old data comes
-    // back in it, to be freed off the audio thread.
-    void setSample(std::vector<double>& data, int nch, double fileRate)
+    // the file plays (else the built-in sound). The vectors are swapped in (eng: makeEnergy's
+    // windows of h frames); the old data comes back in them, to be freed off the audio thread.
+    void setSample(std::vector<double>& data, int nch, double fileRate, std::vector<double>& eng, double h)
     {
         killAll();
         fFile.swap(data);
+        fFileEng.swap(eng);
+        fFileH = h;
         const size_t n = nch > 0 ? fFile.size() - fFile.size() % size_t(nch) : 0;
         if (nch > 0 && fileRate > 0 && n >= size_t(4 * nch))
         {
@@ -101,6 +132,8 @@ public:
             fNch = nch;
             fFsr = fileRate;
             fNfr = double(n / size_t(nch));
+            fEng = &fFileEng;
+            fSlH = fFileH;
         }
         else
         {
@@ -110,7 +143,7 @@ public:
         ++smpId;
     }
 
-    // slider2..slider21 (the JSFX @slider, without the file)
+    // slider2..slider28 (the JSFX @slider, without the file)
     void setParams(const double* s)
     {
         tun.set(s[22], s[23]); // Tuning, Tuning Root (slider24, slider25)
@@ -153,6 +186,11 @@ public:
         fRev = s[16] >= 0.5;
         fSlN = s[20] >= 1 ? std::pow(2.0, s[20] + 1) : 0.0;
         fSKey = s[21];
+        // Slice Mode: Transient finds its slices once per sample, Sensitivity and Slices
+        fSlMode = fSlN > 0 ? std::floor(s[24] + 0.5) : 0.0;
+        fSlDiv = 4 * std::pow(2.0, std::floor(s[26] + 0.5));
+        if (fSlMode == 1 && (fSlFid != smpId || fSlFsens != s[25] || fSlFn != fSlN))
+            findSlices(s[25]);
         fVsens = s[17] / 100;
         fVol = std::pow(10.0, s[19] / 20);
         fFadeN = 0.003 * fSr;
@@ -162,8 +200,9 @@ public:
 
     // the JSFX's @block: the block's MIDI; preview plays the root key for 0.4 s (the
     // interface's click on the waveform)
-    void beginBlock(const MidiEv* ev, uint32_t count, bool preview)
+    void beginBlock(const MidiEv* ev, uint32_t count, bool preview, double tempo = 0)
     {
+        fTempo = tempo; // the JSFX's tempo (Slice Mode Beat; 120 when not above 0)
         fNumEv = std::min<uint32_t>(count, kMaxEvents);
         std::copy(ev, ev + fNumEv, fEv);
         fEvIdx = 0;
@@ -196,6 +235,27 @@ public:
     const Voice& voice(int i) const { return fV[i]; }
     bool reverse() const { return fRev; }
     const std::vector<double>& builtin() const { return fBuiltin; }
+    // the slices the display shows: how many, and the frame slice k starts at (forward)
+    double slices() const
+    {
+        if (fSlMode == 1)
+            return fSlCnt;
+        if (fSlMode == 2)
+        {
+            const double g = beatFrames();
+            return std::min(fSlN, std::ceil(fNfr / g));
+        }
+        return fSlN;
+    }
+    double sliceStart(double k) const
+    {
+        if (fSlMode == 1)
+            return k >= 0 && k <= fSlCnt ? fSlt[size_t(k)] : 0;
+        if (fSlMode == 2)
+            return std::floor(k * beatFrames());
+        return fSlN > 0 ? std::floor(k * fNfr / fSlN) : 0;
+    }
+    double sliceMode() const { return fSlMode; }
     int smpId = 0;
 
 private:
@@ -258,6 +318,7 @@ private:
             e3 *= c3;
             e4 *= c4;
         }
+        makeEnergy(fBuiltin.data(), 1, nfr, fBuiltinEng, fBuiltinH);
     }
 
     void useBuiltin()
@@ -266,6 +327,119 @@ private:
         fNch = 1;
         fFsr = fSr;
         fNfr = double(fBuiltin.size());
+        fEng = &fBuiltinEng;
+        fSlH = fBuiltinH;
+    }
+
+    // ---- Slice Mode ------------------------------------------------------------------------
+
+    // sl_find: the slice starts of Transient from the windows' energy (see the JSFX)
+    void findSlices(double sens)
+    {
+        const std::vector<double>& eng = *fEng;
+        const double nh = double(eng.size());
+        double t = 100 - sens;
+        t *= 0.18;
+        t += 3;
+        double emax = 0;
+        for (double e : eng)
+            emax = std::max(emax, e);
+        emax *= 0.00001;
+        double gap = 0.05 * fFsr;
+        gap /= fSlH;
+        gap = std::ceil(gap);
+        size_t nc = 0;
+        double last = -1000000;
+        bool was = false;
+        for (double j = 1; j < nh; j += 1)
+        {
+            double m = 0;
+            double k = std::max(0.0, j - 4);
+            const double p = j - k;
+            for (; k < j; k += 1)
+                m += eng[size_t(k)];
+            m /= p;
+            double e = eng[size_t(j)] + 0.0000000001;
+            m += 0.0000000001;
+            e /= m;
+            e = 10 * std::log10(e);
+            if (e >= t && !was && eng[size_t(j)] > emax && j - last >= gap)
+            {
+                fCPos[nc] = j;
+                fCSc[nc] = eng[size_t(j)];
+                ++nc;
+                last = j;
+            }
+            was = e >= t;
+        }
+        fSlCnt = 1;
+        fSlt[0] = 0;
+        const size_t keep = size_t(std::min(double(nc), fSlN - 1));
+        for (size_t q = 0; q < keep; ++q)
+        {
+            double best = -1;
+            size_t bi = 0;
+            for (size_t k = 0; k < nc; ++k)
+                if (fCSc[k] > best)
+                {
+                    best = fCSc[k];
+                    bi = k;
+                }
+            fCSc[bi] = -1;
+            fCPos[bi] = -1 - fCPos[bi];
+        }
+        for (size_t k = 0; k < nc; ++k)
+            if (fCPos[k] < 0)
+            {
+                double x = -1 - fCPos[k];
+                x *= fSlH;
+                x -= std::floor(fSlH / 2);
+                fSlt[size_t(fSlCnt)] = std::max(1.0, x);
+                fSlCnt += 1;
+            }
+        fSlt[size_t(fSlCnt)] = fNfr;
+        fSlFid = smpId;
+        fSlFsens = sens;
+        fSlFn = fSlN;
+    }
+
+    // Beat: the frames of one slice at the tempo
+    double beatFrames() const
+    {
+        double g = fTempo > 0 ? fTempo : 120;
+        g *= fSlDiv;
+        return fFsr * 240 / g;
+    }
+
+    // sl_bounds: the frames slice k plays, forward (ve -1: no slice on this key)
+    void sliceBounds(double k, double& vs, double& ve) const
+    {
+        vs = 0;
+        ve = -1;
+        if (fSlMode == 1)
+        {
+            if (k >= 0 && k < fSlCnt)
+            {
+                vs = fSlt[size_t(k)];
+                ve = fSlt[size_t(k) + 1] - 1;
+            }
+        }
+        else if (fSlMode == 2)
+        {
+            const double g = beatFrames();
+            double c = fNfr / g;
+            c = std::min(fSlN, std::ceil(c));
+            if (k >= 0 && k < c)
+            {
+                vs = std::floor(k * g);
+                ve = std::min(fNfr, std::floor((k + 1) * g)) - 1;
+            }
+        }
+        else if (k >= 0 && k < fSlN)
+        {
+            vs = std::floor(k * fNfr / fSlN);
+            ve = std::floor((k + 1) * fNfr / fSlN) - 1;
+        }
     }
 
     // smp: the value at frame i of channel c (the index kept in the sample)
@@ -327,10 +501,9 @@ private:
         const double k = n - fSKey;
         if (fSlN > 0)
         {
-            if (!(k >= 0 && k < fSlN))
+            sliceBounds(k, vs, ve);
+            if (ve < 0)
                 return; // no slice on this key: no voice
-            vs = std::floor(k * fNfr / fSlN);
-            ve = std::floor((k + 1) * fNfr / fSlN) - 1;
             if (fRev)
             {
                 const double a = vs;
@@ -579,6 +752,14 @@ private:
     double fAttInc = 1, fDecC = 0, fSus = 1, fRelC = 0, fCut = 20000, fFk = 1.414, fFamt = 0, fFeC = 0;
     double fLs = 0, fLe = 0, fP0 = 0, fVsens = 1, fVol = 1, fFadeN = 0, fKt = 0, fSlN = 0, fSKey = 36;
     double fAge = 0, fTl = 0, fTr = 0, fPvLeft = 0, fPvNote = 60, fSi = 0;
+
+    // Slice Mode: the windows' energy of the file and of the built-in sound, the one in use
+    std::vector<double> fFileEng, fBuiltinEng;
+    const std::vector<double>* fEng = &fBuiltinEng;
+    double fFileH = 256, fBuiltinH = 256, fSlH = 256;
+    double fSlMode = 0, fSlDiv = 16, fTempo = 0, fSlCnt = 1, fSlFid = -1, fSlFsens = 0, fSlFn = 0;
+    double fSlt[66] = {};                        // SLT: the slice starts, then the end
+    double fCPos[kEngMax] = {}, fCSc[kEngMax] = {}; // CPOS, CSC: the hits found
 
     Voice fV[kVoices];
     MidiEv fEv[kMaxEvents];

@@ -3517,10 +3517,13 @@
       "How much the key velocity changes the level (0% plays every note the same).",
       "Pitch-bend range (0 to 24 semitones).",
       "The output level (-24 to +12 dB).",
-      "Cuts the sample into 4 to 64 equal slices, one per key, for chopping beats and phrases (Off: the whole sample, as before).",
+      "Cuts the sample into slices, one per key, for chopping beats and phrases: 4 to 64 equal slices, or at most that many with Slice Mode Transient or Beat (Off: the whole sample, as before).",
       "The key that plays the first slice; each key above it plays the next one.",
       "Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.",
-      "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal."
+      "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
+      "Beta: where the slices fall. Equal cuts equal parts (as before); Transient cuts at the hits of the sample, the loudest ones when there are more than Slices; Beat cuts on the grid of the project tempo (Slice Grid), counted from the sample's start.",
+      "Beta: how soft a hit Transient still cuts at (0 to 100%): 100% finds the softest, 0% only the hardest. Only with Slice Mode Transient.",
+      "Beta: the note value of one slice with Slice Mode Beat (1/4 to 1/32 at the project tempo, 120 BPM without one), for loops that start on the beat."
     ],
     "uses": [
       "Play your own one-shots (hits, stabs, vocal chops) from a keyboard or pads",

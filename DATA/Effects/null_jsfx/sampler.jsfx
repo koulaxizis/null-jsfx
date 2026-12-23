@@ -29,6 +29,9 @@ slider22:0<0,5,1{Off,4,8,16,32,64}>Slices
 slider23:36<0,127,1>Slice Key
 slider24:0<0,19,1{Equal,Dromos Soft 2nd,Makam Rast,Makam Ussak,Makam Huseyni,Makam Hicaz,Maqam Rast,Maqam Bayati,Maqam Sikah,Dastgah Shur,Dastgah Segah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,Maqam Huzam}>Tuning
 slider25:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Tuning Root
+slider26:0<0,2,1{Equal,Transient,Beat}>Slice Mode
+slider27:50<0,100,1>Sensitivity (%)
+slider28:2<0,3,1{1/4,1/8,1/16,1/32}>Slice Grid
 
 in_pin:none
 out_pin:Left
@@ -54,6 +57,12 @@ out_pin:Right
   //     above it the next (keys outside the slices are ignored), at the pitch of Transpose and
   //     Fine; each slice plays to its own end (One-shot) or until the key is released
   //     (Chromatic), backwards with Reverse; Start and Loop are not used. Off plays as before.
+  //   - Slice Mode (beta) chooses where the slices fall: Equal as above; Transient at the
+  //     hits of the sample (a rise of its energy, found once per file in 256-frame or longer
+  //     windows; Sensitivity 100 finds the softest, 0 only the hardest), the loudest ones
+  //     when there are more than Slices, fewer keys when there are fewer; Beat on the grid of
+  //     the project tempo (Slice Grid, 120 BPM without one), counted from the sample's start,
+  //     as many slices as fit (at most Slices). Sensitivity and Slice Grid act only in their mode.
   // A file dropped on the GFX interface plays in place of Sample File from wherever it is:
   // its full path is saved with the project (@serialize); a file picked with Sample File in
   // the interface replaces it. Without a path, Sample File plays as before.
@@ -62,7 +71,9 @@ out_pin:Right
   // played fades out over 2 ms, and so does the step at a loop's end, so nothing clicks.
   //
   // Memory: 4000.. the MIDI of the block, 6000.. the voices (32 values each), 8000.. the
-  // waveform the GFX version draws, 65536.. the sample (interleaved).
+  // waveform the GFX version draws, 9000.. the energy of each window (Transient, 8192 at most),
+  // 17200.. the slice starts (65), 17300.. the hits found (positions, then scores, 8192 each),
+  // 65536.. the sample (interleaved).
   // Tuning and Tuning Root (4.5, beta): every key moves by its table's cents (Equal: as before)
   // BEGIN tuning (tools/build_tuning.py, do not edit)
   // tun_set(t, r): table t of the Tuning slider, root r (0 = C); tun_s(n): the semitones key n
@@ -223,6 +234,113 @@ out_pin:Right
     smp_id += 1;
   );
 
+  // Transient: the mean energy of each window of sl_h frames (the first two channels),
+  // made again for every new sample (sl_ok: made for this one)
+  function sl_analyse() local(i, j, c, a, b, e, x, cc)
+  (
+    sl_h = max(256, ceil(nfr / ENGMAX));
+    sl_nh = min(ENGMAX, ceil(nfr / sl_h));
+    cc = min(nch, 2);
+    j = 0;
+    loop(sl_nh,
+      a = j * sl_h;
+      b = min(nfr, a + sl_h);
+      e = 0;
+      i = a;
+      while (i < b) (
+        c = 0;
+        loop(cc, x = SBUF[i * nch + c]; x *= x; e += x; c += 1;);
+        i += 1;
+      );
+      x = b - a;
+      x *= cc;
+      ENG[j] = e / x;
+      j += 1;
+    );
+    sl_ok = smp_id;
+  );
+
+  // Transient: the slice starts from the energy. A hit is the first window whose energy is
+  // sl_t dB or more above the mean of the four before it (fewer at the start), above -50 dB
+  // of the loudest window and 50 ms or more after the hit before; the sl_n - 1 loudest stay
+  // (the energy of their window; on equal ones the earlier), the first slice starts at 0, each
+  // other half a window before its hit. sl_cnt slices, SLT[sl_cnt] = nfr.
+  function sl_find() local(j, k, m, p, e, emax, gap, last, nc, best, bi, t, was)
+  (
+    sl_t = 100 - slider27;
+    sl_t *= 0.18;
+    sl_t += 3;
+    emax = 0; j = 0;
+    loop(sl_nh, emax = max(emax, ENG[j]); j += 1;);
+    emax *= 0.00001;
+    gap = 0.05 * fsr;
+    gap /= sl_h;
+    gap = ceil(gap);
+    nc = 0; last = -1000000; was = 0;
+    j = 1;
+    loop(max(0, sl_nh - 1),
+      m = 0; k = max(0, j - 4); p = j - k;
+      loop(p, m += ENG[k]; k += 1;);
+      m /= p;
+      e = ENG[j] + 0.0000000001;
+      m += 0.0000000001;
+      e /= m;
+      e = 10 * log10(e);
+      e >= sl_t && !was && ENG[j] > emax && j - last >= gap ? (
+        CPOS[nc] = j; CSC[nc] = ENG[j]; nc += 1;
+        last = j;
+      );
+      was = e >= sl_t;
+      j += 1;
+    );
+    // the loudest sl_n - 1, kept in the order they were found (their position)
+    sl_cnt = 1;
+    SLT[0] = 0;
+    loop(min(nc, sl_n - 1),
+      best = -1; bi = -1; k = 0;
+      loop(nc, CSC[k] > best ? ( best = CSC[k]; bi = k; ); k += 1;);
+      CSC[bi] = -1;
+      CPOS[bi] = -1 - CPOS[bi];        // taken: kept, marked below zero
+    );
+    k = 0;
+    loop(nc,
+      CPOS[k] < 0 ? (
+        t = -1 - CPOS[k];
+        t *= sl_h;
+        t -= floor(sl_h / 2);
+        SLT[sl_cnt] = max(1, t);
+        sl_cnt += 1;
+      );
+      k += 1;
+    );
+    SLT[sl_cnt] = nfr;
+    sl_fid = smp_id; sl_fsens = slider27; sl_fn = sl_n;
+  );
+
+  // the frames slice k plays, forward: sl_vs..sl_ve (sl_ve -1: no slice on this key)
+  function sl_bounds(k) local(g, c)
+  (
+    sl_vs = 0; sl_ve = -1;
+    sl_mode == 1 ? (
+      k >= 0 && k < sl_cnt ? ( sl_vs = SLT[k]; sl_ve = SLT[k + 1] - 1; );
+    ) : sl_mode == 2 ? (
+      g = tempo > 0 ? tempo : 120;
+      g *= sl_div;
+      g = fsr * 240 / g;
+      c = nfr / g;
+      c = min(sl_n, ceil(c));
+      k >= 0 && k < c ? (
+        sl_vs = floor(k * g);
+        sl_ve = min(nfr, floor((k + 1) * g)) - 1;
+      );
+    ) : (
+      k >= 0 && k < sl_n ? (
+        sl_vs = floor((k * nfr) / sl_n);
+        sl_ve = floor(((k + 1) * nfr) / sl_n) - 1;
+      );
+    );
+  );
+
   // sample value at frame i of channel c (the index kept in the sample)
   function smp(i, c)
   (
@@ -273,11 +391,9 @@ out_pin:Right
     vs = p0; ve = nfr - 1;
     k = n - skey;
     sl_n > 0 ? (
-      k >= 0 && k < sl_n ? (
-        vs = floor((k * nfr) / sl_n);
-        ve = floor(((k + 1) * nfr) / sl_n) - 1;
-        rev ? ( b = vs; vs = (nfr - 1) - ve; ve = (nfr - 1) - b; );
-      ) : ve = -1;                  // no slice on this key: no voice
+      sl_bounds(k);
+      vs = sl_vs; ve = sl_ve;       // ve -1: no slice on this key, no voice
+      ve >= 0 && rev ? ( b = vs; vs = (nfr - 1) - ve; ve = (nfr - 1) - b; );
     );
     ve >= 0 ? (
       // a free voice, else the oldest released one, else the oldest
@@ -401,6 +517,13 @@ out_pin:Right
     le = floor(x * nfr);
     sl_n = slider22 >= 1 ? 2 ^ (slider22 + 1) : 0;
     skey = slider23;
+    // Slice Mode: Transient finds its slices once per sample, Sensitivity and Slices
+    sl_mode = sl_n > 0 ? floor(slider26 + 0.5) : 0;
+    sl_div = 4 * 2 ^ floor(slider28 + 0.5);
+    sl_mode == 1 ? (
+      sl_ok != smp_id ? sl_analyse();
+      sl_fid != smp_id || sl_fsens != slider27 || sl_fn != sl_n ? sl_find();
+    );
     lp_on = chrom && slider14 >= 0.5 && le - ls >= 64 && sl_n == 0;
     !lp_on ? le = nfr + 1;
     x = slider17 / 100;
@@ -423,6 +546,10 @@ out_pin:Right
     VOX = 6000;
     SBUF = 65536;
     SMAX = 4194304;
+    ENG = 9000; ENGMAX = 8192;   // Slice Mode Transient
+    SLT = 17200;
+    CPOS = 17300; CSC = CPOS + 8192;
+    sl_ok = sl_fid = -1; sl_cnt = 1;
     // voice values: on, note, gain, position, rate, stage (1 attack, 2 decay/sustain, 3 release),
     // envelope, filter envelope, filter states (L, R), age, key held, held by the pedal, loop
     // declick (L, R), last output (L, R), filter update count, filter coefficients, in the loop,

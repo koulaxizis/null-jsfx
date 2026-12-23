@@ -2811,7 +2811,10 @@
     {"symbol": "slices", "name": "Slices", "min": 0, "max": 5, "def": 0, "int": true, "enums": ["Off", "4", "8", "16", "32", "64"]},
     {"symbol": "slice_key", "name": "Slice Key", "min": 0, "max": 127, "def": 36, "int": true},
     {"symbol": "tuning", "name": "Tuning", "min": 0, "max": 19, "def": 0, "int": true, "enums": ["Equal", "Dromos Soft 2nd", "Makam Rast", "Makam Ussak", "Makam Huseyni", "Makam Hicaz", "Maqam Rast", "Maqam Bayati", "Maqam Sikah", "Dastgah Shur", "Dastgah Segah", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "Maqam Huzam"]},
-    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
+    {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]},
+    {"symbol": "slice_mode", "name": "Slice Mode", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Equal", "Transient", "Beat"]},
+    {"symbol": "sensitivity", "name": "Sensitivity", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "slice_grid", "name": "Slice Grid", "min": 0, "max": 3, "def": 2, "int": true, "enums": ["1/4", "1/8", "1/16", "1/32"]}
    ]
   },
   "saturation": {

@@ -2436,8 +2436,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 25,
-   "bytes": 137394
+   "sliders": 28,
+   "bytes": 151594
   },
   {
    "id": "string_ensemble",
