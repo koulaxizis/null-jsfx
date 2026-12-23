@@ -166,7 +166,7 @@ int main(int argc, char **argv)
         if (!bank) continue;
         static const char *meters[] = {"loudness_meter", "spectrum_analyzer", "stereo_scope", "oscilloscope", "vu_meter",
                                        "tuner", "reference", "multichannel_loudness", "downmix_check",
-                                       "feedback_finder"};
+                                       "feedback_finder", "visualizer"};
         bool meter = false;
         for (const char *m : meters) meter = meter || stem == m;
         if (meter) { ysfx_bank_free(bank); continue; }

@@ -1,0 +1,331 @@
+desc:NULL Visualizer GFX
+author: Christos Koulaxizis
+tags: visualizer visualiser visuals vj live video art kaleidoscope symmetry trails scope meter analyzer metering gui
+//category: Advanced
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:60<0,100,1>-React (%)
+slider2:15<0,100,1>-Chaos (%)
+slider3:50<0,100,1>-Trails (%)
+slider4:2<0,4,1{1,2,4,6,8}>-Symmetry
+slider5:0<0,2,1{Bloom,Orbit,Rings}>-Shape
+slider6:0<0,3,1{Silver,Graphite,White,Level}>-Color
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // NULL Visualizer (../visualizer.jsfx) with its own interface: same audio code, plus the
+  // listening in @sample and the picture in @gfx.
+  // A picture drawn from the sound, for the screen at a show, a stream or a video. The audio
+  // passes through untouched (bit-exact) and every slider only changes what is drawn:
+  //   - React is how far the picture follows the sound: its level, its lows, mids and highs and
+  //     its waveform
+  //   - Chaos shakes every point of the picture by a random amount (more on loud parts)
+  //   - Trails keeps the last pictures and lets them fade (0: only the newest)
+  //   - Symmetry repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy
+  //     mirrored like a kaleidoscope
+  //   - Shape Bloom bends a circle by the waveform, Orbit draws the stereo image (mid up, side
+  //     across), Rings draws four rings that swell with the lows, the mids, the highs and the level
+  //   - Color: silver, graphite or white, or Level, which brightens with the sound (greys only)
+  // The picture follows the loudest recent peak, so quiet and loud material both fill it.
+  // A double-click on the picture fills the whole window with it (for a second screen or a
+  // projector); a double-click anywhere goes back. native/plugins/visualizer/UI.cpp draws the same.
+
+  // the listening (display only): the last VZ_N samples of the mid and the side, and the
+  // envelopes of the level, the lows (below 200 Hz), the mids and the highs (above 3 kHz)
+  VZ_N = 512;
+  // the picture: VZ_M points (x, y, pen down) per picture, VZ_H pictures kept for the trails,
+  // each with its rotation and its grey
+  VZ_M = 96; VZ_H = 16;
+  VZ_RM = 1000000; VZ_RS = VZ_RM + VZ_N;
+  VZ_PU = VZ_RS + VZ_N; VZ_PV = VZ_PU + VZ_M * VZ_H; VZ_PP = VZ_PV + VZ_M * VZ_H;
+  VZ_FR = VZ_PP + VZ_M * VZ_H; VZ_FG = VZ_FR + VZ_H;
+  memset(VZ_RM, 0, VZ_FG + VZ_H - VZ_RM);
+  vz_w = 0;                          // the next sample's place in the ring
+  vz_lp = vz_lp2 = 0;                // the 200 Hz and 3 kHz low passes of the mid
+  vz_el = vz_em = vz_eh = vz_ev = 0; // lows, mids, highs, level
+  vz_pk = 0;                         // the loudest recent peak (falls over about 3 s)
+  vz_rot = 0; vz_t0 = 0; vz_snap = 0; vz_head = 0; vz_count = 0;
+  vz_full = 0; vz_click = -10; vz_since = -10;
+  gfx_ext_retina = 1;
+
+  function update()
+  (
+    vz_react = slider1 / 100;
+    vz_chaos = slider2 / 100;
+    vz_trails = slider3 / 100;
+    vz_sym = floor(slider4 + 0.5);
+    vz_nsym = vz_sym == 0 ? 1 : vz_sym == 1 ? 2 : vz_sym == 2 ? 4 : vz_sym == 3 ? 6 : 8;
+    vz_shape = floor(slider5 + 0.5);
+    vz_color = floor(slider6 + 0.5);
+  );
+
+  // the picture of now into slot k: VZ_M points in units of the radius, pen 0 starts a new line;
+  // they cover one sector (2 pi / Symmetry) and the drawing repeats them around the centre
+  function vz_make(k) local(n, g, gw, a, c, lv, lo, mi, hi, al, j, t, i, jj, b, idx, w, r, u, v, jit, kk, o)
+  (
+    n = vz_w;
+    g = 1 / max(vz_pk, 0.01);
+    // the waveform follows the level of now (with a floor at a third of the peak)
+    gw = 1 / max(max(vz_ev, 0.3 * vz_pk), 0.01);
+    a = vz_react; c = vz_chaos;
+    lv = min(1, vz_ev * g); lo = min(1, vz_el * g); mi = min(1, vz_em * g); hi = min(1, vz_eh * g);
+    al = 2 * $pi / vz_nsym;
+    o = k * VZ_M;
+    j = 0;
+    loop(VZ_M,
+      jit = c * 0.12 * (rand(2) - 1) * (0.25 + lv);
+      vz_shape == 1 ? (
+        // Orbit: the last samples, side across and mid up
+        idx = (n - 1 - j * 4 + 2 * VZ_N) % VZ_N;
+        kk = 0.5 + 0.5 * a;
+        u = VZ_RS[idx] * gw * kk + jit * 0.6;
+        v = VZ_RM[idx] * gw * kk + c * 0.072 * (rand(2) - 1) * (0.25 + lv);
+        r = sqrt(u * u + v * v);
+        r > 1 ? ( u /= r; v /= r; );
+        VZ_PP[o + j] = j > 0;
+      ) : vz_shape == 2 ? (
+        // Rings: four arcs, each swelling with its band, bent by the waveform
+        i = floor(j / 24); jj = j - i * 24; t = jj / 23;
+        b = i == 0 ? lo : i == 1 ? mi : i == 2 ? hi : lv;
+        idx = (n - 1 - i * 96 - floor(t * 95) + 2 * VZ_N) % VZ_N;
+        w = VZ_RM[idx] * gw;
+        r = max(0, min(1, (0.22 + 0.21 * i) * (1 + 0.35 * a * b) + 0.10 * a * w + jit));
+        u = r * cos(t * al); v = r * sin(t * al);
+        VZ_PP[o + j] = jj > 0;
+      ) : (
+        // Bloom: a circle that swells with the lows, bent by the waveform
+        t = j / (VZ_M - 1);
+        idx = (n - 1 - floor(t * 383) + 2 * VZ_N) % VZ_N;
+        w = VZ_RM[idx] * gw;
+        r = max(0, min(1, 0.40 + 0.25 * a * lo + 0.45 * a * w + jit));
+        u = r * cos(t * al); v = r * sin(t * al);
+        VZ_PP[o + j] = j > 0;
+      );
+      VZ_PU[o + j] = u; VZ_PV[o + j] = v;
+      j += 1;
+    );
+    VZ_FR[k] = vz_rot;
+    VZ_FG[k] = vz_color == 1 ? 0x8a / 255 : vz_color == 2 ? 0xf4 / 255 : vz_color == 3 ? 0.35 + 0.65 * lv : 0xc4 / 255;
+  );
+
+  // draw slot k at alpha al around (cx, cy) with radius rr (pixels): every sector, every second
+  // one mirrored, so the copies meet at their edges
+  function vz_draw(k, al, cx, cy, rr) local(gl, sa, s, mir, ph, cs, sn, j, o, u, v, x, y, px, py)
+  (
+    gl = VZ_FG[k];
+    gfx_r = gfx_g = gfx_b = gl; gfx_a = al;
+    sa = 2 * $pi / vz_nsym;
+    o = k * VZ_M;
+    s = 0;
+    loop(vz_nsym,
+      mir = s % 2;
+      ph = VZ_FR[k] + (mir ? (s + 1) * sa : s * sa);
+      cs = cos(ph); sn = sin(ph);
+      j = 0;
+      loop(VZ_M,
+        u = VZ_PU[o + j]; v = mir ? -VZ_PV[o + j] : VZ_PV[o + j];
+        x = cx + rr * (u * cs - v * sn);
+        y = cy - rr * (u * sn + v * cs);
+        VZ_PP[o + j] ? gfx_line(px, py, x, y, 1);
+        px = x; py = y;
+        j += 1;
+      );
+      s += 1;
+    );
+  );
+
+  // one frame of the picture around (cx, cy), radius rr pixels
+  function vz_frame(cx, cy, rr) local(now, dt, lo, nh, k, slot)
+  (
+    now = time_precise();
+    dt = max(0, min(0.1, now - vz_t0));
+    vz_t0 = now;
+    lo = min(1, vz_el / max(vz_pk, 0.01));
+    vz_rot += dt * (0.05 + 0.6 * vz_react * lo + 0.4 * vz_chaos);
+    vz_rot > 2 * $pi ? vz_rot -= 2 * $pi;
+    // a new slot 30 times a second, so the trails last the same at any frame rate
+    now - vz_snap >= 1 / 30 ? (
+      vz_head = (vz_head + 1) % VZ_H;
+      vz_count = min(vz_count + 1, VZ_H);
+      vz_snap = now;
+    );
+    vz_make(vz_head);
+    nh = min(vz_count - 1, floor(vz_trails * (VZ_H - 1) + 0.5));
+    k = nh;
+    loop(nh + 1,
+      slot = (vz_head - k + VZ_H) % VZ_H;
+      vz_draw(slot, k == 0 ? 1 : 0.8 * sqr(1 - k / (nh + 1)), cx, cy, rr);
+      k -= 1;
+    );
+  );
+
+  // a double-click (two clicks within 0.35 s) for the full window and back
+  function vz_dbl() local(d)
+  (
+    d = ng_now - vz_click < 0.35;
+    vz_click = d ? -10 : ng_now;
+    d;
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 11;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6);
+  ng_hist_init();
+  ng_dice_add(1, 0, 100, 1, 0); ng_dice_add(2, 0, 100, 1, 0); ng_dice_add(3, 0, 100, 1, 0); ng_dice_add(4, 0, 4, 1, 0); ng_dice_add(5, 0, 2, 1, 0); ng_dice_add(6, 0, 3, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 60); ng_slider_set(2, 15); ng_slider_set(3, 50); ng_slider_set(4, 2); ng_slider_set(5, 0); ng_slider_set(6, 0); );
+    p == 1 ? ( ng_slider_set(1, 30); ng_slider_set(2, 0); ng_slider_set(3, 70); ng_slider_set(4, 1); ng_slider_set(5, 0); ng_slider_set(6, 0); );
+    p == 2 ? ( ng_slider_set(1, 70); ng_slider_set(2, 10); ng_slider_set(3, 60); ng_slider_set(4, 4); ng_slider_set(5, 0); ng_slider_set(6, 0); );
+    p == 3 ? ( ng_slider_set(1, 50); ng_slider_set(2, 5); ng_slider_set(3, 85); ng_slider_set(4, 3); ng_slider_set(5, 2); ng_slider_set(6, 0); );
+    p == 4 ? ( ng_slider_set(1, 90); ng_slider_set(2, 10); ng_slider_set(3, 30); ng_slider_set(4, 0); ng_slider_set(5, 2); ng_slider_set(6, 3); );
+    p == 5 ? ( ng_slider_set(1, 60); ng_slider_set(2, 0); ng_slider_set(3, 40); ng_slider_set(4, 0); ng_slider_set(5, 1); ng_slider_set(6, 0); );
+    p == 6 ? ( ng_slider_set(1, 70); ng_slider_set(2, 15); ng_slider_set(3, 60); ng_slider_set(4, 3); ng_slider_set(5, 1); ng_slider_set(6, 2); );
+    p == 7 ? ( ng_slider_set(1, 100); ng_slider_set(2, 80); ng_slider_set(3, 50); ng_slider_set(4, 2); ng_slider_set(5, 0); ng_slider_set(6, 3); );
+    p == 8 ? ( ng_slider_set(1, 60); ng_slider_set(2, 20); ng_slider_set(3, 100); ng_slider_set(4, 2); ng_slider_set(5, 1); ng_slider_set(6, 1); );
+    p == 9 ? ( ng_slider_set(1, 80); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 1); ng_slider_set(5, 0); ng_slider_set(6, 2); );
+    p == 10 ? ( ng_slider_set(1, 40); ng_slider_set(2, 40); ng_slider_set(3, 90); ng_slider_set(4, 4); ng_slider_set(5, 2); ng_slider_set(6, 1); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 60) && ng_pre_eq(slider2, 15) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 2) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 30) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 70) && ng_pre_eq(slider2, 10) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 4) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 85) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 90) && ng_pre_eq(slider2, 10) && ng_pre_eq(slider3, 30) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 3) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 60) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 40) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider6, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 70) && ng_pre_eq(slider2, 15) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 3) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider6, 2) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 80) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 2) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 60) && ng_pre_eq(slider2, 20) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 2) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider6, 1) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 80) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 2) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 40) && ng_pre_eq(slider2, 40) && ng_pre_eq(slider3, 90) && ng_pre_eq(slider4, 4) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 1) ? m = 10;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Calm Bloom";
+    p == 2 ? s = "Kaleidoscope";
+    p == 3 ? s = "Mandala";
+    p == 4 ? s = "Pulse Rings";
+    p == 5 ? s = "Stereo Orbit";
+    p == 6 ? s = "Star Orbit";
+    p == 7 ? s = "Storm";
+    p == 8 ? s = "Long Exposure";
+    p == 9 ? s = "Sharp";
+    p == 10 ? s = "Smoke";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "How far the picture follows the sound: its level, its lows, mids and highs and its waveform";
+    i == 2 ? s = "Shakes every point of the picture by a random amount, more on loud parts";
+    i == 3 ? s = "Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them";
+    i == 4 ? s = "Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope";
+    i == 5 ? s = "Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across)";
+    i == 6 ? s = "Silver, graphite or white, or Level, which brightens with the sound. Greys only";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  vz_c1 = 1 - exp(-2 * $pi * min(200, 0.45 * srate) / srate);
+  vz_c2 = 1 - exp(-2 * $pi * min(3000, 0.45 * srate) / srate);
+  vz_rel = exp(-1 / (0.15 * srate));
+  vz_rpk = exp(-1 / (3 * srate));
+
+@sample
+  // listening (display only; the audio is not touched)
+  vz_xm = (spl0 + spl1) * 0.5; vz_xs = (spl0 - spl1) * 0.5;
+  VZ_RM[vz_w] = vz_xm; VZ_RS[vz_w] = vz_xs;
+  vz_w = (vz_w + 1) % VZ_N;
+  vz_lp += (vz_xm - vz_lp) * vz_c1;
+  vz_lp2 += (vz_xm - vz_lp2) * vz_c2;
+  vz_el = max(abs(vz_lp), vz_el * vz_rel);
+  vz_em = max(abs(vz_lp2 - vz_lp), vz_em * vz_rel);
+  vz_eh = max(abs(vz_xm - vz_lp2), vz_eh * vz_rel);
+  vz_ev = max(max(abs(spl0), abs(spl1)), vz_ev * vz_rel);
+  vz_pk = max(max(abs(vz_xm), abs(vz_xs)), vz_pk * vz_rpk);
+  // no denormals in silence
+  abs(vz_lp) < 0.000000000001 ? vz_lp = 0; abs(vz_lp2) < 0.000000000001 ? vz_lp2 = 0;
+  vz_el < 0.000000000001 ? vz_el = 0; vz_em < 0.000000000001 ? vz_em = 0; vz_eh < 0.000000000001 ? vz_eh = 0;
+  vz_ev < 0.000000000001 ? vz_ev = 0; vz_pk < 0.000000000001 ? vz_pk = 0;
+  spl0 = spl0;
+  spl1 = spl1;
+
+@gfx 560 474
+  vz_full ? (
+    // the full window: the picture alone; a double-click anywhere goes back
+    ng_begin(560, 474);
+    vz_frame(gfx_w / 2, gfx_h / 2, 0.47 * min(gfx_w, gfx_h));
+    ng_now - vz_since < 2 ? (
+      ng_font(1, 7, 1);
+      ng_col(NG_MUTED, 1);
+      ng_ptxt("DOUBLE-CLICK TO GO BACK", gfx_w / 2, gfx_h - 8 * ng_s, 1);
+    );
+    ng_click && vz_dbl() ? vz_full = 0;
+    ng_end();
+  ) : (
+    ng_knobs_begin("VISUALIZER", "ADVANCED", 560, 300, 1, 0);
+
+    // the picture in the display card, and what it is drawing
+    vz_frame(X(ng_vx + ng_vw / 2), Y(ng_vy + ng_vh / 2), 0.47 * min(ng_vw, ng_vh) * ng_s);
+    ng_font(1, 7, 1);
+    ng_col(NG_ACCENT, 1);
+    sprintf(#vz_t, "%s  X%d", vz_shape == 1 ? "ORBIT" : vz_shape == 2 ? "RINGS" : "BLOOM", vz_nsym);
+    ng_txt(#vz_t, ng_vx + 6, ng_vy + 8, 0, 1);
+    ng_col(NG_MUTED, 1);
+    ng_txt("DOUBLE-CLICK: FULL WINDOW", ng_vx + ng_vw - 6, ng_vy + 8, 2, 1);
+    ng_click && mouse_x >= X(ng_vx) && mouse_x < X(ng_vx + ng_vw) && mouse_y >= Y(ng_vy) && mouse_y < Y(ng_vy + ng_vh) ? (
+      vz_dbl() ? ( vz_full = 1; vz_since = ng_now; );
+    );
+
+    ng_row(6);
+    sprintf(#vz_v1, "%d%%", slider1);
+    ng_knob_ctl(1, "REACT", #vz_v1, 0, 100, 60, 1, 0) ? update();
+    sprintf(#vz_v2, "%d%%", slider2);
+    ng_knob_ctl(2, "CHAOS", #vz_v2, 0, 100, 15, 1, 0) ? update();
+    sprintf(#vz_v3, "%d%%", slider3);
+    ng_knob_ctl(3, "TRAILS", #vz_v3, 0, 100, 50, 1, 0) ? update();
+    ng_select_ctl(4, "SYMMETRY", "1|2|4|6|8", 0) ? update();
+    ng_select_ctl(5, "SHAPE", "BLOOM|ORBIT|RINGS", 0) ? update();
+    ng_select_ctl(6, "COLOR", "SILVER|GRAPHITE|WHITE|LEVEL", 0) ? update();
+
+    ng_end();
+  );
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

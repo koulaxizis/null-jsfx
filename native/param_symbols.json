@@ -3525,6 +3525,18 @@
     {"symbol": "ornament_speed", "name": "Ornament Speed", "min": 20, "max": 150, "def": 60, "int": true}
    ]
   },
+  "visualizer": {
+   "clap": "tech.nulljsfx.visualizer", "name": "Visualizer",
+   "states": [],
+   "params": [
+    {"symbol": "react", "name": "React", "min": 0, "max": 100, "def": 60, "int": true},
+    {"symbol": "chaos", "name": "Chaos", "min": 0, "max": 100, "def": 15, "int": true},
+    {"symbol": "trails", "name": "Trails", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "symmetry", "name": "Symmetry", "min": 0, "max": 4, "def": 2, "int": true, "enums": ["1", "2", "4", "6", "8"]},
+    {"symbol": "shape", "name": "Shape", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Bloom", "Orbit", "Rings"]},
+    {"symbol": "color", "name": "Color", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Silver", "Graphite", "White", "Level"]}
+   ]
+  },
   "vocoder": {
    "clap": "tech.nulljsfx.vocoder", "name": "Vocoder",
    "states": [],

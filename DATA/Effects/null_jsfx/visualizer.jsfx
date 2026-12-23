@@ -1,0 +1,38 @@
+desc:NULL Visualizer
+author: Christos Koulaxizis
+tags: visualizer visualiser visuals vj live video art kaleidoscope symmetry trails scope meter analyzer metering
+//category: Advanced
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+
+slider1:60<0,100,1>React (%)
+slider2:15<0,100,1>Chaos (%)
+slider3:50<0,100,1>Trails (%)
+slider4:2<0,4,1{1,2,4,6,8}>Symmetry
+slider5:0<0,2,1{Bloom,Orbit,Rings}>Shape
+slider6:0<0,3,1{Silver,Graphite,White,Level}>Color
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // A picture drawn from the sound, for the screen at a show, a stream or a video. The audio
+  // passes through untouched (bit-exact) and every slider only changes what the interface
+  // (gfx/visualizer_gfx.jsfx, the VST3/CLAP) draws:
+  //   - React is how far the picture follows the sound: its level, its lows, mids and highs and
+  //     its waveform
+  //   - Chaos shakes every point of the picture by a random amount (more on loud parts)
+  //   - Trails keeps the last pictures and lets them fade (0: only the newest)
+  //   - Symmetry repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy
+  //     mirrored like a kaleidoscope
+  //   - Shape Bloom bends a circle by the waveform, Orbit draws the stereo image (mid up, side
+  //     across), Rings draws four rings that swell with the lows, the mids, the highs and the level
+  //   - Color: silver, graphite or white, or Level, which brightens with the sound (greys only)
+  // The picture follows the loudest recent peak, so quiet and loud material both fill it.
+  // This file has no interface of its own.
+
+@sample
+  // display only: the audio is not touched
+  spl0 = spl0;
+  spl1 = spl1;
