@@ -2671,7 +2671,7 @@
       "Dry/wet blend",
       "Beta: WAV of noise alone (room tone, hiss, hum) from REAPER’s Data/null_jsfx_noise folder: its first 60 s are averaged into the profile, as Learn would (used when Use Noise File = On)",
       "On: the profile comes from the Noise File. Off clears a profile from the file or from Learn; a new Learn replaces the file’s profile",
-      "Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds; Pauses learns the noise by itself from the pauses between words, steadier for speech, podcasts and interviews"
+      "How Auto finds the noise. Minimum follows the lowest level of the last seconds; Pauses learns the noise by itself from the pauses between words, steadier for speech, podcasts and interviews"
     ],
     "uses": [
       "Remove tape and preamp hiss",
