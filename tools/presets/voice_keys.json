@@ -1,0 +1,18 @@
+[
+  ["Sung Word", {"Attack (ms)": 30, "Release (ms)": 600}],
+  ["Talk Box", {"Character": "Robot", "Release (ms)": 150}],
+  ["Robot Lead", {"Character": "Robot", "Speed (%)": 60, "Loop": "On", "Release (ms)": 300, "Volume (dB)": -2}],
+  ["Ghost Whisper", {"Character": "Whisper", "Attack (ms)": 200, "Release (ms)": 1500, "Volume (dB)": 3}],
+  ["Chipmunk Hook", {"Character": "Chipmunk", "Speed (%)": 130, "Transpose (st)": 12}],
+  ["Giant Bass", {"Character": "Giant", "Speed (%)": 70, "Transpose (st)": -12, "Release (ms)": 400}],
+  ["Choir Pad", {"Character": "Choir", "Speed (%)": 40, "Loop": "On", "Attack (ms)": 400, "Release (ms)": 2000}],
+  ["Choir Stab", {"Character": "Choir", "Attack (ms)": 2, "Release (ms)": 120}],
+  ["Old Radio", {"Character": "Radio", "Volume (dB)": -1}],
+  ["Vocoder Keys", {"Character": "Vocoder", "Loop": "On", "Release (ms)": 300}],
+  ["Vocoder Pad", {"Character": "Vocoder", "Speed (%)": 50, "Loop": "On", "Attack (ms)": 600, "Release (ms)": 2500}],
+  ["Frozen Vowel", {"Speed (%)": 25, "Start (%)": 30, "Loop": "On", "Attack (ms)": 150, "Release (ms)": 1000}],
+  ["Fast Talk", {"Speed (%)": 200, "Loop": "On"}],
+  ["Deep Voice", {"Formant (st)": -5, "Transpose (st)": -5}],
+  ["Small Voice", {"Formant (st)": 5, "Transpose (st)": 7}],
+  ["Wide Bend", {"Bend Range (st)": 12, "Velocity (%)": 30}]
+]

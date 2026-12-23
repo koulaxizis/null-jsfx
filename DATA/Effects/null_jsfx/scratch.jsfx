@@ -1,0 +1,215 @@
+desc:NULL Scratch
+author: Christos Koulaxizis
+tags: scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance
+//category: Advanced
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+
+slider1:0<0,1,1{Off,On}>Hold
+slider2:100<0,100,0.1>Position (%)
+slider3:1<0.25,4,0.01>Length (s)
+slider4:40<1,500,1:log>Inertia (ms)
+slider5:0<0,2,1{Idle,Backspin,Brake}>Action
+slider6:3<1,8,0.1>Spin Speed (x)
+slider7:600<50,4000,10>Spin Time (ms)
+slider8:300<10,4000,10>Return (ms)
+slider9:0<0,3,1{Off,CC 1,CC 11,CC 74}>MIDI
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+options:maxmem=33554432
+
+@init
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
+  // A record under your hand. The last 16 seconds of the input are always kept; Off, the audio
+  // passes untouched.
+  //   - Hold On puts the hand on the record: recording stops, and the record follows Position
+  //     like a platter of some weight (Inertia: the time the platter takes to follow the hand).
+  //     Position is where the hand moves the record, within Length seconds before the place
+  //     where it took hold (100 % = that place, so taking hold is silent until Position moves).
+  //     Move Position (automation, a modulator, a MIDI CC) to scratch: the sound plays at the
+  //     speed the record moves, backwards when it moves back, and fades to silence as it stops.
+  //   - Hold Off lets go: the platter speeds up to normal over Return, then the live signal
+  //     comes back over 10 ms
+  //   - Action Backspin throws the record backwards at Spin Speed; it slows to a stop over
+  //     Spin Time, then the motor brings it back over Return. Brake stops the platter over
+  //     Spin Time, then the same. Action goes back to Idle by itself at the end.
+  //   - MIDI CC 1, 11 or 74: the CC moves Position (0..127), and any held note is the hand on
+  //     the record (as Hold On). Every MIDI message passes through. Off: MIDI is not used.
+  // The record is read with linear interpolation; its level follows the platter's speed
+  // (full from a quarter of normal speed), like a stylus.
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    sz = ceil(srate * 16);
+    bl = 65536;
+    br = bl + sz;
+    memset(bl, 0, 2 * sz);
+    freembuf(br + sz);
+    wabs = 0;         // samples written so far (the write head, never wrapped)
+    p = 0;            // the read head, in the same count
+    v = 0;            // the platter's speed (1 = normal)
+    st = 0;           // 0 live, 1 held, 2 free (slowing, or the motor bringing it back)
+    ph = 0;           // in state 2: 0 slowing to a stop, 1 the motor speeding up
+    tm = 0;           // samples into the phase
+    tn = 1;           // the phase's length in samples
+    v0 = 0;           // the speed the phase started from
+    vt = 0;           // the speed it ends at
+    anc = 0;          // where the hand took hold, plus the share of Length below Position
+    wet = 0;
+    fd = 1 / (0.01 * srate);
+    hand = 0;
+    nh = 0;           // held MIDI notes
+    memset(0, 0, 128);
+    act = 0;          // the Action latch (the slider, reset at the end)
+    pos = slider2 / 100;
+    pos_s = slider2;
+  );
+  evq = 256;        // the MIDI of the block (offset, status, data 1, data 2); 0..127 the held notes
+  null_init();
+
+  // read the record at p (linear)
+  function sc_read() local(i0, fr, a, b)
+  (
+    i0 = floor(p);
+    fr = p - i0;
+    a = i0 - floor(i0 / sz) * sz;
+    b = a + 1;
+    b >= sz ? b = 0;
+    sc_l = bl[a] + (bl[b] - bl[a]) * fr;
+    sc_r = br[a] + (br[b] - br[a]) * fr;
+  );
+
+  // a phase of the free platter: from the speed now to speed s over n samples
+  function sc_phase(s, n)
+  (
+    v0 = v;
+    vt = s;
+    tn = max(1, n);
+    tm = 0;
+  );
+
+  // the hand takes hold (from live, or from a free platter)
+  function sc_grab()
+  (
+    st == 0 ? ( p = wabs - 3; v = 1; );
+    st = 1;
+    anc = p + (1 - pos) * len;
+  );
+
+@slider
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
+  srate != null_sr ? null_init();
+  slider2 != pos_s ? ( pos = slider2 / 100; pos_s = slider2; );
+  len = slider3 * srate;
+  w = 1 / max(1, slider4 / 1000 * srate);
+  spt = max(1, slider7 / 1000 * srate);
+  ret = max(1, slider8 / 1000 * srate);
+  ccn = slider9 == 1 ? 1 : slider9 == 2 ? 11 : slider9 == 3 ? 74 : -1;
+  slider9 < 0.5 ? ( nh = 0; memset(0, 0, 128); );
+  // an Action starts once, when the slider moves off Idle while the hand is off the record
+  slider5 >= 0.5 && act < 0.5 ? (
+    act = slider5;
+    st != 1 ? (
+      st == 0 ? ( p = wabs - 3; v = 1; );
+      st = 2;
+      ph = 0;
+      act > 1.5 ? sc_phase(0, spt) : ( v = -slider6; sc_phase(0, spt); );
+    );
+  );
+  slider5 < 0.5 ? act = 0;
+
+@block
+  // MIDI: every message passes through; with MIDI on, notes and the CC are applied at their
+  // offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    midisend(m_ofs, m_1, m_2, m_3);
+    ccn > 0 && mq_n < 255 ? (
+      evq[mq_n * 4] = m_ofs;
+      evq[mq_n * 4 + 1] = m_1;
+      evq[mq_n * 4 + 2] = m_2;
+      evq[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && evq[mq_i * 4] <= si) (
+    m_st = evq[mq_i * 4 + 1] & 0xF0;
+    m_n = evq[mq_i * 4 + 2];
+    m_v = evq[mq_i * 4 + 3];
+    m_st == 0x90 && m_v > 0 ? (
+      m_n[0] < 0.5 ? ( m_n[0] = 1; nh += 1; );
+    ) : m_st == 0x80 || m_st == 0x90 ? (
+      m_n[0] > 0.5 ? ( m_n[0] = 0; nh -= 1; );
+    ) : m_st == 0xB0 ? (
+      m_n == 120 || m_n == 123 ? ( memset(0, 0, 128); nh = 0; );
+      m_n == ccn ? pos = m_v / 127;
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  // the hand on or off the record
+  h_now = slider1 >= 0.5 || nh > 0;
+  h_now && !hand ? sc_grab();
+  !h_now && hand && st == 1 ? (
+    st = 2;
+    ph = 1;
+    sc_phase(1, ret);
+  );
+  hand = h_now;
+
+  // the record is written while the hand is off it
+  st != 1 ? (
+    sw = wabs - floor(wabs / sz) * sz;
+    bl[sw] = spl0;
+    br[sw] = spl1;
+    wabs += 1;
+  );
+
+  st == 1 ? (
+    // the platter follows the hand: a critically damped spring of the Inertia's time
+    tg = min(anc - (1 - pos) * len, wabs - 2);
+    a_s = w * w * (tg - p) - 2 * w * v;
+    v += a_s;
+  ) : st == 2 ? (
+    tm += 1;
+    v = v0 + (vt - v0) * min(1, tm / tn);
+    tm >= tn ? (
+      ph == 0 ? (
+        ph = 1;
+        sc_phase(1, ret);
+      ) : (
+        st = 0;
+        v = 1;
+        act > 0.5 ? (
+          act = 0;
+          slider5 = 0;
+          sliderchange(slider5);
+        );
+      );
+    );
+  ) : (
+    v = 1;
+  );
+
+  wet = st > 0 ? min(1, wet + fd) : max(0, wet - fd);
+
+  wet > 0 ? (
+    p += v;
+    p > wabs - 2 ? p = wabs - 2;
+    p < wabs - sz + 4 ? p = wabs - sz + 4;
+    sc_read();
+    lvl = min(1, abs(v) * 4);
+    spl0 = spl0 * (1 - wet) + sc_l * lvl * wet;
+    spl1 = spl1 * (1 - wet) + sc_r * lvl * wet;
+  );

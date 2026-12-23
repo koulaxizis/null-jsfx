@@ -1,0 +1,629 @@
+desc:NULL Voice Keys
+author: Christos Koulaxizis
+tags: instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac
+//category: Instruments
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+
+slider1:/null_jsfx_samples:none:Sample File
+slider2:0<0,7,1{Natural,Robot,Whisper,Chipmunk,Giant,Choir,Radio,Vocoder}>Character
+slider3:100<25,200,1>Speed (%)
+slider4:0<-12,12,0.1>Formant (st)
+slider5:0<0,100,0.1>Start (%)
+slider6:0<0,1,1{Off,On}>Loop
+slider7:5<0,2000,1>Attack (ms)
+slider8:200<10,5000,1:log>Release (ms)
+slider9:0<-24,24,1>Transpose (st)
+slider10:70<0,100,1>Velocity (%)
+slider11:2<0,24,1>Bend Range (st)
+slider12:0<-24,12,0.1>Volume (dB)
+
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+  // A spoken or sung word played as a melody, eight voices. Put a .wav (or .flac) of a word in
+  // REAPER's Data/null_jsfx_samples folder (the Sampler's folder) and pick it with Sample File;
+  // without a file (or when it cannot be read) a built-in sung word plays, "ah-ee-oh". The
+  // file is mixed to mono and kept up to 4,194,304 frames.
+  //   - every key plays the word from Start at its own pitch (A4 = 440 Hz, Transpose and the
+  //     pitch bend over Bend Range), with the word's own vowels: short grains of the word, two
+  //     of its periods long with a Hann window and centred on a whole number of its periods,
+  //     are laid at the key's period (pitch-synchronous overlap-add), so the pitch changes and
+  //     the formants stay. The word's period is measured
+  //     once, when it is loaded (autocorrelation of its loudest part, 70..500 Hz)
+  //   - Speed plays the word faster or slower without changing its pitch; Loop repeats it from
+  //     Start while the key is held, else the voice ends with the word
+  //   - Formant moves the vowels up or down (the grains are read faster or slower)
+  //   - Character: Natural as above; Robot one-period grains through a metallic comb (5 ms);
+  //     Whisper grains at random times and places, so no pitch is left; Chipmunk the vowels
+  //     1.7 times higher; Giant 0.6 times; Choir a three-voice chorus spread in stereo; Radio
+  //     a 400..3000 Hz band and a soft clip; Vocoder an 8-band vocoder: a sawtooth at the key's
+  //     pitch takes the word's spectrum (the word at its place in time)
+  //   - Attack fades a note in, Release fades it out after the key; Velocity sets how much the
+  //     velocity changes the level
+  //   - all notes off (CC 123) releases every voice, all sound off (CC 120) stops them
+  // The random draws of Whisper come from one Park-Miller generator. At most 48 grains sound; a
+  // grain with no free place is skipped. A new key with every voice busy takes the oldest.
+  //
+  // Memory: 4000.. the MIDI of the block, 6000.. the voices (16 values each), 7000.. the grains
+  // (16 values each), 8000.. the vocoder of each voice (80 values each), 9000.. the vocoder's
+  // band coefficients, 10000.. the comb, 16384.. the chorus, 65536.. the word (mono).
+  ext_noinit = 1;
+
+  // the built-in word at the current rate: a sung "ah-ee-oh" at 130 Hz with a little vibrato,
+  // a glottal sawtooth through three formant resonators that glide between the vowels (mono,
+  // 1.2 s), its peak at 0.5. One product per statement, so the native version computes the same
+  function make_builtin() local(i, t, n, ph, f0, vb, s, k, f1, f2, f3, b1, b2, b3, r, c, y,
+                                   a1, a2, a3, p1, p2, p3, q1, q2, q3, e, pk, at, rl, x, sr, tp)
+  (
+    sr = srate > 0 ? srate : 44100;
+    bi_sr = sr;
+    nch = 1;
+    fsr = sr;
+    nfr = floor(1.2 * sr);
+    tp = 2 * $pi;
+    ph = 0;
+    p1 = p2 = p3 = q1 = q2 = q3 = 0;
+    at = floor(0.04 * sr);
+    rl = floor(0.2 * sr);
+    pk = 0;
+    i = 0;
+    loop(nfr,
+      t = i / sr;
+      k = t / 1.2;
+      // the vowels: ah (800, 1200, 2500) -> ee (300, 2300, 3000) -> oh (500, 900, 2400)
+      k < 0.5 ? (
+        x = k * 2;
+        f1 = 800 + (300 - 800) * x; f2 = 1200 + (2300 - 1200) * x; f3 = 2500 + (3000 - 2500) * x;
+      ) : (
+        x = k * 2 - 1;
+        f1 = 300 + (500 - 300) * x; f2 = 2300 + (900 - 2300) * x; f3 = 3000 + (2400 - 3000) * x;
+      );
+      f1 = min(f1, 0.45 * sr); f2 = min(f2, 0.45 * sr); f3 = min(f3, 0.45 * sr);
+      vb = tp * 5.5;
+      vb *= t;
+      vb = sin(vb);
+      vb *= 0.015;
+      f0 = 130 * (1 + vb);
+      x = f0 / sr;
+      ph += x;
+      ph -= floor(ph);
+      s = 1 - 2 * ph;
+      // three two-pole resonators (bandwidths 90, 110, 140 Hz), in parallel
+      r = exp(-$pi * 90 / sr);
+      c = tp * f1;
+      c /= sr;
+      c = cos(c);
+      a1 = 2 * r;
+      a1 *= c;
+      a2 = r * r;
+      y = (1 - r) * s;
+      b1 = y + a1 * p1 - a2 * q1;
+      q1 = p1; p1 = b1;
+      r = exp(-$pi * 110 / sr);
+      c = tp * f2;
+      c /= sr;
+      c = cos(c);
+      a1 = 2 * r;
+      a1 *= c;
+      a2 = r * r;
+      y = (1 - r) * s;
+      b2 = y + a1 * p2 - a2 * q2;
+      q2 = p2; p2 = b2;
+      r = exp(-$pi * 140 / sr);
+      c = tp * f3;
+      c /= sr;
+      c = cos(c);
+      a1 = 2 * r;
+      a1 *= c;
+      a2 = r * r;
+      y = (1 - r) * s;
+      b3 = y + a1 * p3 - a2 * q3;
+      q3 = p3; p3 = b3;
+      y = b1 + 0.6 * b2;
+      y += 0.3 * b3;
+      e = 1;
+      i < at ? e = i / at;
+      n = nfr - i;
+      n < rl ? e = n / rl;
+      y *= e;
+      SBUF[i] = y;
+      pk = max(pk, abs(y));
+      i += 1;
+    );
+    pk > 0 ? (
+      x = 0.5 / pk;
+      i = 0;
+      loop(nfr, SBUF[i] *= x; i += 1;);
+    );
+  );
+
+  // the word's period in frames: the first lag (70..500 Hz) whose autocorrelation over 2048
+  // frames of the loudest part comes within 85 % of the best; 1/150 s when it is not voiced
+  function find_period() local(nb, b, best, e, i, s0, n, lo, hi, l, r, mx, s)
+  (
+    lo = floor(fsr / 500);
+    hi = ceil(fsr / 70);
+    n = 2048;
+    // the loudest block of 2048 frames (its energy from every fourth frame)
+    s0 = 0;
+    best = -1;
+    b = 0;
+    nb = floor(nfr / n);
+    loop(nb,
+      e = 0;
+      i = b * n;
+      loop(n / 4, e += SBUF[i] * SBUF[i]; i += 4;);
+      e > best ? ( best = e; s0 = b * n; );
+      b += 1;
+    );
+    n = min(n, nfr - s0 - hi - 1);
+    w_per = fsr / 150;
+    n > 256 ? (
+      r = 0;
+      i = s0;
+      loop(n, r += SBUF[i] * SBUF[i]; i += 1;);
+      r > 0 ? (
+        mx = 0;
+        l = lo;
+        loop(hi - lo + 1,
+          s = 0;
+          i = s0;
+          loop(n, s += SBUF[i] * SBUF[i + l]; i += 1;);
+          AC[l - lo] = s;
+          s > mx ? mx = s;
+          l += 1;
+        );
+        mx / r > 0.3 ? (
+          l = lo;
+          while (l <= hi && AC[l - lo] < 0.85 * mx) ( l += 1; );
+          // the peak of that first lobe
+          while (l < hi && AC[l + 1 - lo] > AC[l - lo]) ( l += 1; );
+          w_per = l;
+        );
+      );
+    );
+  );
+
+  // read the chosen file (mixed to mono); the built-in word when there is none
+  function load_sample() local(h, ch, rt, n, i, c, s)
+  (
+    file_ok = 0;
+    h = file_open(slider1);
+    h >= 0 ? (
+      ch = rt = 0;
+      file_riff(h, ch, rt);
+      ch > 0 && rt > 0 ? (
+        n = min(file_avail(h), SMAX - SMAX % ch);
+        n -= n % ch;
+        n >= 4096 * ch ? (
+          file_mem(h, SBUF, n);
+          nch = 1;
+          fsr = rt;
+          nfr = n / ch;
+          ch > 1 ? (
+            i = 0;
+            loop(nfr,
+              s = 0;
+              c = 0;
+              loop(ch, s += SBUF[i * ch + c]; c += 1;);
+              SBUF[i] = s / ch;
+              i += 1;
+            );
+          );
+          file_ok = 1;
+        );
+      );
+      file_close(h);
+    );
+    !file_ok ? make_builtin();
+    find_period();
+    smp_id += 1;
+  );
+
+  // the word at frame p, read linearly (silent outside it)
+  function rd(p) local(i, f, a, b)
+  (
+    i = floor(p);
+    f = p - i;
+    a = i >= 0 && i < nfr ? SBUF[i] : 0;
+    b = i + 1 >= 0 && i + 1 < nfr ? SBUF[i + 1] : 0;
+    a + (b - a) * f;
+  );
+
+  // the next Park-Miller draw, 0..1
+  function rnd()
+  (
+    seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
+    seed / 2147483647;
+  );
+
+  // the key's period in samples now (its note, Transpose, the bend)
+  function v_period(vb) local(x)
+  (
+    x = vb[V_NOTE] + trans;
+    x += bend_st;
+    x -= 69;
+    x /= 12;
+    srate / (440 * 2 ^ x);
+  );
+
+  // a new grain for voice vb, in the first free place; tp: the key's period
+  function spawn(vb, tp) local(r1, r2, g, gb, s, span, len, x)
+  (
+    r1 = rnd(); r2 = rnd();
+    gb = -1;
+    g = 0;
+    while (gb < 0 && g < NG) (
+      !GRN[g * 16] ? gb = GRN + g * 16;
+      g += 1;
+    );
+    gb >= 0 ? (
+      span = robot ? w_per : 2 * w_per;
+      // the grain is centred on a whole number of the word's periods, so successive grains
+      // start at the same point of a period and the key's period sets the pitch
+      x = vb[V_TPOS] / w_per;
+      x = floor(x + 0.5);
+      s = x * w_per - span / 2;
+      whisper ? s += (r1 * 2 - 1) * w_per;
+      len = span / g_rate;
+      len = max(4, floor(len));
+      gb[G_POS] = s;
+      gb[G_T] = 0;
+      gb[G_LEN] = len;
+      // more grains overlap at higher keys. Aligned grains partly cancel, so the square root of
+      // the overlap keeps the level closer to the word's; Robot's and Whisper's grains add up
+      // like noise, so they are scaled down by the same root
+      x = len / (2 * tp);
+      gb[G_GAIN] = robot || whisper ? 1 / sqrt(x) : sqrt(max(1, x));
+      gb[G_V] = vb;
+      gb[G_ON] = 1;
+    );
+    r2;
+  );
+
+  function note_on(n, v) local(i, vb, bv, ba, bo)
+  (
+    bv = -1;
+    ba = -1;
+    i = 0;
+    loop(NV,
+      vb = VOX + i * 16;
+      vb[V_AGE] += 1;
+      bv < 0 && !vb[V_ON] ? bv = vb;
+      vb[V_AGE] > ba ? ( ba = vb[V_AGE]; bo = vb; );
+      i += 1;
+    );
+    bv < 0 ? bv = bo;
+    bv[V_ON] = 1;
+    bv[V_NOTE] = n;
+    bv[V_GAIN] = 1 - vs + vs * v;
+    bv[V_ENV] = 0;
+    bv[V_ST] = 1;
+    bv[V_CNT] = 0;
+    bv[V_TPOS] = p0;
+    bv[V_PH] = 0;
+    bv[V_AGE] = 0;
+    memset(VOC + (bv - VOX) * 5, 0, 80);
+  );
+
+  function note_off(n) local(i, vb)
+  (
+    i = 0;
+    loop(NV,
+      vb = VOX + i * 16;
+      vb[V_ON] && vb[V_NOTE] == n && vb[V_ST] < 3 ? vb[V_ST] = 3;
+      i += 1;
+    );
+  );
+
+  function release_all() local(i, vb)
+  (
+    i = 0;
+    loop(NV, vb = VOX + i * 16; vb[V_ON] ? vb[V_ST] = 3; i += 1;);
+  );
+
+  function kill_all()
+  (
+    memset(VOX, 0, NV * 16);
+    memset(GRN, 0, NG * 16);
+    memset(VOC, 0, NV * 80);
+  );
+
+  // the effects after the voices (the comb, the chorus, the radio band) start empty
+  function fx_clear()
+  (
+    memset(CMB, 0, 2048);
+    memset(CHO, 0, 16384);
+    cmb_w = cho_w = 0;
+    rh1 = rh2 = rh3 = rh4 = rl1 = rl2 = rl3 = rl4 = 0;
+    cho_t = 0;
+  );
+
+  // an RBJ biquad's coefficients into c0.. (type 0 band-pass at Q, 1 high-pass, 2 low-pass)
+  function bq(type, f, q) local(w0, cs, sn, al, a0)
+  (
+    f = min(f, 0.45 * srate);
+    w0 = 2 * $pi * f / srate;
+    cs = cos(w0);
+    sn = sin(w0);
+    al = sn / (2 * q);
+    a0 = 1 + al;
+    type == 0 ? (
+      bq_b0 = al / a0; bq_b1 = 0; bq_b2 = -al / a0;
+    ) : type == 1 ? (
+      bq_b0 = (1 + cs) / 2 / a0; bq_b1 = -(1 + cs) / a0; bq_b2 = bq_b0;
+    ) : (
+      bq_b0 = (1 - cs) / 2 / a0; bq_b1 = (1 - cs) / a0; bq_b2 = bq_b0;
+    );
+    bq_a1 = -2 * cs / a0;
+    bq_a2 = (1 - al) / a0;
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 8;
+    NG = 48;
+    MQ = 4000;
+    VOX = 6000;
+    GRN = 7000;
+    VOC = 8000;
+    VBC = 9000;
+    CMB = 10000;
+    CHO = 16384;
+    AC = 40000;
+    SBUF = 65536;
+    SMAX = 4194304;
+    // voice values: on, note, gain, envelope, stage (1 attack, 2 held, 3 release), samples to the
+    // next grain, place in the word (frames), the vocoder's sawtooth phase, age
+    V_ON = 0; V_NOTE = 1; V_GAIN = 2; V_ENV = 3; V_ST = 4; V_CNT = 5; V_TPOS = 6; V_PH = 7; V_AGE = 8;
+    // grain values: on, position (frames), age (samples), length (samples), gain, voice (its
+    // VOX address)
+    G_ON = 0; G_POS = 1; G_T = 2; G_LEN = 3; G_GAIN = 4; G_V = 5;
+    kill_all();
+    fx_clear();
+    seed = 12345;
+    bend_st = 0;
+    bend = 0;
+    // the first @slider reads the file (or makes the built-in word): a flag, as in Granular
+    load_due = 1;
+    // the vocoder's bands: 8 band-passes (Q 4) at 200 .. 8000 Hz, the same for the word and
+    // the sawtooth
+    vbk = 0;
+    loop(8,
+      bq(0, 200 * 1.6936 ^ vbk, 4);
+      VBC[vbk * 5] = bq_b0; VBC[vbk * 5 + 1] = bq_b1; VBC[vbk * 5 + 2] = bq_b2;
+      VBC[vbk * 5 + 3] = bq_a1; VBC[vbk * 5 + 4] = bq_a2;
+      vbk += 1;
+    );
+    bq(1, 400, 0.7071);
+    rh_b0 = bq_b0; rh_b1 = bq_b1; rh_b2 = bq_b2; rh_a1 = bq_a1; rh_a2 = bq_a2;
+    bq(2, 3000, 0.7071);
+    rl_b0 = bq_b0; rl_b1 = bq_b1; rl_b2 = bq_b2; rl_a1 = bq_a1; rl_a2 = bq_a2;
+    env_k = 1 - exp(-1 / (0.005 * srate));
+    cmb_d = floor(0.005 * srate);
+    cho_inc = 1 / srate;
+  );
+  // the slider code (@slider), also run by null_tr()
+  function update() local(x)
+  (
+    // a new file (or the first @slider after @init): read it, the voices stop
+    slider1 != last_file || load_due ? (
+      kill_all();
+      load_sample();
+      last_file = slider1;
+      load_due = 0;
+    );
+    // the built-in word again when the rate is not the one it was made at
+    !file_ok && bi_sr != srate && srate > 0 ? (
+      kill_all();
+      make_builtin();
+      find_period();
+      smp_id += 1;
+    );
+    up_sr = srate;
+    chr = slider2;
+    robot = chr == 1;
+    whisper = chr == 2;
+    vocoder = chr == 7;
+    fmr = chr == 3 ? 1.7 : chr == 4 ? 0.6 : 1;
+    x = slider4 / 12;
+    fmr *= 2 ^ x;
+    base_r = fsr / srate;
+    g_rate = base_r * fmr;
+    x = slider3 / 100;
+    t_inc = base_r * x;
+    x = slider5 / 100;
+    p0 = x * (nfr - 1);
+    loop_on = slider6 >= 0.5;
+    x = slider7 / 1000;
+    x *= srate;
+    att_inc = 1 / max(1, x);
+    x = slider8 / 1000;
+    x *= srate;
+    rel_c = exp(-6.907755278982137 / max(1, x));
+    trans = slider9;
+    vs = slider10 / 100;
+    bend_st = bend * slider11;
+    og = 10 ^ (slider12 / 20);
+    // where a voice's word ends: a grain must still fit before the end
+    t_end = nfr - 1 - 2 * w_per;
+    t_end = max(p0 + 1, t_end);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  // (the word stays loaded: last_file is kept)
+  function null_tr()
+  (
+    kill_all();
+    fx_clear();
+    seed = 12345;
+    bend = 0;
+    update();
+  );
+  null_init();
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices and effect tails start again as after loading; what the plugin keeps (its
+  // settings, files) stays. Not at a jump while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // REAPER can run @init and @slider before it knows the rate (srate 0): once the rate is
+  // known (or changes without a new @init), @slider's values (and the built-in word) again
+  srate != up_sr ? update();
+  // the MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too, so instruments can be layered
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    m_s = MQ[mq_i * 4 + 1] & 0xF0;
+    m_n = MQ[mq_i * 4 + 2];
+    m_v = MQ[mq_i * 4 + 3];
+    m_s == 0x90 && m_v > 0 ? note_on(m_n, m_v / 127) :
+    m_s == 0x80 || m_s == 0x90 ? note_off(m_n) :
+    m_s == 0xE0 ? (
+      bend = (m_v * 128 + m_n - 8192) / 8192;
+      bend_st = bend * slider11;
+    ) :
+    m_s == 0xB0 ? (
+      m_n == 123 ? release_all() :
+      m_n == 120 ? kill_all();
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  // the voices: envelope, the place in the word, and a grain at every period of the key
+  out = 0;
+  i = 0;
+  loop(NV,
+    vb = VOX + i * 16;
+    vb[V_ON] ? (
+      vb[V_ST] == 1 ? (
+        vb[V_ENV] += att_inc;
+        vb[V_ENV] >= 1 ? ( vb[V_ENV] = 1; vb[V_ST] = 2; );
+      ) : vb[V_ST] == 3 ? (
+        vb[V_ENV] *= rel_c;
+        vb[V_ENV] < 0.0001 ? vb[V_ON] = 0;
+      );
+      vb[V_ON] ? (
+        tp = v_period(vb);
+        vocoder ? (
+          // the sawtooth at the key's pitch takes the word's 8 bands
+          vc = VOC + i * 80;
+          sw = 1 - 2 * vb[V_PH];
+          vb[V_PH] += 1 / tp;
+          vb[V_PH] -= floor(vb[V_PH]);
+          md = rd(vb[V_TPOS]);
+          vo = 0;
+          k = 0;
+          loop(8,
+            cb = VBC + k * 5;
+            vk = vc + k * 10;
+            // the word's band and its level
+            y = cb[0] * md + cb[1] * vk[0] + cb[2] * vk[1] - cb[3] * vk[2] - cb[4] * vk[3];
+            vk[1] = vk[0]; vk[0] = md; vk[3] = vk[2]; vk[2] = y;
+            vk[8] += (abs(y) - vk[8]) * env_k;
+            // the sawtooth's band
+            y = cb[0] * sw + cb[1] * vk[4] + cb[2] * vk[5] - cb[3] * vk[6] - cb[4] * vk[7];
+            vk[5] = vk[4]; vk[4] = sw; vk[7] = vk[6]; vk[6] = y;
+            vo += y * vk[8];
+            k += 1;
+          );
+          x = vb[V_ENV] * vb[V_GAIN];
+          out += vo * x * 12;
+        ) : (
+          vb[V_CNT] -= 1;
+          vb[V_CNT] <= 0 ? (
+            r = spawn(vb, tp);
+            vb[V_CNT] += whisper ? tp * (0.2 + 1.6 * r) : tp;
+          );
+        );
+        vb[V_TPOS] += t_inc;
+        vb[V_TPOS] >= t_end ? (
+          loop_on ? vb[V_TPOS] = p0 : vb[V_ON] = 0;
+        );
+      );
+    );
+    i += 1;
+  );
+
+  // the grains
+  g = 0;
+  loop(NG,
+    gb = GRN + g * 16;
+    gb[G_ON] ? (
+      vb = gb[G_V];
+      w = 0.5 - 0.5 * cos(2 * $pi * gb[G_T] / gb[G_LEN]);
+      a = w * vb[V_ENV];
+      a *= vb[V_GAIN];
+      a *= gb[G_GAIN];
+      out += rd(gb[G_POS]) * a;
+      gb[G_POS] += g_rate;
+      gb[G_T] += 1;
+      gb[G_T] >= gb[G_LEN] ? gb[G_ON] = 0;
+    );
+    g += 1;
+  );
+
+  out *= og;
+  ol = orr = out;
+  chr == 1 ? (
+    // Robot: a metallic comb, 5 ms, feedback 0.6
+    x = cmb_w - cmb_d;
+    x < 0 ? x += 2048;
+    y = out + 0.6 * CMB[x];
+    CMB[cmb_w] = y;
+    cmb_w += 1;
+    cmb_w >= 2048 ? cmb_w = 0;
+    ol = orr = y;
+  ) : chr == 5 ? (
+    // Choir: three slowly moving taps (12, 18, 25 ms, +-3 ms), two to each side
+    CHO[cho_w] = out;
+    cho_t += cho_inc;
+    d1 = 0.012 + 0.003 * sin(2 * $pi * 0.31 * cho_t);
+    d2 = 0.018 + 0.003 * sin(2 * $pi * 0.47 * cho_t + 2);
+    d3 = 0.025 + 0.003 * sin(2 * $pi * 0.63 * cho_t + 4);
+    x = cho_w - d1 * srate; x < 0 ? x += 16384; t1 = CHO[floor(x)] + (CHO[(floor(x) + 1) % 16384] - CHO[floor(x)]) * (x - floor(x));
+    x = cho_w - d2 * srate; x < 0 ? x += 16384; t2 = CHO[floor(x)] + (CHO[(floor(x) + 1) % 16384] - CHO[floor(x)]) * (x - floor(x));
+    x = cho_w - d3 * srate; x < 0 ? x += 16384; t3 = CHO[floor(x)] + (CHO[(floor(x) + 1) % 16384] - CHO[floor(x)]) * (x - floor(x));
+    cho_w += 1;
+    cho_w >= 16384 ? cho_w = 0;
+    ol = 0.6 * out + 0.6 * t1 + 0.3 * t2;
+    orr = 0.6 * out + 0.6 * t3 + 0.3 * t2;
+  ) : chr == 6 ? (
+    // Radio: 400 Hz high-pass, 3 kHz low-pass, a soft clip
+    y = rh_b0 * out + rh_b1 * rh1 + rh_b2 * rh2 - rh_a1 * rh3 - rh_a2 * rh4;
+    rh2 = rh1; rh1 = out; rh4 = rh3; rh3 = y;
+    x = rl_b0 * y + rl_b1 * rl1 + rl_b2 * rl2 - rl_a1 * rl3 - rl_a2 * rl4;
+    rl2 = rl1; rl1 = y; rl4 = rl3; rl3 = x;
+    x *= 2.5;
+    y = x / (1 + abs(x));
+    ol = orr = y * 0.6;
+  );
+  spl0 = ol;
+  spl1 = orr;

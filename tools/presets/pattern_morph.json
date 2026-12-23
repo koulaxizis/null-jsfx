@@ -1,0 +1,14 @@
+[
+  ["Halfway", {"Morph (%)": 50}],
+  ["A Hint of B", {"Morph (%)": 20}],
+  ["Mostly B", {"Morph (%)": 80}],
+  ["All B", {"Morph (%)": 100}],
+  ["Other Order", {"Morph (%)": 50, "Seed": 77}],
+  ["Short Loop", {"Morph (%)": 40, "Length (steps)": 8}],
+  ["Long Bar", {"Morph (%)": 50, "Length (steps)": 32}],
+  ["Eighths", {"Morph (%)": 50, "Rate": "1/8"}],
+  ["Triplet Feel", {"Morph (%)": 50, "Rate": "1/16T", "Length (steps)": 12}],
+  ["Staccato", {"Morph (%)": 50, "Gate (%)": 10}],
+  ["Layer Over Input", {"Morph (%)": 50, "Thru": "On"}],
+  ["Free Running", {"Morph (%)": 50, "Run": "Always"}]
+]
