@@ -1,0 +1,30 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/filter_gfx.jsfx ""
+  120 0.7 0 0 1 0 1 0 0 0 10 150 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {D69E052F-61C9-5F0D-BC1C-3C4CEADA0267}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/mono_maker_gfx.jsfx ""
+  100 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {EFDC67A1-482F-589B-A09F-7E0AE0FF0CAD}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/ladder_filter_gfx.jsfx ""
+  90 0.3 20 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {82F3FFD0-F145-5CF0-ACC2-B3050514D045}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/saturation_gfx.jsfx ""
+  25 -6 30 3 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {BAFA61BC-35A4-568D-8074-6F8EAB2E06D8}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""
+  -18 1 5 2 6 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {E6DDC860-4173-59D7-9D6E-6745CC8ADFE9}
+WAK 0 0
