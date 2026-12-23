@@ -3534,7 +3534,8 @@
     {"symbol": "trails", "name": "Trails", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "symmetry", "name": "Symmetry", "min": 0, "max": 4, "def": 2, "int": true, "enums": ["1", "2", "4", "6", "8"]},
     {"symbol": "shape", "name": "Shape", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Bloom", "Orbit", "Rings"]},
-    {"symbol": "color", "name": "Color", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Silver", "Graphite", "White", "Level"]}
+    {"symbol": "color", "name": "Color", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Silver", "Graphite", "White", "Level"]},
+    {"symbol": "motion", "name": "Motion", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Full", "Calm"]}
    ]
   },
   "vocoder": {
