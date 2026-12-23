@@ -36,6 +36,9 @@
 #  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
 #                           and velocities, the GFX JSFX and the native DSP, an older project
 #                           (when no plugins are given, or riff is)
+#      tests/follow_test - Follow (Key, Changes) in Riff and Arpeggiator: the pattern moved within
+#                           the scale, the follow notes passed on or not, the GFX JSFX and the
+#                           native DSP (when no plugins are given, or riff or arpeggiator is)
 #  13. tests/gfx_memory_test - (2026-12-20) every GFX JSFX given with its @gfx code run every block, as
 #                           REAPER does with the window open: the sound and MIDI stay the same (0), and
 #                           the display writes no memory the plain JSFX uses (tests/gfx_shared.txt
@@ -161,6 +164,16 @@ if [ $gn_new -eq 1 ]; then
     "$here/glitch_notes_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/glitch_notes_test"
 fi
 
+fo_new=0
+for f in "$here/follow_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/riff/RiffDSP.hpp" "$root/native/plugins/arpeggiator/ArpeggiatorDSP.hpp"; do
+  [ ! -x "$build/follow_test" ] || [ "$f" -nt "$build/follow_test" ] && fo_new=1
+done
+if [ $fo_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/riff" \
+    -I "$root/native/plugins/arpeggiator" "$here/follow_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl \
+    -o "$build/follow_test"
+fi
+
 # the Feedback Finder test compiles the native DSP it compares against
 ff_src=("$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/feedback_finder/FeedbackFinderDSP.hpp)
 ff_new=0
@@ -244,6 +257,11 @@ if want suites; then
   for f in "$@"; do case "$f" in */glitch_fx.jsfx|*/glitch_fx_gfx.jsfx) gn=1 ;; esac; done
   if [ $gn -eq 1 ]; then
     "$build/glitch_notes_test" "$root/DATA/Effects/null_jsfx" 2>/dev/null | grep -v '^ok ' || status=1
+  fi
+  fo=$chains
+  for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx|*/arpeggiator.jsfx|*/arpeggiator_gfx.jsfx) fo=1 ;; esac; done
+  if [ $fo -eq 1 ]; then
+    "$build/follow_test" "$root/DATA/Effects/null_jsfx" 2>/dev/null | grep -v '^ok ' || status=1
   fi
   mc=$chains
   for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done

@@ -22,7 +22,68 @@ struct Params {
     int rate = 6, pattern = 0, octaves = 1, latch = 0;
     double gate = 50.0, swing = 0.0, steps = 16.0, seed = 1.0;
     double lane[kLaneSteps] = { 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100 };
+    int fol = 0;     // Follow (beta): 0 Off, 1 Key, 2 Changes
+    int fsplit = 60; // Split Key: the keys below it are follow notes (Key)
+    int fch = 1;     // Follow Channel - 1: its notes are follow notes (Changes)
+    int key = 0;     // Key (Follow)
+    int scl = -1;    // the scale (Scale or Dromos): -1 Chromatic, else a row of kScales
 };
+
+// Follow's scales, as arpeggiator.jsfx's SCL (and Riff's): the size, then the semitones
+static constexpr int kScales[23][8] = {
+    { 7, 0, 2, 4, 5, 7, 9, 11 },  // Major
+    { 7, 0, 2, 3, 5, 7, 8, 10 },  // Minor (natural)
+    { 7, 0, 2, 3, 5, 7, 8, 11 },  // Harmonic Minor
+    { 7, 0, 2, 3, 5, 7, 9, 11 },  // Melodic Minor
+    { 7, 0, 2, 3, 5, 7, 9, 10 },  // Dorian
+    { 7, 0, 1, 3, 5, 7, 8, 10 },  // Phrygian
+    { 7, 0, 2, 4, 6, 7, 9, 11 },  // Lydian
+    { 7, 0, 2, 4, 5, 7, 9, 10 },  // Mixolydian
+    { 7, 0, 1, 3, 5, 6, 8, 10 },  // Locrian
+    { 5, 0, 2, 4, 7, 9, 0, 0 },   // Major Pentatonic
+    { 5, 0, 3, 5, 7, 10, 0, 0 },  // Minor Pentatonic
+    { 6, 0, 3, 5, 6, 7, 10, 0 },  // Blues
+    { 7, 0, 1, 3, 5, 7, 8, 10 },  // Usak
+    { 7, 0, 1, 4, 5, 7, 8, 10 },  // Hijaz
+    { 7, 0, 1, 4, 5, 7, 8, 11 },  // Hijazkiar
+    { 7, 0, 2, 3, 4, 7, 8, 10 },  // Sabah
+    { 7, 0, 2, 4, 5, 7, 9, 10 },  // Rast
+    { 7, 0, 2, 3, 6, 7, 9, 10 },  // Nikriz
+    { 7, 0, 1, 4, 6, 7, 8, 11 },  // Pireotikos
+    { 7, 0, 1, 3, 5, 7, 9, 10 },  // Kiourdi
+    { 7, 0, 2, 3, 6, 7, 8, 11 },  // Niavent
+    { 7, 0, 3, 4, 5, 7, 9, 11 },  // Houzam
+    { 7, 0, 3, 4, 5, 7, 8, 11 },  // Segiah
+};
+
+// the degree of scale s at or below pitch class pc (ar_deg)
+static int scaleDegree(int s, int pc)
+{
+    int d = kScales[s][0] - 1;
+    while (d > 0 && kScales[s][1 + d] > pc)
+        --d;
+    return d;
+}
+
+// Follow (ar_tr): note n moved by the follow note fnote
+static int followNote(int n, int fnote, const Params& p)
+{
+    if (p.fol <= 0 || fnote < 0)
+        return n;
+    const int fp = (fnote - p.key + 120) % 12;
+    int x;
+    if (p.scl < 0)
+        x = n + fp;
+    else
+    {
+        const int s = p.scl, pc = (n - p.key + 120) % 12, d = scaleDegree(s, pc), m = kScales[s][0];
+        const int j = d + scaleDegree(s, fp), o = j / m;
+        x = n - pc + kScales[s][1 + j - o * m] + 12 * o + pc - kScales[s][1 + d];
+    }
+    while (x > 127)
+        x -= 12;
+    return x;
+}
 
 // the step in beats for each Rate (1/4, 1/4D, 1/4T, 1/8 ... 1/32)
 static double stepBeats(int rate)
@@ -58,6 +119,7 @@ public:
         fPm = 1.0;
         fPmSeed = -1.0;
         fCurStep = -1.0;
+        fFnote = -1;
     }
 
     // @slider
@@ -112,10 +174,21 @@ public:
     {
         steps(double(ofs));
         const int st = a & 0xF0;
-        if (st == 0x90 && c > 0)
+        if (st == 0x90 && c > 0 && ((fP.fol == 1 && b < fP.fsplit) || (fP.fol == 2 && (a & 0x0F) == fP.fch)))
+        {
+            // a follow note (Follow): the arp moves from its next step; Changes passes it on
+            fFnote = b;
+            if (fP.fol == 2)
+                put(fPos + ofs, a, b, c);
+        }
+        else if (st == 0x90 && c > 0)
             noteOn(ofs, a & 0x0F, b, c);
         else if (st == 0x80 || st == 0x90)
+        {
             noteOff(ofs, a & 0x0F, b);
+            if (fP.fol == 2 && (a & 0x0F) == fP.fch)
+                put(fPos + ofs, a, b, c);
+        }
         else if (st == 0xB0 && (b == 120 || b == 123))
         {
             cut(fPos + ofs, a & 0x0F);
@@ -275,7 +348,7 @@ private:
     {
         for (int i = 0; i < fNl; ++i)
         {
-            const int n = fLn[i], c = fLc[i];
+            const int n = followNote(fLn[i], fFnote, fP), c = fLc[i];
             const double v = fLv[i];
             int j = i;
             if (fP.pattern != 4)
@@ -450,6 +523,7 @@ private:
     double fSqv[kMaxNotes * 4] = {};
     Msg fQ[kQueue] = {};
     int fQn = 0;
+    int fFnote = -1; // the last follow note (Follow), -1 = none yet
 };
 
 } // namespace nullarp

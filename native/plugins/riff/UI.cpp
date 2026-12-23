@@ -35,6 +35,9 @@ static const NullKnobsUI::Control kControls[] = {
     { 15, NullKnobsUI::kSelect, "PITCH", 0, 1, false },
     { 17, NullKnobsUI::kSelect, "EDIT", 0, 1, false },
     { 18, NullKnobsUI::kKnob, "ROTATE", 0, 1, true },
+    { 19, NullKnobsUI::kSelect, "FOLLOW", 1, 1, false },
+    { 20, NullKnobsUI::kKnob, "SPLIT KEY", 1, 1, false },
+    { 21, NullKnobsUI::kKnob, "FOLLOW CH", 1, 1, false },
 };
 
 static const char* const kNoteNames[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
@@ -68,6 +71,9 @@ protected:
         p.mut = iv(12) / 100.0; p.mevery = nullriff::everyCycles(iv(13)); p.leg = iv(14) != 0; p.chord = iv(15) != 0;
         p.edit = iv(17) != 0;
         p.rot = int(std::floor(double(value(18)) + 0.5));
+        p.fol = int(std::floor(double(value(19)) + 0.5));
+        p.fsplit = iv(20);
+        p.fch = iv(21) - 1;
         return p;
     }
 
@@ -241,6 +247,10 @@ protected:
             std::snprintf(buf, n, "OFF");
         else if (param == 18)
             std::snprintf(buf, n, i == 0 ? "OFF" : "%+d", i);
+        else if (param == 20)
+            std::snprintf(buf, n, "%s%d", kNoteNames[((i % 12) + 12) % 12], i / 12 - 2); // as riff_gfx.jsfx
+        else if (param == 21)
+            std::snprintf(buf, n, "CH %d", i);
         else
             NullKnobsUI::formatValue(param, v, buf, n);
     }

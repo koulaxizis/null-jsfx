@@ -67,7 +67,13 @@
       "Step 13 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.",
       "Step 14 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.",
       "Step 15 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.",
-      "Step 16 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane."
+      "Step 16 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.",
+      "Beta: moves the notes the arp plays by a follow note, within Scale or Dromos from Key, so a chord in the scale stays in it (Chromatic: by semitones). Key: the keys below Split Key move it (and are not arpeggiated); Changes: the notes on Follow Channel move it, so it follows the bass of NULL Changes; the last follow note stays until the next. Off plays as before.",
+      "Beta: with Follow Key, the keys below this one (C3 = 60 by default) are follow notes; play the chord above it.",
+      "Beta: with Follow Changes, the notes on this MIDI channel are follow notes and pass on to the next plugin. 2 is NULL Changes' Bass Channel.",
+      "Beta: the tonic of Scale and Dromos for Follow; a follow note on it leaves the arp where it is.",
+      "Beta: the scale Follow moves the notes in, a degree at a time; Chromatic moves them by the semitones from Key to the follow note. Only acts with Follow.",
+      "Beta: one of eleven Greek dromoi (tempered) in place of Scale for Follow; Off uses Scale."
     ],
     "uses": [
       "Turn held chords into synced synth arpeggios for trance, synthwave and pop",
@@ -3353,7 +3359,10 @@
       "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
       "Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
       "Beta (4.5): On plays your edited pattern instead of the seed's. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed's pattern again and keeps the edits for later.",
-      "Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed's pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play."
+      "Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed's pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play.",
+      "Beta: moves the whole riff within the scale (or dromos) by a follow note, so it never leaves the scale, like a pocket box's transpose. Key: the keys below Split Key move it (and do not start it); Changes: the notes on Follow Channel move it, so it follows the bass of NULL Changes; the last follow note stays until the next. Off plays as before.",
+      "Beta: with Follow Key, the keys below this one (C3 = 60 by default) are follow notes: the tonic leaves the riff where it is, another scale note moves it up that many degrees.",
+      "Beta: with Follow Changes, the notes on this MIDI channel are follow notes and pass on to the next plugin. 2 is NULL Changes' Bass Channel."
     ],
     "uses": [
       "Hold one key and get basslines, leads or hooks that are always in key",
