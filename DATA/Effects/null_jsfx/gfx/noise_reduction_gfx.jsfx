@@ -429,7 +429,7 @@ out_pin:Right
   (
     s = "";
     i == 1 ? s = "While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off";
-    i == 2 ? s = "Tracks the noise floor continuously (minimum statistics) instead of a learnt profile";
+    i == 2 ? s = "Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses";
     i == 3 ? s = "Maximum attenuation of the noise (the gain floor)";
     i == 4 ? s = "How far above the noise estimate a sound must rise to pass untouched";
     i == 5 ? s = "Smoothing over time and across frequency against musical noise artefacts";
@@ -700,7 +700,8 @@ out_pin:Right
     gfx_roundrect(X(nr_cx - nr_pw / 2), Y(nr_ry + 33), nr_pw * ng_s, 22 * ng_s, 4 * ng_s, 1);
     ng_font(1, 8, 1);
     ng_col(slider11 >= 0.5 ? NG_TEXT : NG_MUTED, 1);
-    sprintf(#nr_f, "FILE %d", slider10 + 1);
+    // -1: no file (REAPER sets it so when the folder is missing or empty), as the native NONE
+    slider10 < 0 ? strcpy(#nr_f, "NONE") : sprintf(#nr_f, "FILE %d", slider10 + 1);
     ng_txt(#nr_f, nr_cx, nr_ry + 44, 1, 0.5);
     ng_col(NG_MUTED, 1);
     ng_arrow(nr_cx - nr_pw / 2 + 7, nr_ry + 44, -1);

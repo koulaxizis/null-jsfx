@@ -183,8 +183,11 @@ rather than trusting an offset.
   `"Ratio / NULL Glue Comp GFX"`).
 - Automation of a VST3: `<PARMENV n:n 0 1 0.5 "Name / Plugin"`, range normalised to 0..1 and no
   symbol, e.g. `<PARMENV 1:1 0 1 0.5 "Ratio / Glue Comp"`; `n` was `param` for Glue Comp (an
-  effect with no MIDI input). For an instrument or MIDI effect DPF adds MIDI CC parameters, so
-  match by name there until one is seen.
+  effect with no MIDI input and no latency). A plugin with latency (`DISTRHO_PLUGIN_WANT_LATENCY`,
+  e.g. Noise Reduction) has DPF's hidden read-only `Latency` at id 0, and REAPER lists it, so there
+  `n` is `param` + 1 (inferred 2026-12-23 from a REAPER check, not yet seen in a saved file: Noise Reduction's index 10 in REAPER is Use Noise File,
+  `param` 9). For an instrument or MIDI effect DPF adds MIDI CC parameters, so match by name there
+  until one is seen.
 - All three: **verified**, REAPER 7.86/win64, orOS portable test, 2026-12-14. ReaScript's
   `TrackFX_SetParam` with the audio device stopped changed neither a CLAP nor a VST3; loading a
   state does. LV2 is still unseen (C30).

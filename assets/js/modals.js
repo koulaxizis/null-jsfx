@@ -2569,7 +2569,7 @@ const guides = {
     category: 'Advanced',
     sliders: [
       { name: 'Learn', range: 'Off / On', desc: 'While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off' },
-      { name: 'Auto', range: 'Off / On', desc: 'Tracks the noise floor continuously (minimum statistics) instead of a learnt profile' },
+      { name: 'Auto', range: 'Off / On', desc: 'Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses' },
       { name: 'Reduction', range: '0 to 60 dB', desc: 'Maximum attenuation of the noise (the gain floor)' },
       { name: 'Threshold', range: '−10 to +20 dB', desc: 'How far above the noise estimate a sound must rise to pass untouched' },
       { name: 'Smoothing', range: '0 to 100%', desc: 'Smoothing over time and across frequency against musical noise artefacts' },
