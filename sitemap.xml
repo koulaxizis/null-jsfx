@@ -703,6 +703,12 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/plugins/pattern-morph/</loc>
+        <lastmod>2026-12-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/plugins/percussion/</loc>
         <lastmod>2026-12-21</lastmod>
         <changefreq>monthly</changefreq>
@@ -854,6 +860,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/plugins/scale/</loc>
+        <lastmod>2026-12-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/scratch/</loc>
         <lastmod>2026-12-21</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
@@ -1112,6 +1124,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/plugins/vocoder/</loc>
+        <lastmod>2026-12-21</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/voice-keys/</loc>
         <lastmod>2026-12-21</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>

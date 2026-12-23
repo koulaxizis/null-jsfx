@@ -4959,5 +4959,79 @@
     ],
     "properties": "Input: first-order Ambisonics in AmbiX, ACN order (W Y Z X on pins 1 to 4), SN3D. Signal chain: Sampling Decoder to Eight Virtual Speakers on the Corners of a Cube (Basic or max-rE; the feeds of a plane wave sum to W, so the low end is as loud as a source at 1 m in Binaural Panner) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data: front and back are less certain than with a measured HRTF. No latency. In REAPER put it on a 4-channel track; it writes Left and Right on pins 1 and 2.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-binaural\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"34\" r=\"8\" fill=\"url(#icon-ambi-binaural)\"/><path d=\"M32,26 L32,22\" stroke=\"url(#icon-ambi-binaural)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"48\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"16\" cy=\"50\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"48\" cy=\"50\" r=\"4\" fill=\"url(#icon-ambi-binaural)\"/><circle cx=\"32\" cy=\"34\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-binaural)\" stroke-width=\"1.5\" opacity=\"0.4\"/></svg>"
+  },
+  "scratch": {
+    "beta": true,
+    "card_desc": "Scratch, Backspin and Brake Any Track",
+    "keywords": "scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance",
+    "slider_desc": [
+      "Puts a hand on the record: playback follows Position instead of running live.",
+      "Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that moment).",
+      "How much of the recent past the Position range covers.",
+      "How heavy the platter is: how slowly the record follows the hand.",
+      "Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops and starts again); returns to Idle by itself.",
+      "How fast the record spins backwards at the start of a Backspin.",
+      "How long the backspin or the brake takes.",
+      "How long the motor takes to bring the record back to normal speed.",
+      "With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record; Off: MIDI is not used (it always passes through)."
+    ],
+    "uses": [
+      "Scratches on a drum loop or a vocal, by hand or by automation",
+      "Backspin transitions at the end of a section",
+      "Turntable brakes and power-off stops",
+      "Live scratching from a controller's mod wheel or a key"
+    ],
+    "properties": "Input → the last 16 s kept → with the hand on, the playhead is pulled to Position by a critically damped spring (Inertia), read with linear interpolation, its level following the platter's speed; Backspin and Brake slow the platter to a stop over Spin Time, then the motor brings it back to 1x over Return → 10 ms crossfade back to the live input. Audio passes untouched while idle; zero latency.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-scr\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"30\" cy=\"34\" r=\"22\" stroke=\"url(#icon-scr)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"30\" cy=\"34\" r=\"15\" stroke=\"url(#icon-scr)\" stroke-width=\"1\" fill=\"none\" opacity=\"0.4\"/><circle cx=\"30\" cy=\"34\" r=\"6\" fill=\"url(#icon-scr)\" opacity=\"0.6\"/><path d=\"M 30,34 L 46,18\" stroke=\"url(#icon-scr)\" stroke-width=\"2\"/><path d=\"M 50,8 Q 58,16 52,24\" stroke=\"url(#icon-scr)\" stroke-width=\"1.5\" fill=\"none\" opacity=\"0.6\"/></svg>"
+  },
+  "voice_keys": {
+    "beta": true,
+    "card_desc": "Play a Word as a Melody, in 8 Characters",
+    "keywords": "instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac",
+    "slider_desc": [
+      "The WAV or FLAC file with the word (Data/null_jsfx_samples); none plays a built-in sung \"ah-ee-oh\".",
+      "The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder.",
+      "How fast each note moves through the word (100 % is its own speed).",
+      "Moves the vowel colour up or down without changing the pitch.",
+      "Where in the word each note starts.",
+      "Off plays the word once per note; On starts it again from Start until the key is let go.",
+      "How slowly a note fades in.",
+      "How long a note rings after the key.",
+      "Moves every note up or down in semitones.",
+      "How much the key velocity changes the level.",
+      "How far the pitch bend wheel moves the pitch.",
+      "Output level."
+    ],
+    "uses": [
+      "A sung or spoken word played as a melody or chords",
+      "Robot, whisper and vocoder hooks from one recording",
+      "Choir pads and stabs from a single voice",
+      "Chipmunk and giant voices for sound design"
+    ],
+    "properties": "MIDI → 8 voices → the word (mono) cut into grains of two of its periods (measured once by autocorrelation), Hann window, laid at the key's period (pitch-synchronous overlap-add) while the place in the word moves at Speed; Formant and Character set the grains' reading rate; Whisper takes random grains at random times, Vocoder drives 8 bands with a saw at the key's pitch → voice envelope (Attack, Release) → Robot comb, Choir chorus or Radio band and soft clip → Volume. Every MIDI message passes on.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-vk\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 8,30 Q 14,14 20,30 T 32,30 T 44,30 T 56,30\" stroke=\"url(#icon-vk)\" stroke-width=\"2\" fill=\"none\"/><rect x=\"10\" y=\"42\" width=\"6\" height=\"14\" fill=\"url(#icon-vk)\"/><rect x=\"19\" y=\"42\" width=\"6\" height=\"14\" fill=\"url(#icon-vk)\" opacity=\"0.6\"/><rect x=\"28\" y=\"42\" width=\"6\" height=\"14\" fill=\"url(#icon-vk)\"/><rect x=\"37\" y=\"42\" width=\"6\" height=\"14\" fill=\"url(#icon-vk)\" opacity=\"0.6\"/><rect x=\"46\" y=\"42\" width=\"6\" height=\"14\" fill=\"url(#icon-vk)\"/></svg>"
+  },
+  "pattern_morph": {
+    "beta": true,
+    "card_desc": "Morph Step by Step Between Two Patterns",
+    "keywords": "midi pattern morph sequencer step capture variation blend seed drum groove beat tempo sync",
+    "slider_desc": [
+      "How much of pattern B plays: at 0 % every step plays A, at 100 % every step plays B.",
+      "Deals out the order in which the steps change from A to B.",
+      "A or B records the next Length steps of incoming notes into that pattern, then goes back to Off; Built-in puts the two built-in drum patterns back.",
+      "Length of the patterns in steps.",
+      "Length of one step at the host's tempo.",
+      "How long each note lasts, as a share of a step.",
+      "Off holds back the incoming notes (they only fill a capture); On lets them through as well.",
+      "Transport plays while the host plays, locked to its beat; Always also runs while it is stopped."
+    ],
+    "uses": [
+      "Gradual variations between a verse and a chorus groove",
+      "Automating Morph for builds and fills",
+      "Blending a Beat Gen or Riff pattern into another",
+      "New grooves from two played parts and a seed"
+    ],
+    "properties": "Host beat (or a free beat at the host's tempo) → step = beat / Rate → every step has a rank from Seed (an exact Park-Miller sequence) and plays pattern B when Morph passes its rank, else A (up to 8 notes per step, with their velocity and channel) → note-offs after Gate. Capture records incoming note-ons to their nearest step from the pattern's first step. The patterns are saved with the project. Audio passes through.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-pm\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><rect x=\"20\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"32\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><rect x=\"44\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"8\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"20\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><rect x=\"32\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"44\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><path d=\"M 12,28 L 24,36 M 36,28 L 48,36\" stroke=\"url(#icon-pm)\" stroke-width=\"1.2\" opacity=\"0.6\"/></svg>"
   }
 }

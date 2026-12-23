@@ -604,6 +604,17 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 2 ? s = "The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder";
+    i == 3 ? s = "How fast each note moves through the word (100 % is its own speed)";
+    i == 4 ? s = "Moves the vowel colour up or down without changing the pitch";
+    i == 5 ? s = "Where in the word each note starts";
+    i == 6 ? s = "Off plays the word once per note; On starts it again from Start until the key is let go";
+    i == 7 ? s = "How slowly a note fades in";
+    i == 8 ? s = "How long a note rings after the key";
+    i == 9 ? s = "Moves every note up or down in semitones";
+    i == 10 ? s = "How much the key velocity changes the level";
+    i == 11 ? s = "How far the pitch bend wheel moves the pitch";
+    i == 12 ? s = "Output level";
     s;
   );
 

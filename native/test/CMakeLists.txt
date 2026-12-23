@@ -368,7 +368,7 @@ add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_e
 # runs compare with --jsfx-state and --clap-state. Needs Node.js; skipped without it.
 find_program(NULL_NODE node)
 if(NULL_NODE)
-  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler riff)
+  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler riff pattern_morph)
     if(TARGET null_jsfx_${_p}-clap)
       if(APPLE)
         set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")
@@ -416,6 +416,32 @@ if(Python3_Interpreter_FOUND)
       "${_jsfx_dir}/gfx/noise_reduction_gfx.jsfx" --tol 0 --data-root "${_nf_dir}" --file 10=${_k} --changes 1
       --sets "${_nf_sets}")
     set_tests_properties(noisefile_${_k}_gfx_noise_reduction PROPERTIES FIXTURES_REQUIRED noise_files)
+    math(EXPR _k "${_k} + 1")
+  endforeach()
+endif()
+
+# Voice Keys plays a word from a file (tests/make_voice_wavs.py): the JSFX gets slider1 (--data-root,
+# --file), the CLAP the same file as its "sample" state; the GFX version the same file as well
+if(Python3_Interpreter_FOUND AND EXISTS "${_jsfx_dir}/voice_keys.jsfx")
+  set(_vk_dir "${CMAKE_CURRENT_BINARY_DIR}/voice_files")
+  add_test(NAME voice_files_make COMMAND Python3::Interpreter
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/make_voice_wavs.py" "${_vk_dir}")
+  set_tests_properties(voice_files_make PROPERTIES FIXTURES_SETUP voice_files)
+  set(_k 0)
+  foreach(_f a_word_44k_stereo16.wav b_word_48k_mono_f32.wav)
+    if(TARGET null_jsfx_voice_keys-clap)
+      if(APPLE)
+        set(_vk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_voice_keys.clap/Contents/MacOS/null_jsfx_voice_keys")
+      else()
+        set(_vk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_voice_keys.clap")
+      endif()
+      add_test(NAME wordfile_${_k}_voice_keys COMMAND compare "${_jsfx_dir}/voice_keys.jsfx" "${_vk_bin}"
+        --data-root "${_vk_dir}" --file 1=${_k} --clap-state "sample=${_vk_dir}/null_jsfx_samples/${_f}")
+      set_tests_properties(wordfile_${_k}_voice_keys PROPERTIES FIXTURES_REQUIRED voice_files)
+    endif()
+    add_test(NAME wordfile_${_k}_gfx_voice_keys COMMAND compare "${_jsfx_dir}/voice_keys.jsfx"
+      "${_jsfx_dir}/gfx/voice_keys_gfx.jsfx" --tol 0 --data-root "${_vk_dir}" --file 1=${_k} --changes 1)
+    set_tests_properties(wordfile_${_k}_gfx_voice_keys PROPERTIES FIXTURES_REQUIRED voice_files)
     math(EXPR _k "${_k} + 1")
   endforeach()
 endif()

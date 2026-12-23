@@ -41,8 +41,8 @@ inline void makeOverview(const double* buf, double nfr, float* ov)
     const int n = int(nfr);
     for (int j = 0; j < kOverview; ++j)
     {
-        const int a = int(std::floor(double(j) * nfr / kOverview));
-        const int b = std::max(a + 1, int(std::floor(double(j + 1) * nfr / kOverview)));
+        const int a = int(std::floor(double(j) * (nfr / kOverview)));
+        const int b = std::max(a + 1, int(std::floor(double(j + 1) * (nfr / kOverview))));
         double m = 0;
         for (int i = a; i < std::min(b, n); ++i)
             m = std::max(m, std::fabs(buf[size_t(i)]));
@@ -98,7 +98,7 @@ inline double findPeriod(const double* x, double nfr, double fsr)
                 double l = lo;
                 while (l <= hi && ac[size_t(l - lo)] < 0.85 * mx)
                     l += 1;
-                while (l < hi && ac[size_t(l + 1 - lo)] > ac[size_t(l - lo)])
+                while (l < hi && ac[size_t(l + (1 - lo))] > ac[size_t(l - lo)])
                     l += 1;
                 per = l;
             }
@@ -215,7 +215,7 @@ public:
                     noteOff(n);
                 else if (st == 0xE0)
                 {
-                    fBend = (v * 128 + n - 8192) / 8192;
+                    fBend = (v * 128 + (n - 8192)) / 8192;
                     fBendSt = fBend * fS[9];
                 }
                 else if (st == 0xB0)
@@ -264,10 +264,10 @@ public:
                     {
                         const double* cb = fVbc[k];
                         double* vk = vb.voc + k * 10;
-                        double y = cb[0] * md + cb[1] * vk[0] + cb[2] * vk[1] - cb[3] * vk[2] - cb[4] * vk[3];
+                        double y = cb[0] * md + cb[1] * vk[0] + (cb[2] * vk[1] - cb[3] * vk[2] - cb[4] * vk[3]);
                         vk[1] = vk[0]; vk[0] = md; vk[3] = vk[2]; vk[2] = y;
                         vk[8] += (std::fabs(y) - vk[8]) * fEnvK;
-                        y = cb[0] * sw + cb[1] * vk[4] + cb[2] * vk[5] - cb[3] * vk[6] - cb[4] * vk[7];
+                        y = cb[0] * sw + cb[1] * vk[4] + (cb[2] * vk[5] - cb[3] * vk[6] - cb[4] * vk[7]);
                         vk[5] = vk[4]; vk[4] = sw; vk[7] = vk[6]; vk[6] = y;
                         vo += y * vk[8];
                     }
@@ -298,7 +298,7 @@ public:
                 if (g.on == 0)
                     continue;
                 const Voice& vb = fV[g.voice];
-                const double w = 0.5 - 0.5 * std::cos(2 * kPi * g.t / g.len);
+                const double w = 0.5 - 0.5 * std::cos(2 * kPi * (g.t / g.len));
                 double a = w * vb.env;
                 a *= vb.gain;
                 a *= g.gain;
@@ -344,9 +344,9 @@ public:
             else if (fChr == 6)
             {
                 // Radio: 400 Hz high-pass, 3 kHz low-pass, a soft clip
-                const double y = fRh[0] * out + fRh[1] * fRh1 + fRh[2] * fRh2 - fRh[3] * fRh3 - fRh[4] * fRh4;
+                const double y = fRh[0] * out + fRh[1] * fRh1 + (fRh[2] * fRh2 - fRh[3] * fRh3 - fRh[4] * fRh4);
                 fRh2 = fRh1; fRh1 = out; fRh4 = fRh3; fRh3 = y;
-                double x = fRl[0] * y + fRl[1] * fRl1 + fRl[2] * fRl2 - fRl[3] * fRl3 - fRl[4] * fRl4;
+                double x = fRl[0] * y + fRl[1] * fRl1 + (fRl[2] * fRl2 - fRl[3] * fRl3 - fRl[4] * fRl4);
                 fRl2 = fRl1; fRl1 = y; fRl4 = fRl3; fRl3 = x;
                 x *= 2.5;
                 const double z = x / (1 + std::fabs(x));
@@ -401,7 +401,7 @@ private:
     void bq(int type, double f, double q)
     {
         f = std::min(f, 0.45 * fSr);
-        const double w0 = 2 * kPi * f / fSr;
+        const double w0 = 2 * kPi * (f / fSr);
         const double cs = std::cos(w0);
         const double sn = std::sin(w0);
         const double al = sn / (2 * q);
@@ -418,7 +418,7 @@ private:
         {
             fB0 = (1 - cs) / 2 / a0; fB1 = (1 - cs) / a0; fB2 = fB0;
         }
-        fA1 = -2 * cs / a0;
+        fA1 = -2 * (cs / a0);
         fA2 = (1 - al) / a0;
     }
 
@@ -459,7 +459,7 @@ private:
             ph -= std::floor(ph);
             const double s = 1 - 2 * ph;
             auto res = [&](double bw, double f, double& p, double& q) {
-                const double r = std::exp(-kPi * bw / sr);
+                const double r = std::exp(-kPi * (bw / sr));
                 double c = tp * f;
                 c /= sr;
                 c = std::cos(c);
@@ -467,7 +467,7 @@ private:
                 a1 *= c;
                 const double a2 = r * r;
                 const double y = (1 - r) * s;
-                const double b = y + a1 * p - a2 * q;
+                const double b = y + (a1 * p - a2 * q);
                 q = p;
                 p = b;
                 return b;

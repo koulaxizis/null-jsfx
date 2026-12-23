@@ -54,6 +54,7 @@
   var SE_MARK = 1313, SE_MAX = 256;
   var SM_MARK = 7351, SM_MAX = 4096;
   var RF_MARK = 1314, RF_N = 160;
+  var PM_N = 576, PM_MAX = 262143;
 
   var conv = {
     // JSFX: 1312, 1, source (0 none, 1 file, 2 Learn), rate, length, Use Noise File, cut, then NB
@@ -200,6 +201,28 @@
           a.push(k === 1 ? clampInt(x, 0, 63) : k === 2 ? clampInt(x, 0, 1000) : x !== 0 ? 1 : 0);
         }
         return a;
+      }
+    },
+
+    // JSFX: version 1, then patterns A and B, 32 steps of 9 each (count, then up to 8 notes as
+    // note + 128 x velocity + 16384 x channel). Native "patterns": "1" and the same 576 numbers
+    // as integers separated by spaces (PatternMorphSliders.hpp encode/decode).
+    pattern_morph: {
+      keys: ["patterns"],
+      toDpf: function (a) {
+        if (!a || a.length < 1 + PM_N || +a[0] !== 1) return null;
+        var o = ["1"];
+        for (var i = 0; i < PM_N; i++) o.push(String(clampInt(num(a, 1 + i) + 0.5, 0, PM_MAX)));
+        return { patterns: o.join(" ") };
+      },
+      fromDpf: function (st) {
+        var v = ints(st && st.patterns, PM_N + 1);
+        if (!v || v[0] !== 1) return null;
+        for (var i = 0; i < PM_N; i++) {
+          if (v[1 + i] < 0 || v[1 + i] > PM_MAX) return null;
+          if (i % 9 === 0 && v[1 + i] > 8) return null;
+        }
+        return v;
       }
     },
 

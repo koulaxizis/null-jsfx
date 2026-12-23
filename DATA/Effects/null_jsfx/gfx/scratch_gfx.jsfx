@@ -193,6 +193,15 @@ options:maxmem=33554432
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "Puts a hand on the record: playback follows Position instead of running live";
+    i == 2 ? s = "Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that";
+    i == 3 ? s = "How much of the recent past the Position range covers";
+    i == 4 ? s = "How heavy the platter is: how slowly the record follows the hand";
+    i == 5 ? s = "Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops";
+    i == 6 ? s = "How fast the record spins backwards at the start of a Backspin";
+    i == 7 ? s = "How long the backspin or the brake takes";
+    i == 8 ? s = "How long the motor takes to bring the record back to normal speed";
+    i == 9 ? s = "With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record";
     s;
   );
 

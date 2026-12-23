@@ -32,15 +32,15 @@ static constexpr uint32_t kNumValues = 9;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "Puts a hand on the record: playback follows Position instead of running live",
+    "Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that",
+    "How much of the recent past the Position range covers",
+    "How heavy the platter is: how slowly the record follows the hand",
+    "Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops",
+    "How fast the record spins backwards at the start of a Backspin",
+    "How long the backspin or the brake takes",
+    "How long the motor takes to bring the record back to normal speed",
+    "With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

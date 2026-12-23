@@ -262,6 +262,14 @@ out_pin:Right
   function ng_hint_text(i) local(s)
   (
     s = "";
+    i == 1 ? s = "How much of pattern B plays: at 0 % every step plays A, at 100 % every step plays B";
+    i == 2 ? s = "Deals out the order in which the steps change from A to B";
+    i == 3 ? s = "A or B records the next Length steps of incoming notes into that pattern, then goes back to Off";
+    i == 4 ? s = "Length of the patterns in steps";
+    i == 5 ? s = "Length of one step at the host's tempo";
+    i == 6 ? s = "How long each note lasts, as a share of a step";
+    i == 7 ? s = "Off holds back the incoming notes (they only fill a capture); On lets them through as well";
+    i == 8 ? s = "Transport plays while the host plays, locked to its beat; Always also runs while it is stopped";
     s;
   );
 

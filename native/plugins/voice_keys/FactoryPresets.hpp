@@ -36,17 +36,17 @@ static constexpr uint32_t kNumValues = 11;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+    "The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder",
+    "How fast each note moves through the word (100 % is its own speed)",
+    "Moves the vowel colour up or down without changing the pitch",
+    "Where in the word each note starts",
+    "Off plays the word once per note; On starts it again from Start until the key is let go",
+    "How slowly a note fades in",
+    "How long a note rings after the key",
+    "Moves every note up or down in semitones",
+    "How much the key velocity changes the level",
+    "How far the pitch bend wheel moves the pitch",
+    "Output level",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
