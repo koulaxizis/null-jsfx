@@ -438,7 +438,7 @@ out_pin:Right
     i == 8 ? s = "Hear the cleaned output or only the removed noise";
     i == 9 ? s = "Dry/wet blend";
     i == 11 ? s = "On: the profile comes from the Noise File. Off clears a profile from the file or from Learn";
-    i == 12 ? s = "Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds";
+    i == 12 ? s = "How Auto finds the noise. Minimum follows the lowest level of the last seconds";
     s;
   );
 
