@@ -1477,7 +1477,8 @@
    {"slider":8,"name":"Listen","label":"Listen","symbol":"listen","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Output","Removed noise"]},
    {"slider":9,"name":"Mix","label":"Mix (%)","symbol":"mix","param":8,"unit":"%","min":0,"max":100,"def":100,"step":1},
    {"slider":10,"name":"Noise File","label":"Noise File","file":"/null_jsfx_noise","symbol":null,"param":null,"unit":"","min":0,"max":0,"def":0,"step":1},
-   {"slider":11,"name":"Use Noise File","label":"Use Noise File","symbol":"use_noise_file","param":9,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
+   {"slider":11,"name":"Use Noise File","label":"Use Noise File","symbol":"use_noise_file","param":9,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":12,"name":"Auto Mode","label":"Auto Mode","symbol":"auto_mode","param":10,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Minimum","Pauses"]}
   ]},
   "note_echo": {"name":"Note Echo","category":"MIDI","kind":"midi","jsfx":{"desc":"NULL Note Echo","path":"null_jsfx/note_echo.jsfx","gfx":"null_jsfx/gfx/note_echo_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.note_echo","reaper":"CLAP: Note Echo (NULL JSFX)"},"vst3":{"file":"null_jsfx_note_echo.vst3","reaper":"VST3: Note Echo (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/note_echo","states":[], "sliders": [
    {"slider":1,"name":"Repeats","label":"Repeats","symbol":"repeats","param":0,"unit":"","min":1,"max":16,"def":3,"step":1},

@@ -13,8 +13,9 @@ namespace nullnr {
 
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kListenOptions[] = { "OUTPUT", "REMOVED" };
+static const char* const kAutoModes[] = { "MINIMUM", "PAUSES" };
 
-// slider1..slider9 and slider11 of noise_reduction.jsfx, in order (slider10, the Noise File, is
+// slider1..slider9, slider11 and slider12 of noise_reduction.jsfx, in order (slider10, the Noise File, is
 // the "noisefile" state, not a parameter, like Convolution's IR File)
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Learn", "learn", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },
@@ -27,10 +28,17 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Listen", "listen", 0.0f, 1.0f, 0.0f, "", 1.0f, kListenOptions },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Use Noise File", "use_noise_file", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn }, // 4.2, appended
+    { "Auto Mode", "auto_mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kAutoModes },        // appended after 4.6
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
-// the Rack module keeps the first nine: it has no files (rack/modules/convolution.hpp)
-static constexpr uint32_t kNumModuleSliders = 9;
+// the Rack module's values: the first nine and Auto Mode (after 4.6), without Use Noise File, the
+// switch of a file the Rack does not keep (Bible R13; rack/modules/convolution.hpp)
+static constexpr uint32_t kAutoModeParam = 10;
+static const DISTRHO::SliderInfo kModuleSliders[] = {
+    kSliders[0], kSliders[1], kSliders[2], kSliders[3], kSliders[4],
+    kSliders[5], kSliders[6], kSliders[7], kSliders[8], kSliders[kAutoModeParam],
+};
+static constexpr uint32_t kNumModuleSliders = sizeof(kModuleSliders) / sizeof(kModuleSliders[0]);
 
 } // namespace nullnr
 

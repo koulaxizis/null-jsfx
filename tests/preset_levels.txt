@@ -30,6 +30,11 @@ gate 11 Voice Over Ducker
 harmonizer 8 Harmony Only Print
 noise_reduction 8 Dialogue Room Tone
 noise_reduction 8 Hum Bed Reducer
+# After 4.6: the speech presets (Auto Mode Pauses, Threshold 6) take the test phrase, a dense noise-like
+# signal, for noise; on real speech (four radio-interview excerpts) they keep the speech level (95th
+# percentile within 0.3 dB) and lower the pauses by 14 to 22 dB
+noise_reduction 15 Podcast Voice
+noise_reduction 17 Radio Interview
 parametric_eq 10 Telephone Voice
 phase_align 10 Kick In/Out Check
 phase_align 8 Snare Bottom Mic

@@ -394,8 +394,9 @@ if(Python3_Interpreter_FOUND)
     "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/make_noise_wavs.py" "${_nf_dir}")
   set_tests_properties(noise_files_make PROPERTIES FIXTURES_SETUP noise_files)
   set(_nf_files a_room_44k_stereo16.wav b_room_48k_mono_f32.wav c_long_22k_mono16.wav)
-  # every slider in order, the Noise File (slider10) too: --file sets it
-  set(_nf_sets "0,0,18,3,50,10,150,0,100,0,1;0,0,30,0,80,5,300,1,100,0,1;1,0,18,3,50,10,150,0,100,0,1;0,1,12,6,20,20,100,0,70,0,1")
+  # every slider in order, the Noise File (slider10) too: --file sets it; the last set has
+  # Auto Mode Pauses (slider12, after 4.6)
+  set(_nf_sets "0,0,18,3,50,10,150,0,100,0,1,0;0,0,30,0,80,5,300,1,100,0,1,0;1,0,18,3,50,10,150,0,100,0,1,0;0,1,12,6,20,20,100,0,70,0,1,0;0,1,18,6,50,5,60,0,100,0,1,1")
   if(TARGET null_jsfx_noise_reduction-clap)
     if(APPLE)
       set(_nr_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_noise_reduction.clap/Contents/MacOS/null_jsfx_noise_reduction")

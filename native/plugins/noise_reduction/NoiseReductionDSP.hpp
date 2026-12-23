@@ -16,6 +16,11 @@
  * The file is read and analysed off the audio thread (NoiseFile.hpp, the JSFX's nf_analyse());
  * the results reach the DSP as a Profiles message, which process() applies at a block start
  * (takeProfiles(), then block(), the JSFX's @serialize read and @block), never allocating.
+ *
+ * After 4.6: Auto Mode Pauses (setAutoMode()): in Auto the noise is the running average (1 s) of the
+ * magnitudes of the bins without signal, those whose smoothed power, averaged with its two
+ * neighbours, stays at or below 5 x the minimum-statistics noise (gated minimum statistics, after
+ * MCRA). It starts from the minimum-statistics value and begins again at every activate().
  */
 
 #pragma once
@@ -110,7 +115,8 @@ class NoiseReducer {
 public:
     NoiseReducer()
         : fFftL(2 * kN), fFftR(2 * kN), fWin(kN), fInL(kN), fInR(kN), fOutL(kN), fOutR(kN), fPw(kNB), fGs(kNB),
-          fGt(kNB), fAp(kNB), fAm(kNB), fAs(kU * kNB), fNz(kNB), fDsp(kNB), fPsum(kNB), fPtmp(kNB), fFileSum(kNB)
+          fGt(kNB), fAp(kNB), fAm(kNB), fAs(kU * kNB), fNz(kNB), fDsp(kNB), fPsum(kNB), fPtmp(kNB), fFileSum(kNB),
+          fPn(kNB), fDmag(kNB)
     {
     }
 
@@ -124,7 +130,7 @@ public:
     {
         fSr = sr;
         for (std::vector<double>* v : { &fWin, &fInL, &fInR, &fOutL, &fOutR, &fPw, &fGs, &fGt, &fAp, &fAm, &fAs,
-                                        &fNz, &fDsp })
+                                        &fNz, &fDsp, &fPn, &fDmag })
             std::fill(v->begin(), v->end(), 0.0);
         for (int i = 0; i < kN; ++i)
             fWin[size_t(i)] = 0.5 - 0.5 * std::cos(2.0 * M_PI * i / kN);
@@ -164,10 +170,15 @@ public:
         fAfc = 0.0;
         fAslot = 0;
         fAstarted = false;
+        fPstarted = false;
+        fPa = std::exp(-kH / (1.0 * sr)); // Pauses: 1 s running average
         if (fView)
             fView->sampleRate.store(float(sr), std::memory_order_relaxed);
         publish();
     }
+
+    // Auto Mode (slider12, after 4.6): false Minimum, true Pauses
+    void setAutoMode(bool pauses) noexcept { fAmode = pauses; }
 
     // Use Noise File (slider11), read at the next block start like the JSFX's @block
     void setGate(bool on) noexcept { fGate = on; }
@@ -403,6 +414,7 @@ private:
                 fAp[K] = fAstarted ? fAp[K] * fAa + x2 * (1.0 - fAa) : x2;
                 fAm[K] = std::min(fAm[K], fAp[K]);
             }
+            fDmag[K] = x;
             fDsp[K] = x > fDsp[K] ? x : fDsp[K] * 0.7 + x * 0.3;
         }
         if (ready)
@@ -439,6 +451,7 @@ private:
         }
 
         // noise estimate and the raw Wiener-like gain, floored
+        bool pinit = false;
         for (int k = 0; k < kNB; ++k)
         {
             const size_t K = size_t(k);
@@ -449,6 +462,22 @@ private:
                 for (int j = 0; j < kU; ++j)
                     m = std::min(m, fAs[size_t(j * kNB + k)]);
                 nk = m < kBig ? std::sqrt(m * fAbias) : 0.0;
+                // Pauses (after 4.6): the running average of the bins without signal, from the minimum on
+                if (fAmode && ready && m < kBig)
+                {
+                    if (fPstarted)
+                    {
+                        const double sm = fAp[size_t(std::max(k - 1, 0))] * 0.25 + fAp[K] * 0.5
+                                          + fAp[size_t(std::min(k + 1, kNB - 1))] * 0.25;
+                        if (sm <= 5.0 * (m * fAbias))
+                            fPn[K] = fPn[K] * fPa + fDmag[K] * (1.0 - fPa);
+                    }
+                    else
+                        fPn[K] = nk;
+                    pinit = true;
+                }
+                if (fAmode && fPstarted)
+                    nk = fPn[K];
             }
             else
                 nk = fLcount > 0.0 ? fPsum[K] / fLcount : 0.0;
@@ -458,6 +487,8 @@ private:
             const double g = tn > 0.0 ? (fGt[K] > tn ? 1.0 - tn / fGt[K] : 0.0) : 1.0;
             fGt[K] = std::max(fGfloor, g);
         }
+        if (pinit)
+            fPstarted = true;
         // attack (gain opening) and release (gain closing) per bin, then apply
         for (int k = 0; k < kNB; ++k)
         {
@@ -521,6 +552,10 @@ private:
     double fAfc = 0.0, fV = 1.0, fAbias = 2.0, fLcount = 0.0, fOscale = 0.0, fAa = 0.0;
     bool fAstarted = false, fLearning = false;
     bool fLearn = false, fAuto = false, fListen = false;
+    // After 4.6: Auto Mode Pauses, its noise (pn) and the frame's magnitudes (dmag of the JSFX)
+    std::vector<double> fPn, fDmag;
+    bool fAmode = false, fPstarted = false;
+    double fPa = 0.0;
     double fGfloor = 1.0, fThr = 1.0, fTs = 0.0, fFsm = 0.0, fGa = 0.0, fGr = 0.0, fMix = 1.0;
 };
 

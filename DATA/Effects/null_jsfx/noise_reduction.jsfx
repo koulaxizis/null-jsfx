@@ -15,6 +15,7 @@ slider8:0<0,1,1{Output,Removed noise}>Listen
 slider9:100<0,100,1>Mix (%)
 slider10:/null_jsfx_noise:none:Noise File
 slider11:0<0,1,1{Off,On}>Use Noise File
+slider12:0<0,1,1{Minimum,Pauses}>Auto Mode
 
 in_pin:Left
 in_pin:Right
@@ -42,6 +43,13 @@ out_pin:Right
   // The profile in use, from a file or from Learn, is saved with the project (@serialize), so it
   // comes back even when the file has moved; at another sample rate it is read from the file
   // again, or else mapped by frequency. Latency: 2047 samples (reported to REAPER).
+  // Auto Mode (appended after 4.6; default Minimum = the Auto above). Pauses learns the noise from the
+  // pauses by itself (gated minimum statistics, after MCRA): a bin whose smoothed power, averaged
+  // with its two neighbours, stays below 5 x (7 dB) the minimum-statistics noise holds no signal,
+  // and its magnitude joins a running average with a 1 s time constant. That average is the noise
+  // in use: a mean magnitude like Learn's profile, so it is steadier than the minimum and follows
+  // a noise that changes. It starts from the minimum-statistics value and, like Auto, begins again
+  // at every transport start; it is not saved with the project.
 
   // the profile at sample rate from_sr (average magnitudes in ptmp) mapped to srate by
   // frequency, linear between bins, the top bin held above its Nyquist
@@ -89,6 +97,7 @@ out_pin:Right
         ap[k] = astarted ? ap[k] * aa + x2 * (1 - aa) : x2;
         am[k] = min(am[k], ap[k]);
       );
+      dmag[k] = x;
       dsp[k] = x > dsp[k] ? x : dsp[k] * 0.7 + x * 0.3;
       k += 1;
     );
@@ -121,6 +130,15 @@ out_pin:Right
         j = 0;
         loop(U, m = min(m, as[j * NB + k]); j += 1);
         nk = m < 1000000000000000000000000000000 ? sqrt(m * abias) : 0;
+        // Pauses (after 4.6): the running average of the bins without signal, from the minimum on
+        amode && ready && m < 1000000000000000000000000000000 ? (
+          pstarted ? (
+            x = ap[max(k - 1, 0)] * 0.25 + ap[k] * 0.5 + ap[min(k + 1, NB - 1)] * 0.25;
+            x <= 5 * (m * abias) ? pn[k] = pn[k] * pa + dmag[k] * (1 - pa);
+          ) : pn[k] = nk;
+          pinit = 1;
+        );
+        amode && pstarted ? nk = pn[k];
       ) : (
         nk = lcount > 0 ? psum[k] / lcount : 0;
       );
@@ -131,6 +149,7 @@ out_pin:Right
       gt[k] = max(gfloor, g);
       k += 1;
     );
+    pinit ? (pstarted = 1; pinit = 0);
     // attack (gain opening) and release (gain closing) per bin, then apply
     k = 0;
     loop(NB,
@@ -272,7 +291,9 @@ out_pin:Right
     nf_l = ptmp + NB; nf_r = nf_l + N; // noise file: the last N resampled samples per channel
     NFV = 65536;                       // noise file: values read per chunk
     nf_buf = nf_r + N;                 // noise file: the chunk (interleaved)
-    freembuf(nf_buf + NFV);
+    pn = nf_buf + NFV;                 // Auto Mode Pauses (after 4.6): the noise from the pauses
+    dmag = pn + NB;                    // the magnitude of the frame per bin
+    freembuf(dmag + NB);
     memset(win, 0, psum - win);
     i = 0;
     loop(N, win[i] = 0.5 - 0.5 * cos(2 * $pi * i / N); i += 1);
@@ -305,6 +326,8 @@ out_pin:Right
     abias = 2 * (srate / 48000) ^ (-0.28);
     ipos = 0; opos = 0; cnt = 0; filled = 0;
     afc = 0; aslot = 0; astarted = 0;
+    memset(pn, 0, NB); pstarted = 0; pinit = 0;
+    pa = exp(-H / (1 * srate));        // Pauses: 1 s running average
     pdc_delay = N - 1; pdc_lat = pdc_delay;
     pdc_bot_ch = 0;
     pdc_top_ch = 2;
@@ -314,6 +337,7 @@ out_pin:Right
   (
     learn = slider1;
     auto_on = slider2;
+    amode = slider12 >= 0.5;           // Auto Mode (after 4.6): 0 Minimum, 1 Pauses
     gfloor = 10 ^ (-slider3 / 20);
     thr = 10 ^ (slider4 / 20);
     ts = slider5 / 100 * 0.85;         // temporal smoothing of the power, per frame
