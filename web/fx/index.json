@@ -1595,7 +1595,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 99449
+   "bytes": 101088
   },
   {
    "id": "loudness_meter",
@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 21,
-   "bytes": 123699
+   "bytes": 126504
   },
   {
    "id": "choir",
@@ -2325,7 +2325,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 93806
+   "bytes": 95410
   },
   {
    "id": "granular",

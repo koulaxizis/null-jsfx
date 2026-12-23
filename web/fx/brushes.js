@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"brushes","name":"Brushes","desc":"NULL Brushes GFX","category":"Instruments","tags":"instrument brushes brush drums snare jazz ballad bossa waltz swirl sweep groove acoustic synth midi gui","sliders":[{"i":1,"name":"Drum","def":0,"min":0,"max":4,"inc":1,"enums":["Snare","Floor Tom","Ride","Hi-Hat","Frame Drum"],"hidden":true},{"i":2,"name":"Groove","def":2,"min":0,"max":9,"inc":1,"enums":["Off","Custom","Ballad","Jazz Swing","Bossa","Waltz","Shuffle","Train","Brush Pop","Laiko Slow"],"hidden":true},{"i":3,"name":"Grid","def":0,"min":0,"max":1,"inc":1,"enums":["1/16","1/8 Triplets"],"hidden":true},{"i":4,"name":"Steps","def":16,"min":1,"max":16,"inc":1,"hidden":true},{"i":5,"name":"Swing (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":6,"name":"Humanize (%)","def":25,"min":0,"max":100,"inc":1,"hidden":true},{"i":7,"name":"Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true},{"i":8,"name":"Tap Level (%)","def":80,"min":0,"max":100,"inc":1,"hidden":true},{"i":9,"name":"Swirl Level (%)","def":70,"min":0,"max":100,"inc":1,"hidden":true},{"i":10,"name":"Circle","def":1,"min":0,"max":2,"inc":1,"enums":["1 Beat","2 Beats","1 Bar"],"hidden":true},{"i":11,"name":"Tone (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":12,"name":"Tune (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":13,"name":"Decay (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":14,"name":"Width (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":15,"name":"Room (%)","def":20,"min":0,"max":100,"inc":1,"hidden":true},{"i":16,"name":"Velocity (%)","def":60,"min":0,"max":100,"inc":1,"hidden":true},{"i":17,"name":"Volume (dB)","def":0,"min":-24,"max":12,"inc":0.1,"hidden":true},{"i":18,"name":"Taps A","def":768,"min":0,"max":65535,"inc":1,"hidden":true},{"i":19,"name":"Taps B","def":4864,"min":0,"max":65535,"inc":1,"hidden":true},{"i":20,"name":"Swirl A","def":43947,"min":0,"max":65535,"inc":1,"hidden":true},{"i":21,"name":"Swirl B","def":43947,"min":0,"max":65535,"inc":1,"hidden":true}],"inPins":[],"outPins":["Left","Right"],"gfx":{"w":560,"h":458},"usesRand":true,"usesFile":false,"usesMidi":true};
-FX.strings = ["Noto Sans","0000300000003010","3222322232223222","200302200302","323323323323","2002002000202000","2121212121212121","000020002000","322232223222","201301201301","221221221221","1213121312131213","1010101010101010","1010301010103011","2222222222222222","3001002030010020","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","BRUSHES","INSTRUMENTS","TAPS","SWIRL","OFF: MIDI ONLY","CUSTOM","BALLAD","JAZZ SWING","BOSSA","WALTZ","SHUFFLE","TRAIN","BRUSH POP","LAIKO SLOW","%s - %d STEPS - %s","1/8 TRIPLETS","1/16","%d","SNARE","FLOOR TOM","RIDE","HI-HAT","FRAME DRUM","1 TURN / BEAT","1 TURN / 2 BEATS","1 TURN / BAR","OUT","PLAY|SOUND","DRUM","SNARE|FLOOR TOM|RIDE|HI-HAT|FRAME DRUM","GROOVE","OFF|CUSTOM|BALLAD|JAZZ SWING|BOSSA|WALTZ|SHUFFLE|TRAIN|BRUSH POP|LAIKO SLOW","GRID","1/16|1/8 TRIPLETS","STEPS","%d%%","SWING","HUMANIZE","SEED","TAP LEVEL","SWIRL LEVEL","CIRCLE","1 BEAT|2 BEATS|1 BAR","VELOCITY","%+.1f dB","VOLUME","TONE","%+.1f st","TUNE","DECAY","WIDTH","ROOM","Default","Jazz Swing Snare","Bossa Brush","Waltz Brush","Shuffle Brush","Train Beat","Brush Pop","Laiko Slow","Floor Tom Ballad","Ride Brush Swing","Hi-Hat Shuffle","Frame Drum Pulse","Soft Swirl Bed","Taps Up Front","Big Room Ballad","Dark and Close","Bright and Wide","Tight and Even","Loose Hands","MIDI Only"];
+FX.strings = ["Noto Sans","0000300000003010","3222322232223222","200302200302","323323323323","2002002000202000","2121212121212121","000020002000","322232223222","201301201301","221221221221","1213121312131213","1010101010101010","1010301010103011","2222222222222222","3001002030010020","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","BRUSHES","INSTRUMENTS","TAPS","SWIRL","OFF: MIDI ONLY","CUSTOM","BALLAD","JAZZ SWING","BOSSA","WALTZ","SHUFFLE","TRAIN","BRUSH POP","LAIKO SLOW","%s - %d STEPS - %s","1/8 TRIPLETS","1/16","%d","SNARE","FLOOR TOM","RIDE","HI-HAT","FRAME DRUM","1 TURN / BEAT","1 TURN / 2 BEATS","1 TURN / BAR","OUT","PLAY|SOUND","DRUM","SNARE|FLOOR TOM|RIDE|HI-HAT|FRAME DRUM","GROOVE","OFF|CUSTOM|BALLAD|JAZZ SWING|BOSSA|WALTZ|SHUFFLE|TRAIN|BRUSH POP|LAIKO SLOW","GRID","1/16|1/8 TRIPLETS","STEPS","%d%%","SWING","HUMANIZE","SEED","TAP LEVEL","SWIRL LEVEL","CIRCLE","1 BEAT|2 BEATS|1 BAR","VELOCITY","%+.1f dB","VOLUME","TONE","%+.1f st","TUNE","DECAY","WIDTH","ROOM","The drum the brushes play: Snare (with its wires), Floor Tom, Ride, Hi-Hat or Frame Drum","The groove that plays in time with the host: Off (MIDI only), Custom (your own pattern, drawn in the two","The steps of the Custom pattern: sixteenths or eighth-note triplets (the ready grooves bring their own)","How many steps the Custom pattern has (1 to 16), so it can be 3/4 or 12/8 long","Swing of the off-beat steps (0% straight, 100% a full triplet feel)","Random timing and level of each tap (0 to 100%), repeatable from play to play with Seed","Number that sets every random choice (1 to 999): the same Seed always plays the same way","Level of the taps, the brush hitting the skin (0 to 100%)","Level of the swirl, the brush sweeping round the skin (0 to 100%)","How long one turn of the swirl takes: 1 beat, 2 beats or 1 bar","Darker or brighter skin, wires and swirl (0 to 100%, 50% is the drum's own)","Tuning of the drum (-12 to +12 semitones)","How long the drum rings after a tap (0 to 100%, 50% is its natural length)","How wide the taps and the swirl are spread in stereo (0 to 100%)","How much room ambience is added (0 to 100%)","How much the key velocity changes the level of a tap played by MIDI (0% plays every tap the same)","The output level (-24 to +12 dB)","The Custom pattern's taps, steps 1 to 8 (stored by the plugin; drawn in the TAPS lane)","The Custom pattern's taps, steps 9 to 16 (stored by the plugin; drawn in the TAPS lane)","The Custom pattern's swirl, steps 1 to 8 (stored by the plugin; drawn in the SWIRL lane)","The Custom pattern's swirl, steps 9 to 16 (stored by the plugin; drawn in the SWIRL lane)","Default","Jazz Swing Snare","Bossa Brush","Waltz Brush","Shuffle Brush","Train Beat","Brush Pop","Laiko Slow","Floor Tom Ballad","Ride Brush Swing","Hi-Hat Shuffle","Frame Drum Pulse","Soft Swirl Bed","Taps Up Front","Big Room Ballad","Dark and Close","Bright and Wide","Tight and Even","Loose Hands","MIDI Only"];
 FX.live = ["bp_pk","cph","pc_step","seed","sw_e","x"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","srate","null_sr","ext_tail_size","vb","mq","grv","pt","rl","rp","rf","rb","rmax","__l2.b","__l2.i","tv_n","slider7","seed","sd_last","nz_s","nw_s","last_s","tp_on","tp_wait","tp_g","sw_e","sw_gr","sw_ic1","sw_ic2","sk_n","sk_g","cph","fb","pc_step","gfx_ext_retina","bp_pk","__l4.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","__l9.i","__l9.a","__l9.b","__l9.c","__l9.d","__l9.g","dn_f","dn_q","dn_t","dn_l","dw_f","dw_t","dw_l","p1_f","p1_t","p1_l","p2_f","p2_t","p2_l","p3_f","p3_t","p3_l","sw_f","sw_q","slider1","slider2","groove","slider12","tr","slider13","dsc","slider11","x","__l11.g","__l11.k","nb.k","nb.a1","nb.a2","nb.a3","wk","sw_fc","sw_k","cn","cw","c1","c2","c3","d1","d2","d3","slider5","swing","slider6","hum","slider8","tl","slider9","sl","slider10","cb","slider14","wd","slider15","room","rm_wet","slider16","vs","slider17","vol","ks","kg","__l13.x","p_n","p_grid","slider18","slider19","slider20","slider21","slider4","slider3","play_state","null_pl","null_plw","tsm_t","ts_denom","tsm_d","tsm_on","tsm_run","tsm_pd","beat_position","tsm_pb","play_position","tsm_pp","tsm_a","tsm_c","tsm_pt","tsm_x","tsm_bc","tsm_pq","tsm_qc","tsm_i","tsm_n","tsm_j","qn_pos","tso_t","ts_num","tsm_m","tsm_pm","tso_l","tsm_po","tso_q","tso_i","tso_n","tso_j","qn_org","tempo","mq_n","m_ofs","m_1","m_2","m_3","mq_i","playing","b_inc","b_0","si","m_s","m_n","m_v","__l15.v","sw_t","bb","s","s0","p8","st","r1","r2","nz","nw","k","v","a","b","c","y","g","a1","a2","a3","d","p","outl","outr","__l17.b","__l17.y","wl","wr","__l18.b","__l18.y","__l18.o","spl0","spl1","__l19.h","__l19.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l23.px","__l23.py","__l23.sz","__l23.k","__l23.n","__l23.th","__l23.i","__l27.w","__l27.h","gfx_texth","__l28.n","__l28.i","__l28.w","__l28.cw","__l28.chh","__l28.tr","gfx_x","gfx_y","__l29.r","__l30.hover","mouse_x","mouse_y","__l31.cx","__l32.y0","__l32.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","bp_lx","bp_lw","bp_cw","bp_ty","bp_wy","bp_lh","bp_j","bp_x","bp_w","bp_on","bp_h","bp_mx","bp_my","__l35.idx","__l35.d","__l35.old","__l35.cur","__l36.changed","__l38.i","__l39.i","__l39.v","bp_cx","bp_cy","bp_r","__l40.bx","__l40.bw","__l40.f","__l40.p","__l43.n","__l43.i","__l43.p","__l43.q","__l43.tw","__l43.tx","__l43.ty","__l43.hover","bp_tab","ng_cellx","__l45.cx","__l45.ry","__l45.n","__l45.i","__l45.p","__l45.q","__l45.cur","__l45.pw","__l45.hover","__l45.nv","__l45.tw","__l45.th","ng_drag","__l47.cx","__l47.ry","__l47.v","__l47.hover","__l47.nv","ng_drag_val","__l48.kx","__l48.ky","__l48.kr","__l48.tr","__l48.amax","__l48.ang","__l48.a0","__l48.hover","__l48.i","__l48.n","__l48.px1","__l48.py1","__l48.px2","__l48.py2","__l48.k","__l48.dx","__l48.dy","__l49.k","__l49.n","__l50.sens","__l50.nv","__l50.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l52.i","__l54.w","__l54.h","__l55.s","__l57.ch","__l58.i","__l58.m","__l59.i","__l60.i","__l62.i","__l62.j","__l62.v","__l64.k","__l64.j","__l64.lo","__l64.hi","__l64.st","__l64.lg","__l64.t","__l64.v","__l66.m","__l68.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l69.x","__l69.y","__l69.hover","__l70.s","samplesblock","num_ch","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -972,6 +972,27 @@ return G.drawstr(p0_str);
 }
 function f54_ng_hint_text(p0_i) {
 (V[375] = 10016);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[375] = 10076) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[375] = 10077) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[375] = 10078) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[375] = 10079) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[375] = 10080) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[375] = 10081) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[375] = 10082) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[375] = 10083) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[375] = 10084) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[375] = 10085) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[375] = 10086) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[375] = 10087) : 0);
+(R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[375] = 10088) : 0);
+(R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[375] = 10089) : 0);
+(R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[375] = 10090) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[375] = 10091) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[375] = 10092) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[375] = 10093) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[375] = 10094) : 0);
+(R.t((R.eq(p0_i, 20) ? 1 : 0)) ? (V[375] = 10095) : 0);
+(R.t((R.eq(p0_i, 21) ? 1 : 0)) ? (V[375] = 10096) : 0);
 return V[375];
 }
 function f55_ng_preset_load(p0_p) {
@@ -1713,26 +1734,26 @@ return (R.t((R.t((R.t(V[399]) && R.t(V[251]) ? 1 : 0)) && R.t(V[250]) ? 1 : 0)) 
 }
 function f69_ng_preset_name(p0_p) {
 (V[400] = 10016);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[400] = 10076) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[400] = 10077) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[400] = 10078) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[400] = 10079) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[400] = 10080) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[400] = 10081) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[400] = 10082) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[400] = 10083) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[400] = 10084) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[400] = 10085) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[400] = 10086) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[400] = 10087) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[400] = 10088) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[400] = 10089) : 0);
-(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[400] = 10090) : 0);
-(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[400] = 10091) : 0);
-(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[400] = 10092) : 0);
-(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[400] = 10093) : 0);
-(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[400] = 10094) : 0);
-(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[400] = 10095) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[400] = 10097) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[400] = 10098) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[400] = 10099) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[400] = 10100) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[400] = 10101) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[400] = 10102) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[400] = 10103) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[400] = 10104) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[400] = 10105) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[400] = 10106) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[400] = 10107) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[400] = 10108) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[400] = 10109) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[400] = 10110) : 0);
+(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[400] = 10111) : 0);
+(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[400] = 10112) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[400] = 10113) : 0);
+(R.t((R.eq(p0_p, 17) ? 1 : 0)) ? (V[400] = 10114) : 0);
+(R.t((R.eq(p0_p, 18) ? 1 : 0)) ? (V[400] = 10115) : 0);
+(R.t((R.eq(p0_p, 19) ? 1 : 0)) ? (V[400] = 10116) : 0);
 return V[400];
 }
 function f70_ng_pre_menu_end() {
