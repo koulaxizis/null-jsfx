@@ -42,7 +42,7 @@ static const char* const kHints[] = {
     "Hear the cleaned output or only the removed noise",
     "Dry/wet blend",
     "On: the profile comes from the Noise File. Off clears a profile from the file or from Learn",
-    "Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds",
+    "How Auto finds the noise. Minimum follows the lowest level of the last seconds",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

@@ -366,7 +366,7 @@ public:
     // General MIDI drum notes to voices
     void noteOn(int n, double v)
     {
-        // A1 and A#1 ask for a fill and an ending (after 4.6)
+        // A1 and A#1 ask for a fill and an ending (4.7)
         if (n == 33) fReqF = true;
         else if (n == 34) fReqE = true;
         else if (n == 35 || n == 36) trig(0, v);
@@ -592,7 +592,7 @@ public:
     // song's section that plays
     double step = -1;
     int songK = 0;
-    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence (after 4.6)
+    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence (4.7)
     uint32_t hits[kTracks] = {};
 
 private:
@@ -635,7 +635,7 @@ private:
         // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
         const bool fact = fPb != fUser && fPb != fGen;
         const double* po = fact ? fPb + kPatternSize : nullptr;
-        // fills and endings (after 4.6): the cycle is a bar in the song, else the pattern's
+        // fills and endings (4.7): the cycle is a bar in the song, else the pattern's
         // longest track; its last beat (4 steps, half of a cycle under 8) is the fill zone (w_l,
         // w_z, w_md, w_c in the JSFX)
         double cl = 16;
