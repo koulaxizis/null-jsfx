@@ -668,6 +668,33 @@
     {"symbol": "amount", "name": "Amount", "min": 0, "max": 100, "def": 50}
    ]
   },
+  "brushes": {
+   "clap": "tech.nulljsfx.brushes", "name": "Brushes",
+   "states": [],
+   "params": [
+    {"symbol": "drum", "name": "Drum", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Snare", "Floor Tom", "Ride", "Hi-Hat", "Frame Drum"]},
+    {"symbol": "groove", "name": "Groove", "min": 0, "max": 9, "def": 2, "int": true, "enums": ["Off", "Custom", "Ballad", "Jazz Swing", "Bossa", "Waltz", "Shuffle", "Train", "Brush Pop", "Laiko Slow"]},
+    {"symbol": "grid", "name": "Grid", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["1/16", "1/8 Triplets"]},
+    {"symbol": "steps", "name": "Steps", "min": 1, "max": 16, "def": 16, "int": true},
+    {"symbol": "swing", "name": "Swing", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "humanize", "name": "Humanize", "min": 0, "max": 100, "def": 25, "int": true},
+    {"symbol": "seed", "name": "Seed", "min": 1, "max": 999, "def": 1, "int": true},
+    {"symbol": "tap_level", "name": "Tap Level", "min": 0, "max": 100, "def": 80, "int": true},
+    {"symbol": "swirl_level", "name": "Swirl Level", "min": 0, "max": 100, "def": 70, "int": true},
+    {"symbol": "circle", "name": "Circle", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["1 Beat", "2 Beats", "1 Bar"]},
+    {"symbol": "tone", "name": "Tone", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "tune", "name": "Tune", "min": -12, "max": 12, "def": 0},
+    {"symbol": "decay", "name": "Decay", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "width", "name": "Width", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "room", "name": "Room", "min": 0, "max": 100, "def": 20, "int": true},
+    {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 60, "int": true},
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "taps_a", "name": "Taps A", "min": 0, "max": 65535, "def": 768, "int": true},
+    {"symbol": "taps_b", "name": "Taps B", "min": 0, "max": 65535, "def": 4864, "int": true},
+    {"symbol": "swirl_a", "name": "Swirl A", "min": 0, "max": 65535, "def": 43947, "int": true},
+    {"symbol": "swirl_b", "name": "Swirl B", "min": 0, "max": 65535, "def": 43947, "int": true}
+   ]
+  },
   "cabinet_simulator": {
    "clap": "tech.nulljsfx.cabinet_simulator", "name": "Cabinet Simulator",
    "states": [],
@@ -1331,6 +1358,24 @@
     {"symbol": "tuning_root", "name": "Tuning Root", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]}
    ]
   },
+  "foley": {
+   "clap": "tech.nulljsfx.foley", "name": "Foley",
+   "states": [],
+   "params": [
+    {"symbol": "sound", "name": "Sound", "min": 0, "max": 5, "def": 0, "int": true, "enums": ["Wind", "Rain", "Fire", "Stream", "Whoosh", "Typewriter"]},
+    {"symbol": "play", "name": "Play", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Continuous", "Notes"]},
+    {"symbol": "intensity", "name": "Intensity", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "variation", "name": "Variation", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "whoosh_length", "name": "Whoosh Length", "min": 100, "max": 4000, "def": 900, "int": true},
+    {"symbol": "distance", "name": "Distance", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "width", "name": "Width", "min": 0, "max": 100, "def": 70, "int": true},
+    {"symbol": "tone", "name": "Tone", "min": -100, "max": 100, "def": 0, "int": true},
+    {"symbol": "mod_wheel", "name": "Mod Wheel", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "Intensity"]},
+    {"symbol": "seed", "name": "Seed", "min": 1, "max": 999, "def": 1, "int": true},
+    {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+   ]
+  },
   "formant_filter": {
    "clap": "tech.nulljsfx.formant_filter", "name": "Formant Filter",
    "states": [],
@@ -1612,6 +1657,25 @@
     {"symbol": "wow", "name": "Wow", "min": 0, "max": 100, "def": 20, "int": true},
     {"symbol": "mix", "name": "Mix", "min": 0, "max": 100, "def": 100, "int": true},
     {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "loop_mix": {
+   "clap": "tech.nulljsfx.loop_mix", "name": "Loop Mix",
+   "states": ["loop_a", "loop_b", "loop_c", "loop_d"],
+   "params": [
+    {"symbol": "loop_length", "name": "Loop Length", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["1 Bar", "2 Bars", "4 Bars", "8 Bars"]},
+    {"symbol": "slices", "name": "Slices", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["8", "16", "32"]},
+    {"symbol": "variation", "name": "Variation", "min": 0, "max": 100, "def": 30, "int": true},
+    {"symbol": "shuffle", "name": "Shuffle", "min": 0, "max": 100, "def": 20, "int": true},
+    {"symbol": "density", "name": "Density", "min": 0, "max": 100, "def": 100, "int": true},
+    {"symbol": "reverse_chance", "name": "Reverse Chance", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "repeat_chance", "name": "Repeat Chance", "min": 0, "max": 100, "def": 10, "int": true},
+    {"symbol": "pitch_chance", "name": "Pitch Chance", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "seed", "name": "Seed", "min": 1, "max": 999, "def": 1, "int": true},
+    {"symbol": "reroll", "name": "Reroll", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Off", "Every Loop", "Every 2 Loops", "Every 4 Loops"]},
+    {"symbol": "gate", "name": "Gate", "min": 0, "max": 100, "def": 100, "int": true},
+    {"symbol": "input", "name": "Input", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Through", "Muted"]},
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
    ]
   },
   "louder": {

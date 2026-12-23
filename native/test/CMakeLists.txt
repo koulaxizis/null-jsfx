@@ -418,6 +418,33 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(noisefile_${_k}_gfx_noise_reduction PROPERTIES FIXTURES_REQUIRED noise_files)
     math(EXPR _k "${_k} + 1")
   endforeach()
+
+  # 2026-12-23: Loop Mix plays four loop files, the same noise files copied to a null_jsfx_loops
+  # folder (a 0, b 1, c 2): the JSFX gets them as slider1..slider4 (--file), the CLAP as its
+  # "loop_a".."loop_d" states, a stereo 44.1 kHz, a mono float 48 kHz and a 65 s mono file mixed
+  # by slice with the transport playing.
+  add_test(NAME loop_files_make COMMAND "${CMAKE_COMMAND}" -E copy_directory
+    "${_nf_dir}/null_jsfx_noise" "${_nf_dir}/null_jsfx_loops")
+  set_tests_properties(loop_files_make PROPERTIES FIXTURES_REQUIRED noise_files FIXTURES_SETUP loop_files)
+  set(_lm_files --data-root "${_nf_dir}" --file 1=0 --file 2=1 --file 3=2 --file 4=1)
+  if(TARGET null_jsfx_loop_mix-clap)
+    if(APPLE)
+      set(_lm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_loop_mix.clap/Contents/MacOS/null_jsfx_loop_mix")
+    else()
+      set(_lm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_loop_mix.clap")
+    endif()
+    add_test(NAME loopfiles_loop_mix COMMAND compare "${_jsfx_dir}/loop_mix.jsfx" "${_lm_bin}" ${_lm_files}
+      --clap-state "loop_a=${_nf_dir}/null_jsfx_loops/a_room_44k_stereo16.wav"
+      --clap-state "loop_b=${_nf_dir}/null_jsfx_loops/b_room_48k_mono_f32.wav"
+      --clap-state "loop_c=${_nf_dir}/null_jsfx_loops/c_long_22k_mono16.wav"
+      --clap-state "loop_d=${_nf_dir}/null_jsfx_loops/b_room_48k_mono_f32.wav" --play 1)
+    set_tests_properties(loopfiles_loop_mix PROPERTIES FIXTURES_REQUIRED loop_files)
+  endif()
+  if(EXISTS "${_jsfx_dir}/loop_mix.jsfx")
+    add_test(NAME loopfiles_gfx_loop_mix COMMAND compare "${_jsfx_dir}/loop_mix.jsfx"
+      "${_jsfx_dir}/gfx/loop_mix_gfx.jsfx" --tol 0 ${_lm_files} --play 1 --changes 1)
+    set_tests_properties(loopfiles_gfx_loop_mix PROPERTIES FIXTURES_REQUIRED loop_files)
+  endif()
 endif()
 
 # 4.3: Sample Keys plays a converted SFZ instrument (a set of format 2) with Source on Set File.

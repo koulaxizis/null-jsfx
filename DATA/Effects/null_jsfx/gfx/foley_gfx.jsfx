@@ -1,0 +1,627 @@
+desc:NULL Foley GFX
+author: Christos Koulaxizis
+tags: instrument foley sound effects sfx wind rain fire stream water whoosh typewriter ambience post-production procedural synth midi gui
+//category: Instruments
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,5,1{Wind,Rain,Fire,Stream,Whoosh,Typewriter}>-Sound
+slider2:0<0,1,1{Continuous,Notes}>-Play
+slider3:50<0,100,1>-Intensity (%)
+slider4:50<0,100,1>-Variation (%)
+slider5:900<100,4000,1:log>-Whoosh Length (ms)
+slider6:0<0,100,1>-Distance (%)
+slider7:70<0,100,1>-Width (%)
+slider8:0<-100,100,1>-Tone (%)
+slider9:1<0,1,1{Off,Intensity}>-Mod Wheel
+slider10:1<1,999,1>-Seed
+slider11:50<0,100,1>-Velocity (%)
+slider12:0<-24,12,0.1>-Volume (dB)
+
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // a seek while playing keeps the sound; a transport start resets it (null_tr)
+  // NULL  Foley (../foley.jsfx) with its own interface: same audio code, plus @gfx.
+  // Sound effects that play live, all synthesized from noise and a few sines (no samples):
+  //   - Wind: a band of noise per side whose centre and level follow the gusts, over a low rumble
+  //   - Rain: a hiss and drops (short falling blips) at random places
+  //   - Fire: a roar that flickers, crackles and the odd pop
+  //   - Stream: bands of noise whose centres jump fast (the babble), a wash and bubbles
+  //   - Whoosh: a sweep of noise up and down over Whoosh Length, panned across
+  //   - Typewriter: keys (a click, the type bar's thump, a rattle), the space bar, and at the
+  //     end of a line the bell and the carriage return
+  // Intensity sets how strong (wind speed, rain and fire density, how fast the typing); Variation
+  // how much it moves by itself (the gusts, the flicker, the timing); the mod wheel (CC 1) sets
+  // Intensity live with Mod Wheel on, until the Intensity slider moves again. Play Continuous: the
+  // sound runs by itself (a whoosh repeats, the typewriter types); Notes: only from MIDI, Wind,
+  // Rain, Fire and Stream sound while a key is held (at its velocity), every note starts a whoosh,
+  // or a key (below C3, 48: the space bar; from C6, 84: the bell and the return). Distance moves
+  // the sound away (a low-pass, a lower level and a room), Tone tilts it darker or brighter, Width
+  // spreads it. Every random choice comes from Seed (an exact Park-Miller generator), the noise
+  // from two more of its own, so a render always sounds the same.
+  // Memory: 100.. the sixteen event voices (16 values each), 4000.. the MIDI of the block,
+  // 10000.. the room.
+
+  function prand() (
+    seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
+    seed / 2147483648;
+  );
+
+  // an event voice: after wait samples, env * (sn * sine + nn * noise), the envelope falling by
+  // ek per sample, the frequency f (cycles per sample) moving by fs, panned by p (-1..1)
+  function ev(wait, amp, ms, hz, fs, sn, nn, p) local(v)
+  (
+    ev_n = ev_n >= 15 ? 0 : ev_n + 1;
+    v = VB + ev_n * 16;
+    v[0] = 1;
+    v[1] = wait;
+    v[2] = amp;
+    v[3] = exp(-6.907755278982137 / max(1, ms / 1000 * srate));
+    v[4] = 0;
+    v[5] = min(0.45, hz / srate);
+    v[6] = fs;
+    v[7] = sn;
+    v[8] = nn;
+    v[9] = 0.5 - 0.5 * p * wd;
+    v[10] = 0.5 + 0.5 * p * wd;
+  );
+
+  // a whoosh of gain g in the next of the two slots
+  function whoosh(g) local(o)
+  (
+    wh_k = 1 - wh_k;
+    o = wh_k ? 1 : 0;
+    o ? ( wh1_t = 0; wh1_g = g; wh1_d = wh_dir; wh1_s1 = 0; wh1_s2 = 0; ) :
+        ( wh0_t = 0; wh0_g = g; wh0_d = wh_dir; wh0_s1 = 0; wh0_s2 = 0; );
+    wh_dir = -wh_dir;
+  );
+
+  // a typewriter key of gain g: the click, the thump, the rattle 18-30 ms later
+  function key(g, space) local(p)
+  (
+    p = prand() * 2 - 1;
+    ev(0, g * 0.9, 3, 0, 1, 0, 1, p);
+    ev(0, g * (space ? 0.8 : 0.45), space ? 30 : 16, space ? 90 : 160 + 60 * prand(), 0.9995, 1, 0, p);
+    ev(floor((0.018 + 0.012 * prand()) * srate), g * 0.3, 4, 0, 1, 0, 1, p);
+  );
+
+  // the bell and the carriage return (a run of ratchet clicks)
+  function bell(g) local(i)
+  (
+    ev(0, g * 0.35, 700, 2093, 1, 1, 0, 0.6);
+    ev(0, g * 0.15, 400, 2960, 1, 1, 0, 0.6);
+    i = 1;
+    loop(9,
+      ev(floor((0.12 + i * 0.032) * srate), g * 0.3, 5, 0, 1, 0, 1, 0.6 - i * 0.12);
+      i += 1;
+    );
+  );
+
+  // a band-pass (TPT state-variable filter) step: g and k given, state in s1 s2; returns bp
+  function bp_run(x, g, k) local(a1, a2, a3, v1, v2, v3)
+  (
+    a1 = 1 / (1 + g * (g + k)); a2 = g * a1; a3 = g * a2;
+    v3 = x - this.s2;
+    v1 = a1 * this.s1 + a2 * v3;
+    v2 = this.s2 + a2 * this.s1 + a3 * v3;
+    this.s1 = 2 * v1 - this.s1;
+    this.s2 = 2 * v2 - this.s2;
+    v1;
+  );
+
+  // the room: four damped combs and two all-passes per side; lengths in ms
+  function room_len(j, ms) local(x)
+  (
+    x = ms * srate;
+    RL[j] = max(1, min(RMAX - 1, floor(x / 1000)));
+    RP[j] >= RL[j] ? RP[j] = 0;
+  );
+
+  function comb(j, x) local(b, y)
+  (
+    b = RB + j * RMAX;
+    y = b[RP[j]];
+    RF[j] = y + 0.35 * (RF[j] - y);
+    b[RP[j]] = x + RF[j] * 0.8;
+    RP[j] += 1;
+    RP[j] >= RL[j] ? RP[j] = 0;
+    y;
+  );
+
+  function allpass(j, x) local(b, y, o)
+  (
+    b = RB + j * RMAX;
+    y = b[RP[j]];
+    o = y - 0.5 * x;
+    b[RP[j]] = x + 0.5 * o;
+    RP[j] += 1;
+    RP[j] >= RL[j] ? RP[j] = 0;
+    o;
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    VB = 100;
+    MQ = 4000;
+    RL = 7100; RP = 7120; RF = 7140;
+    RB = 10000;
+    RMAX = ceil(0.06 * srate) + 2;
+    memset(VB, 0, 16 * 16);
+    memset(RL, 0, 60);
+    memset(RB, 0, 12 * RMAX);
+    seed = slider10 * 7919 + 17;
+    sd_last = slider10;
+    nl_s = 11111; nr_s = 44444;  // the noise of each side (Park-Miller)
+    ev_n = 15;
+    ie = slider3 / 100;          // Intensity, smoothed
+    mw_on = 0; mw_v = 0; in_last = slider3;
+    held = 0; held_g = 0; g_e = 0;
+    gs = 0.5; gs_t = 0.5; gs_n = 0;
+    fl = 0.5; fl_t = 0.5; fl_n = 0;
+    sbl = 0.5; sbl_t = 0.5; sbl_n = 0; sbr = 0.5; sbr_t = 0.5; sbr_n = 0;
+    wl.s1 = wl.s2 = wr.s1 = wr.s2 = 0;
+    sl.s1 = sl.s2 = sr.s1 = sr.s2 = 0;
+    hl = hr = 0; ll = lr = 0; nh = 0; nh_l = 0;
+    dl = dr = 0; tl = tr = 0;
+    wh_k = 0; wh_dir = 1;
+    wh0_t = wh1_t = -1; wh0_g = wh1_g = 0; wh0_d = wh1_d = 1;
+    wh0_s1 = wh0_s2 = wh1_s1 = wh1_s2 = 0;
+    au_n = floor(0.05 * srate); tw_k = 0; tw_line = 40;
+  );
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    snd = slider1;
+    notes = slider2 >= 0.5;
+    in_last != slider3 ? ( mw_on = 0; in_last = slider3; );
+    va = slider4 / 100;
+    wh_len = max(1, floor(slider5 / 1000 * srate));
+    dist = slider6 / 100;
+    wd = slider7 / 100;
+    tone = slider8 / 100;
+    mw = slider9 >= 0.5;
+    sd_last != slider10 ? ( seed = slider10 * 7919 + 17; sd_last = slider10; );
+    vs = slider11 / 100;
+    vol = 10 ^ (slider12 / 20);
+    k_ie = 1 - exp(-1 / (0.05 * srate));
+    k_gs = 1 - exp(-1 / (0.35 * srate));
+    k_fl = 1 - exp(-1 / (0.02 * srate));
+    k_sb = 1 - exp(-1 / (0.008 * srate));
+    k_at = 1 - exp(-1 / (0.03 * srate));
+    k_rl = 1 - exp(-1 / (0.3 * srate));
+    k_hp = exp(-2 * $pi * min(1500, 0.45 * srate) / srate);
+    k_lp = 1 - exp(-2 * $pi * min(140, 0.45 * srate) / srate);
+    k_d = 1 - exp(-2 * $pi * min(20000 * 2 ^ (-4.5 * dist), 0.45 * srate) / srate);
+    k_t = 1 - exp(-2 * $pi * min(800, 0.45 * srate) / srate);
+    g_lo = 2 ^ (-0.75 * tone);
+    g_hi = 2 ^ (0.75 * tone);
+    g_d = 1 - 0.5 * dist;
+    rm_wet = 0.3 * dist;
+    room_len(0, 29.7); room_len(1, 37.1); room_len(2, 41.1); room_len(3, 43.7);
+    room_len(4, 30.5); room_len(5, 36.6); room_len(6, 40.3); room_len(7, 44.9);
+    room_len(8, 5.1); room_len(9, 1.7); room_len(10, 5.6); room_len(11, 1.9);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
+  null_init();
+
+  // the display only (never read by the audio): the output level every 10 ms, the last 2048
+  // of them for the history, and the peak for the meter
+  gfx_ext_retina = 1;
+  ng_tap_init(4000000, 2048);
+  fo_pl = fo_pr = fo_n = fo_pk = 0;
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 20;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12);
+  ng_hist_init();
+  ng_dice_add(1, 0, 5, 1, 0); ng_dice_add(2, 0, 1, 1, 0); ng_dice_add(3, 0, 100, 1, 0); ng_dice_add(4, 0, 100, 1, 0); ng_dice_add(5, 100, 4000, 1, 1); ng_dice_add(6, 0, 100, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, -100, 100, 1, 0); ng_dice_add(9, 0, 1, 1, 0); ng_dice_add(10, 1, 999, 1, 0); ng_dice_add(11, 0, 100, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 50); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 0); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 20); ng_slider_set(4, 40); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 3); );
+    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 90); ng_slider_set(4, 80); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, -3); );
+    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 60); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 60); ng_slider_set(7, 70); ng_slider_set(8, -40); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 0); );
+    p == 4 ? ( ng_slider_set(1, 1); ng_slider_set(2, 0); ng_slider_set(3, 25); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 90); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 4); );
+    p == 5 ? ( ng_slider_set(1, 1); ng_slider_set(2, 0); ng_slider_set(3, 95); ng_slider_set(4, 30); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 100); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 0); );
+    p == 6 ? ( ng_slider_set(1, 1); ng_slider_set(2, 0); ng_slider_set(3, 60); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 45); ng_slider_set(7, 70); ng_slider_set(8, -30); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 7); );
+    p == 7 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 45); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 60); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 4); );
+    p == 8 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 30); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 35); ng_slider_set(7, 70); ng_slider_set(8, -20); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 4); );
+    p == 9 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 90); ng_slider_set(4, 70); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 3); );
+    p == 10 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 35); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 80); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 0); );
+    p == 11 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 85); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 100); ng_slider_set(8, -25); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, -5); );
+    p == 12 ? ( ng_slider_set(1, 4); ng_slider_set(2, 0); ng_slider_set(3, 70); ng_slider_set(4, 50); ng_slider_set(5, 350); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 0); );
+    p == 13 ? ( ng_slider_set(1, 4); ng_slider_set(2, 0); ng_slider_set(3, 60); ng_slider_set(4, 50); ng_slider_set(5, 2500); ng_slider_set(6, 0); ng_slider_set(7, 100); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 5); );
+    p == 14 ? ( ng_slider_set(1, 4); ng_slider_set(2, 1); ng_slider_set(3, 50); ng_slider_set(4, 50); ng_slider_set(5, 700); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 70); ng_slider_set(12, 0); );
+    p == 15 ? ( ng_slider_set(1, 5); ng_slider_set(2, 0); ng_slider_set(3, 55); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 25); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 8); );
+    p == 16 ? ( ng_slider_set(1, 5); ng_slider_set(2, 0); ng_slider_set(3, 90); ng_slider_set(4, 30); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 6); );
+    p == 17 ? ( ng_slider_set(1, 5); ng_slider_set(2, 1); ng_slider_set(3, 50); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 40); ng_slider_set(12, 10); );
+    p == 18 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 50); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 90); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 3); );
+    p == 19 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 30); ng_slider_set(4, 50); ng_slider_set(5, 900); ng_slider_set(6, 0); ng_slider_set(7, 70); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 1); ng_slider_set(11, 50); ng_slider_set(12, 0); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 20) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 3) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 90) && ng_pre_eq(slider4, 80) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, -3) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 60) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, -40) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 25) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 90) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 4) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 95) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 100) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 45) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, -30) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 7) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 45) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 60) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 4) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 30) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 35) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, -20) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 4) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 90) && ng_pre_eq(slider4, 70) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 3) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 35) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 80) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 85) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 100) && ng_pre_eq(slider8, -25) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, -5) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 4) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 350) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 4) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 2500) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 100) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 5) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 4) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 700) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 70) && ng_pre_eq(slider12, 0) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 5) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 55) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 25) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 8) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 5) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 90) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 6) ? m = 16;
+    m < 0 && ng_pre_eq(slider1, 5) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 40) && ng_pre_eq(slider12, 10) ? m = 17;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 90) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 3) ? m = 18;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 30) && ng_pre_eq(slider4, 50) && ng_pre_eq(slider5, 900) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 1) && ng_pre_eq(slider11, 50) && ng_pre_eq(slider12, 0) ? m = 19;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Breeze";
+    p == 2 ? s = "Storm Wind";
+    p == 3 ? s = "Wind Behind the Window";
+    p == 4 ? s = "Light Rain";
+    p == 5 ? s = "Downpour";
+    p == 6 ? s = "Rain on the Roof";
+    p == 7 ? s = "Campfire";
+    p == 8 ? s = "Fireplace";
+    p == 9 ? s = "Bonfire";
+    p == 10 ? s = "Brook";
+    p == 11 ? s = "River";
+    p == 12 ? s = "Fast Whoosh";
+    p == 13 ? s = "Slow Pass By";
+    p == 14 ? s = "Whoosh on Notes";
+    p == 15 ? s = "Office Typewriter";
+    p == 16 ? s = "Fast Typist";
+    p == 17 ? s = "Typewriter on Notes";
+    p == 18 ? s = "Far Away";
+    p == 19 ? s = "Wind on the Mod Wheel";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // the MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too, so instruments can be layered
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    m_s = MQ[mq_i * 4 + 1] & 0xF0;
+    m_n = MQ[mq_i * 4 + 2];
+    m_v = MQ[mq_i * 4 + 3];
+    m_s == 0x90 && m_v > 0 ? (
+      x = 1 - vs + vs * m_v / 127;
+      held += 1; held_g = x;
+      snd == 4 ? whoosh(x) :
+      snd == 5 ? ( m_n >= 84 ? bell(x) : key(x, m_n < 48); );
+    ) : m_s == 0x80 || m_s == 0x90 ? (
+      held = max(0, held - 1);
+    ) : m_s == 0xB0 ? (
+      m_n == 1 && mw ? ( mw_on = 1; mw_v = m_v / 127; );
+      m_n == 120 || m_n == 123 ? held = 0;
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  // Intensity (the mod wheel's while it leads), smoothed; the gate of the held keys
+  ie += ((mw_on ? mw_v : slider3 / 100) - ie) * k_ie;
+  gt = notes ? (held > 0 ? held_g : 0) : 1;
+  g_e += (gt - g_e) * (gt > g_e ? k_at : k_rl);
+
+  // the movements, every one running all the time (one order of draws for every sound)
+  gs_n <= 0 ? ( gs_t = prand(); gs_n = floor((0.4 + 1.2 * prand()) * srate); ) : gs_n -= 1;
+  gs += (gs_t - gs) * k_gs;
+  fl_n <= 0 ? ( fl_t = prand(); fl_n = floor((0.03 + 0.07 * prand()) * srate); ) : fl_n -= 1;
+  fl += (fl_t - fl) * k_fl;
+  sbl_n <= 0 ? ( sbl_t = prand(); sbl_n = floor((0.025 + 0.055 * prand()) * srate); ) : sbl_n -= 1;
+  sbl += (sbl_t - sbl) * k_sb;
+  sbr_n <= 0 ? ( sbr_t = prand(); sbr_n = floor((0.025 + 0.055 * prand()) * srate); ) : sbr_n -= 1;
+  sbr += (sbr_t - sbr) * k_sb;
+  md = 1 + va * (gs - 0.5) * 1.2;
+
+  nl_s *= 16807; nl_s -= floor(nl_s / 2147483647) * 2147483647;
+  nl = nl_s / 1073741824 - 1;
+  nr_s *= 16807; nr_s -= floor(nr_s / 2147483647) * 2147483647;
+  nr = nr_s / 1073741824 - 1;
+  // the noise of the event voices: a one-pole high-pass of the left noise
+  nh_l = nl + k_hp * (nh_l - nl);
+  nh = nl - nh_l;
+  // low noise: a one-pole low-pass per side
+  ll += (nl - ll) * k_lp;
+  lr += (nr - lr) * k_lp;
+
+  yl = yr = 0;
+  // the events: random ones of the sound playing (Continuous, or a key held with Notes)
+  u = prand();
+  snd == 1 ? (
+    u < (20 + 600 * ie) * md / srate * g_e ? (
+      ev(0, (0.15 + 0.85 * prand() * prand()) * 0.5, 2 + 4 * prand(), 1800 + 4200 * prand(), 0.99995, 1, 0.3, prand() * 2 - 1);
+    );
+  ) : snd == 2 ? (
+    u < (4 + 90 * ie) * md / srate * g_e ? (
+      prand() < 0.12 ? ev(0, 0.6 + 0.4 * prand(), 18, 220 + 200 * prand(), 0.9997, 1, 0.5, prand() * 2 - 1) :
+      ev(0, 0.2 + 0.8 * prand() * prand() * prand(), 0.6 + 2.4 * prand(), 0, 1, 0, 1, prand() * 2 - 1);
+    );
+  ) : snd == 3 ? (
+    u < (8 + 40 * ie) * md / srate * g_e ? (
+      ev(0, 0.15 + 0.2 * prand(), 18, 300 + 600 * prand(), 1.00012, 1, 0, prand() * 2 - 1);
+    );
+  ) : snd == 4 ? (
+    !notes ? (
+      au_n <= 0 ? (
+        whoosh(1);
+        au_n = floor(wh_len * (1.5 + 2 * (1 - ie)) * (1 + va * (prand() - 0.5)));
+      ) : au_n -= 1;
+    );
+  ) : snd == 5 ? (
+    !notes ? (
+      au_n <= 0 ? (
+        tw_k += 1;
+        tw_k >= tw_line ? (
+          bell(1);
+          tw_k = 0; tw_line = 30 + floor(prand() * 25);
+          au_n = floor(0.9 * srate);
+        ) : (
+          key(0.6 + 0.4 * prand(), prand() < 0.15);
+          au_n = floor(srate / (2 + 8 * ie) * (1 + va * (prand() - 0.5) * 1.2));
+        );
+      ) : au_n -= 1;
+    );
+  );
+
+  // the continuous part
+  snd == 0 ? (
+    // Wind: a band per side, its centre and level on the gusts, and a rumble
+    f = (250 + 1250 * ie) * 2 ^ (1.2 * va * (gs - 0.5));
+    g = tan($pi * min(f, 0.45 * srate) / srate);
+    k = 1 / (1.5 + 3 * ie);
+    a = (0.25 + 0.35 * ie) * md * g_e;
+    yl = wl.bp_run(nl, g, k) * a * 0.9 + ll * 0.6 * a;
+    yr = wr.bp_run(nr, g, k) * a * 0.9 + lr * 0.6 * a;
+  ) : snd == 1 ? (
+    // Rain: a high hiss
+    hl = nl + k_hp * (hl - nl);
+    hr = nr + k_hp * (hr - nr);
+    a = (0.04 + 0.08 * ie) * g_e;
+    yl = (nl - hl) * a;
+    yr = (nr - hr) * a;
+  ) : snd == 2 ? (
+    // Fire: the roar, flickering
+    a = (0.25 + 0.5 * ie) * md * (0.6 + 0.8 * fl) * g_e;
+    yl = ll * a;
+    yr = lr * a;
+  ) : snd == 3 ? (
+    // Stream: a band per side whose centre jumps (the babble), over a wash
+    a = (0.3 + 0.5 * ie) * g_e;
+    g = tan($pi * min(400 + 1400 * sbl, 0.45 * srate) / srate);
+    yl = sl.bp_run(nl, g, 1 / 6) * a * 0.8 + ll * 0.3 * a;
+    g = tan($pi * min(400 + 1400 * sbr, 0.45 * srate) / srate);
+    yr = sr.bp_run(nr, g, 1 / 6) * a * 0.8 + lr * 0.3 * a;
+  );
+
+  // the whooshes: a raised sine over Whoosh Length, the band sweeping up and down, panned across
+  wh0_t >= 0 ? (
+    x = wh0_t / wh_len;
+    e = sin($pi * x);
+    g = tan($pi * min(250 * (1 + 9 * e) * (0.6 + 0.8 * ie), 0.45 * srate) / srate);
+    a1 = 1 / (1 + g * (g + 1)); a2 = g * a1; a3 = g * a2;
+    v3 = nl - wh0_s2; v1 = a1 * wh0_s1 + a2 * v3; v2 = wh0_s2 + a2 * wh0_s1 + a3 * v3;
+    wh0_s1 = 2 * v1 - wh0_s1; wh0_s2 = 2 * v2 - wh0_s2;
+    y = v1 * e * e * wh0_g * (0.5 + 0.5 * ie) * 1.4;
+    p = wh0_d * wd * (2 * x - 1);
+    yl += y * (0.5 - 0.5 * p); yr += y * (0.5 + 0.5 * p);
+    wh0_t += 1;
+    wh0_t >= wh_len ? wh0_t = -1;
+  );
+  wh1_t >= 0 ? (
+    x = wh1_t / wh_len;
+    e = sin($pi * x);
+    g = tan($pi * min(250 * (1 + 9 * e) * (0.6 + 0.8 * ie), 0.45 * srate) / srate);
+    a1 = 1 / (1 + g * (g + 1)); a2 = g * a1; a3 = g * a2;
+    v3 = nl - wh1_s2; v1 = a1 * wh1_s1 + a2 * v3; v2 = wh1_s2 + a2 * wh1_s1 + a3 * v3;
+    wh1_s1 = 2 * v1 - wh1_s1; wh1_s2 = 2 * v2 - wh1_s2;
+    y = v1 * e * e * wh1_g * (0.5 + 0.5 * ie) * 1.4;
+    p = wh1_d * wd * (2 * x - 1);
+    yl += y * (0.5 - 0.5 * p); yr += y * (0.5 + 0.5 * p);
+    wh1_t += 1;
+    wh1_t >= wh_len ? wh1_t = -1;
+  );
+
+  // the width of the continuous part: 0 % is the mid of both sides
+  x = 0.5 + 0.5 * wd;
+  y = 0.5 - 0.5 * wd;
+  a = yl * x + yr * y;
+  yr = yr * x + yl * y;
+  yl = a;
+
+  // the event voices, each panned
+  k = 0;
+  loop(16,
+    v = VB + k * 16;
+    v[0] ? (
+      v[1] > 0 ? v[1] -= 1 : (
+        y = v[2] * (v[7] * sin(2 * $pi * v[4]) + v[8] * nh);
+        v[4] += v[5]; v[4] -= floor(v[4]);
+        v[5] = min(0.45, v[5] * v[6]);
+        v[2] *= v[3];
+        yl += y * v[9]; yr += y * v[10];
+        v[2] < 0.00001 ? v[0] = 0;
+      );
+    );
+    k += 1;
+  );
+
+  // Tone (a tilt around 800 Hz), Distance (a low-pass, a lower level, a room)
+  tl += (yl - tl) * k_t;
+  tr += (yr - tr) * k_t;
+  yl = tl * g_lo + (yl - tl) * g_hi;
+  yr = tr * g_lo + (yr - tr) * g_hi;
+  dl += (yl - dl) * k_d;
+  dr += (yr - dr) * k_d;
+  outl = dl * g_d;
+  outr = dr * g_d;
+  rm_wet > 0 ? (
+    wl0 = comb(0, outl) + comb(1, outl) + comb(2, outl) + comb(3, outl);
+    wr0 = comb(4, outr) + comb(5, outr) + comb(6, outr) + comb(7, outr);
+    wl0 = allpass(9, allpass(8, wl0));
+    wr0 = allpass(11, allpass(10, wr0));
+    outl += wl0 * rm_wet;
+    outr += wr0 * rm_wet;
+  );
+
+  spl0 = outl * vol;
+  spl1 = outr * vol;
+
+  // the display only (never read by the audio): the level history and the meter
+  fo_pl = max(fo_pl, abs(spl0));
+  fo_pr = max(fo_pr, abs(spl1));
+  fo_pk = max(fo_pk, max(fo_pl, fo_pr));
+  fo_n += 1;
+  fo_n >= max(1, floor(srate / 100)) ? (
+    ng_tap(fo_pl, fo_pr);
+    fo_pl = fo_pr = 0;
+    fo_n = 0;
+  );
+
+@gfx 560 410
+  ng_knobs_begin("FOLEY", "INSTRUMENTS", 560, 150, 2, 0);
+
+  // display: on the left the sound, how it plays and its intensity (the mod wheel's while it
+  // leads); on the right the output level of the last seconds, left up and right down (dB,
+  // -60..0), the newest on the right
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("SOUND", ng_vx + 4, ng_vy + 8, 0, 1);
+  snd == 0 ? strcpy(#fo_s, "WIND") : snd == 1 ? strcpy(#fo_s, "RAIN") : snd == 2 ? strcpy(#fo_s, "FIRE") :
+  snd == 3 ? strcpy(#fo_s, "STREAM") : snd == 4 ? strcpy(#fo_s, "WHOOSH") : strcpy(#fo_s, "TYPEWRITER");
+  ng_col(NG_ACCENT, 1);
+  ng_txt(#fo_s, ng_vx + 4, ng_vy + 22, 0, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt(notes ? "PLAYS FROM MIDI NOTES" : "PLAYS BY ITSELF", ng_vx + 4, ng_vy + 40, 0, 1);
+  ng_txt(mw_on ? "INTENSITY (MOD WHEEL)" : "INTENSITY", ng_vx + 4, ng_vy + 64, 0, 1);
+  ng_col(NG_BORDER, 1);
+  gfx_rect(X(ng_vx + 4), Y(ng_vy + 74), 120 * ng_s, 6 * ng_s);
+  ng_col(NG_ACCENT, 1);
+  gfx_rect(X(ng_vx + 4), Y(ng_vy + 74), 120 * min(1, max(0, ie)) * ng_s, 6 * ng_s);
+  ng_meter(ng_vx + 4, ng_vy + ng_vh - 10, 120, 8, "OUT", ng_to_db(fo_pk), -140, -60);
+  fo_pk = 0;
+
+  fo_x = ng_vx + 150; fo_w = ng_vw - 150; fo_y = ng_vy; fo_h = ng_vh;
+  ng_col(NG_BORDER, 1);
+  gfx_rect(X(fo_x), Y(fo_y + fo_h / 2), fo_w * ng_s, max(1, ng_s));
+  ng_col(NG_ACCENT, 0.8);
+  fo_n2 = floor(fo_w * ng_s);
+  fo_i = 0;
+  loop(fo_n2,
+    // newest on the right: column i shows the tap n2 - i back
+    fo_k = (ng_tw - fo_n2 + fo_i + 2048 * 4) % 2048;
+    fo_a = max(0, min(1, (ng_to_db(ng_tb[fo_k * 2]) + 60) / 60));
+    fo_b = max(0, min(1, (ng_to_db(ng_tb[fo_k * 2 + 1]) + 60) / 60));
+    gfx_line(X(fo_x) + fo_i, Y(fo_y + fo_h / 2) - fo_a * fo_h / 2 * ng_s,
+             X(fo_x) + fo_i, Y(fo_y + fo_h / 2) + fo_b * fo_h / 2 * ng_s, 0);
+    fo_i += 1;
+  );
+
+  ng_row(6);
+  ng_select_ctl(1, "SOUND", "WIND|RAIN|FIRE|STREAM|WHOOSH|TYPEWRITER", 0) ? update();
+  ng_select_ctl(2, "PLAY", "CONTINUOUS|NOTES", 0) ? update();
+  sprintf(#fo_v3, "%d%%", slider3);
+  ng_knob_ctl(3, "INTENSITY", #fo_v3, 0, 100, 50, 1, 0) ? update();
+  sprintf(#fo_v4, "%d%%", slider4);
+  ng_knob_ctl(4, "VARIATION", #fo_v4, 0, 100, 50, 1, 0) ? update();
+  sprintf(#fo_v5, "%d ms", slider5);
+  ng_knob_ctl_log(5, "WHOOSH LENGTH", #fo_v5, 100, 4000, 900, 1) ? update();
+  sprintf(#fo_v6, "%d%%", slider6);
+  ng_knob_ctl(6, "DISTANCE", #fo_v6, 0, 100, 0, 1, 0) ? update();
+  ng_row(6);
+  sprintf(#fo_v7, "%d%%", slider7);
+  ng_knob_ctl(7, "WIDTH", #fo_v7, 0, 100, 70, 1, 0) ? update();
+  sprintf(#fo_v8, "%+d%%", slider8);
+  ng_knob_ctl(8, "TONE", #fo_v8, -100, 100, 0, 1, 1) ? update();
+  ng_select_ctl(9, "MOD WHEEL", "OFF|INTENSITY", 0) ? update();
+  sprintf(#fo_v10, "%d", slider10);
+  ng_knob_ctl(10, "SEED", #fo_v10, 1, 999, 1, 1, 0) ? update();
+  sprintf(#fo_v11, "%d%%", slider11);
+  ng_knob_ctl(11, "VELOCITY", #fo_v11, 0, 100, 50, 1, 0) ? update();
+  sprintf(#fo_v12, "%+.1f dB", slider12);
+  ng_knob_ctl(12, "VOLUME", #fo_v12, -24, 12, 0, 0.1, 1) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

@@ -1,0 +1,21 @@
+[
+  ["Jazz Swing Snare", {"Groove": "Jazz Swing", "Humanize (%)": 30, "Room (%)": 25}],
+  ["Bossa Brush", {"Groove": "Bossa", "Tone (%)": 60, "Room (%)": 15, "Circle": "1 Beat"}],
+  ["Waltz Brush", {"Groove": "Waltz", "Humanize (%)": 30}],
+  ["Shuffle Brush", {"Groove": "Shuffle", "Tap Level (%)": 85}],
+  ["Train Beat", {"Groove": "Train", "Swirl Level (%)": 45, "Tap Level (%)": 90, "Circle": "1 Beat"}],
+  ["Brush Pop", {"Groove": "Brush Pop", "Swing (%)": 20}],
+  ["Laiko Slow", {"Groove": "Laiko Slow", "Room (%)": 25, "Tone (%)": 45}],
+  ["Floor Tom Ballad", {"Drum": "Floor Tom", "Tune (st)": -2, "Swirl Level (%)": 60}],
+  ["Ride Brush Swing", {"Drum": "Ride", "Groove": "Jazz Swing", "Swirl Level (%)": 45}],
+  ["Hi-Hat Shuffle", {"Drum": "Hi-Hat", "Groove": "Shuffle", "Swirl Level (%)": 50}],
+  ["Frame Drum Pulse", {"Drum": "Frame Drum", "Groove": "Laiko Slow", "Swirl Level (%)": 35, "Room (%)": 30}],
+  ["Soft Swirl Bed", {"Tap Level (%)": 35, "Swirl Level (%)": 100, "Circle": "1 Bar"}],
+  ["Taps Up Front", {"Tap Level (%)": 100, "Swirl Level (%)": 35}],
+  ["Big Room Ballad", {"Room (%)": 60, "Decay (%)": 65}],
+  ["Dark and Close", {"Tone (%)": 20, "Room (%)": 5, "Width (%)": 20}],
+  ["Bright and Wide", {"Tone (%)": 80, "Width (%)": 90}],
+  ["Tight and Even", {"Humanize (%)": 0}],
+  ["Loose Hands", {"Humanize (%)": 70, "Seed": 7}],
+  ["MIDI Only", {"Groove": "Off"}]
+]
