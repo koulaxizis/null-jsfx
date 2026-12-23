@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"voice_keys","name":"Voice Keys","desc":"NULL Voice Keys GFX","category":"Instruments","tags":"instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac gui","sliders":[{"i":1,"name":"Sample File","def":0,"min":0,"max":0,"inc":1,"hidden":true,"path":"/null_jsfx_samples","defFile":"none"},{"i":2,"name":"Character","def":0,"min":0,"max":7,"inc":1,"enums":["Natural","Robot","Whisper","Chipmunk","Giant","Choir","Radio","Vocoder"],"hidden":true},{"i":3,"name":"Speed (%)","def":100,"min":25,"max":200,"inc":1,"hidden":true},{"i":4,"name":"Formant (st)","def":0,"min":-12,"max":12,"inc":0.1,"hidden":true},{"i":5,"name":"Start (%)","def":0,"min":0,"max":100,"inc":0.1,"hidden":true},{"i":6,"name":"Loop","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":7,"name":"Attack (ms)","def":5,"min":0,"max":2000,"inc":1,"hidden":true},{"i":8,"name":"Release (ms)","def":200,"min":10,"max":5000,"inc":1,"shape":"log","hidden":true},{"i":9,"name":"Transpose (st)","def":0,"min":-24,"max":24,"inc":1,"hidden":true},{"i":10,"name":"Velocity (%)","def":70,"min":0,"max":100,"inc":1,"hidden":true},{"i":11,"name":"Bend Range (st)","def":2,"min":0,"max":24,"inc":1,"hidden":true},{"i":12,"name":"Volume (dB)","def":0,"min":-24,"max":12,"inc":0.1,"hidden":true}],"inPins":[],"outPins":["Left","Right"],"gfx":{"w":560,"h":410},"usesRand":true,"usesFile":true,"usesMidi":true};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","VOICE KEYS","INSTRUMENTS","FILE %d: %.1f KHZ, %.2f S","BUILT-IN WORD: AH-EE-OH, %.2f S","WORD %.0f HZ, %d VOICE","WORD %.0f HZ, %d VOICES","FILE","FILE %d","BUILT-IN","CHARACTER","NATURAL|ROBOT|WHISPER|CHIPMUNK|GIANT|CHOIR|RADIO|VOCODER","%d%%","SPEED","%+.1f st","FORMANT","%.1f%%","START","LOOP","OFF|ON","%.2f s","%d ms","ATTACK","RELEASE","%+d st","TRANSPOSE","VELOCITY","%d st","BEND","%+.1f dB","VOLUME","Default","Sung Word","Talk Box","Robot Lead","Ghost Whisper","Chipmunk Hook","Giant Bass","Choir Pad","Choir Stab","Old Radio","Vocoder Keys","Vocoder Pad","Frozen Vowel","Fast Talk","Deep Voice","Small Voice","Wide Bend","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","VOICE KEYS","INSTRUMENTS","FILE %d: %.1f KHZ, %.2f S","BUILT-IN WORD: AH-EE-OH, %.2f S","WORD %.0f HZ, %d VOICE","WORD %.0f HZ, %d VOICES","FILE","FILE %d","BUILT-IN","CHARACTER","NATURAL|ROBOT|WHISPER|CHIPMUNK|GIANT|CHOIR|RADIO|VOCODER","%d%%","SPEED","%+.1f st","FORMANT","%.1f%%","START","LOOP","OFF|ON","%.2f s","%d ms","ATTACK","RELEASE","%+d st","TRANSPOSE","VELOCITY","%d st","BEND","%+.1f dB","VOLUME","The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder","How fast each note moves through the word (100 % is its own speed)","Moves the vowel colour up or down without changing the pitch","Where in the word each note starts","Off plays the word once per note; On starts it again from Start until the key is let go","How slowly a note fades in","How long a note rings after the key","Moves every note up or down in semitones","How much the key velocity changes the level","How far the pitch bend wheel moves the pitch","Output level","Default","Sung Word","Talk Box","Robot Lead","Ghost Whisper","Chipmunk Hook","Giant Bass","Choir Pad","Choir Stab","Old Radio","Vocoder Keys","Vocoder Pad","Frozen Vowel","Fast Talk","Deep Voice","Small Voice","Wide Bend","CUSTOM"];
 FX.live = ["__l11.x","att_inc","base_r","bend","bend_st","chr","fmr","g_rate","last_file","load_due","loop_on","og","p0","rel_c","robot","smp_id","t_end","t_inc","trans","up_sr","vocoder","vs","whisper"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","srate","null_sr","ext_tail_size","nv","ng","mq","vox","grn","voc","vbc","cmb","cho","ac","sbuf","smax","v_on","v_note","v_gain","v_env","v_st","v_cnt","v_tpos","v_ph","v_age","g_on","g_pos","g_t","g_len","g_gain","g_v","cho_w","cmb_w","rl4","rl3","rl2","rl1","rh4","rh3","rh2","rh1","cho_t","seed","bend_st","bend","load_due","vbk","__l4.w0","__l4.cs","__l4.sn","__l4.al","__l4.a0","bq_b0","bq_b1","bq_b2","bq_a1","bq_a2","rh_b0","rh_b1","rh_b2","rh_a1","rh_a2","rl_b0","rl_b1","rl_b2","rl_a1","rl_a2","env_k","cmb_d","cho_inc","gfx_ext_retina","ov","ovn","__l6.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","__l11.x","slider1","last_file","__l12.h","__l12.ch","__l12.rt","__l12.n","__l12.i","__l12.c","__l12.s","file_ok","nch","fsr","nfr","__l13.i","__l13.t","__l13.n","__l13.ph","__l13.f0","__l13.vb","__l13.s","__l13.k","__l13.f1","__l13.f2","__l13.f3","__l13.b1","__l13.b2","__l13.b3","__l13.r","__l13.c","__l13.y","__l13.a1","__l13.a2","__l13.a3","__l13.p1","__l13.p2","__l13.p3","__l13.q1","__l13.q2","__l13.q3","__l13.e","__l13.pk","__l13.at","__l13.rl","__l13.x","__l13.sr","__l13.tp","bi_sr","__l14.nb","__l14.b","__l14.best","__l14.e","__l14.i","__l14.s0","__l14.n","__l14.lo","__l14.hi","__l14.l","__l14.r","__l14.mx","__l14.s","w_per","smp_id","up_sr","slider2","chr","robot","whisper","vocoder","fmr","slider4","base_r","g_rate","slider3","t_inc","slider5","p0","slider6","loop_on","slider7","att_inc","slider8","rel_c","slider9","trans","slider10","vs","slider11","slider12","og","t_end","play_state","null_pl","null_plw","mq_n","m_ofs","m_1","m_2","m_3","mq_i","si","m_s","m_n","m_v","__l16.i","__l16.vb","__l16.bv","__l16.ba","__l16.bo","__l17.i","__l17.vb","__l18.i","__l18.vb","out","i","vb","__l19.x","tp","vc","sw","__l20.i","__l20.f","__l20.a","__l20.b","md","vo","k","cb","vk","y","x","__l21.r1","__l21.r2","__l21.g","__l21.gb","__l21.s","__l21.span","__l21.len","__l21.x","r","g","gb","w","a","orr","ol","d1","d2","d3","t1","t2","t3","spl0","spl1","__l23.h","__l23.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l27.px","__l27.py","__l27.sz","__l27.k","__l27.n","__l27.th","__l27.i","__l31.w","__l31.h","gfx_texth","__l32.n","__l32.i","__l32.w","__l32.cw","__l32.chh","__l32.tr","gfx_x","gfx_y","__l33.r","__l34.hover","mouse_x","mouse_y","__l35.cx","__l36.y0","__l36.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","vk_ov_id","__l39.j","__l39.a","__l39.b","__l39.i","__l39.m","vk_ov_pk","vk_n","vk_i","vk_x0","vk_w","vk_y0","vk_ht","vk_mid","vk_k","vk_j","vk_xx","vk_hh","vk_v","ng_cellx","__l41.cx","__l41.ry","__l41.pw","__l41.hover","__l41.v","__l42.changed","__l44.i","__l45.cx","__l45.ry","__l45.n","__l45.i","__l45.p","__l45.q","__l45.cur","__l45.pw","__l45.hover","__l45.nv","__l45.tw","__l45.th","ng_drag","__l47.cx","__l47.ry","__l47.v","__l47.hover","__l47.nv","ng_drag_val","__l48.kx","__l48.ky","__l48.kr","__l48.tr","__l48.amax","__l48.ang","__l48.a0","__l48.hover","__l48.i","__l48.n","__l48.px1","__l48.py1","__l48.px2","__l48.py2","__l48.k","__l48.dx","__l48.dy","__l49.k","__l49.n","__l50.sens","__l50.nv","__l50.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l52.cx","__l52.ry","__l52.lr","__l52.t","__l52.tcur","__l52.nt","__l52.hover","__l54.i","__l56.w","__l56.h","__l57.s","__l59.ch","__l60.i","__l60.m","__l61.i","__l62.i","__l64.i","__l64.j","__l64.v","__l66.k","__l66.j","__l66.lo","__l66.hi","__l66.st","__l66.lg","__l66.t","__l66.v","__l68.m","__l70.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l71.x","__l71.y","__l71.hover","__l72.s","samplesblock","num_ch","tempo","play_position","beat_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -1087,7 +1087,7 @@ t282 = f72_ng_pre_menu_end();
 } else {
 t282 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f71_ng_preset_name(V[14]) : 10056));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f71_ng_preset_name(V[14]) : 10067));
 }
 function f54_ng_hint(p0_str) {
 var t239;
@@ -1108,6 +1108,17 @@ return G.drawstr(p0_str);
 }
 function f56_ng_hint_text(p0_i) {
 (V[399] = 10001);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[399] = 10039) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[399] = 10040) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[399] = 10041) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[399] = 10042) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[399] = 10043) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[399] = 10044) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[399] = 10045) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[399] = 10046) : 0);
+(R.t((R.eq(p0_i, 10) ? 1 : 0)) ? (V[399] = 10047) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[399] = 10048) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[399] = 10049) : 0);
 return V[399];
 }
 function f57_ng_preset_load(p0_p) {
@@ -1601,23 +1612,23 @@ return (R.t((R.t((R.t(V[423]) && R.t(V[279]) ? 1 : 0)) && R.t(V[278]) ? 1 : 0)) 
 }
 function f71_ng_preset_name(p0_p) {
 (V[424] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[424] = 10039) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[424] = 10040) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[424] = 10041) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[424] = 10042) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[424] = 10043) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[424] = 10044) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[424] = 10045) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[424] = 10046) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[424] = 10047) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[424] = 10048) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[424] = 10049) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[424] = 10050) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[424] = 10051) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[424] = 10052) : 0);
-(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[424] = 10053) : 0);
-(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[424] = 10054) : 0);
-(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[424] = 10055) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[424] = 10050) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[424] = 10051) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[424] = 10052) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[424] = 10053) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[424] = 10054) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[424] = 10055) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[424] = 10056) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[424] = 10057) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[424] = 10058) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[424] = 10059) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[424] = 10060) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[424] = 10061) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[424] = 10062) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[424] = 10063) : 0);
+(R.t((R.eq(p0_p, 14) ? 1 : 0)) ? (V[424] = 10064) : 0);
+(R.t((R.eq(p0_p, 15) ? 1 : 0)) ? (V[424] = 10065) : 0);
+(R.t((R.eq(p0_p, 16) ? 1 : 0)) ? (V[424] = 10066) : 0);
 return V[424];
 }
 function f72_ng_pre_menu_end() {

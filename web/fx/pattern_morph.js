@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"pattern_morph","name":"Pattern Morph","desc":"NULL Pattern Morph GFX","category":"MIDI","tags":"midi pattern morph sequencer step capture variation blend seed drum groove beat tempo sync gui","sliders":[{"i":1,"name":"Morph (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":2,"name":"Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true},{"i":3,"name":"Capture","def":0,"min":0,"max":3,"inc":1,"enums":["Off","A","B","Built-in"],"hidden":true},{"i":4,"name":"Length (steps)","def":16,"min":1,"max":32,"inc":1,"hidden":true},{"i":5,"name":"Rate","def":2,"min":0,"max":5,"inc":1,"enums":["1/4","1/8","1/16","1/32","1/8T","1/16T"],"hidden":true},{"i":6,"name":"Gate (%)","def":50,"min":5,"max":95,"inc":1,"hidden":true},{"i":7,"name":"Thru","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":8,"name":"Run","def":0,"min":0,"max":1,"inc":1,"enums":["Transport","Always"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":390},"usesRand":true,"usesFile":false,"usesMidi":true,"serialize":true};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","PATTERN MORPH","MIDI","A %d NOTES, B %d NOTES, %d%% B","CAPTURE %s: WAITING FOR STEP 1","CAPTURE %s: STEP %d OF %d","STEP %d OF %d","WAITING FOR THE TEMPO","STOPPED","%d%%","MORPH","%d","SEED","CAPTURE","OFF|A|B|BUILT-IN","LENGTH","RATE","1/4|1/8|1/16|1/32|1/8T|1/16T","GATE","THRU","OFF|ON","RUN","TRANSPORT|ALWAYS","Default","Halfway","A Hint of B","Mostly B","All B","Other Order","Short Loop","Long Bar","Eighths","Triplet Feel","Staccato","Layer Over Input","Free Running","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","PATTERN MORPH","MIDI","A %d NOTES, B %d NOTES, %d%% B","CAPTURE %s: WAITING FOR STEP 1","CAPTURE %s: STEP %d OF %d","STEP %d OF %d","WAITING FOR THE TEMPO","STOPPED","%d%%","MORPH","%d","SEED","CAPTURE","OFF|A|B|BUILT-IN","LENGTH","RATE","1/4|1/8|1/16|1/32|1/8T|1/16T","GATE","THRU","OFF|ON","RUN","TRANSPORT|ALWAYS","How much of pattern B plays: at 0 % every step plays A, at 100 % every step plays B","Deals out the order in which the steps change from A to B","A or B records the next Length steps of incoming notes into that pattern, then goes back to Off","Length of the patterns in steps","Length of one step at the host's tempo","How long each note lasts, as a share of a step","Off holds back the incoming notes (they only fill a capture); On lets them through as well","Transport plays while the host plays, locked to its beat; Always also runs while it is stopped","Default","Halfway","A Hint of B","Mostly B","All B","Other Order","Short Loop","Long Bar","Eighths","Triplet Feel","Staccato","Layer Over Input","Free Running","CUSTOM"];
 FX.live = ["cap_last","cap_q0","cap_st","cq","cur_step","run","slider3"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","gfx_ext_retina","q","qmax","pa","pb","pc","rk","snd","pass","qi","qn","last_s","fb","off_left","n_snd","cur_step","cur_b","was_run","cap_st","cap_last","seed_r","pm_ready","__l1.i","__l2.a","__l5.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","morph","slider2","__l11.x","__l11.i","slider4","steps","slider5","sb","slider6","gate","slider7","thru","slider8","always","slider3","cap_tg","tsm_t","ts_denom","tsm_d","play_state","tsm_on","tsm_run","tsm_pd","beat_position","tsm_pb","play_position","tsm_pp","tsm_a","tsm_c","tsm_pt","tsm_x","tsm_bc","tsm_pq","tsm_qc","tsm_i","tsm_n","tsm_j","qn_pos","tso_t","ts_num","tsm_m","tsm_pm","tso_l","tsm_po","tso_q","tso_i","tso_n","tso_j","qn_org","tempo","ofs","m1","m2","m3","samplesblock","playing","run","srate","b_inc","b_0","len","si","__l12.i","bb","u","cq","cap_q0","m_k","__l13.a","__l13.j","__l13.x","__l13.dup","s","__l14.i","__l14.p","__l14.a","__l14.j","__l14.x","__l14.n","__l14.c","spl0","spl1","__l15.h","__l15.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l19.px","__l19.py","__l19.sz","__l19.k","__l19.n","__l19.th","__l19.i","__l23.w","__l23.h","gfx_texth","__l24.n","__l24.i","__l24.w","__l24.cw","__l24.chh","__l24.tr","gfx_x","gfx_y","__l25.r","__l26.hover","mouse_x","mouse_y","__l27.cx","__l28.y0","__l28.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","pm_nb","pm_na","pm_i","pm_x0","pm_w","pm_cw","pm_r","pm_y","pm_p","pm_c","pm_on","pm_xx","pm_ww","pm_hh","ng_cellx","__l32.cx","__l32.ry","__l32.v","__l32.hover","__l32.nv","ng_drag","ng_drag_val","__l34.kx","__l34.ky","__l34.kr","__l34.tr","__l34.amax","__l34.ang","__l34.a0","__l34.hover","__l34.i","__l34.n","__l34.px1","__l34.py1","__l34.px2","__l34.py2","__l34.k","__l34.dx","__l34.dy","__l35.k","__l35.n","__l36.sens","__l36.nv","__l36.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l37.changed","__l39.i","__l40.cx","__l40.ry","__l40.n","__l40.i","__l40.p","__l40.q","__l40.cur","__l40.pw","__l40.hover","__l40.nv","__l40.tw","__l40.th","__l42.i","__l44.w","__l44.h","__l45.s","__l47.ch","__l48.i","__l48.m","__l49.i","__l50.i","__l52.i","__l52.j","__l52.v","__l54.k","__l54.j","__l54.lo","__l54.hi","__l54.st","__l54.lg","__l54.t","__l54.v","__l56.m","__l58.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l59.x","__l59.y","__l59.hover","__l60.s","ser_ver","num_ch","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -663,7 +663,7 @@ t179 = f60_ng_pre_menu_end();
 } else {
 t179 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f59_ng_preset_name(V[14]) : 10044));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f59_ng_preset_name(V[14]) : 10052));
 }
 function f42_ng_hint(p0_str) {
 var t140;
@@ -684,6 +684,14 @@ return G.drawstr(p0_str);
 }
 function f44_ng_hint_text(p0_i) {
 (V[263] = 10001);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[263] = 10031) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[263] = 10032) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[263] = 10033) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[263] = 10034) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[263] = 10035) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[263] = 10036) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[263] = 10037) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[263] = 10038) : 0);
 return V[263];
 }
 function f45_ng_preset_load(p0_p) {
@@ -1074,19 +1082,19 @@ return (R.t((R.t((R.t(V[287]) && R.t(V[160]) ? 1 : 0)) && R.t(V[159]) ? 1 : 0)) 
 }
 function f59_ng_preset_name(p0_p) {
 (V[288] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[288] = 10031) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[288] = 10032) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[288] = 10033) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[288] = 10034) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[288] = 10035) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[288] = 10036) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[288] = 10037) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[288] = 10038) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[288] = 10039) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[288] = 10040) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[288] = 10041) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[288] = 10042) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[288] = 10043) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[288] = 10039) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[288] = 10040) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[288] = 10041) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[288] = 10042) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[288] = 10043) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[288] = 10044) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[288] = 10045) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[288] = 10046) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[288] = 10047) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[288] = 10048) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[288] = 10049) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[288] = 10050) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[288] = 10051) : 0);
 return V[288];
 }
 function f60_ng_pre_menu_end() {

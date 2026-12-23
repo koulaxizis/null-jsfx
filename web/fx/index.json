@@ -1791,7 +1791,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 61947
+   "bytes": 63124
   },
   {
    "id": "shimmer_reverb",
@@ -2507,7 +2507,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 102544
+   "bytes": 103708
   },
   {
    "id": "wind",
@@ -2677,7 +2677,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 71931
+   "bytes": 72929
   },
   {
    "id": "pitch_to_midi",

@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"scratch","name":"Scratch","desc":"NULL Scratch GFX","category":"Advanced","tags":"scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance gui","sliders":[{"i":1,"name":"Hold","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":2,"name":"Position (%)","def":100,"min":0,"max":100,"inc":0.1,"hidden":true},{"i":3,"name":"Length (s)","def":1,"min":0.25,"max":4,"inc":0.01,"hidden":true},{"i":4,"name":"Inertia (ms)","def":40,"min":1,"max":500,"inc":1,"shape":"log","hidden":true},{"i":5,"name":"Action","def":0,"min":0,"max":2,"inc":1,"enums":["Idle","Backspin","Brake"],"hidden":true},{"i":6,"name":"Spin Speed (x)","def":3,"min":1,"max":8,"inc":0.1,"hidden":true},{"i":7,"name":"Spin Time (ms)","def":600,"min":50,"max":4000,"inc":10,"hidden":true},{"i":8,"name":"Return (ms)","def":300,"min":10,"max":4000,"inc":10,"hidden":true},{"i":9,"name":"MIDI","def":0,"min":0,"max":3,"inc":1,"enums":["Off","CC 1","CC 11","CC 74"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":380},"usesRand":true,"usesFile":false,"usesMidi":true};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","SCRATCH","ADVANCED","HAND ON THE RECORD","BRAKE","BACKSPIN","MOTOR","LIVE","%+.2fx","SPEED","%.2f s","HOLD","%.2f s behind live","16 s","OFF|ON","%.1f %%","POSITION","LENGTH","%d ms","INERTIA","ACTION","IDLE|BACKSPIN|BRAKE","%.1fx","SPIN SPEED","SPIN TIME","RETURN","MIDI","OFF|CC 1|CC 11|CC 74","Default","Baby Scratch","Heavy Platter","Light Touch","Long Record","Quick Backspin","Long Backspin","Rewind","Turntable Brake","Power Off Brake","Slow Motor","Mod Wheel Scratch","CC 74 Scratch","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","SCRATCH","ADVANCED","HAND ON THE RECORD","BRAKE","BACKSPIN","MOTOR","LIVE","%+.2fx","SPEED","%.2f s","HOLD","%.2f s behind live","16 s","OFF|ON","%.1f %%","POSITION","LENGTH","%d ms","INERTIA","ACTION","IDLE|BACKSPIN|BRAKE","%.1fx","SPIN SPEED","SPIN TIME","RETURN","MIDI","OFF|CC 1|CC 11|CC 74","Puts a hand on the record: playback follows Position instead of running live","Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that","How much of the recent past the Position range covers","How heavy the platter is: how slowly the record follows the hand","Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops","How fast the record spins backwards at the start of a Backspin","How long the backspin or the brake takes","How long the motor takes to bring the record back to normal speed","With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record","Default","Baby Scratch","Heavy Platter","Light Touch","Long Record","Quick Backspin","Long Backspin","Rewind","Turntable Brake","Power Off Brake","Slow Motor","Mod Wheel Scratch","CC 74 Scratch","CUSTOM"];
 FX.live = ["act","anc","nh","p","ph","pos","slider5","st","v","wabs","wet"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","evq","srate","null_sr","sz","bl","br","wabs","p","v","st","ph","tm","tn","v0","vt","anc","wet","fd","hand","nh","act","slider2","pos","pos_s","gfx_ext_retina","__l3.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider3","len","slider4","w","slider7","spt","slider8","ret","slider9","ccn","slider5","slider6","mq_n","m_ofs","m_1","m_2","m_3","mq_i","si","m_st","m_n","m_v","slider1","h_now","sw","spl0","spl1","tg","a_s","__l11.i0","__l11.fr","__l11.a","__l11.b","sc_l","sc_r","lvl","__l12.h","__l12.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l16.px","__l16.py","__l16.sz","__l16.k","__l16.n","__l16.th","__l16.i","__l20.w","__l20.h","gfx_texth","__l21.n","__l21.i","__l21.w","__l21.cw","__l21.chh","__l21.tr","gfx_x","gfx_y","__l22.r","__l23.hover","mouse_x","mouse_y","__l24.cx","__l25.y0","__l25.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","sg_r","sg_cx","sg_cy","sg_pcx","sg_pcy","sg_pr","sg_at","sg_an","sg_x","__l28.w","__l28.h","sg_sp","ng_px","ng_py","ng_pw","ng_ph","sg_t0","sg_tx","sg_px","sg_b","ng_cellx","__l31.cx","__l31.ry","__l31.n","__l31.i","__l31.p","__l31.q","__l31.cur","__l31.pw","__l31.hover","__l31.nv","__l31.tw","__l31.th","ng_drag","__l33.changed","__l35.i","__l36.cx","__l36.ry","__l36.v","__l36.hover","__l36.nv","ng_drag_val","__l37.kx","__l37.ky","__l37.kr","__l37.tr","__l37.amax","__l37.ang","__l37.a0","__l37.hover","__l37.i","__l37.n","__l37.px1","__l37.py1","__l37.px2","__l37.py2","__l37.k","__l37.dx","__l37.dy","__l38.k","__l38.n","__l39.sens","__l39.nv","__l39.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l40.cx","__l40.ry","__l40.lr","__l40.t","__l40.tcur","__l40.nt","__l40.hover","__l42.i","__l44.s","__l46.ch","__l47.i","__l47.m","__l48.i","__l49.i","__l51.i","__l51.j","__l51.v","__l53.k","__l53.j","__l53.lo","__l53.hi","__l53.st","__l53.lg","__l53.t","__l53.v","__l55.m","__l57.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l58.x","__l58.y","__l58.hover","__l59.s","samplesblock","num_ch","tempo","play_state","play_position","beat_position","ts_num","ts_denom","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_noinit","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -638,7 +638,7 @@ t110 = f59_ng_pre_menu_end();
 } else {
 t110 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f58_ng_preset_name(V[14]) : 10049));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f58_ng_preset_name(V[14]) : 10058));
 }
 function f42_ng_hint(p0_str) {
 var t71;
@@ -653,6 +653,15 @@ return t71;
 }
 function f43_ng_hint_text(p0_i) {
 (V[227] = 10001);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[227] = 10036) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[227] = 10037) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[227] = 10038) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[227] = 10039) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[227] = 10040) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[227] = 10041) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[227] = 10042) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[227] = 10043) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[227] = 10044) : 0);
 return V[227];
 }
 function f44_ng_preset_load(p0_p) {
@@ -1056,19 +1065,19 @@ return (R.t((R.t((R.t(V[251]) && R.t(V[113]) ? 1 : 0)) && R.t(V[112]) ? 1 : 0)) 
 }
 function f58_ng_preset_name(p0_p) {
 (V[252] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[252] = 10036) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[252] = 10037) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[252] = 10038) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[252] = 10039) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[252] = 10040) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[252] = 10041) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[252] = 10042) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[252] = 10043) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[252] = 10044) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[252] = 10045) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[252] = 10046) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[252] = 10047) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[252] = 10048) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[252] = 10045) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[252] = 10046) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[252] = 10047) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[252] = 10048) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[252] = 10049) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[252] = 10050) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[252] = 10051) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[252] = 10052) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[252] = 10053) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[252] = 10054) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[252] = 10055) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[252] = 10056) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[252] = 10057) : 0);
 return V[252];
 }
 function f59_ng_pre_menu_end() {
