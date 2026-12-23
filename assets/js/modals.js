@@ -2543,6 +2543,7 @@ const guides = {
     properties: 'Signal chain: Input → Dry Level + Loop (60 s stereo buffer, recorded at the sample, overdub with Feedback, read forward or reversed at half, normal or double speed with linear interpolation, faded over Fade at both ends) → Output. Mode acts when it changes, from the slider or from MIDI notes under MIDI Control, so the slider never moves by itself. Bar lengths come from the host\'s tempo and time signature when Record starts. At a transport start the loop starts again from its beginning; it is not saved with the project, so render or print a loop you want to keep. Every MIDI message passes through. Zero latency.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/looper.png',
+    video: 'assets/video/looper.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/looper/'
