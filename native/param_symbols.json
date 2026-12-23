@@ -681,6 +681,38 @@
     {"symbol": "mic_blend", "name": "Mic Blend", "min": 0, "max": 100, "def": 0, "int": true}
    ]
   },
+  "changes": {
+   "clap": "tech.nulljsfx.changes", "name": "Changes",
+   "states": [],
+   "params": [
+    {"symbol": "key", "name": "Key", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]},
+    {"symbol": "mood", "name": "Mood", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Major", "Minor"]},
+    {"symbol": "progression", "name": "Progression", "min": 0, "max": 9, "def": 0, "int": true, "enums": ["Generate", "Pop", "Neo-Soul", "ii-V-I", "Turnaround", "Minor", "Andalusian", "Epic", "Hijaz", "Usak"]},
+    {"symbol": "seed", "name": "Seed", "min": 1, "max": 999, "def": 1, "int": true},
+    {"symbol": "length", "name": "Length", "min": 2, "max": 8, "def": 4, "int": true},
+    {"symbol": "complexity", "name": "Complexity", "min": 1, "max": 5, "def": 2, "int": true},
+    {"symbol": "modal", "name": "Modal", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Functional", "Open", "Planing"]},
+    {"symbol": "extensions", "name": "Extensions", "min": 0, "max": 3, "def": 2, "int": true, "enums": ["Triad", "7th", "9th", "Rich"]},
+    {"symbol": "voicing", "name": "Voicing", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Close", "Drop 2", "Shell", "Rootless", "Spread"]},
+    {"symbol": "chord_octave", "name": "Chord Octave", "min": 1, "max": 5, "def": 3, "int": true},
+    {"symbol": "strum", "name": "Strum", "min": 0, "max": 200, "def": 0, "int": true},
+    {"symbol": "direction", "name": "Strum Direction", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Up", "Down"]},
+    {"symbol": "bass", "name": "Bass", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["Off", "Root", "Low"]},
+    {"symbol": "inside", "name": "Inside", "min": 0, "max": 11, "def": 2, "int": true, "enums": ["Chord Tones", "Guide Tones", "Penta", "Blues", "Mode", "Upper Triad", "Bebop", "Next Chord", "Tension", "Diminished", "Whole Tone", "Dromos"]},
+    {"symbol": "colour", "name": "Colour", "min": 0, "max": 11, "def": 4, "int": true, "enums": ["Chord Tones", "Guide Tones", "Penta", "Blues", "Mode", "Upper Triad", "Bebop", "Next Chord", "Tension", "Diminished", "Whole Tone", "Dromos"]},
+    {"symbol": "outside", "name": "Outside", "min": 0, "max": 11, "def": 8, "int": true, "enums": ["Chord Tones", "Guide Tones", "Penta", "Blues", "Mode", "Upper Triad", "Bebop", "Next Chord", "Tension", "Diminished", "Whole Tone", "Dromos"]},
+    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 10, "def": 0, "int": true, "enums": ["Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent", "Houzam", "Segiah"]},
+    {"symbol": "lead_octave", "name": "Lead Octave", "min": 2, "max": 6, "def": 4, "int": true},
+    {"symbol": "landing", "name": "Landing", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "follow", "name": "Follow", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "bright", "name": "Bright", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Off", "Key Position", "Mod Wheel"]},
+    {"symbol": "chord_keys", "name": "Chord Keys", "min": 0, "max": 6, "def": 2, "int": true},
+    {"symbol": "lead_keys", "name": "Lead Keys", "min": 0, "max": 7, "def": 4, "int": true},
+    {"symbol": "chord_channel", "name": "Chord Channel", "min": 1, "max": 16, "def": 1, "int": true},
+    {"symbol": "bass_channel", "name": "Bass Channel", "min": 1, "max": 16, "def": 2, "int": true},
+    {"symbol": "lead_channel", "name": "Lead Channel", "min": 1, "max": 16, "def": 3, "int": true}
+   ]
+  },
   "channel_utility": {
    "clap": "tech.nulljsfx.channel_utility", "name": "Channel Utility",
    "states": [],

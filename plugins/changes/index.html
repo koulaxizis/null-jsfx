@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Changes: free MIDI tool for REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Changes: Chord Progressions and Leads That Always Fit (MIDI). Free MIDI tool for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/changes/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Changes: Chord Progressions and Leads That Always Fit (MIDI)">
+    <meta property="og:description" content="Changes: Chord Progressions and Leads That Always Fit (MIDI). Free MIDI tool for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/changes/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Changes: Chord Progressions and Leads That Always Fit (MIDI)">
+    <meta name="twitter:description" content="Changes: Chord Progressions and Leads That Always Fit (MIDI). Free MIDI tool for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Changes", "description": "Chord Progressions and Leads That Always Fit (MIDI)", "url": "https://nulljsfx.tech/plugins/changes/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio MIDI tool", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.6", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "MIDI", "item": "https://nulljsfx.tech/#midi"}, {"@type": "ListItem", "position": 3, "name": "Changes", "item": "https://nulljsfx.tech/plugins/changes/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/#midi">MIDI</a> <span>/</span> <span>Changes</span>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">MIDI</span>
+                <h1>CHANGES <span class="beta-badge">BETA</span></h1>
+                <p>Chord Progressions and Leads That Always Fit (MIDI)</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/changes.png" alt="Changes interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.6: 193 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Key</span><span class="slider-desc">C / C# / D / D# / E / F / F# / G / G# / A / A# / B — The key of the progression and of every lead zone.</span></li><li><span class="slider-name">Mood</span><span class="slider-desc">Major / Minor — Major or minor harmony for the generated progression (the fixed progressions carry their own).</span></li><li><span class="slider-name">Progression</span><span class="slider-desc">Generate / Pop / Neo-Soul / ii-V-I / Turnaround / Minor / Andalusian / Epic / Hijaz / Usak — Generate makes a progression from Seed, Length, Complexity and Modal; the others are fixed progressions: Pop I-V-vi-IV, Neo-Soul IV-iii-ii-I, ii-V-I, the I-vi-ii-V turnaround, Minor i-iv-V-i, Andalusian, Epic, Hijaz and Usak.</span></li><li><span class="slider-name">Seed</span><span class="slider-desc">1 to 999 — Picks a different generated progression; the same seed always gives the same chords.</span></li><li><span class="slider-name">Length</span><span class="slider-desc">2 to 8 — How many chords the generated progression has (2 to 8).</span></li><li><span class="slider-name">Complexity</span><span class="slider-desc">1 to 5 — How far the generated progression strays: 1 plain diatonic, 2 adds ii-V approaches, 3 secondary dominants, 4 borrowed chords, 5 tritone substitutions.</span></li><li><span class="slider-name">Modal</span><span class="slider-desc">Functional / Open / Planing — Functional ends the progression on a chord that leads home; Open lets it end anywhere; Planing keeps the first chord&#x27;s quality on every root.</span></li><li><span class="slider-name">Extensions</span><span class="slider-desc">Triad / 7th / 9th / Rich — How rich every chord is: a triad, a 7th, a 9th, or a rich voicing with 11ths and 13ths.</span></li><li><span class="slider-name">Voicing</span><span class="slider-desc">Close / Drop 2 / Shell / Rootless / Spread — How the chord notes are spread: Close, Drop 2, Shell (root, 3rd and 7th), Rootless (for playing with a bass player) or Spread over two octaves.</span></li><li><span class="slider-name">Chord Octave</span><span class="slider-desc">1 to 5 — The octave the chords sound in (C1 to C5).</span></li><li><span class="slider-name">Strum</span><span class="slider-desc">0 to 200 ms — Plays the notes of each chord one after another, this far apart (0 to 200 ms).</span></li><li><span class="slider-name">Strum Direction</span><span class="slider-desc">Up / Down — The order of the strum: upward or downward.</span></li><li><span class="slider-name">Bass</span><span class="slider-desc">Off / Root / Low — Adds the chord&#x27;s root in the bass on the Bass Channel: Off, Root (an octave below the chord) or Low (two octaves below).</span></li><li><span class="slider-name">Inside</span><span class="slider-desc">Chord Tones / Guide Tones / Penta / Blues / Mode / Upper Triad / Bebop / Next Chord / Tension / Diminished / Whole Tone / Dromos — The rule of the first lead zone, the one nearest the chord: its 12 keys play the notes this rule allows over the current chord.</span></li><li><span class="slider-name">Colour</span><span class="slider-desc">Chord Tones / Guide Tones / Penta / Blues / Mode / Upper Triad / Bebop / Next Chord / Tension / Diminished / Whole Tone / Dromos — The rule of the second lead zone, a step further out.</span></li><li><span class="slider-name">Outside</span><span class="slider-desc">Chord Tones / Guide Tones / Penta / Blues / Mode / Upper Triad / Bebop / Next Chord / Tension / Diminished / Whole Tone / Dromos — The rule of the third lead zone, the most outside colour: tensions, diminished or whole-tone lines.</span></li><li><span class="slider-name">Dromos</span><span class="slider-desc">Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah — The Greek dromos the Dromos rule plays (tempered to the nearest semitone), from the progression&#x27;s key.</span></li><li><span class="slider-name">Lead Octave</span><span class="slider-desc">2 to 6 — The octave the lead zones start in.</span></li><li><span class="slider-name">Landing</span><span class="slider-desc">Off / On — On: the first lead note after a chord change moves to the nearest chord tone, so a line lands on the new harmony.</span></li><li><span class="slider-name">Follow</span><span class="slider-desc">Off / On — On: lead keys held across a chord change move to the new chord&#x27;s notes on their own.</span></li><li><span class="slider-name">Bright</span><span class="slider-desc">Off / Key Position / Mod Wheel — Sends CC 74 on the Lead Channel with every lead note: Key Position makes higher keys of a zone brighter, Mod Wheel passes the mod wheel on as CC 74.</span></li><li><span class="slider-name">Chord Keys</span><span class="slider-desc">0 to 6 — The octave whose white keys play the progression&#x27;s steps (C to B, the next C plays step 8); C#, D# and F# of it play bass pads.</span></li><li><span class="slider-name">Lead Keys</span><span class="slider-desc">0 to 7 — The first of the three octaves of lead zones.</span></li><li><span class="slider-name">Chord Channel</span><span class="slider-desc">1 to 16 — The MIDI channel the chords are sent on.</span></li><li><span class="slider-name">Bass Channel</span><span class="slider-desc">1 to 16 — The MIDI channel the bass notes are sent on.</span></li><li><span class="slider-name">Lead Channel</span><span class="slider-desc">1 to 16 — The MIDI channel the lead notes are sent on.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Play a whole chord progression from one octave of keys and solo over it with three octaves that never play a wrong note</li><li>Generate fresh progressions from a seed, from plain diatonic to secondary dominants, borrowed chords and tritone subs</li><li>Send chords, bass and lead on their own channels to three instruments</li><li>Practise improvising: guide tones, pentatonic, blues, bebop and modal lines over every chord</li><li>Laiko and rebetiko lines over the chords with the Greek dromoi</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before one or more instruments). The progression is computed when a control changes; a key of the chord octave plays its step, and the lead zones then follow the step that sounds. Every note-on sent is remembered with the key that made it, so the key&#x27;s release always ends exactly those notes, whatever changed meanwhile; strum notes still waiting are dropped; all notes off (CC 120/123) releases every key of its channel. Keys outside the chord octave and the lead zones pass through on their own channel; other MIDI passes unchanged. Sample-accurate and the same in the JSFX, the GFX version, the VST3/CLAP and the web runtime.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Pop Sketch · Neo-Soul Keys · Jazz ii-V-I · Bebop Turnaround · Blues Jam · Generated Major · Generated Minor Eight · Borrowed Colours · Tritone Subs · Open Modal · Planing Pads · Andalusian Strum · Epic Minor · Laiko Hijaz · Rebetiko Usak · Bright Leads</p>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/arpeggiator/"><b>Arpeggiator</b><small>Tempo-Synced Arpeggiator with Velocity Lane (MIDI)</small></a><a class="related-card" href="/plugins/chords/"><b>Chords</b><small>One-Key Chords &amp; Progressions (MIDI)</small></a><a class="related-card" href="/plugins/humanize/"><b>Humanize</b><small>Random Timing, Velocity &amp; Groove for MIDI</small></a><a class="related-card" href="/plugins/midi-lfo/"><b>MIDI LFO</b><small>LFO to CC, Pitch Bend, Pressure</small></a><a class="related-card" href="/plugins/pitch-to-midi/"><b>Pitch to MIDI</b><small>Audio to MIDI for Monophonic Lines</small></a><a class="related-card" href="/plugins/riff/"><b>Riff</b><small>Seeded Riff &amp; Melody Generator (MIDI)</small></a></div>
+            <p class="page-more"><a href="/#midi">All 193 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+</body>
+</html>

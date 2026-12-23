@@ -76,7 +76,11 @@ and `chain.setState(uid, state)` does it in the worklet; `await chain.getState(u
 what an effect in the worklet saves now (4.2: the noise profile Noise Reduction learnt while it
 played, or read from its Noise File), for the page to store with its project. A GFX view that edits state (the drum pattern) hands changes over with
 `view.takeState()`; values the page sends to the audio (`pokes`) and short flags the audio
-sends back (`flash`) are listed per effect in `tools/build.js`.
+sends back (`flash`) are listed per effect in `tools/build.js`, and so is memory the audio
+keeps up to date for the view (`view`, copied at every peek): Changes (after 4.6) hands over
+`VIEW` (its progression and the 36 lead notes of the current chord, layout in `cg_view` of
+`changes.jsfx`) and `CNT` (the notes sounding per channel), which a pads page reads from the
+`live` message as `m.view` (`[{ base, data }]`).
 
 Files of `filename:N,path` lines (Drum Kit's kits, 4.3) are handed over by the page:
 `FX.filenames` lists them (`{ N: "null_jsfx_kits/swirly.flac", ... }`),

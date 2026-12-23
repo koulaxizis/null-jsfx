@@ -1064,12 +1064,15 @@ function emit(c, effect, bodies, io) {
   if (Object.keys(hdr.filenames).length) meta.filenames = hdr.filenames;
   // state @gfx and the audio share in REAPER, which a host running them apart passes over
   // (opts.share, from tools/build.js): pokes = variables @gfx sets and the audio takes and
-  // clears; flash = memory the audio writes and @gfx reads and fades ([variable, length])
+  // clears; flash = memory the audio writes and @gfx reads and fades ([variable, length]);
+  // view = memory the audio writes and @gfx (or a pads page) reads as it is ([variable, length])
   if (io.share && hdr.gfx) {
     (io.share.pokes || []).forEach(function (v) { if (!hasVar(c, v)) throw new Error(id + ": no variable " + v); });
     (io.share.flash || []).forEach(function (f) { if (!hasVar(c, f[0])) throw new Error(id + ": no variable " + f[0]); });
+    (io.share.view || []).forEach(function (f) { if (!hasVar(c, f[0])) throw new Error(id + ": no variable " + f[0]); });
     if (io.share.pokes && io.share.pokes.length) meta.pokes = io.share.pokes.slice();
     if (io.share.flash && io.share.flash.length) meta.flash = io.share.flash.map(function (f) { return [f[0], f[1]]; });
+    if (io.share.view && io.share.view.length) meta.view = io.share.view.map(function (f) { return [f[0], f[1]]; });
   }
   var live = hdr.gfx ? liveVars(c, bodies) : [];
   var L = [];
