@@ -2509,7 +2509,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 30,
-   "bytes": 136840
+   "bytes": 136834
   },
   {
    "id": "beat_gen",
