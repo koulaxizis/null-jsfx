@@ -19,12 +19,15 @@ public class W { delegate bool E(IntPtr h, IntPtr l); [DllImport("user32.dll")] 
 [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p); [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n); [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
 public static List<string> L(uint pid) { var r = new List<string>(); EnumWindows((h,l)=>{ uint q; GetWindowThreadProcessId(h, out q); if (q==pid && IsWindowVisible(h)) { var s=new StringBuilder(300); GetWindowText(h,s,300); r.Add("WIN "+s); if (!s.ToString().Contains("REAPER v")) { EnumChildWindows(h,(c,m)=>{ var t=new StringBuilder(1000); GetWindowText(c,t,1000); if(t.Length>0) r.Add("   "+t); return true; }, IntPtr.Zero); } } return true; }, IntPtr.Zero); return r; } }
 "@
+$t0 = Get-Date
 $p = Start-Process -FilePath "$pd\reaper.exe" -ArgumentList '-cfgfile',"`"$pd\reaper.ini`"",'-newinst','-nosplash','-new' -PassThru
 for ($k = 0; $k -lt 120 -and -not (Test-Path $own); $k++) { Start-Sleep -Milliseconds 500 }
 if (-not (Test-Path $own)) { [W]::L($p.Id); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; "ABORT $name : did not start on the portable settings"; exit 1 }
 "$name started: $(Get-Content $own)"
 for ($i = 0; $i -lt $max * 2; $i++) { Start-Sleep -Milliseconds 500; if ((Test-Path $lg) -and (Select-String -Path $lg -Pattern '^DONE' -Quiet)) { break }; if ($p.HasExited) { break } }
-Start-Sleep 1
+# REAPER may still be writing large renders after DONE (Drum Kit, 8 channels, lost half its s4 files in round 3):
+# wait until the .wav files written in this case stop growing (2 equal sizes 1 s apart, at most 30 s)
+$prev = -1; for ($j = 0; $j -lt 30; $j++) { Start-Sleep 1; $sz = (Get-ChildItem "$d\results" -Recurse -File -Filter *.wav -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $t0 } | Measure-Object Length -Sum).Sum; if ($sz -eq $prev) { break }; $prev = $sz }
 "$name waited $($i/2) s, exited by itself: $($p.HasExited)"
 if (-not $p.HasExited) { $w = [W]::L($p.Id); $w; $w | Out-File "$d\results\logs\$name.windows.txt"; Stop-Process -Id $p.Id -Force; $p.WaitForExit() }
 if (Test-Path $lg) { Get-Content $lg }

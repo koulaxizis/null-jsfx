@@ -35,5 +35,6 @@ Record the mtimes of `%APPDATA%\REAPER` before and after: the user's REAPER must
 A preset is loaded `M.PRESET_WAIT` (0.5 s, `lib.lua`) after the JSFX was added: REAPER 7.86 corrupts its heap on a
 preset load into a JSFX it is still starting (crash thread, 2026-12-22: 0 crashes in 10 runs with the wait).
 
-Round 1 (2026-12-22, main b1d0de5) and round 2 (2026-12-22, main 0ee19a8, 191 of 191 pass): Bible Part X and Part
+Round 1 (2026-12-22, main b1d0de5), round 2 (2026-12-22, main 0ee19a8, 191 of 191 pass) and round 3 (2026-12-23,
+main b6742ca, 191 of 191 pass, every row as round 2, no crash): Bible Part X and Part
 VIII; results stay on the PC.
