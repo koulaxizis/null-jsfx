@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"noise_reduction","name":"Noise Reduction","desc":"NULL Noise Reduction GFX","category":"Advanced","tags":"noise reduction denoise hiss hum room tone spectral subtraction restoration fft gui","sliders":[{"i":1,"name":"Learn","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":2,"name":"Auto","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":3,"name":"Reduction (dB)","def":18,"min":0,"max":60,"inc":1,"hidden":true},{"i":4,"name":"Threshold (dB)","def":3,"min":-10,"max":20,"inc":0.5,"hidden":true},{"i":5,"name":"Smoothing (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":6,"name":"Attack (ms)","def":10,"min":0,"max":100,"inc":1,"hidden":true},{"i":7,"name":"Release (ms)","def":150,"min":10,"max":1000,"inc":1,"hidden":true},{"i":8,"name":"Listen","def":0,"min":0,"max":1,"inc":1,"enums":["Output","Removed noise"],"hidden":true},{"i":9,"name":"Mix (%)","def":100,"min":0,"max":100,"inc":1,"hidden":true},{"i":10,"name":"Noise File","def":0,"min":0,"max":0,"inc":1,"hidden":true,"path":"/null_jsfx_noise","defFile":"none"},{"i":11,"name":"Use Noise File","def":0,"min":0,"max":1,"inc":1,"enums":["Off","On"],"hidden":true},{"i":12,"name":"Auto Mode","def":0,"min":0,"max":1,"inc":1,"enums":["Minimum","Pauses"],"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":410},"usesRand":true,"usesFile":true,"serialize":true};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","NOISE REDUCTION","ADVANCED","0","-48","-96","100","1k","10k","AUTO: NOISE FROM THE PAUSES","AUTO","LEARNING %.1f S","PROFILE: FROM FILE %.1f S (FIRST 60 S)","PROFILE: FROM FILE %.1f S","PROFILE: LEARNED %.1f S","PROFILE: NONE (FILE NOT READABLE)","PROFILE: NONE (LEARN, FILE OR AUTO)","REDUCTION","NOISE","SPECTRUM","LEARN","OFF|ON","OFF","MINIMUM","PAUSES","%d dB","%.1f dB","THRESHOLD","%d%%","SMOOTHING","MIX","%d ms","ATTACK","RELEASE","LISTEN","OUTPUT|REMOVED","NOISE FILE","FILE %d","USE FILE","PROFILE","CLEAR","While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off","Tracks the noise floor continuously (minimum statistics) instead of a learnt profile","Maximum attenuation of the noise (the gain floor)","How far above the noise estimate a sound must rise to pass untouched","Smoothing over time and across frequency against musical noise artefacts","How fast the gain opens when a sound rises above the noise","How fast the gain closes back to the floor","Hear the cleaned output or only the removed noise","Dry/wet blend","On: the profile comes from the Noise File. Off clears a profile from the file or from Learn","Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds","Default","Gentle Hiss Auto","Dialogue Room Tone","Hum Bed Reducer","Music Hiss Subtle","Fast Speech Profile","Heavy Noise Cleanup","Listen Removed Noise","Field Recording Wind","Guitar Amp Hiss","Parallel Denoise","Podcast Voice","Radio Interview","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","NOISE REDUCTION","ADVANCED","0","-48","-96","100","1k","10k","AUTO: NOISE FROM THE PAUSES","AUTO","LEARNING %.1f S","PROFILE: FROM FILE %.1f S (FIRST 60 S)","PROFILE: FROM FILE %.1f S","PROFILE: LEARNED %.1f S","PROFILE: NONE (FILE NOT READABLE)","PROFILE: NONE (LEARN, FILE OR AUTO)","REDUCTION","NOISE","SPECTRUM","LEARN","OFF|ON","OFF","MINIMUM","PAUSES","%d dB","%.1f dB","THRESHOLD","%d%%","SMOOTHING","MIX","%d ms","ATTACK","RELEASE","LISTEN","OUTPUT|REMOVED","NOISE FILE","NONE","FILE %d","USE FILE","PROFILE","CLEAR","While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off","Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses","Maximum attenuation of the noise (the gain floor)","How far above the noise estimate a sound must rise to pass untouched","Smoothing over time and across frequency against musical noise artefacts","How fast the gain opens when a sound rises above the noise","How fast the gain closes back to the floor","Hear the cleaned output or only the removed noise","Dry/wet blend","On: the profile comes from the Noise File. Off clears a profile from the file or from Learn","Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds","Default","Gentle Hiss Auto","Dialogue Room Tone","Hum Bed Reducer","Music Hiss Subtle","Fast Speech Profile","Heavy Noise Cleanup","Listen Removed Noise","Field Recording Wind","Guitar Amp Hiss","Parallel Denoise","Podcast Voice","Radio Interview","CUSTOM"];
 FX.live = ["lcount","learning","nf_cut","nf_fail","prof_len","prof_src"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","srate","null_sr","n","h","nb","u","fft_l","fft_r","win","in_l","in_r","out_l","out_r","pw","gs","gt","ap","am","as","nz","dsp","psum","ptmp","nf_l","nf_r","nfv","nf_buf","pn","dmag","i","nf_init","slider10","nf_cur","prof_sr","lcount","__l2.k","__l2.s","__l2.j","__l2.fr","prof_src","slider11","nf_req","prof_len","learning","oscale","aa","v","abias","ipos","opos","cnt","filled","afc","aslot","astarted","pstarted","pinit","pa","pdc_delay","pdc_lat","pdc_bot_ch","pdc_top_ch","gfx_ext_retina","__l4.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","learn","slider2","auto_on","slider12","amode","slider3","gfloor","slider4","thr","slider5","ts","fsm","slider6","ga","slider7","gr","slider8","listen","slider9","mix","play_state","null_pl","null_plw","nf_on","nf_was","nf_fail","nf_cut","__l11.fh","__l11.nch","__l11.fsr","__l11.total","__l11.ratio","__l11.nout","__l11.cpf","__l11.i","__l11.p","__l11.f","__l11.q","__l11.b0","__l11.bn","__l11.keep","__l11.got","__l11.a","__l11.c","__l11.xl","__l11.xr","__l11.ip","__l11.fill","__l11.fc","__l11.nfr","__l11.left","__l11.cnt","__l12.i","__l12.k","__l12.p","__l12.w","__l12.rl","__l12.il","__l12.rr","__l12.ir","spl0","spl1","__l13.i","__l13.k","__l13.p","__l13.w","__l13.rl","__l13.il","__l13.rr","__l13.ir","__l13.x","__l13.x2","__l13.m","__l13.j","__l13.nk","__l13.t","__l13.g","__l13.s","__l13.ready","w_l","w_r","dry_l","dry_r","__l14.h","__l14.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l18.px","__l18.py","__l18.sz","__l18.k","__l18.n","__l18.th","__l18.i","__l22.w","__l22.h","gfx_texth","__l23.n","__l23.i","__l23.w","__l23.cw","__l23.chh","__l23.tr","gfx_x","gfx_y","__l24.r","__l25.hover","mouse_x","mouse_y","__l26.cx","__l27.y0","__l27.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","__l31.i","__l31.xx","__l31.yy","nr_d","nr_gx","__l33.w","__l33.h","nr_h","nr_w","nr_x","nr_pass","nr_src","nr_j","nr_b0","nr_b1","nr_m","nr_b","nr_db","nr_y","nr_x1","nr_lx","nr_ly","ng_lx_","ng_ly_","ng_cellx","__l38.cx","__l38.ry","__l38.n","__l38.i","__l38.p","__l38.q","__l38.cur","__l38.pw","__l38.hover","__l38.nv","__l38.tw","__l38.th","ng_drag","__l40.changed","__l42.i","nr_cx","nr_ry","nr_cur","nr_pw","nr_hv","nr_v","__l43.cx","__l43.ry","__l43.v","__l43.hover","__l43.nv","ng_drag_val","__l44.kx","__l44.ky","__l44.kr","__l44.tr","__l44.amax","__l44.ang","__l44.a0","__l44.hover","__l44.i","__l44.n","__l44.px1","__l44.py1","__l44.px2","__l44.py2","__l44.k","__l44.dx","__l44.dy","__l45.k","__l45.n","__l46.sens","__l46.nv","__l46.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","nr_on","__l48.i","__l50.s","__l52.ch","__l53.i","__l53.m","__l54.i","__l55.i","__l57.i","__l57.j","__l57.v","__l59.k","__l59.j","__l59.lo","__l59.hi","__l59.st","__l59.lg","__l59.t","__l59.v","__l61.m","__l63.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l64.x","__l64.y","__l64.hover","__l65.s","s_cut","s_gate","s_len","s_sr","s_src","s_ver","s_mark","samplesblock","num_ch","tempo","play_position","beat_position","ts_num","ts_denom","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -1004,7 +1004,7 @@ t217 = f65_ng_pre_menu_end();
 } else {
 t217 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f64_ng_preset_name(V[14]) : 10073));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f64_ng_preset_name(V[14]) : 10074));
 }
 function f48_ng_hint(p0_str) {
 var t178;
@@ -1019,17 +1019,17 @@ return t178;
 }
 function f49_ng_hint_text(p0_i) {
 (V[322] = 10001);
-(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[322] = 10049) : 0);
-(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[322] = 10050) : 0);
-(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[322] = 10051) : 0);
-(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[322] = 10052) : 0);
-(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[322] = 10053) : 0);
-(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[322] = 10054) : 0);
-(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[322] = 10055) : 0);
-(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[322] = 10056) : 0);
-(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[322] = 10057) : 0);
-(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[322] = 10058) : 0);
-(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[322] = 10059) : 0);
+(R.t((R.eq(p0_i, 1) ? 1 : 0)) ? (V[322] = 10050) : 0);
+(R.t((R.eq(p0_i, 2) ? 1 : 0)) ? (V[322] = 10051) : 0);
+(R.t((R.eq(p0_i, 3) ? 1 : 0)) ? (V[322] = 10052) : 0);
+(R.t((R.eq(p0_i, 4) ? 1 : 0)) ? (V[322] = 10053) : 0);
+(R.t((R.eq(p0_i, 5) ? 1 : 0)) ? (V[322] = 10054) : 0);
+(R.t((R.eq(p0_i, 6) ? 1 : 0)) ? (V[322] = 10055) : 0);
+(R.t((R.eq(p0_i, 7) ? 1 : 0)) ? (V[322] = 10056) : 0);
+(R.t((R.eq(p0_i, 8) ? 1 : 0)) ? (V[322] = 10057) : 0);
+(R.t((R.eq(p0_i, 9) ? 1 : 0)) ? (V[322] = 10058) : 0);
+(R.t((R.eq(p0_i, 11) ? 1 : 0)) ? (V[322] = 10059) : 0);
+(R.t((R.eq(p0_i, 12) ? 1 : 0)) ? (V[322] = 10060) : 0);
 return V[322];
 }
 function f50_ng_preset_load(p0_p) {
@@ -1446,19 +1446,19 @@ return (R.t((R.t((R.t(V[346]) && R.t(V[200]) ? 1 : 0)) && R.t(V[199]) ? 1 : 0)) 
 }
 function f64_ng_preset_name(p0_p) {
 (V[347] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[347] = 10060) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[347] = 10061) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[347] = 10062) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[347] = 10063) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[347] = 10064) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[347] = 10065) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[347] = 10066) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[347] = 10067) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[347] = 10068) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[347] = 10069) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[347] = 10070) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[347] = 10071) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[347] = 10072) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[347] = 10061) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[347] = 10062) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[347] = 10063) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[347] = 10064) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[347] = 10065) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[347] = 10066) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[347] = 10067) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[347] = 10068) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[347] = 10069) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[347] = 10070) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[347] = 10071) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[347] = 10072) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[347] = 10073) : 0);
 return V[347];
 }
 function f65_ng_pre_menu_end() {
@@ -1738,7 +1738,7 @@ f15_ng_col((R.t(V[286]) ? 4539199 : V[3]), 1);
 G.roundrect(f18_X((V[282] - (V[285] / 2))), f19_Y((V[283] + 33)), (V[285] * V[187]), (22 * V[187]), (4 * V[187]), 1);
 f21_ng_font(1, 8, 1);
 f15_ng_col((R.t(((V[65] >= 0.5) ? 1 : 0)) ? V[4] : V[5]), 1);
-S.sprintf(90017, 10045, (V[56] + 1));
+(R.t(((V[56] < 0) ? 1 : 0)) ? S.cpy(90017, 10045) : S.sprintf(90017, 10046, (V[56] + 1)));
 f22_ng_txt(90017, V[282], (V[283] + 44), 1, 0.5);
 f15_ng_col(V[5], 1);
 f27_ng_arrow(((V[282] - (V[285] / 2)) + 7), (V[283] + 44), (-1));
@@ -1747,14 +1747,14 @@ f27_ng_arrow((V[282] + ((V[285] / 2) - 7)), (V[283] + 44), 1);
 (R.t((R.t(V[286]) && R.t(V[197]) ? 1 : 0)) ? (V[287] = (R.t(((V[224] < f18_X(V[282])) ? 1 : 0)) ? R.max(0, (V[56] - 1)) : (V[56] + 1))) : 0);
 (R.t((R.t(V[286]) && R.t((R.eq(V[201], 0) ? 0 : 1)) ? 1 : 0)) ? (V[287] = (R.t(((V[201] > 0) ? 1 : 0)) ? (V[56] + 1) : R.max(0, (V[56] - 1)))) : 0);
 f39_ng_slider_set(10, V[287]);
-(R.t(f37_ng_select_ctl(11, 10046, 10029, 0)) ? f8_update() : 0);
+(R.t(f37_ng_select_ctl(11, 10047, 10029, 0)) ? f8_update() : 0);
 (V[282] = R.d((V[266] + (V[234] / 2))));
 (V[283] = V[236]);
 (V[266] = V[266] + V[234]);
 (V[320] = ((V[65] >= 0.5) ? 1 : 0));
 f21_ng_font(1, 7.5, 1);
 f15_ng_col(V[5], 1);
-f22_ng_txt(10047, V[282], (V[283] + 10), 1, 1.5);
+f22_ng_txt(10048, V[282], (V[283] + 10), 1, 1.5);
 (V[285] = (V[234] - 10));
 (V[286] = (R.t((R.t((R.t(V[320]) && R.t(((V[224] >= f18_X((V[282] - (V[285] / 2)))) ? 1 : 0)) ? 1 : 0)) && R.t(((V[224] < f18_X((V[282] + (V[285] / 2)))) ? 1 : 0)) ? 1 : 0)) && R.t(((Math.abs((V[225] - f19_Y((V[283] + 44)))) < (14 * V[187])) ? 1 : 0)) ? 1 : 0));
 f15_ng_col(V[0], 1);
@@ -1764,7 +1764,7 @@ f15_ng_col((R.t(V[286]) ? V[7] : V[3]), 1);
 G.roundrect(f18_X((V[282] - (V[285] / 2))), f19_Y((V[283] + 33)), (V[285] * V[187]), (22 * V[187]), (4 * V[187]), 1);
 f21_ng_font(1, 8, 1);
 f15_ng_col((R.t(V[320]) ? V[4] : V[5]), 1);
-f22_ng_txt(10048, V[282], (V[283] + 44), 1, 0.5);
+f22_ng_txt(10049, V[282], (V[283] + 44), 1, 0.5);
 if (R.t((R.t(V[286]) && R.t(V[197]) ? 1 : 0))) {
 f39_ng_slider_set(11, 0);
 t177 = f8_update();
