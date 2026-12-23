@@ -16,19 +16,19 @@ namespace nulldk {
 
 static const char* const kKitOptions[] = {
     "Unruly Sticks", "Swirly", "Big Rusty", "Virtuosity Jazz", "Deep Boom", "Punch Box", "Vintage Box", "Lo-Fi Dust",
-    "Kit 9", "Kit 10", "Kit 11", "Kit 12", "Kit 13", "Kit 14", "Kit 15", "Kit 16",
+    "Pocket Lo-Fi", "Pocket Trap", "Pocket House", "Pocket Laiko", "Pocket Epirus", "Pocket Ambient", "Kit 15", "Kit 16",
     "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8",
     "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16" };
 static const char* const kKitShort[] = {
     "UNRULY STICKS", "SWIRLY", "BIG RUSTY", "VIRTUOSITY JAZZ", "DEEP BOOM", "PUNCH BOX", "VINTAGE BOX", "LO-FI DUST",
-    "KIT 9", "KIT 10", "KIT 11", "KIT 12", "KIT 13", "KIT 14", "KIT 15", "KIT 16",
+    "POCKET LO-FI", "POCKET TRAP", "POCKET HOUSE", "POCKET LAIKO", "POCKET EPIRUS", "POCKET AMBIENT", "KIT 15", "KIT 16",
     "USER 1", "USER 2", "USER 3", "USER 4", "USER 5", "USER 6", "USER 7", "USER 8",
     "USER 9", "USER 10", "USER 11", "USER 12", "USER 13", "USER 14", "USER 15", "USER 16" };
 // the kit files in the null_jsfx_kits folder: <name>.flac (the hits) and <name>.txt (the map),
 // the same names as the JSFX's filename: lines
 static const char* const kKitFiles[] = {
     "unruly-sticks", "swirly", "big-rusty", "virtuosity-jazz", "deep-boom", "punch-box", "vintage-box", "lofi-dust",
-    "kit-09", "kit-10", "kit-11", "kit-12", "kit-13", "kit-14", "kit-15", "kit-16",
+    "pocket-lofi", "pocket-trap", "pocket-house", "pocket-laiko", "pocket-epirus", "pocket-ambient", "kit-15", "kit-16",
     "user-01", "user-02", "user-03", "user-04", "user-05", "user-06", "user-07", "user-08",
     "user-09", "user-10", "user-11", "user-12", "user-13", "user-14", "user-15", "user-16" };
 static constexpr int kKits = 32;

@@ -998,7 +998,7 @@
    "clap": "tech.nulljsfx.drum_kit", "name": "Drum Kit",
    "states": [],
    "params": [
-    {"symbol": "kit", "name": "Kit", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Unruly Sticks", "Swirly", "Big Rusty", "Virtuosity Jazz", "Deep Boom", "Punch Box", "Vintage Box", "Lo-Fi Dust", "Kit 9", "Kit 10", "Kit 11", "Kit 12", "Kit 13", "Kit 14", "Kit 15", "Kit 16", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
+    {"symbol": "kit", "name": "Kit", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Unruly Sticks", "Swirly", "Big Rusty", "Virtuosity Jazz", "Deep Boom", "Punch Box", "Vintage Box", "Lo-Fi Dust", "Pocket Lo-Fi", "Pocket Trap", "Pocket House", "Pocket Laiko", "Pocket Epirus", "Pocket Ambient", "Kit 15", "Kit 16", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "tune", "name": "Tune", "min": -12, "max": 12, "def": 0},

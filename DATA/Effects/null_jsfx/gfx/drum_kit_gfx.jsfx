@@ -6,7 +6,7 @@ tags: instrument drum kit drums sampled recorded acoustic electronic one-shot ve
 
 import null_gfx.jsfx-inc
 
-slider1:0<0,31,1{Unruly Sticks,Swirly,Big Rusty,Virtuosity Jazz,Deep Boom,Punch Box,Vintage Box,Lo-Fi Dust,Kit 9,Kit 10,Kit 11,Kit 12,Kit 13,Kit 14,Kit 15,Kit 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>-Kit
+slider1:0<0,31,1{Unruly Sticks,Swirly,Big Rusty,Virtuosity Jazz,Deep Boom,Punch Box,Vintage Box,Lo-Fi Dust,Pocket Lo-Fi,Pocket Trap,Pocket House,Pocket Laiko,Pocket Epirus,Pocket Ambient,Kit 15,Kit 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>-Kit
 slider2:0<-24,12,0.1>-Volume (dB)
 slider3:50<0,100,1>-Velocity (%)
 slider4:0<-12,12,0.1>-Tune (st)
@@ -83,12 +83,12 @@ filename:4,null_jsfx_kits/deep-boom.flac
 filename:5,null_jsfx_kits/punch-box.flac
 filename:6,null_jsfx_kits/vintage-box.flac
 filename:7,null_jsfx_kits/lofi-dust.flac
-filename:8,null_jsfx_kits/kit-09.flac
-filename:9,null_jsfx_kits/kit-10.flac
-filename:10,null_jsfx_kits/kit-11.flac
-filename:11,null_jsfx_kits/kit-12.flac
-filename:12,null_jsfx_kits/kit-13.flac
-filename:13,null_jsfx_kits/kit-14.flac
+filename:8,null_jsfx_kits/pocket-lofi.flac
+filename:9,null_jsfx_kits/pocket-trap.flac
+filename:10,null_jsfx_kits/pocket-house.flac
+filename:11,null_jsfx_kits/pocket-laiko.flac
+filename:12,null_jsfx_kits/pocket-epirus.flac
+filename:13,null_jsfx_kits/pocket-ambient.flac
 filename:14,null_jsfx_kits/kit-15.flac
 filename:15,null_jsfx_kits/kit-16.flac
 filename:16,null_jsfx_kits/user-01.flac
@@ -115,12 +115,12 @@ filename:36,null_jsfx_kits/deep-boom.txt
 filename:37,null_jsfx_kits/punch-box.txt
 filename:38,null_jsfx_kits/vintage-box.txt
 filename:39,null_jsfx_kits/lofi-dust.txt
-filename:40,null_jsfx_kits/kit-09.txt
-filename:41,null_jsfx_kits/kit-10.txt
-filename:42,null_jsfx_kits/kit-11.txt
-filename:43,null_jsfx_kits/kit-12.txt
-filename:44,null_jsfx_kits/kit-13.txt
-filename:45,null_jsfx_kits/kit-14.txt
+filename:40,null_jsfx_kits/pocket-lofi.txt
+filename:41,null_jsfx_kits/pocket-trap.txt
+filename:42,null_jsfx_kits/pocket-house.txt
+filename:43,null_jsfx_kits/pocket-laiko.txt
+filename:44,null_jsfx_kits/pocket-epirus.txt
+filename:45,null_jsfx_kits/pocket-ambient.txt
 filename:46,null_jsfx_kits/kit-15.txt
 filename:47,null_jsfx_kits/kit-16.txt
 filename:48,null_jsfx_kits/user-01.txt
@@ -450,12 +450,12 @@ filename:63,null_jsfx_kits/user-16.txt
     k == 5 ? "PUNCH BOX" :
     k == 6 ? "VINTAGE BOX" :
     k == 7 ? "LO-FI DUST" :
-    k == 8 ? "KIT 9" :
-    k == 9 ? "KIT 10" :
-    k == 10 ? "KIT 11" :
-    k == 11 ? "KIT 12" :
-    k == 12 ? "KIT 13" :
-    k == 13 ? "KIT 14" :
+    k == 8 ? "POCKET LO-FI" :
+    k == 9 ? "POCKET TRAP" :
+    k == 10 ? "POCKET HOUSE" :
+    k == 11 ? "POCKET LAIKO" :
+    k == 12 ? "POCKET EPIRUS" :
+    k == 13 ? "POCKET AMBIENT" :
     k == 14 ? "KIT 15" :
     k == 15 ? "KIT 16" :
     k == 16 ? "USER 1" :
@@ -561,7 +561,7 @@ filename:63,null_jsfx_kits/user-16.txt
   function ng_hint_text(i) local(s)
   (
     s = "";
-    i == 1 ? s = "The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), 8 slots for later";
+    i == 1 ? s = "The kit: 14 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT";
     i == 2 ? s = "The output level (-24 to +12 dB)";
     i == 3 ? s = "How much the key velocity changes the level (0% plays every hit the same";
     i == 4 ? s = "Tunes every hit (-12 to +12 semitones); a lower tune also plays longer";
@@ -780,7 +780,7 @@ filename:63,null_jsfx_kits/user-16.txt
 
   // controls
   ng_row(6);
-  ng_select_ctl(1, "KIT", "UNRULY STICKS|SWIRLY|BIG RUSTY|VIRTUOSITY JAZZ|DEEP BOOM|PUNCH BOX|VINTAGE BOX|LO-FI DUST|KIT 9|KIT 10|KIT 11|KIT 12|KIT 13|KIT 14|KIT 15|KIT 16|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8|USER 9|USER 10|USER 11|USER 12|USER 13|USER 14|USER 15|USER 16", 0) ? update();
+  ng_select_ctl(1, "KIT", "UNRULY STICKS|SWIRLY|BIG RUSTY|VIRTUOSITY JAZZ|DEEP BOOM|PUNCH BOX|VINTAGE BOX|LO-FI DUST|POCKET LO-FI|POCKET TRAP|POCKET HOUSE|POCKET LAIKO|POCKET EPIRUS|POCKET AMBIENT|KIT 15|KIT 16|USER 1|USER 2|USER 3|USER 4|USER 5|USER 6|USER 7|USER 8|USER 9|USER 10|USER 11|USER 12|USER 13|USER 14|USER 15|USER 16", 0) ? update();
   sprintf(#v2, "%+.1f dB", slider2);
   ng_knob_ctl(2, "VOLUME", #v2, -24, 12, 0, 0.1, 0) ? update();
   sprintf(#v3, "%d%%", slider3);

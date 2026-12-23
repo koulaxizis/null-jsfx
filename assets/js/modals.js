@@ -3856,7 +3856,7 @@ const guides = {
     subtitle: 'Recorded Drum Kits, 16 Pads',
     category: 'Instruments',
     sliders: [
-      { name: 'Kit', range: 'Unruly Sticks / Swirly / Big Rusty / Virtuosity Jazz / Deep Boom / Punch Box / Vintage Box / Lo-Fi Dust / Kit 9 / Kit 10 / Kit 11 / Kit 12 / Kit 13 / Kit 14 / Kit 15 / Kit 16 / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), 8 slots for later kits and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_kits).' },
+      { name: 'Kit', range: 'Unruly Sticks / Swirly / Big Rusty / Virtuosity Jazz / Deep Boom / Punch Box / Vintage Box / Lo-Fi Dust / Pocket Lo-Fi / Pocket Trap / Pocket House / Pocket Laiko / Pocket Epirus / Pocket Ambient / Kit 15 / Kit 16 / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The kit: 14 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT; the six Pocket kits match the Pocket Kits of Drum Machine), 2 slots for later kits and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_kits).' },
       { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' },
       { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level (0% plays every hit the same; the velocity always picks the recorded layer).' },
       { name: 'Tune', range: '−12 to +12 st', desc: 'Tunes every hit (-12 to +12 semitones); a lower tune also plays longer.' },
