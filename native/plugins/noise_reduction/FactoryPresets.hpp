@@ -33,7 +33,7 @@ static constexpr uint32_t kNumValues = 11;
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
     "While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off",
-    "Tracks the noise floor continuously (minimum statistics) instead of a learnt profile",
+    "Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses",
     "Maximum attenuation of the noise (the gain floor)",
     "How far above the noise estimate a sound must rise to pass untouched",
     "Smoothing over time and across frequency against musical noise artefacts",
