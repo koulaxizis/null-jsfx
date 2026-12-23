@@ -87,8 +87,8 @@ M.go(function()
       if s[2] then
         if f[1] == "jsfx" or f[1] == "gfx" then
           -- REAPER 7.86 can crash when a preset loads into a JSFX right after its insert, while the
-          -- audio thread already runs it (Bible II.1, C50): wait 0.5 s first
-          local w = r.time_precise() + 0.5; while r.time_precise() < w do end
+          -- audio thread already runs it (Bible II.1, C50): wait M.PRESET_WAIT (0.5 s) first
+          M.wait(M.PRESET_WAIT)
           if not r.TrackFX_SetPreset(t, i, s[2]) then say("PRESET FAILED", name, s[2]) end
         else
           local miss = {}

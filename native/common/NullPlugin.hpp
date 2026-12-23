@@ -13,6 +13,14 @@
  * VST3 and CLAP state loads), while process() may be running. So setParameterValue only stores
  * the value (atomic) and marks it changed; valueChanged runs on the audio thread at the start
  * of the next block (run), or before onActivate (activate), like the JSFX's @slider.
+ *
+ * A value that arrives after activate but before the first block (a CLAP state load or edit
+ * REAPER makes after activating the plugin, as when it opens a project with the audio device
+ * closed, or the events of the first process()) is where the plugin starts, as the JSFX runs
+ * @init and @slider before its first sample: the first block applies it and runs onActivate
+ * again, so the plugin plays exactly as if the value had come before activate, with no glide
+ * from the default (Tilt's CLAP glided 2.9 ms, REAPER stable round 2, 2026-12-22). onActivate
+ * already runs on the audio thread when the host calls reset() (DPF patch clap-reset.patch).
  */
 
 #pragma once
@@ -64,13 +72,14 @@ protected:
     {
         applyChangedParameters();
         onActivate();
+        fStarted = false;
     }
 
 #if DISTRHO_PLUGIN_WANT_MIDI_INPUT
     void run(const float** inputs, float** outputs, uint32_t frames,
              const MidiEvent* midiEvents, uint32_t midiEventCount) final
     {
-        applyChangedParameters();
+        applyStartValues();
         tick(frames);
         const uint32_t n = cleanMidi(midiEvents, midiEventCount);
         process(inputs, outputs, frames, fMidiIn, n);
@@ -78,7 +87,7 @@ protected:
 #else
     void run(const float** inputs, float** outputs, uint32_t frames) final
     {
-        applyChangedParameters();
+        applyStartValues();
         tick(frames);
         process(inputs, outputs, frames);
     }
@@ -108,6 +117,23 @@ protected:
     }
 
     virtual void applyParameter(uint32_t index) = 0;
+
+    // the changes at the start of a block; in the first block after activate they are the
+    // values the plugin starts at, so onActivate runs again after them (see the top of the file)
+    void applyStartValues()
+    {
+        if (fStarted)
+        {
+            applyChangedParameters();
+            return;
+        }
+        fStarted = true;
+        if (fChanged.load(std::memory_order_acquire) != 0)
+        {
+            applyChangedParameters();
+            onActivate();
+        }
+    }
 
     // A value from the host (an edit, automation or a saved state), held in the slider's range
     // as the JSFX's own sliders are; a value that is not a number becomes the default. In-range
@@ -179,6 +205,8 @@ private:
     }
 
     std::atomic<uint64_t> fChanged { 0 };
+    // a block has run since activate (audio thread only, and activate)
+    bool fStarted = false;
 #if DISTRHO_PLUGIN_WANT_TIMEPOS
     NullBeatClock fClock;
 #endif

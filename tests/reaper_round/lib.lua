@@ -5,6 +5,9 @@ M.ROOT = ROOT
 M.FX = r.GetResourcePath() .. "\\Effects\\null_jsfx\\"
 local L = io.open(ROOT .. "results\\logs\\" .. CASE[1] .. ".txt", "w")
 function M.say(...) local t = { ... } for i = 1, #t do t[i] = tostring(t[i]) end L:write(table.concat(t, " "), "\n") L:flush() end
+-- wait between TrackFX_AddByName and TrackFX_SetPreset: without it REAPER 7.86 crashed (heap corruption)
+-- on preset loads into a running JSFX; with 0.5 s, 0 crashes in 10 runs (Bible II.1, C50)
+M.PRESET_WAIT = 0.5
 function M.wait(s) local t = r.time_precise() + s; while r.time_precise() < t do coroutine.yield() end end
 function M.go(fn)
   local co = coroutine.create(fn)
