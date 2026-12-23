@@ -3235,6 +3235,27 @@ const guides = {
     demo: 'vinyl_age',
     page: 'plugins/vinyl-age/'
   },
+  'visualizer': {
+    title: 'VISUALIZER',
+    subtitle: 'Pictures Drawn From the Sound',
+    category: 'Advanced',
+    sliders: [
+      { name: 'React', range: '0 to 100%', desc: 'How far the picture follows the sound: its level, its lows, mids and highs and its waveform. 0 draws a calm shape that only turns.' },
+      { name: 'Chaos', range: '0 to 100%', desc: 'Shakes every point of the picture by a random amount, more on loud parts.' },
+      { name: 'Trails', range: '0 to 100%', desc: 'Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them.' },
+      { name: 'Symmetry', range: '1 / 2 / 4 / 6 / 8', desc: 'Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope.' },
+      { name: 'Shape', range: 'Bloom / Orbit / Rings', desc: 'Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across); Rings draws four rings that swell with the lows, the mids, the highs and the level.' },
+      { name: 'Color', range: 'Silver / Graphite / White / Level', desc: 'Silver, graphite or white, or Level, which brightens with the sound. Greys only.' }
+    ],
+    uses: ['A moving picture on a second screen or a projector at a live show', 'Visuals for a stream, a podcast video or a music video', 'Seeing at a glance how much low end and stereo width a mix has', 'Something to watch while a track renders or a set plays'],
+    properties: 'Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER\'s full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/visualizer.png',
+    video: 'assets/video/visualizer.mp4',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/visualizer/'
+  },
   'vocoder': {
     title: 'VOCODER',
     subtitle: '16-Band Channel Vocoder',

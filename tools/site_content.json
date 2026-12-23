@@ -4542,6 +4542,27 @@
     "properties": "Input → modulated delay line (0.1 ms to 0.1 ms + Depth) with linear interpolation → Dry/Wet Mix → Output. One LFO drives both channels; zero latency.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\">\n<defs><linearGradient id=\"icon-vib\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs>\n<path d=\"M 8,32 L 14,32 L 16,26 L 18,38 L 20,26 L 22,38 L 24,26 L 26,38 L 28,30 L 36,30 L 38,26 L 40,38 L 42,26 L 44,38 L 46,26 L 48,38 L 50,32 L 56,32\" stroke=\"url(#icon-vib)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>"
   },
+  "visualizer": {
+    "card_desc": "Pictures Drawn From the Sound",
+    "keywords": "visualizer visualiser visuals vj live show stream video art kaleidoscope mandala symmetry trails scope reactive full screen projector",
+    "slider_desc": [
+      "How far the picture follows the sound: its level, its lows, mids and highs and its waveform. 0 draws a calm shape that only turns.",
+      "Shakes every point of the picture by a random amount, more on loud parts.",
+      "Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them.",
+      "Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope.",
+      "Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across); Rings draws four rings that swell with the lows, the mids, the highs and the level.",
+      "Silver, graphite or white, or Level, which brightens with the sound. Greys only."
+    ],
+    "uses": [
+      "A moving picture on a second screen or a projector at a live show",
+      "Visuals for a stream, a podcast video or a music video",
+      "Seeing at a glance how much low end and stereo width a mix has",
+      "Something to watch while a track renders or a set plays"
+    ],
+    "properties": "Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER's full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-visualizer\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"8\" stroke=\"url(#icon-visualizer)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M32 6 C40 18 40 24 32 24 C24 24 24 18 32 6 M32 58 C24 46 24 40 32 40 C40 40 40 46 32 58 M6 32 C18 24 24 24 24 32 C24 40 18 40 6 32 M58 32 C46 40 40 40 40 32 C40 24 46 24 58 32\" stroke=\"url(#icon-visualizer)\" stroke-width=\"2.5\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"22\" stroke=\"url(#icon-visualizer)\" stroke-width=\"1\" fill=\"none\" opacity=\"0.5\"/></svg>",
+    "beta": true
+  },
   "vinyl_age": {
     "card_desc": "Vintage Vinyl Degrader",
     "keywords": "vinyl age lo-fi lofi record wow flutter crackle noise bitcrush downsample degradation old",

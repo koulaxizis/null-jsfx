@@ -103,6 +103,7 @@
   "transient_split": {"presets": ["More Attack", "Soft Hits", "Only Transients"]},
   "tuner": {"sweep": null},
   "violin": {"midi": "roots", "presets": ["Solo Violin", "Epirus Violin", "Kompania Violin"], "sweep": ["Vibrato", 0, 100], "sweep_base": "Solo Violin"},
+  "visualizer": {"presets": ["Kaleidoscope", "Mandala", "Stereo Orbit"], "sweep": null},
   "volume_shaper": {"presets": ["Gentle Bus Pump", "Trance Gate Eighths", "Bar Long Swell"]},
   "vu_meter": {"sweep": null},
   "wah": {"presets": ["Funk Rhythm", "Auto Quack", "Slow Sweep"], "sweep": ["Pedal", 5, 95], "sweep_base": "Default"},

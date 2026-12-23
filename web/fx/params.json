@@ -2448,6 +2448,14 @@
    {"slider":22,"name":"Ornament Step","label":"Ornament Step","symbol":"ornament_step","param":21,"unit":"","min":0,"max":2,"def":1,"step":1,"enums":["Semitone","Tone","Minor Third"]},
    {"slider":23,"name":"Ornament Speed","label":"Ornament Speed (ms)","symbol":"ornament_speed","param":22,"unit":"ms","min":20,"max":150,"def":60,"step":1}
   ]},
+  "visualizer": {"name":"Visualizer","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Visualizer","path":"null_jsfx/visualizer.jsfx","gfx":"null_jsfx/gfx/visualizer_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.visualizer","reaper":"CLAP: Visualizer (NULL JSFX)"},"vst3":{"file":"null_jsfx_visualizer.vst3","reaper":"VST3: Visualizer (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/visualizer","states":[], "sliders": [
+   {"slider":1,"name":"React","label":"React (%)","symbol":"react","param":0,"unit":"%","min":0,"max":100,"def":60,"step":1},
+   {"slider":2,"name":"Chaos","label":"Chaos (%)","symbol":"chaos","param":1,"unit":"%","min":0,"max":100,"def":15,"step":1},
+   {"slider":3,"name":"Trails","label":"Trails (%)","symbol":"trails","param":2,"unit":"%","min":0,"max":100,"def":50,"step":1},
+   {"slider":4,"name":"Symmetry","label":"Symmetry","symbol":"symmetry","param":3,"unit":"","min":0,"max":4,"def":2,"step":1,"enums":["1","2","4","6","8"]},
+   {"slider":5,"name":"Shape","label":"Shape","symbol":"shape","param":4,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Bloom","Orbit","Rings"]},
+   {"slider":6,"name":"Color","label":"Color","symbol":"color","param":5,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Silver","Graphite","White","Level"]}
+  ]},
   "vocoder": {"name":"Vocoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Vocoder","path":"null_jsfx/vocoder.jsfx","gfx":"null_jsfx/gfx/vocoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.vocoder","reaper":"CLAP: Vocoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_vocoder.vst3","reaper":"VST3: Vocoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/vocoder","states":[], "sliders": [
    {"slider":1,"name":"Carrier","label":"Carrier","symbol":"carrier","param":0,"unit":"","min":0,"max":3,"def":1,"step":1,"enums":["Right Input","Saw","Pulse","Noise"]},
    {"slider":2,"name":"Carrier Pitch","label":"Carrier Pitch (Hz)","symbol":"pitch","param":1,"unit":"Hz","min":40,"max":880,"def":110,"step":0.1},
