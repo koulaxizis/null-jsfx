@@ -64,10 +64,23 @@ var CASES = {
       // an edited User pattern (every track, all five step values, odd lengths) and a song
       for (var k = 0; k < 160; k++) a[1 + k] = (k * 7 + (k >> 4)) % 6;
       for (k = 0; k < 10; k++) a[161 + k] = [16, 12, 7, 16, 9, 3, 16, 5, 11, 1][k];
-      if (a.length >= 187) [3, 0, 5, 1, 19, 0, 0, 0, 2, 4, 1, 16, 1, 1, 1, 1].forEach(function (v, i) { a[171 + i] = v; });
+      // the song: two bars of the User pattern, then one of Techno
+      if (a.length >= 187) [1, 3, 0, 5, 19, 0, 0, 0, 2, 1, 1, 16, 1, 1, 1, 1].forEach(function (v, i) { a[171 + i] = v; });
+      // (after 4.6) step conditions (every one, Fill and Not Fill too), ratchets and track speeds
+      if (a.length >= 517) {
+        for (k = 0; k < 160; k++) { a[187 + k] = (k * 5 + (k >> 4)) % 11; a[347 + k] = (k * 3 + (k >> 3)) % 4; }
+        [0, 1, 0, 3, 2, 0, 1, 3, 0, 2].forEach(function (v, t) { a[507 + t] = v; });
+      }
       return a;
     },
-    args: []
+    // the User pattern at its defaults, with Swing, Accent and Probability, and in the song; A1
+    // asks for the pattern's own fill
+    args: (function () {
+      var d = "1,50,50,0,0,0,0,0,50,50,0,0,0,50,50,0,0,0,50,50,0,0,0,50,0,-15,0,0,50,30,20,0,0,50,30,20,0,0,50,30,-25,0,0,50,30,25,0,0,50,50,-10,0,0,50,50,10,100,1,0,50,0,0,0,0".split(",");
+      var sw = d.slice(); sw[1] = 62; sw[2] = 80; sw[56] = 70; sw[57] = 7;
+      var so = d.slice(); so[63] = 1; so[1] = 58;
+      return ["--notes", "36,42,33,38,46,39,37,41,47,56,49,35,44,40,45,48", "--sets", [d, sw, so].map(function (x) { return x.join(","); }).join(";")];
+    })()
   },
   sampler: {
     // a dropped file outside every Data folder: a short 16-bit stereo WAV written here, with a

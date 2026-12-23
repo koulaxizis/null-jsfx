@@ -51,6 +51,7 @@
   var NB = 1025;           // bins of Noise Reduction's and Room Tone's 2048-point FFT
   var MARK = 1312;         // @serialize mark of Noise Reduction and Room Tone
   var DM_TRACKS = 10, DM_STEPS = 16, DM_PATTERN = DM_TRACKS * DM_STEPS + DM_TRACKS, DM_SONG = 16, DM_SECTIONS = 8;
+  var DM_STEPSTATE = 2 * DM_TRACKS * DM_STEPS + DM_TRACKS; // Drum Machine "steps" (after 4.6)
   var SE_MARK = 1313, SE_MAX = 256;
   var SM_MARK = 7351, SM_MAX = 4096;
   var RF_MARK = 1314, RF_N = 160;
@@ -90,11 +91,13 @@
       }
     },
 
-    // JSFX: version (1 or 2), the User pattern (170: 10 tracks x 16 steps, then 10 lengths), then
-    // with version 2 the song (8 sections, then 8 bar counts). Native "pattern" and "song": the
-    // same integers separated by spaces (drum_machine/Plugin.cpp encode, decode, decodeSong).
+    // JSFX: version (1, 2 or 3), the User pattern (170: 10 tracks x 16 steps, then 10 lengths),
+    // then with version 2 the song (8 sections, then 8 bar counts), with version 3 (after 4.6) the
+    // step conditions (160, 0..10), ratchets (160, 0..3) and track speeds (10, 0..3). Native
+    // "pattern", "song" and "steps": the same integers separated by spaces (drum_machine/Plugin.cpp
+    // encode, decode, decodeSong, decodeSteps).
     drum_machine: {
-      keys: ["pattern", "song"],
+      keys: ["pattern", "song", "steps"],
       toDpf: function (a) {
         if (!a || a.length < 1 + DM_PATTERN) return null;
         var ver = num(a, 0), p = [], k;
@@ -107,6 +110,12 @@
           for (k = 0; k < DM_SONG; k++)
             s.push(k >= DM_SECTIONS ? clampInt(num(a, 1 + DM_PATTERN + k), 1, 16) : clampInt(num(a, 1 + DM_PATTERN + k), 0, 19));
           out.song = s.join(" ");
+          if (ver >= 3 && a.length >= 1 + DM_PATTERN + DM_SONG + DM_STEPSTATE) {
+            var q = [];
+            for (k = 0; k < DM_STEPSTATE; k++)
+              q.push(clampInt(num(a, 1 + DM_PATTERN + DM_SONG + k), 0, k < DM_TRACKS * DM_STEPS ? 10 : 3));
+            out.steps = q.join(" ");
+          }
         }
         return out;
       },
@@ -119,7 +128,11 @@
         if (!s) return [1].concat(p);
         for (k = 0; k < DM_SONG; k++)
           s[k] = k >= DM_SECTIONS ? Math.max(1, Math.min(16, s[k])) : Math.max(0, Math.min(19, s[k]));
-        return [2].concat(p, s);
+        var q = ints(st.steps, DM_STEPSTATE);
+        if (!q) return [2].concat(p, s);
+        for (k = 0; k < DM_STEPSTATE; k++)
+          q[k] = Math.max(0, Math.min(k < DM_TRACKS * DM_STEPS ? 10 : 3, q[k]));
+        return [3].concat(p, s, q);
       }
     },
 

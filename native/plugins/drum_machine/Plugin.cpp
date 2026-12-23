@@ -6,7 +6,11 @@
  * The parameters are the JSFX sliders; the User pattern (the JSFX's @serialize) is the state
  * "pattern", 170 numbers separated by spaces (DrumMachinePatterns.hpp), which the interface
  * sets when the grid is edited, and the song is the state "song", 16 numbers (the sections'
- * patterns, then their bars), which it sets when the song is edited. Eight outputs in four stereo port groups, like the JSFX's pins.
+ * patterns, then their bars), which it sets when the song is edited. After 4.6 the User pattern's
+ * step conditions, ratchets and track speeds (the JSFX's @serialize version 3) are the state
+ * "steps", 330 numbers (DrumMachineDSP.hpp kStepCond, kStepRatchet, kStepSpeed); without it
+ * (an older session) every step is Always, 1 hit and every track x1. Eight outputs in four
+ * stereo port groups, like the JSFX's pins.
  */
 
 #include "NullPlugin.hpp"
@@ -23,7 +27,7 @@ class PluginDrumMachine : public NullMultiPlugin
 {
 public:
     PluginDrumMachine()
-        : NullMultiPlugin(nulldrum::kSliders, nulldrum::kNumParams, 2)
+        : NullMultiPlugin(nulldrum::kSliders, nulldrum::kNumParams, 3)
     {
         fDsp.setSampleRate(getSampleRate());
         update();
@@ -66,6 +70,23 @@ public:
                 return false;
             const bool bars = i >= nulldrum::kSongSections;
             p[i] = double(bars ? std::max(1L, std::min(16L, v)) : std::max(0L, std::min(long(nulldrum::kNumPatternOptions - 1), v)));
+            c = end;
+        }
+        return true;
+    }
+
+    // the steps state: conditions 0..10, ratchets 0..3, speeds 0..3
+    static bool decodeSteps(const char* text, double* p)
+    {
+        const char* c = text;
+        for (int i = 0; i < nulldrum::kStepsSize; ++i)
+        {
+            char* end = nullptr;
+            const long v = std::strtol(c, &end, 10);
+            if (end == c)
+                return false;
+            const long hi = i < nulldrum::kStepRatchet ? 10L : 3L;
+            p[i] = double(std::max(0L, std::min(hi, v)));
             c = end;
         }
         return true;
@@ -117,6 +138,14 @@ protected:
 
     void initState(uint32_t index, State& state) override
     {
+        if (index == 2)
+        {
+            double p[nulldrum::kStepsSize] = {};
+            state.key = "steps";
+            state.label = "Step conditions, ratchets and speeds";
+            state.defaultValue = encode(p, nulldrum::kStepsSize);
+            return;
+        }
         if (index == 1)
         {
             double p[nulldrum::kSongSize];
@@ -143,6 +172,12 @@ protected:
                 fPendingSongReady.store(true, std::memory_order_release);
             return;
         }
+        if (std::strcmp(key, "steps") == 0)
+        {
+            if (decodeSteps(value, fPendingSteps))
+                fPendingStepsReady.store(true, std::memory_order_release);
+            return;
+        }
         if (std::strcmp(key, "pattern") != 0 || !decode(value, fPending))
             return;
         fPendingReady.store(true, std::memory_order_release);
@@ -159,6 +194,8 @@ protected:
             std::copy(fPending, fPending + nulldrum::kPatternSize, fDsp.user());
         if (fPendingSongReady.exchange(false, std::memory_order_acquire))
             std::copy(fPendingSong, fPendingSong + nulldrum::kSongSize, fDsp.song());
+        if (fPendingStepsReady.exchange(false, std::memory_order_acquire))
+            std::copy(fPendingSteps, fPendingSteps + nulldrum::kStepsSize, fDsp.steps());
 
         const TimePosition& tp = getTimePosition();
         const double tempo = tp.bbt.valid && tp.bbt.beatsPerMinute > 0.0 ? tp.bbt.beatsPerMinute : 120.0;
@@ -201,6 +238,9 @@ protected:
             taps.aux[t].store(float(fDsp.hits[t]), std::memory_order_relaxed);
         taps.aux[nulldrum::kTracks].store(float(fDsp.songK), std::memory_order_relaxed);
         taps.aux[nulldrum::kTracks + 1].store(float(fDsp.step >= 0 ? fDsp.fillMode : 0), std::memory_order_relaxed);
+        // the steps of the tracks at x2 and x1.5 (after 4.6), for their playheads
+        taps.aux[nulldrum::kTracks + 2].store(float(fDsp.halfStep()), std::memory_order_relaxed);
+        taps.aux[nulldrum::kTracks + 3].store(float(fDsp.tripletStep()), std::memory_order_relaxed);
     }
 
 private:
@@ -225,6 +265,8 @@ private:
     std::atomic<bool> fPendingReady { false };
     double fPendingSong[nulldrum::kSongSize] = {};
     std::atomic<bool> fPendingSongReady { false };
+    double fPendingSteps[nulldrum::kStepsSize] = {};
+    std::atomic<bool> fPendingStepsReady { false };
     bool fWasPlaying = false;
     NullSectionOrigin fOrigin;
 

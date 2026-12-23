@@ -11,11 +11,15 @@
  * click on the left half steps back, on the right half forward, the wheel too; a right click on
  * a pattern ends the song there), saved as the state "song". A click on a step also reaches
  * chance. The third row holds Probability, Seed, Generate, Density, Style and Outputs; Kit sits
- * next to the voice's knobs on every tab.
+ * next to the voice's knobs on every tab. After 4.6 the box above the length boxes picks the edit
+ * mode: STEP the step's value, RATCHET its hits (1 to 4), COND its condition (Always, 1:2 ... 4:4,
+ * Fill, Not Fill, First, Not First); a box beside each length sets the track's speed (x1/2, x1,
+ * x1.5, x2). These are the state "steps" of the User pattern.
  */
 
 #include "NullUI.hpp"
 #include "DrumMachinePatterns.hpp"
+#include "DrumMachineDSP.hpp"
 #include "DrumMachineSliders.hpp"
 
 #include <string>
@@ -136,9 +140,12 @@ protected:
         return fFactory;
     }
 
-    // what is under (x, y): kind 1 a name, 2 a step, 3 a length box; track and step
+    // what is under (x, y): kind 1 a name, 2 a step, 3 a length box, 7 the edit mode, 8 a speed
+    // box; track and step
     int at(float x, float y, int& t, int& i) const
     {
+        if (x >= 562.0f && x < 620.0f && y >= 64.0f && y < 78.0f)
+            return 7;
         for (t = 0; t < nulldrum::kTracks; ++t)
         {
             const float yy = rowY(t);
@@ -149,8 +156,10 @@ protected:
             for (i = 0; i < nulldrum::kSteps; ++i)
                 if (x >= cellX(i) && x < cellX(i) + 25.0f)
                     return 2;
-            if (x >= 566.0f && x < 616.0f)
+            if (x >= 562.0f && x < 590.0f)
                 return 3;
+            if (x >= 592.0f && x < 620.0f)
+                return 8;
         }
         // the song: 4 Song on or off, 5 a section's pattern, 6 its bars (i = the section)
         if (y >= 262.0f && y < 294.0f && x >= 24.0f && x < 104.0f)
@@ -231,12 +240,15 @@ protected:
             const bool beat = i % 4 == 0;
             dtext(cellX(i) + 12.5f, 71.0f, ALIGN_CENTER, 7.0f, 0.0f, beat ? theme::kText : theme::kMuted, beat ? 0.9f : 0.6f, buf, true);
         }
-        dtext(591.0f, 71.0f, ALIGN_CENTER, 7.0f, 1.0f, theme::kMuted, 0.6f, "STEPS", true);
+        // the edit mode (after 4.6)
+        box(562.0f, 64.0f, 58.0f, 14.0f, theme::kBackground, 1.0f);
+        outline(562.0f, 64.0f, 58.0f, 14.0f, fHoverKind == 7 ? theme::kTrackHover : theme::kBorder);
+        dtext(591.0f, 71.0f, ALIGN_CENTER, 6.5f, 0.5f, fMode > 0 ? theme::kText : theme::kMuted, 1.0f, fMode == 1 ? "RATCHET" : fMode == 2 ? "COND" : "STEP", true);
         const int songN = songSections(), songK = songSection();
         // a fill or an ending that plays (after 4.6)
         const int fillMode = taps() ? int(std::lround(taps()->aux[nulldrum::kTracks + 1].load(std::memory_order_relaxed))) : 0;
         if (fillMode > 0)
-            dtext(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kText, 0.9f, fillMode == 1 ? "FILL" : fillMode == 2 ? "ENDING" : "ENDED", true);
+            dtext(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kText, 0.9f, fillMode == 1 || fillMode == 5 ? "FILL" : fillMode == 2 ? "ENDING" : "ENDED", true);
         else if (songN > 0)
         {
             std::snprintf(buf, sizeof(buf), "SONG %d", songK + 1);
@@ -246,10 +258,12 @@ protected:
             dtext(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kMuted, 0.6f, p == 0 ? "OFF: MIDI ONLY" : generated() ? "GENERATED" : p == 1 ? "USER" : "FACTORY", true);
 
         // the step that plays and each voice's hits, from the plugin
-        double step = -1.0;
+        double step = -1.0, half = -1000.0, trip = -1000.0;
         if (nulljsfx::Taps* tp = taps())
         {
             step = tp->extra.load(std::memory_order_relaxed);
+            half = tp->aux[nulldrum::kTracks + 2].load(std::memory_order_relaxed);
+            trip = tp->aux[nulldrum::kTracks + 3].load(std::memory_order_relaxed);
             for (int t = 0; t < nulldrum::kTracks; ++t)
             {
                 const float h = tp->aux[t].load(std::memory_order_relaxed);
@@ -279,39 +293,62 @@ protected:
             fontFace("noto");
             fFlash[t] *= 0.8f;
 
+            // the track's speed and its own step (after 4.6, User pattern)
+            const bool user = pat == fUser;
+            const int sp = user ? int(fSteps[nulldrum::kStepSpeed + t]) : 0;
+            const double ts = sp == 1 ? std::floor(step / 2) : sp == 3 ? half : sp == 2 ? trip : step;
             for (int i = 0; i < nulldrum::kSteps; ++i)
             {
                 const float xx = cellX(i);
                 const int v = int(std::lround(pat[t * nulldrum::kSteps + i]));
+                const int c = user ? int(fSteps[nulldrum::kStepCond + t * nulldrum::kSteps + i]) : 0;
+                const int r = user ? int(fSteps[nulldrum::kStepRatchet + t * nulldrum::kSteps + i]) : 0;
                 const bool on = i < len;
-                const float a = (v > 0 ? (v == 1 ? 0.55f : v == 2 ? 1.0f : v == 5 ? 0.3f : 0.8f) : 1.0f) * (on ? 1.0f : 0.35f);
+                const float a = (v > 0 ? (v == 1 ? 0.55f : v == 2 ? 1.0f : v == 5 ? 0.3f : 0.8f) * (fMode > 0 ? 0.45f : 1.0f) : 1.0f) * (on ? 1.0f : 0.35f);
                 box(xx, yy, 25.0f, 15.0f, v > 0 ? theme::kAccent : theme::kBackground, a);
                 const float ma = on ? 1.0f : 0.6f;
-                if (v == 3)
-                    box(xx + 9.0f, yy + 3.0f, 2.0f, 9.0f, theme::kBackground, ma);
-                if (v == 4)
-                    for (int k = 0; k < 3; ++k)
-                        box(xx + 8.0f + 4.0f * float(k), yy + 6.0f, 2.0f, 3.0f, theme::kBackground, ma);
-                if (v == 2)
-                    box(xx + 11.0f, yy + 6.0f, 3.0f, 3.0f, theme::kBackground, ma);
-                if (v == 5)
-                    outline(xx + 10.0f, yy + 5.0f, 5.0f, 5.0f, theme::kBackground, ma);
+                if (fMode == 0)
+                {
+                    if (v == 3)
+                        box(xx + 9.0f, yy + 3.0f, 2.0f, 9.0f, theme::kBackground, ma);
+                    if (v == 4)
+                        for (int k = 0; k < 3; ++k)
+                            box(xx + 8.0f + 4.0f * float(k), yy + 6.0f, 2.0f, 3.0f, theme::kBackground, ma);
+                    if (v == 2)
+                        box(xx + 11.0f, yy + 6.0f, 3.0f, 3.0f, theme::kBackground, ma);
+                    if (v == 5)
+                        outline(xx + 10.0f, yy + 5.0f, 5.0f, 5.0f, theme::kBackground, ma);
+                    // a corner mark: the step has a condition or a ratchet
+                    if (c > 0 || r > 0)
+                        box(xx + 21.0f, yy + 1.0f, 3.0f, 3.0f, v > 0 ? theme::kBackground : theme::kMuted, ma);
+                }
+                else if (fMode == 1)
+                {
+                    // the ratchet: one bar per hit
+                    for (int k = 0; k <= r; ++k)
+                        box(xx + 12.5f - 2.5f * float(r) + 5.0f * float(k) - 1.0f, yy + 4.0f, 2.0f, 7.0f, r > 0 ? theme::kText : theme::kMuted, (r > 0 ? 1.0f : 0.5f) * (on ? 1.0f : 0.5f));
+                }
+                else if (c > 0)
+                    dtext(xx + 12.5f, yy + 7.5f, ALIGN_CENTER, 6.0f, 0.5f, theme::kText, on ? 1.0f : 0.5f, condName(c), true);
                 const bool hover = fHoverKind == 2 && fHoverT == t && fHoverI == i;
                 outline(xx, yy, 25.0f, 15.0f, hover ? theme::kTrackHover : theme::kBorder);
-                // the playhead, at the track's own position
-                if (step >= 0.0 && on && i == int(step - std::floor(step / len) * len))
+                // the playhead, at the track's own position (and speed)
+                if (step >= 0.0 && ts >= 0.0 && on && i == int(ts - std::floor(ts / len) * len))
                 {
                     outline(xx, yy, 25.0f, 15.0f, theme::kText);
                     outline(xx + 1.0f, yy + 1.0f, 23.0f, 13.0f, theme::kText);
                 }
             }
 
-            box(566.0f, yy, 50.0f, 15.0f, theme::kBackground, 1.0f);
-            outline(566.0f, yy, 50.0f, 15.0f, fHoverKind == 3 && fHoverT == t ? theme::kTrackHover : theme::kBorder);
+            box(562.0f, yy, 28.0f, 15.0f, theme::kBackground, 1.0f);
+            outline(562.0f, yy, 28.0f, 15.0f, fHoverKind == 3 && fHoverT == t ? theme::kTrackHover : theme::kBorder);
             std::snprintf(buf, sizeof(buf), "%d", len);
-            dtext(591.0f, yy + 7.5f, ALIGN_CENTER, 7.5f, 0.0f, len < 16 ? theme::kText : theme::kMuted, 1.0f, buf, false);
-            drawArrow(572.0f, yy + 7.5f, -1.0f);
-            drawArrow(610.0f, yy + 7.5f, 1.0f);
+            dtext(576.0f, yy + 7.5f, ALIGN_CENTER, 7.5f, 0.0f, len != 16 ? theme::kText : theme::kMuted, 1.0f, buf, false);
+            // the speed (after 4.6)
+            box(592.0f, yy, 28.0f, 15.0f, theme::kBackground, 1.0f);
+            outline(592.0f, yy, 28.0f, 15.0f, fHoverKind == 8 && fHoverT == t ? theme::kTrackHover : theme::kBorder);
+            dtext(606.0f, yy + 7.5f, ALIGN_CENTER, 7.5f, 0.0f, sp != 0 ? theme::kText : theme::kMuted, 1.0f,
+                  sp == 1 ? "x1/2" : sp == 2 ? "x1.5" : sp == 3 ? "x2" : "x1", false);
         }
 
         // the song: Song on or off, then the 8 sections (those after the first End dimmed, the
@@ -370,8 +407,30 @@ protected:
 
     // ---- the User pattern ---------------------------------------------------------------------
 
+    static const char* condName(int c)
+    {
+        static const char* const k[] = { "", "1:2", "2:2", "1:4", "2:4", "3:4", "4:4", "FILL", "!FILL", "1ST", "!1ST" };
+        return k[std::max(0, std::min(10, c))];
+    }
+
     void stateChanged(const char* key, const char* value) override
     {
+        if (std::strcmp(key, "steps") == 0)
+        {
+            const char* c = value;
+            double p[nulldrum::kStepsSize];
+            for (int i = 0; i < nulldrum::kStepsSize; ++i)
+            {
+                char* end = nullptr;
+                p[i] = double(std::strtol(c, &end, 10));
+                if (end == c)
+                    return;
+                c = end;
+            }
+            std::copy(p, p + nulldrum::kStepsSize, fSteps);
+            repaint();
+            return;
+        }
         if (std::strcmp(key, "song") == 0)
         {
             const char* c = value;
@@ -416,6 +475,7 @@ protected:
             {
                 nulldrum::factory(sp - 1, fUser);
                 userLengths();
+                clearSteps();
                 fSong[k] = 1;
                 sendSong();
             }
@@ -424,6 +484,7 @@ protected:
         if (generated())
         {
             std::copy(fGen, fGen + nulldrum::kPatternSize, fUser);
+            clearSteps();
             setGesture(58, 0.0f);
             if (p != 1)
                 setGesture(0, 1.0f);
@@ -435,8 +496,44 @@ protected:
         {
             nulldrum::factory(p - 1, fUser);
             userLengths();
+            clearSteps();
         }
         setGesture(0, 1.0f);
+    }
+
+    // a copy into the User pattern starts without conditions, ratchets and speeds
+    void clearSteps()
+    {
+        std::fill(fSteps, fSteps + nulldrum::kStepsSize, 0.0);
+        sendSteps();
+    }
+
+    void sendSteps()
+    {
+        std::string s;
+        for (int i = 0; i < nulldrum::kStepsSize; ++i)
+        {
+            s += i ? " " : "";
+            s += std::to_string(int(fSteps[i]));
+        }
+        setState("steps", s.c_str());
+        repaint();
+    }
+
+    // a step's ratchet or condition, a track's speed (shown in the order x1/2, x1, x1.5, x2;
+    // stored as 1, 0, 2, 3)
+    void setStep(int k, double v)
+    {
+        toUser();
+        fSteps[k] = v;
+        sendSteps();
+    }
+    static int spdOrd(int c) { return c == 1 ? 0 : c == 0 ? 1 : c; }
+    static int spdCode(int o) { return o == 0 ? 1 : o == 1 ? 0 : o; }
+    void stepSpeed(int t, int d)
+    {
+        const int o = spdOrd(int(fSteps[nulldrum::kStepSpeed + t]));
+        setStep(nulldrum::kStepSpeed + t, spdCode(std::max(0, std::min(3, o + d))));
     }
 
     // a copy into the User pattern keeps 16 steps per track (a Greek 9/8 track's 18 become 16)
@@ -497,6 +594,21 @@ protected:
         if (kind == 0)
             return NullKnobsUI::onMouse(ev);
         const float x = float(ev.pos.getX()) / s;
+        if (kind == 7)
+        {
+            if (ev.button == kMouseButtonLeft)
+            {
+                fMode = (fMode + (x < 591.0f ? 2 : 1)) % 3;
+                repaint();
+            }
+            return true;
+        }
+        if (kind == 8)
+        {
+            if (ev.button == kMouseButtonLeft)
+                stepSpeed(t, x < 606.0f ? -1 : 1);
+            return true;
+        }
         if (kind == 4)
         {
             if (ev.button == kMouseButtonLeft)
@@ -521,6 +633,18 @@ protected:
             if (nulljsfx::Taps* tp = taps())
                 tp->request.store(t + 1);
         }
+        else if (kind == 2 && fMode == 1)
+        {
+            const int k = nulldrum::kStepRatchet + t * nulldrum::kSteps + i;
+            const int r = pat == fUser ? int(fSteps[k]) : 0;
+            setStep(k, ev.button == kMouseButtonRight ? 0 : (r >= 3 ? 0 : r + 1));
+        }
+        else if (kind == 2 && fMode == 2)
+        {
+            const int k = nulldrum::kStepCond + t * nulldrum::kSteps + i;
+            const int c = pat == fUser ? int(fSteps[k]) : 0;
+            setStep(k, ev.button == kMouseButtonRight ? 0 : (c >= 10 ? 0 : c + 1));
+        }
         else if (kind == 2)
         {
             const int v = int(std::lround(pat[t * nulldrum::kSteps + i]));
@@ -529,7 +653,7 @@ protected:
             send();
         }
         else if (kind == 3 && ev.button == kMouseButtonLeft)
-            setLength(t, float(ev.pos.getX()) / s < 591.0f ? len - 1 : len + 1);
+            setLength(t, x < 576.0f ? len - 1 : len + 1);
         return true;
     }
 
@@ -562,6 +686,20 @@ protected:
             setSection(i, kind == 5 ? sp + k : sp, kind == 6 ? sb + k : sb);
             return true;
         }
+        if (kind == 7 || kind == 8)
+        {
+            const float d = float(ev.delta.getY()) + float(ev.delta.getX());
+            if (d == 0.0f)
+                return false;
+            if (kind == 7)
+            {
+                fMode = (fMode + (d > 0.0f ? 1 : 2)) % 3;
+                repaint();
+            }
+            else
+                stepSpeed(t, d > 0.0f ? 1 : -1);
+            return true;
+        }
         if (kind == 3)
         {
             const float d = float(ev.delta.getY()) + float(ev.delta.getX());
@@ -579,6 +717,8 @@ private:
     double fFactory[nulldrum::kPatternSize];
     double fGen[nulldrum::kPatternSize] = {};
     double fSong[nulldrum::kSongSize];
+    double fSteps[nulldrum::kStepsSize] = {}; // conditions, ratchets, speeds (after 4.6)
+    int fMode = 0;                             // the edit mode: 0 STEP, 1 RATCHET, 2 COND
     int fFactoryShown = -1;
     float fHits[nulldrum::kTracks] = {}, fFlash[nulldrum::kTracks] = {};
     int fHoverKind = 0, fHoverT = 0, fHoverI = 0;
