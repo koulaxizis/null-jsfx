@@ -1584,6 +1584,20 @@
    "bytes": 67341
   },
   {
+   "id": "looper",
+   "name": "Looper",
+   "category": "Advanced",
+   "tags": "looper loop record overdub phrase live sampler reverse half speed midi pocket gui",
+   "gfx": [
+    480,
+    380
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 9,
+   "bytes": 62751
+  },
+  {
    "id": "loudness_meter",
    "name": "Loudness Meter",
    "category": "Advanced",
@@ -2269,7 +2283,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 271773
+   "bytes": 302203
   },
   {
    "id": "fm",
@@ -2537,7 +2551,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 132563
+   "bytes": 141127
   },
   {
    "id": "drum_trigger",

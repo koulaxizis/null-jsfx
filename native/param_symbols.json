@@ -1614,6 +1614,21 @@
     {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
    ]
   },
+  "looper": {
+   "clap": "tech.nulljsfx.looper", "name": "Looper",
+   "states": [],
+   "params": [
+    {"symbol": "mode", "name": "Mode", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Stop", "Record", "Overdub", "Play", "Clear"]},
+    {"symbol": "length", "name": "Length", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Free", "1 Bar", "2 Bars", "4 Bars", "8 Bars"]},
+    {"symbol": "feedback", "name": "Feedback", "min": 0, "max": 100, "def": 100, "int": true},
+    {"symbol": "loop_level", "name": "Loop Level", "min": -40, "max": 6, "def": 0},
+    {"symbol": "dry_level", "name": "Dry Level", "min": -60, "max": 0, "def": 0},
+    {"symbol": "reverse", "name": "Reverse", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "speed", "name": "Speed", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["Half", "Normal", "Double"]},
+    {"symbol": "fade", "name": "Fade", "min": 0, "max": 50, "def": 5, "int": true},
+    {"symbol": "midi_control", "name": "MIDI Control", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]}
+   ]
+  },
   "louder": {
    "clap": "tech.nulljsfx.louder", "name": "Louder",
    "states": [],

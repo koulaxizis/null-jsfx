@@ -2524,6 +2524,29 @@ const guides = {
     demo: 'ladder_filter',
     page: 'plugins/ladder-filter/'
   },
+  'looper': {
+    title: 'LOOPER',
+    subtitle: 'Record, Overdub and Play Loops',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Mode', range: 'Stop / Record / Overdub / Play / Clear', desc: 'Stop, Record, Overdub, Play or Clear. It acts when it changes: Record starts a new loop, Overdub adds on top, Play plays, Stop goes back to the start, Clear empties the loop.' },
+      { name: 'Length', range: 'Free / 1 Bar / 2 Bars / 4 Bars / 8 Bars', desc: 'Free: the loop is as long as you record (up to 60 s). 1 to 8 Bars: the loop has that length at the tempo when Record starts.' },
+      { name: 'Feedback', range: '0 to 100%', desc: 'How much of the old loop each overdub pass keeps: 100 keeps all of it, lower fades the older layers away.' },
+      { name: 'Loop Level', range: '−40 to +6 dB', desc: 'The level of the loop in the output.' },
+      { name: 'Dry Level', range: '−60 to 0 dB', desc: 'The level of the input in the output; -60 turns it off, for a loop alone.' },
+      { name: 'Reverse', range: 'Off / On', desc: 'Plays the loop backwards. Overdub plays without recording while it is on.' },
+      { name: 'Speed', range: 'Half / Normal / Double', desc: 'Plays the loop at half, normal or double speed (an octave down or up). Overdub plays without recording at Half and Double.' },
+      { name: 'Fade', range: '0 to 50 ms', desc: 'A short fade at the loop\'s start and end, so the seam does not click. 0 turns it off.' },
+      { name: 'MIDI Control', range: 'Off / On', desc: 'On: the MIDI notes C1 Record, D1 Overdub, E1 Play, F1 Stop and G1 Clear set the mode, at the note\'s sample.' }
+    ],
+    uses: ['Live looping of a guitar, voice or keys on a track', 'Building a beat layer by layer with overdubs', 'Quick ideas: record a phrase and jam over it', 'A foot controller or pad controller driving the loop from MIDI notes', 'Half-speed and reversed versions of a recorded phrase for sound design'],
+    properties: 'Signal chain: Input → Dry Level + Loop (60 s stereo buffer, recorded at the sample, overdub with Feedback, read forward or reversed at half, normal or double speed with linear interpolation, faded over Fade at both ends) → Output. Mode acts when it changes, from the slider or from MIDI notes under MIDI Control, so the slider never moves by itself. Bar lengths come from the host\'s tempo and time signature when Record starts. At a transport start the loop starts again from its beginning; it is not saved with the project, so render or print a loop you want to keep. Every MIDI message passes through. Zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/looper.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/looper/'
+  },
   'loudness-meter': {
     title: 'LOUDNESS METER',
     subtitle: 'EBU R128 LUFS and True Peak Meter',

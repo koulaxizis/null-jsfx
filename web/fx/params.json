@@ -1264,6 +1264,17 @@
    {"slider":6,"name":"Mix","label":"Mix (%)","symbol":"mix","param":5,"unit":"%","min":0,"max":100,"def":100,"step":1},
    {"slider":7,"name":"Output","label":"Output (dB)","symbol":"output","param":6,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]},
+  "looper": {"name":"Looper","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Looper","path":"null_jsfx/looper.jsfx","gfx":"null_jsfx/gfx/looper_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.looper","reaper":"CLAP: Looper (NULL JSFX)"},"vst3":{"file":"null_jsfx_looper.vst3","reaper":"VST3: Looper (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/looper","states":[], "sliders": [
+   {"slider":1,"name":"Mode","label":"Mode","symbol":"mode","param":0,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Stop","Record","Overdub","Play","Clear"]},
+   {"slider":2,"name":"Length","label":"Length","symbol":"length","param":1,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["Free","1 Bar","2 Bars","4 Bars","8 Bars"]},
+   {"slider":3,"name":"Feedback","label":"Feedback (%)","symbol":"feedback","param":2,"unit":"%","min":0,"max":100,"def":100,"step":1},
+   {"slider":4,"name":"Loop Level","label":"Loop Level (dB)","symbol":"loop_level","param":3,"unit":"dB","min":-40,"max":6,"def":0,"step":0.1},
+   {"slider":5,"name":"Dry Level","label":"Dry Level (dB)","symbol":"dry_level","param":4,"unit":"dB","min":-60,"max":0,"def":0,"step":0.1},
+   {"slider":6,"name":"Reverse","label":"Reverse","symbol":"reverse","param":5,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":7,"name":"Speed","label":"Speed","symbol":"speed","param":6,"unit":"","min":0,"max":2,"def":1,"step":1,"enums":["Half","Normal","Double"]},
+   {"slider":8,"name":"Fade","label":"Fade (ms)","symbol":"fade","param":7,"unit":"ms","min":0,"max":50,"def":5,"step":1},
+   {"slider":9,"name":"MIDI Control","label":"MIDI Control","symbol":"midi_control","param":8,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]}
+  ]},
   "louder": {"name":"Louder","category":"One Slider","kind":"effect","jsfx":{"desc":"NULL Louder","path":"null_jsfx/louder.jsfx","gfx":"null_jsfx/gfx/louder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.louder","reaper":"CLAP: Louder (NULL JSFX)"},"vst3":{"file":"null_jsfx_louder.vst3","reaper":"VST3: Louder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/louder","states":[], "sliders": [
    {"slider":1,"name":"Amount","label":"Amount","symbol":"amount","param":0,"unit":"","min":0,"max":100,"def":50,"step":1}
   ]},

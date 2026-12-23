@@ -30,6 +30,8 @@
 #  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
 #                           and velocities, the GFX JSFX and the native DSP, an older project
 #                           (when no plugins are given, or riff is)
+#  12b. tests/looper_test - Looper's recording, overdub, playback, bars, MIDI Control and transport,
+#                           the GFX JSFX and the native DSP (when no plugins are given, or looper is)
 #  13. tests/gfx_memory_test - (2026-12-20) every GFX JSFX given with its @gfx code run every block, as
 #                           REAPER does with the window open: the sound and MIDI stay the same (0), and
 #                           the display writes no memory the plain JSFX uses (tests/gfx_shared.txt
@@ -157,6 +159,16 @@ if [ $rf_new -eq 1 ]; then
     "$here/riff_edit_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/riff_edit_test"
 fi
 
+# the Looper test compiles the native Looper DSP it compares against
+lp_src=("$here/looper_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/looper/LooperDSP.hpp")
+lp_new=0
+[ -x "$build/looper_test" ] || lp_new=1
+for f in "${lp_src[@]}"; do [ "$f" -nt "$build/looper_test" ] && lp_new=1; done
+if [ $lp_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/plugins/looper" \
+    "$here/looper_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/looper_test"
+fi
+
 if [ ! -x "$build/gfx_memory_test" ] || [ "$here/gfx_memory_test.cpp" -nt "$build/gfx_memory_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/gfx_memory_test" ]; then
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/gfx_memory_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/gfx_memory_test"
 fi
@@ -228,6 +240,11 @@ if want suites; then
   for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done
   if [ $rf -eq 1 ]; then
     "$build/riff_edit_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+  fi
+  lp=$chains
+  for f in "$@"; do case "$f" in */looper.jsfx|*/looper_gfx.jsfx) lp=1 ;; esac; done
+  if [ $lp -eq 1 ]; then
+    "$build/looper_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
   fi
 fi
 # the GFX JSFX given with their display code running (the window open), twelve per process; not

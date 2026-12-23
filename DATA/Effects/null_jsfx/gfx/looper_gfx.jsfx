@@ -1,0 +1,411 @@
+desc:NULL Looper GFX
+author: Christos Koulaxizis
+tags: looper loop record overdub phrase live sampler reverse half speed midi pocket gui
+//category: Advanced
+//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+import null_gfx.jsfx-inc
+
+slider1:0<0,4,1{Stop,Record,Overdub,Play,Clear}>-Mode
+slider2:0<0,4,1{Free,1 Bar,2 Bars,4 Bars,8 Bars}>-Length
+slider3:100<0,100,1>-Feedback (%)
+slider4:0<-40,6,0.1>-Loop Level (dB)
+slider5:0<-60,0,0.1>-Dry Level (dB)
+slider6:0<0,1,1{Off,On}>-Reverse
+slider7:1<0,2,1{Half,Normal,Double}>-Speed
+slider8:5<0,50,1>-Fade (ms)
+slider9:0<0,1,1{Off,On}>-MIDI Control
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+options:maxmem=33554432
+
+@init
+  ext_noinit = 1;              // Play, seek and render keep the loop (the VST3/CLAP keeps it too)
+  // NULL Looper (../looper.jsfx) with its own interface: same audio code, plus @gfx.
+  // A phrase looper. Mode acts when it changes (from the slider, or from MIDI notes under MIDI
+  // Control), so the slider itself never moves:
+  //   Record   starts a new loop. Free: it grows until Mode leaves Record (60 s at most, then
+  //            it keeps replacing the 60 s). 1 to 8 Bars: the loop is that long at the tempo
+  //            and time signature when Record starts, and Record replaces it pass after pass.
+  //   Overdub  adds the input on top of the loop; Feedback is how much of the old loop each
+  //            pass keeps (100 = all of it). On an empty loop it records, as Record does.
+  //            Overdub needs Normal speed forward: under Reverse or another Speed it plays.
+  //   Play     plays the loop. Stop stops it (back to the start). Clear empties it.
+  // Leaving Record starts the loop from its beginning; Overdub and Play switch in place. The
+  // output is the input at Dry Level (-60 = off) plus the loop at Loop Level, faded in and out
+  // over Fade at the loop's ends so the seam does not click. Reverse and Speed (half, normal,
+  // double) change the playback only. A part of a bar loop that was never recorded plays
+  // silence. At a transport start (Play, Record, a render) the loop starts again from its
+  // beginning and a running Record starts again; the loop itself stays (it is not saved
+  // with the project).
+  // MIDI Control: C1 (36) Record, D1 (38) Overdub, E1 (40) Play, F1 (41) Stop, G1 (43) Clear,
+  // at the note-on's sample. Every MIDI message passes through.
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    // 60 s a channel, or what the memory holds at very high rates
+    buf_size = min(ceil(srate * 60), 16775168);
+    buf_l = 0;
+    buf_r = buf_l + buf_size;
+    evq = buf_r + buf_size;
+    freembuf(evq + 1024);
+    len = 0;       // the loop's length in samples, 0 = empty
+    wlen = 0;      // how much of it holds audio (a bar loop left before its first pass ends)
+    pos = 0;       // where the loop plays or records
+    st = 0;        // 0 stopped, 1 recording, 2 overdubbing, 3 playing
+    fixed = 0;     // the recording has a set length (bars)
+    mode_sl = -1;  // the Mode slider as last acted on
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+
+  // Record: a new loop, empty, of the set length (bars) or growing (Free)
+  function start_rec() local(beats)
+  (
+    st = 1;
+    pos = 0;
+    wlen = 0;
+    bars = slider2 < 0.5 ? 0 : 2 ^ (floor(slider2 + 0.5) - 1);
+    bars > 0 ? (
+      fixed = 1;
+      beats = bars * (ts_num > 0 ? ts_num : 4) * 4 / (ts_denom > 0 ? ts_denom : 4);
+      len = min(buf_size, max(64, floor(beats * 60 / (tempo > 0 ? tempo : 120) * srate + 0.5)));
+    ) : (
+      fixed = 0;
+      len = 0;
+    );
+  );
+
+  // Mode m acts: 0 Stop, 1 Record, 2 Overdub, 3 Play, 4 Clear
+  function set_mode(m) local(was)
+  (
+    m = max(0, min(4, floor(m + 0.5)));
+    was = st;
+    // leaving a Free recording closes the loop at what was recorded
+    st == 1 && !fixed && m != 1 ? (
+      len = wlen >= 64 ? wlen : 0;
+      wlen = len;
+    );
+    m == 1 ? start_rec() :
+    m == 2 ? (
+      len == 0 ? start_rec() : (
+        was == 1 ? pos = 0;
+        st = 2;
+      );
+    ) :
+    m == 3 ? (
+      was == 1 ? pos = 0;
+      st = 3;
+    ) :
+    m == 4 ? (
+      len = 0;
+      wlen = 0;
+      pos = 0;
+      st = 0;
+    ) : (
+      pos = 0;
+      st = 0;
+    );
+  );
+
+  // the slider code (@slider), also run by null_tr()
+  function update()
+  (
+    fb = slider3 / 100;
+    loop_g = 10 ^ (slider4 / 20);
+    dry_g = slider5 <= -60 ? 0 : 10 ^ (slider5 / 20);
+    rev = slider6 >= 0.5;
+    spd = slider7 < 0.5 ? 0.5 : slider7 < 1.5 ? 1 : 2;
+    fade_n = floor(slider8 * srate / 1000);
+    midi_on = slider9 >= 0.5;
+    slider1 != mode_sl ? (
+      mode_sl = slider1;
+      set_mode(slider1);
+    );
+  );
+
+  // the audio state at a transport start (@block, Bible II.1): the loop stays and starts from
+  // its beginning, a running recording starts again
+  function null_tr()
+  (
+    pos = 0;
+    st == 1 ? start_rec();
+  );
+
+  // the loop at position p (fractional), between the samples, silence where nothing was recorded
+  function rd(buf, p) local(i, f, i2, a, b)
+  (
+    i = floor(p);
+    f = p - i;
+    i2 = i + 1;
+    i2 >= len ? i2 = 0;
+    a = i < wlen ? buf[i] : 0;
+    b = i2 < wlen ? buf[i2] : 0;
+    a + (b - a) * f;
+  );
+  null_init();
+  gfx_ext_retina = 1;
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 15;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9);
+  ng_hist_init();
+  ng_dice_add(2, 0, 4, 1, 0); ng_dice_add(3, 0, 100, 1, 0); ng_dice_add(6, 0, 1, 1, 0); ng_dice_add(7, 0, 2, 1, 0); ng_dice_add(8, 0, 50, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 1 ? ( ng_slider_set(2, 1); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 2 ? ( ng_slider_set(2, 2); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 3 ? ( ng_slider_set(2, 3); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 4 ? ( ng_slider_set(2, 4); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 5 ? ( ng_slider_set(2, 0); ng_slider_set(3, 75); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 6 ? ( ng_slider_set(2, 3); ng_slider_set(3, 92); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 7 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, -60); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 8 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 1); ng_slider_set(8, 10); ng_slider_set(9, 0); );
+    p == 9 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, -3); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 30); ng_slider_set(9, 0); );
+    p == 10 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, -6); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 2); ng_slider_set(8, 5); ng_slider_set(9, 0); );
+    p == 11 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, -3); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 0); ng_slider_set(8, 40); ng_slider_set(9, 0); );
+    p == 12 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 1); );
+    p == 13 ? ( ng_slider_set(2, 2); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 5); ng_slider_set(9, 1); );
+    p == 14 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 0); ng_slider_set(9, 0); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider2, 3) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 75) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider2, 3) && ng_pre_eq(slider3, 92) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 10) && ng_pre_eq(slider9, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, -3) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 30) && ng_pre_eq(slider9, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, -6) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, -3) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 40) && ng_pre_eq(slider9, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 1) ? m = 12;
+    m < 0 && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 5) && ng_pre_eq(slider9, 1) ? m = 13;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) ? m = 14;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "One Bar Loop";
+    p == 2 ? s = "Two Bar Loop";
+    p == 3 ? s = "Four Bar Loop";
+    p == 4 ? s = "Eight Bar Loop";
+    p == 5 ? s = "Fading Layers";
+    p == 6 ? s = "Endless Layers";
+    p == 7 ? s = "Loop Only";
+    p == 8 ? s = "Reverse Phrase";
+    p == 9 ? s = "Half Speed Drone";
+    p == 10 ? s = "Octave Up Sparkle";
+    p == 11 ? s = "Reverse Half Wash";
+    p == 12 ? s = "MIDI Pedal";
+    p == 13 ? s = "MIDI Bar Pedal";
+    p == 14 ? s = "Hard Seam";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Stop, Record, Overdub, Play or Clear. It acts when it changes: Record starts a new loop, Overdub adds on";
+    i == 2 ? s = "Free: the loop is as long as you record (up to 60 s)";
+    i == 3 ? s = "How much of the old loop each overdub pass keeps: 100 keeps all of it, lower fades the older layers away";
+    i == 4 ? s = "The level of the loop in the output";
+    i == 5 ? s = "The level of the input in the output; -60 turns it off, for a loop alone";
+    i == 6 ? s = "Plays the loop backwards. Overdub plays without recording while it is on";
+    i == 7 ? s = "Plays the loop at half, normal or double speed (an octave down or up)";
+    i == 8 ? s = "A short fade at the loop's start and end, so the seam does not click. 0 turns it off";
+    i == 9 ? s = "On: the MIDI notes C1 Record, D1 Overdub, E1 Play, F1 Stop and G1 Clear set the mode, at the note's sample";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // a transport start (Play, Record, a render); not at a jump while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // MIDI: every message passes through; the notes act at their offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      evq[mq_n * 4] = m_ofs;
+      evq[mq_n * 4 + 1] = m_1;
+      evq[mq_n * 4 + 2] = m_2;
+      evq[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  // MIDI Control: a note-on of C1, D1, E1, F1 or G1 sets the mode at its sample
+  while (mq_i < mq_n && evq[mq_i * 4] <= si) (
+    midi_on && (evq[mq_i * 4 + 1] & 0xF0) == 0x90 && evq[mq_i * 4 + 3] > 0 ? (
+      m_n = evq[mq_i * 4 + 2];
+      m_n == 36 ? set_mode(1) : m_n == 38 ? set_mode(2) : m_n == 40 ? set_mode(3) :
+      m_n == 41 ? set_mode(0) : m_n == 43 ? set_mode(4);
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  in_l = spl0;
+  in_r = spl1;
+  out_l = in_l * dry_g;
+  out_r = in_r * dry_g;
+
+  st == 1 ? (
+    // recording: the input goes into the loop, the output is the input
+    wi = floor(pos);
+    buf_l[wi] = in_l;
+    buf_r[wi] = in_r;
+    wi >= wlen ? wlen = wi + 1;
+    pos += 1;
+    fixed ? (
+      pos >= len ? pos = 0;
+    ) : (
+      // Free: the loop grows; past 60 s it becomes a 60 s loop that Record keeps replacing
+      pos >= buf_size ? (
+        fixed = 1;
+        len = buf_size;
+        pos = 0;
+      );
+    );
+  ) : st >= 2 && len > 0 ? (
+    // the fade at the loop's two ends, from where the loop plays
+    fg = fade_n > 0 ? min(1, min(floor(pos) + 1, len - floor(pos)) / fade_n) : 1;
+    st == 2 && spd == 1 && !rev ? (
+      // overdub, at Normal speed forward: the loop plays and takes the input on top
+      wi = floor(pos);
+      wi > wlen ? (
+        memset(buf_l + wlen, 0, wi - wlen);
+        memset(buf_r + wlen, 0, wi - wlen);
+      );
+      lp_l = wi < wlen ? buf_l[wi] : 0;
+      lp_r = wi < wlen ? buf_r[wi] : 0;
+      buf_l[wi] = lp_l * fb + in_l;
+      buf_r[wi] = lp_r * fb + in_r;
+      wi >= wlen ? wlen = wi + 1;
+      pos += 1;
+    ) : (
+      rp = rev ? len - 1 - pos : pos;
+      rp < 0 ? rp += len;
+      lp_l = rd(buf_l, rp);
+      lp_r = rd(buf_r, rp);
+      pos += spd;
+    );
+    pos >= len ? pos -= len;
+    out_l += lp_l * loop_g * fg;
+    out_r += lp_r * loop_g * fg;
+  );
+
+  spl0 = out_l;
+  spl1 = out_r;
+
+@gfx 480 380
+  ng_knobs_begin("LOOPER", "ADVANCED", 480, 120, 2, 0);
+
+  // display: the loop's waveform (the part recorded so far while a Free loop grows), where it
+  // plays or records, its state and its length
+  lg_n = st == 1 && !fixed ? wlen : len;
+  ng_plot(ng_vx + 8, ng_vy + 16, ng_vw - 16, ng_vh - 30);
+  ng_grid(4, 2, 1);
+  ng_font(4, 8, 1);
+  ng_col(NG_TEXT, 1);
+  lg_n <= 0 && st != 1 ? strcpy(#lg_s, "EMPTY") :
+  st == 1 ? strcpy(#lg_s, "RECORDING") : st == 2 ? strcpy(#lg_s, rev || spd != 1 ? "PLAYING" : "OVERDUB") :
+  st == 3 ? strcpy(#lg_s, "PLAYING") : strcpy(#lg_s, "STOPPED");
+  ng_ptxt(#lg_s, ng_px, ng_py - 11 * ng_s, 0);
+  ng_font(4, 8, 0);
+  ng_col(NG_MUTED, 1);
+  fixed && bars > 0 ? sprintf(#lg_t, "%d BAR%s  %.2f s", bars, bars == 1 ? "" : "S", lg_n / srate)
+                    : sprintf(#lg_t, "%.2f s", lg_n / srate);
+  ng_ptxt(#lg_t, ng_px + ng_pw, ng_py - 11 * ng_s, 2);
+  lg_n > 0 ? (
+    // a peak per column from 8 samples across it (reading the loop, never writing it)
+    lg_w = floor(ng_pw);
+    lg_c = 0;
+    ng_col(NG_ACCENT, 0.75);
+    loop(lg_w,
+      lg_a = floor(lg_c * lg_n / lg_w);
+      lg_b = max(lg_a + 1, floor((lg_c + 1) * lg_n / lg_w));
+      lg_p = 0;
+      lg_k = 0;
+      loop(8,
+        lg_i = floor(lg_a + (lg_b - lg_a) * lg_k / 8);
+        lg_i < wlen ? lg_p = max(lg_p, max(abs(buf_l[lg_i]), abs(buf_r[lg_i])));
+        lg_k += 1;
+      );
+      lg_h = max(0.5, min(1, lg_p) * ng_ph / 2);
+      gfx_line(ng_px + lg_c, ng_py + ng_ph / 2 - lg_h, ng_px + lg_c, ng_py + ng_ph / 2 + lg_h, 0);
+      lg_c += 1;
+    );
+    // the playhead (reversed playback runs from the end)
+    lg_x = st == 2 && (rev || spd != 1) || st == 3 ? (rev ? len - 1 - pos : pos) : pos;
+    lg_x < 0 ? lg_x += lg_n;
+    st > 0 ? (
+      lg_x = floor(ng_px + ng_pw * min(1, lg_x / lg_n)) + 0.5;
+      ng_col(NG_TEXT, 0.9);
+      gfx_line(lg_x, ng_py, lg_x, ng_py + ng_ph, 0);
+    );
+  );
+
+  ng_row(5);
+  ng_select_ctl(1, "MODE", "STOP|RECORD|OVERDUB|PLAY|CLEAR", 0) ? update();
+  ng_select_ctl(2, "LENGTH", "FREE|1 BAR|2 BARS|4 BARS|8 BARS", 0) ? update();
+  sprintf(#v3, "%d%%", slider3);
+  ng_knob_ctl(3, "FEEDBACK", #v3, 0, 100, 100, 1, 0) ? update();
+  sprintf(#v4, "%.1f dB", slider4);
+  ng_knob_ctl(4, "LOOP LEVEL", #v4, -40, 6, 0, 0.1, 0) ? update();
+  slider5 <= -60 ? strcpy(#v5, "OFF") : sprintf(#v5, "%.1f dB", slider5);
+  ng_knob_ctl(5, "DRY LEVEL", #v5, -60, 0, 0, 0.1, 0) ? update();
+  ng_row(4);
+  ng_select_ctl(6, "REVERSE", "OFF|ON", 0) ? update();
+  ng_select_ctl(7, "SPEED", "HALF|NORMAL|DOUBLE", 0) ? update();
+  sprintf(#v8, "%d ms", slider8);
+  ng_knob_ctl(8, "FADE", #v8, 0, 50, 5, 1, 0) ? update();
+  ng_select_ctl(9, "MIDI", "OFF|ON", 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

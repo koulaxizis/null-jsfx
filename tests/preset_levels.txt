@@ -68,3 +68,6 @@ violin 200 MPE Violin
 drum_kit 13 Swirly Brushy
 drum_kit 19 Short and Dry
 drum_kit 200 Groups Out (Multitrack)
+
+# Looper with the input off: an empty loop and no input is silence until something is recorded
+looper 200 Loop Only

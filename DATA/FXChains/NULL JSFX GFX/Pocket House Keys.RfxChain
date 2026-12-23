@@ -1,0 +1,24 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/chords_gfx.jsfx ""
+  1 9 0 1 0 0 0 0 0 0 2 0 1 0 0 1 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {AEB4FF3D-81F6-5161-B352-C045AC380B97}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/organ_gfx.jsfx ""
+  0 0 8 8 0 6 0 0 0 1 1 0 0 30 0 10 0 100 50 0 0 0 0 0 48 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {82466FDD-CDF7-5A08-A9DC-042665D01953}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/filter_gfx.jsfx ""
+  3500 1.5 0 0 0 0 1 0 0 0 10 150 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {AA820EC2-4EBF-5333-932B-0DAE98AC3EEE}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/delay_gfx.jsfx ""
+  250 25 15 1 7 0 400 20000 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {A6D5955A-DACB-5D34-A49D-57C48FE65B0A}
+WAK 0 0
