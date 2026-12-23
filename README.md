@@ -88,6 +88,9 @@ You can also [hire me](https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx) fo
 
 MIT License, see [LICENSE.md](LICENSE.md).
 
+The music of the presentation videos (`assets/audio/music/`) and the videos that use it are
+CC BY-NC-SA 4.0, not MIT: see [LICENSE-MUSIC.md](LICENSE-MUSIC.md). Music made in orOS Studio with NULL JSFX.
+
 ---
 
 *NULL JSFX • AUDIO WITHOUT NOISE*
