@@ -2849,6 +2849,7 @@ const guides = {
     properties: 'Input → the last 16 s kept → with the hand on, the playhead is pulled to Position by a critically damped spring (Inertia), read with linear interpolation, its level following the platter\'s speed; Backspin and Brake slow the platter to a stop over Spin Time, then the motor brings it back to 1x over Return → 10 ms crossfade back to the live input. Audio passes untouched while idle; zero latency.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/scratch.png',
+    video: 'assets/video/scratch.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/scratch/'
@@ -4571,6 +4572,7 @@ const guides = {
     properties: 'MIDI → 8 voices → the word (mono) cut into grains of two of its periods (measured once by autocorrelation), Hann window, laid at the key\'s period (pitch-synchronous overlap-add) while the place in the word moves at Speed; Formant and Character set the grains\' reading rate; Whisper takes random grains at random times, Vocoder drives 8 bands with a saw at the key\'s pitch → voice envelope (Attack, Release) → Robot comb, Choir chorus or Radio band and soft clip → Volume. Every MIDI message passes on.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/voice_keys.png',
+    video: 'assets/video/voice_keys.mp4',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/voice-keys/'
   },
@@ -4905,6 +4907,7 @@ const guides = {
     properties: 'Host beat (or a free beat at the host\'s tempo) → step = beat / Rate → every step has a rank from Seed (an exact Park-Miller sequence) and plays pattern B when Morph passes its rank, else A (up to 8 notes per step, with their velocity and channel) → note-offs after Gate. Capture records incoming note-ons to their nearest step from the pattern\'s first step. The patterns are saved with the project. Audio passes through.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/pattern_morph.png',
+    video: 'assets/video/pattern_morph.mp4',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/pattern-morph/'
   },
