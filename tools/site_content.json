@@ -1389,7 +1389,7 @@
     "card_desc": "Recorded Drum Kits, 16 Pads",
     "keywords": "drum kit drums sampled recorded acoustic electronic one-shot multisample velocity layers round robin choke hi-hat general midi gm multi-out free cc0 kits midi instrument",
     "slider_desc": [
-      "The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), 8 slots for later kits and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_kits).",
+      "The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), Found Objects in slot 15 (beta: household objects such as a cardboard box, a book, keys, pots, a glass and a baking tray, made with our own modal synthesis), the other slots for later kits and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_kits).",
       "The output level (-24 to +12 dB).",
       "How much the key velocity changes the level (0% plays every hit the same; the velocity always picks the recorded layer).",
       "Tunes every hit (-12 to +12 semitones); a lower tune also plays longer.",
@@ -1444,16 +1444,20 @@
       "Tunes the Perc 3 pad (-12 to +12 semitones), on top of Tune.",
       "Level of the Ride pad (-40 to +6 dB).",
       "Pan of the Ride pad (-100% left to +100% right).",
-      "Tunes the Ride pad (-12 to +12 semitones), on top of Tune."
+      "Tunes the Ride pad (-12 to +12 semitones), on top of Tune.",
+      "Beta (4.8): your own kit as a text file in REAPER's Data/null_jsfx_kits/user, one hit per line: <key> [<low>-<high>] <file>, e.g. 36 kick.wav or 38 1-80 snare soft.wav. The files are WAV or FLAC (mono or stereo, any rate, up to 20 s each, 512 hits), named below the user folder or by their full path; lines starting with # are comments. Put the audio in a folder of its own below user, so only kit files show in this list. Several files on one key and range play as round robin; the hi-hats 42, 44 and 46 choke each other.",
+      "Beta (4.8): On plays the chosen Kit File instead of the Kit; every other slider works on it as on a kit. Off (the default) leaves the Kit as before."
     ],
     "uses": [
       "Real recorded acoustic drums for any song, free to use",
       "Electronic kits made with our own Drum Machine, ready to play",
       "Drums from Beat Gen or a MIDI pattern, on any of the 8 kits",
       "Separate kick, snare, hi-hat and percussion tracks with Groups outputs",
-      "Your own one-shot kits in the 16 User slots"
+      "Your own one-shot kits in the 16 User slots",
+      "Your own WAV or FLAC hits as a kit, named in a simple text Kit File (beta)",
+      "Household percussion from the Found Objects kit (beta): boxes, books, keys, pots and bottles"
     ],
-    "properties": "An instrument: MIDI in, up to 8 outputs (stereo main plus three stereo groups), 32 voices (a 33rd hit takes the oldest, with a 2 ms fade). Every kit fills General MIDI keys 36 to 51 with velocity layers and round robin; the hi-hats choke each other. The kits are one stereo FLAC per kit plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0, CC-BY and MIT, credits in its CREDITS.md), read at their own rate with 4-point Hermite interpolation. Without the kit's files it is silent and the GFX version says so. All sound off (CC 120); every MIDI message goes on to the next plugin.",
+    "properties": "An instrument: MIDI in, up to 8 outputs (stereo main plus three stereo groups), 32 voices (a 33rd hit takes the oldest, with a 2 ms fade). Every kit fills General MIDI keys 36 to 51 with velocity layers and round robin; the hi-hats choke each other. The kits are one stereo FLAC per kit plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0, CC-BY and MIT, credits in its CREDITS.md), read at their own rate with 4-point Hermite interpolation. Without the kit's files it is silent and the GFX version says so. A Kit File (beta, 4.8) names your own WAV or FLAC files, read at their own rate the same way; the GFX version and the plugin's status line show how many hits it read and which lines it could not read. All sound off (CC 120); every MIDI message goes on to the next plugin.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-drum_kit\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><ellipse cx=\"32\" cy=\"40\" rx=\"18\" ry=\"6\" stroke=\"url(#icon-drum_kit)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M14,40 L14,52 M50,40 L50,52\" stroke=\"url(#icon-drum_kit)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M14,52 Q32,60 50,52\" stroke=\"url(#icon-drum_kit)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"14\" cy=\"16\" rx=\"10\" ry=\"3\" stroke=\"url(#icon-drum_kit)\" stroke-width=\"2\" fill=\"none\" opacity=\"0.7\"/><path d=\"M14,19 L14,34\" stroke=\"url(#icon-drum_kit)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.6\"/><path d=\"M38,10 L50,30 M46,8 L54,30\" stroke=\"url(#icon-drum_kit)\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.8\"/></svg>",
     "beta": true
   },
