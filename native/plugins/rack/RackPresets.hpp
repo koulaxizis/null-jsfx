@@ -5988,6 +5988,7 @@ static const LogSlider kLogSliders[] = {
     { "sampler", 7 },
     { "sampler", 8 },
     { "sampler", 11 },
+    { "scratch", 3 },
     { "shaper", 5 },
     { "spectral_ducker", 2 },
     { "spectral_ducker", 3 },
@@ -6030,6 +6031,7 @@ static const LogSlider kLogSliders[] = {
     { "transient_shaper", 5 },
     { "violin", 9 },
     { "violin", 10 },
+    { "voice_keys", 6 },
     { "wind", 8 },
     { "wind", 9 },
 };
