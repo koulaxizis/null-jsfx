@@ -51,6 +51,9 @@
   var NB = 1025;           // bins of Noise Reduction's and Room Tone's 2048-point FFT
   var MARK = 1312;         // @serialize mark of Noise Reduction and Room Tone
   var DM_TRACKS = 10, DM_STEPS = 16, DM_PATTERN = DM_TRACKS * DM_STEPS + DM_TRACKS, DM_SONG = 16, DM_SECTIONS = 8;
+  // options of the Pattern slider (Off, User, the factory patterns): a song section is one of
+  // them (0 = End); native nulldrum::kNumPatternOptions, web/test/state_check.js checks the slider
+  var DM_PATTERNS = 51;
   var SE_MARK = 1313, SE_MAX = 256;
   var SM_MARK = 7351, SM_MAX = 4096;
   var RF_MARK = 1314, RF_N = 160;
@@ -105,7 +108,7 @@
         if (ver >= 2 && a.length >= 1 + DM_PATTERN + DM_SONG) {
           var s = [];
           for (k = 0; k < DM_SONG; k++)
-            s.push(k >= DM_SECTIONS ? clampInt(num(a, 1 + DM_PATTERN + k), 1, 16) : clampInt(num(a, 1 + DM_PATTERN + k), 0, 19));
+            s.push(k >= DM_SECTIONS ? clampInt(num(a, 1 + DM_PATTERN + k), 1, 16) : clampInt(num(a, 1 + DM_PATTERN + k), 0, DM_PATTERNS - 1));
           out.song = s.join(" ");
         }
         return out;
@@ -118,7 +121,7 @@
         var s = ints(st.song, DM_SONG);
         if (!s) return [1].concat(p);
         for (k = 0; k < DM_SONG; k++)
-          s[k] = k >= DM_SECTIONS ? Math.max(1, Math.min(16, s[k])) : Math.max(0, Math.min(19, s[k]));
+          s[k] = k >= DM_SECTIONS ? Math.max(1, Math.min(16, s[k])) : Math.max(0, Math.min(DM_PATTERNS - 1, s[k]));
         return [2].concat(p, s);
       }
     },

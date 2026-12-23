@@ -70,7 +70,14 @@ test("Drum Machine: pattern and song as drum_machine/Plugin.cpp writes them, and
   assert.deepStrictEqual(S.fromDpf("drum_machine", v1), [1].concat(a.slice(1, 171)));
   // values out of range are held as the native decode holds them
   var bad = S.fromDpf("drum_machine", { pattern: Array(171).join("9 ").trim(), song: Array(17).join("99 ").trim() });
-  assert.strictEqual(bad[1], 5); assert.strictEqual(bad[161], 9); assert.strictEqual(bad[171], 19); assert.strictEqual(bad[186], 16);
+  var top = fx("drum_machine").sliders[0].max;
+  assert.strictEqual(bad[1], 5); assert.strictEqual(bad[161], 9); assert.strictEqual(bad[171], top); assert.strictEqual(bad[186], 16);
+  // every Pattern option is a song section, up to the slider's last (Waltz); one past it is held there
+  var w = a.slice(); w[171] = 22; w[172] = top; w[173] = top + 1;
+  var dw = S.toDpf("drum_machine", w);
+  assert.deepStrictEqual(dw.song.split(" ").slice(0, 3), ["22", String(top), String(top)]);
+  w[173] = top;
+  assert.deepStrictEqual(S.fromDpf("drum_machine", dw), w);
   assert.strictEqual(S.fromDpf("drum_machine", { pattern: "1 2 3" }), null);
 });
 
