@@ -73,7 +73,7 @@ CASES.c49 = function(P)
   local syr = function(t, i, d) setjs(t, i, d, "World Groove", "Syrtos") end
   add(config(P, "perc-keys", "percussion", keys, syr)); add(config(P, "perc-none", "percussion", none, syr))
   local pl = { len = 6 }; for _, e in ipairs(PL) do pl[#pl + 1] = e end; evlog("pluck", pl)
-  add(config(P, "pluck-laiko", "pluck", pl, function(t, i) if not r.TrackFX_SetPreset(t, i, "Laiko Bouzouki") then error("preset Laiko Bouzouki") end end))
+  add(config(P, "pluck-laiko", "pluck", pl, function(t, i) M.wait(M.PRESET_WAIT); if not r.TrackFX_SetPreset(t, i, "Laiko Bouzouki") then error("preset Laiko Bouzouki") end end))
   add(config(P, "pluck-default", "pluck", pl))
   -- Flute: seven D5 notes (release check), then at Bend Range 12: +full, 0, -full, 0 (A), and -full directly (B)
   local rel = { len = 8 }; for k = 0, 6 do rel[#rel + 1] = { "n", 0.5 + k, 1.1 + k, 74, 100 } end; evlog("wind-rel", rel)
