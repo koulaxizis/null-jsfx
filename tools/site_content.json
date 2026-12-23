@@ -1389,7 +1389,7 @@
     "card_desc": "Recorded Drum Kits, 16 Pads",
     "keywords": "drum kit drums sampled recorded acoustic electronic one-shot multisample velocity layers round robin choke hi-hat general midi gm multi-out free cc0 kits midi instrument",
     "slider_desc": [
-      "The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), Found Objects in slot 15 (beta: household objects such as a cardboard box, a book, keys, pots, a glass and a baking tray, made with our own modal synthesis), the other slots for later kits and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_kits).",
+      "The kit: 8 recorded and rendered kits and Found Objects (beta), from NULL JSFX Sounds; the kits are free (CC0, CC-BY and MIT), Found Objects in slot 15 is household objects such as a cardboard box, a book, keys, pots, a glass and a baking tray, made with our own modal synthesis, the other slots wait for later kits and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_kits).",
       "The output level (-24 to +12 dB).",
       "How much the key velocity changes the level (0% plays every hit the same; the velocity always picks the recorded layer).",
       "Tunes every hit (-12 to +12 semitones); a lower tune also plays longer.",

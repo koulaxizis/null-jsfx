@@ -35,7 +35,7 @@ static constexpr uint32_t kNumValues = 57;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), 8 slots for later",
+    "The kit: 8 recorded and rendered kits and Found Objects (beta), from NULL JSFX Sounds",
     "The output level (-24 to +12 dB)",
     "How much the key velocity changes the level (0% plays every hit the same",
     "Tunes every hit (-12 to +12 semitones); a lower tune also plays longer",
@@ -91,7 +91,7 @@ static const char* const kHints[] = {
     "Level of the Ride pad (-40 to +6 dB)",
     "Pan of the Ride pad (-100% left to +100% right)",
     "Tunes the Ride pad (-12 to +12 semitones), on top of Tune",
-    "",
+    "Beta (4.8): On plays the chosen Kit File instead of the Kit; every other slider works on it as on a kit",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
