@@ -2,7 +2,7 @@ desc:NULL Looper
 author: Christos Koulaxizis
 tags: looper loop record overdub phrase live sampler reverse half speed midi pocket
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,4,1{Stop,Record,Overdub,Play,Clear}>Mode
 slider2:0<0,4,1{Free,1 Bar,2 Bars,4 Bars,8 Bars}>Length

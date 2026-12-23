@@ -2,7 +2,7 @@ desc:NULL Visualizer
 author: Christos Koulaxizis
 tags: visualizer visualiser visuals vj live video art kaleidoscope symmetry trails scope meter analyzer metering
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:60<0,100,1>React (%)
 slider2:15<0,100,1>Chaos (%)

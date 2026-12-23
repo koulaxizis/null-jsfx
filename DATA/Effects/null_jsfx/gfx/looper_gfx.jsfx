@@ -2,7 +2,7 @@ desc:NULL Looper GFX
 author: Christos Koulaxizis
 tags: looper loop record overdub phrase live sampler reverse half speed midi pocket gui
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 import null_gfx.jsfx-inc
 
 slider1:0<0,4,1{Stop,Record,Overdub,Play,Clear}>-Mode

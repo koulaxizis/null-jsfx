@@ -760,7 +760,7 @@ static bool renderModule(const std::string& id, double sr, const std::vector<dou
     }
     // a module may stop short of the JSFX's last sliders: features the Rack does not have. The
     // switch of a file slider ("Use <file slider>", Noise Reduction's Use Noise File, 4.2) is no
-    // module value (Bible R13): the caller leaves it out, so Noise Reduction's Auto Mode (after 4.6)
+    // module value (Bible R13): the caller leaves it out, so Noise Reduction's Auto Mode (4.7)
     // is module value 9. Without a file it does not change the sound.
     if (desc->numSliders > values.size()) {
         std::fprintf(stderr, "module %s has %u sliders, the JSFX %zu (without file sliders)\n", id.c_str(), desc->numSliders, values.size());

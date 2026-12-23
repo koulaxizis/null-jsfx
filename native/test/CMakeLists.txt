@@ -304,7 +304,7 @@ foreach(_p bass strum)
   endif()
 endforeach()
 
-# Π14 (B39, after 4.6): Percussion's World Groove (Zeibekiko), a Drum Machine pattern (Boom Bap) and
+# Π14 (B39, 4.7): Percussion's World Groove (Zeibekiko), a Drum Machine pattern (Boom Bap) and
 # Bass's World Phrase start their cycle again at each change of time signature, learnt in the
 # block that starts after it (qn_org in the JSFX transport block, NullSectionOrigin natively):
 # the CLAP and the GFX JSFX against the JSFX over 3/4 -> 9/8 and 2/4 -> 5/8 -> 3/4
@@ -395,7 +395,7 @@ if(Python3_Interpreter_FOUND)
   set_tests_properties(noise_files_make PROPERTIES FIXTURES_SETUP noise_files)
   set(_nf_files a_room_44k_stereo16.wav b_room_48k_mono_f32.wav c_long_22k_mono16.wav)
   # every slider in order, the Noise File (slider10) too: --file sets it; the last set has
-  # Auto Mode Pauses (slider12, after 4.6)
+  # Auto Mode Pauses (slider12, 4.7)
   set(_nf_sets "0,0,18,3,50,10,150,0,100,0,1,0;0,0,30,0,80,5,300,1,100,0,1,0;1,0,18,3,50,10,150,0,100,0,1,0;0,1,12,6,20,20,100,0,70,0,1,0;0,1,18,6,50,5,60,0,100,0,1,1")
   if(TARGET null_jsfx_noise_reduction-clap)
     if(APPLE)
@@ -445,7 +445,7 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
       --sets "${_sfz_sets}")
     set_tests_properties(setfile_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set
       ENVIRONMENT "HOME=${_sfz_home};XDG_CONFIG_HOME=${_sfz_home};APPDATA=${_sfz_home};USERPROFILE=${_sfz_home}")
-    # 4.6.1: a relative "setfile" (studio/sfz-test.txt, as orOS Studio writes it) is found below
+    # 4.7: a relative "setfile" (studio/sfz-test.txt, as orOS Studio writes it) is found below
     # the null_jsfx_keys folders in order: setfile_rel has the set in REAPER's Data folder of its
     # home, setfile_relhome only in the home folder (no Data folder) and names it with \.
     set(_sfz_rel_home "${CMAKE_CURRENT_BINARY_DIR}/sfz_rel_home")
