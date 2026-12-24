@@ -206,7 +206,9 @@ options:maxmem=33554432
     LK = 6000; LF = 6010; LR = 6020; LC = 6030; LI = 6040;
     LB0 = 1000000; LSTEP = 8000000; LMAX = 7900000;
     memset(LK, 0, 50);
-    la0 = la1 = la2 = la3 = -1;   // the files are read again (the built-in loops depend on srate)
+    // the files are read again (the built-in loops depend on srate): -2, a value no file slider
+    // takes (REAPER sets one to -1 when its folder is missing, and then the built-in loops play)
+    la0 = la1 = la2 = la3 = -2;
     nl = 0; bi = 0;
     vr = 0;
     cur_key = -1;
