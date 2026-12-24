@@ -11,6 +11,8 @@ slider4:0<0,100,1>Smooth (%)
 slider5:0<0,24,0.1>Drive (dB)
 slider6:100<0,100,1>Mix (%)
 slider7:0<-24,12,0.1>Output (dB)
+slider8:0<-100,100,1>Dynamic (%)
+slider9:100<10,1000,1:log>Response (ms)
 
 in_pin:Left
 in_pin:Right
@@ -49,6 +51,7 @@ out_pin:Right
     hl = hr = 0;
     a1l = a2l = a1r = a2r = 0;
     s1l = s2l = s1r = s2r = 0;
+    bc_env = 0;
   );
   null_init();
 
@@ -65,6 +68,11 @@ out_pin:Right
   dg = 10 ^ (slider5 / 20);
   mix = slider6 / 100;
   og = 10 ^ (slider7 / 20);
+  // Dynamic (since 4.8): the crush follows the level; 0 % is the Bitcrusher of 4.7 bit for bit
+  bc_dyn = slider8 / 100;
+  bc_on = bc_dyn != 0;
+  bc_ea = exp(0 - 1 / (0.001 * srate));
+  bc_er = exp(0 - 1 / (slider9 * 0.001 * srate));
 
 @sample
   xl = spl0 * dg;
@@ -79,12 +87,26 @@ out_pin:Right
     a2r = aa.b2 * xr - aa.a2 * y;
     xr = y;
   );
+  // Dynamic: a 1 ms / Response peak follower of the driven input, its level from -48 to 0 dBFS
+  // as 0..1; positive Dynamic crushes the loud parts, negative the quiet ones, by up to 12 bits
+  // and 4 octaves of Sample Rate
+  bc_on ? (
+    bc_a = max(abs(xl), abs(xr));
+    bc_env = bc_a > bc_env ? bc_a + (bc_env - bc_a) * bc_ea : bc_a + (bc_env - bc_a) * bc_er;
+    bc_lv = min(max((20 * log10(bc_env + 0.000001) + 48) / 48, 0), 1);
+    bc_amt = bc_dyn > 0 ? bc_dyn * bc_lv : (0 - bc_dyn) * (1 - bc_lv);
+    bc_q = 2 ^ (max(slider1 - 12 * bc_amt, 1) - 1);
+    bc_inc = inc * 2 ^ (0 - 4 * bc_amt);
+  ) : (
+    bc_q = q;
+    bc_inc = inc;
+  );
   // the decimator: a new sample when the phase wraps
-  ph += inc;
+  ph += bc_inc;
   ph >= 1 ? (
     ph -= floor(ph);
-    hl = floor(xl * q + 0.5) / q;
-    hr = floor(xr * q + 0.5) / q;
+    hl = floor(xl * bc_q + 0.5) / bc_q;
+    hr = floor(xr * bc_q + 0.5) / bc_q;
   );
   wl = hl;
   wr = hr;
