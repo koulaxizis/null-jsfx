@@ -3,4 +3,4 @@
 - **Changes:** `NullUI` (the shared native interface): when the display scale is not 1, the constructor also sets the widget to the window's size (`Widget::setSize(getWindow().getWidth(), getWindow().getHeight())`) after `setSize`. An embedded DPF window is not closed, so `Window::setSize` left the widget at the design size and waited for a configure event that Windows does not send for the first size: NanoVG drew a 1x frame stretched over the 1.5x viewport and `uiScale()` read 1, so the mouse, in real pixels, landed 1.5 times too far right and down. Every native plugin uses this constructor. The JSFX and GFX are unchanged: on the same PC at 150 % REAPER gives them `gfx_w`, `gfx_h` and `mouse_x`, `mouse_y` in the same pixels.
 - **Files:** `native/common/NullUI.hpp`; `NULL_JSFX_BIBLE.md` (II, `NullUI.hpp`); this fragment.
 - **Tests:** TESTS
-- **Version:** 4.7 (no change; for the next release).
+- **Version:** 4.7 (no change; for the next release). At that release, tell the reporter on issue #329 (Refs, the issue stays open) and the Koulaxizis project, which was promised a note when the fix is out.
