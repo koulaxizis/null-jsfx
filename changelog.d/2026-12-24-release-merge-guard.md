@@ -1,6 +1,8 @@
 ### 2026-12-24 — release process — what the owner check of publish.yml can and cannot stop
 - **Why:** the Waymark project found, and PR #390 confirms (`merged_by` `koulaxizis` for a merge made by a Claude session), that Claude's sessions act on GitHub as Christos's account, so the check "merged by the owner" in `publish.yml` cannot tell their merge from his. The texts of 2026-12-24 said a Claude merge would publish nothing; that was wrong.
 - **Changes:** `publish.yml`'s header and Bible R20 and VI.2 now say what the check does (it stops other accounts and bots) and that "Claude never merges a release PR" is a rule, not a lock; new open item C71 for a real lock (a protected Environment `release`, the common line the Waymark project drafts, Christos's decision after one Waymark release).
-- **Files:** `.github/workflows/publish.yml` (comment only), this Bible (R20, VI.2, C71).
+- **Files:** `.github/workflows/publish.yml` (comment only), this Bible (R19, R20, VI.2, C71).
 - **Tests:** actionlint on `publish.yml`; `tools/changelog.py --check`; read only otherwise (no behaviour changed).
 - **Version:** v4.7 (no change).
+<!-- Part VII -->
+- **2026-12-24 · The merge approves the version number too** — for a patch or minor step Claude no longer waits 24 hours on a card: it makes the release PR at once with the number in its title, and Christos's merge approves number and release together; a major step still waits for his yes on a card. Same safety (only the merge publishes), a day less per release, no timers, one line for every project. Replaces the 24-hour silent yes decided the same morning. (Christos, decision card in the thread "Make releases a one-click merge", 2026-12-24 21:11 UTC, recommended option.)
