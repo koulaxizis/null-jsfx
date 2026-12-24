@@ -160,14 +160,14 @@ filename:63,null_jsfx_kits/user-16.txt
   // When all 32 voices sound, a new hit takes the oldest voice; what it still played fades
   // out over 2 ms.
   //
-  // Memory: 4000.. the MIDI of the block, 5000.. the pads (per key 36..51: gain L, gain R, rate,
-  // group), 6000.. the voices (16 values each), 8000.. the zone table (11 values each, up to
-  // 1024 zones), 20000.. the round robin counters, 21000.. the pad lights the GFX version draws,
-  // 65536.. the hits (interleaved).
+  // Memory: 3000.. the MIDI of the block (256 events x 4 values, to 4023), 5000.. the pads (per
+  // key 36..51: gain L, gain R, rate, group), 6000.. the voices (16 values each), 8000.. the zone
+  // table (11 values each, up to 1024 zones), 20000.. the round robin counters, 21000.. the pad
+  // lights the GFX version draws, 65536.. the hits (interleaved).
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 32;
-  MQ = 4000;
+  MQ = 3000;
   PAD = 5000;
   VOX = 6000;
   ZT = 8000;
