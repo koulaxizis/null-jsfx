@@ -54,7 +54,7 @@ options:maxmem=33554432
   // one-bar loops (drums, a break, percussion, a bass with chords), so it sounds before you
   // load anything. Each file holds up to 7,900,000 values (82 s of stereo at 48 kHz); longer
   // files are cut there.
-  // Memory: 4000.. the MIDI of the block, 1000000 + k * 8000000.. loop k (A..D).
+  // Memory: 4000..5023 the MIDI of the block, 6000..6049 the loops' lengths and lanes, 1000000 + k * 8000000.. loop k (A..D).
 
   // the generator of the built-in loops' noise, and of the slices' choices
   function gnoise()
@@ -205,7 +205,7 @@ options:maxmem=33554432
   (
     null_sr = srate;
     MQ = 4000;
-    LK = 5000; LF = 5010; LR = 5020; LC = 5030; LI = 5040;
+    LK = 6000; LF = 6010; LR = 6020; LC = 6030; LI = 6040;
     LB0 = 1000000; LSTEP = 8000000; LMAX = 7900000;
     memset(LK, 0, 50);
     la0 = la1 = la2 = la3 = -1;   // the files are read again (the built-in loops depend on srate)
