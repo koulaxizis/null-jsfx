@@ -1,0 +1,6 @@
+### 2026-12-24 — VST3/CLAP — The mouse lands on the controls at Windows display scales above 100 % (issue #329)
+- **Why:** issue #329: on Windows at 150 % display scale the clicks in every NULL interface with controls landed beside the drawn controls (at 100 % they did not); a resize of the window put it right.
+- **Changes:** `NullUI` (the shared native interface): when the display scale is not 1, the constructor also sets the widget to the window's size (`Widget::setSize(getWindow().getWidth(), getWindow().getHeight())`) after `setSize`. An embedded DPF window is not closed, so `Window::setSize` left the widget at the design size and waited for a configure event that Windows does not send for the first size: NanoVG drew a 1x frame stretched over the 1.5x viewport and `uiScale()` read 1, so the mouse, in real pixels, landed 1.5 times too far right and down. Every native plugin uses this constructor. The JSFX and GFX are unchanged: on the same PC at 150 % REAPER gives them `gfx_w`, `gfx_h` and `mouse_x`, `mouse_y` in the same pixels.
+- **Files:** `native/common/NullUI.hpp`; `NULL_JSFX_BIBLE.md` (II, `NullUI.hpp`); this fragment.
+- **Tests:** TESTS
+- **Version:** 4.7 (no change; for the next release).
