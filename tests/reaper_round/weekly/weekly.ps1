@@ -1,7 +1,7 @@
 # The weekly REAPER round on Christos's PC (README.md, "Weekly round"). Started by bootstrap.ps1, which the scheduled
 # task "NULL JSFX weekly REAPER round" runs (install_task.cmd), with the pack of this week's reaper-weekly workflow run:
 # the harness, the cloud renders, plugins.tsv and changed.txt.
-#   1. waits (up to 3 h) while the user's own REAPER is open; never touches it, and checks %APPDATA%\REAPER after
+#   1. waits (up to 3 h) while the user's own REAPER is open or the render queue renders; never touches it, and checks %APPDATA%\REAPER after
 #   2. downloads the newest main build that still has its artifacts (VST3 and CLAP workflow: the JSFX package and the
 #      Windows VST3/CLAP) and the Sounds of the latest release, with the gh CLI
 #   3. builds stable-round\template from the installed REAPER (without reaper-install.ini) and the packages
@@ -26,15 +26,25 @@ function Gh { & gh @args; if ($LASTEXITCODE -ne 0) { throw "gh $($args -join ' '
 # /MIR makes $b a copy of $a; -merge adds $a to $b (REAPER's own Scripts and Data stay)
 function Copy-Tree($a, $b, [switch]$merge) { $m = if ($merge) { "/E" } else { "/MIR" }; robocopy $a $b $m /NFL /NDL /NJH /NJS /NP | Out-Null; if ($LASTEXITCODE -ge 8) { throw "robocopy $a -> $b failed ($LASTEXITCODE)" } }
 function UserReaper { Get-Process reaper -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -notlike "$R\*" } }
+# the shared render queue (Dev\Claude-3D\logs\queue\worker.lock, PID inside, stale after 6 h) or a Blender render
+function RenderBusy { $l = "$env:USERPROFILE\Dev\Claude-3D\logs\queue\worker.lock"
+  (Get-Process blender -ErrorAction SilentlyContinue) -or ((Test-Path $l) -and (Get-Item $l).LastWriteTime -gt (Get-Date).AddHours(-6)) }
 function Snapshot { $d = "$env:APPDATA\REAPER"; if (-not (Test-Path $d)) { return "none" }
   (Get-ChildItem $d -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FullName)|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)" } | Sort-Object) -join "`n" }
 
 Say "start, pack $Pack"
 $snap = $null
 try {
+  # 0. a pause (weekly\pause.txt): nothing runs, a SKIPPED report says why
+  $today = Get-Date -Format yyyy-MM-dd
+  foreach ($l in (Get-Content "$Pack\harness\weekly\pause.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\d{4}-\d\d-\d\d\s+\d{4}-\d\d-\d\d' })) {
+    $a, $b = -split $l
+    if ($today -ge $a -and $today -le $b) { $run.skipped = $true; throw "paused from $a to $b (weekly\pause.txt)" }
+  }
   # 1. the user's REAPER
-  for ($k = 0; (UserReaper) -and $k -lt 36; $k++) { if ($k -eq 0) { Say "your REAPER is open: waiting" }; Start-Sleep 300 }
+  for ($k = 0; ((UserReaper) -or (RenderBusy)) -and $k -lt 36; $k++) { if ($k -eq 0) { Say "your REAPER is open or a render runs: waiting" }; Start-Sleep 300 }
   if (UserReaper) { $run.skipped = $true; throw "the user's REAPER stayed open for 3 hours: round skipped" }
+  if (RenderBusy) { $run.skipped = $true; throw "a render of the render queue ran for 3 hours: round skipped" }
   $snap = Snapshot
   Need (Test-Path "$Pack\harness\run.ps1") "the pack has no harness"
   Need (Get-Command gh -ErrorAction SilentlyContinue) "the gh CLI is not installed (install_task.cmd installs it)"
