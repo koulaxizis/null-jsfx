@@ -34,7 +34,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Width", "width", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Room", "room", 0.0f, 100.0f, 20.0f, "%", 1.0f },
     { "Velocity", "velocity", 0.0f, 100.0f, 60.0f, "%", 1.0f },
-    { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
+    { "Volume", "volume", -24.0f, 12.0f, -6.0f, "dB", 0.1f },
     { "Taps A", "taps_a", 0.0f, 65535.0f, 768.0f, "", 1.0f },
     { "Taps B", "taps_b", 0.0f, 65535.0f, 4864.0f, "", 1.0f },
     { "Swirl A", "swirl_a", 0.0f, 65535.0f, 43947.0f, "", 1.0f },
