@@ -690,7 +690,7 @@
     {"symbol": "width", "name": "Width", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "room", "name": "Room", "min": 0, "max": 100, "def": 20, "int": true},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 60, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -6},
     {"symbol": "taps_a", "name": "Taps A", "min": 0, "max": 65535, "def": 768, "int": true},
     {"symbol": "taps_b", "name": "Taps B", "min": 0, "max": 65535, "def": 4864, "int": true},
     {"symbol": "swirl_a", "name": "Swirl A", "min": 0, "max": 65535, "def": 43947, "int": true},
@@ -1376,7 +1376,7 @@
     {"symbol": "mod_wheel", "name": "Mod Wheel", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["Off", "Intensity"]},
     {"symbol": "seed", "name": "Seed", "min": 1, "max": 999, "def": 1, "int": true},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 50, "int": true},
-    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": -4}
    ]
   },
   "formant_filter": {
