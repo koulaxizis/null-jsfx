@@ -571,7 +571,7 @@
    {"slider":14,"name":"Width","label":"Width (%)","symbol":"width","param":13,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":15,"name":"Room","label":"Room (%)","symbol":"room","param":14,"unit":"%","min":0,"max":100,"def":20,"step":1},
    {"slider":16,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":15,"unit":"%","min":0,"max":100,"def":60,"step":1},
-   {"slider":17,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":16,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
+   {"slider":17,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":16,"unit":"dB","min":-24,"max":12,"def":-6,"step":0.1},
    {"slider":18,"name":"Taps A","label":"Taps A","symbol":"taps_a","param":17,"unit":"","min":0,"max":65535,"def":768,"step":1,"hidden":true},
    {"slider":19,"name":"Taps B","label":"Taps B","symbol":"taps_b","param":18,"unit":"","min":0,"max":65535,"def":4864,"step":1,"hidden":true},
    {"slider":20,"name":"Swirl A","label":"Swirl A","symbol":"swirl_a","param":19,"unit":"","min":0,"max":65535,"def":43947,"step":1,"hidden":true},
@@ -1099,7 +1099,7 @@
    {"slider":9,"name":"Mod Wheel","label":"Mod Wheel","symbol":"mod_wheel","param":8,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Off","Intensity"]},
    {"slider":10,"name":"Seed","label":"Seed","symbol":"seed","param":9,"unit":"","min":1,"max":999,"def":1,"step":1},
    {"slider":11,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":10,"unit":"%","min":0,"max":100,"def":50,"step":1},
-   {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":11,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+   {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":11,"unit":"dB","min":-24,"max":12,"def":-4,"step":0.1}
   ]},
   "formant_filter": {"name":"Formant Filter","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Formant Filter","path":"null_jsfx/formant_filter.jsfx","gfx":"null_jsfx/gfx/formant_filter_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.formant_filter","reaper":"CLAP: Formant Filter (NULL JSFX)"},"vst3":{"file":"null_jsfx_formant_filter.vst3","reaper":"VST3: Formant Filter (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/formant_filter","states":[], "sliders": [
    {"slider":1,"name":"Vowel","label":"Vowel","symbol":"vowel","param":0,"unit":"","min":0,"max":4,"def":0,"step":1,"enums":["A","E","I","O","U"]},
