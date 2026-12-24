@@ -2,9 +2,11 @@ name: Publish release
 
 # Christos's one click (Bible VI.2, Part VII 2026-12-24): merging the release PR (branch
 # release/<version>, made by tools/release_prep.py) publishes the draft release <version> that the
-# Release workflow built on that branch. Only a merge by the repository's owner publishes: a PR
-# merged by anyone else (a Claude session included) leaves the draft as it is and says so on the
-# PR, and Christos can still click Publish on the draft by hand.
+# Release workflow built on that branch. Only a merge by the repository's owner's account
+# publishes: a PR merged by any other account or bot leaves the draft as it is and says so on the
+# PR, and Christos can still click Publish on the draft by hand. A Claude session acts on GitHub
+# as Christos's own account, so this check cannot tell its merge from his: that Claude never
+# merges a release PR is a rule (Bible VI.2), not something this workflow can enforce (C71).
 #   decide    owner's merge, FOOTER is <version>, no changelog fragment left, and whether the
 #             draft can be published as it is: it exists, has all 18 assets and was built on a
 #             commit whose files are the merge commit's (main did not move in between)
