@@ -4651,7 +4651,8 @@
       "Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them.",
       "Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope.",
       "Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across); Rings draws four rings that swell with the lows, the mids, the highs and the level.",
-      "Silver, graphite or white, or Level, which brightens with the sound. Greys only."
+      "Silver, graphite or white, or Level, which glows with the sound: at most 3 glows a second, never white. Greys only.",
+      "Full draws the picture; Calm (reduce motion) shows a calm 12-bar level meter instead, which never turns, shakes, glows or flashes."
     ],
     "uses": [
       "A moving picture on a second screen or a projector at a live show",
@@ -4659,7 +4660,7 @@
       "Seeing at a glance how much low end and stereo width a mix has",
       "Something to watch while a track renders or a set plays"
     ],
-    "properties": "Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER's full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.",
+    "properties": "Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. Photosensitivity limits, the same as the visualizer of orOS: Level glows at most 3 times a second (at least 334 ms apart), a glow adds at most 0.22 to the graphite grey and is never white, and Motion Calm (reduce motion) replaces the picture with a calm 12-bar level meter (4 dB a bar, -48 to 0 dBFS). A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER's full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-visualizer\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"8\" stroke=\"url(#icon-visualizer)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M32 6 C40 18 40 24 32 24 C24 24 24 18 32 6 M32 58 C24 46 24 40 32 40 C40 40 40 46 32 58 M6 32 C18 24 24 24 24 32 C24 40 18 40 6 32 M58 32 C46 40 40 40 40 32 C40 24 46 24 58 32\" stroke=\"url(#icon-visualizer)\" stroke-width=\"2.5\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"22\" stroke=\"url(#icon-visualizer)\" stroke-width=\"1\" fill=\"none\" opacity=\"0.5\"/></svg>",
     "beta": true
   },
