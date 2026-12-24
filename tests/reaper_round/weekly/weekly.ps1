@@ -32,6 +32,12 @@ function Snapshot { $d = "$env:APPDATA\REAPER"; if (-not (Test-Path $d)) { retur
 Say "start, pack $Pack"
 $snap = $null
 try {
+  # 0. a pause (weekly\pause.txt): nothing runs, a SKIPPED report says why
+  $today = Get-Date -Format yyyy-MM-dd
+  foreach ($l in (Get-Content "$Pack\harness\weekly\pause.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\d{4}-\d\d-\d\d\s+\d{4}-\d\d-\d\d' })) {
+    $a, $b = -split $l
+    if ($today -ge $a -and $today -le $b) { $run.skipped = $true; throw "paused from $a to $b (weekly\pause.txt)" }
+  }
   # 1. the user's REAPER
   for ($k = 0; (UserReaper) -and $k -lt 36; $k++) { if ($k -eq 0) { Say "your REAPER is open: waiting" }; Start-Sleep 300 }
   if (UserReaper) { $run.skipped = $true; throw "the user's REAPER stayed open for 3 hours: round skipped" }

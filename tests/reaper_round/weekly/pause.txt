@@ -1,0 +1,3 @@
+# Dates when the weekly round does not run, one range per line: <first day> <last day>, inclusive, yyyy-MM-dd.
+# weekly.ps1 then writes a SKIPPED report and touches nothing else. Ranges in the past may stay.
+2026-12-28 2027-01-03
