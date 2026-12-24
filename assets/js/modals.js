@@ -2376,10 +2376,14 @@ const guides = {
       { name: 'Grain Size', range: '10 to 500 ms', desc: 'Length of the Hann-windowed grain looped instead of the full slice' },
       { name: 'Granular', range: 'OFF / ON', desc: 'Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into overlapping grains' },
       { name: 'Mix', range: '0 to 100%', desc: 'Dry/wet blend' },
-      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' }
+      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' },
+      { name: 'Auto Pattern', range: 'OFF / ON', desc: 'Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on which sixteenths an event starts and which of the switched-on effects it plays, with the dry signal in between; stopped, Rate rolls the dice as before (4.8, beta)' },
+      { name: 'Pattern Bars', range: '1 to 8', desc: 'How many bars one pattern lasts before a new one comes' },
+      { name: 'Pattern Density', range: '0 to 100%', desc: 'How many of the sixteenths start an event' },
+      { name: 'Pattern Seed', range: '1 to 999', desc: 'Picks the patterns: the same seed gives the same patterns at the same bars on every play and render' }
     ],
-    uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation'],
-    properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency.',
+    uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation', 'Tempo-locked glitch fills that change every few bars (Auto Pattern)'],
+    properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency. Auto Pattern (4.8, beta): events on the transport\'s sixteenths from a seeded pattern, new every Pattern Bars bars, counted from the start of the current time signature section.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/glitch_fx.png',
     video: 'assets/video/glitch_fx.mp4',

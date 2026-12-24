@@ -338,6 +338,17 @@ if(TARGET null_jsfx_bass-clap)
   add_test(NAME section2_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_bin}" --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
 endif()
 add_test(NAME section_gfx_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_jsfx_dir}/gfx/bass_gfx.jsfx" --tol 0 --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 3/4:1,9/8)
+# 4.8: Glitch FX's Auto Pattern counts its bars from the meter section's start (qn_org)
+if(TARGET null_jsfx_glitch_fx-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_glitch_fx.clap/Contents/MacOS/null_jsfx_glitch_fx")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_glitch_fx.clap")
+  endif()
+  add_test(NAME section_glitch_fx COMMAND compare "${_jsfx_dir}/glitch_fx.jsfx" "${_bin}" --sets "4,16,1,80,1,0,0,0,1,300,0,200,0,70,0,1,2,50,1" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_glitch_fx COMMAND compare "${_jsfx_dir}/glitch_fx.jsfx" "${_bin}" --sets "4,16,1,80,1,0,0,0,1,300,0,200,0,70,0,1,2,50,1" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_glitch_fx COMMAND compare "${_jsfx_dir}/glitch_fx.jsfx" "${_jsfx_dir}/gfx/glitch_fx_gfx.jsfx" --tol 0 --sets "4,16,1,80,1,0,0,0,1,300,0,200,0,70,0,1,2,50,1" --play 1 --tsig-map 3/4:1,9/8)
 
 # 4.3: Spectral Edit acts only while the transport plays, on the edits of its state (the JSFX's
 # @serialize, the CLAP's "edits"). compare_args.txt plays the transport, gives both the same two
