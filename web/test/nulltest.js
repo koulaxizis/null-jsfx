@@ -106,7 +106,7 @@ function setFiles() {
 // each, as EEL2 strings hold them) and each audio file under the path the JSFX opens: below
 // null_jsfx_kits/user/, or the absolute path a line names
 var kitData = path.join(root, "tests/.build/kit-file-data");
-var kitText = path.join(kitData, "null_jsfx_kits/user/test-kit.txt");
+var kitText = path.join(kitData, "null_jsfx_kits/kitfiles/test-kit.txt");
 function kitFilePresets(file) {
   if (!/^drum_kit(_gfx)?\.jsfx$/.test(path.basename(file)) || !fs.existsSync(kitText)) return [];
   var sets = [{}, { 1: 3, 2: -6, 3: 90, 4: 5, 5: 40, 6: 30 }, { 3: 0, 4: -7 }];

@@ -28,7 +28,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Mod Wheel", "mod_wheel", 0.0f, 1.0f, 1.0f, "", 1.0f, kWheels },
     { "Seed", "seed", 1.0f, 999.0f, 1.0f, "", 1.0f },
     { "Velocity", "velocity", 0.0f, 100.0f, 50.0f, "%", 1.0f },
-    { "Volume", "volume", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
+    { "Volume", "volume", -24.0f, 12.0f, -4.0f, "dB", 0.1f },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 static_assert(kNumParams == uint32_t(kNumSliders), "one parameter per slider");

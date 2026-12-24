@@ -2255,7 +2255,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 21,
-   "bytes": 126504
+   "bytes": 126637
   },
   {
    "id": "choir",
@@ -2283,7 +2283,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 58,
-   "bytes": 170955
+   "bytes": 170959
   },
   {
    "id": "drum_machine",
@@ -2325,7 +2325,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 95410
+   "bytes": 95493
   },
   {
    "id": "granular",

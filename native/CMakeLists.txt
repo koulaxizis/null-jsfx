@@ -67,7 +67,8 @@ if(MSVC)
   include_directories(BEFORE "${CMAKE_CURRENT_SOURCE_DIR}/third_party/khronos")
 endif()
 # Every third_party/dpf/*.patch is applied on top of the pinned commit, in name order (a local --dpf
-# checkout needs them applied by hand). The reset first makes the step idempotent.
+# checkout needs them applied by hand). The reset (and the clean, for files a patch adds) first
+# makes the step idempotent.
 #   ambisonic-bus.patch  a VST3 bus of 4 ports in a group with the symbol "ambix_foa" is first-order
 #                     Ambisonics in ACN order (kAmbi1stOrderACN), not quadraphonic
 #   clap-reset.patch  CLAP reset() clears the plugin at once (deactivate + activate, as VST3's
@@ -77,6 +78,8 @@ endif()
 #                     the CLAP spec requires, no output sample is subnormal (clap-validator), and
 #                     run() flushes denormals (FTZ/DAZ) and restores the host's mode afterwards
 #   program-state.patch  VST3 state load: the Current Program parameter reports the restored program
+#   render-mode.patch  Plugin::isOfflineProcessing(): the host renders offline (VST3 setupProcessing
+#                     with kOffline, the CLAP render extension set to OFFLINE)
 #   single-sample-blocks.patch  a host block of 1 sample is legal: no DPF assertion message
 #   state-load.patch  CLAP/VST3 state load: a string cut by a short stream read is not ended early
 #   state-reject.patch  CLAP state load: a state with none of the wrapper's sections is rejected
@@ -94,7 +97,7 @@ endif()
 #                     a JSFX (play_position) and a CLAP; REAPER gives a VST3 the project position
 file(GLOB _dpf_patches "${CMAKE_CURRENT_SOURCE_DIR}/third_party/dpf/*.patch")
 list(SORT _dpf_patches)
-set(_dpf_patch_command PATCH_COMMAND git reset -q --hard ${DPF_GIT_SHA})
+set(_dpf_patch_command PATCH_COMMAND git reset -q --hard ${DPF_GIT_SHA} COMMAND git clean -fdq)
 foreach(_dpf_patch IN LISTS _dpf_patches)
   list(APPEND _dpf_patch_command COMMAND git apply "${_dpf_patch}")
 endforeach()
