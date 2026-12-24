@@ -4,7 +4,7 @@ tags: instrument drum kit drums sampled recorded acoustic electronic one-shot ve
 //category: Instruments
 //NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
-slider1:0<0,31,1{Unruly Sticks,Swirly,Big Rusty,Virtuosity Jazz,Deep Boom,Punch Box,Vintage Box,Lo-Fi Dust,Kit 9,Kit 10,Kit 11,Kit 12,Kit 13,Kit 14,Kit 15,Kit 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Kit
+slider1:0<0,31,1{Unruly Sticks,Swirly,Big Rusty,Virtuosity Jazz,Deep Boom,Punch Box,Vintage Box,Lo-Fi Dust,Kit 9,Kit 10,Kit 11,Kit 12,Kit 13,Kit 14,Found Objects,Kit 16,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Kit
 slider2:0<-24,12,0.1>Volume (dB)
 slider3:50<0,100,1>Velocity (%)
 slider4:0<-12,12,0.1>Tune (st)
@@ -60,6 +60,8 @@ slider53:0<-12,12,0.1>Perc 3 Tune (st)
 slider54:0<-40,6,0.1>Ride Level (dB)
 slider55:0<-100,100,1>Ride Pan (%)
 slider56:0<-12,12,0.1>Ride Tune (st)
+slider57:/null_jsfx_kits/user:none:Kit File
+slider58:0<0,1,1{Off,On}>Use Kit File
 
 in_pin:none
 out_pin:Left
@@ -87,7 +89,7 @@ filename:10,null_jsfx_kits/kit-11.flac
 filename:11,null_jsfx_kits/kit-12.flac
 filename:12,null_jsfx_kits/kit-13.flac
 filename:13,null_jsfx_kits/kit-14.flac
-filename:14,null_jsfx_kits/kit-15.flac
+filename:14,null_jsfx_kits/found-objects.flac
 filename:15,null_jsfx_kits/kit-16.flac
 filename:16,null_jsfx_kits/user-01.flac
 filename:17,null_jsfx_kits/user-02.flac
@@ -119,7 +121,7 @@ filename:42,null_jsfx_kits/kit-11.txt
 filename:43,null_jsfx_kits/kit-12.txt
 filename:44,null_jsfx_kits/kit-13.txt
 filename:45,null_jsfx_kits/kit-14.txt
-filename:46,null_jsfx_kits/kit-15.txt
+filename:46,null_jsfx_kits/found-objects.txt
 filename:47,null_jsfx_kits/kit-16.txt
 filename:48,null_jsfx_kits/user-01.txt
 filename:49,null_jsfx_kits/user-02.txt
@@ -156,6 +158,9 @@ filename:63,null_jsfx_kits/user-16.txt
   //   - Outputs Groups: kick on pins 1/2, snare, side stick and rim on 3/4, the hi-hats on 5/6,
   //     the toms, cymbals and percussion on 7/8
   //   - all sound off (CC 120) stops every hit; every MIDI message goes on to the next plugin
+  //   - Use Kit File On plays the Kit File instead of Kit (4.8): a text file in
+  //     Data/null_jsfx_kits/user that names the user's own audio files, one hit per line,
+  //     "<key> [<lo>-<hi>] <file>" (load_kit_file below; Bible II.1)
   // The hits are read with 4-point Hermite interpolation at the kit's rate times the tune.
   // When all 32 voices sound, a new hit takes the oldest voice; what it still played fades
   // out over 2 ms.
@@ -163,7 +168,8 @@ filename:63,null_jsfx_kits/user-16.txt
   // Memory: 3000.. the MIDI of the block (256 events x 4 values, to 4023), 5000.. the pads (per
   // key 36..51: gain L, gain R, rate, group), 6000.. the voices (16 values each), 8000.. the zone
   // table (11 values each, up to 1024 zones), 20000.. the round robin counters, 21000.. the pad
-  // lights the GFX version draws, 65536.. the hits (interleaved).
+  // lights the GFX version draws, 24000.. each zone's rate over the kit's (1, but for a Kit File's
+  // hits), 65536.. the hits (interleaved).
   ext_noinit = 1;
   ext_tail_size = -1;
   NV = 32;
@@ -173,12 +179,16 @@ filename:63,null_jsfx_kits/user-16.txt
   ZT = 8000;
   ZMAX = 1024;
   RRC = 20000;
+  ZRT = 24000;
+  // a Kit File: at most 512 hits of at most 20 s each
+  KF_MAX = 512;
+  KF_LEN = 20;
   SBUF = 65536;
   SMAX = 33554432 - 65536 - 16;
   // voice values: on, key, zone start, zone end, position, rate, gain L, gain R, envelope,
-  // age, output group, choke group, last output (L, R)
+  // age, output group, choke group, last output (L, R), the zone's rate over the kit's
   V_ON = 0; V_KEY = 1; V_ZS = 2; V_ZE = 3; V_POS = 4; V_RATE = 5; V_GL = 6; V_GR = 7;
-  V_ENV = 8; V_AGE = 9; V_GRP = 10; V_CHK = 11; V_LL = 12; V_LR = 13;
+  V_ENV = 8; V_AGE = 9; V_GRP = 10; V_CHK = 11; V_LL = 12; V_LR = 13; V_ZR = 14;
 
   // read kit k (0..31): its map (file k + 32) and its hits (file k)
   function load_kit(k) local(h, v, i, ch, rt, n, nzf)
@@ -220,6 +230,127 @@ filename:63,null_jsfx_kits/user-16.txt
       );
     );
     !kit_ok ? nz = 0;
+    memset(RRC, 0, ZMAX);
+    memset(ZRT, 1, ZMAX);
+    kit_id += 1;
+  );
+
+  // true when character c of the line is a space, tab, return or newline
+  function kf_sp(c) ( c == 32 || c == 9 || c == 13 || c == 10; );
+  // character i of string s, A..Z as a..z
+  function kf_lc(s, i) local(c) ( c = str_getchar(s, i); c >= 65 && c <= 90 ? c + 32 : c; );
+  // true when the name s ends with .wav or .flac (any case): the audio every form reads
+  function kf_audio(s) local(n)
+  (
+    n = strlen(s);
+    (n > 4 && kf_lc(s, n - 4) == 46 && kf_lc(s, n - 3) == 119 && kf_lc(s, n - 2) == 97 && kf_lc(s, n - 1) == 118) ||
+    (n > 5 && kf_lc(s, n - 5) == 46 && kf_lc(s, n - 4) == 102 && kf_lc(s, n - 3) == 108 && kf_lc(s, n - 2) == 97 &&
+      kf_lc(s, n - 1) == 99);
+  );
+  // read the Kit File (slider57, 4.8): a text file of lines "<key> [<lo>-<hi>] <file>", a MIDI
+  // key 0..127, an optional velocity range and an audio file (.wav or .flac, what every form reads),
+  // relative to Data/null_jsfx_kits/user or absolute (/x, \x, C:\x). Lines starting with # or ;
+  // and lines that do not read so are skipped. Each line is one hit, read at its own rate and
+  // channels (mono plays on both sides, more than two channels keep the first two), at most 20 s;
+  // the lines of a key and velocities take turns (round robin); keys 42, 44 and 46 choke each
+  // other as in the kits. kf_miss counts the lines whose file did not play.
+  function load_kit_file() local(h, f, w, n, i, j, c, key, lo, hi, a, b, ok, ch, rt, fr, d, zb, rr)
+  (
+    kit_ok = 0;
+    nz = 0;
+    nfr = 0;
+    nch = 2;
+    fsr = 44100;
+    kf_miss = 0;
+    kf_secs = 0;
+    memset(ZRT, 1, ZMAX);
+    h = file_open(slider57);
+    h >= 0 ? (
+      w = 0;
+      while (w < 4096 && nz < KF_MAX && file_string(h, #kf_ln) > 0) (
+        w += 1;
+        n = strlen(#kf_ln);
+        while (n > 0 && kf_sp(str_getchar(#kf_ln, n - 1))) ( n -= 1; );
+        i = 0;
+        c = n > 0 ? str_getchar(#kf_ln, 0) : 0;
+        while (i < n && kf_sp(c)) ( i += 1; c = i < n ? str_getchar(#kf_ln, i) : 0; );
+        key = -1;
+        i < n && c >= 48 && c <= 57 ? (
+          key = 0;
+          while (i < n && c >= 48 && c <= 57) ( key = key * 10 + c - 48; i += 1; c = i < n ? str_getchar(#kf_ln, i) : 0; );
+        );
+        ok = key >= 0 && key <= 127 && i < n && kf_sp(c);
+        lo = 1;
+        hi = 127;
+        ok ? (
+          while (i < n && kf_sp(c)) ( i += 1; c = i < n ? str_getchar(#kf_ln, i) : 0; );
+          // a velocity range lo-hi, followed by a space
+          j = i; a = 0; b = 0;
+          while (j < n && c >= 48 && c <= 57) ( a = a * 10 + c - 48; j += 1; c = j < n ? str_getchar(#kf_ln, j) : 0; );
+          j > i && j < n && c == 45 ? (
+            j += 1;
+            f = j;
+            c = j < n ? str_getchar(#kf_ln, j) : 0;
+            while (j < n && c >= 48 && c <= 57) ( b = b * 10 + c - 48; j += 1; c = j < n ? str_getchar(#kf_ln, j) : 0; );
+            j > f && j < n && kf_sp(c) ? (
+              lo = max(1, min(127, a));
+              hi = max(lo, min(127, b));
+              i = j;
+              while (i < n && kf_sp(c)) ( i += 1; c = i < n ? str_getchar(#kf_ln, i) : 0; );
+            );
+          );
+          ok = i < n;
+        );
+        ok ? (
+          strcpy_substr(#kf_f, #kf_ln, i, n - i);
+          c = str_getchar(#kf_f, 0);
+          c == 47 || c == 92 || (n - i >= 3 && str_getchar(#kf_f, 1) == 58) ? strcpy(#kf_p, #kf_f) : (
+            strcpy(#kf_p, "null_jsfx_kits/user/");
+            strcat(#kf_p, #kf_f);
+          );
+          f = kf_audio(#kf_f) ? file_open(#kf_p) : -1;
+          ok = 0;
+          f >= 0 ? (
+            ch = rt = 0;
+            file_riff(f, ch, rt);
+            ch > 0 && rt > 0 ? (
+              fr = floor(file_avail(f) / ch);
+              fr = min(fr, floor(rt * KF_LEN));
+              fr = min(fr, floor((SMAX - nfr * 2) / max(2, ch)));
+              fr >= 4 ? (
+                d = SBUF + nfr * 2;
+                file_mem(f, d, fr * ch);
+                // to two channels in place: mono from the end, more than two from the start
+                ch == 1 ? (
+                  j = fr;
+                  while (j > 0) ( j -= 1; d[j * 2 + 1] = d[j]; d[j * 2] = d[j]; );
+                ) : ch > 2 ? (
+                  j = 0;
+                  loop(fr, d[j * 2] = d[j * ch]; d[j * 2 + 1] = d[j * ch + 1]; j += 1;);
+                );
+                // the round robin number: the earlier hits of this key and velocities, plus one
+                rr = 1;
+                j = 0;
+                loop(nz, zb = ZT + j * 11; zb[0] == key && zb[3] == lo && zb[4] == hi ? rr += 1; j += 1;);
+                zb = ZT + nz * 11;
+                zb[0] = key; zb[1] = key; zb[2] = key; zb[3] = lo; zb[4] = hi; zb[5] = rr;
+                zb[6] = nfr; zb[7] = fr; zb[8] = 0; zb[9] = 0;
+                zb[10] = key == 42 || key == 44 || key == 46 ? 1 : 0;
+                ZRT[nz] = rt / fsr;
+                kf_secs += fr / rt;
+                nfr += fr;
+                nz += 1;
+                ok = 1;
+              );
+            );
+            file_close(f);
+          );
+          !ok ? kf_miss += 1;
+        );
+      );
+      file_close(h);
+    );
+    kit_ok = nz > 0;
     memset(RRC, 0, ZMAX);
     kit_id += 1;
   );
@@ -341,7 +472,8 @@ filename:63,null_jsfx_kits/user-16.txt
       vb[V_ON] = 1; vb[V_KEY] = n;
       vb[V_ZS] = zb[6]; vb[V_ZE] = zb[6] + zb[7];
       vb[V_POS] = zb[6];
-      vb[V_RATE] = p[2];
+      vb[V_RATE] = p[2] * ZRT[z];
+      vb[V_ZR] = ZRT[z];
       vb[V_GL] = g * p[0]; vb[V_GR] = g * p[1];
       vb[V_ENV] = 1; vb[V_AGE] = age;
       grp = n == 35 || n == 36 ? 0 : zb[10] == 1 ? 2 : n >= 37 && n <= 40 ? 1 : 3;
@@ -354,14 +486,18 @@ filename:63,null_jsfx_kits/user-16.txt
   // the slider code (@slider), also run by null_tr()
   function update()
   (
-    // a new kit (or the first @slider after @init): read it, the voices stop
+    // a new kit (or the first @slider after @init): read it, the voices stop; with Use Kit
+    // File On the Kit File instead (kit_src 100 and up: its file, so a new file reads again)
     k = floor(slider1 + 0.5);
     k = max(0, min(31, k));
-    k != last_kit ? (
+    kf_on = slider58 >= 0.5;
+    kit_want = kf_on ? 100 + floor(slider57 + 0.5) : k;
+    kit_want != kit_src ? (
       kill_all();
-      load_kit(k);
-      last_kit = k;
+      kf_on ? load_kit_file() : load_kit(k);
+      kit_src = kit_want;
     );
+    last_kit = k;
     slider7 != last_seed ? ( rs = max(1, floor(slider7)); last_seed = slider7; );
     vol = 10 ^ (slider2 / 20);
     vsens = slider3 / 100;
@@ -383,12 +519,12 @@ filename:63,null_jsfx_kits/user-16.txt
       vb = VOX + i * 16;
       vb[V_ON] ? (
         p = PAD + (max(36, min(51, vb[V_KEY])) - 36) * 4;
-        vb[V_RATE] = p[2];
+        vb[V_RATE] = p[2] * vb[V_ZR];
       );
       i += 1;
     );
   );
-  // the setup (the voices, the round robin and the seed as at load; the kit stays loaded, last_kit
+  // the setup (the voices, the round robin and the seed as at load; the kit stays loaded, kit_src
   // is kept): run here, again from @slider when the sample rate changes and at a transport start
   // (null_tr, Bible II.1)
   function null_init()
@@ -411,7 +547,9 @@ filename:63,null_jsfx_kits/user-16.txt
   );
 
   last_kit = -1;
+  kit_src = -1;
   kit_id = 0;
+  memset(ZRT, 1, ZMAX);
   null_init();
 
 @slider

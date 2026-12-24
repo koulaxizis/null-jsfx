@@ -2282,8 +2282,8 @@
    ],
    "ins": 0,
    "outs": 8,
-   "sliders": 56,
-   "bytes": 155327
+   "sliders": 58,
+   "bytes": 170955
   },
   {
    "id": "drum_machine",

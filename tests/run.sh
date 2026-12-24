@@ -44,13 +44,17 @@
 #  16. tests/midi_flood_test - (2026-12-23) every JSFX given (plain and GFX): a block of 256 MIDI
 #                           events (the size of the instruments' MIDI queue) changes nothing that
 #                           follows (0): a queue that runs into other memory sounds wrong after it
+#  17. tests/kit_file_test - (4.8) Drum Kit's Kit File (tests/make_kit_file.py): a text file naming
+#                           audio files plays them exactly, with velocity ranges, round robin, choke,
+#                           any rate and channels, a UTF-8 and an absolute name; the GFX JSFX matches
+#                           (when no plugins are given, or drum_kit is; part suites)
 # Usage: tests/run.sh [plugin.jsfx ...]   (default: every plugin and every chain)
 #        tests/run.sh --build-only        only build ysfx and the test programs (native/scripts/build.sh)
 #        tests/run.sh --part <part> [plugin.jsfx ...]
 #                                         only one part of the checks above, so CI can run the parts as
 #                                         parallel jobs (test.yml job test); together they are the whole run:
 #                                           render  - 1, 2 and 4 (lint, renders, GFX library)
-#                                           suites  - 3, 5 and 7 to 12 (chains, Assisted, the state and
+#                                           suites  - 3, 5, 7 to 12 and 17 (chains, Assisted, the state and
 #                                                     file tests of single plugins)
 #                                           display - 6 and 13 to 16 (presets, GFX display memory, sample
 #                                                     rate change, transport reset, MIDI flood)
@@ -160,6 +164,10 @@ if [ $rf_new -eq 1 ]; then
     "$here/riff_edit_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/riff_edit_test"
 fi
 
+if [ ! -x "$build/kit_file_test" ] || [ "$here/kit_file_test.cpp" -nt "$build/kit_file_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/kit_file_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/kit_file_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/kit_file_test"
+fi
+
 if [ ! -x "$build/gfx_memory_test" ] || [ "$here/gfx_memory_test.cpp" -nt "$build/gfx_memory_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/gfx_memory_test" ]; then
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/gfx_memory_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/gfx_memory_test"
 fi
@@ -202,7 +210,7 @@ if want suites && [ $chains -eq 1 ]; then
   "$build/assisted_test" "$root/DATA/Effects/null_jsfx" || status=1
   "$build/assisted_corpus_test" "$root/DATA/Effects/null_jsfx" ${NULL_ASSISTED_CORPUS:+"$NULL_ASSISTED_CORPUS"} 2>/dev/null | grep -v '^     ' || status=1
 fi
-# the tests of single plugins (7 to 12): with no plugins given, or with their plugin
+# the tests of single plugins (7 to 12, 17): with no plugins given, or with their plugin
 if want suites; then
   nf=$chains
   for f in "$@"; do case "$f" in */noise_reduction.jsfx|*/noise_reduction_gfx.jsfx) nf=1 ;; esac; done
@@ -235,6 +243,13 @@ if want suites; then
   for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done
   if [ $rf -eq 1 ]; then
     "$build/riff_edit_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+  fi
+  kf=$chains
+  for f in "$@"; do case "$f" in */drum_kit.jsfx|*/drum_kit_gfx.jsfx) kf=1 ;; esac; done
+  if [ $kf -eq 1 ]; then
+    rm -rf "$build/kit_file"
+    python3 "$here/make_kit_file.py" "$build/kit_file" >/dev/null
+    "$build/kit_file_test" "$root/DATA/Effects/null_jsfx" "$build/kit_file" | grep -v '^ok ' || status=1
   fi
 fi
 # the GFX JSFX given with their display code running (the window open), twelve per process; not

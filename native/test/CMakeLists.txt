@@ -511,6 +511,37 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
   set_tests_properties(setfile_gfx_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set)
 endif()
 
+# 4.8: Drum Kit plays a Kit File (a text file naming the user's own WAV and FLAC files, Bible
+# II.1) with Use Kit File On. tests/make_kit_file.py writes its test kit (every rule of the format)
+# into a Data folder of its own, which the JSFX gets as slider57 (--data-root, --file) and the CLAP
+# as its "kitfile" state (a home of its own without kits: the CLAP finds the audio below the kit
+# file's folder). The sets play it with Use Kit File On (and other Volume, Velocity, Tune, Decay,
+# Humanize) and Found Objects (Kit 15) with it Off.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND AND EXISTS "${_jsfx_dir}/drum_kit.jsfx")
+  set(_kf_dir "${CMAKE_CURRENT_BINARY_DIR}/kit_file_data")
+  set(_kf_home "${CMAKE_CURRENT_BINARY_DIR}/kit_file_home")
+  file(MAKE_DIRECTORY "${_kf_home}")
+  add_test(NAME kit_file_make COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/make_kit_file.py" "${_kf_dir}")
+  set_tests_properties(kit_file_make PROPERTIES FIXTURES_SETUP kit_file)
+  set(_kf_sets "0,0,50,0,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1;3,-6,90,5,40,30,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1;0,0,0,-7,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1;14,0,50,0,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;14,0,80,3,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0")
+  if(TARGET null_jsfx_drum_kit-clap)
+    if(APPLE)
+      set(_dk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_kit.clap/Contents/MacOS/null_jsfx_drum_kit")
+    else()
+      set(_dk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_kit.clap")
+    endif()
+    add_test(NAME kitfile_drum_kit COMMAND compare "${_jsfx_dir}/drum_kit.jsfx" "${_dk_bin}"
+      --data-root "${_kf_dir}" --file 57=0 --clap-state "kitfile=${_kf_dir}/null_jsfx_kits/user/test-kit.txt"
+      --sets "${_kf_sets}")
+    set_tests_properties(kitfile_drum_kit PROPERTIES FIXTURES_REQUIRED kit_file
+      ENVIRONMENT "HOME=${_kf_home};XDG_CONFIG_HOME=${_kf_home};APPDATA=${_kf_home};USERPROFILE=${_kf_home}")
+  endif()
+  add_test(NAME kitfile_gfx_drum_kit COMMAND compare "${_jsfx_dir}/drum_kit.jsfx"
+    "${_jsfx_dir}/gfx/drum_kit_gfx.jsfx" --tol 0 --data-root "${_kf_dir}" --file 57=0 --sets "${_kf_sets}")
+  set_tests_properties(kitfile_gfx_drum_kit PROPERTIES FIXTURES_REQUIRED kit_file)
+endif()
+
 # 4.5: the Tuning slots User 1-8 read Scala text from Data/null_jsfx_tuning/user-0N.txt. A Data folder
 # of their own holds tuning/user-08.txt (ratios, cents, a comment after a pitch, a blank description),
 # which the JSFX gets with --data-root and the CLAP as $XDG_CONFIG_HOME/REAPER/Data; compare's
