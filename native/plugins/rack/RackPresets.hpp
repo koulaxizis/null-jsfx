@@ -6043,6 +6043,7 @@ static const LogSlider kLogSliders[] = {
     { "fm", 25 },
     { "fm", 26 },
     { "fm", 28 },
+    { "foley", 4 },
     { "gate", 8 },
     { "granular", 3 },
     { "granular", 4 },

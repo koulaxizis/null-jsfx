@@ -100,6 +100,36 @@ function setFiles() {
   return files;
 }
 
+// Drum Kit's Kit File (4.8): the test kit (tests/make_kit_file.py, every rule of the format) in a
+// Data folder of its own; the JSFX in ysfx reads it there (dataroot=, slider57 0: its only kit
+// file), the web version gets the kit file as files.slider57 ({ text }, its bytes one character
+// each, as EEL2 strings hold them) and each audio file under the path the JSFX opens: below
+// null_jsfx_kits/user/, or the absolute path a line names
+var kitData = path.join(root, "tests/.build/kit-file-data");
+var kitText = path.join(kitData, "null_jsfx_kits/user/test-kit.txt");
+function kitFilePresets(file) {
+  if (!/^drum_kit(_gfx)?\.jsfx$/.test(path.basename(file)) || !fs.existsSync(kitText)) return [];
+  var sets = [{}, { 1: 3, 2: -6, 3: 90, 4: 5, 5: 40, 6: 30 }, { 3: 0, 4: -7 }];
+  return sets.map(function (v, k) {
+    var o = { 57: 0, 58: 1 };
+    Object.keys(v).forEach(function (i) { o[i] = v[i]; });
+    return { name: "kit file " + (k + 1), v: o, kitFile: true };
+  });
+}
+function kitFiles() {
+  var files = {}, text = fs.readFileSync(kitText).toString("latin1");
+  files.slider57 = { channels: 0, srate: 0, text: text };
+  text.split("\n").forEach(function (line) {
+    var m = /^\s*\d+\s+(?:\d+-\d+\s+)?(.*?)\s*$/.exec(line);
+    if (!m || !m[1]) return;
+    var name = m[1], abs = /^[\/\\]|^.:/.test(name), key = abs ? name : "null_jsfx_kits/user/" + name;
+    var where = abs ? Buffer.from(name, "latin1").toString() : path.join(kitData, "null_jsfx_kits/user", Buffer.from(name, "latin1").toString());
+    if (!(key in files) && fs.existsSync(where) && /\.(wav|flac)$/i.test(name))
+      Object.defineProperty(files, key, { enumerable: true, get: function () { return readFile(where); } });
+  });
+  return files;
+}
+
 function fromEach(list, f) { var o = {}; list.forEach(function (s) { o[s.i] = f(s); }); return o; }
 
 // MIDI for the instruments: General MIDI drum notes (and some others) at uneven times, with
@@ -184,7 +214,7 @@ function filesOf(FX, file) {
 function runJs(FX, sr, ins, frames, sliders, midi, file, setFile) {
   R.random = MT();
   var files = file ? filesOf(FX, file) : {};
-  if (setFile) { var sf = setFiles(); Object.getOwnPropertyNames(sf).forEach(function (k) { Object.defineProperty(files, k, Object.getOwnPropertyDescriptor(sf, k)); }); }
+  if (setFile) { var sf = setFile === "kit" ? kitFiles() : setFiles(); Object.getOwnPropertyNames(sf).forEach(function (k) { Object.defineProperty(files, k, Object.getOwnPropertyDescriptor(sf, k)); }); }
   var fx = new HOST.Effect(FX, R, { srate: sr, blockSize: BLOCK, sliders: sliders, playing: true /* ysfx starts with play_state 1 */, files: files });
   var nout = FX.outPins.length;
   var outs = [], sent = [];
@@ -206,7 +236,7 @@ function runRef(file, sr, ins, frames, sliders, tmp, midi, setFile) {
   fs.writeFileSync(inFile, buf);
   var args = [file, String(sr), String(BLOCK), String(frames), inFile, outFile];
   Object.keys(sliders).forEach(function (k) { args.push(k + "=" + sliders[k]); });
-  if (setFile) args.push("dataroot=" + sfzData);
+  if (setFile) args.push("dataroot=" + (setFile === "kit" ? kitData : sfzData));
   var sentFile = path.join(tmp, "sent.txt");
   if (midi) {
     var midiFile = path.join(tmp, "midi.txt");
@@ -247,8 +277,9 @@ function main() {
         var frames = Math.floor(sr * SECONDS);
         var ins = signal(sr, frames, nin);
         var midi = !FX.usesMidi ? null : FX.category === "MIDI" ? midiFxEvents(sr, frames) : midiEvents(sr, frames);
-        presets(FX).concat(setFilePresets(file)).forEach(function (p) {
-          var js = runJs(FX, sr, ins, frames, p.v, midi, file, p.setFile), ref = runRef(file, sr, ins, frames, p.v, tmp, midi, p.setFile);
+        presets(FX).concat(setFilePresets(file), kitFilePresets(file)).forEach(function (p) {
+          var sf = p.kitFile ? "kit" : p.setFile;
+          var js = runJs(FX, sr, ins, frames, p.v, midi, file, sf), ref = runRef(file, sr, ins, frames, p.v, tmp, midi, sf);
           if (Math.abs(js.pdc - ref.pdc) > 1e-9) { err = err || ("pdc " + js.pdc + " vs " + ref.pdc + " (" + p.name + " @" + sr + ")"); }
           // the MIDI sent: the same messages at the same frames
           for (var mi = 0; mi < Math.max(js.midi.length, ref.midi.length); mi++) {

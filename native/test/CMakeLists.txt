@@ -338,6 +338,17 @@ if(TARGET null_jsfx_bass-clap)
   add_test(NAME section2_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_bin}" --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
 endif()
 add_test(NAME section_gfx_bass COMMAND compare "${_jsfx_dir}/bass.jsfx" "${_jsfx_dir}/gfx/bass_gfx.jsfx" --tol 0 --sets "1,0,0,30,30,10,900,20,40,250,2,400,70,80,0,30,50,0,0,0,0,0,48,3" --play 1 --tsig-map 3/4:1,9/8)
+# 4.8: Glitch FX's Auto Pattern counts its bars from the meter section's start (qn_org)
+if(TARGET null_jsfx_glitch_fx-clap)
+  if(APPLE)
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_glitch_fx.clap/Contents/MacOS/null_jsfx_glitch_fx")
+  else()
+    set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_glitch_fx.clap")
+  endif()
+  add_test(NAME section_glitch_fx COMMAND compare "${_jsfx_dir}/glitch_fx.jsfx" "${_bin}" --sets "4,16,1,80,1,0,0,0,1,300,0,200,0,70,0,1,2,50,1" --play 1 --tsig-map 3/4:1,9/8)
+  add_test(NAME section2_glitch_fx COMMAND compare "${_jsfx_dir}/glitch_fx.jsfx" "${_bin}" --sets "4,16,1,80,1,0,0,0,1,300,0,200,0,70,0,1,2,50,1" --play 1 --tsig-map 2/4:1,5/8:1,3/4)
+endif()
+add_test(NAME section_gfx_glitch_fx COMMAND compare "${_jsfx_dir}/glitch_fx.jsfx" "${_jsfx_dir}/gfx/glitch_fx_gfx.jsfx" --tol 0 --sets "4,16,1,80,1,0,0,0,1,300,0,200,0,70,0,1,2,50,1" --play 1 --tsig-map 3/4:1,9/8)
 
 # 4.3: Spectral Edit acts only while the transport plays, on the edits of its state (the JSFX's
 # @serialize, the CLAP's "edits"). compare_args.txt plays the transport, gives both the same two
@@ -418,6 +429,33 @@ if(Python3_Interpreter_FOUND)
     set_tests_properties(noisefile_${_k}_gfx_noise_reduction PROPERTIES FIXTURES_REQUIRED noise_files)
     math(EXPR _k "${_k} + 1")
   endforeach()
+
+  # 2026-12-23: Loop Mix plays four loop files, the same noise files copied to a null_jsfx_loops
+  # folder (a 0, b 1, c 2): the JSFX gets them as slider1..slider4 (--file), the CLAP as its
+  # "loop_a".."loop_d" states, a stereo 44.1 kHz, a mono float 48 kHz and a 65 s mono file mixed
+  # by slice with the transport playing.
+  add_test(NAME loop_files_make COMMAND "${CMAKE_COMMAND}" -E copy_directory
+    "${_nf_dir}/null_jsfx_noise" "${_nf_dir}/null_jsfx_loops")
+  set_tests_properties(loop_files_make PROPERTIES FIXTURES_REQUIRED noise_files FIXTURES_SETUP loop_files)
+  set(_lm_files --data-root "${_nf_dir}" --file 1=0 --file 2=1 --file 3=2 --file 4=1)
+  if(TARGET null_jsfx_loop_mix-clap)
+    if(APPLE)
+      set(_lm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_loop_mix.clap/Contents/MacOS/null_jsfx_loop_mix")
+    else()
+      set(_lm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_loop_mix.clap")
+    endif()
+    add_test(NAME loopfiles_loop_mix COMMAND compare "${_jsfx_dir}/loop_mix.jsfx" "${_lm_bin}" ${_lm_files}
+      --clap-state "loop_a=${_nf_dir}/null_jsfx_loops/a_room_44k_stereo16.wav"
+      --clap-state "loop_b=${_nf_dir}/null_jsfx_loops/b_room_48k_mono_f32.wav"
+      --clap-state "loop_c=${_nf_dir}/null_jsfx_loops/c_long_22k_mono16.wav"
+      --clap-state "loop_d=${_nf_dir}/null_jsfx_loops/b_room_48k_mono_f32.wav" --play 1)
+    set_tests_properties(loopfiles_loop_mix PROPERTIES FIXTURES_REQUIRED loop_files)
+  endif()
+  if(EXISTS "${_jsfx_dir}/loop_mix.jsfx")
+    add_test(NAME loopfiles_gfx_loop_mix COMMAND compare "${_jsfx_dir}/loop_mix.jsfx"
+      "${_jsfx_dir}/gfx/loop_mix_gfx.jsfx" --tol 0 ${_lm_files} --play 1 --changes 1)
+    set_tests_properties(loopfiles_gfx_loop_mix PROPERTIES FIXTURES_REQUIRED loop_files)
+  endif()
 endif()
 
 # 4.3: Sample Keys plays a converted SFZ instrument (a set of format 2) with Source on Set File.
@@ -471,6 +509,37 @@ if(NODE_EXECUTABLE AND EXISTS "${_jsfx_dir}/sample_keys.jsfx")
   add_test(NAME setfile_gfx_sample_keys COMMAND compare "${_jsfx_dir}/sample_keys.jsfx"
     "${_jsfx_dir}/gfx/sample_keys_gfx.jsfx" --tol 0 --cc 1 --data-root "${_sfz_dir}" --file 13=0 --sets "${_sfz_sets}")
   set_tests_properties(setfile_gfx_sample_keys PROPERTIES FIXTURES_REQUIRED sfz_set)
+endif()
+
+# 4.8: Drum Kit plays a Kit File (a text file naming the user's own WAV and FLAC files, Bible
+# II.1) with Use Kit File On. tests/make_kit_file.py writes its test kit (every rule of the format)
+# into a Data folder of its own, which the JSFX gets as slider57 (--data-root, --file) and the CLAP
+# as its "kitfile" state (a home of its own without kits: the CLAP finds the audio below the kit
+# file's folder). The sets play it with Use Kit File On (and other Volume, Velocity, Tune, Decay,
+# Humanize) and Found Objects (Kit 15) with it Off.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND AND EXISTS "${_jsfx_dir}/drum_kit.jsfx")
+  set(_kf_dir "${CMAKE_CURRENT_BINARY_DIR}/kit_file_data")
+  set(_kf_home "${CMAKE_CURRENT_BINARY_DIR}/kit_file_home")
+  file(MAKE_DIRECTORY "${_kf_home}")
+  add_test(NAME kit_file_make COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/make_kit_file.py" "${_kf_dir}")
+  set_tests_properties(kit_file_make PROPERTIES FIXTURES_SETUP kit_file)
+  set(_kf_sets "0,0,50,0,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1;3,-6,90,5,40,30,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1;0,0,0,-7,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1;14,0,50,0,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;14,0,80,3,100,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0")
+  if(TARGET null_jsfx_drum_kit-clap)
+    if(APPLE)
+      set(_dk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_kit.clap/Contents/MacOS/null_jsfx_drum_kit")
+    else()
+      set(_dk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_kit.clap")
+    endif()
+    add_test(NAME kitfile_drum_kit COMMAND compare "${_jsfx_dir}/drum_kit.jsfx" "${_dk_bin}"
+      --data-root "${_kf_dir}" --file 57=0 --clap-state "kitfile=${_kf_dir}/null_jsfx_kits/user/test-kit.txt"
+      --sets "${_kf_sets}")
+    set_tests_properties(kitfile_drum_kit PROPERTIES FIXTURES_REQUIRED kit_file
+      ENVIRONMENT "HOME=${_kf_home};XDG_CONFIG_HOME=${_kf_home};APPDATA=${_kf_home};USERPROFILE=${_kf_home}")
+  endif()
+  add_test(NAME kitfile_gfx_drum_kit COMMAND compare "${_jsfx_dir}/drum_kit.jsfx"
+    "${_jsfx_dir}/gfx/drum_kit_gfx.jsfx" --tol 0 --data-root "${_kf_dir}" --file 57=0 --sets "${_kf_sets}")
+  set_tests_properties(kitfile_gfx_drum_kit PROPERTIES FIXTURES_REQUIRED kit_file)
 endif()
 
 # 4.5: the Tuning slots User 1-8 read Scala text from Data/null_jsfx_tuning/user-0N.txt. A Data folder

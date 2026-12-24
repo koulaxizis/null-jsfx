@@ -6,14 +6,23 @@
  * As drum_kit_gfx.jsfx: the kit's status and its 16 pads (keys 36..51, two rows from the
  * bottom left), lit while a hit of their key sounds; a click plays a pad and selects it for the
  * three pad cells (LEVEL, PAN, TUNE) of the second row, which then control that pad's sliders.
+ * KIT FILE (4.8) turns Use Kit File on; the status line then names the kit file, and a click on
+ * it chooses another (DPF's file browser, or the next .txt in null_jsfx_kits/user where there is
+ * none).
  */
 
 #include "NullUI.hpp"
 #include "DrumKitShared.hpp"
 #include "DrumKitSliders.hpp"
 
+#include "../sampler/SamplerFiles.hpp"
+
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <vector>
 
 START_NAMESPACE_DISTRHO
 
@@ -24,6 +33,7 @@ static const SliderInfo* uiSliders()
         s[i] = nulldk::kSliders[i];
     s[0].options = nulldk::kKitShort;
     s[7].options = nulldk::kOutputsShort;
+    s[nulldk::kUseKitFile].options = nulldk::kOffOnShort;
     return s;
 }
 
@@ -40,7 +50,7 @@ public:
 
 protected:
     // the controls, writable: the pad cells follow the selected pad
-    Control fControls[11] = {
+    Control fControls[12] = {
         { 0, kSelect, "KIT", 0, 0, false },
         { 1, kKnob, "VOLUME", 0, 0, false },
         { 2, kKnob, "VELOCITY", 0, 0, false },
@@ -52,11 +62,12 @@ protected:
         { 8, kKnob, "KICK LEVEL", 1, 0, false },
         { 9, kKnob, "KICK PAN", 1, 0, true },
         { 10, kKnob, "KICK TUNE", 1, 0, true },
+        { nulldk::kUseKitFile, kSelect, "KIT FILE", 1, 0, false },
     };
 
     static Layout layout(const Control* c)
     {
-        return { "DRUM KIT", "INSTRUMENTS", 640, 160, nullptr, 2, uiSliders(), nulldk::kNumParams, c, 11, true };
+        return { "DRUM KIT", "INSTRUMENTS", 640, 160, nullptr, 2, uiSliders(), nulldk::kNumParams, c, 12, true };
     }
 
     DrumKitPluginBase* view() const
@@ -88,15 +99,110 @@ protected:
         y = kY0 + (r < 8 ? kPH + 6.0f : 0.0f);
     }
 
+    bool kitFileOn() const { return value(nulldk::kUseKitFile) >= 0.5f; }
+    static bool inKitLine(float x, float y) { return x >= 28.0f && x < 612.0f && y >= 62.0f && y < 78.0f; }
+
+    // the kit files (.txt) in the null_jsfx_kits/user folders, sorted by name
+    static std::vector<std::string> listKitFiles()
+    {
+#ifdef _WIN32
+        const char* folder = "null_jsfx_kits\\user";
+        const char* sep = "\\";
+#else
+        const char* folder = "null_jsfx_kits/user";
+        const char* sep = "/";
+#endif
+        std::vector<std::pair<std::string, std::string>> found;
+        for (const std::string& dir : nullsmp::sampleFolders(folder))
+        {
+#ifdef _WIN32
+            WIN32_FIND_DATAA fd;
+            HANDLE hd = FindFirstFileA((dir + "\\*.txt").c_str(), &fd);
+            if (hd == INVALID_HANDLE_VALUE)
+                continue;
+            do
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.')
+                    found.emplace_back(fd.cFileName, dir + sep + fd.cFileName);
+            while (FindNextFileA(hd, &fd));
+            FindClose(hd);
+#else
+            DIR* d = opendir(dir.c_str());
+            if (!d)
+                continue;
+            while (dirent* e = readdir(d))
+            {
+                const std::string n = e->d_name;
+                if (n.size() > 4 && n[0] != '.' && n.compare(n.size() - 4, 4, ".txt") == 0)
+                    found.emplace_back(n, dir + sep + n);
+            }
+            closedir(d);
+#endif
+        }
+        std::sort(found.begin(), found.end());
+        std::vector<std::string> paths;
+        for (auto& f : found)
+            paths.push_back(f.second);
+        return paths;
+    }
+
+    // the next kit file of the user folders after the one chosen (the first after the last)
+    void stepKitFile()
+    {
+        const std::vector<std::string> list = listKitFiles();
+        if (list.empty())
+            return;
+        size_t next = 0;
+        for (size_t i = 0; i < list.size(); ++i)
+            if (list[i] == fKitPath)
+                next = (i + 1) % list.size();
+        setState("kitfile", list[next].c_str());
+        stateChanged("kitfile", list[next].c_str());
+    }
+
+    // the kit file's name, upper case, without folder and extension
+    void stateChanged(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "kitfile") != 0)
+            return;
+        fKitPath = value ? value : "";
+        std::string name = fKitPath;
+        const size_t slash = name.find_last_of("/\\");
+        if (slash != std::string::npos)
+            name = name.substr(slash + 1);
+        const size_t dot = name.find_last_of('.');
+        if (dot != std::string::npos && dot > 0)
+            name = name.substr(0, dot);
+        for (char& c : name)
+            c = char(std::toupper(static_cast<unsigned char>(c)));
+        fKitName = name.size() > 32 ? name.substr(0, 30) + ".." : name;
+        repaint();
+    }
+
     void drawDisplay() override
     {
         if (fSel < 0)
             selectPad(0);
         DrumKitPluginBase* p = view();
         char buf[160];
-        const int k = std::max(0, std::min(nulldk::kKits - 1, int(std::lround(value(0)))));
+        const int k = kitFileOn() ? nulldk::kKitFileSrc : std::max(0, std::min(nulldk::kKits - 1, int(std::lround(value(0)))));
         const bool ok = p && p->kitOk.load(std::memory_order_relaxed) && p->kit.load(std::memory_order_relaxed) == k;
-        if (ok)
+        if (k == nulldk::kKitFileSrc)
+        {
+            const int miss = p ? p->missing.load(std::memory_order_relaxed) : 0;
+            if (fKitPath.empty())
+                std::snprintf(buf, sizeof(buf), "NO KIT FILE: CLICK HERE TO CHOOSE ONE (.TXT, ONE HIT PER LINE)");
+            else if (ok && miss > 0)
+                std::snprintf(buf, sizeof(buf), "KIT FILE %s: %d HITS, %.1f S, %d NOT READ", fKitName.c_str(),
+                              p->zones.load(std::memory_order_relaxed), double(p->seconds.load()), miss);
+            else if (ok)
+                std::snprintf(buf, sizeof(buf), "KIT FILE %s: %d HITS, %.1f S", fKitName.c_str(),
+                              p->zones.load(std::memory_order_relaxed), double(p->seconds.load()));
+            else if (p && p->loading.load(std::memory_order_relaxed))
+                std::snprintf(buf, sizeof(buf), "KIT FILE %s: LOADING", fKitName.c_str());
+            else
+                std::snprintf(buf, sizeof(buf), "KIT FILE %s: NO HIT READ (LINES: KEY, WAV OR FLAC FILE)", fKitName.c_str());
+        }
+        else if (ok)
             std::snprintf(buf, sizeof(buf), "%s: %d SAMPLES, %.1f KHZ, %.1f S", nulldk::kKitShort[k],
                           p->zones.load(std::memory_order_relaxed), double(p->kitRate.load()) / 1000.0, double(p->seconds.load()));
         else if (p && p->loading.load(std::memory_order_relaxed))
@@ -183,6 +289,15 @@ protected:
             return true;
         const float s = uiScale();
         const float x = float(ev.pos.getX()) / s, y = float(ev.pos.getY()) / s;
+        if (ev.button == 1 && ev.press && kitFileOn() && inKitLine(x, y))
+        {
+#if DISTRHO_UI_FILE_BROWSER
+            requestStateFile("kitfile");
+#else
+            stepKitFile();
+#endif
+            return true;
+        }
         if (ev.button == 1 && ev.press)
         {
             const int r = padAt(x, y);
@@ -212,6 +327,7 @@ protected:
 private:
     int fSel = -1, fHoverPad = -1;
     char fLabels[3][32] = {};
+    std::string fKitPath, fKitName;
 };
 
 UI* createUI()
