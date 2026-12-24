@@ -1,8 +1,8 @@
-# Waymark: free, offline tools for sound engineering, AV and conferences, now in testing
+# Waymark: free, offline tools for sound engineering, AV and conferences, now in public beta
 
 **For immediate release · 12 December 2026**
 
-Waymark is a new free, open-source (MIT) suite of lightweight tools for sound engineering, AV and conferences, by Christos Koulaxizis. Its tagline: "Tools that keep the show on track." Waymark is in testing, with no stable release yet.
+Waymark is a new free, open-source (MIT) suite of lightweight tools for sound engineering, AV and conferences, by Christos Koulaxizis. Its tagline: "Tools that keep the show on track." Waymark is in public beta, with no stable release yet.
 
 - **Portable:** one file per system or a web page; no installer, no admin rights, runs from USB.
 - **Local and offline:** devices talk over the venue's own network and presentations never leave it; no cloud server, accounts, cookies, telemetry, ads or paid services.
