@@ -1,0 +1,19 @@
+[
+  ["Straight Loop A", {"Variation (%)": 0, "Shuffle (%)": 0, "Repeat Chance (%)": 0}],
+  ["Gentle Mix", {"Variation (%)": 15, "Shuffle (%)": 10, "Repeat Chance (%)": 5}],
+  ["Half and Half", {"Variation (%)": 50, "Shuffle (%)": 10, "Repeat Chance (%)": 5}],
+  ["Mashup", {"Variation (%)": 75, "Shuffle (%)": 40, "Repeat Chance (%)": 15}],
+  ["Shuffled Loop", {"Variation (%)": 0, "Shuffle (%)": 60, "Repeat Chance (%)": 10}],
+  ["Sparse Cuts", {"Density (%)": 65, "Variation (%)": 30, "Volume (dB)": 2}],
+  ["Stutter Fills", {"Slices": "32", "Repeat Chance (%)": 35, "Variation (%)": 20}],
+  ["Backwards Bits", {"Reverse Chance (%)": 30, "Variation (%)": 30}],
+  ["Octave Jumps", {"Pitch Chance (%)": 25, "Variation (%)": 25}],
+  ["Glitch Storm", {"Slices": "32", "Variation (%)": 70, "Shuffle (%)": 60, "Reverse Chance (%)": 25, "Repeat Chance (%)": 30, "Pitch Chance (%)": 20, "Density (%)": 85}],
+  ["Choppy Gate", {"Gate (%)": 50, "Variation (%)": 30, "Volume (dB)": 3}],
+  ["New Every Loop", {"Reroll": "Every Loop", "Variation (%)": 40, "Shuffle (%)": 30}],
+  ["New Every 4 Loops", {"Reroll": "Every 4 Loops", "Variation (%)": 35, "Shuffle (%)": 25}],
+  ["Two Bar Loops", {"Loop Length": "2 Bars", "Variation (%)": 30}],
+  ["Four Bar Phrases", {"Loop Length": "4 Bars", "Slices": "32", "Variation (%)": 25}],
+  ["Eight Slices", {"Slices": "8", "Variation (%)": 40, "Shuffle (%)": 30}],
+  ["Loops Only", {"Input": "Muted", "Variation (%)": 30}]
+]

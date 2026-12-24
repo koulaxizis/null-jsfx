@@ -1,0 +1,510 @@
+desc:NULL Brushes
+author: Christos Koulaxizis
+tags: instrument brushes brush drums snare jazz ballad bossa waltz swirl sweep groove acoustic synth midi
+//category: Instruments
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+slider1:0<0,4,1{Snare,Floor Tom,Ride,Hi-Hat,Frame Drum}>Drum
+slider2:2<0,9,1{Off,Custom,Ballad,Jazz Swing,Bossa,Waltz,Shuffle,Train,Brush Pop,Laiko Slow}>Groove
+slider3:0<0,1,1{1/16,1/8 Triplets}>Grid
+slider4:16<1,16,1>Steps
+slider5:0<0,100,1>Swing (%)
+slider6:25<0,100,1>Humanize (%)
+slider7:1<1,999,1>Seed
+slider8:80<0,100,1>Tap Level (%)
+slider9:70<0,100,1>Swirl Level (%)
+slider10:1<0,2,1{1 Beat,2 Beats,1 Bar}>Circle
+slider11:50<0,100,1>Tone (%)
+slider12:0<-12,12,0.1>Tune (st)
+slider13:50<0,100,1>Decay (%)
+slider14:50<0,100,1>Width (%)
+slider15:20<0,100,1>Room (%)
+slider16:60<0,100,1>Velocity (%)
+slider17:0<-24,12,0.1>Volume (dB)
+slider18:768<0,65535,1>-Taps A
+slider19:4864<0,65535,1>-Taps B
+slider20:43947<0,65535,1>-Swirl A
+slider21:43947<0,65535,1>-Swirl B
+
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+  ext_noinit = 1;              // a seek while playing keeps the sound; a transport start resets it (null_tr)
+  // Brushes on a drum, synthesized (no samples): two lanes that play together, as a drummer's
+  // two hands do with brushes.
+  //   - Taps: a short hit of the brush, filtered noise (Tone moves it) with the drum's body,
+  //     three decaying partials (Tune), and on the snare its wires; four steps of level: rest,
+  //     ghost (0.35), normal (0.65) and accent (1)
+  //   - Swirl: the brush sweeping the head in circles, noise through a band-pass whose centre
+  //     goes round with the circle (Circle: one turn per beat, two beats or a bar), panned with it
+  //     over Width, with a grain from the noise itself; four steps of level (0, 1/3, 2/3, 1),
+  //     smoothed over 40 ms so the sweep breathes
+  // Groove picks a pattern that plays while the transport plays, locked to the song position:
+  // eight ready grooves, or Custom, the pattern of the four hidden sliders Taps A/B and Swirl A/B
+  // (steps 1-8 and 9-16, a base-4 digit per step, step 1 the lowest) with Grid and Steps; the
+  // interface edits them. Off plays from MIDI only. Swing moves every second sixteenth later (on
+  // the 1/16 grid; 100 % is the triplet feel), Humanize delays each tap by up to 15 ms and lowers
+  // its level by up to 30 %, from Seed (an exact Park-Miller generator, drawn twice per step).
+  // MIDI: a note below C3 (60) is a tap at its velocity; C3 and above sweeps while the key is held
+  // (all notes off stops it). Velocity sets how much the velocity changes the level.
+  // Decay stretches the taps (0.5x to 2x), Room adds a small room (four damped combs and two
+  // all-passes per side).
+  // Memory: 100.. the six tap voices (32 values each), 4000.. the MIDI of the block,
+  // 6000.. the grooves (40 values each), 7000.. the pattern playing, 10000.. the room.
+
+  // a Park-Miller step: a value in [0, 1)
+  function prand() (
+    seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
+    seed / 2147483648;
+  );
+
+  // a groove: g (1..8), grid (0 sixteenths, 1 triplets), steps, taps and swirl as digit strings
+  function grv(g, grid, n, t, w) local(b, i)
+  (
+    b = GRV + (g - 1) * 40;
+    i = 0;
+    loop(16,
+      b[i] = i < strlen(t) ? str_getchar(t, i) - 48 : 0;
+      b[16 + i] = i < strlen(w) ? str_getchar(w, i) - 48 : 0;
+      i += 1;
+    );
+    b[32] = n;
+    b[33] = grid;
+  );
+
+  // the drum's sound: noise band (Hz, Q, ms, level), wires (high-pass Hz, ms, level), three
+  // partials (Hz, ms, level each), the swirl's band (Hz, Q)
+  function drum_set(d)
+  (
+    d == 0 ? (
+      dn_f = 2500; dn_q = 0.8; dn_t = 70; dn_l = 0.9; dw_f = 4000; dw_t = 160; dw_l = 0.45;
+      p1_f = 190; p1_t = 90; p1_l = 0.3; p2_f = 330; p2_t = 60; p2_l = 0.15; p3_f = 480; p3_t = 40; p3_l = 0.06;
+      sw_f = 3200; sw_q = 0.9;
+    ) : d == 1 ? (
+      dn_f = 900; dn_q = 0.9; dn_t = 60; dn_l = 0.6; dw_f = 3000; dw_t = 20; dw_l = 0;
+      p1_f = 82; p1_t = 350; p1_l = 0.55; p2_f = 140; p2_t = 180; p2_l = 0.2; p3_f = 225; p3_t = 90; p3_l = 0.08;
+      sw_f = 1800; sw_q = 0.8;
+    ) : d == 2 ? (
+      dn_f = 6000; dn_q = 1; dn_t = 50; dn_l = 0.5; dw_f = 7000; dw_t = 300; dw_l = 0.25;
+      p1_f = 380; p1_t = 1600; p1_l = 0.1; p2_f = 1210; p2_t = 900; p2_l = 0.12; p3_f = 2650; p3_t = 500; p3_l = 0.07;
+      sw_f = 6500; sw_q = 1.1;
+    ) : d == 3 ? (
+      dn_f = 7500; dn_q = 1.2; dn_t = 45; dn_l = 0.7; dw_f = 8000; dw_t = 90; dw_l = 0.5;
+      p1_f = 520; p1_t = 60; p1_l = 0.03; p2_f = 1650; p2_t = 40; p2_l = 0.03; p3_f = 3700; p3_t = 30; p3_l = 0.02;
+      sw_f = 8000; sw_q = 1.2;
+    ) : (
+      dn_f = 700; dn_q = 0.7; dn_t = 50; dn_l = 0.5; dw_f = 2500; dw_t = 20; dw_l = 0;
+      p1_f = 105; p1_t = 280; p1_l = 0.6; p2_f = 175; p2_t = 140; p2_l = 0.22; p3_f = 260; p3_t = 70; p3_l = 0.08;
+      sw_f = 2000; sw_q = 0.8;
+    );
+  );
+
+  // a decay over ms milliseconds (to -60 dB) as a factor per sample
+  function dcy(ms) ( exp(-6.907755278982137 / max(1, ms * dsc / 1000 * srate)); );
+
+  // a state-variable filter's coefficients (TPT): frequency f (held below 0.45 srate), Q
+  function svf_c(f, q) local(g, k)
+  (
+    g = tan($pi * min(f, 0.45 * srate) / srate);
+    k = 1 / q;
+    this.k = k;
+    this.a1 = 1 / (1 + g * (g + k));
+    this.a2 = g * this.a1;
+    this.a3 = g * this.a2;
+  );
+
+  // a tap of level g in the next voice (a voice that still sounds starts again)
+  function tap(g) local(v)
+  (
+    tv_n = tv_n >= 5 ? 0 : tv_n + 1;
+    v = VB + tv_n * 32;
+    v[0] = 1;
+    v[1] = g;
+    v[2] = 1; v[3] = 1;                            // noise and wires envelopes
+    v[4] = 0; v[5] = 0; v[6] = 0;                  // noise band state, wires high-pass state
+    v[7] = 0; v[8] = 0; v[9] = 0;                  // partial phases
+    v[10] = p1_l; v[11] = p2_l; v[12] = p3_l;      // partial envelopes
+  );
+
+  // the room: four damped combs and two all-passes per side; lengths in ms
+  function room_len(j, ms) local(x)
+  (
+    x = ms * srate;
+    RL[j] = max(1, min(RMAX - 1, floor(x / 1000)));
+    RP[j] >= RL[j] ? RP[j] = 0;
+  );
+
+  function comb(j, x) local(b, y)
+  (
+    b = RB + j * RMAX;
+    y = b[RP[j]];
+    RF[j] = y + 0.35 * (RF[j] - y);
+    b[RP[j]] = x + RF[j] * 0.74;
+    RP[j] += 1;
+    RP[j] >= RL[j] ? RP[j] = 0;
+    y;
+  );
+
+  function allpass(j, x) local(b, y, o)
+  (
+    b = RB + j * RMAX;
+    y = b[RP[j]];
+    o = y - 0.5 * x;
+    b[RP[j]] = x + 0.5 * o;
+    RP[j] += 1;
+    RP[j] >= RL[j] ? RP[j] = 0;
+    o;
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    VB = 100;
+    MQ = 4000;
+    GRV = 6000;
+    PT = 7000;                   // the taps playing (16), then the swirl (16)
+    RL = 7100; RP = 7120; RF = 7140;
+    RB = 10000;
+    RMAX = ceil(0.04 * srate) + 2;
+    memset(VB, 0, 6 * 32);
+    memset(RL, 0, 60);
+    memset(RB, 0, 12 * RMAX);
+    grv(1, 0, 16, "0000300000003010", "3222322232223222");    // Ballad
+    grv(2, 1, 12, "200302200302", "323323323323");            // Jazz Swing
+    grv(3, 0, 16, "2002002000202000", "2121212121212121");    // Bossa
+    grv(4, 0, 12, "000020002000", "322232223222");            // Waltz
+    grv(5, 1, 12, "201301201301", "221221221221");            // Shuffle
+    grv(6, 0, 16, "1213121312131213", "1010101010101010");    // Train
+    grv(7, 0, 16, "1010301010103011", "2222222222222222");    // Brush Pop
+    grv(8, 0, 16, "3001002030010020", "2222222222222222");    // Laiko Slow
+    tv_n = 5;
+    seed = slider7 * 7919 + 13;
+    sd_last = slider7;
+    nz_s = 22222;                // the noise of the taps and of the swirl (Park-Miller)
+    nw_s = 33333;
+    last_s = -1000;
+    tp_on = 0; tp_wait = 0; tp_g = 0;
+    sw_e = 0; sw_gr = 0; sw_ic1 = 0; sw_ic2 = 0;
+    sk_n = -1; sk_g = 0;
+    cph = 0; fb = 0;
+    pc_step = -1;
+  );
+  // the slider code (@slider), also run by null_tr()
+  function update() local(i, a, b, c, d, g)
+  (
+    drum_set(slider1);
+    groove = slider2;
+    tr = 2 ^ (slider12 / 12);
+    dsc = 2 ^ ((slider13 - 50) / 50);
+    x = 2 ^ ((slider11 - 50) / 50);
+    nb.svf_c(dn_f * x, dn_q);
+    wk = exp(-2 * $pi * min(dw_f, 0.45 * srate) / srate);
+    sw_fc = sw_f * x;
+    sw_k = 1 / sw_q;
+    cn = dcy(dn_t); cw = dcy(dw_t);
+    c1 = dcy(p1_t); c2 = dcy(p2_t); c3 = dcy(p3_t);
+    d1 = p1_f * tr / srate; d2 = p2_f * tr / srate; d3 = p3_f * tr / srate;
+    d1 = min(d1, 0.45); d2 = min(d2, 0.45); d3 = min(d3, 0.45);
+    swing = 0.5 + slider5 / 100 / 6;
+    hum = slider6 / 100;
+    sd_last != slider7 ? ( seed = slider7 * 7919 + 13; sd_last = slider7; );
+    tl = slider8 / 100;
+    sl = slider9 / 100;
+    cb = slider10 == 0 ? 1 : slider10 == 1 ? 2 : 4;
+    wd = slider14 / 100;
+    room = slider15 / 100;
+    rm_wet = 0.12 * room;
+    vs = slider16 / 100;
+    vol = 10 ^ (slider17 / 20);
+    ks = 1 - exp(-1 / (0.04 * srate));
+    kg = 1 - exp(-2 * $pi * 25 / srate);
+    room_len(0, 17.3); room_len(1, 21.1); room_len(2, 24.7); room_len(3, 28.9);
+    room_len(4, 17.9); room_len(5, 21.8); room_len(6, 25.3); room_len(7, 29.6);
+    room_len(8, 5.1); room_len(9, 1.7); room_len(10, 5.6); room_len(11, 1.9);
+    // the pattern that plays: a groove's, else Custom's from the four hidden sliders
+    groove >= 2 ? (
+      b = GRV + (groove - 2) * 40;
+      i = 0;
+      loop(32, PT[i] = b[i]; i += 1;);
+      p_n = b[32];
+      p_grid = b[33];
+    ) : (
+      a = slider18; b = slider19; c = slider20; d = slider21;
+      i = 0;
+      loop(8,
+        g = 4 ^ i;
+        PT[i] = floor(a / g) % 4;
+        PT[8 + i] = floor(b / g) % 4;
+        PT[16 + i] = floor(c / g) % 4;
+        PT[24 + i] = floor(d / g) % 4;
+        i += 1;
+      );
+      p_n = max(1, min(16, floor(slider4 + 0.5)));
+      p_grid = slider3;
+    );
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  function null_tr()
+  (
+    null_init();
+    update();
+  );
+  null_init();
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // BEGIN transport (tools/build_transport.py, do not edit)
+  // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
+  // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
+  // signature changes with each section in its own unit, so the changes of denominator are learnt
+  // while playing through them: tsm_n change points (beat, quarter note, denominator) at tsm_t.
+  // With none, qn_pos is beat_position * 4 / ts_denom, the same in every x/4 (Bible II.1).
+  tsm_t = 8388480;
+  tsm_d = ts_denom > 0 ? ts_denom : 0;
+  tsm_on = play_state & 1;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_d != tsm_pd && beat_position >= tsm_pb &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 ? (
+    // x old beats, then the rest in new beats, add up to the beats moved and to the quarter notes
+    // the tempo moved; the change falls on a whole beat
+    tsm_a = 4 / tsm_pd;
+    tsm_c = 4 / tsm_d;
+    tsm_x = ((play_position - tsm_pp) * tsm_pt / 60 - (beat_position - tsm_pb) * tsm_c) / (tsm_a - tsm_c);
+    tsm_bc = floor(tsm_pb + tsm_x + 0.5);
+    tsm_x > -0.25 && tsm_x < beat_position - tsm_pb + 0.25 && abs(tsm_pb + tsm_x - tsm_bc) < 0.05 &&
+    tsm_bc >= tsm_pb - 0.05 && tsm_bc <= beat_position + 0.05 ? (
+      tsm_qc = tsm_pq + (tsm_bc - tsm_pb) * tsm_a;
+      tsm_i = 0;
+      while (tsm_i < tsm_n && tsm_t[3 * tsm_i] < tsm_bc - 0.5) (tsm_i += 1);
+      tsm_i >= tsm_n || abs(tsm_t[3 * tsm_i] - tsm_bc) > 0.5 ? (
+        tsm_n >= 32 ? (tsm_n = 31; tsm_i = min(tsm_i, tsm_n));
+        tsm_j = tsm_n;
+        while (tsm_j > tsm_i) (
+          tsm_t[3 * tsm_j] = tsm_t[3 * tsm_j - 3];
+          tsm_t[3 * tsm_j + 1] = tsm_t[3 * tsm_j - 2];
+          tsm_t[3 * tsm_j + 2] = tsm_t[3 * tsm_j - 1];
+          tsm_j -= 1;
+        );
+        tsm_n += 1;
+      );
+      tsm_t[3 * tsm_i] = tsm_bc;
+      tsm_t[3 * tsm_i + 1] = tsm_qc;
+      tsm_t[3 * tsm_i + 2] = tsm_d;
+    );
+  );
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
+  tsm_n > 0 && tsm_d > 0 ? (
+    tsm_i = tsm_n - 1;
+    while (tsm_i >= 0 && tsm_t[3 * tsm_i] > beat_position + 0.000001) (tsm_i -= 1);
+    tsm_i >= 0 ? (
+      tsm_t[3 * tsm_i + 2] == tsm_d ? (
+        qn_pos = tsm_t[3 * tsm_i + 1] + (beat_position - tsm_t[3 * tsm_i]) * 4 / ts_denom;
+      ) : beat_position - tsm_t[3 * tsm_i] > 1 ? (
+        // another denominator well inside the section: the signatures were edited, forget it
+        tsm_n = tsm_i;
+      );
+    );
+  );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = 8388576;
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
+  tsm_run = tsm_on;
+  tsm_pb = beat_position;
+  tsm_pp = play_position;
+  tsm_pt = tempo > 0 ? tempo : 120;
+  tsm_pq = qn_pos;
+  tsm_pd = tsm_d;
+  // END transport
+  // the MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too, so instruments can be layered
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  playing = play_state & 1;
+  b_inc = (tempo > 0 ? tempo : 120) / (60 * srate);
+  // the pattern starts again at every change of time signature (Π14; qn_org 0 without one)
+  b_0 = qn_pos - qn_org;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    m_s = MQ[mq_i * 4 + 1] & 0xF0;
+    m_n = MQ[mq_i * 4 + 2];
+    m_v = MQ[mq_i * 4 + 3];
+    m_s == 0x90 && m_v > 0 ? (
+      x = 1 - vs + vs * m_v / 127;
+      m_n < 60 ? tap(x) : ( sk_n = m_n; sk_g = x; );
+    ) : (m_s == 0x80 || m_s == 0x90) && m_n == sk_n ? (
+      sk_n = -1; sk_g = 0;
+    ) : m_s == 0xB0 && (m_n == 120 || m_n == 123) ? (
+      sk_n = -1; sk_g = 0;
+    );
+    mq_i += 1;
+  );
+
+  // the groove: a step plays when the position enters it
+  sw_t = 0;
+  playing ? bb = b_0 + si * b_inc : ( bb = fb; fb += b_inc; );
+  playing && groove > 0 && bb >= 0 ? (
+    p_grid == 1 ? (
+      s = floor(bb * 3 + 0.000001);
+      s0 = s / 3;
+    ) : (
+      p8 = floor(bb * 2 + 0.000001);
+      s = p8 * 2 + (bb * 2 - p8 + 0.000001 >= swing ? 1 : 0);
+      s0 = (s & 1 ? p8 + swing : p8) / 2;
+    );
+    st = s - floor(s / p_n) * p_n;
+    s != last_s ? (
+      // at a start, only when it starts on the step's beginning
+      last_s > -1000 || bb - s0 < 0.001 ? (
+        r1 = prand(); r2 = prand();
+        tp_on ? ( tap(tp_g); tp_on = 0; );
+        PT[st] > 0 ? (
+          tp_g = (PT[st] == 1 ? 0.35 : PT[st] == 2 ? 0.65 : 1) * (1 - 0.3 * hum * r1);
+          tp_wait = floor(hum * 0.015 * srate * r2);
+          tp_on = 1;
+        );
+      );
+      last_s = s;
+    );
+    sw_t = PT[16 + st] / 3;
+    pc_step = st;
+  ) : ( last_s = -1000; pc_step = -1; );
+  tp_on ? ( tp_wait <= 0 ? ( tap(tp_g); tp_on = 0; ) : tp_wait -= 1; );
+  si += 1;
+
+  // the circle: locked to the song while it plays, else at the tempo
+  cph = bb / cb;
+  cph -= floor(cph);
+
+  nz_s *= 16807; nz_s -= floor(nz_s / 2147483647) * 2147483647;
+  nz = nz_s / 1073741824 - 1;
+  nw_s *= 16807; nw_s -= floor(nw_s / 2147483647) * 2147483647;
+  nw = nw_s / 1073741824 - 1;
+
+  // the taps
+  x = 0;
+  k = 0;
+  loop(6,
+    v = VB + k * 32;
+    v[0] ? (
+      // noise band
+      a = nz - v[5];
+      b = nb.a1 * v[4] + nb.a2 * a;
+      c = v[5] + nb.a2 * v[4] + nb.a3 * a;
+      v[4] = 2 * b - v[4];
+      v[5] = 2 * c - v[5];
+      y = b * dn_l * v[2];
+      // wires: a one-pole high-pass
+      v[6] = nz + wk * (v[6] - nz);
+      y += (nz - v[6]) * dw_l * v[3];
+      y += sin(2 * $pi * v[7]) * v[10] + sin(2 * $pi * v[8]) * v[11] + sin(2 * $pi * v[9]) * v[12];
+      v[7] += d1; v[7] -= floor(v[7]);
+      v[8] += d2; v[8] -= floor(v[8]);
+      v[9] += d3; v[9] -= floor(v[9]);
+      x += y * v[1];
+      v[2] *= cn; v[3] *= cw;
+      v[10] *= c1; v[11] *= c2; v[12] *= c3;
+      v[2] + v[3] + v[10] + v[11] + v[12] < 0.00001 ? v[0] = 0;
+    );
+    k += 1;
+  );
+  x *= tl;
+
+  // the swirl: its level smoothed, the band going round with the circle
+  sw_e += (max(sw_t, sk_g) - sw_e) * ks;
+  sw_gr += (abs(nw) - sw_gr) * kg;
+  c = sin(2 * $pi * cph);
+  sw_e > 0.00001 ? (
+    g = tan($pi * min(sw_fc * 2 ^ (0.5 * c), 0.45 * srate) / srate);
+    a1 = 1 / (1 + g * (g + sw_k));
+    a2 = g * a1;
+    a3 = g * a2;
+    a = nw - sw_ic2;
+    b = a1 * sw_ic1 + a2 * a;
+    d = sw_ic2 + a2 * sw_ic1 + a3 * a;
+    sw_ic1 = 2 * b - sw_ic1;
+    sw_ic2 = 2 * d - sw_ic2;
+    y = b * sw_e * (0.6 + 0.8 * sw_gr) * sl * 0.3;
+  ) : ( y = 0; sw_ic1 = 0; sw_ic2 = 0; );
+  p = 0.5 * wd * c;
+  outl = x + y * (1 - p);
+  outr = x + y * (1 + p);
+
+  // Room: four damped combs and two all-passes per side, mixed in
+  room > 0 ? (
+    wl = comb(0, outl) + comb(1, outl) + comb(2, outl) + comb(3, outl);
+    wr = comb(4, outr) + comb(5, outr) + comb(6, outr) + comb(7, outr);
+    wl = allpass(9, allpass(8, wl));
+    wr = allpass(11, allpass(10, wr));
+    outl += wl * rm_wet;
+    outr += wr * rm_wet;
+  );
+
+  spl0 = outl * vol;
+  spl1 = outr * vol;

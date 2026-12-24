@@ -1584,6 +1584,20 @@
    "bytes": 67341
   },
   {
+   "id": "loop_mix",
+   "name": "Loop Mix",
+   "category": "Advanced",
+   "tags": "loop remix slice slicer beat mashup rearrange shuffle variation generate reverse stutter tempo sync wav flac midi creative gui",
+   "gfx": [
+    560,
+    410
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 17,
+   "bytes": 101088
+  },
+  {
    "id": "loudness_meter",
    "name": "Loudness Meter",
    "category": "Advanced",
@@ -2230,6 +2244,20 @@
    "bytes": 140362
   },
   {
+   "id": "brushes",
+   "name": "Brushes",
+   "category": "Instruments",
+   "tags": "instrument brushes brush drums snare jazz ballad bossa waltz swirl sweep groove acoustic synth midi gui",
+   "gfx": [
+    560,
+    458
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 21,
+   "bytes": 126504
+  },
+  {
    "id": "choir",
    "name": "Choir",
    "category": "Instruments",
@@ -2284,6 +2312,20 @@
    "outs": 2,
    "sliders": 41,
    "bytes": 277064
+  },
+  {
+   "id": "foley",
+   "name": "Foley",
+   "category": "Instruments",
+   "tags": "instrument foley sound effects sfx wind rain fire stream water whoosh typewriter ambience post-production procedural synth midi gui",
+   "gfx": [
+    560,
+    410
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 12,
+   "bytes": 95410
   },
   {
    "id": "granular",
