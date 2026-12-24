@@ -1496,8 +1496,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 76299
+   "sliders": 19,
+   "bytes": 97935
   },
   {
    "id": "granular_delay",
