@@ -62,7 +62,7 @@ slider53:0<-12,12,0.1>-Perc 3 Tune (st)
 slider54:0<-40,6,0.1>-Ride Level (dB)
 slider55:0<-100,100,1>-Ride Pan (%)
 slider56:0<-12,12,0.1>-Ride Tune (st)
-slider57:/null_jsfx_kits/user:none:-Kit File
+slider57:/null_jsfx_kits/kitfiles:none:-Kit File
 slider58:0<0,1,1{Off,On}>-Use Kit File
 
 in_pin:none
@@ -164,7 +164,8 @@ filename:63,null_jsfx_kits/user-16.txt
   //     the toms, cymbals and percussion on 7/8
   //   - all sound off (CC 120) stops every hit; every MIDI message goes on to the next plugin
   //   - Use Kit File On plays the Kit File instead of Kit (4.8): a text file in
-  //     Data/null_jsfx_kits/user that names the user's own audio files, one hit per line,
+  //     Data/null_jsfx_kits/kitfiles that names the user's own audio files (below
+  //     Data/null_jsfx_kits/user or anywhere), one hit per line,
   //     "<key> [<lo>-<hi>] <file>" (load_kit_file below; Bible II.1)
   // The hits are read with 4-point Hermite interpolation at the kit's rate times the tune.
   // When all 32 voices sound, a new hit takes the oldest voice; what it still played fades

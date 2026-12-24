@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the fixed Kit File of the Drum Kit tests (4.8) into <dir>/null_jsfx_kits/user/.
+"""Writes the fixed Kit File of the Drum Kit tests (4.8) into <dir>/null_jsfx_kits/kitfiles/,
+its audio into <dir>/null_jsfx_kits/user/.
 
 A Kit File is a text file that names the user's own audio files, one hit per line:
 "<key> [<lo>-<hi>] <file>" (Bible II.1). This one tries every rule of the format, so the JSFX,
 the GFX JSFX, the native plugins and the web runtime are compared on all of them:
 
-  test-kit.txt           the kit file (CRLF on two lines, comments, lines that do not read)
+  kitfiles/test-kit.txt  the kit file (CRLF on two lines, comments, lines that do not read)
   test kit/kick.wav      mono, 44.1 kHz, 16-bit           key 36
   test kit/snare soft.wav  stereo, 48 kHz, 32-bit float   key 38, velocities 1-80
   test kit/snare hard.wav  stereo, 44.1 kHz, 24-bit       key 38, velocities 81-127
@@ -111,9 +112,10 @@ def main():
         "39",
         f"37 {absf}",
     ]
-    user.mkdir(parents=True, exist_ok=True)
-    (user / "test-kit.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
-    print(f"make_kit_file: wrote {user}")
+    kitfiles = root / "null_jsfx_kits" / "kitfiles"
+    kitfiles.mkdir(parents=True, exist_ok=True)
+    (kitfiles / "test-kit.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    print(f"make_kit_file: wrote {kitfiles} and {user}")
 
 
 if __name__ == "__main__":

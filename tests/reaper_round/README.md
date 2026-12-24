@@ -67,6 +67,9 @@ The same round every week on Christos's PC, unattended (Bible Part 0, light rout
    opens a fix thread; Christos hears only of a failure, a run missing by Tuesday, or the week's plugins to listen to
    (changed effects), play (changed instruments and MIDI effects) or look at (changed windows, `changed.png`).
 
+Pauses: `weekly/pause.txt` lists date ranges when nothing runs (the first: 2026-12-28 to 2027-01-03, Christos's
+request); `weekly.ps1` then writes only a SKIPPED report, and the Monday routine stays silent.
+
 Verdicts in `status.json`: PASS, FAIL (a plugin failed, a planned plugin could not be run, or `%APPDATA%\REAPER`
 changed), INCOMPLETE (the run stopped: `error`), SKIPPED (Christos's REAPER stayed open). Cloud differences and changed
 screenshots are reported, not failed (Bible VIII C66). The weekly folder is under `Dev`, never in Documents.
