@@ -236,6 +236,25 @@ foreach(_sp drum_kit:kits sample_keys:keys)
     endforeach()
     set_tests_properties(compare_${_p} presets_${_p} PROPERTIES
       ENVIRONMENT "HOME=${_sounds_home};XDG_CONFIG_HOME=${_sounds_home}")
+    # a kit or instrument change while it renders offline (REAPER, 2026-12-24): the CLAP reads
+    # the new set in the block where it changes, as the JSFX does in @slider, instead of falling
+    # silent until its loader thread delivers it (NullRenderSpeed.hpp). changes_: the blocks come
+    # faster than real time (the changes at 1 s and 2 s); offline_: the host says so (clap.render)
+    set(_a)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${_p}/compare_args.txt")
+      file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${_p}/compare_args.txt" _a)
+      string(STRIP "${_a}" _a)
+      separate_arguments(_a UNIX_COMMAND "${_a}")
+    endif()
+    if(APPLE)
+      set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")
+    else()
+      set(_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap")
+    endif()
+    add_test(NAME changes_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_a} --changes 1)
+    add_test(NAME offline_${_p} COMMAND compare "${_jsfx_dir}/${_p}.jsfx" "${_bin}" ${_a} --changes 1 --offline 1)
+    set_tests_properties(changes_${_p} offline_${_p} PROPERTIES
+      ENVIRONMENT "HOME=${_sounds_home};XDG_CONFIG_HOME=${_sounds_home}")
   endif()
 endforeach()
 
