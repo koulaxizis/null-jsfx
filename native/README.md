@@ -303,6 +303,12 @@ to it, normalised 0..1. DPF turned it back into the 14-bit value as `normalized 
 and Violin bent down by the whole range instead of up. The clamp is now 16383; the center 0.5 stays
 8192. The ctest `vst3bend_<name>` (`vst3_param_test --pitchbend`) checks it for every plugin with
 MIDI input.
+`render-mode.patch` (2026-12-24): `Plugin::isOfflineProcessing()` says whether the host renders
+offline: VST3 `setupProcessing` with `kOffline`, or the CLAP `clap.render` extension (which the
+patch adds, with its header) set to `CLAP_RENDER_OFFLINE`; false where the host never says (LV2).
+Drum Kit and Sample Keys read a new kit or instrument inside `process()` when it is true, or when
+their blocks come faster than real time (`common/NullRenderSpeed.hpp`; REAPER informs plugins only
+with a preference). The ctests `changes_<name>` and `offline_<name>` check both ways.
 
 Requirements: CMake 3.15+, a C++17 compiler, Git. Linux also needs `libgl1-mesa-dev libx11-dev
 libxcursor-dev libxext-dev libxrandr-dev libdbus-1-dev`; Windows needs Visual Studio 2022 and Git

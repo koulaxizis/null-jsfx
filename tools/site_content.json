@@ -1485,7 +1485,7 @@
       "Level of the Ride pad (-40 to +6 dB).",
       "Pan of the Ride pad (-100% left to +100% right).",
       "Tunes the Ride pad (-12 to +12 semitones), on top of Tune.",
-      "Beta (4.8): your own kit as a text file in REAPER's Data/null_jsfx_kits/user, one hit per line: <key> [<low>-<high>] <file>, e.g. 36 kick.wav or 38 1-80 snare soft.wav. The files are WAV or FLAC (mono or stereo, any rate, up to 20 s each, 512 hits), named below the user folder or by their full path; lines starting with # are comments. Put the audio in a folder of its own below user, so only kit files show in this list. Several files on one key and range play as round robin; the hi-hats 42, 44 and 46 choke each other.",
+      "Beta (4.8): your own kit as a text file in REAPER's Data/null_jsfx_kits/kitfiles, one hit per line: <key> [<low>-<high>] <file>, e.g. 36 kick.wav or 38 1-80 snare soft.wav. The files are WAV or FLAC (mono or stereo, any rate, up to 20 s each, 512 hits), named below Data/null_jsfx_kits/user or by their full path; lines starting with # are comments. Normalise your hits to about -3 dBFS: a full-scale hit at velocity 127 goes above 0 dBFS. Several files on one key and range play as round robin; the hi-hats 42, 44 and 46 choke each other.",
       "Beta (4.8): On plays the chosen Kit File instead of the Kit; every other slider works on it as on a kit. Off (the default) leaves the Kit as before."
     ],
     "uses": [

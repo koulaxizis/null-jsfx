@@ -240,8 +240,8 @@ inline std::string kfNative(std::string p)
     return p;
 }
 
-// the Kit File's path as a file to open: an absolute path as it is; a relative one (user/x.txt
-// or x.txt) as it is, then below each null_jsfx_kits folder, then below their user folders
+// the Kit File's path as a file to open: an absolute path as it is; a relative one (kitfiles/x.txt
+// or x.txt) as it is, then below each null_jsfx_kits folder, then below their kitfiles folders
 inline std::string resolveKitFile(const std::string& file)
 {
     if (file.empty() || kfAbsolute(file) || kfExists(file))
@@ -253,15 +253,15 @@ inline std::string resolveKitFile(const std::string& file)
 #endif
     const std::string rel = kfNative(file);
     for (const std::string& dir : nullsmp::sampleFolders("null_jsfx_kits"))
-        for (const std::string& t : { dir + sep + rel, dir + sep + "user" + sep + rel })
+        for (const std::string& t : { dir + sep + rel, dir + sep + "kitfiles" + sep + rel })
             if (kfExists(t))
                 return t;
     return file;
 }
 
-// an audio file a Kit File names: an absolute path as it is; a relative one below the Kit
-// File's own folder, else below Data/null_jsfx_kits/user (where the JSFX reads it) and the
-// other null_jsfx_kits/user folders; "" when none opens
+// an audio file a Kit File names: an absolute path as it is; a relative one below the user
+// folder beside the Kit File's folder (null_jsfx_kits/kitfiles/x.txt -> null_jsfx_kits/user/,
+// where the JSFX reads it), else below the other null_jsfx_kits/user folders; "" when none opens
 inline std::string resolveKitAudio(const std::string& name, const std::string& kitFile)
 {
     if (kfAbsolute(name))
@@ -274,8 +274,11 @@ inline std::string resolveKitAudio(const std::string& name, const std::string& k
     const std::string rel = kfNative(name);
     const size_t cut = kitFile.find_last_of("/\\");
     std::vector<std::string> tries;
-    if (cut != std::string::npos)
-        tries.push_back(kitFile.substr(0, cut + 1) + rel);
+    if (cut != std::string::npos && cut > 0) {
+        const size_t up = kitFile.find_last_of("/\\", cut - 1);
+        if (up != std::string::npos)
+            tries.push_back(kitFile.substr(0, up + 1) + "user" + sep + rel);
+    }
     for (const std::string& dir : nullsmp::sampleFolders("null_jsfx_kits"))
         tries.push_back(dir + sep + "user" + sep + rel);
     for (const std::string& t : tries)

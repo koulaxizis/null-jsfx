@@ -12,7 +12,10 @@
  *   - when Kit, Use Kit File or the kit file changes while the plugin plays, the voices stop and the kit is read by the
  *     plugin's own loader thread, then handed to the DSP without a lock at the start of a block
  *     (NullMailbox.hpp). Until it arrives (a fraction of a second) the plugin is silent; the
- *     JSFX reads it inside @slider instead, so this is the one place the two can differ.
+ *     JSFX reads it inside @slider instead, so in real time this is the one place the two can
+ *     differ;
+ *   - in an offline render (NullRenderSpeed.hpp) the kit is read inside process() instead, in
+ *     the block where it changed, as the JSFX does: no hit is lost (REAPER, 2026-12-24).
  */
 
 #include "NullPlugin.hpp"
@@ -20,6 +23,7 @@
 #include "DrumKitFiles.hpp"
 #include "DrumKitSliders.hpp"
 #include "NullMailbox.hpp"
+#include "NullRenderSpeed.hpp"
 
 #include <chrono>
 #include <condition_variable>
@@ -126,13 +130,7 @@ protected:
             fInstalled = false;
         }
         if (!fInstalled)
-        {
-            nulldk::Kit* k = new nulldk::Kit();
-            readWanted(fCurKit, *k);
-            fDsp.setKit(*k);
-            delete k;
-            fInstalled = true;
-        }
+            readNow();
         update();
         publish();
     }
@@ -156,6 +154,16 @@ protected:
         {
             fSeenPathGen = pg;
             update();
+        }
+
+        // offline (an offline render): a new kit is read here and now, as the JSFX reads it
+        // inside @slider; whatever the loader reads for it as well is dropped below
+        fSpeed.block(frames, getSampleRate(), isOfflineProcessing());
+        if (!fInstalled && fSpeed.offline())
+        {
+            readNow();
+            update();
+            publish();
         }
 
         // a kit read by the loader: the JSFX's @slider after slider1 changed
@@ -221,6 +229,17 @@ private:
             path = fPath;
         }
         nulldk::readKitFile(path, out);
+    }
+
+    // the kit the parameter chose (fCurKit), read and put in the DSP at once: activate, and
+    // process() in an offline render (which may allocate and wait, as the JSFX's @slider)
+    void readNow()
+    {
+        nulldk::Kit* k = new nulldk::Kit();
+        readWanted(fCurKit, *k);
+        fDsp.setKit(*k); // the old kit goes back in k
+        delete k;
+        fInstalled = true;
     }
 
     // @slider: a new kit (or kit file) is asked of the loader (the voices stop, silent until it
@@ -296,6 +315,8 @@ private:
     int fCurKit = -1;
     uint32_t fSerial = 0;
     bool fInstalled = false;
+    // whether this block runs offline (audio thread)
+    nulljsfx::RenderSpeed fSpeed;
     // the kit file: its path (setState, the loader and activate, under the mutex), its
     // generation, the generation in the DSP and the last one process() saw
     std::string fPath;
