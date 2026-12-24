@@ -3,7 +3,7 @@
 (function (g) {
 "use strict";
 var FX = {"id":"glitch_fx","name":"Glitch FX","desc":"NULL Glitch FX GFX","category":"Advanced","tags":"glitch stutter pitch tape-stop reverse granular freeze random creative midi trigger gui","sliders":[{"i":1,"name":"Rate (Hz)","def":4,"min":0.1,"max":20,"inc":0.1,"hidden":true},{"i":2,"name":"Stutter Length (1/x notes)","def":8,"min":1,"max":64,"inc":1,"hidden":true},{"i":3,"name":"Stutter","def":1,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":4,"name":"Gate Depth (%)","def":30,"min":0,"max":100,"inc":1,"hidden":true},{"i":5,"name":"Gate","def":0,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":6,"name":"Pitch Shift (semitones)","def":0,"min":-24,"max":24,"inc":0.1,"hidden":true},{"i":7,"name":"Pitch Shift","def":0,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":8,"name":"Reverse Chance (%)","def":0,"min":0,"max":100,"inc":1,"hidden":true},{"i":9,"name":"Reverse","def":0,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":10,"name":"Tape Stop Time (ms)","def":300,"min":10,"max":1000,"inc":10,"hidden":true},{"i":11,"name":"Tape Stop","def":0,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":12,"name":"Grain Size (ms)","def":200,"min":10,"max":500,"inc":10,"hidden":true},{"i":13,"name":"Granular","def":0,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":14,"name":"Mix (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":15,"name":"Trigger","def":0,"min":0,"max":1,"inc":1,"enums":["Auto","MIDI"],"hidden":true},{"i":16,"name":"Auto Pattern","def":0,"min":0,"max":1,"inc":1,"enums":["OFF","ON"],"hidden":true},{"i":17,"name":"Pattern Bars","def":2,"min":1,"max":8,"inc":1,"hidden":true},{"i":18,"name":"Pattern Density (%)","def":50,"min":0,"max":100,"inc":1,"hidden":true},{"i":19,"name":"Pattern Seed","def":1,"min":1,"max":999,"inc":1,"hidden":true}],"inPins":["Left","Right"],"outPins":["Left","Right"],"gfx":{"w":480,"h":408},"usesRand":true,"usesFile":false,"usesMidi":true};
-FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","GLITCH FX","ADVANCED","100%","50%","0","%.1f s","MIDI:","%s %s","STUTTER","GATE","PITCH","REVERSE","TAPE STOP","GRANULAR","MIDI: HOLD C3 TO F3","PATTERN:","PATTERN: -","PATTERN: PLAY TO FOLLOW THE BARS","STUTTER|EFFECTS|PATTERN","OFF|ON","%.1f Hz","RATE","1/%d","LENGTH","%d%%","MIX","DEPTH","%d ms","GRAIN","+%.1f st","%.1f st","SHIFT","CHANCE","TAPE TIME","TRIGGER","AUTO|MIDI","AUTO PATTERN","%d","BARS","DENSITY","SEED","How often a new glitch event starts (events per second)","Length of the captured slice as a note value (1/x) at the project tempo (120 BPM if none)","Loops the latest slice until the next event; off lets the other effects work on the live signal","Attenuation applied to the second half of each gate cycle","Enables the rhythmic gate chop","Playback pitch of the loop in semitones (varispeed)","Enables Pitch Shift","Probability that an event plays its slice backwards","Enables random reversal: reverses the stutter loop, or with Stutter off plays the live audio back in","How long a tape-stop event takes to slow to a halt","Enables tape stops, triggered on about 30% of events","Length of the Hann-windowed grain looped instead of the full slice","Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into","Dry/wet blend","What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes","Default","Beat Repeat","Gated Stutter","Reverse Glitch","Tape Stop Hits","Granular Buzz","Live Reverse Chunks","Granular Vocal Haze","Chopped Pad Gate","MIDI Stutter Pads","MIDI Glitch Kit","MIDI Slow Tape Drops","Pattern Glitch","Pattern Fills","CUSTOM"];
+FX.strings = ["Noto Sans","","Hg","NULL JSFX","AUDIO WITHOUT NOISE","A","B","B>A","A>B","GLITCH FX","ADVANCED","100%","50%","0","%.1f s","MIDI:","%s %s","STUTTER","GATE","PITCH","REVERSE","TAPE STOP","GRANULAR","MIDI: HOLD C3 TO F3","PATTERN:","PATTERN: -","PATTERN: PLAY TO FOLLOW THE BARS","STUTTER|EFFECTS|PATTERN","OFF|ON","%.1f Hz","RATE","1/%d","LENGTH","%d%%","MIX","DEPTH","%d ms","GRAIN","+%.1f st","%.1f st","SHIFT","CHANCE","TAPE TIME","TRIGGER","AUTO|MIDI","AUTO PATTERN","%d","BARS","DENSITY","SEED","How often a new glitch event starts (events per second)","Length of the captured slice as a note value (1/x) at the project tempo (120 BPM if none)","Loops the latest slice until the next event; off lets the other effects work on the live signal","Attenuation applied to the second half of each gate cycle","Enables the rhythmic gate chop","Playback pitch of the loop in semitones (varispeed)","Enables Pitch Shift","Probability that an event plays its slice backwards","Enables random reversal: reverses the stutter loop, or with Stutter off plays the live audio back in","How long a tape-stop event takes to slow to a halt","Enables tape stops, triggered on about 30% of events","Length of the Hann-windowed grain looped instead of the full slice","Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into","Dry/wet blend","What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes","Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on","How many bars one pattern lasts before a new one comes","How many of the sixteenths start an event","Picks the patterns: the same seed gives the same patterns at the same bars on every play and render","Default","Beat Repeat","Gated Stutter","Reverse Glitch","Tape Stop Hits","Granular Buzz","Live Reverse Chunks","Granular Vocal Haze","Chopped Pad Gate","MIDI Stutter Pads","MIDI Glitch Kit","MIDI Slow Tape Drops","Pattern Glitch","Pattern Fills","CUSTOM"];
 FX.live = ["pat","pat_cur","pat_mask"];
 FX.vars = ["ng_bg","ng_bg2","ng_card","ng_border","ng_text","ng_muted","ng_slogan","ng_accent","ng_icon_a","ng_icon_b","ng_logo_bg","ng_logo_ed","ng_font","ng_pre_n","ng_pre_cur","ng_pre_open","ng_pre_req","ng_pre_w","ng_pre_row","ng_h_n","ng_h_req","ng_h_pend","ng_dz_n","ng_dz_full","ext_noinit","srate","null_sr","buf_size","buf_l","buf_r","held","hvel","evq","pat_t","pat_cur","pat_last","pat_new","pat_mask","pat_n","stamp","m_new","m_tgt","m_amt","m_3","m_2","m_1","m_ofs","m_k","wpos","ev_cnt","slice_start","read","speed","dir","tape","rread","g1ph","g2ph","g2st","g1st","seed","gfx_ext_retina","__l3.n","ng_h_d","ng_h_uc","ng_h_up","ng_h_rc","ng_h_rp","ng_h_ab","ng_h_bh","slider1","ev_len","slider7","slider6","pitch","slider4","gate_depth","slider8","rev_chance","slider10","tape_len","slider12","grain_len","slider14","mix","slider15","trig_midi","pitch_m","slider16","pat_on","slider17","pat_bars","slider3","slider5","slider9","slider11","slider13","pat_en","pat_one","tsm_t","ts_denom","tsm_d","play_state","tsm_on","tsm_run","tsm_pd","beat_position","tsm_pb","play_position","tsm_pp","tsm_a","tsm_c","tsm_pt","tsm_x","tsm_bc","tsm_pq","tsm_qc","tsm_i","tsm_n","tsm_j","qn_pos","tso_t","ts_num","tsm_m","tsm_pm","tso_l","tsm_po","tso_q","tso_i","tso_n","tso_j","qn_org","tempo","null_pl","null_plw","mq_n","mq_i","si","pat","pat_q0","pat_qi","pat_bl","pat_ps","m_st","m_d","m_n","m_b","m_i","pat_q","pat_bar","pat_pb","pat_psm","__l10.i","__l10.k","__l10.m","__l10.ev","__l10.b","slider19","pseed","slider18","pat_st","pat_ix","pat_g","sw_st","sw_gate","sw_pitch","sw_rev","sw_tape","sw_gran","spl0","spl1","bpm","slider2","slice_len","loop_len","pos","__l13.i","__l13.f","__l13.i2","wet_l","wet_r","ph","win","gstep","gp1","gp2","gw1","gw2","mx","__l14.h","__l14.cy","ng_dw","ng_dh","ng_pre_h","gfx_w","gfx_h","ng_s","ng_ox","ng_oy","gfx_r","gfx_g","gfx_b","gfx_a","mouse_cap","ng_lmb","ng_prev_lmb","ng_click","ng_now","ng_pre_click","ng_pre_was","mouse_wheel","ng_hint_i","ng_hint_ok","__l18.px","__l18.py","__l18.sz","__l18.k","__l18.n","__l18.th","__l18.i","__l22.w","__l22.h","gfx_texth","__l23.n","__l23.i","__l23.w","__l23.cw","__l23.chh","__l23.tr","gfx_x","gfx_y","__l24.r","__l25.hover","mouse_x","mouse_y","__l26.cx","__l27.y0","__l27.hover","ng_pre_x","ng_vx","ng_vy","ng_vw","ng_vh","ng_cw","ng_cy","ng_rowy","ng_ctl_id","ng_px","ng_py","ng_pw","ng_ph","__l31.i","__l31.xx","__l31.yy","__l32.w","__l32.h","gl_i","gl_bpm","gl_evl","gl_s3","gl_s5","gl_s13","gl_sl","gl_ll","gl_pr","gl_t","gl_x","gl_y","gl_n","gl_te","gl_env","gl_head","gl_rp","gl_ph","gl_per","gl_hy","gl_ph0","gl_hx0","gl_hy0","ng_lx_","ng_ly_","__l37.n","__l37.i","__l37.p","__l37.q","__l37.tw","__l37.tx","__l37.ty","__l37.hover","gl_page","ng_cellx","__l39.cx","__l39.ry","__l39.n","__l39.i","__l39.p","__l39.q","__l39.cur","__l39.pw","__l39.hover","__l39.nv","__l39.tw","__l39.th","ng_drag","__l41.changed","__l43.i","__l44.cx","__l44.ry","__l44.v","__l44.hover","__l44.nv","ng_drag_val","__l45.kx","__l45.ky","__l45.kr","__l45.tr","__l45.amax","__l45.ang","__l45.a0","__l45.hover","__l45.i","__l45.n","__l45.px1","__l45.py1","__l45.px2","__l45.py2","__l45.k","__l45.dx","__l45.dy","__l46.k","__l46.n","__l47.sens","__l47.nv","__l47.mv","ng_last_click","ng_last_id","ng_lx","ng_ly","__l49.i","__l51.s","__l53.ch","__l54.i","__l54.m","__l55.i","__l56.i","__l58.i","__l58.j","__l58.v","__l60.k","__l60.j","__l60.lo","__l60.hi","__l60.st","__l60.lg","__l60.t","__l60.v","__l62.m","__l64.x0","ng_pre_rows","ng_pre_cols","ng_pre_mx","__l65.x","__l65.y","__l65.hover","__l66.s","samplesblock","num_ch","pdc_delay","pdc_bot_ch","pdc_top_ch","pdc_midi","trigger","ext_nodenorm","ext_tail_size","ext_gr_meter","gfx_a2","gfx_mode","gfx_clear","gfx_dest","gfx_ext_flags","mouse_hwheel"];
 FX.create = function (R, H, G) {
@@ -691,7 +691,7 @@ t189 = f66_ng_pre_menu_end();
 } else {
 t189 = 0;
 }
-return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f65_ng_preset_name(V[14]) : 10079));
+return S.cpy(90007, (R.t(((V[14] >= 0) ? 1 : 0)) ? f65_ng_preset_name(V[14]) : 10083));
 }
 function f49_ng_hint(p0_str) {
 var t149;
@@ -721,6 +721,10 @@ function f50_ng_hint_text(p0_i) {
 (R.t((R.eq(p0_i, 13) ? 1 : 0)) ? (V[339] = 10062) : 0);
 (R.t((R.eq(p0_i, 14) ? 1 : 0)) ? (V[339] = 10063) : 0);
 (R.t((R.eq(p0_i, 15) ? 1 : 0)) ? (V[339] = 10064) : 0);
+(R.t((R.eq(p0_i, 16) ? 1 : 0)) ? (V[339] = 10065) : 0);
+(R.t((R.eq(p0_i, 17) ? 1 : 0)) ? (V[339] = 10066) : 0);
+(R.t((R.eq(p0_i, 18) ? 1 : 0)) ? (V[339] = 10067) : 0);
+(R.t((R.eq(p0_i, 19) ? 1 : 0)) ? (V[339] = 10068) : 0);
 return V[339];
 }
 function f51_ng_preset_load(p0_p) {
@@ -1278,20 +1282,20 @@ return (R.t((R.t((R.t(V[363]) && R.t(V[209]) ? 1 : 0)) && R.t(V[208]) ? 1 : 0)) 
 }
 function f65_ng_preset_name(p0_p) {
 (V[364] = 10001);
-(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[364] = 10065) : 0);
-(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[364] = 10066) : 0);
-(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[364] = 10067) : 0);
-(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[364] = 10068) : 0);
-(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[364] = 10069) : 0);
-(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[364] = 10070) : 0);
-(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[364] = 10071) : 0);
-(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[364] = 10072) : 0);
-(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[364] = 10073) : 0);
-(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[364] = 10074) : 0);
-(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[364] = 10075) : 0);
-(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[364] = 10076) : 0);
-(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[364] = 10077) : 0);
-(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[364] = 10078) : 0);
+(R.t((R.eq(p0_p, 0) ? 1 : 0)) ? (V[364] = 10069) : 0);
+(R.t((R.eq(p0_p, 1) ? 1 : 0)) ? (V[364] = 10070) : 0);
+(R.t((R.eq(p0_p, 2) ? 1 : 0)) ? (V[364] = 10071) : 0);
+(R.t((R.eq(p0_p, 3) ? 1 : 0)) ? (V[364] = 10072) : 0);
+(R.t((R.eq(p0_p, 4) ? 1 : 0)) ? (V[364] = 10073) : 0);
+(R.t((R.eq(p0_p, 5) ? 1 : 0)) ? (V[364] = 10074) : 0);
+(R.t((R.eq(p0_p, 6) ? 1 : 0)) ? (V[364] = 10075) : 0);
+(R.t((R.eq(p0_p, 7) ? 1 : 0)) ? (V[364] = 10076) : 0);
+(R.t((R.eq(p0_p, 8) ? 1 : 0)) ? (V[364] = 10077) : 0);
+(R.t((R.eq(p0_p, 9) ? 1 : 0)) ? (V[364] = 10078) : 0);
+(R.t((R.eq(p0_p, 10) ? 1 : 0)) ? (V[364] = 10079) : 0);
+(R.t((R.eq(p0_p, 11) ? 1 : 0)) ? (V[364] = 10080) : 0);
+(R.t((R.eq(p0_p, 12) ? 1 : 0)) ? (V[364] = 10081) : 0);
+(R.t((R.eq(p0_p, 13) ? 1 : 0)) ? (V[364] = 10082) : 0);
 return V[364];
 }
 function f66_ng_pre_menu_end() {
