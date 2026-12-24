@@ -68,3 +68,8 @@ violin 200 MPE Violin
 drum_kit 13 Swirly Brushy
 drum_kit 19 Short and Dry
 drum_kit 200 Groups Out (Multitrack)
+# Foley: a whoosh or a typewriter is a few loud transients over silence, so with its peaks kept
+# under 0 dBFS (velocity 127, mod wheel up) its RMS sits far below the steady wind of Default
+foley 12 Slow Pass By
+foley 8 Office Typewriter
+foley 12 Typewriter on Notes
