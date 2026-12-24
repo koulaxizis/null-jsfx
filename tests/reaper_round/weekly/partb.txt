@@ -1,0 +1,5 @@
+# Part B cases of partb.lua that the weekly round runs when time is left (one per line; Bible VIII C38, C43, C48, C49).
+c48
+c49
+c38
+c43

@@ -23,7 +23,7 @@ import make_videos as mv  # noqa: E402
 from make_videos import FPS, SR, W, font  # noqa: E402
 
 TITLE, END = 4.0, 5.0
-BED = mv.ROOT / "assets/audio/music/null-jsfx-hub-bed.flac"  # 85 s, not a loop, its own fades
+BED = mv.ROOT / "assets/audio/music/null-jsfx-hub-bed.flac"  # 91 s, not a loop, its own fades
 WIN = (64, 150, 1344, 840)  # x, y, width, height of the page in the frame
 BAR = 34
 
