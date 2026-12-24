@@ -1,0 +1,80 @@
+name: REAPER weekly pack
+
+# The cloud half of the weekly REAPER round on Christos's PC (tests/reaper_round/README.md, "Weekly round"; Bible V.1).
+# Sundays 20:00 UTC (22:00 Athens in winter, 23:00 in summer) and by hand. It uploads the artifact
+# NULL-JSFX-REAPER-Weekly, which the PC's scheduled task downloads on Monday at 02:00 (bootstrap.ps1):
+#   harness/       tests/reaper_round of main (with weekly/), beta.txt made from tools/site_content.json
+#   cloud/         every stereo effect at its defaults through the JSFX in ysfx on the round's input (cloud_render.py)
+#   plugins.tsv    name, category, beta (0/1) of every plugin
+#   changed.txt    the plugins whose JSFX, GFX or native files changed in the last 8 days (measured first)
+#   sha.txt        the commit
+# Job fresh: the PC tests the newest main build of "VST3 and CLAP" that still has its artifacts (kept 14 days); when
+# the newest successful one on main is older than 7 days, it starts a new one on main, so a build is always there.
+on:
+  schedule:
+    - cron: "0 20 * * 0" # Sundays 20:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fresh:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write # only to start "VST3 and CLAP" on main
+    steps:
+      - name: A main build of the VST3 and CLAP from the last 7 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          last=$(gh run list -R "$REPO" -w native.yml -b main -s success -L 1 --json createdAt --jq '.[0].createdAt // ""')
+          if [ -n "$last" ] && [ "$(date -d "$last" +%s)" -gt "$(date -d '7 days ago' +%s)" ]; then
+            echo "newest main build: $last"
+          else
+            echo "newest main build: ${last:-none}; starting one on main"
+            gh workflow run native.yml -R "$REPO" --ref main
+          fi
+
+  pack:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # changed.txt reads the last 8 days of history
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tests/.build/ysfx
+          key: ysfx-${{ hashFiles('tests/run.sh', 'tests/ysfx_preprocessor.patch') }}
+      - run: sudo apt-get update -q && sudo apt-get install -y nasm python3-numpy
+      - name: Build ysfx and demo_render
+        run: |
+          set -euo pipefail
+          tests/run.sh --build-only > /dev/null
+          b=tests/.build
+          g++ -O2 -std=c++17 -I "$b/ysfx/include" tools/demo_render/demo_render.cpp "$b/ysfx/build/libysfx.a" -lpthread -ldl -o "$b/demo_render"
+      - name: Pack
+        run: |
+          set -euo pipefail
+          out=NULL-JSFX-REAPER-Weekly
+          mkdir -p "$out"
+          cp -R tests/reaper_round "$out/harness"
+          python3 -I tests/reaper_round/make_src.py "$RUNNER_TEMP/src"
+          python3 -I tests/reaper_round/weekly/cloud_render.py tests/.build/demo_render "$RUNNER_TEMP/src/src.wav" DATA/Effects/null_jsfx "$out/cloud"
+          python3 -I tests/reaper_round/weekly/pack_lists.py . "$out" --days 8
+          git rev-parse HEAD > "$out/sha.txt"
+          wc -l "$out/plugins.tsv" "$out/changed.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: NULL-JSFX-REAPER-Weekly
+          path: NULL-JSFX-REAPER-Weekly
+          retention-days: 14
