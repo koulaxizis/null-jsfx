@@ -536,6 +536,17 @@ if(Python3_Interpreter_FOUND AND EXISTS "${_jsfx_dir}/drum_kit.jsfx")
       --sets "${_kf_sets}")
     set_tests_properties(kitfile_drum_kit PROPERTIES FIXTURES_REQUIRED kit_file
       ENVIRONMENT "HOME=${_kf_home};XDG_CONFIG_HOME=${_kf_home};APPDATA=${_kf_home};USERPROFILE=${_kf_home}")
+    # 4.8: in a portable REAPER (reaper.ini beside the host) the CLAP finds a bare Kit File name
+    # in that REAPER's Data/null_jsfx_kits/user, as the JSFX does; the home has no kits, so the
+    # CLAP is silent and the test fails when it looks only in the user's REAPER folder and home
+    set(_pr_dir "${CMAKE_CURRENT_BINARY_DIR}/portable_reaper")
+    add_test(NAME portable_reaper_make COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:compare>"
+      "-DDIR=${_pr_dir}" "-DKITS=${_kf_dir}/null_jsfx_kits" -P "${CMAKE_CURRENT_SOURCE_DIR}/portable_setup.cmake")
+    set_tests_properties(portable_reaper_make PROPERTIES FIXTURES_REQUIRED kit_file FIXTURES_SETUP portable_reaper)
+    add_test(NAME portable_drum_kit COMMAND "${_pr_dir}/$<TARGET_FILE_NAME:compare>" "${_jsfx_dir}/drum_kit.jsfx" "${_dk_bin}"
+      --data-root "${_kf_dir}" --file 57=0 --clap-state "kitfile=test-kit.txt" --sets "${_kf_sets}")
+    set_tests_properties(portable_drum_kit PROPERTIES FIXTURES_REQUIRED "kit_file;portable_reaper"
+      ENVIRONMENT "HOME=${_kf_home};XDG_CONFIG_HOME=${_kf_home};APPDATA=${_kf_home};USERPROFILE=${_kf_home}")
   endif()
   add_test(NAME kitfile_gfx_drum_kit COMMAND compare "${_jsfx_dir}/drum_kit.jsfx"
     "${_jsfx_dir}/gfx/drum_kit_gfx.jsfx" --tol 0 --data-root "${_kf_dir}" --file 57=0 --sets "${_kf_sets}")

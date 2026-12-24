@@ -5,7 +5,7 @@
  *
  * A kit is <name>.txt (the map: version 1, rate, channels, frames, zone count, then 11 values
  * per zone, separated by commas or newlines) and <name>.flac (the hits) in a null_jsfx_kits
- * folder: REAPER's Data/null_jsfx_kits (where the JSFX finds them), else null_jsfx_kits in the
+ * folder: REAPER's Data/null_jsfx_kits (where the JSFX finds them; a portable REAPER's first), else null_jsfx_kits in the
  * home folder. The file names are kKitFiles (DrumKitSliders.hpp). The numbers are parsed as the
  * JSFX engine's text file_var does (one number per line or comma, lines without one skipped);
  * the hits are read through SamplerRead.hpp, with the conversions of the JSFX engine. A Kit

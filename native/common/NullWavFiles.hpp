@@ -7,14 +7,16 @@
  * File reads files the same way:
  *  - WavStream reads a RIFF/WAVE file in chunks (PCM 8/16/24/32-bit, IEEE float 32/64-bit, also
  *    in WAVE_FORMAT_EXTENSIBLE), scaled to -1..1 like the JSFX's file_riff + file_mem.
- *  - dataFolders(name): REAPER's Data/<name> (where a JSFX slider:/<name> looks) and <name> in the
- *    home folder for other hosts; listWavFiles(name): the .wav files in them, sorted by name.
+ *  - dataFolders(name) (NullDataFolders.hpp): REAPER's Data/<name> (where a JSFX slider:/<name>
+ *    looks; a portable REAPER's first) and <name> in the home folder for other hosts; listWavFiles(name): the .wav files in them, sorted by name.
  */
 
 #pragma once
 
 #include <algorithm>
 #include <cctype>
+#include "NullDataFolders.hpp"
+
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -193,27 +195,7 @@ private:
 
 // ---- the files the interfaces offer ---------------------------------------------------------
 
-inline std::vector<std::string> dataFolders(const std::string& name)
-{
-    std::vector<std::string> dirs;
-#ifdef _WIN32
-    if (const char* a = std::getenv("APPDATA"))
-        dirs.push_back(std::string(a) + "\\REAPER\\Data\\" + name);
-    if (const char* h = std::getenv("USERPROFILE"))
-        dirs.push_back(std::string(h) + "\\" + name);
-#else
-    const char* h = std::getenv("HOME");
-    const std::string home = h ? h : "";
-# ifdef __APPLE__
-    dirs.push_back(home + "/Library/Application Support/REAPER/Data/" + name);
-# else
-    const char* x = std::getenv("XDG_CONFIG_HOME");
-    dirs.push_back((x && x[0] ? std::string(x) : home + "/.config") + "/REAPER/Data/" + name);
-# endif
-    dirs.push_back(home + "/" + name);
-#endif
-    return dirs;
-}
+// dataFolders(name): NullDataFolders.hpp (the portable REAPER's Data first, 4.8)
 
 // full paths of the .wav files in those folders, sorted by file name
 inline std::vector<std::string> listWavFiles(const std::string& name)
