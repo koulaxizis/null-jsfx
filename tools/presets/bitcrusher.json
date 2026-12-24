@@ -8,5 +8,7 @@
   ["Soft Steps", {"Bits": 6, "Sample Rate (Hz)": 16000, "Smooth (%)": 70}],
   ["Parallel Crunch", {"Bits": 5, "Sample Rate (Hz)": 9000, "Drive (dB)": 6, "Mix (%)": 35}],
   ["Broken Toy", {"Bits": 3, "Sample Rate (Hz)": 2500, "Drive (dB)": 9, "Output (dB)": -6}],
-  ["Gentle 16-Bit Grain", {"Bits": 10, "Sample Rate (Hz)": 32000, "Anti Alias": "On", "Mix (%)": 50}]
+  ["Gentle 16-Bit Grain", {"Bits": 10, "Sample Rate (Hz)": 32000, "Anti Alias": "On", "Mix (%)": 50}],
+  ["Hit Crush", {"Bits": 14, "Sample Rate (Hz)": 32000, "Anti Alias": "On", "Dynamic (%)": 70, "Response (ms)": 80}],
+  ["Crushed Tails", {"Bits": 12, "Sample Rate (Hz)": 22050, "Dynamic (%)": -60, "Response (ms)": 250}]
 ]

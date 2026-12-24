@@ -1,5 +1,5 @@
 -- NULL Pitch to MIDI: transcribe vocal to target notes
--- NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+-- NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 --
 -- Turns the sung line of the selected track into MIDI target notes (beta), offline, for "Tune
 -- with MIDI targets". Based on the workflow built with orOS Studio (orOS-20261215-tune-hub).

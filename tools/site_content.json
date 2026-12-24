@@ -629,7 +629,7 @@
       "Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.",
       "Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend and pressure (louder, up to +6 dB) of its key's channel. Off plays as before.",
       "Beta (4.5): how far a note's own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master's range.",
-      "Beta (4.5): the bass part of a rhythm of the world (the same list as Strum's World Rhythm and Percussion's World Groove, the ones on 8ths or 16ths: zeibekiko, kalamatianos, tsifteteli, pogonisios, maqsum, rachenitsa, tango and more) as the phrase, in 16ths at the host's tempo, accented on the rhythm's strong strokes. It plays in place of Phrase; A1 (MIDI 33) chooses it again after a Phrase key. Since after 4.6 it starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays as before."
+      "Beta (4.5): the bass part of a rhythm of the world (the same list as Strum's World Rhythm and Percussion's World Groove, the ones on 8ths or 16ths: zeibekiko, kalamatianos, tsifteteli, pogonisios, maqsum, rachenitsa, tango and more) as the phrase, in 16ths at the host's tempo, accented on the rhythm's strong strokes. It plays in place of Phrase; A1 (MIDI 33) chooses it again after a Phrase key. Since 4.7 it starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays as before."
     ],
     "uses": [
       "Sub and 808 bass lines for trap, hip-hop and pop, with glides between notes",
@@ -767,15 +767,18 @@
       "Low-pass after the decimator, from 20 kHz (0%) down to 0.45 x Sample Rate (100%), to soften the steps.",
       "Level into the crusher (more level uses more of the steps).",
       "Blend of the crushed and the dry signal.",
-      "Output level."
+      "Output level.",
+      "How the crush follows the level: positive crushes the loud parts harder, negative the quiet parts and the tails; 0 is a fixed crush (4.8, beta).",
+      "How fast the level follower lets go after a peak (it rises in 1 ms)."
     ],
     "uses": [
       "Lo-fi drums and old sampler grit",
       "8-bit game sounds",
       "Parallel crunch on a bus",
-      "Telephone and broken-device effects"
+      "Telephone and broken-device effects",
+      "Crush that opens up on hits or on the tails"
     ],
-    "properties": "Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. No latency, stereo.",
+    "properties": "Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. Dynamic (4.8) follows the driven input's peak level (1 ms rise, Response fall, -48 to 0 dBFS) and lowers Bits by up to 12 and the Sample Rate by up to 4 octaves on the loud parts (positive) or the quiet parts (negative); at 0 % the crush is fixed. No latency, stereo.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-bcr\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M 6,40 L 6,32 L 14,32 L 14,22 L 22,22 L 22,16 L 30,16 L 30,22 L 38,22 L 38,32 L 46,32 L 46,42 L 54,42 L 54,48 L 58,48\" stroke=\"url(#icon-bcr)\" stroke-width=\"2.4\" fill=\"none\" stroke-linejoin=\"miter\"/></svg>"
   },
   "bloom_delay": {
@@ -936,7 +939,7 @@
       "How many chords the generated progression has: 4 or 8 (the last one always leads home)",
       "Major or minor harmony for the generated progression",
       "Moves to the next chord of the progression on its own, locked to the host's beat, while you hold the keys (Off = every new key press advances)",
-      "Beta (4.5): builds the chords of Chord mode in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
+      "Beta (4.5): builds the chords of Chord mode in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor."
     ],
     "uses": [
       "Play full chords with one finger on any MIDI instrument, always in key",
@@ -1461,7 +1464,7 @@
     "card_desc": "Drum Synth with 16-Step Sequencer",
     "keywords": "drum machine drums beat sequencer 16 step pattern kick snare clap rim hats cymbal toms cowbell 808 909 house techno boom bap trap swing accent flam roll probability generator multi-out midi instrument synthesized no samples greek laiko chasapiko zeibekiko tsifteteli kalamatianos syrtos karsilamas tsamiko ballos 9/8 7/8 world rhythms pentozali tik aksak maqsum baladi saidi rachenitsa kopanitsa cocek tango merengue bachata cha-cha-cha baiao polka waltz",
     "slider_desc": [
-      "The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX version, saved with the project), one of 18 factory patterns from House, Techno and Boom Bap to Bossa, Jungle, Afrobeat and Footwork, or (beta, 4.5) one of 31 rhythms of the world that suit a drum kit: Greek (chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8, syrtos, karsilamas 9/8, tsamiko, ballos, pentozali, ikariotikos, tik 5/8, zonaradikos, karagouna), Turkish (duyek, aksak 9/8), Arab (maqsum, baladi, saidi, malfuf), Balkan (rachenitsa 7/8, kopanitsa 11/16, lesnoto 7/8, cocek) and Latin and European (tango, merengue, bachata, cha-cha-cha, baiao, polka, waltz). Set the project's meter to the rhythm's. The new patterns were added at the end of the list, so saved projects keep their pattern; automation of Pattern written before 4.5 must be redrawn, because the longer list moves its normalised values. Since after 4.6 the pattern starts again on the bar where the time signature changes, once the transport has played through that change; the song counts its bars from the start of the project (beta).",
+      "The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX version, saved with the project), one of 18 factory patterns from House, Techno and Boom Bap to Bossa, Jungle, Afrobeat and Footwork, or (beta, 4.5) one of 31 rhythms of the world that suit a drum kit: Greek (chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8, syrtos, karsilamas 9/8, tsamiko, ballos, pentozali, ikariotikos, tik 5/8, zonaradikos, karagouna), Turkish (duyek, aksak 9/8), Arab (maqsum, baladi, saidi, malfuf), Balkan (rachenitsa 7/8, kopanitsa 11/16, lesnoto 7/8, cocek) and Latin and European (tango, merengue, bachata, cha-cha-cha, baiao, polka, waltz). Set the project's meter to the rhythm's. The new patterns were added at the end of the list, so saved projects keep their pattern; automation of Pattern written before 4.5 must be redrawn, because the longer list moves its normalised values. Since 4.7 the pattern starts again on the bar where the time signature changes, once the transport has played through that change; the song counts its bars from the start of the project (beta).",
       "Swing of the off-beat sixteenths (50% = straight, up to 75%).",
       "How much louder the accented steps are than the normal ones (0 to 100%).",
       "Soft clipping of the whole kit (0 to 100%), for weight and glue.",
@@ -2079,7 +2082,7 @@
       "Level of voice 3",
       "Level of voice 4",
       "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal",
-      "Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Instant backing vocal harmonies",
@@ -2645,15 +2648,17 @@
       "Low-pass filter on the noise (12 dB/oct); 20 kHz is off.",
       "Makes the noise level follow the input's envelope, so it breathes with the track (100% = silent when the input is silent); 0% keeps it constant.",
       "Pushes the noise down while the input is loud and lets it back up in the gaps; 0% is off.",
-      "Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input."
+      "Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.",
+      "A bed in place of the noise Type, at Level: Vinyl Crackle, Tape Hiss, Room Air, Fan or Mains Hum (50 Hz). Off uses the Type (4.8, beta)."
     ],
     "uses": [
       "Gain staging and monitor calibration",
       "Testing filters and EQs",
       "Sound design layers for risers and sweeps",
-      "Masking or ambience beds"
+      "Masking or ambience beds",
+      "Vinyl, tape, room and fan textures under a mix"
     ],
-    "properties": "Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it.",
+    "properties": "Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it. Texture (4.8) replaces the Type noise with a bed before the filters: Vinyl Crackle (about 12 clicks a second over a 2.5 kHz surface hiss), Tape Hiss (the noise above 4 kHz), Room Air (two poles at 300 Hz), Fan (noise below 500 Hz beating at 14 Hz over a 100 Hz tone) or Mains Hum (50 Hz with harmonics 2, 3 and 5).",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-noise\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"16\" y=\"20\" width=\"6\" height=\"24\" fill=\"url(#icon-noise)\"/><rect x=\"24\" y=\"12\" width=\"6\" height=\"40\" fill=\"url(#icon-noise)\"/><rect x=\"32\" y=\"24\" width=\"6\" height=\"16\" fill=\"url(#icon-noise)\"/><rect x=\"40\" y=\"16\" width=\"6\" height=\"32\" fill=\"url(#icon-noise)\"/><rect x=\"48\" y=\"28\" width=\"6\" height=\"8\" fill=\"url(#icon-noise)\"/></svg>"
   },
   "noise_reduction": {
@@ -2661,7 +2666,7 @@
     "keywords": "noise reduction denoise hiss hum room tone spectral subtraction wiener restoration fft noise profile",
     "slider_desc": [
       "While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off",
-      "Tracks the noise floor continuously (minimum statistics) instead of a learnt profile",
+      "Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses",
       "Maximum attenuation of the noise (the gain floor)",
       "How far above the noise estimate a sound must rise to pass untouched",
       "Smoothing over time and across frequency against musical noise artefacts",
@@ -2671,7 +2676,7 @@
       "Dry/wet blend",
       "Beta: WAV of noise alone (room tone, hiss, hum) from REAPER’s Data/null_jsfx_noise folder: its first 60 s are averaged into the profile, as Learn would (used when Use Noise File = On)",
       "On: the profile comes from the Noise File. Off clears a profile from the file or from Learn; a new Learn replaces the file’s profile",
-      "Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds; Pauses learns the noise by itself from the pauses between words, steadier for speech, podcasts and interviews"
+      "How Auto finds the noise. Minimum follows the lowest level of the last seconds; Pauses learns the noise by itself from the pauses between words, steadier for speech, podcasts and interviews"
     ],
     "uses": [
       "Remove tape and preamp hiss",
@@ -2681,7 +2686,7 @@
       "Learn the noise from a separate room-tone or hiss file instead of a passage of the track",
       "Clean hiss from podcasts and radio interviews: Auto Mode Pauses learns the noise from the pauses by itself"
     ],
-    "properties": "Signal chain: Input → 2048-Point FFT (4× overlap, Hann) → Noise Estimate (Learnt Profile, Profile from a Noise File, or Auto: Minimum Statistics, or Pauses (after 4.6), a running average of the bins without signal) → Wiener-Like Gain with Floor → Time + Frequency Smoothing → Attack/Release → IFFT Overlap-Add → Mix → Output. One gain for both channels; latency 2047 samples (reported). Since 4.2 (beta) the profile in use (learnt or from the file) is saved with the project and comes back without the file; a Noise File (WAV, mono or stereo, any sample rate, first 60 s) is read off the audio path, resampled and averaged exactly as Learn averages it while the same file plays.",
+    "properties": "Signal chain: Input → 2048-Point FFT (4× overlap, Hann) → Noise Estimate (Learnt Profile, Profile from a Noise File, or Auto: Minimum Statistics, or Pauses (4.7), a running average of the bins without signal) → Wiener-Like Gain with Floor → Time + Frequency Smoothing → Attack/Release → IFFT Overlap-Add → Mix → Output. One gain for both channels; latency 2047 samples (reported). Since 4.2 (beta) the profile in use (learnt or from the file) is saved with the project and comes back without the file; a Noise File (WAV, mono or stereo, any sample rate, first 60 s) is read off the audio path, resampled and averaged exactly as Learn averages it while the same file plays.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-noise-reduction\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><path d=\"M8,44 L11,40 L14,46 L17,39 L20,45 L23,41 L26,46 L29,40 L32,44\" stroke=\"url(#icon-noise-reduction)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\"0.4\"/><path d=\"M8,20 C20,20 22,32 32,32 L56,32\" stroke=\"url(#icon-noise-reduction)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36,44 L56,44\" stroke=\"url(#icon-noise-reduction)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M40,16 L52,16 M46,10 L46,22\" stroke=\"url(#icon-noise-reduction)\" stroke-width=\"1.5\" fill=\"none\" stroke-linecap=\"round\" opacity=\"0.4\"/></svg>"
   },
   "note_echo": {
@@ -2974,7 +2979,7 @@
       "Tuning of the triangle in semitones (-12 to +12).",
       "How long the triangle rings (0 to 100%, 50% is its natural length).",
       "Stereo position of the triangle (L100 to R100).",
-      "Beta (4.5): plays one of 63 rhythms of the world instead of Groove, by region: Greece (laiko, Crete, Epirus, the islands, Pontus, Thrace, Thessaly, Macedonia: chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, pogonisios, tik 5/8, serra 7/16, and since after 4.6 zagorisios 5/4, beratis 8/4, leventikos 7/8+5/8 and mandilatos 7/8), Turkey, the Arab world, the Balkans, Latin America, flamenco, Europe, India and Korea. Set the project's meter and tempo to the rhythm's (see the rhythm reference); since after 4.6 the rhythm starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays Groove as before.",
+      "Beta (4.5): plays one of 63 rhythms of the world instead of Groove, by region: Greece (laiko, Crete, Epirus, the islands, Pontus, Thrace, Thessaly, Macedonia: chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, pogonisios, tik 5/8, serra 7/16, and since 4.7 zagorisios 5/4, beratis 8/4, leventikos 7/8+5/8 and mandilatos 7/8), Turkey, the Arab world, the Balkans, Latin America, flamenco, Europe, India and Korea. Set the project's meter and tempo to the rhythm's (see the rhythm reference); since 4.7 the rhythm starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays Groove as before.",
       "Beta (4.5): the level of the davul (daouli, tapan): a big two-headed drum, the beater on the low head and a thin stick on the other. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.",
       "Beta (4.5): the pitch of the davul, in semitones.",
       "Beta (4.5): the level of the darbuka (toumbeleki): dum, tek and ka strokes. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.",
@@ -3098,7 +3103,7 @@
       "What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)",
       "Speed of the added vibrato",
       "Width of the added vibrato, which fades in on every new note (0 = off)",
-      "Beta (4.5): tunes the voice to one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): tunes the voice to one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
       "Beta (4.5): what Target MIDI does where no MIDI note is held: Scale tunes to Key and Scale as before; Dry lets the voice through untouched there (with a short crossfade), so only the notes you drew are tuned. The REAPER action “Tune with MIDI targets” sets it up."
     ],
     "uses": [
@@ -3349,7 +3354,7 @@
       "How often Mutate draws a new variation, in cycles of the riff's Steps",
       "On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses",
       "Scale: the riff's pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords",
-      "Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
       "Beta (4.5): On plays your edited pattern instead of the seed's. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed's pattern again and keeps the edits for later.",
       "Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed's pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play."
     ],
@@ -3566,7 +3571,7 @@
       "How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always Down, dropped (Filter), or White Keys, where C, D, E, F, G, A and B play the scale's degrees from the key and the black keys are silent.",
       "Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in White Keys mode it moves what the keys play).",
       "Moves the result up or down by octaves (-3 to +3).",
-      "Beta (4.5): one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
+      "Beta (4.5): one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before."
     ],
     "uses": [
       "Never hit a wrong note: every key snaps into the song's key",
@@ -4553,7 +4558,8 @@
       "Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them.",
       "Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope.",
       "Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across); Rings draws four rings that swell with the lows, the mids, the highs and the level.",
-      "Silver, graphite or white, or Level, which brightens with the sound. Greys only."
+      "Silver, graphite or white, or Level, which glows with the sound: at most 3 glows a second, never white. Greys only.",
+      "Full draws the picture; Calm (reduce motion) shows a calm 12-bar level meter instead, which never turns, shakes, glows or flashes."
     ],
     "uses": [
       "A moving picture on a second screen or a projector at a live show",
@@ -4561,7 +4567,7 @@
       "Seeing at a glance how much low end and stereo width a mix has",
       "Something to watch while a track renders or a set plays"
     ],
-    "properties": "Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER's full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.",
+    "properties": "Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. Photosensitivity limits, the same as the visualizer of orOS: Level glows at most 3 times a second (at least 334 ms apart), a glow adds at most 0.22 to the graphite grey and is never white, and Motion Calm (reduce motion) replaces the picture with a calm 12-bar level meter (4 dB a bar, -48 to 0 dBFS). A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER's full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-visualizer\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"8\" stroke=\"url(#icon-visualizer)\" stroke-width=\"2.5\" fill=\"none\"/><path d=\"M32 6 C40 18 40 24 32 24 C24 24 24 18 32 6 M32 58 C24 46 24 40 32 40 C40 40 40 46 32 58 M6 32 C18 24 24 24 24 32 C24 40 18 40 6 32 M58 32 C46 40 40 40 40 32 C40 24 46 24 58 32\" stroke=\"url(#icon-visualizer)\" stroke-width=\"2.5\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"22\" stroke=\"url(#icon-visualizer)\" stroke-width=\"1\" fill=\"none\" opacity=\"0.5\"/></svg>",
     "beta": true
   },

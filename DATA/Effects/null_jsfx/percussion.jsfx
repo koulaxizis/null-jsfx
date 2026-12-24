@@ -2,7 +2,7 @@ desc:NULL Percussion
 author: Christos Koulaxizis
 tags: instrument percussion latin hand drums conga bongo shaker tambourine cowbell claves guiro cabasa triangle groove synth midi
 //category: Instruments
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:1<0,8,1{Off,Salsa,Bossa,Samba,Cumbia,Afro Bell,Afrobeat,Reggaeton,Pop}>Groove
 slider2:0<0,1,1{Transport,Keys}>Groove Play
@@ -376,7 +376,7 @@ out_pin:Right
     qb = pb;
     // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove (0),
     // the fill (1), the ending (2), the last stroke (3), nothing until restarted (4). The cycle is
-    // tracked on every step of a World Groove (after 4.6), so A1 or A#1 at Fill Every Off waits for
+    // tracked on every step of a World Groove (4.7), so A1 or A#1 at Fill Every Off waits for
     // the next cycle instead of starting a new one at the next step
     wf = g_cur > 8;
     wf ? (
