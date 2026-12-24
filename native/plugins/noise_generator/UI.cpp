@@ -16,6 +16,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 1, NullKnobsUI::kKnob, "LEVEL", 0, -1, false },
     { 2, NullKnobsUI::kKnob, "WIDTH", 0, -1, false },
     { 7, NullKnobsUI::kSelect, "MIX MODE", 0, -1, false },
+    { 8, NullKnobsUI::kSelect, "TEXTURE", 0, -1, false },
     { 3, NullKnobsUI::kKnob, "LOW CUT", 1, -1, false, true },
     { 4, NullKnobsUI::kKnob, "HIGH CUT", 1, -1, false, true },
     { 5, NullKnobsUI::kKnob, "FOLLOW", 1, -1, false },

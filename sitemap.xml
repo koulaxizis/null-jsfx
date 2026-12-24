@@ -1255,6 +1255,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/bad-signal/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/bass-amp/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
@@ -1262,6 +1268,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/bass-enhancer/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/bass-from-mix/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -1388,6 +1400,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/dynamic-width/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/dystopic-voices/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -1892,6 +1910,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/stutter-build/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/sub-from-mix/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>

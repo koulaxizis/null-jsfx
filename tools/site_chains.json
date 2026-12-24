@@ -132,5 +132,9 @@
   "Pocket Epirus Beat": "Drum Machine plays tsamiko 3/4 on the Vintage kit, on tape in a small room. One of the six Pocket Kits (beta): it opens the same in REAPER and in orOS Studio's Pocket. Put the Beat and the Keys chain of a kit on two tracks.",
   "Pocket Epirus Keys": "Chords builds open minor chords in A, strummed down, on a laouto in a small room. One of the six Pocket Kits (beta): it opens the same in REAPER and in orOS Studio's Pocket. Put the Beat and the Keys chain of a kit on two tracks.",
   "Pocket Ambient Beat": "Drum Machine generates a sparse half-time pattern on the Minimal kit with chance, filtered, with a long dotted delay and a big reverb. One of the six Pocket Kits (beta): it opens the same in REAPER and in orOS Studio's Pocket. Put the Beat and the Keys chain of a kit on two tracks.",
-  "Pocket Ambient Keys": "Chords generates eight major chords with wide ninths, advancing every bar, on slow strings with chorus and shimmer. One of the six Pocket Kits (beta): it opens the same in REAPER and in orOS Studio's Pocket. Put the Beat and the Keys chain of a kit on two tracks."
+  "Pocket Ambient Keys": "Chords generates eight major chords with wide ninths, advancing every bar, on slow strings with chorus and shimmer. One of the six Pocket Kits (beta): it opens the same in REAPER and in orOS Studio's Pocket. Put the Beat and the Keys chain of a kit on two tracks.",
+  "Bass From Mix": "A bass layer pulled out of a full mix or theme: everything above 250 Hz cut, made mono and held steady by glue compression.",
+  "Sub From Mix": "A sub layer pulled out of a full mix or theme: below 120 Hz, mono, a ladder filter, a little fuzz for harmonics and glue compression.",
+  "Dystopic Voices": "A voice turned uneasy: wide chorus voices, a narrow band and slow stutters with a gate and the odd reversed piece.",
+  "Bad Signal": "A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker."
 }

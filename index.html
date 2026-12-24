@@ -154,7 +154,7 @@
                         <p class="featured-desc">Build your own effect. Up to eight of 125 NULL modules in one plugin, each on the full sound, a band, mid, side, left or right, with modulation that moves them.</p>
                         <ul class="featured-points">
                             <li>Lanes, bands, macros, LFOs and a step sequencer</li>
-                            <li>140 Rack presets, from Vocal Chain and Mastering Chain to Build-Up</li>
+                            <li>144 Rack presets, from Vocal Chain and Mastering Chain to Build-Up</li>
                         </ul>
                         <div class="featured-actions">
                             <a class="featured-btn" href="https://github.com/koulaxizis/null-jsfx/releases/latest" target="_blank" rel="noopener" onclick="if (window.openDownload) { event.preventDefault(); openDownload(); }">
@@ -302,7 +302,7 @@
                     </a>
                     <a class="download-option" id="dl-jsfx" href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-JSFX.zip">
                         <span class="download-option-title">JSFX for REAPER</span>
-                        <span class="download-option-desc">All 193 plugins, the GFX versions with their own interface and 134 ready-made FX chains. One package for Windows, macOS and Linux.</span>
+                        <span class="download-option-desc">All 193 plugins, the GFX versions with their own interface and 138 ready-made FX chains. One package for Windows, macOS and Linux.</span>
                         <span class="download-option-file">NULL-JSFX-JSFX.zip</span>
                     </a>
                     <a class="download-option" id="dl-native" href="https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-VST3-CLAP-Windows.zip">
@@ -624,7 +624,7 @@
                             <li><strong>NEW</strong>: Clipper, De-Plosive, Step FX, Tape Echo, Wah, Half Speed, Slicer, Shaper, Draw EQ and Phase Align</li>
                             <li><strong>UPGRADED</strong>: new controls in Reverb, Delay, Chorus, Phaser, Flanger, Tremolo, Dynamics and 20 more; Parametric EQ shows a live spectrum. At their default settings they sound exactly as in 2.4</li>
                             <li><strong>RACK</strong>: two lanes, a feedback loop, a step sequencer, and Sidechain Ducker and Convolution modules</li>
-                            <li><strong>CHAINS</strong>: 134 ready-made FX chains, 29 more than before</li>
+                            <li><strong>CHAINS</strong>: 138 ready-made FX chains, 29 more than before</li>
                             <li><strong>BROWSER</strong>: instruments and MIDI tools also run on the website</li>
                             <li>Every plugin has a presentation video</li>
                         </ul>
@@ -791,7 +791,7 @@
                 <button type="button" class="plugin-tab active" role="tab" aria-selected="true" aria-controls="tab-effects" id="tab-btn-effects" data-tab="effects">Effects <span class="category-count">159</span></button>
                 <button type="button" class="plugin-tab" role="tab" aria-selected="false" aria-controls="tab-instruments" id="tab-btn-instruments" data-tab="instruments">Instruments <span class="category-count">20</span></button>
                 <button type="button" class="plugin-tab" role="tab" aria-selected="false" aria-controls="tab-midi" id="tab-btn-midi" data-tab="midi">MIDI <span class="category-count">14</span></button>
-                <button type="button" class="plugin-tab" role="tab" aria-selected="false" aria-controls="tab-chains" id="tab-btn-chains" data-tab="chains">FX Chains <span class="category-count">134</span></button>
+                <button type="button" class="plugin-tab" role="tab" aria-selected="false" aria-controls="tab-chains" id="tab-btn-chains" data-tab="chains">FX Chains <span class="category-count">138</span></button>
             </div>
             <div class="tab-panel tab-plugins" id="tab-effects" role="tabpanel" aria-labelledby="tab-btn-effects">
             <div class="plugin-category" id="one-slider">
@@ -3274,6 +3274,13 @@
                     <div class="plugin-formats"><span>JSFX</span><span>GFX</span><span>MODULATION</span></div>
                 </article>
                 <article class="chain-card">
+                    <a class="chain-thumb" href="chains/bad-signal/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 66 16" width="105.6" height="25.6" aria-hidden="true"><circle class="cd-term" cx="5" cy="7" r="3"/><path class="cd-wire" d="M8 7H14"/><rect class="cd-box" x="14" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M30 7H36"/><rect class="cd-box" x="36" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M52 7H58"/><circle class="cd-term" cx="61" cy="7" r="3"/></svg></a>
+                    <h3><a href="chains/bad-signal/" class="card-link">BAD SIGNAL</a></h3>
+                    <p class="plugin-desc">A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker.</p>
+                    <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('bitcrusher')">Bitcrusher</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('speaker-sim')">Speaker Sim</button></div>
+                    <div class="plugin-formats"><span>JSFX</span><span>GFX</span></div>
+                </article>
+                <article class="chain-card">
                     <a class="chain-thumb" href="chains/bass-amp/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 88 16" width="140.8" height="25.6" aria-hidden="true"><circle class="cd-term" cx="5" cy="7" r="3"/><path class="cd-wire" d="M8 7H14"/><rect class="cd-box" x="14" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M30 7H36"/><rect class="cd-box" x="36" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M52 7H58"/><rect class="cd-box" x="58" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M74 7H80"/><circle class="cd-term" cx="83" cy="7" r="3"/></svg></a>
                     <h3><a href="chains/bass-amp/" class="card-link">BASS AMP</a></h3>
                     <p class="plugin-desc">Bass amp, 1x15 cabinet and steady compression for DI bass.</p>
@@ -3285,6 +3292,13 @@
                     <h3><a href="chains/bass-enhancer/" class="card-link">BASS ENHANCER</a></h3>
                     <p class="plugin-desc">Adds a sub octave and warmth, then keeps the low end mono.</p>
                     <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('sub-bloom')">Sub Bloom</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('saturation')">Saturation</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('mono-maker')">Mono Maker</button></div>
+                    <div class="plugin-formats"><span>JSFX</span><span>GFX</span></div>
+                </article>
+                <article class="chain-card">
+                    <a class="chain-thumb" href="chains/bass-from-mix/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 88 16" width="140.8" height="25.6" aria-hidden="true"><circle class="cd-term" cx="5" cy="7" r="3"/><path class="cd-wire" d="M8 7H14"/><rect class="cd-box" x="14" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M30 7H36"/><rect class="cd-box" x="36" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M52 7H58"/><rect class="cd-box" x="58" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M74 7H80"/><circle class="cd-term" cx="83" cy="7" r="3"/></svg></a>
+                    <h3><a href="chains/bass-from-mix/" class="card-link">BASS FROM MIX</a></h3>
+                    <p class="plugin-desc">A bass layer pulled out of a full mix or theme: everything above 250 Hz cut, made mono and held steady by glue compression.</p>
+                    <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('filter')">Filter</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('mono-maker')">Mono Maker</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('glue-comp')">Glue Comp</button></div>
                     <div class="plugin-formats"><span>JSFX</span><span>GFX</span></div>
                 </article>
                 <article class="chain-card">
@@ -3433,6 +3447,13 @@
                     <p class="plugin-desc">The stereo image opens up as the music gets louder.</p>
                     <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('stereo-width')">Stereo Width</button></div>
                     <div class="plugin-formats"><span>JSFX</span><span>GFX</span><span>MODULATION</span></div>
+                </article>
+                <article class="chain-card">
+                    <a class="chain-thumb" href="chains/dystopic-voices/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 88 16" width="140.8" height="25.6" aria-hidden="true"><circle class="cd-term" cx="5" cy="7" r="3"/><path class="cd-wire" d="M8 7H14"/><rect class="cd-box" x="14" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M30 7H36"/><rect class="cd-box" x="36" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M52 7H58"/><rect class="cd-box" x="58" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M74 7H80"/><circle class="cd-term" cx="83" cy="7" r="3"/></svg></a>
+                    <h3><a href="chains/dystopic-voices/" class="card-link">DYSTOPIC VOICES</a></h3>
+                    <p class="plugin-desc">A voice turned uneasy: wide chorus voices, a narrow band and slow stutters with a gate and the odd reversed piece.</p>
+                    <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('chorus')">Chorus</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('filter')">Filter</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('glitch-fx')">Glitch FX</button></div>
+                    <div class="plugin-formats"><span>JSFX</span><span>GFX</span></div>
                 </article>
                 <article class="chain-card">
                     <a class="chain-thumb" href="chains/electronic-vocal/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 132 30" width="211.2" height="48" aria-hidden="true"><circle class="cd-term" cx="5" cy="21" r="3"/><path class="cd-wire" d="M8 21H14"/><rect class="cd-box" x="14" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M30 21H36"/><rect class="cd-box" x="36" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M52 21H58"/><rect class="cd-box" x="58" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M74 21H80"/><rect class="cd-box" x="80" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M96 21H102"/><rect class="cd-box" x="102" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M118 21H124"/><circle class="cd-term" cx="127" cy="21" r="3"/><path class="cd-mod" d="M66 8C66 12 66 12 66 16"></path><path class="cd-mod" d="M66 8C66 12 66 12 66 16"></path><rect class="cd-src" x="59" y="2" width="14" height="6" rx="3"/><path class="cd-mod" d="M110 8C110 12 110 12 110 16"></path><path class="cd-mod" d="M110 8C110 12 110 12 110 16"></path><rect class="cd-src" x="103" y="2" width="14" height="6" rx="3"/></svg></a>
@@ -4021,6 +4042,13 @@
                     <p class="plugin-desc">Sixteenth repeats on the second half of each bar, a rising high-pass and a wash, all on one control for a build-up; a second control makes the repeats shorter.</p>
                     <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('step-fx')">Step FX</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('filter')">Filter</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('reverb')">Reverb</button></div>
                     <div class="plugin-formats"><span>JSFX</span><span>GFX</span><span>MODULATION</span></div>
+                </article>
+                <article class="chain-card">
+                    <a class="chain-thumb" href="chains/sub-from-mix/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 132 16" width="211.2" height="25.6" aria-hidden="true"><circle class="cd-term" cx="5" cy="7" r="3"/><path class="cd-wire" d="M8 7H14"/><rect class="cd-box" x="14" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M30 7H36"/><rect class="cd-box" x="36" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M52 7H58"/><rect class="cd-box" x="58" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M74 7H80"/><rect class="cd-box" x="80" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M96 7H102"/><rect class="cd-box" x="102" y="2" width="16" height="10" rx="2"/><path class="cd-wire" d="M118 7H124"/><circle class="cd-term" cx="127" cy="7" r="3"/></svg></a>
+                    <h3><a href="chains/sub-from-mix/" class="card-link">SUB FROM MIX</a></h3>
+                    <p class="plugin-desc">A sub layer pulled out of a full mix or theme: below 120 Hz, mono, a ladder filter, a little fuzz for harmonics and glue compression.</p>
+                    <div class="chain-steps"><button type="button" class="chain-step" onclick="openGuide('filter')">Filter</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('mono-maker')">Mono Maker</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('ladder-filter')">Ladder Filter</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('saturation')">Saturation</button><span class="chain-arrow" aria-hidden="true">&#8594;</span><button type="button" class="chain-step" onclick="openGuide('glue-comp')">Glue Comp</button></div>
+                    <div class="plugin-formats"><span>JSFX</span><span>GFX</span></div>
                 </article>
                 <article class="chain-card">
                     <a class="chain-thumb" href="chains/sub-harmonics/" tabindex="-1" aria-hidden="true"><svg class="cd-mini" viewBox="0 0 108 58" width="172.8" height="92.8" aria-hidden="true"><circle class="cd-term" cx="5" cy="35" r="3"/><path class="cd-wire" d="M8 35H14"/><rect class="cd-node" x="14" y="18" width="4" height="34" rx="2"/><rect class="cd-node" x="90" y="18" width="4" height="34" rx="2"/><path class="cd-wire" d="M18 21H24"/><rect class="cd-box" x="24" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M40 21H46"/><rect class="cd-box" x="46" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M62 21H68"/><rect class="cd-box" x="68" y="16" width="16" height="10" rx="2"/><path class="cd-wire" d="M84 21H90"/><path class="cd-wire cd-pass" d="M18 35H90"/><path class="cd-wire cd-pass" d="M18 49H90"/><path class="cd-wire" d="M94 35H100"/><circle class="cd-term" cx="103" cy="35" r="3"/><path class="cd-mod" d="M32 8C32 12 32 12 32 16"></path><rect class="cd-src" x="25" y="2" width="14" height="6" rx="3"/><path class="cd-mod" d="M50 8C50 12 32 12 32 16"></path><path class="cd-mod" d="M50 8C50 12 54 12 54 16"></path><rect class="cd-src" x="43" y="2" width="14" height="6" rx="3"/></svg></a>

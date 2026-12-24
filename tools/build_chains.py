@@ -362,6 +362,29 @@ CHAINS = [
         ("chorus", {"Rate": 0.4, "Depth": 5, "Mix": 30}),
         ("shimmer_reverb", {"Size": 85, "Decay": 9, "Shimmer": 40, "Mix": 40}),
     ]),
+    # 4.8: four of Christos's own REAPER chains of 2019-2020, rebuilt from NULL plugins
+    ("Bass From Mix", [
+        ("filter", {"Cutoff": 250, "Resonance": 0.7, "Mode": "Low Pass", "Slope": "24 dB"}),
+        ("mono_maker", {"Amount": 100}),
+        ("glue_comp", {"Threshold": -20, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s", "Makeup": 4}),
+    ]),
+    ("Sub From Mix", [
+        ("filter", {"Cutoff": 120, "Resonance": 0.7, "Mode": "Low Pass", "Slope": "24 dB"}),
+        ("mono_maker", {"Amount": 100}),
+        ("ladder_filter", {"Cutoff": 90, "Resonance": 0.3, "Drive": 20}),
+        ("saturation", {"Drive": 25, "Tone": -6, "Mix": 30, "Mode": "Fuzz"}),
+        ("glue_comp", {"Threshold": -18, "Ratio": "4", "Attack": "30 ms", "Release": "0.6 s", "Makeup": 6}),
+    ]),
+    ("Dystopic Voices", [
+        ("chorus", {"Rate": 0.6, "Depth": 6, "Mix": 60, "Voices": 3, "Stereo Spread": 60}),
+        ("filter", {"Cutoff": 1500, "Resonance": 1.5, "Mode": "Band Pass", "Gain": 6}),
+        ("glitch_fx", {"Rate": 2, "Stutter Length": 16, "Gate": "ON", "Reverse": "ON", "Reverse Chance": 30,
+                       "Mix": 35}),
+    ]),
+    ("Bad Signal", [
+        ("bitcrusher", {"Bits": 6, "Sample Rate": 6000, "Drive": 6, "Dynamic": 40, "Response": 60}),
+        ("speaker_sim", {"Device": "Radio", "Drive": 30}),
+    ]),
 ]
 
 # chains whose plugins the Rack does not have (MIDI, instruments, more than two channels):

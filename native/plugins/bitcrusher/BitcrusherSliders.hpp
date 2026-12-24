@@ -13,7 +13,7 @@ namespace nullbitcrusher {
 
 static const char* const kOpt2[] = { "Off", "On" };
 
-// slider1..slider7 of bitcrusher.jsfx, in order
+// slider1..slider9 of bitcrusher.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Bits", "bits", 1.0f, 16.0f, 8.0f, "", 1.0f },
     { "Sample Rate", "sample_rate", 100.0f, 48000.0f, 8000.0f, "Hz", 1.0f },
@@ -22,6 +22,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Drive", "drive", 0.0f, 24.0f, 0.0f, "dB", 0.1f },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Output", "output", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
+    { "Dynamic", "dynamic", -100.0f, 100.0f, 0.0f, "%", 1.0f },
+    { "Response", "response", 10.0f, 1000.0f, 100.0f, "ms", 1.0f },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
@@ -35,6 +37,8 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[4],
     kSliders[5],
     kSliders[6],
+    kSliders[7],
+    kSliders[8],
 };
 
 // the JSFX's double for a host float (NullSliders.hpp)
@@ -52,6 +56,8 @@ inline Params paramsFrom(V&& v)
     p.drive = v(4);
     p.mix = v(5);
     p.output = v(6);
+    p.dynamic = v(7);
+    p.response = v(8);
     return p;
 }
 
