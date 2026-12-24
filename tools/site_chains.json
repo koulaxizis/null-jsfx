@@ -120,5 +120,9 @@
   "Narration Voice": "Podcast, audiobook and narration: high-pass, less proximity boom, light de-essing, steady compression and a true-peak limiter at -3 dB. Macros: Compression, Presence; beta.",
   "Vocal Plate Send": "A plate for a vocal send track, fully wet, with 40 ms pre-delay and filtered lows and highs. Macro: Decay; beta.",
   "Vocal Delay Send": "A dotted-eighth delay for a vocal send track, fully wet and filtered so it stays behind the voice. Macro: Feedback; beta.",
-  "Slap Send": "A 110 ms slapback for a send track, fully wet, the classic echo of laiko and rockabilly vocals. Macro: Feedback; beta."
+  "Slap Send": "A 110 ms slapback for a send track, fully wet, the classic echo of laiko and rockabilly vocals. Macro: Feedback; beta.",
+  "Bass From Mix": "A bass layer pulled out of a full mix or theme: everything above 250 Hz cut, made mono and held steady by glue compression.",
+  "Sub From Mix": "A sub layer pulled out of a full mix or theme: below 120 Hz, mono, a ladder filter, a little fuzz for harmonics and glue compression.",
+  "Dystopic Voices": "A voice turned uneasy: wide chorus voices, a narrow band and slow stutters with a gate and the odd reversed piece.",
+  "Bad Signal": "A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker."
 }

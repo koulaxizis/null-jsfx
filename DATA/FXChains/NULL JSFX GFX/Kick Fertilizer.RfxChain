@@ -19,7 +19,7 @@ FXID {5D8FB9B7-D302-5444-B55A-02B3FF5399D9}
 WAK 0 0
 BYPASS 0 0
 <JS null_jsfx/gfx/noise_generator_gfx.jsfx ""
-  0 -60 100 20 20000 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  0 -60 100 20 20000 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 >
 <JS_PINMAP
   6AMAABwAAADoAwAABgAAAAIAAAAQAAAAAAAAACAAAAAAAAAAHAAAAOgDAAAGAAAAAgAAABAAAAAAAAAAIAAAAAAAAAA=

@@ -107,9 +107,9 @@ out_pin:Right
   // into ghosts, drops some ghosts and adds a ghost after some hits (its own Park-Miller draw).
   // At Fill Every Off, Variation 0 and without A1 or A#1 it plays as before.
   //
-  // Memory: 4000.. the MIDI of the block, 5000.. per-voice values, 10000.. the grooves
-  // (GSZ each: 15 tracks x 32 steps, then length and steps per beat), 50000.. the room,
-  // 400000.. the fills, 430000.. the endings (after 4.5).
+  // Memory: 3000.. the MIDI of the block (256 events x 4 values, to 4023), 5000.. per-voice
+  // values, 10000.. the grooves (GSZ each: 15 tracks x 32 steps, then length and steps per beat),
+  // 50000.. the room, 400000.. the fills, 430000.. the endings (after 4.5).
 
   // groove k (1..8): its length in steps and steps per beat, then a track from a string of
   // steps ". x X g m s l" (off, hit, accent, ghost, mute, slap, long) repeated over the length
@@ -464,7 +464,7 @@ out_pin:Right
     null_sr = srate;
     ext_tail_size = -1;
     NT = 15;
-    MQ = 4000;
+    MQ = 3000;
     VL = 5000; VPL = 5020; VPR = 5040; HIT = 5060; KH = 5080;
     GRV = 10000; GSZ = 482;
     FGV = 400000; EGV = 430000;

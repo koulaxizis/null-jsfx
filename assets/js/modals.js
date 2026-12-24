@@ -505,10 +505,12 @@ const guides = {
       { name: 'Smooth', range: '0 to 100%', desc: 'Low-pass after the decimator, from 20 kHz (0%) down to 0.45 x Sample Rate (100%), to soften the steps.' },
       { name: 'Drive', range: '0 to 24 dB', desc: 'Level into the crusher (more level uses more of the steps).' },
       { name: 'Mix', range: '0 to 100%', desc: 'Blend of the crushed and the dry signal.' },
-      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level.' }
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level.' },
+      { name: 'Dynamic', range: '−100 to +100%', desc: 'How the crush follows the level: positive crushes the loud parts harder, negative the quiet parts and the tails; 0 is a fixed crush (4.8, beta).' },
+      { name: 'Response', range: '10 to 1000 ms', desc: 'How fast the level follower lets go after a peak (it rises in 1 ms).' }
     ],
-    uses: ['Lo-fi drums and old sampler grit', '8-bit game sounds', 'Parallel crunch on a bus', 'Telephone and broken-device effects'],
-    properties: 'Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. No latency, stereo.',
+    uses: ['Lo-fi drums and old sampler grit', '8-bit game sounds', 'Parallel crunch on a bus', 'Telephone and broken-device effects', 'Crush that opens up on hits or on the tails'],
+    properties: 'Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. Dynamic (4.8) follows the driven input\'s peak level (1 ms rise, Response fall, -48 to 0 dBFS) and lowers Bits by up to 12 and the Sample Rate by up to 4 octaves on the loud parts (positive) or the quiet parts (negative); at 0 % the crush is fixed. No latency, stereo.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/bitcrusher.png',
     video: 'assets/video/bitcrusher.mp4',
@@ -1251,10 +1253,11 @@ const guides = {
       { name: 'High Cut', range: '500 to 20000 Hz', desc: 'Low-pass filter on the noise (12 dB/oct); 20 kHz is off.' },
       { name: 'Follow Input', range: '0 to 100%', desc: 'Makes the noise level follow the input\'s envelope, so it breathes with the track (100% = silent when the input is silent); 0% keeps it constant.' },
       { name: 'Ducking', range: '0 to 100%', desc: 'Pushes the noise down while the input is loud and lets it back up in the gaps; 0% is off.' },
-      { name: 'Mix Mode', range: 'Replace / Add', desc: 'Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.' }
+      { name: 'Mix Mode', range: 'Replace / Add', desc: 'Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.' },
+      { name: 'Texture', range: 'Off / Vinyl Crackle / Tape Hiss / Room Air / Fan / Mains Hum', desc: 'A bed in place of the noise Type, at Level: Vinyl Crackle, Tape Hiss, Room Air, Fan or Mains Hum (50 Hz). Off uses the Type (4.8, beta).' }
     ],
-    uses: ['Gain staging and monitor calibration', 'Testing filters and EQs', 'Sound design layers for risers and sweeps', 'Masking or ambience beds'],
-    properties: 'Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it.',
+    uses: ['Gain staging and monitor calibration', 'Testing filters and EQs', 'Sound design layers for risers and sweeps', 'Masking or ambience beds', 'Vinyl, tape, room and fan textures under a mix'],
+    properties: 'Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it. Texture (4.8) replaces the Type noise with a bed before the filters: Vinyl Crackle (about 12 clicks a second over a 2.5 kHz surface hiss), Tape Hiss (the noise above 4 kHz), Room Air (two poles at 300 Hz), Fan (noise below 500 Hz beating at 14 Hz over a 100 Hz tone) or Mains Hum (50 Hz with harmonics 2, 3 and 5).',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/noise_generator.png',
     video: 'assets/video/noise_generator.mp4',
@@ -2373,10 +2376,14 @@ const guides = {
       { name: 'Grain Size', range: '10 to 500 ms', desc: 'Length of the Hann-windowed grain looped instead of the full slice' },
       { name: 'Granular', range: 'OFF / ON', desc: 'Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into overlapping grains' },
       { name: 'Mix', range: '0 to 100%', desc: 'Dry/wet blend' },
-      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' }
+      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' },
+      { name: 'Auto Pattern', range: 'OFF / ON', desc: 'Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on which sixteenths an event starts and which of the switched-on effects it plays, with the dry signal in between; stopped, Rate rolls the dice as before (4.8, beta)' },
+      { name: 'Pattern Bars', range: '1 to 8', desc: 'How many bars one pattern lasts before a new one comes' },
+      { name: 'Pattern Density', range: '0 to 100%', desc: 'How many of the sixteenths start an event' },
+      { name: 'Pattern Seed', range: '1 to 999', desc: 'Picks the patterns: the same seed gives the same patterns at the same bars on every play and render' }
     ],
-    uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation'],
-    properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency.',
+    uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation', 'Tempo-locked glitch fills that change every few bars (Auto Pattern)'],
+    properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency. Auto Pattern (4.8, beta): events on the transport\'s sixteenths from a seeded pattern, new every Pattern Bars bars, counted from the start of the current time signature section.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/glitch_fx.png',
     video: 'assets/video/glitch_fx.mp4',
@@ -3246,10 +3253,11 @@ const guides = {
       { name: 'Trails', range: '0 to 100%', desc: 'Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them.' },
       { name: 'Symmetry', range: '1 / 2 / 4 / 6 / 8', desc: 'Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope.' },
       { name: 'Shape', range: 'Bloom / Orbit / Rings', desc: 'Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across); Rings draws four rings that swell with the lows, the mids, the highs and the level.' },
-      { name: 'Color', range: 'Silver / Graphite / White / Level', desc: 'Silver, graphite or white, or Level, which brightens with the sound. Greys only.' }
+      { name: 'Color', range: 'Silver / Graphite / White / Level', desc: 'Silver, graphite or white, or Level, which glows with the sound: at most 3 glows a second, never white. Greys only.' },
+      { name: 'Motion', range: 'Full / Calm', desc: 'Full draws the picture; Calm (reduce motion) shows a calm 12-bar level meter instead, which never turns, shakes, glows or flashes.' }
     ],
     uses: ['A moving picture on a second screen or a projector at a live show', 'Visuals for a stream, a podcast video or a music video', 'Seeing at a glance how much low end and stereo width a mix has', 'Something to watch while a track renders or a set plays'],
-    properties: 'Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER\'s full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.',
+    properties: 'Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. Photosensitivity limits, the same as the visualizer of orOS: Level glows at most 3 times a second (at least 334 ms apart), a glow adds at most 0.22 to the graphite grey and is never white, and Motion Calm (reduce motion) replaces the picture with a calm 12-bar level meter (4 dB a bar, -48 to 0 dBFS). A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER\'s full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/visualizer.png',
     video: 'assets/video/visualizer.mp4',

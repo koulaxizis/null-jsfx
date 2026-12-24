@@ -432,8 +432,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 7,
-   "bytes": 53442
+   "sliders": 9,
+   "bytes": 58708
   },
   {
    "id": "breath_control",
@@ -852,8 +852,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 8,
-   "bytes": 59101
+   "sliders": 9,
+   "bytes": 67053
   },
   {
    "id": "octaver",
@@ -1496,8 +1496,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 76299
+   "sliders": 19,
+   "bytes": 98471
   },
   {
    "id": "granular_delay",
@@ -2028,8 +2028,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 6,
-   "bytes": 56039
+   "sliders": 7,
+   "bytes": 59173
   },
   {
    "id": "vocoder",

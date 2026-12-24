@@ -633,7 +633,9 @@
     {"symbol": "smooth", "name": "Smooth", "min": 0, "max": 100, "def": 0, "int": true},
     {"symbol": "drive", "name": "Drive", "min": 0, "max": 24, "def": 0},
     {"symbol": "mix", "name": "Mix", "min": 0, "max": 100, "def": 100, "int": true},
-    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0},
+    {"symbol": "dynamic", "name": "Dynamic", "min": -100, "max": 100, "def": 0, "int": true},
+    {"symbol": "response", "name": "Response", "min": 10, "max": 1000, "def": 100, "int": true}
    ]
   },
   "bloom_delay": {
@@ -1394,7 +1396,11 @@
     {"symbol": "grain_size", "name": "Grain Size", "min": 10, "max": 500, "def": 200, "int": true},
     {"symbol": "granular", "name": "Granular", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
     {"symbol": "mix", "name": "Mix", "min": 0, "max": 100, "def": 50, "int": true},
-    {"symbol": "trigger", "name": "Trigger", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AUTO", "MIDI"]}
+    {"symbol": "trigger", "name": "Trigger", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AUTO", "MIDI"]},
+    {"symbol": "auto_pattern", "name": "Auto Pattern", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
+    {"symbol": "pattern_bars", "name": "Pattern Bars", "min": 1, "max": 8, "def": 2, "int": true},
+    {"symbol": "pattern_density", "name": "Pattern Density", "min": 0, "max": 100, "def": 50, "int": true},
+    {"symbol": "pattern_seed", "name": "Pattern Seed", "min": 1, "max": 999, "def": 1, "int": true}
    ]
   },
   "glue_comp": {
@@ -1878,7 +1884,8 @@
     {"symbol": "high_cut", "name": "High Cut", "min": 500, "max": 20000, "def": 20000, "int": true},
     {"symbol": "follow", "name": "Follow Input", "min": 0, "max": 100, "def": 0, "int": true},
     {"symbol": "ducking", "name": "Ducking", "min": 0, "max": 100, "def": 0, "int": true},
-    {"symbol": "mix_mode", "name": "Mix Mode", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Replace", "Add"]}
+    {"symbol": "mix_mode", "name": "Mix Mode", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Replace", "Add"]},
+    {"symbol": "texture", "name": "Texture", "min": 0, "max": 5, "def": 0, "int": true, "enums": ["Off", "Vinyl Crackle", "Tape Hiss", "Room Air", "Fan", "Mains Hum"]}
    ]
   },
   "noise_reduction": {
@@ -3535,7 +3542,8 @@
     {"symbol": "trails", "name": "Trails", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "symmetry", "name": "Symmetry", "min": 0, "max": 4, "def": 2, "int": true, "enums": ["1", "2", "4", "6", "8"]},
     {"symbol": "shape", "name": "Shape", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Bloom", "Orbit", "Rings"]},
-    {"symbol": "color", "name": "Color", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Silver", "Graphite", "White", "Level"]}
+    {"symbol": "color", "name": "Color", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Silver", "Graphite", "White", "Level"]},
+    {"symbol": "motion", "name": "Motion", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Full", "Calm"]}
    ]
   },
   "vocoder": {

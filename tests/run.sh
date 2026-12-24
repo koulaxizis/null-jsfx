@@ -41,7 +41,10 @@
 #  15. tests/transport_reset_test - (2026-12-21) every JSFX given (plain and GFX; instruments since
 #                           2026-12-22, MIDI effects only with null_tr): after Stop and Play from 0 it
 #                           sounds like a fresh instance (0), as REAPER resets the VST3/CLAP there
-#  16. tests/kit_file_test - (4.8) Drum Kit's Kit File (tests/make_kit_file.py): a text file naming
+#  16. tests/midi_flood_test - (2026-12-23) every JSFX given (plain and GFX): a block of 256 MIDI
+#                           events (the size of the instruments' MIDI queue) changes nothing that
+#                           follows (0): a queue that runs into other memory sounds wrong after it
+#  17. tests/kit_file_test - (4.8) Drum Kit's Kit File (tests/make_kit_file.py): a text file naming
 #                           audio files plays them exactly, with velocity ranges, round robin, choke,
 #                           any rate and channels, a UTF-8 and an absolute name; the GFX JSFX matches
 #                           (when no plugins are given, or drum_kit is; part suites)
@@ -51,10 +54,10 @@
 #                                         only one part of the checks above, so CI can run the parts as
 #                                         parallel jobs (test.yml job test); together they are the whole run:
 #                                           render  - 1, 2 and 4 (lint, renders, GFX library)
-#                                           suites  - 3, 5, 7 to 12 and 16 (chains, Assisted, the state and
+#                                           suites  - 3, 5, 7 to 12 and 17 (chains, Assisted, the state and
 #                                                     file tests of single plugins)
-#                                           display - 6, 13 and 14 (presets, GFX display memory, sample
-#                                                     rate change)
+#                                           display - 6 and 13 to 16 (presets, GFX display memory, sample
+#                                                     rate change, transport reset, MIDI flood)
 #                                         a new check goes into one of the parts (want below)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -177,6 +180,10 @@ if [ ! -x "$build/transport_reset_test" ] || [ "$here/transport_reset_test.cpp" 
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/transport_reset_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/transport_reset_test"
 fi
 
+if [ ! -x "$build/midi_flood_test" ] || [ "$here/midi_flood_test.cpp" -nt "$build/midi_flood_test" ] || [ "$build/ysfx/build/libysfx.a" -nt "$build/midi_flood_test" ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/midi_flood_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/midi_flood_test"
+fi
+
 if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 part=all
@@ -203,7 +210,7 @@ if want suites && [ $chains -eq 1 ]; then
   "$build/assisted_test" "$root/DATA/Effects/null_jsfx" || status=1
   "$build/assisted_corpus_test" "$root/DATA/Effects/null_jsfx" ${NULL_ASSISTED_CORPUS:+"$NULL_ASSISTED_CORPUS"} 2>/dev/null | grep -v '^     ' || status=1
 fi
-# the tests of single plugins (7 to 12, 16): with no plugins given, or with their plugin
+# the tests of single plugins (7 to 12, 17): with no plugins given, or with their plugin
 if want suites; then
   nf=$chains
   for f in "$@"; do case "$f" in */noise_reduction.jsfx|*/noise_reduction_gfx.jsfx) nf=1 ;; esac; done
@@ -267,5 +274,7 @@ if [ ${#rated[@]} -gt 0 ] && [ -z "${NULL_TEST_RATES:-}" ] && want display; then
   printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/srate_change_test" | grep -v '^ok ' || status=1
   # Stop and Play start like a fresh instance (REAPER resets the VST3/CLAP there)
   printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/transport_reset_test" | grep -v '^ok ' || status=1
+  # a block full of MIDI changes nothing that follows (the instruments' MIDI queue stays in its memory)
+  printf '%s\n' "${rated[@]}" | xargs -P "$(nproc 2>/dev/null || echo 2)" -n 12 "$build/midi_flood_test" | grep -v '^ok ' || status=1
 fi
 exit $status
