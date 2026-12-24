@@ -8,25 +8,27 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[15];
+    float values[19];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 4.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 50.0f, 0.0f } },
-    { "Beat Repeat", { 2.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 70.0f, 0.0f } },
-    { "Gated Stutter", { 4.0f, 32.0f, 1.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f } },
-    { "Reverse Glitch", { 2.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 50.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f } },
-    { "Tape Stop Hits", { 1.0f, 4.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 400.0f, 1.0f, 200.0f, 0.0f, 70.0f, 0.0f } },
-    { "Granular Buzz", { 8.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 40.0f, 1.0f, 50.0f, 0.0f } },
-    { "Live Reverse Chunks", { 2.0f, 4.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 40.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f } },
-    { "Granular Vocal Haze", { 4.0f, 8.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 120.0f, 1.0f, 50.0f, 0.0f } },
-    { "Chopped Pad Gate", { 4.0f, 16.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f } },
-    { "MIDI Stutter Pads", { 4.0f, 16.0f, 1.0f, 100.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 80.0f, 0.0f, 100.0f, 1.0f } },
-    { "MIDI Glitch Kit", { 4.0f, 32.0f, 1.0f, 80.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 40.0f, 0.0f, 100.0f, 1.0f } },
-    { "MIDI Slow Tape Drops", { 4.0f, 4.0f, 1.0f, 60.0f, 0.0f, -12.0f, 0.0f, 0.0f, 0.0f, 900.0f, 0.0f, 200.0f, 0.0f, 100.0f, 1.0f } },
+    { "Default", { 4.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 50.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Beat Repeat", { 2.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 70.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Gated Stutter", { 4.0f, 32.0f, 1.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Reverse Glitch", { 2.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 50.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Tape Stop Hits", { 1.0f, 4.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 400.0f, 1.0f, 200.0f, 0.0f, 70.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Granular Buzz", { 8.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 40.0f, 1.0f, 50.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Live Reverse Chunks", { 2.0f, 4.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 40.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Granular Vocal Haze", { 4.0f, 8.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 120.0f, 1.0f, 50.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Chopped Pad Gate", { 4.0f, 16.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "MIDI Stutter Pads", { 4.0f, 16.0f, 1.0f, 100.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 80.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "MIDI Glitch Kit", { 4.0f, 32.0f, 1.0f, 80.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 40.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "MIDI Slow Tape Drops", { 4.0f, 4.0f, 1.0f, 60.0f, 0.0f, -12.0f, 0.0f, 0.0f, 0.0f, 900.0f, 0.0f, 200.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f } },
+    { "Pattern Glitch", { 4.0f, 16.0f, 1.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 70.0f, 0.0f, 1.0f, 2.0f, 50.0f, 1.0f } },
+    { "Pattern Fills", { 4.0f, 32.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 250.0f, 1.0f, 60.0f, 1.0f, 80.0f, 0.0f, 1.0f, 4.0f, 25.0f, 42.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 15;
+static constexpr uint32_t kNumValues = 19;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -46,6 +48,10 @@ static const char* const kHints[] = {
     "Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into",
     "Dry/wet blend",
     "What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes",
+    "Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on",
+    "How many bars one pattern lasts before a new one comes",
+    "How many of the sixteenths start an event",
+    "Picks the patterns: the same seed gives the same patterns at the same bars on every play and render",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -70,6 +76,10 @@ static const DiceParam kDice[] = {
     { 11, 10.0f, 500.0f, 10.0f, false },
     { 12, 0.0f, 1.0f, 1.0f, false },
     { 14, 0.0f, 1.0f, 1.0f, false },
+    { 15, 0.0f, 1.0f, 1.0f, false },
+    { 16, 1.0f, 8.0f, 1.0f, false },
+    { 17, 0.0f, 100.0f, 1.0f, false },
+    { 18, 1.0f, 999.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 
