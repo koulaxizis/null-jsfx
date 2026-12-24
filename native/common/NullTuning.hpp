@@ -42,7 +42,8 @@ inline constexpr double kCents[kFixed][12] = {
 };
 
 // the folders where the user slots are looked for: REAPER's Data/null_jsfx_tuning (where the
-// JSFX finds them; a portable REAPER's first, NullDataFolders.hpp), then null_jsfx_tuning in the home folder
+// JSFX finds them; a portable REAPER's first, NullDataFolders.hpp), then null_jsfx_tuning in the
+// home folder
 inline std::vector<std::string> userFolders()
 {
     std::vector<std::string> dirs = nulljsfx::dataFolders("null_jsfx_tuning");
