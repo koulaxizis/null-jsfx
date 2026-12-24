@@ -8,16 +8,23 @@ presentation videos that tools/video already makes, so it never shows anything t
 One piece of music runs under the whole trailer: assets/audio/music/null-jsfx-trailer-music.flac
 (38.4 s, 7/8 at 175 BPM, already at -16 LUFS; CC BY-NC-SA 4.0, see LICENCE.txt beside it). Its
 cue sheet sets the lengths: every plugin gets two bars (2.4 s = 72 frames), so each cut lands on
-a bar line; the parts carry no sound of their own. 1280x720, 30 fps, H.264 + AAC, faststart.
+a bar line; the parts carry no sound of their own. In a plugin's two bars the music plays through
+that plugin (its plain JSFX in ysfx, tools/demo_render, at the factory preset its video shows
+there), level-matched to the dry bars and joined with 20 ms crossfades; an instrument's bars
+(Drum Machine) stay dry. The whole is then brought back to -16 LUFS, true peak under -1.5 dBTP. 1280x720, 30 fps, H.264 + AAC, faststart.
 media.yml puts it on the "media" release with the other videos.
 Usage: make_trailer.py [--hq <dir>]   (--hq also writes a 1920x1080 copy there, not checked in)
 Run tools/build_site.py afterwards. Needs ffmpeg with drawtext, zoompan and loudnorm.
 """
 import argparse
 import json
+import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
+
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 VIDEO = ROOT / "assets/video"
@@ -37,6 +44,9 @@ HUB = ("hub", 5.0, 4.8)  # every plugin, one place; the calm part
 TITLE_S, REMOTE_S, END_S = 2.4, 2.4, 4.8  # the cue sheet: 2.4 + 8 x 2.4 + 4.8 + 4.8 + 2.4 + 4.8 = 38.4 s
 CREDIT = "Music made in orOS Studio with NULL JSFX  ·  CC BY-NC-SA 4.0"
 REMOTE = ROOT / "assets/img/remotes/mixers-desk.webp"
+SR = 48000
+XFADE_S = 0.02  # the crossfade at each bar line where the music enters or leaves a plugin
+MATCH_DB = 6.0  # a plugin's bars are level-matched to the dry bars, by at most this much
 
 
 def site_plugins():
@@ -45,6 +55,71 @@ def site_plugins():
     sys.path.insert(0, str(ROOT / "tools"))
     import build_site
     return {p["stem"]: p["name"] for p in build_site.load()}
+
+
+def preset_values(stem):
+    """The slider values (index -> value) of the factory preset a plugin's video shows at its "after"
+    moment (make_videos.py: the first of videos.json "presets", else the first after Default)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_presets
+    presets = build_presets.load(stem)
+    cfg = json.loads((ROOT / "tools/video/videos.json").read_text(encoding="utf-8")).get(stem, {})
+    name = (cfg.get("presets") or [p[0] for p in presets[1:2]] or [presets[0][0]])[0]
+    files = build_presets.file_sliders(stem)
+    return name, {i: v for i, v in enumerate(dict(presets)[name]) if i not in files}, cfg
+
+
+def is_instrument(stem):
+    head = (ROOT / f"DATA/Effects/null_jsfx/{stem}.jsfx").read_text(encoding="utf-8").split("\n")[:5]
+    return any(l.startswith("//category:") and l.split(":", 1)[1].strip() in ("Instruments", "MIDI") for l in head)
+
+
+def through_plugins(music, tmp):
+    """The trailer music with each plugin's two bars played through that plugin."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import render_demos
+    exe = render_demos.renderer()
+    out = music.copy()  # dry + sum of (wet - dry) x window: the windows of neighbours sum to one
+    x = int(XFADE_S * SR)
+    for k, (stem, _, sec) in enumerate(PLUGINS):
+        a, b = int((TITLE_S + k * sec) * SR), int((TITLE_S + (k + 1) * sec) * SR)
+        if is_instrument(stem):
+            print(f"trailer: {stem}: an instrument, its bars stay dry")
+            continue
+        name, values, cfg = preset_values(stem)
+        args = [f"{i}={v}" for i, v in values.items()]
+        if "pulse" in cfg:  # a switch the video holds on for a while (Spectral Freeze's Freeze)
+            names = [m.group(1) for m in re.finditer(r"^slider\d+:[^>]*>-?(.*)$",
+                     (ROOT / f"DATA/Effects/null_jsfx/{stem}.jsfx").read_text(encoding="utf-8"), re.M)]
+            i = next(j for j, n in enumerate(names) if n.split(" (")[0] == cfg["pulse"][0])
+            args += [f"{a / SR + 0.3}@{i}=1", f"{b / SR - 0.4}@{i}=0"]
+        wet = subprocess.run([str(exe), str(ROOT / f"DATA/Effects/null_jsfx/{stem}.jsfx"), str(SR), *args],
+                             input=music.astype(np.float32).tobytes(), check=True, capture_output=True).stdout
+        wet = np.frombuffer(wet, np.float32).reshape(-1, 2).astype(np.float64)
+        rd, rw = np.sqrt(np.mean(music[a:b] ** 2)), np.sqrt(np.mean(wet[a:b] ** 2))
+        g = np.clip(20 * np.log10(max(rd, 1e-9) / max(rw, 1e-9)), -MATCH_DB, MATCH_DB)
+        wet *= 10 ** (g / 20)
+        # a window over the two bars whose crossfades are centred on the bar lines, so that two plugins
+        # side by side (or a plugin and the dry music) always sum to one
+        w = np.zeros(len(music))
+        w[a:b] = 1
+        ramp = 0.5 - 0.5 * np.cos(np.pi * (np.arange(x) + 0.5) / x)
+        w[a - x // 2:a - x // 2 + x] = ramp
+        w[b - x // 2:b - x // 2 + x] = ramp[::-1]
+        out += (wet - music) * w[:, None]
+        print(f"trailer: {stem}: {name}, matched {g:+.1f} dB")
+    return out
+
+
+def master(mix, path):
+    """-16 LUFS, true peak under -1.5 dBTP, written as FLAC."""
+    raw = mix.astype(np.float32).tobytes()
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
+                        "-af", "ebur128", "-f", "null", "-"], input=raw, capture_output=True).stderr.decode()
+    lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
+                    "-af", f"volume={-16 - lufs:.2f}dB,aresample=192000,alimiter=limit=0.83:level=disabled:attack=1:release=50,"
+                           f"aresample={SR}", "-c:a", "flac", str(path)], input=raw, check=True)
 
 
 def run(*args):
@@ -115,13 +190,16 @@ def main():
         joined = tmp / "joined.mp4"
         run("-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", joined)
         out = VIDEO / "trailer.mp4"
-        # the music as it is: mastered to -16 LUFS for this cut, so no loudnorm (it would move its dynamics)
-        run("-i", joined, "-i", MUSIC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(MUSIC), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+                             check=True, capture_output=True).stdout
+        music = tmp / "music.flac"
+        master(through_plugins(np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64), tmp), music)
+        run("-i", joined, "-i", music, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-crf", "24",
             "-movflags", "+faststart", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", out)
         run("-ss", "1.5", "-i", out, "-frames:v", "1", "-q:v", "3", VIDEO / "trailer.jpg")
         if a.hq:
             Path(a.hq).mkdir(parents=True, exist_ok=True)
-            run("-i", joined, "-i", MUSIC, "-map", "0:v", "-map", "1:a", "-vf", "scale=1920:1080:flags=lanczos",
+            run("-i", joined, "-i", music, "-map", "0:v", "-map", "1:a", "-vf", "scale=1920:1080:flags=lanczos",
                 "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest",
                 Path(a.hq) / "trailer.mp4")
     print(f"assets/video/trailer.mp4 ({len(parts)} parts)")
