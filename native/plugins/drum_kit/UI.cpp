@@ -7,7 +7,7 @@
  * bottom left), lit while a hit of their key sounds; a click plays a pad and selects it for the
  * three pad cells (LEVEL, PAN, TUNE) of the second row, which then control that pad's sliders.
  * KIT FILE (4.8) turns Use Kit File on; the status line then names the kit file, and a click on
- * it chooses another (DPF's file browser, or the next .txt in null_jsfx_kits/user where there is
+ * it chooses another (DPF's file browser, or the next .txt in null_jsfx_kits/kitfiles where there is
  * none).
  */
 
@@ -102,14 +102,14 @@ protected:
     bool kitFileOn() const { return value(nulldk::kUseKitFile) >= 0.5f; }
     static bool inKitLine(float x, float y) { return x >= 28.0f && x < 612.0f && y >= 62.0f && y < 78.0f; }
 
-    // the kit files (.txt) in the null_jsfx_kits/user folders, sorted by name
+    // the kit files (.txt) in the null_jsfx_kits/kitfiles folders, sorted by name
     static std::vector<std::string> listKitFiles()
     {
 #ifdef _WIN32
-        const char* folder = "null_jsfx_kits\\user";
+        const char* folder = "null_jsfx_kits\\kitfiles";
         const char* sep = "\\";
 #else
-        const char* folder = "null_jsfx_kits/user";
+        const char* folder = "null_jsfx_kits/kitfiles";
         const char* sep = "/";
 #endif
         std::vector<std::pair<std::string, std::string>> found;
