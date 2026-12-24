@@ -541,9 +541,9 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 **Totals:**
 - 192 plugins: 27 One Slider, 61 Essentials, 60 Advanced, 10 Assisted, 20 Instruments, 14 MIDI.
 - 124 Rack modules.
-- 122 FX chains in `NULL JSFX` and 122 in `NULL JSFX GFX`.
-- 2,344 factory presets, Default included.
-- 141 Rack presets, Init included.
+- 126 FX chains in `NULL JSFX` and 126 in `NULL JSFX GFX`.
+- 2,350 factory presets, Default included.
+- 145 Rack presets, Init included.
 
 **Exceptions:**
 - **CLAP ids that differ from the file name** (released, frozen by R3): `tech.nulljsfx.granular-delay`, `tech.nulljsfx.shimmer-reverb`, `tech.nulljsfx.spring-reverb`, `tech.nulljsfx.vinyl-age`, `tech.nulljsfx.warped-delay`.
@@ -588,7 +588,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 | Auto Pan | `auto_pan` | `auto-pan` | `N4ap` | yes | 480x380 | 10 |
 | Auto-Leveler | `auto_leveler` | `auto-leveler` | `N1al` | yes | 480x294 | 5 |
 | Band Splitter | `band_splitter` | `band-splitter` | `NBSp` | no | 480x294 | 6 |
-| Bitcrusher | `bitcrusher` | `bitcrusher` | `NBcr` | yes | 480x380 | 7 |
+| Bitcrusher | `bitcrusher` | `bitcrusher` | `NBcr` | yes | 480x380 | 9 |
 | Breath Control | `breath_control` | `breath-control` | `N1br` | yes | 480x294 | 4 |
 | Cabinet Simulator | `cabinet_simulator` | `cabinet-simulator` | `N2CB` | yes | 480x380 | 7 |
 | Channel Utility | `channel_utility` | `channel-utility` | `N3cu` | yes | 480x408 | 13 |
@@ -618,7 +618,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 | Mid/Side Matrix | `mid_side_matrix` | `mid-side-matrix` | `N3ms` | yes | 480x294 | 3 |
 | Multi-Tap Delay | `multi_tap_delay` | `multi-tap-delay` | `NMTD` | yes | 480x380 | 11 |
 | Multiband Comp | `multiband_compressor` | `multiband-compressor` | `N3mb` | yes | 480x408 | 25 |
-| Noise Generator | `noise_generator` | `noise-generator` | `N5Ng` | yes | 480x380 | 8 |
+| Noise Generator | `noise_generator` | `noise-generator` | `N5Ng` | yes | 480x380 | 9 |
 | Octaver | `octaver` | `octaver` | `NOct` | yes | 480x294 | 6 |
 | Panner | `panner` | `panner` | `NPan` | yes | 480x304 | 5 |
 | Parametric EQ | `parametric_eq` | `parametric-eq` | `N2PE` | yes | 480x342 | 25 |
@@ -1298,6 +1298,8 @@ The ones found on 2026-10-26 (README.md said only One Slider had GFX/VST3/CLAP, 
 - **B42 Tails of the plugins that keep `ext_noinit`** (approved by Christos 2026-12-21 on a card, II.1): done (Part X, 2026-12-21): the effects that keep `ext_noinit` clear their audio state at a transport start (`null_tr()`: Play, Record, render), keeping Learn, files and saved state; not at a jump while playing (B44).
 - **B43 Instruments and MIDI effects at Play and render** (2026-12-21): measured in REAPER's stable round 1 (2026-12-22, II.1): the CLAP and VST3 instruments render the same every time but Drum Machine and Percussion, the JSFX instruments did not. Done for all 20 instruments, Note Echo and MIDI LFO (Part X, 2026-12-22); Euclid's and Beat Gen's VST3/CLAP end a note sounding at REAPER's reset (Run Always: they left it open at a Play or Record while it sounded, portable REAPER 2026-12-22, `Documents\Claude-Audio\always-hang\results\SUMMARY.md`; their JSFX already sent the note-off): `null_tr()` at a transport start, Drum Machine's and Percussion's voices cleared in the JSFX and the native `reset()`. Open: the other MIDI effects keep what they played through Play, where REAPER resets their CLAP (under ysfx after a Stop: Chords' voice leading, Strum's timing at random settings; Beat Gen's and Euclid's difference there is the JSFX's correct note-off at the transport start in Run Always), not seen in REAPER's round (their events were the same at every render); a seek while playing keeps the instruments' sound where the CLAP starts clean (as B44). Confirmed 2026-12-22 in a portable REAPER 7.86 on Christos's PC with the CI build of PR #343 (head f00f49d; `Documents\Claude-Audio\b43-confirm\results\SUMMARY.md`): for all 20 instruments, Note Echo and MIDI LFO (their MIDI events compared one by one), in JSFX, GFX, CLAP and VST3, at the defaults and the first two factory presets, a render right after, after Play and Stop, and after a Play, a seek and Stop equal the clean render exactly (0, 792 comparisons; on b1d0de5 the JSFX differed by up to 1.9); the clean renders of JSFX and CLAP/VST3 agree within 1e-5, except MIDI LFO's CLAP, whose CC at each LFO cycle comes 60 to 64 samples before the JSFX's and VST3's in two presets (CLAP MIDI timing, stable round 1 finding 3, not B43).
 - **B44 Seek while playing in the effects that keep `ext_noinit`** (2026-12-21, II.1): the 21 B42 effects keep their tails through a seek while playing, where REAPER resets the VST3/CLAP, because a JSFX sees a loop wrap (no reset in REAPER by default) exactly as a seek. A test on the block before the jump (short before a wrap) failed for loops of whole blocks (portable REAPER 2026-12-21: 0.36-0.45 from the CLAP at every wrap), so it was dropped. Open: a signal that tells the two apart (none in the JSFX reference), or accept the difference. **Measured 2026-12-22** (REAPER stable round 1, 2026-12-22: a portable REAPER 7.86 on Christos's PC, Dummy Audio 48 kHz, main b1d0de5 CI builds, his own REAPER untouched; results `Documents\Claude-Audio\stable-round\results\SUMMARY.md`): a render after a seek while playing equals the clean render in every effect and form except Gate (A2, 6e-42) and the native Riser.
+
+- **B47 Ideas from Christos's old studio apps** (approved 2026-12-23, Part VII): ten proposals from a read-only study of his old plugin folder (report: Claude Doc https://claude.ai/artifact/3xKw3tryUYdaQatttUdyT6). Done (Part X, 2026-12-23): Bitcrusher Dynamic and Response, Noise Generator Texture, the chains Bass From Mix, Sub From Mix, Dystopic Voices and Bad Signal. Still to build, each in its own PR: Glitch FX Auto Pattern (a pattern of events on the transport's sixteenths, new every N bars, with the transport block of II.1), the new plugins NULL Brushes, NULL Foley and NULL Loop Mix, and in Drum Kit a synthetic "Found Objects" kit and User Kits (a text kit file naming the user's WAVs).
 
 ### VIII.C Open items waiting on someone
 

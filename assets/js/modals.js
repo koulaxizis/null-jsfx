@@ -505,10 +505,12 @@ const guides = {
       { name: 'Smooth', range: '0 to 100%', desc: 'Low-pass after the decimator, from 20 kHz (0%) down to 0.45 x Sample Rate (100%), to soften the steps.' },
       { name: 'Drive', range: '0 to 24 dB', desc: 'Level into the crusher (more level uses more of the steps).' },
       { name: 'Mix', range: '0 to 100%', desc: 'Blend of the crushed and the dry signal.' },
-      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level.' }
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level.' },
+      { name: 'Dynamic', range: '−100 to +100%', desc: 'How the crush follows the level: positive crushes the loud parts harder, negative the quiet parts and the tails; 0 is a fixed crush (4.8, beta).' },
+      { name: 'Response', range: '10 to 1000 ms', desc: 'How fast the level follower lets go after a peak (it rises in 1 ms).' }
     ],
-    uses: ['Lo-fi drums and old sampler grit', '8-bit game sounds', 'Parallel crunch on a bus', 'Telephone and broken-device effects'],
-    properties: 'Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. No latency, stereo.',
+    uses: ['Lo-fi drums and old sampler grit', '8-bit game sounds', 'Parallel crunch on a bus', 'Telephone and broken-device effects', 'Crush that opens up on hits or on the tails'],
+    properties: 'Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. Dynamic (4.8) follows the driven input\'s peak level (1 ms rise, Response fall, -48 to 0 dBFS) and lowers Bits by up to 12 and the Sample Rate by up to 4 octaves on the loud parts (positive) or the quiet parts (negative); at 0 % the crush is fixed. No latency, stereo.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/bitcrusher.png',
     video: 'assets/video/bitcrusher.mp4',
@@ -1251,10 +1253,11 @@ const guides = {
       { name: 'High Cut', range: '500 to 20000 Hz', desc: 'Low-pass filter on the noise (12 dB/oct); 20 kHz is off.' },
       { name: 'Follow Input', range: '0 to 100%', desc: 'Makes the noise level follow the input\'s envelope, so it breathes with the track (100% = silent when the input is silent); 0% keeps it constant.' },
       { name: 'Ducking', range: '0 to 100%', desc: 'Pushes the noise down while the input is loud and lets it back up in the gaps; 0% is off.' },
-      { name: 'Mix Mode', range: 'Replace / Add', desc: 'Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.' }
+      { name: 'Mix Mode', range: 'Replace / Add', desc: 'Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.' },
+      { name: 'Texture', range: 'Off / Vinyl Crackle / Tape Hiss / Room Air / Fan / Mains Hum', desc: 'A bed in place of the noise Type, at Level: Vinyl Crackle, Tape Hiss, Room Air, Fan or Mains Hum (50 Hz). Off uses the Type (4.8, beta).' }
     ],
-    uses: ['Gain staging and monitor calibration', 'Testing filters and EQs', 'Sound design layers for risers and sweeps', 'Masking or ambience beds'],
-    properties: 'Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it.',
+    uses: ['Gain staging and monitor calibration', 'Testing filters and EQs', 'Sound design layers for risers and sweeps', 'Masking or ambience beds', 'Vinyl, tape, room and fan textures under a mix'],
+    properties: 'Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it. Texture (4.8) replaces the Type noise with a bed before the filters: Vinyl Crackle (about 12 clicks a second over a 2.5 kHz surface hiss), Tape Hiss (the noise above 4 kHz), Room Air (two poles at 300 Hz), Fan (noise below 500 Hz beating at 14 Hz over a 100 Hz tone) or Mains Hum (50 Hz with harmonics 2, 3 and 5).',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/noise_generator.png',
     video: 'assets/video/noise_generator.mp4',
