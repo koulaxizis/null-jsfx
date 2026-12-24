@@ -20,7 +20,7 @@ slider13:50<0,100,1>Decay (%)
 slider14:50<0,100,1>Width (%)
 slider15:20<0,100,1>Room (%)
 slider16:60<0,100,1>Velocity (%)
-slider17:0<-24,12,0.1>Volume (dB)
+slider17:-6<-24,12,0.1>Volume (dB)
 slider18:768<0,65535,1>-Taps A
 slider19:4864<0,65535,1>-Taps B
 slider20:43947<0,65535,1>-Swirl A

@@ -11,11 +11,11 @@
   ["Hi-Hat Shuffle", {"Drum": "Hi-Hat", "Groove": "Shuffle", "Swirl Level (%)": 50}],
   ["Frame Drum Pulse", {"Drum": "Frame Drum", "Groove": "Laiko Slow", "Swirl Level (%)": 35, "Room (%)": 30}],
   ["Soft Swirl Bed", {"Tap Level (%)": 35, "Swirl Level (%)": 100, "Circle": "1 Bar"}],
-  ["Taps Up Front", {"Tap Level (%)": 100, "Swirl Level (%)": 35}],
+  ["Taps Up Front", {"Tap Level (%)": 100, "Swirl Level (%)": 35, "Volume (dB)": -7.5}],
   ["Big Room Ballad", {"Room (%)": 60, "Decay (%)": 65}],
   ["Dark and Close", {"Tone (%)": 20, "Room (%)": 5, "Width (%)": 20}],
-  ["Bright and Wide", {"Tone (%)": 80, "Width (%)": 90}],
-  ["Tight and Even", {"Humanize (%)": 0}],
+  ["Bright and Wide", {"Tone (%)": 80, "Width (%)": 90, "Volume (dB)": -6.5}],
+  ["Tight and Even", {"Humanize (%)": 0, "Volume (dB)": -6.5}],
   ["Loose Hands", {"Humanize (%)": 70, "Seed": 7}],
   ["MIDI Only", {"Groove": "Off"}]
 ]
