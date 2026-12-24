@@ -2028,8 +2028,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 6,
-   "bytes": 56039
+   "sliders": 7,
+   "bytes": 59173
   },
   {
    "id": "vocoder",
