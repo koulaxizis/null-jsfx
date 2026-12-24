@@ -1,6 +1,0 @@
-### 2026-12-24 — Loop Mix — the MIDI queue no longer writes over the loop table
-- **Why:** the MIDI flood test (`tests/midi_flood_test`, from #371) failed for Loop Mix on main after #379: a block of 256 MIDI events changed the sound by 0.73 in the JSFX and the GFX JSFX. The block's MIDI queue (4000..5023, 256 × 4 values) ran into the table of the loops' lengths and lanes at 5000..5049, the same fault #371 fixed in Drum Kit and Percussion.
-- **Changes:** `loop_mix.jsfx` and `gfx/loop_mix_gfx.jsfx`: the table moves to 6000..6049 (`LK`, `LF`, `LR`, `LC`, `LI`); the memory map comment says where everything is. The native plugin keeps its queue apart and is unchanged; `web/fx/loop_mix.js` regenerated. Nothing else changes: the table is set up again in `null_init`.
-- **Files:** `DATA/Effects/null_jsfx/loop_mix.jsfx`, `DATA/Effects/null_jsfx/gfx/loop_mix_gfx.jsfx`, `web/fx/loop_mix.js` (generated).
-- **Tests:** run on Linux: `tests/run.sh` on both files (MIDI flood 0 of 2 changed, before the fix 0.727 in CI; renders, GFX tolerance 0, presets, rate change, transport reset), the native ctests of Loop Mix (21 of 21, the CLAP against the fixed JSFX, loop files included), the web null test (8.9e-16).
-- **Version:** 4.7 (no change).
