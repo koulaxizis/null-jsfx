@@ -3,14 +3,19 @@
  * Copyright (C) 2026 Christos Koulaxizis / NULL JSFX
  * SPDX-License-Identifier: MIT
  *
- * The parameters are slider1..slider56 of the JSFX. The kits are read from the null_jsfx_kits
- * folder (DrumKitFiles.hpp), never on the audio thread:
+ * The parameters are slider1..slider56 and slider58 (Use Kit File, 4.8) of the JSFX. The kits are
+ * read from the null_jsfx_kits folder (DrumKitFiles.hpp), never on the audio thread. Use Kit
+ * File On plays the "kitfile" state instead (the JSFX's slider57, Kit File): a text file naming
+ * the user's own audio files, a path the host saves with the project.
  *   - on activate (a host restoring a project, the start of a render), the chosen kit is read
  *     there and then, as the JSFX reads it in its first @slider;
- *   - when Kit changes while the plugin plays, the voices stop and the kit is read by the
+ *   - when Kit, Use Kit File or the kit file changes while the plugin plays, the voices stop and the kit is read by the
  *     plugin's own loader thread, then handed to the DSP without a lock at the start of a block
  *     (NullMailbox.hpp). Until it arrives (a fraction of a second) the plugin is silent; the
- *     JSFX reads it inside @slider instead, so this is the one place the two can differ.
+ *     JSFX reads it inside @slider instead, so in real time this is the one place the two can
+ *     differ;
+ *   - in an offline render (NullRenderSpeed.hpp) the kit is read inside process() instead, in
+ *     the block where it changed, as the JSFX does: no hit is lost (REAPER, 2026-12-24).
  */
 
 #include "NullPlugin.hpp"
@@ -18,11 +23,13 @@
 #include "DrumKitFiles.hpp"
 #include "DrumKitSliders.hpp"
 #include "NullMailbox.hpp"
+#include "NullRenderSpeed.hpp"
 
 #include <chrono>
 #include <condition_variable>
 #include <cstring>
 #include <mutex>
+#include <string>
 #include <thread>
 
 START_NAMESPACE_DISTRHO
@@ -31,7 +38,7 @@ class PluginDrumKit : public DrumKitPluginBase
 {
 public:
     PluginDrumKit()
-        : DrumKitPluginBase(nulldk::kSliders, nulldk::kNumParams)
+        : DrumKitPluginBase(nulldk::kSliders, nulldk::kNumParams, 1)
     {
         // no kit is read here (a host scanning plugins creates them): activate reads it
         fCurKit = kitParam();
@@ -83,19 +90,47 @@ protected:
 
     void valueChanged(uint32_t, double) override { update(); }
 
+    void initState(uint32_t index, State& state) override
+    {
+        if (index != 0)
+            return;
+        state.hints = kStateIsFilenamePath;
+        state.key = "kitfile";
+        state.defaultValue = "";
+        state.label = "Kit File";
+        state.description = "A text file naming your own WAV or FLAC files, one hit per line (<key> [<lo>-<hi>] <file>), played with Use Kit File On";
+    }
+
+    // the kit file's path: kept for the loader (not the audio thread); process() sees the new
+    // generation and asks for it when Use Kit File is On
+    void setState(const char* key, const char* value) override
+    {
+        if (std::strcmp(key, "kitfile") != 0)
+            return;
+        {
+            std::lock_guard<std::mutex> lock(fPathMutex);
+            fPath = value ? value : "";
+        }
+        fPathGen.fetch_add(1, std::memory_order_acq_rel);
+    }
+
     // the JSFX's @init and first @slider: the voices stop, the chosen kit is read now when it
     // is not in the DSP yet (activate is not the audio thread)
     void onActivate() override
     {
         fDsp.setSampleRate(getSampleRate());
-        if (!fInstalled)
+        const int k = kitParam();
+        const uint32_t pg = fPathGen.load(std::memory_order_acquire);
+        fSeenPathGen = pg;
+        if (k != fCurKit || (k == nulldk::kKitFileSrc && pg != fCurPathGen))
         {
-            nulldk::Kit* k = new nulldk::Kit();
-            nulldk::readKit(fCurKit, *k);
-            fDsp.setKit(*k);
-            delete k;
-            fInstalled = true;
+            fCurKit = k;
+            fCurPathGen = pg;
+            fSerial += 1;
+            fInstalled = false;
         }
+        if (!fInstalled)
+            readNow();
         update();
         publish();
     }
@@ -112,6 +147,24 @@ protected:
         // JSFX never sees, passes through there as well
         for (uint32_t i = 0; i < midiCount; ++i)
             writeMidiEvent(midi[i]);
+
+        // a new kit file (the host or the interface set the state)
+        const uint32_t pg = fPathGen.load(std::memory_order_acquire);
+        if (pg != fSeenPathGen)
+        {
+            fSeenPathGen = pg;
+            update();
+        }
+
+        // offline (an offline render): a new kit is read here and now, as the JSFX reads it
+        // inside @slider; whatever the loader reads for it as well is dropped below
+        fSpeed.block(frames, getSampleRate(), isOfflineProcessing());
+        if (!fInstalled && fSpeed.offline())
+        {
+            readNow();
+            update();
+            publish();
+        }
 
         // a kit read by the loader: the JSFX's @slider after slider1 changed
         if (Pending* p = fFiles.take())
@@ -154,19 +207,51 @@ protected:
     }
 
 private:
+    // the kit to play: Kit (0..31), or with Use Kit File On kKitFileSrc (the JSFX's kit_src)
     int kitParam() const
     {
+        if (value(nulldk::kUseKitFile) >= 0.5)
+            return nulldk::kKitFileSrc;
         return std::max(0, std::min(nulldk::kKits - 1, int(std::floor(double(value(0)) + 0.5))));
     }
 
-    // @slider: a new kit is asked of the loader (the voices stop, silent until it arrives),
-    // then the other sliders
+    // read kit k (kKitFileSrc: the kit file's path as it is now); not the audio thread
+    void readWanted(int k, nulldk::Kit& out)
+    {
+        if (k != nulldk::kKitFileSrc)
+        {
+            nulldk::readKit(k, out);
+            return;
+        }
+        std::string path;
+        {
+            std::lock_guard<std::mutex> lock(fPathMutex);
+            path = fPath;
+        }
+        nulldk::readKitFile(path, out);
+    }
+
+    // the kit the parameter chose (fCurKit), read and put in the DSP at once: activate, and
+    // process() in an offline render (which may allocate and wait, as the JSFX's @slider)
+    void readNow()
+    {
+        nulldk::Kit* k = new nulldk::Kit();
+        readWanted(fCurKit, *k);
+        fDsp.setKit(*k); // the old kit goes back in k
+        delete k;
+        fInstalled = true;
+    }
+
+    // @slider: a new kit (or kit file) is asked of the loader (the voices stop, silent until it
+    // arrives), then the other sliders
     void update()
     {
         const int k = kitParam();
-        if (k != fCurKit)
+        const uint32_t pg = fPathGen.load(std::memory_order_acquire);
+        if (k != fCurKit || (k == nulldk::kKitFileSrc && pg != fCurPathGen))
         {
             fCurKit = k;
+            fCurPathGen = pg;
             fSerial += 1;
             fInstalled = false;
             fDsp.clearKit();
@@ -193,7 +278,9 @@ private:
         kitOk.store(fDsp.kitOk(), std::memory_order_relaxed);
         zones.store(fDsp.zones(), std::memory_order_relaxed);
         kitRate.store(float(fDsp.kitRate()), std::memory_order_relaxed);
-        seconds.store(fDsp.kitRate() > 0 ? float(fDsp.frames() / fDsp.kitRate()) : 0.0f, std::memory_order_relaxed);
+        seconds.store(fCurKit == nulldk::kKitFileSrc ? float(fDsp.seconds())
+                      : fDsp.kitRate() > 0 ? float(fDsp.frames() / fDsp.kitRate()) : 0.0f, std::memory_order_relaxed);
+        missing.store(fDsp.missing(), std::memory_order_relaxed);
         loading.store(false, std::memory_order_relaxed);
     }
 
@@ -210,7 +297,7 @@ private:
                 lock.unlock();
                 Pending* p = new Pending();
                 p->serial = uint32_t(want >> 8);
-                nulldk::readKit(int(want & 0xFF), p->kit);
+                readWanted(int(want & 0xFF), p->kit);
                 fFiles.post(p);
                 done = want;
                 lock.lock();
@@ -228,6 +315,14 @@ private:
     int fCurKit = -1;
     uint32_t fSerial = 0;
     bool fInstalled = false;
+    // whether this block runs offline (audio thread)
+    nulljsfx::RenderSpeed fSpeed;
+    // the kit file: its path (setState, the loader and activate, under the mutex), its
+    // generation, the generation in the DSP and the last one process() saw
+    std::string fPath;
+    std::mutex fPathMutex;
+    std::atomic<uint32_t> fPathGen { 0 };
+    uint32_t fCurPathGen = 0, fSeenPathGen = 0;
 
     struct Pending {
         uint32_t serial = 0;

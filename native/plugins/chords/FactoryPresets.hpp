@@ -32,6 +32,12 @@ static const FactoryPreset kPresets[] = {
     { "Generative Minor Eight", { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 42.0f, 1.0f, 1.0f, 1.0f, 0.0f } },
     { "Generative Fast Changes", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 123.0f, 0.0f, 0.0f, 2.0f, 0.0f } },
     { "D Hijaz Chords", { 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 2.0f } },
+    { "Pocket Lo-Fi", { 1.0f, 5.0f, 0.0f, 2.0f, 0.0f, 1.0f, 0.0f, 30.0f, 0.0f, 0.0f, 4.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Pocket Trap", { 1.0f, 5.0f, 1.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 6.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Pocket House", { 1.0f, 9.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Pocket Laiko", { 1.0f, 2.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 25.0f, 1.0f, 0.0f, 8.0f, 0.0f, 1.0f, 0.0f, 0.0f, 2.0f, 2.0f } },
+    { "Pocket Epirus", { 1.0f, 9.0f, 1.0f, 0.0f, 0.0f, 2.0f, 0.0f, 40.0f, 1.0f, 0.0f, 7.0f, 0.0f, 1.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Pocket Ambient", { 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 9.0f, 1.0f, 0.0f, 1.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 static constexpr uint32_t kNumValues = 17;

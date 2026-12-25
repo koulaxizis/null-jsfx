@@ -39,4 +39,7 @@ node "$root/web/tools/build.js" --check
 node --test "$here"/*.test.js
 # Sample Keys' Set File plays the converted SFZ test set (tests/.build/sfz-data)
 node "$root/tests/sfz_set.js" >/dev/null
+# Drum Kit's Kit File plays the test kit of tests/make_kit_file.py (tests/.build/kit-file-data)
+rm -rf "$build/kit-file-data"
+python3 "$root/tests/make_kit_file.py" "$build/kit-file-data" >/dev/null
 node "$here/nulltest.js" "$@"

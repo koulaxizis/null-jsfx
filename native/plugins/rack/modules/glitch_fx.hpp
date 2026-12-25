@@ -39,9 +39,13 @@ public:
                  const nulljsfx::ModuleTime& time) override
     {
         // as Plugin.cpp: the host tempo when it reports one, else 120; the Rack has no MIDI, so
-        // Trigger MIDI holds no note and passes the dry signal
+        // Trigger MIDI holds no note and passes the dry signal. Auto Pattern follows the Rack's beat
+        // position in 4/4 bars (the Rack gets no time signature)
         const double tempo = time.valid && time.tempo > 0.0 ? time.tempo : 120.0;
-        fDsp.process(inL, inR, outL, outR, frames, tempo);
+        nullglitch::Transport tr;
+        tr.playing = time.playing;
+        tr.qn = time.playing ? time.beat : 0.0;
+        fDsp.process(inL, inR, outL, outR, frames, tempo, nullptr, 0, tr);
     }
 
 private:

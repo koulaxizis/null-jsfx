@@ -2,7 +2,7 @@ desc:NULL Glitch FX
 author: Christos Koulaxizis
 tags: glitch stutter pitch tape-stop reverse granular freeze random creative midi trigger
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:4<0.1,20,0.1>Rate (Hz)
 slider2:8<1,64,1>Stutter Length (1/x notes)
@@ -19,6 +19,10 @@ slider12:200<10,500,10>Grain Size (ms)
 slider13:0<0,1,1{OFF,ON}>Granular
 slider14:50<0,100,1>Mix (%)
 slider15:0<0,1,1{Auto,MIDI}>Trigger
+slider16:0<0,1,1{OFF,ON}>Auto Pattern
+slider17:2<1,8,1>Pattern Bars
+slider18:50<0,100,1>Pattern Density (%)
+slider19:1<1,999,1>Pattern Seed
 
 in_pin:Left
 in_pin:Right
@@ -44,6 +48,13 @@ out_pin:Right
   // starts a new event (a fresh slice, the tape stop from full speed), and the velocity of
   // the latest note scales the Mix (a 5 ms fade); with no note held the dry signal passes.
   // Every MIDI message passes through.
+  // Auto Pattern (4.8, beta; Trigger Auto, while the transport plays): the events fall on the
+  // sixteenths of the bar instead of every 1/Rate. A pattern of Pattern Bars bars says for each
+  // sixteenth whether an event starts there (Pattern Density) and which of the switched-on
+  // effects it plays, as if their notes were held until the next sixteenth (a 5 ms fade, the
+  // dry signal between events); a new pattern comes every Pattern Bars bars. It depends only
+  // on the bar, the seed and the settings, so every play and render of a bar sounds the same.
+  // Stopped, the dice play as without it.
 
   // random value in [0, x): a Park-Miller generator in exact double arithmetic, so it gives
   // the same sequence on every CPU (and in the VST3/CLAP build)
@@ -51,6 +62,35 @@ out_pin:Right
   (
     seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
     seed / 2147483648 * x;
+  );
+
+  // the pattern's own Park-Miller generator, apart from the dice
+  function pprand(x)
+  (
+    pseed *= 16807; pseed -= floor(pseed / 2147483647) * 2147483647;
+    pseed / 2147483648 * x;
+  );
+  // the pattern of pattern block pb: per step 0 (no event) or the effects (bit k = note 60 + k)
+  function pat_make(pb) local(i, k, m, ev, b)
+  (
+    pseed = slider19 * 7919 + pb * 104729;
+    pseed = pseed - floor(pseed / 2147483646) * 2147483646 + 1;
+    pprand(1);
+    pat_n = min(1024, pat_ps * pat_bars);
+    i = 0;
+    loop(pat_n,
+      ev = pprand(100) < slider18;
+      m = 0;
+      k = 0;
+      loop(6,
+        b = pprand(2) < 1;
+        b && (pat_en & (2 ^ k)) ? m += 2 ^ k;
+        k += 1;
+      );
+      ev && m == 0 ? m = pat_one;
+      pat_t[i] = ev ? m : 0;
+      i += 1;
+    );
   );
 
   function rd(buf, p) local(i, f, i2)
@@ -78,7 +118,11 @@ out_pin:Right
     hvel = held + 8;
     evq = hvel + 8;
     memset(held, 0, 16);
-    freembuf(evq + 1024);
+    // Auto Pattern: the steps of the pattern in use
+    pat_t = evq + 1024;
+    memset(pat_t, 0, 1024);
+    freembuf(pat_t + 1024);
+    pat_cur = -1000000000; pat_last = -1000000000; pat_new = 0; pat_mask = 0; pat_n = 1;
     stamp = 0; m_new = 0; m_tgt = 0; m_amt = 0;
     m_ofs = m_1 = m_2 = m_3 = 0;
     m_k = 1 - exp(-1 / (srate * 0.005));
@@ -106,6 +150,14 @@ out_pin:Right
     mix = slider14 / 100;
     trig_midi = slider15 >= 0.5;
     pitch_m = 2 ^ (slider6 / 12);
+    // Auto Pattern: the effects switched on (bit k = note 60 + k; none = Stutter)
+    pat_on = slider16 >= 0.5;
+    pat_bars = max(1, floor(slider17 + 0.5));
+    pat_en = (slider3 >= 0.5) + 2 * (slider5 >= 0.5) + 4 * (slider7 >= 0.5) +
+             8 * (slider9 >= 0.5) + 16 * (slider11 >= 0.5) + 32 * (slider13 >= 0.5);
+    pat_one = pat_en & 1 ? 1 : pat_en & 2 ? 2 : pat_en & 4 ? 4 : pat_en & 8 ? 8 :
+              pat_en & 16 ? 16 : pat_en & 32 ? 32 : 1;
+    pat_cur = -1000000000;
   );
   // the audio state at a transport start or a jump (@block, Bible II.1)
   function null_tr()
@@ -122,6 +174,107 @@ out_pin:Right
   update();
 
 @block
+  // BEGIN transport (tools/build_transport.py, do not edit)
+  // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
+  // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
+  // signature changes with each section in its own unit, so the changes of denominator are learnt
+  // while playing through them: tsm_n change points (beat, quarter note, denominator) at tsm_t.
+  // With none, qn_pos is beat_position * 4 / ts_denom, the same in every x/4 (Bible II.1).
+  tsm_t = 8388480;
+  tsm_d = ts_denom > 0 ? ts_denom : 0;
+  tsm_on = play_state & 1;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_d != tsm_pd && beat_position >= tsm_pb &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 ? (
+    // x old beats, then the rest in new beats, add up to the beats moved and to the quarter notes
+    // the tempo moved; the change falls on a whole beat
+    tsm_a = 4 / tsm_pd;
+    tsm_c = 4 / tsm_d;
+    tsm_x = ((play_position - tsm_pp) * tsm_pt / 60 - (beat_position - tsm_pb) * tsm_c) / (tsm_a - tsm_c);
+    tsm_bc = floor(tsm_pb + tsm_x + 0.5);
+    tsm_x > -0.25 && tsm_x < beat_position - tsm_pb + 0.25 && abs(tsm_pb + tsm_x - tsm_bc) < 0.05 &&
+    tsm_bc >= tsm_pb - 0.05 && tsm_bc <= beat_position + 0.05 ? (
+      tsm_qc = tsm_pq + (tsm_bc - tsm_pb) * tsm_a;
+      tsm_i = 0;
+      while (tsm_i < tsm_n && tsm_t[3 * tsm_i] < tsm_bc - 0.5) (tsm_i += 1);
+      tsm_i >= tsm_n || abs(tsm_t[3 * tsm_i] - tsm_bc) > 0.5 ? (
+        tsm_n >= 32 ? (tsm_n = 31; tsm_i = min(tsm_i, tsm_n));
+        tsm_j = tsm_n;
+        while (tsm_j > tsm_i) (
+          tsm_t[3 * tsm_j] = tsm_t[3 * tsm_j - 3];
+          tsm_t[3 * tsm_j + 1] = tsm_t[3 * tsm_j - 2];
+          tsm_t[3 * tsm_j + 2] = tsm_t[3 * tsm_j - 1];
+          tsm_j -= 1;
+        );
+        tsm_n += 1;
+      );
+      tsm_t[3 * tsm_i] = tsm_bc;
+      tsm_t[3 * tsm_i + 1] = tsm_qc;
+      tsm_t[3 * tsm_i + 2] = tsm_d;
+    );
+  );
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
+  tsm_n > 0 && tsm_d > 0 ? (
+    tsm_i = tsm_n - 1;
+    while (tsm_i >= 0 && tsm_t[3 * tsm_i] > beat_position + 0.000001) (tsm_i -= 1);
+    tsm_i >= 0 ? (
+      tsm_t[3 * tsm_i + 2] == tsm_d ? (
+        qn_pos = tsm_t[3 * tsm_i + 1] + (beat_position - tsm_t[3 * tsm_i]) * 4 / ts_denom;
+      ) : beat_position - tsm_t[3 * tsm_i] > 1 ? (
+        // another denominator well inside the section: the signatures were edited, forget it
+        tsm_n = tsm_i;
+      );
+    );
+  );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = 8388576;
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
+  tsm_run = tsm_on;
+  tsm_pb = beat_position;
+  tsm_pp = play_position;
+  tsm_pt = tempo > 0 ? tempo : 120;
+  tsm_pq = qn_pos;
+  tsm_pd = tsm_d;
+  // END transport
   // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
   // state starts again; what Learn found, files and saved state stay. Not at a jump while
   // playing: a JSFX cannot tell a seek from a loop wrap, where REAPER keeps the VST3/CLAP
@@ -143,6 +296,12 @@ out_pin:Right
   );
   mq_i = 0;
   si = 0;
+  // Auto Pattern: where the block starts, in quarter notes from the meter section's start
+  pat = pat_on && !trig_midi && (play_state & 1);
+  pat_q0 = qn_pos - qn_org;
+  pat_qi = (tempo > 0 ? tempo : 120) / (60 * srate);
+  pat_bl = ts_num > 0 && ts_denom > 0 ? ts_num * 4 / ts_denom : 4;
+  pat_ps = max(1, floor(pat_bl * 4 + 0.5));
 
 @sample
   // MIDI notes due now: C3..F3 held / released, all notes off
@@ -171,8 +330,35 @@ out_pin:Right
     mq_i += 1;
   );
   si += 1;
-  // the switches: the sliders, or under Trigger MIDI the held notes
-  trig_midi ? (
+  pat ? (
+    // Auto Pattern: the sixteenth now, a new pattern at each block of Pattern Bars bars
+    // 1/1000 of a sample late, so a tie at a grid point falls the same way in every form (II.2)
+    pat_q = pat_q0 + (si - 1) * pat_qi + 0.001 * pat_qi;
+    pat_bar = floor(pat_q / pat_bl);
+    pat_pb = floor(pat_bar / pat_bars);
+    pat_pb != pat_cur || pat_ps != pat_psm ? (
+      pat_make(pat_pb);
+      pat_cur = pat_pb;
+      pat_psm = pat_ps;
+    );
+    pat_st = min(pat_ps - 1, floor((pat_q - pat_bar * pat_bl) * 4));
+    pat_ix = (pat_bar - pat_pb * pat_bars) * pat_ps + pat_st;
+    pat_ix -= floor(pat_ix / pat_n) * pat_n;
+    pat_mask = pat_t[pat_ix];
+    pat_g = pat_pb * 10000 + pat_ix;
+    pat_g != pat_last ? (
+      pat_last = pat_g;
+      pat_mask > 0 ? pat_new = 1;
+    );
+  );
+  // the switches: the sliders, or under Trigger MIDI the held notes, or the pattern's step
+  pat ? (
+    sw_st = pat_mask & 1; sw_gate = (pat_mask & 2) > 0; sw_pitch = (pat_mask & 4) > 0;
+    sw_rev = (pat_mask & 8) > 0; sw_tape = (pat_mask & 16) > 0; sw_gran = (pat_mask & 32) > 0;
+    m_amt += ((pat_mask > 0) - m_amt) * m_k;
+    m_new = pat_new;
+    pat_new = 0;
+  ) : trig_midi ? (
     sw_st = held[0] > 0; sw_gate = held[1] > 0; sw_pitch = held[2] > 0;
     sw_rev = held[3] > 0; sw_tape = held[4] > 0; sw_gran = held[5] > 0;
     m_amt += (m_tgt - m_amt) * m_k;
@@ -188,7 +374,7 @@ out_pin:Right
   loop_len = sw_gran ? min(grain_len, slice_len) : slice_len;
 
   ev_cnt += 1;
-  trig_midi ? (
+  trig_midi || pat ? (
     // a note-on starts a new event; Reverse and Tape Stop follow their notes
     m_new ? (
       m_new = 0;
@@ -209,7 +395,7 @@ out_pin:Right
     tape = slider11 && prand(100) < 30;
   );
 
-  speed = trig_midi ? (sw_pitch ? pitch_m : 1) : pitch;
+  speed = trig_midi || pat ? (sw_pitch ? pitch_m : 1) : pitch;
   tape ? speed *= max(0, 1 - ev_cnt / tape_len);
 
   sw_st ? (
@@ -265,6 +451,6 @@ out_pin:Right
   wpos += 1;
   wpos >= buf_size ? wpos = 0;
 
-  mx = trig_midi ? mix * m_amt : mix;
+  mx = trig_midi || pat ? mix * m_amt : mix;
   spl0 = spl0 * (1 - mx) + wet_l * mx;
   spl1 = spl1 * (1 - mx) + wet_r * mx;

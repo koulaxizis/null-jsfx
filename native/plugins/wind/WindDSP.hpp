@@ -420,7 +420,7 @@ private:
             }
             oo += (otg - oo) * (oFall ? kof : koo);
             // (a bend stays within an octave of the model's range, where the bore still plays)
-            // the flute's bend slides over 30 ms (after 4.6): a jump of an octave down would leave its
+            // the flute's bend slides over 30 ms (4.7): a jump of an octave down would leave its
             // bore on the third mode, a twelfth above the note
             double np;
             if (fModel == 0)
@@ -460,7 +460,7 @@ private:
                 pd = rd(fB, fWb, d * 0.25);
                 const double j = std::max(-1.0, std::min(1.0, pd * (pd * pd - 1.0)));
                 // as the jet stops (gt below 1, the last of a release) the bore is damped and faded
-                // out (after 4.6): left ringing, only its even modes lived on, an octave above the note
+                // out (4.7): left ringing, only its even modes lived on, an octave above the note
                 fA[size_t(fWa)] = (j + 0.5 * t) * (0.5 + 0.5 * gt);
                 if (++fWa >= fDL)
                     fWa = 0;
@@ -561,7 +561,7 @@ private:
     int glideSrc = 0, orn = 0, okK = 0, oKind = 0;
     bool okeys = false, oFall = false;
     double oSt = 2.0, oT = 2880.0, koo = 1.0, kof = 1.0, ot = 0.0, oo = 0.0, otg = 0.0, odip = 1.0, oUp = 0.0, oDn = 0.0;
-    // after 4.6: the flute's bend, slid (bs, bt and kbs in the JSFX)
+    // 4.7: the flute's bend, slid (bs, bt and kbs in the JSFX)
     double bs = 0.0, kbs = 1.0;
 
     MidiEv fMq[kMaxEvents];

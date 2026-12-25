@@ -2,7 +2,7 @@ desc:NULL Wind GFX
 author: Christos Koulaxizis
 tags: instrument wind woodwind brass flute clarinet saxophone sax trumpet physical model waveguide breath controller mono synth midi gui
 //category: Instruments
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
@@ -606,7 +606,7 @@ out_pin:Right
     ) : ( otg = 0; odip = 1; );
     oo += (otg - oo) * (o_fall ? kof : koo);
     // (a bend stays within an octave of the model's range, where the bore still plays)
-    // the flute's bend slides over 30 ms (after 4.6): a jump of an octave down would leave its
+    // the flute's bend slides over 30 ms (4.7): a jump of an octave down would leave its
     // bore on the third mode, a twelfth above the note
     model == 0 ? (
       bt = mpe ? mst_r * CHB[0] + (w_ch > 0 ? mpe_r * CHB[w_ch] : 0) : bend_r * bendv;
@@ -638,7 +638,7 @@ out_pin:Right
       pd = rd(DB, wb, d * 0.25);
       j = max(-1, min(1, pd * (pd * pd - 1)));
       // as the jet stops (gt below 1, the last of a release) the bore is damped and faded out
-      // (after 4.6): left ringing, only its even modes lived on, an octave above the note
+      // (4.7): left ringing, only its even modes lived on, an octave above the note
       DA[wa] = (j + 0.5 * t) * (0.5 + 0.5 * gt); wa += 1; wa >= DL ? wa = 0;
       y = 0.176 * t * (0.35 + 0.65 * br) * gt * gt;
     ) :

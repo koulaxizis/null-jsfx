@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renders the presentation video of every plugin from its GFX version and the demo loop.
 
-Each video plays the first 32 s (16 bars) of assets/audio/null-jsfx-loop.flac through the real plugin (the GFX JSFX, run by
+Each video plays the first 32 s (16 bars) of assets/audio/music/null-jsfx-main-loop.flac through the real plugin (the GFX JSFX, run by
 gfx_video with ysfx, the same DSP as every format) and films its own interface live, next to
 a spectrum and a level history of the signal before (grey) and after (silver). The script
 is: the 4 s orbit of its 3D render (orbit_intro.py, where assets/hardware/ has one), title,
@@ -22,6 +22,9 @@ control, end card. tools/video/videos.json can change a plugin's script:
                               factory preset (Ambi Encoder's B-format through Ambi Binaural)
   "set": {slider: value}      sliders held at these values all through (Assisted Monitor Correction's
                               learned sliders: a room as if measured, since the video has no room)
+  "timeline": {slider: [[t, v], ...]}  a slider held at v from t seconds into the script (title
+                              at 0) until the next entry, over presets and bypass (Looper's Mode:
+                              Record, then Play)
   "state": "v1 v2 ..."        @serialize data the plugin starts with (NULL_GFX_STATE of gfx_video,
                               32-bit floats as REAPER stores them): Spectral Edit's edits
   "learn": {"source": name, "seconds": s, "targets": [names]}  an Assisted plugin: instead of the
@@ -67,6 +70,10 @@ from orbit_intro import FADE_S, ORBIT_S, prepend as orbit_intro  # noqa: E402
 PLUGINS = ROOT / "DATA/Effects/null_jsfx"
 GFX = PLUGINS / "gfx"
 OUT = ROOT / "assets/video"
+# the music of the videos (CC BY-NC-SA 4.0, assets/audio/music/LICENCE.txt; the old MIT loop
+# assets/audio/null-jsfx-loop.flac stays for other uses)
+LOOP = ROOT / "assets/audio/music/null-jsfx-main-loop.flac"
+MUSIC_CREDIT = "Music made in orOS Studio with NULL JSFX  ·  CC BY-NC-SA 4.0"
 CONTENT = json.loads((HERE.parent / "site_content.json").read_text(encoding="utf-8"))
 CONFIG = json.loads((HERE / "videos.json").read_text(encoding="utf-8"))
 FONT_B = str(ROOT / "native/common/fonts/NotoSans-Bold.ttf")
@@ -95,20 +102,21 @@ def font(bold, size):
 # ---------------------------------------------------------------- input signals
 
 def load_loop():
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(ROOT / "assets/audio/null-jsfx-loop.flac"), "-t", "32", "-f", "f32le",
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(LOOP), "-t", "32", "-f", "f32le",
                           "-ac", "2", "-ar", str(SR), "-"], check=True, capture_output=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
 
 
-def kick_track(n):
-    """The loop's kick pattern alone (120 BPM: beats 1 and 3, and 4 on odd bars), for sidechains."""
+def kick_track(n, every_beat=False):
+    """A kick pattern alone at 120 BPM: beats 1 and 3, and 4 on odd bars (an audio-to-MIDI effect's
+    input), or with every_beat the main loop's four-on-the-floor kick (a sidechain's key)."""
     out = np.zeros(n)
     beat = SR // 2
     t = np.arange(int(0.45 * SR)) / SR
     k = np.sin(2 * np.pi * np.cumsum(45 + 110 * np.exp(-t / 0.04)) / SR) * np.exp(-t / 0.18) * 0.6
     for b in range(n // beat + 1):
         bar, beat_in_bar = divmod(b, 4)
-        if beat_in_bar in (0, 2) or (beat_in_bar == 3 and bar % 2):
+        if every_beat or beat_in_bar in (0, 2) or (beat_in_bar == 3 and bar % 2):
             i = b * beat
             j = min(n, i + len(k))
             if i < n:
@@ -160,7 +168,7 @@ def make_input(kind, loop):
         grow = 10 ** ((-46 + 22 * np.clip((t - 2.0) / max(1.0, n / SR - 3.0), 0, 1)) / 20) * (t > 2.0)
         x = x * 0.8 + (0.035 * on * np.sin(2 * np.pi * 315 * t) + grow * np.sin(2 * np.pi * 1250 * t))[:, None]
     if kind == "sidechain":
-        k = kick_track(n)
+        k = kick_track(n, every_beat=True)
         main = loop * 0.9
         return np.column_stack([main, k, k]), main
     return x, x
@@ -701,6 +709,10 @@ def render(stem, hq_dir, tool, loop):
             v[k] = 1 if 1.0 <= (f / FPS - starts[i]) % every < 1.0 + length else 0
         for name, x in cfg.get("set", {}).items():
             v[names.index(name)] = x
+        for name, steps in cfg.get("timeline", {}).items():
+            for t0, x in steps:
+                if f / FPS >= t0:
+                    v[names.index(name)] = x
         ctl[f] = v
         byp[f] = 1.0 if bypass else 0.0
 
@@ -783,7 +795,7 @@ def render(stem, hq_dir, tool, loop):
         gfxp = subprocess.Popen([tool] + midi_args + [str(plugin), str(tmp / "in.f32"), str(n_in), str(tmp / "ctl.f32"), str(nsl),
                                  str(FPS), str(tmp / "x.f32"), str(uw), str(uh)], stdout=subprocess.PIPE, env=env)
         film(stem, info, script, st, lambda f: np.frombuffer(gfxp.stdout.read(uw * uh * 3), np.uint8).reshape(uh, uw, 3),
-             dry, wet, ctl, tmp / "mix.f32", hq_dir, title_card(info), end_card(info))
+             dry, wet, ctl, tmp / "mix.f32", hq_dir, title_card(info), end_card(info, music=mode == "fx"))
         gfxp.wait()
     # the 4 s orbit of the plugin's 3D render goes in front, where there is one (orbit_intro.py)
     orbit_intro(stem)
@@ -966,7 +978,8 @@ def title_card(info):
     return im
 
 
-def end_card(info):
+def end_card(info, music=False):
+    """The last card; music=True credits the music under it (its licence asks for that)."""
     im = background()
     d = ImageDraw.Draw(im)
     logo(d, W // 2 - 50, 200, 100)
@@ -975,6 +988,8 @@ def end_card(info):
     ctext(d, 520, "Windows  ·  Linux  ·  macOS", font(False, 30), MUTED)
     ctext(d, 640, "nulljsfx.tech", font(True, 56), TEXT)
     ctext(d, 740, "Support the work: nulljsfx.tech/support", font(False, 30), MUTED)
+    if music:
+        ctext(d, 900, MUSIC_CREDIT, font(False, 24), DIM)
     return im
 
 
