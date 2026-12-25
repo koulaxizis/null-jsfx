@@ -136,5 +136,7 @@
   "Bass From Mix": "A bass layer pulled out of a full mix or theme: everything above 250 Hz cut, made mono and held steady by glue compression.",
   "Sub From Mix": "A sub layer pulled out of a full mix or theme: below 120 Hz, mono, a ladder filter, a little fuzz for harmonics and glue compression.",
   "Dystopic Voices": "A voice turned uneasy: wide chorus voices, a narrow band and slow stutters with a gate and the odd reversed piece.",
-  "Bad Signal": "A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker."
+  "Bad Signal": "A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker.",
+  "Conference Mic": "A speech microphone for a PA: low cut, feedback notches (press Learn on the suppressor to ring out the room) and gentle compression.",
+  "Lectern and Handheld": "A lectern or handheld Q&A microphone: a higher low cut, feedback notches that lift after 30 s and firmer compression for distant talkers."
 }

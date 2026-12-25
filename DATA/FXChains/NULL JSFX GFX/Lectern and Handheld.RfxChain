@@ -1,0 +1,18 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/studio_eq_gfx.jsfx ""
+  4 150 0 0.71 3 0 1 100 0 0.71 3 0 1 250 0 0.71 3 0 1 600 0 0.71 3 0 1 1500 0 0.71 3 0 1 3500 0 0.71 3 0 1 8000 0 0.71 3 0 0 18000 0 0.71 3 0 0 0 0 - - - - - - - - - - - - -
+>
+FXID {F7DB8C91-F7F2-5086-9363-7BEEB9BC8893}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/assisted_feedback_suppressor_gfx.jsfx ""
+  0 1 0 11 -12 1 2 150 8000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {0B33AF3B-5081-551B-8D76-D81795E7563D}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""
+  -22 1 3 4 3 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {F9E0DCE8-A1F2-5A60-A9C5-82E54EBCCB10}
+WAK 0 0

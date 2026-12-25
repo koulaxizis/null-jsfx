@@ -36,6 +36,17 @@ for f in "$root"/DATA/Effects/null_jsfx/gfx/*_gfx.jsfx; do
     echo "$name (a ring-out)"
     continue
   fi
+  if [ "$name" = assisted_feedback_suppressor ]; then
+    # a voice with three rings that grow (tests/assisted_feedback_suppressor_test --wav), 10 s at
+    # 48 kHz, Live On: the live notches catch them
+    wav="$(mktemp --suffix=.wav)"
+    [ -x "$root/tests/.build/assisted_feedback_suppressor_test" ] || "$root/tests/run.sh" --build-only
+    "$root/tests/.build/assisted_feedback_suppressor_test" "$root/DATA/Effects/null_jsfx" --wav "$wav" >/dev/null
+    NULL_GFX_WAV="$wav" "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) >/dev/null
+    rm -f "$wav"
+    echo "$name (rings caught)"
+    continue
+  fi
   if [ "$name" = looper ]; then
     # Mode Record, so the waveform of the 1.2 s the renderer plays shows as it is recorded
     "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) 1 >/dev/null

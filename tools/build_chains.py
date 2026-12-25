@@ -385,6 +385,17 @@ CHAINS = [
         ("bitcrusher", {"Bits": 6, "Sample Rate": 6000, "Drive": 6, "Dynamic": 40, "Response": 60}),
         ("speaker_sim", {"Device": "Radio", "Drive": 30}),
     ]),
+    # (2026-12-25, P12) live sound: a speech mic into the PA; Learn on the suppressor rings it out
+    ("Conference Mic", [
+        ("studio_eq", {"Band 1 Type": "Low Cut", "Band 1 Freq": 100}),
+        ("assisted_feedback_suppressor", {"Low Limit": 100, "High Limit": 8000}),
+        ("glue_comp", {"Threshold": -20, "Ratio": "2", "Attack": "10 ms", "Release": "Auto", "Makeup": 2}),
+    ]),
+    ("Lectern and Handheld", [
+        ("studio_eq", {"Band 1 Type": "Low Cut", "Band 1 Freq": 150}),
+        ("assisted_feedback_suppressor", {"Low Limit": 150, "High Limit": 8000, "Sensitivity": 11, "Lift": "30 s"}),
+        ("glue_comp", {"Threshold": -22, "Ratio": "4", "Attack": "3 ms", "Release": "Auto", "Makeup": 3}),
+    ]),
 ]
 
 # chains whose plugins the Rack does not have (MIDI, instruments, more than two channels):
