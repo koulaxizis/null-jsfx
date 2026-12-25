@@ -78,10 +78,15 @@ def reaper_latest():
     req = urllib.request.Request("https://www.reaper.fm/download.php", headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         page = r.read().decode("utf-8", "replace")
-    m = re.search(r"REAPER\s*v?(\d+\.\d+[a-z0-9.]*)", page)
-    if not m:
+    # the page also names old versions (e.g. for old macOS): take the highest one
+    found = re.findall(r"REAPER\s*v?(\d+\.\d+[a-z0-9.]*)", page)
+    if not found:
         raise ValueError("no version found on reaper.fm/download.php")
-    return m.group(1)
+    return newest_version(found)
+
+
+def newest_version(versions):
+    return max(versions, key=lambda v: [int(x) for x in re.findall(r"\d+", v)])
 
 
 def check(previous):
@@ -155,6 +160,7 @@ def read_previous(path):
 
 
 def self_test():
+    assert newest_version(["4.75", "7.86", "7.9", "5.983"]) == "7.86"
     assert vkey("v2.0.0-beta3") < vkey("v2.0.0")
     assert vkey("0.3.2") < vkey("0.4.1")
     assert vkey("v3.8.1_build_84") > vkey("v3.7.14_build_55")
