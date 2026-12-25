@@ -19,6 +19,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 3, NullKnobsUI::kSelect, "SYMMETRY", 0, -1, false },
     { 4, NullKnobsUI::kSelect, "SHAPE", 0, -1, false },
     { 5, NullKnobsUI::kSelect, "COLOR", 0, -1, false },
+    { 6, NullKnobsUI::kSelect, "MOTION", 0, -1, false },
 };
 
 class UIVisualizer : public NullKnobsUI
@@ -131,7 +132,29 @@ protected:
             fV[k][j] = float(vv);
         }
         fRotOf[k] = float(fRot);
-        fGrey[k] = color == 1 ? 0x8a / 255.0f : color == 2 ? 0xf4 / 255.0f : color == 3 ? float(0.35 + 0.65 * lv) : 0xc4 / 255.0f;
+        fGrey[k] = color == 1 ? 0x8a / 255.0f : color == 2 ? 0xf4 / 255.0f : color == 3 ? float(0x8a / 255.0 + 0.22 * fGlow) : 0xc4 / 255.0f;
+    }
+
+    // vz_glow: the Level glow rises only at a glow, at most 3 a second (at least 0.334 s apart),
+    // to the level of now; between glows it fades (0.25 s). Graphite plus at most 0.22, never
+    // white (the photosensitivity limits of orOS VIS-1)
+    void glow(double t, double dt)
+    {
+        const nullviz::View* v = view();
+        const double pk = v ? v->peak.load(std::memory_order_relaxed) : 0.0;
+        const double ev = v ? v->level.load(std::memory_order_relaxed) : 0.0;
+        const double lv = std::min(1.0, ev / std::max(pk, 0.01));
+        if (lv > fGlow && t - fGlowAt >= 0.334)
+        {
+            fGlow = lv;
+            fGlowAt = t;
+        }
+        else
+        {
+            fGlow *= std::exp(-dt / 0.25);
+            if (fGlow < 0.0001)
+                fGlow = 0.0;
+        }
     }
 
     // vz_draw: slot k at alpha al around (cx, cy), radius rr; every second sector mirrored
@@ -175,6 +198,7 @@ protected:
         fRot += dt * (0.05 + 0.6 * a * lo + 0.4 * c);
         if (fRot > 2.0 * kPi)
             fRot -= 2.0 * kPi;
+        glow(t, dt);
         // a new slot 30 times a second, so the trails last the same at any frame rate
         if (t - fSnap >= 1.0 / 30.0)
         {
@@ -193,12 +217,52 @@ protected:
         }
     }
 
+    bool calm() const { return std::floor(nullviz::sliderValue(6, value(6)) + 0.5) >= 1.0; }
+
+    // vz_calm_frame: Motion Calm (reduce motion), a calm 12-bar level meter instead of the
+    // picture. A bar is 4 dB of the level (-48 to 0 dBFS); it rises in 0.12 s and falls in 0.5 s;
+    // nothing turns, shakes, glows or trails, and it is never brighter than silver
+    void calmFrame(float cx, float cy, float rr)
+    {
+        const double t = now();
+        const double dt = std::max(0.0, std::min(0.1, t - fT0));
+        fT0 = t;
+        const nullviz::View* v = view();
+        const double ev = v ? v->level.load(std::memory_order_relaxed) : 0.0;
+        const double tg = ev > 0.000001 ? std::max(0.0, std::min(12.0, 12.0 + 20.0 * std::log10(ev) / 4.0)) : 0.0;
+        fMeter += (tg - fMeter) * (1.0 - std::exp(-dt / (tg > fMeter ? 0.12 : 0.5)));
+        const int color = int(std::floor(nullviz::sliderValue(5, value(5)) + 0.5));
+        const int gl = color == 1 || color == 3 ? 0x8a : 0xc4;
+        const float cw = 1.6f * rr / 12.0f, bw = 0.7f * cw, yb = cy + 0.45f * rr;
+        for (int i = 0; i < 12; ++i)
+        {
+            const double f = std::max(0.0, std::min(1.0, fMeter - i));
+            const float h = 0.9f * rr * (0.25f + 0.75f * float(i + 1) / 12.0f);
+            beginPath();
+            rect(cx - 0.8f * rr + i * cw + 0.15f * cw, yb - h, bw, h);
+            fillColor(Color(gl, gl, gl, float(0.12 + 0.68 * f)));
+            fill();
+        }
+    }
+
+    // vz_show: the picture, or the calm meter with Motion Calm
+    void show(float cx, float cy, float rr)
+    {
+        if (calm())
+            calmFrame(cx, cy, rr);
+        else
+            frame(cx, cy, rr);
+    }
+
     void drawDisplay() override
     {
-        frame(fVX + fVW * 0.5f, fVY + fVH * 0.5f, 0.47f * std::min(fVW, fVH));
+        show(fVX + fVW * 0.5f, fVY + fVH * 0.5f, 0.47f * std::min(fVW, fVH));
         const int shape = int(std::floor(nullviz::sliderValue(4, value(4)) + 0.5));
         char buf[32];
-        std::snprintf(buf, sizeof(buf), "%s  X%d", shape == 1 ? "ORBIT" : shape == 2 ? "RINGS" : "BLOOM", symmetry());
+        if (calm())
+            std::snprintf(buf, sizeof(buf), "CALM  12 BARS");
+        else
+            std::snprintf(buf, sizeof(buf), "%s  X%d", shape == 1 ? "ORBIT" : shape == 2 ? "RINGS" : "BLOOM", symmetry());
         label(fVX + 6.0f, fVY + 8.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kAccent, buf, true);
         label(fVX + fVW - 6.0f, fVY + 8.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kMuted, "DOUBLE-CLICK: FULL WINDOW", true);
     }
@@ -218,7 +282,7 @@ protected:
         fillColor(col(theme::kBackground));
         fill();
         fontFace("noto");
-        frame(kWidth * 0.5f, kHeight * 0.5f, 0.47f * float(std::min(kWidth, kHeight)));
+        show(kWidth * 0.5f, kHeight * 0.5f, 0.47f * float(std::min(kWidth, kHeight)));
         if (now() - fSince < 2.0)
             label(kWidth * 0.5f, kHeight - 8.0f, ALIGN_CENTER, 7.0f, 1.0f, theme::kMuted, "DOUBLE-CLICK TO GO BACK", true);
     }
@@ -273,6 +337,7 @@ private:
     bool fPen[kKeep][kPoints] = {};
     int fHead = 0, fCount = 0;
     double fRot = 0.0, fT0 = 0.0, fSnap = 0.0, fSince = -10.0;
+    double fGlow = 0.0, fGlowAt = -10.0, fMeter = 0.0; // vz_gl, vz_glt, vz_ml
     uint32_t fSeed = 1;
     uint fClick = 0;
     bool fFull = false;

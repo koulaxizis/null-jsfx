@@ -1,5 +1,5 @@
 -- NULL Pitch Correction: tune with MIDI targets
--- NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+-- NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 --
 -- Sets up note-by-note vocal tuning on the selected track (beta). Based on the workflow built
 -- with orOS Studio (orOS-20261215-tune-hub).

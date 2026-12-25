@@ -36,6 +36,12 @@ for f in "$root"/DATA/Effects/null_jsfx/gfx/*_gfx.jsfx; do
     echo "$name (a ring-out)"
     continue
   fi
+  if [ "$name" = looper ]; then
+    # Mode Record, so the waveform of the 1.2 s the renderer plays shows as it is recorded
+    "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) 1 >/dev/null
+    echo "$name (recording)"
+    continue
+  fi
   if [ "$(grep -c '^slider[0-9]*:' "$f")" -gt 1 ]; then
     "$render" "$f" "$root/assets/img/gfx/$name.png" $(( gw * 2 )) $(( gh * 2 )) >/dev/null
     echo "$name (defaults)"
