@@ -463,67 +463,167 @@ static const PresetSlot kP19Slots[] = {
 };
 
 static const PresetValue kP21S0[] = {
+    { 0, 250.0f, "Cutoff" },
+    { 1, 0.7f, "Resonance" },
+    { 3, 0.0f, "Mode" },
+    { 4, 1.0f, "Slope" },
+};
+static const PresetValue kP21S1[] = {
+    { 0, 100.0f, "Amount" },
+};
+static const PresetValue kP21S2[] = {
+    { 0, -20.0f, "Threshold" },
+    { 1, 1.0f, "Ratio" },
+    { 2, 4.0f, "Attack" },
+    { 3, 1.0f, "Release" },
+    { 4, 4.0f, "Makeup" },
+};
+static const PresetSlot kP21Slots[] = {
+    { "filter", kP21S0, 4, 0, 0, 100.0f, true },
+    { "mono_maker", kP21S1, 1, 0, 0, 100.0f, true },
+    { "glue_comp", kP21S2, 5, 0, 0, 100.0f, true },
+};
+
+static const PresetValue kP22S0[] = {
+    { 0, 120.0f, "Cutoff" },
+    { 1, 0.7f, "Resonance" },
+    { 3, 0.0f, "Mode" },
+    { 4, 1.0f, "Slope" },
+};
+static const PresetValue kP22S1[] = {
+    { 0, 100.0f, "Amount" },
+};
+static const PresetValue kP22S2[] = {
+    { 0, 90.0f, "Cutoff" },
+    { 1, 0.3f, "Resonance" },
+    { 2, 20.0f, "Drive" },
+};
+static const PresetValue kP22S3[] = {
+    { 0, 25.0f, "Drive" },
+    { 1, -6.0f, "Tone" },
+    { 2, 30.0f, "Mix" },
+    { 3, 3.0f, "Mode" },
+};
+static const PresetValue kP22S4[] = {
+    { 0, -18.0f, "Threshold" },
+    { 1, 1.0f, "Ratio" },
+    { 2, 5.0f, "Attack" },
+    { 3, 2.0f, "Release" },
+    { 4, 6.0f, "Makeup" },
+};
+static const PresetSlot kP22Slots[] = {
+    { "filter", kP22S0, 4, 0, 0, 100.0f, true },
+    { "mono_maker", kP22S1, 1, 0, 0, 100.0f, true },
+    { "ladder_filter", kP22S2, 3, 0, 0, 100.0f, true },
+    { "saturation", kP22S3, 4, 0, 0, 100.0f, true },
+    { "glue_comp", kP22S4, 5, 0, 0, 100.0f, true },
+};
+
+static const PresetValue kP23S0[] = {
+    { 0, 0.6f, "Rate" },
+    { 1, 6.0f, "Depth" },
+    { 2, 60.0f, "Mix" },
+    { 3, 3.0f, "Voices" },
+    { 4, 60.0f, "Stereo Spread" },
+};
+static const PresetValue kP23S1[] = {
+    { 0, 1500.0f, "Cutoff" },
+    { 1, 1.5f, "Resonance" },
+    { 3, 2.0f, "Mode" },
+    { 2, 6.0f, "Gain" },
+};
+static const PresetValue kP23S2[] = {
+    { 0, 2.0f, "Rate" },
+    { 1, 16.0f, "Stutter Length" },
+    { 4, 1.0f, "Gate" },
+    { 8, 1.0f, "Reverse" },
+    { 7, 30.0f, "Reverse Chance" },
+    { 13, 35.0f, "Mix" },
+};
+static const PresetSlot kP23Slots[] = {
+    { "chorus", kP23S0, 5, 0, 0, 100.0f, true },
+    { "filter", kP23S1, 4, 0, 0, 100.0f, true },
+    { "glitch_fx", kP23S2, 6, 0, 0, 100.0f, true },
+};
+
+static const PresetValue kP24S0[] = {
+    { 0, 6.0f, "Bits" },
+    { 1, 6000.0f, "Sample Rate" },
+    { 4, 6.0f, "Drive" },
+    { 7, 40.0f, "Dynamic" },
+    { 8, 60.0f, "Response" },
+};
+static const PresetValue kP24S1[] = {
+    { 0, 4.0f, "Device" },
+    { 2, 30.0f, "Drive" },
+};
+static const PresetSlot kP24Slots[] = {
+    { "bitcrusher", kP24S0, 5, 0, 0, 100.0f, true },
+    { "speaker_sim", kP24S1, 2, 0, 0, 100.0f, true },
+};
+
+static const PresetValue kP25S0[] = {
     { 0, 40.0f, "Drive" },
     { 1, -2.0f, "Tone" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP21S1[] = {
+static const PresetValue kP25S1[] = {
     { 0, 35.0f, "Drive" },
     { 2, 80.0f, "Mix" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP21S2[] = {
+static const PresetValue kP25S2[] = {
     { 0, 25.0f, "Drive" },
     { 1, 2.0f, "Tone" },
     { 2, 60.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP21Slots[] = {
-    { "saturation", kP21S0, 4, 1, 0, 100.0f, true },
-    { "saturation", kP21S1, 3, 2, 0, 100.0f, true },
-    { "saturation", kP21S2, 4, 3, 0, 100.0f, true },
+static const PresetSlot kP25Slots[] = {
+    { "saturation", kP25S0, 4, 1, 0, 100.0f, true },
+    { "saturation", kP25S1, 3, 2, 0, 100.0f, true },
+    { "saturation", kP25S2, 4, 3, 0, 100.0f, true },
 };
-static const PresetGlobal kP21Globals[] = {
+static const PresetGlobal kP25Globals[] = {
     { "xover_low", 200.0f, nullptr },
     { "xover_high", 3000.0f, nullptr },
 };
 
-static const PresetValue kP22S0[] = {
+static const PresetValue kP26S0[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetValue kP22S1[] = {
+static const PresetValue kP26S1[] = {
     { 0, 125.0f, "Width" },
 };
-static const PresetValue kP22S2[] = {
+static const PresetValue kP26S2[] = {
     { 0, 160.0f, "Width" },
 };
-static const PresetSlot kP22Slots[] = {
-    { "mono_maker", kP22S0, 1, 1, 0, 100.0f, true },
-    { "stereo_width", kP22S1, 1, 2, 0, 100.0f, true },
-    { "stereo_width", kP22S2, 1, 3, 0, 100.0f, true },
+static const PresetSlot kP26Slots[] = {
+    { "mono_maker", kP26S0, 1, 1, 0, 100.0f, true },
+    { "stereo_width", kP26S1, 1, 2, 0, 100.0f, true },
+    { "stereo_width", kP26S2, 1, 3, 0, 100.0f, true },
 };
-static const PresetGlobal kP22Globals[] = {
+static const PresetGlobal kP26Globals[] = {
     { "xover_low", 180.0f, nullptr },
     { "xover_high", 4000.0f, nullptr },
 };
 
-static const PresetValue kP23S0[] = {
+static const PresetValue kP27S0[] = {
     { 0, 90.0f, "Width" },
 };
-static const PresetSlot kP23Slots[] = {
-    { "stereo_width", kP23S0, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP27Slots[] = {
+    { "stereo_width", kP27S0, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP23Routes[] = {
+static const PresetRoute kP27Routes[] = {
     { "env", 0, 0, 0.45f, "Width" },
 };
-static const PresetGlobal kP23Globals[] = {
+static const PresetGlobal kP27Globals[] = {
     { "env_attack", 5.0f, nullptr },
     { "env_release", 250.0f, nullptr },
     { "env_gain", 12.0f, nullptr },
 };
 
-static const PresetValue kP24S0[] = {
+static const PresetValue kP28S0[] = {
     { 0, 120.0f, "Low Freq" },
     { 1, 2.0f, "Low Gain" },
     { 3, 0.0f, "Low Type" },
@@ -534,7 +634,7 @@ static const PresetValue kP24S0[] = {
     { 11, 1.5f, "Mid High Gain" },
     { 12, 0.8f, "Mid High Q" },
 };
-static const PresetValue kP24S1[] = {
+static const PresetValue kP28S1[] = {
     { 0, 150.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -542,28 +642,28 @@ static const PresetValue kP24S1[] = {
     { 16, 3.0f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetSlot kP24Slots[] = {
-    { "parametric_eq", kP24S0, 9, 0, 1, 100.0f, true },
-    { "parametric_eq", kP24S1, 6, 0, 2, 100.0f, true },
+static const PresetSlot kP28Slots[] = {
+    { "parametric_eq", kP28S0, 9, 0, 1, 100.0f, true },
+    { "parametric_eq", kP28S1, 6, 0, 2, 100.0f, true },
 };
 
-static const PresetValue kP25S0[] = {
+static const PresetValue kP29S0[] = {
     { 0, 1200.0f, "Cutoff" },
     { 1, 3.0f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP25Slots[] = {
-    { "filter", kP25S0, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP29Slots[] = {
+    { "filter", kP29S0, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP25Routes[] = {
+static const PresetRoute kP29Routes[] = {
     { "lfo1", 0, 0, 0.3f, "Cutoff" },
 };
-static const PresetGlobal kP25Globals[] = {
+static const PresetGlobal kP29Globals[] = {
     { "lfo1_sync", 0.0f, "1/2" },
     { "lfo1_shape", 0.0f, "Sine" },
 };
 
-static const PresetValue kP26S0[] = {
+static const PresetValue kP30S0[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 1.0f, "Subdivision" },
     { 1, 40.0f, "Feedback" },
@@ -572,67 +672,67 @@ static const PresetValue kP26S0[] = {
     { 6, 200.0f, "Low Cut" },
     { 7, 6000.0f, "High Cut" },
 };
-static const PresetSlot kP26Slots[] = {
-    { "delay", kP26S0, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP30Slots[] = {
+    { "delay", kP30S0, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP26Routes[] = {
+static const PresetRoute kP30Routes[] = {
     { "env", 0, 2, -0.4f, "Mix" },
 };
-static const PresetGlobal kP26Globals[] = {
+static const PresetGlobal kP30Globals[] = {
     { "env_attack", 2.0f, nullptr },
     { "env_release", 300.0f, nullptr },
     { "env_gain", 12.0f, nullptr },
 };
 
-static const PresetValue kP27S0[] = {
+static const PresetValue kP31S0[] = {
     { 0, 0.0f, "Intensity" },
 };
-static const PresetValue kP27S1[] = {
+static const PresetValue kP31S1[] = {
     { 0, 50.0f, "Amount" },
 };
-static const PresetValue kP27S2[] = {
+static const PresetValue kP31S2[] = {
     { 0, 0.0f, "Amount" },
 };
-static const PresetSlot kP27Slots[] = {
-    { "riser", kP27S0, 1, 0, 0, 100.0f, true },
-    { "sweeper", kP27S1, 1, 0, 0, 100.0f, true },
-    { "pumper", kP27S2, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP31Slots[] = {
+    { "riser", kP31S0, 1, 0, 0, 100.0f, true },
+    { "sweeper", kP31S1, 1, 0, 0, 100.0f, true },
+    { "pumper", kP31S2, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP27Routes[] = {
+static const PresetRoute kP31Routes[] = {
     { "macro1", 0, 0, 1.0f, "Intensity" },
     { "macro1", 1, 0, 0.4f, "Amount" },
     { "macro1", 2, 0, 0.8f, "Amount" },
 };
 
-static const PresetValue kP28S0[] = {
+static const PresetValue kP32S0[] = {
     { 0, 0.0f, "Grit Intensity" },
 };
-static const PresetValue kP28S1[] = {
+static const PresetValue kP32S1[] = {
     { 7, 0.0f, "Mix" },
 };
-static const PresetValue kP28S2[] = {
+static const PresetValue kP32S2[] = {
     { 0, 20000.0f, "Cutoff" },
     { 1, 0.9f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP28Slots[] = {
-    { "grit", kP28S0, 1, 0, 0, 100.0f, true },
-    { "vinyl_age", kP28S1, 1, 0, 0, 100.0f, true },
-    { "filter", kP28S2, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP32Slots[] = {
+    { "grit", kP32S0, 1, 0, 0, 100.0f, true },
+    { "vinyl_age", kP32S1, 1, 0, 0, 100.0f, true },
+    { "filter", kP32S2, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP28Routes[] = {
+static const PresetRoute kP32Routes[] = {
     { "macro1", 0, 0, 0.6f, "Grit Intensity" },
     { "macro1", 1, 7, 0.85f, "Mix" },
     { "macro1", 2, 0, -0.45f, "Cutoff" },
 };
 
-static const PresetValue kP29S0[] = {
+static const PresetValue kP33S0[] = {
     { 0, 120.0f, "Low Freq" },
     { 3, 0.0f, "Low Type" },
     { 15, 10000.0f, "High Freq" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetValue kP29S1[] = {
+static const PresetValue kP33S1[] = {
     { 0, 0.0f, "Mode" },
     { 1, 0.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
@@ -640,14 +740,14 @@ static const PresetValue kP29S1[] = {
     { 4, 15.0f, "Attack" },
     { 5, 120.0f, "Release" },
 };
-static const PresetValue kP29S2[] = {
+static const PresetValue kP33S2[] = {
     { 0, 6500.0f, "Target" },
     { 1, -4.0f, "Reduction" },
 };
-static const PresetValue kP29S3[] = {
+static const PresetValue kP33S3[] = {
     { 0, 0.0f, "Amount" },
 };
-static const PresetValue kP29S4[] = {
+static const PresetValue kP33S4[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 2.0f, "Subdivision" },
     { 1, 20.0f, "Feedback" },
@@ -655,21 +755,21 @@ static const PresetValue kP29S4[] = {
     { 6, 200.0f, "Low Cut" },
     { 7, 6000.0f, "High Cut" },
 };
-static const PresetValue kP29S5[] = {
+static const PresetValue kP33S5[] = {
     { 0, 40.0f, "Room Size" },
     { 1, 40.0f, "Decay" },
     { 2, 50.0f, "Damping" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetSlot kP29Slots[] = {
-    { "parametric_eq", kP29S0, 4, 0, 0, 100.0f, true },
-    { "dynamics", kP29S1, 6, 0, 0, 100.0f, true },
-    { "deesser", kP29S2, 2, 0, 0, 100.0f, true },
-    { "doubler", kP29S3, 1, 0, 0, 100.0f, true },
-    { "delay", kP29S4, 6, 0, 0, 100.0f, true },
-    { "reverb", kP29S5, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP33Slots[] = {
+    { "parametric_eq", kP33S0, 4, 0, 0, 100.0f, true },
+    { "dynamics", kP33S1, 6, 0, 0, 100.0f, true },
+    { "deesser", kP33S2, 2, 0, 0, 100.0f, true },
+    { "doubler", kP33S3, 1, 0, 0, 100.0f, true },
+    { "delay", kP33S4, 6, 0, 0, 100.0f, true },
+    { "reverb", kP33S5, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP29Routes[] = {
+static const PresetRoute kP33Routes[] = {
     { "macro1", 0, 1, 0.25f, "Low Gain" },
     { "macro2", 0, 16, 0.25f, "High Gain" },
     { "macro3", 1, 1, -0.5f, "Threshold" },
@@ -679,130 +779,130 @@ static const PresetRoute kP29Routes[] = {
     { "macro6", 3, 0, 0.6f, "Amount" },
 };
 
-static const PresetValue kP30S0[] = {
+static const PresetValue kP34S0[] = {
     { 0, -45.0f, "Threshold" },
     { 3, -10.0f, "Range" },
 };
-static const PresetValue kP30S1[] = {
+static const PresetValue kP34S1[] = {
     { 0, -16.0f, "Target" },
     { 1, 2000.0f, "Speed" },
     { 2, 6.0f, "Max Boost" },
     { 3, 6.0f, "Max Cut" },
 };
-static const PresetValue kP30S2[] = {
+static const PresetValue kP34S2[] = {
     { 0, 6500.0f, "Target" },
     { 1, -5.0f, "Reduction" },
 };
-static const PresetValue kP30S3[] = {
+static const PresetValue kP34S3[] = {
     { 0, 4.0f, "Depth" },
     { 5, 1000.0f, "Low Freq" },
     { 6, 5000.0f, "High Freq" },
 };
-static const PresetValue kP30S4[] = {
+static const PresetValue kP34S4[] = {
     { 0, 300.0f, "B1 Freq" },
     { 1, -4.0f, "B1 Gain" },
     { 2, 1.2f, "B1 Q" },
     { 3, -24.0f, "B1 Threshold" },
 };
-static const PresetValue kP30S5[] = {
+static const PresetValue kP34S5[] = {
     { 0, 30.0f, "Amount" },
 };
-static const PresetSlot kP30Slots[] = {
-    { "breath_control", kP30S0, 2, 0, 0, 100.0f, true },
-    { "auto_leveler", kP30S1, 4, 0, 0, 100.0f, true },
-    { "deesser", kP30S2, 2, 0, 0, 100.0f, true },
-    { "resonance_suppressor", kP30S3, 3, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP30S4, 4, 0, 0, 100.0f, true },
-    { "brighter", kP30S5, 1, 3, 0, 100.0f, true },
+static const PresetSlot kP34Slots[] = {
+    { "breath_control", kP34S0, 2, 0, 0, 100.0f, true },
+    { "auto_leveler", kP34S1, 4, 0, 0, 100.0f, true },
+    { "deesser", kP34S2, 2, 0, 0, 100.0f, true },
+    { "resonance_suppressor", kP34S3, 3, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP34S4, 4, 0, 0, 100.0f, true },
+    { "brighter", kP34S5, 1, 3, 0, 100.0f, true },
 };
-static const PresetGlobal kP30Globals[] = {
+static const PresetGlobal kP34Globals[] = {
     { "xover_high", 6000.0f, nullptr },
 };
 
-static const PresetValue kP31S0[] = {
+static const PresetValue kP35S0[] = {
     { 1, 1.0f, "Scale" },
     { 2, 60.0f, "Retune Speed" },
     { 3, 30.0f, "Humanize" },
 };
-static const PresetValue kP31S1[] = {
+static const PresetValue kP35S1[] = {
     { 0, 4.0f, "Voice 1 Interval" },
     { 1, 7.0f, "Voice 2 Interval" },
     { 2, -6.0f, "Voice 1 Level" },
     { 3, -8.0f, "Voice 2 Level" },
     { 7, 25.0f, "Mix" },
 };
-static const PresetValue kP31S2[] = {
+static const PresetValue kP35S2[] = {
     { 0, 54.0f, "Formant Position" },
 };
-static const PresetValue kP31S3[] = {
+static const PresetValue kP35S3[] = {
     { 0, 20.0f, "Amount" },
 };
-static const PresetValue kP31S4[] = {
+static const PresetValue kP35S4[] = {
     { 0, 140.0f, "Width" },
     { 1, 50.0f, "Mix" },
 };
-static const PresetValue kP31S5[] = {
+static const PresetValue kP35S5[] = {
     { 0, 60.0f, "Room Size" },
     { 1, 55.0f, "Decay" },
     { 2, 40.0f, "Damping" },
     { 3, 20.0f, "Mix" },
 };
-static const PresetSlot kP31Slots[] = {
-    { "pitch_correction", kP31S0, 3, 0, 0, 100.0f, true },
-    { "harmonizer", kP31S1, 5, 0, 0, 100.0f, true },
-    { "formant_shift", kP31S2, 1, 0, 0, 100.0f, true },
-    { "doubler", kP31S3, 1, 0, 0, 100.0f, true },
-    { "stereo_width", kP31S4, 2, 0, 0, 100.0f, true },
-    { "reverb", kP31S5, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP35Slots[] = {
+    { "pitch_correction", kP35S0, 3, 0, 0, 100.0f, true },
+    { "harmonizer", kP35S1, 5, 0, 0, 100.0f, true },
+    { "formant_shift", kP35S2, 1, 0, 0, 100.0f, true },
+    { "doubler", kP35S3, 1, 0, 0, 100.0f, true },
+    { "stereo_width", kP35S4, 2, 0, 0, 100.0f, true },
+    { "reverb", kP35S5, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP31Routes[] = {
+static const PresetRoute kP35Routes[] = {
     { "macro1", 1, 7, 0.5f, "Mix" },
     { "macro1", 3, 0, 0.5f, "Amount" },
 };
 
-static const PresetValue kP32S0[] = {
+static const PresetValue kP36S0[] = {
     { 2, 0.0f, "Retune Speed" },
     { 3, 0.0f, "Humanize" },
 };
-static const PresetValue kP32S1[] = {
+static const PresetValue kP36S1[] = {
     { 0, 120.0f, "Pitch" },
     { 1, 30.0f, "Metallic" },
     { 3, 70.0f, "Mix" },
 };
-static const PresetValue kP32S2[] = {
+static const PresetValue kP36S2[] = {
     { 0, 2.0f, "Vowel" },
     { 2, 8.0f, "Q" },
 };
-static const PresetValue kP32S3[] = {
+static const PresetValue kP36S3[] = {
     { 0, 1000.0f, "Cutoff" },
     { 1, 0.5f, "Resonance" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP32S4[] = {
+static const PresetValue kP36S4[] = {
     { 0, 60.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP32S5[] = {
+static const PresetValue kP36S5[] = {
     { 5, 15.0f, "Mix" },
 };
-static const PresetSlot kP32Slots[] = {
-    { "pitch_correction", kP32S0, 2, 0, 0, 100.0f, true },
-    { "robotizer", kP32S1, 3, 0, 0, 100.0f, true },
-    { "formant_filter", kP32S2, 2, 0, 0, 100.0f, true },
-    { "filter", kP32S3, 3, 0, 0, 100.0f, true },
-    { "saturation", kP32S4, 3, 0, 0, 100.0f, true },
-    { "spring_reverb", kP32S5, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP36Slots[] = {
+    { "pitch_correction", kP36S0, 2, 0, 0, 100.0f, true },
+    { "robotizer", kP36S1, 3, 0, 0, 100.0f, true },
+    { "formant_filter", kP36S2, 2, 0, 0, 100.0f, true },
+    { "filter", kP36S3, 3, 0, 0, 100.0f, true },
+    { "saturation", kP36S4, 3, 0, 0, 100.0f, true },
+    { "spring_reverb", kP36S5, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP32Routes[] = {
+static const PresetRoute kP36Routes[] = {
     { "lfo1", 2, 0, 0.5f, "Vowel" },
 };
-static const PresetGlobal kP32Globals[] = {
+static const PresetGlobal kP36Globals[] = {
     { "lfo1_rate", 0.2f, nullptr },
     { "lfo1_shape", 0.0f, "Sine" },
 };
 
-static const PresetValue kP33S0[] = {
+static const PresetValue kP37S0[] = {
     { 0, 2.0f, "Drive" },
     { 1, 1.0f, "Speed" },
     { 2, 2.0f, "Head Bump" },
@@ -810,37 +910,37 @@ static const PresetValue kP33S0[] = {
     { 4, 0.0f, "Flutter" },
     { 5, 0.0f, "Hiss" },
 };
-static const PresetValue kP33S1[] = {
+static const PresetValue kP37S1[] = {
     { 0, 0.0f, "Chorus Amount" },
 };
-static const PresetValue kP33S2[] = {
+static const PresetValue kP37S2[] = {
     { 0, 0.6f, "Rate" },
     { 1, 0.0f, "Depth" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetValue kP33S3[] = {
+static const PresetValue kP37S3[] = {
     { 0, 0.0f, "Grit Intensity" },
 };
-static const PresetValue kP33S4[] = {
+static const PresetValue kP37S4[] = {
     { 0, 60.0f, "Room Size" },
     { 1, 50.0f, "Decay" },
     { 2, 70.0f, "Damping" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP33S5[] = {
+static const PresetValue kP37S5[] = {
     { 0, 10000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP33Slots[] = {
-    { "tape", kP33S0, 6, 0, 0, 100.0f, true },
-    { "chorus_one", kP33S1, 1, 0, 0, 100.0f, true },
-    { "vibrato", kP33S2, 3, 0, 0, 100.0f, true },
-    { "grit", kP33S3, 1, 0, 0, 100.0f, true },
-    { "reverb", kP33S4, 4, 0, 0, 100.0f, true },
-    { "filter", kP33S5, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP37Slots[] = {
+    { "tape", kP37S0, 6, 0, 0, 100.0f, true },
+    { "chorus_one", kP37S1, 1, 0, 0, 100.0f, true },
+    { "vibrato", kP37S2, 3, 0, 0, 100.0f, true },
+    { "grit", kP37S3, 1, 0, 0, 100.0f, true },
+    { "reverb", kP37S4, 4, 0, 0, 100.0f, true },
+    { "filter", kP37S5, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP33Routes[] = {
+static const PresetRoute kP37Routes[] = {
     { "macro1", 0, 0, 0.5f, "Drive" },
     { "macro2", 1, 0, 0.7f, "Chorus Amount" },
     { "macro3", 4, 3, 0.4f, "Mix" },
@@ -849,30 +949,30 @@ static const PresetRoute kP33Routes[] = {
     { "macro6", 3, 0, 0.5f, "Grit Intensity" },
     { "lfo2", 2, 0, 0.03f, "Rate" },
 };
-static const PresetGlobal kP33Globals[] = {
+static const PresetGlobal kP37Globals[] = {
     { "lfo2_rate", 0.3f, nullptr },
     { "lfo2_shape", 0.0f, "Random" },
 };
 
-static const PresetValue kP34S0[] = {
+static const PresetValue kP38S0[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetValue kP34S1[] = {
+static const PresetValue kP38S1[] = {
     { 0, 300.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP34S2[] = {
+static const PresetValue kP38S2[] = {
     { 0, 4000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP34S3[] = {
+static const PresetValue kP38S3[] = {
     { 0, 50.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP34S4[] = {
+static const PresetValue kP38S4[] = {
     { 0, 5.0f, "Wow" },
     { 1, 5.0f, "Flutter" },
     { 2, 30.0f, "Crackle" },
@@ -882,26 +982,26 @@ static const PresetValue kP34S4[] = {
     { 6, 8000.0f, "Lowpass Freq" },
     { 7, 60.0f, "Mix" },
 };
-static const PresetValue kP34S5[] = {
+static const PresetValue kP38S5[] = {
     { 5, 10.0f, "Mix" },
 };
-static const PresetSlot kP34Slots[] = {
-    { "mono_maker", kP34S0, 1, 0, 0, 100.0f, true },
-    { "filter", kP34S1, 3, 0, 0, 100.0f, true },
-    { "filter", kP34S2, 3, 0, 0, 100.0f, true },
-    { "saturation", kP34S3, 3, 0, 0, 100.0f, true },
-    { "vinyl_age", kP34S4, 8, 0, 0, 100.0f, true },
-    { "spring_reverb", kP34S5, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP38Slots[] = {
+    { "mono_maker", kP38S0, 1, 0, 0, 100.0f, true },
+    { "filter", kP38S1, 3, 0, 0, 100.0f, true },
+    { "filter", kP38S2, 3, 0, 0, 100.0f, true },
+    { "saturation", kP38S3, 3, 0, 0, 100.0f, true },
+    { "vinyl_age", kP38S4, 8, 0, 0, 100.0f, true },
+    { "spring_reverb", kP38S5, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP34Routes[] = {
+static const PresetRoute kP38Routes[] = {
     { "lfo2", 2, 0, 0.03f, "Cutoff" },
 };
-static const PresetGlobal kP34Globals[] = {
+static const PresetGlobal kP38Globals[] = {
     { "lfo2_rate", 0.5f, nullptr },
     { "lfo2_shape", 0.0f, "Random" },
 };
 
-static const PresetValue kP35S0[] = {
+static const PresetValue kP39S0[] = {
     { 0, 0.0f, "Mode" },
     { 1, -16.0f, "Threshold" },
     { 2, 2.0f, "Ratio" },
@@ -910,34 +1010,34 @@ static const PresetValue kP35S0[] = {
     { 5, 150.0f, "Release" },
     { 6, 2.0f, "Makeup" },
 };
-static const PresetValue kP35S1[] = {
+static const PresetValue kP39S1[] = {
     { 0, 15.0f, "Drive" },
     { 2, 50.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP35S2[] = {
+static const PresetValue kP39S2[] = {
     { 0, 10.0f, "Amount" },
 };
-static const PresetValue kP35S3[] = {
+static const PresetValue kP39S3[] = {
     { 11, 0.0f, "Output Gain" },
 };
-static const PresetSlot kP35Slots[] = {
-    { "dynamics", kP35S0, 7, 0, 0, 100.0f, true },
-    { "saturation", kP35S1, 3, 0, 0, 100.0f, true },
-    { "tilt", kP35S2, 1, 0, 0, 100.0f, true },
-    { "channel_utility", kP35S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP39Slots[] = {
+    { "dynamics", kP39S0, 7, 0, 0, 100.0f, true },
+    { "saturation", kP39S1, 3, 0, 0, 100.0f, true },
+    { "tilt", kP39S2, 1, 0, 0, 100.0f, true },
+    { "channel_utility", kP39S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP35Routes[] = {
+static const PresetRoute kP39Routes[] = {
     { "macro1", 0, 1, -0.2f, "Threshold" },
     { "macro1", 1, 0, 0.3f, "Drive" },
 };
 
-static const PresetValue kP36S0[] = {
+static const PresetValue kP40S0[] = {
     { 0, 25.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP36S1[] = {
+static const PresetValue kP40S1[] = {
     { 0, 0.0f, "Mode" },
     { 1, -18.0f, "Threshold" },
     { 2, 2.0f, "Ratio" },
@@ -946,7 +1046,7 @@ static const PresetValue kP36S1[] = {
     { 5, 200.0f, "Release" },
     { 6, 2.0f, "Makeup" },
 };
-static const PresetValue kP36S2[] = {
+static const PresetValue kP40S2[] = {
     { 3, -16.0f, "Low Threshold" },
     { 4, 1.5f, "Low Ratio" },
     { 7, -16.0f, "LowMid Threshold" },
@@ -959,7 +1059,7 @@ static const PresetValue kP36S2[] = {
     { 20, 150.0f, "Release" },
     { 21, 50.0f, "Knee" },
 };
-static const PresetValue kP36S3[] = {
+static const PresetValue kP40S3[] = {
     { 0, 60.0f, "Low Freq" },
     { 1, 1.5f, "Low Gain" },
     { 3, 0.0f, "Low Type" },
@@ -967,98 +1067,98 @@ static const PresetValue kP36S3[] = {
     { 16, 1.5f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetValue kP36S4[] = {
+static const PresetValue kP40S4[] = {
     { 0, 120.0f, "Width" },
 };
-static const PresetValue kP36S5[] = {
+static const PresetValue kP40S5[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetValue kP36S6[] = {
+static const PresetValue kP40S6[] = {
     { 0, 15.0f, "Depth" },
 };
-static const PresetValue kP36S7[] = {
+static const PresetValue kP40S7[] = {
     { 0, 0.0f, "Mode" },
     { 1, -2.0f, "Threshold" },
     { 2, -1.0f, "Ceiling" },
 };
-static const PresetSlot kP36Slots[] = {
-    { "filter", kP36S0, 3, 0, 0, 100.0f, true },
-    { "dynamics", kP36S1, 7, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP36S2, 11, 0, 0, 100.0f, true },
-    { "parametric_eq", kP36S3, 6, 0, 0, 100.0f, true },
-    { "stereo_width", kP36S4, 1, 3, 0, 100.0f, true },
-    { "mono_maker", kP36S5, 1, 1, 0, 100.0f, true },
-    { "ott", kP36S6, 1, 0, 0, 100.0f, true },
-    { "limiter", kP36S7, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP40Slots[] = {
+    { "filter", kP40S0, 3, 0, 0, 100.0f, true },
+    { "dynamics", kP40S1, 7, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP40S2, 11, 0, 0, 100.0f, true },
+    { "parametric_eq", kP40S3, 6, 0, 0, 100.0f, true },
+    { "stereo_width", kP40S4, 1, 3, 0, 100.0f, true },
+    { "mono_maker", kP40S5, 1, 1, 0, 100.0f, true },
+    { "ott", kP40S6, 1, 0, 0, 100.0f, true },
+    { "limiter", kP40S7, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP36Routes[] = {
+static const PresetRoute kP40Routes[] = {
     { "macro1", 1, 1, -0.15f, "Threshold" },
     { "macro1", 6, 0, 0.4f, "Depth" },
     { "macro2", 4, 0, 0.2f, "Width" },
 };
-static const PresetGlobal kP36Globals[] = {
+static const PresetGlobal kP40Globals[] = {
     { "xover_low", 120.0f, nullptr },
     { "xover_high", 3000.0f, nullptr },
 };
 
-static const PresetValue kP37S0[] = {
+static const PresetValue kP41S0[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetValue kP37S1[] = {
+static const PresetValue kP41S1[] = {
     { 0, 400.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP37S2[] = {
+static const PresetValue kP41S2[] = {
     { 0, 3500.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP37S3[] = {
+static const PresetValue kP41S3[] = {
     { 10, 1000.0f, "Mid High Freq" },
     { 11, 4.0f, "Mid High Gain" },
     { 12, 1.0f, "Mid High Q" },
 };
-static const PresetValue kP37S4[] = {
+static const PresetValue kP41S4[] = {
     { 0, 10.0f, "Drive" },
     { 2, 30.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP37Slots[] = {
-    { "mono_maker", kP37S0, 1, 0, 0, 100.0f, true },
-    { "filter", kP37S1, 3, 0, 0, 100.0f, true },
-    { "filter", kP37S2, 3, 0, 0, 100.0f, true },
-    { "parametric_eq", kP37S3, 3, 0, 0, 100.0f, true },
-    { "saturation", kP37S4, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP41Slots[] = {
+    { "mono_maker", kP41S0, 1, 0, 0, 100.0f, true },
+    { "filter", kP41S1, 3, 0, 0, 100.0f, true },
+    { "filter", kP41S2, 3, 0, 0, 100.0f, true },
+    { "parametric_eq", kP41S3, 3, 0, 0, 100.0f, true },
+    { "saturation", kP41S4, 3, 0, 0, 100.0f, true },
 };
 
-static const PresetValue kP38S0[] = {
+static const PresetValue kP42S0[] = {
     { 0, 80.0f, "Low Freq" },
     { 3, 0.0f, "Low Type" },
     { 15, 10000.0f, "High Freq" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetValue kP38S1[] = {
+static const PresetValue kP42S1[] = {
     { 0, 0.0f, "Amount" },
 };
-static const PresetValue kP38S2[] = {
+static const PresetValue kP42S2[] = {
     { 0, 0.0f, "Attack" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetValue kP38S3[] = {
+static const PresetValue kP42S3[] = {
     { 0, 80.0f, "Source Frequency" },
     { 1, 0.0f, "Sub Level" },
     { 3, 100.0f, "Original Mix" },
 };
-static const PresetValue kP38S4[] = {
+static const PresetValue kP42S4[] = {
     { 0, 0.0f, "Grit Intensity" },
 };
-static const PresetValue kP38S5[] = {
+static const PresetValue kP42S5[] = {
     { 0, 10.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP38S6[] = {
+static const PresetValue kP42S6[] = {
     { 0, 0.0f, "Mode" },
     { 1, -12.0f, "Threshold" },
     { 2, 4.0f, "Ratio" },
@@ -1067,21 +1167,21 @@ static const PresetValue kP38S6[] = {
     { 5, 80.0f, "Release" },
     { 6, 1.0f, "Makeup" },
 };
-static const PresetValue kP38S7[] = {
+static const PresetValue kP42S7[] = {
     { 0, 0.0f, "Mode" },
     { 2, -1.0f, "Ceiling" },
 };
-static const PresetSlot kP38Slots[] = {
-    { "parametric_eq", kP38S0, 4, 0, 0, 100.0f, true },
-    { "exciter", kP38S1, 1, 3, 0, 100.0f, true },
-    { "transient_shaper", kP38S2, 2, 0, 0, 100.0f, true },
-    { "sub_bloom", kP38S3, 3, 1, 0, 100.0f, true },
-    { "grit", kP38S4, 1, 0, 0, 100.0f, true },
-    { "saturation", kP38S5, 3, 0, 0, 100.0f, true },
-    { "dynamics", kP38S6, 7, 0, 0, 100.0f, true },
-    { "limiter", kP38S7, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP42Slots[] = {
+    { "parametric_eq", kP42S0, 4, 0, 0, 100.0f, true },
+    { "exciter", kP42S1, 1, 3, 0, 100.0f, true },
+    { "transient_shaper", kP42S2, 2, 0, 0, 100.0f, true },
+    { "sub_bloom", kP42S3, 3, 1, 0, 100.0f, true },
+    { "grit", kP42S4, 1, 0, 0, 100.0f, true },
+    { "saturation", kP42S5, 3, 0, 0, 100.0f, true },
+    { "dynamics", kP42S6, 7, 0, 0, 100.0f, true },
+    { "limiter", kP42S7, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP38Routes[] = {
+static const PresetRoute kP42Routes[] = {
     { "macro1", 0, 1, 0.15f, "Low Gain" },
     { "macro1", 0, 16, 0.15f, "High Gain" },
     { "macro1", 1, 0, 0.5f, "Amount" },
@@ -1091,16 +1191,16 @@ static const PresetRoute kP38Routes[] = {
     { "macro4", 5, 0, 0.5f, "Drive" },
     { "macro4", 6, 1, -0.25f, "Threshold" },
 };
-static const PresetGlobal kP38Globals[] = {
+static const PresetGlobal kP42Globals[] = {
     { "xover_low", 120.0f, nullptr },
     { "xover_high", 4000.0f, nullptr },
 };
 
-static const PresetValue kP39S0[] = {
+static const PresetValue kP43S0[] = {
     { 0, 2.0f, "Attack" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetValue kP39S1[] = {
+static const PresetValue kP43S1[] = {
     { 3, -12.0f, "Low Threshold" },
     { 4, 2.0f, "Low Ratio" },
     { 7, -12.0f, "LowMid Threshold" },
@@ -1113,7 +1213,7 @@ static const PresetValue kP39S1[] = {
     { 20, 120.0f, "Release" },
     { 21, 50.0f, "Knee" },
 };
-static const PresetValue kP39S2[] = {
+static const PresetValue kP43S2[] = {
     { 0, 0.0f, "Mode" },
     { 1, -35.0f, "Threshold" },
     { 2, 10.0f, "Ratio" },
@@ -1122,18 +1222,18 @@ static const PresetValue kP39S2[] = {
     { 5, 60.0f, "Release" },
     { 6, 12.0f, "Makeup" },
 };
-static const PresetValue kP39S3[] = {
+static const PresetValue kP43S3[] = {
     { 0, 15.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP39Slots[] = {
-    { "transient_shaper", kP39S0, 2, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP39S1, 11, 0, 0, 100.0f, true },
-    { "dynamics", kP39S2, 7, 0, 0, 35.0f, true },
-    { "saturation", kP39S3, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP43Slots[] = {
+    { "transient_shaper", kP43S0, 2, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP43S1, 11, 0, 0, 100.0f, true },
+    { "dynamics", kP43S2, 7, 0, 0, 35.0f, true },
+    { "saturation", kP43S3, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP39Routes[] = {
+static const PresetRoute kP43Routes[] = {
     { "macro1", 0, 0, 0.2f, "Attack" },
     { "macro2", 1, 3, -0.2f, "Low Threshold" },
     { "macro2", 1, 7, -0.2f, "LowMid Threshold" },
@@ -1142,53 +1242,53 @@ static const PresetRoute kP39Routes[] = {
     { "macro3", 2, 6, -0.3f, "Makeup" },
 };
 
-static const PresetValue kP40S0[] = {
+static const PresetValue kP44S0[] = {
     { 0, 3.0f, "Attack Shape" },
     { 2, 3.0f, "Thump" },
     { 3, 2.0f, "Click" },
     { 4, 250.0f, "Decay" },
 };
-static const PresetValue kP40S1[] = {
+static const PresetValue kP44S1[] = {
     { 0, 80.0f, "Source Frequency" },
     { 1, 30.0f, "Sub Level" },
     { 3, 100.0f, "Original Mix" },
 };
-static const PresetValue kP40S2[] = {
+static const PresetValue kP44S2[] = {
     { 0, 0.0f, "Type" },
     { 1, -60.0f, "Level" },
 };
-static const PresetValue kP40S3[] = {
+static const PresetValue kP44S3[] = {
     { 0, 7000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP40S4[] = {
+static const PresetValue kP44S4[] = {
     { 0, 2.0f, "Attack" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetValue kP40S5[] = {
+static const PresetValue kP44S5[] = {
     { 0, 0.0f, "Mode" },
     { 2, -1.0f, "Ceiling" },
 };
-static const PresetSlot kP40Slots[] = {
-    { "kick_shaper", kP40S0, 4, 0, 0, 100.0f, true },
-    { "sub_bloom", kP40S1, 3, 0, 0, 100.0f, true },
-    { "noise_generator", kP40S2, 2, 3, 0, 100.0f, true },
-    { "filter", kP40S3, 3, 3, 0, 100.0f, true },
-    { "transient_shaper", kP40S4, 2, 0, 0, 100.0f, true },
-    { "limiter", kP40S5, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP44Slots[] = {
+    { "kick_shaper", kP44S0, 4, 0, 0, 100.0f, true },
+    { "sub_bloom", kP44S1, 3, 0, 0, 100.0f, true },
+    { "noise_generator", kP44S2, 2, 3, 0, 100.0f, true },
+    { "filter", kP44S3, 3, 3, 0, 100.0f, true },
+    { "transient_shaper", kP44S4, 2, 0, 0, 100.0f, true },
+    { "limiter", kP44S5, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP40Routes[] = {
+static const PresetRoute kP44Routes[] = {
     { "env", 2, 1, 0.6f, "Level" },
 };
-static const PresetGlobal kP40Globals[] = {
+static const PresetGlobal kP44Globals[] = {
     { "xover_high", 5000.0f, nullptr },
     { "env_attack", 1.0f, nullptr },
     { "env_release", 60.0f, nullptr },
     { "env_gain", 12.0f, nullptr },
 };
 
-static const PresetValue kP41S0[] = {
+static const PresetValue kP45S0[] = {
     { 0, 0.0f, "Mode" },
     { 1, -20.0f, "Threshold" },
     { 2, 4.0f, "Ratio" },
@@ -1197,64 +1297,64 @@ static const PresetValue kP41S0[] = {
     { 5, 100.0f, "Release" },
     { 6, 3.0f, "Makeup" },
 };
-static const PresetValue kP41S1[] = {
+static const PresetValue kP45S1[] = {
     { 0, 30.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP41S2[] = {
+static const PresetValue kP45S2[] = {
     { 1, 200.0f, "Carrier Freq" },
     { 3, 10.0f, "Mix" },
 };
-static const PresetValue kP41S3[] = {
+static const PresetValue kP45S3[] = {
     { 0, 3.0f, "Vowel" },
     { 2, 8.0f, "Q" },
 };
-static const PresetValue kP41S4[] = {
+static const PresetValue kP45S4[] = {
     { 0, 250.0f, "B1 Freq" },
     { 1, -4.0f, "B1 Gain" },
     { 2, 1.0f, "B1 Q" },
     { 3, -24.0f, "B1 Threshold" },
 };
-static const PresetValue kP41S5[] = {
+static const PresetValue kP45S5[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetSlot kP41Slots[] = {
-    { "dynamics", kP41S0, 7, 0, 0, 100.0f, true },
-    { "saturation", kP41S1, 3, 2, 0, 100.0f, true },
-    { "ring_mod", kP41S2, 2, 2, 0, 100.0f, true },
-    { "formant_filter", kP41S3, 2, 2, 0, 30.0f, true },
-    { "dynamic_eq", kP41S4, 4, 0, 0, 100.0f, true },
-    { "mono_maker", kP41S5, 1, 1, 0, 100.0f, true },
+static const PresetSlot kP45Slots[] = {
+    { "dynamics", kP45S0, 7, 0, 0, 100.0f, true },
+    { "saturation", kP45S1, 3, 2, 0, 100.0f, true },
+    { "ring_mod", kP45S2, 2, 2, 0, 100.0f, true },
+    { "formant_filter", kP45S3, 2, 2, 0, 30.0f, true },
+    { "dynamic_eq", kP45S4, 4, 0, 0, 100.0f, true },
+    { "mono_maker", kP45S5, 1, 1, 0, 100.0f, true },
 };
-static const PresetRoute kP41Routes[] = {
+static const PresetRoute kP45Routes[] = {
     { "macro1", 1, 0, 0.5f, "Drive" },
     { "macro1", 2, 3, 0.3f, "Mix" },
 };
-static const PresetGlobal kP41Globals[] = {
+static const PresetGlobal kP45Globals[] = {
     { "xover_low", 150.0f, nullptr },
     { "xover_high", 4000.0f, nullptr },
 };
 
-static const PresetValue kP42S0[] = {
+static const PresetValue kP46S0[] = {
     { 0, 0.0f, "Filter" },
 };
-static const PresetValue kP42S1[] = {
+static const PresetValue kP46S1[] = {
     { 0, 0.3f, "Rate" },
     { 1, 4.0f, "Depth" },
     { 2, 50.0f, "Feedback" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP42S2[] = {
+static const PresetValue kP46S2[] = {
     { 0, 0.0f, "Grit Intensity" },
 };
-static const PresetValue kP42S3[] = {
+static const PresetValue kP46S3[] = {
     { 0, -60.0f, "Threshold" },
     { 1, 1.0f, "Attack" },
     { 2, 50.0f, "Release" },
     { 4, -40.0f, "Range" },
 };
-static const PresetValue kP42S4[] = {
+static const PresetValue kP46S4[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 0.0f, "Subdivision" },
     { 1, 40.0f, "Feedback" },
@@ -1263,25 +1363,25 @@ static const PresetValue kP42S4[] = {
     { 6, 200.0f, "Low Cut" },
     { 7, 6000.0f, "High Cut" },
 };
-static const PresetValue kP42S5[] = {
+static const PresetValue kP46S5[] = {
     { 0, 70.0f, "Room Size" },
     { 1, 60.0f, "Decay" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP42S6[] = {
+static const PresetValue kP46S6[] = {
     { 0, 0.0f, "Mode" },
     { 2, -1.0f, "Ceiling" },
 };
-static const PresetSlot kP42Slots[] = {
-    { "dj_filter", kP42S0, 1, 0, 0, 100.0f, true },
-    { "flanger", kP42S1, 4, 0, 0, 100.0f, true },
-    { "grit", kP42S2, 1, 0, 0, 100.0f, true },
-    { "gate", kP42S3, 4, 0, 0, 100.0f, true },
-    { "delay", kP42S4, 7, 0, 0, 100.0f, true },
-    { "reverb", kP42S5, 3, 0, 0, 100.0f, true },
-    { "limiter", kP42S6, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP46Slots[] = {
+    { "dj_filter", kP46S0, 1, 0, 0, 100.0f, true },
+    { "flanger", kP46S1, 4, 0, 0, 100.0f, true },
+    { "grit", kP46S2, 1, 0, 0, 100.0f, true },
+    { "gate", kP46S3, 4, 0, 0, 100.0f, true },
+    { "delay", kP46S4, 7, 0, 0, 100.0f, true },
+    { "reverb", kP46S5, 3, 0, 0, 100.0f, true },
+    { "limiter", kP46S6, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP42Routes[] = {
+static const PresetRoute kP46Routes[] = {
     { "macro1", 0, 0, 0.4f, "Filter" },
     { "macro1", 1, 3, 0.4f, "Mix" },
     { "macro1", 4, 2, 0.35f, "Mix" },
@@ -1291,97 +1391,97 @@ static const PresetRoute kP42Routes[] = {
     { "macro3", 0, 0, -0.4f, "Filter" },
     { "lfo1", 3, 0, 0.25f, "Threshold" },
 };
-static const PresetGlobal kP42Globals[] = {
+static const PresetGlobal kP46Globals[] = {
     { "lfo1_sync", 0.0f, "1/8" },
     { "lfo1_shape", 0.0f, "Square" },
 };
 
-static const PresetValue kP43S0[] = {
+static const PresetValue kP47S0[] = {
     { 17, 2.0f, "Step Length" },
     { 21, 50.0f, "Gate Depth" },
 };
-static const PresetValue kP43S1[] = {
+static const PresetValue kP47S1[] = {
     { 0, 600.0f, "Cutoff" },
     { 1, 0.5f, "Resonance" },
     { 2, 9.0f, "Gain" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP43S2[] = {
+static const PresetValue kP47S2[] = {
     { 1, 50.0f, "Depth" },
     { 2, 50.0f, "Mix" },
     { 3, 1.0f, "Tempo Sync" },
     { 4, 2.0f, "Subdivision" },
 };
-static const PresetValue kP43S3[] = {
+static const PresetValue kP47S3[] = {
     { 1, 12.0f, "Semitones" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP43S4[] = {
+static const PresetValue kP47S4[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 1.0f, "Subdivision" },
     { 1, 30.0f, "Feedback" },
     { 2, 25.0f, "Mix" },
 };
-static const PresetValue kP43S5[] = {
+static const PresetValue kP47S5[] = {
     { 0, 50.0f, "Room Size" },
     { 1, 45.0f, "Decay" },
     { 3, 15.0f, "Mix" },
 };
-static const PresetSlot kP43Slots[] = {
-    { "trance_gate", kP43S0, 2, 0, 0, 100.0f, true },
-    { "filter", kP43S1, 4, 0, 0, 100.0f, true },
-    { "auto_pan", kP43S2, 4, 0, 0, 100.0f, true },
-    { "pitch_shifter", kP43S3, 2, 0, 0, 100.0f, true },
-    { "delay", kP43S4, 4, 0, 0, 100.0f, true },
-    { "reverb", kP43S5, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP47Slots[] = {
+    { "trance_gate", kP47S0, 2, 0, 0, 100.0f, true },
+    { "filter", kP47S1, 4, 0, 0, 100.0f, true },
+    { "auto_pan", kP47S2, 4, 0, 0, 100.0f, true },
+    { "pitch_shifter", kP47S3, 2, 0, 0, 100.0f, true },
+    { "delay", kP47S4, 4, 0, 0, 100.0f, true },
+    { "reverb", kP47S5, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP43Routes[] = {
+static const PresetRoute kP47Routes[] = {
     { "macro1", 0, 21, 0.5f, "Gate Depth" },
     { "lfo1", 1, 0, 0.15f, "Cutoff" },
     { "lfo2", 3, 3, 0.4f, "Mix" },
 };
-static const PresetGlobal kP43Globals[] = {
+static const PresetGlobal kP47Globals[] = {
     { "lfo1_sync", 0.0f, "1/16" },
     { "lfo1_shape", 0.0f, "Random" },
     { "lfo2_sync", 0.0f, "1/4" },
     { "lfo2_shape", 0.0f, "Random" },
 };
 
-static const PresetValue kP44S0[] = {
+static const PresetValue kP48S0[] = {
     { 0, 30.0f, "Amount" },
 };
-static const PresetValue kP44S1[] = {
+static const PresetValue kP48S1[] = {
     { 1, 40.0f, "Depth" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Tempo Sync" },
     { 4, 2.0f, "Subdivision" },
 };
-static const PresetValue kP44S2[] = {
+static const PresetValue kP48S2[] = {
     { 0, 500.0f, "Cutoff" },
     { 1, 0.5f, "Resonance" },
     { 2, 9.0f, "Gain" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP44S3[] = {
+static const PresetValue kP48S3[] = {
     { 0, 120.0f, "Width" },
 };
-static const PresetSlot kP44Slots[] = {
-    { "pumper", kP44S0, 1, 0, 0, 100.0f, true },
-    { "auto_pan", kP44S1, 4, 0, 0, 100.0f, true },
-    { "filter", kP44S2, 4, 0, 0, 100.0f, true },
-    { "stereo_width", kP44S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP48Slots[] = {
+    { "pumper", kP48S0, 1, 0, 0, 100.0f, true },
+    { "auto_pan", kP48S1, 4, 0, 0, 100.0f, true },
+    { "filter", kP48S2, 4, 0, 0, 100.0f, true },
+    { "stereo_width", kP48S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP44Routes[] = {
+static const PresetRoute kP48Routes[] = {
     { "macro1", 0, 0, 0.5f, "Amount" },
     { "macro1", 1, 1, 0.5f, "Depth" },
     { "lfo1", 2, 0, 0.15f, "Cutoff" },
 };
-static const PresetGlobal kP44Globals[] = {
+static const PresetGlobal kP48Globals[] = {
     { "lfo1_sync", 0.0f, "1/2" },
     { "lfo1_shape", 0.0f, "Square" },
 };
 
-static const PresetValue kP45S0[] = {
+static const PresetValue kP49S0[] = {
     { 0, 0.0f, "Target" },
     { 3, 6.0f, "Sensitivity" },
     { 4, 150.0f, "Low Freq" },
@@ -1390,12 +1490,12 @@ static const PresetValue kP45S0[] = {
     { 7, 0.0f, "Direction" },
     { 8, 100.0f, "Mix" },
 };
-static const PresetValue kP45S1[] = {
+static const PresetValue kP49S1[] = {
     { 0, 0.5f, "Rate" },
     { 1, 6.0f, "Stages" },
     { 2, 0.0f, "Mix" },
 };
-static const PresetValue kP45S2[] = {
+static const PresetValue kP49S2[] = {
     { 0, 0.0f, "Model" },
     { 1, 6.0f, "Gain" },
     { 2, 5.0f, "Bass" },
@@ -1403,102 +1503,102 @@ static const PresetValue kP45S2[] = {
     { 4, 6.0f, "Treble" },
     { 10, -4.0f, "Output" },
 };
-static const PresetValue kP45S3[] = {
+static const PresetValue kP49S3[] = {
     { 0, 1.0f, "Cabinet" },
     { 1, 30.0f, "Mic Position" },
     { 2, 80.0f, "Low Cut" },
 };
-static const PresetValue kP45S4[] = {
+static const PresetValue kP49S4[] = {
     { 5, 15.0f, "Mix" },
 };
-static const PresetSlot kP45Slots[] = {
-    { "envelope_follower", kP45S0, 7, 0, 0, 100.0f, true },
-    { "phaser", kP45S1, 3, 0, 0, 100.0f, true },
-    { "amp_simulator", kP45S2, 6, 0, 0, 100.0f, true },
-    { "cabinet_simulator", kP45S3, 3, 0, 0, 100.0f, true },
-    { "spring_reverb", kP45S4, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP49Slots[] = {
+    { "envelope_follower", kP49S0, 7, 0, 0, 100.0f, true },
+    { "phaser", kP49S1, 3, 0, 0, 100.0f, true },
+    { "amp_simulator", kP49S2, 6, 0, 0, 100.0f, true },
+    { "cabinet_simulator", kP49S3, 3, 0, 0, 100.0f, true },
+    { "spring_reverb", kP49S4, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP45Routes[] = {
+static const PresetRoute kP49Routes[] = {
     { "macro1", 0, 8, -0.8f, "Mix" },
     { "macro1", 1, 2, 0.6f, "Mix" },
 };
 
-static const PresetValue kP46S0[] = {
+static const PresetValue kP50S0[] = {
     { 0, 25.0f, "Drive" },
     { 2, 70.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP46S1[] = {
+static const PresetValue kP50S1[] = {
     { 0, 0.0f, "Speed" },
     { 1, 100.0f, "Acceleration" },
     { 3, 20.0f, "Drive" },
 };
-static const PresetValue kP46S2[] = {
+static const PresetValue kP50S2[] = {
     { 0, 30.0f, "Room Size" },
     { 1, 30.0f, "Decay" },
     { 3, 15.0f, "Mix" },
 };
-static const PresetSlot kP46Slots[] = {
-    { "saturation", kP46S0, 3, 0, 0, 100.0f, true },
-    { "rotary_speaker", kP46S1, 3, 0, 0, 100.0f, true },
-    { "reverb", kP46S2, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP50Slots[] = {
+    { "saturation", kP50S0, 3, 0, 0, 100.0f, true },
+    { "rotary_speaker", kP50S1, 3, 0, 0, 100.0f, true },
+    { "reverb", kP50S2, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP46Routes[] = {
+static const PresetRoute kP50Routes[] = {
     { "macro1", 1, 0, 0.5f, "Speed" },
 };
 
-static const PresetValue kP47S0[] = {
+static const PresetValue kP51S0[] = {
     { 0, 250.0f, "Delay Time" },
     { 3, 12.0f, "Pitch" },
     { 6, 30.0f, "Feedback" },
     { 8, 0.0f, "Mix" },
 };
-static const PresetValue kP47S1[] = {
+static const PresetValue kP51S1[] = {
     { 0, 0.8f, "Rate" },
     { 1, 3.0f, "Depth" },
     { 2, 0.0f, "Mix" },
 };
-static const PresetValue kP47S2[] = {
+static const PresetValue kP51S2[] = {
     { 0, 20.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP47S3[] = {
+static const PresetValue kP51S3[] = {
     { 0, 85.0f, "Room Size" },
     { 1, 80.0f, "Decay" },
     { 2, 40.0f, "Damping" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetSlot kP47Slots[] = {
-    { "granular_delay", kP47S0, 4, 0, 0, 100.0f, true },
-    { "chorus", kP47S1, 3, 0, 0, 100.0f, true },
-    { "filter", kP47S2, 3, 0, 0, 100.0f, true },
-    { "reverb", kP47S3, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP51Slots[] = {
+    { "granular_delay", kP51S0, 4, 0, 0, 100.0f, true },
+    { "chorus", kP51S1, 3, 0, 0, 100.0f, true },
+    { "filter", kP51S2, 3, 0, 0, 100.0f, true },
+    { "reverb", kP51S3, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP47Routes[] = {
+static const PresetRoute kP51Routes[] = {
     { "macro1", 0, 8, 0.35f, "Mix" },
     { "macro1", 1, 2, 0.4f, "Mix" },
     { "macro1", 2, 0, 0.33f, "Cutoff" },
     { "macro1", 3, 3, 0.4f, "Mix" },
 };
 
-static const PresetValue kP48S0[] = {
+static const PresetValue kP52S0[] = {
     { 0, 80.0f, "Room Size" },
     { 1, 70.0f, "Decay" },
     { 2, 30.0f, "Damping" },
     { 3, 100.0f, "Mix" },
 };
-static const PresetValue kP48S1[] = {
+static const PresetValue kP52S1[] = {
     { 0, 40.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP48S2[] = {
+static const PresetValue kP52S2[] = {
     { 0, 6000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP48S3[] = {
+static const PresetValue kP52S3[] = {
     { 0, 0.0f, "Mode" },
     { 1, -24.0f, "Threshold" },
     { 2, 4.0f, "Ratio" },
@@ -1507,44 +1607,44 @@ static const PresetValue kP48S3[] = {
     { 5, 200.0f, "Release" },
     { 6, 4.0f, "Makeup" },
 };
-static const PresetSlot kP48Slots[] = {
-    { "reverb", kP48S0, 4, 0, 0, 100.0f, true },
-    { "saturation", kP48S1, 3, 0, 0, 100.0f, true },
-    { "filter", kP48S2, 3, 0, 0, 100.0f, true },
-    { "dynamics", kP48S3, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP52Slots[] = {
+    { "reverb", kP52S0, 4, 0, 0, 100.0f, true },
+    { "saturation", kP52S1, 3, 0, 0, 100.0f, true },
+    { "filter", kP52S2, 3, 0, 0, 100.0f, true },
+    { "dynamics", kP52S3, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP48Routes[] = {
+static const PresetRoute kP52Routes[] = {
     { "env", 1, 0, 0.4f, "Drive" },
 };
-static const PresetGlobal kP48Globals[] = {
+static const PresetGlobal kP52Globals[] = {
     { "mix", 35.0f, nullptr },
     { "env_attack", 5.0f, nullptr },
     { "env_release", 200.0f, nullptr },
     { "env_gain", 12.0f, nullptr },
 };
 
-static const PresetValue kP49S0[] = {
+static const PresetValue kP53S0[] = {
     { 0, 0.0f, "Grit Intensity" },
 };
-static const PresetValue kP49S1[] = {
+static const PresetValue kP53S1[] = {
     { 0, 2.0f, "Rate" },
     { 2, 1.0f, "Stutter" },
     { 7, 20.0f, "Reverse Chance" },
     { 8, 1.0f, "Reverse" },
     { 13, 0.0f, "Mix" },
 };
-static const PresetValue kP49S2[] = {
+static const PresetValue kP53S2[] = {
     { 0, 2.0f, "Drive" },
     { 3, 0.0f, "Wow" },
     { 4, 0.0f, "Flutter" },
     { 5, 5.0f, "Hiss" },
 };
-static const PresetValue kP49S3[] = {
+static const PresetValue kP53S3[] = {
     { 2, 40.0f, "Crackle" },
     { 3, 20.0f, "Noise Level" },
     { 7, 0.0f, "Mix" },
 };
-static const PresetValue kP49S4[] = {
+static const PresetValue kP53S4[] = {
     { 0, 0.0f, "Mode" },
     { 1, -18.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
@@ -1553,14 +1653,14 @@ static const PresetValue kP49S4[] = {
     { 5, 120.0f, "Release" },
     { 6, 2.0f, "Makeup" },
 };
-static const PresetSlot kP49Slots[] = {
-    { "grit", kP49S0, 1, 0, 0, 100.0f, true },
-    { "glitch_fx", kP49S1, 5, 0, 0, 100.0f, true },
-    { "tape", kP49S2, 4, 0, 0, 100.0f, true },
-    { "vinyl_age", kP49S3, 3, 0, 0, 100.0f, true },
-    { "dynamics", kP49S4, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP53Slots[] = {
+    { "grit", kP53S0, 1, 0, 0, 100.0f, true },
+    { "glitch_fx", kP53S1, 5, 0, 0, 100.0f, true },
+    { "tape", kP53S2, 4, 0, 0, 100.0f, true },
+    { "vinyl_age", kP53S3, 3, 0, 0, 100.0f, true },
+    { "dynamics", kP53S4, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP49Routes[] = {
+static const PresetRoute kP53Routes[] = {
     { "macro1", 0, 0, 0.6f, "Grit Intensity" },
     { "macro1", 1, 13, 0.5f, "Mix" },
     { "macro2", 2, 3, 0.5f, "Wow" },
@@ -1568,19 +1668,19 @@ static const PresetRoute kP49Routes[] = {
     { "macro2", 3, 7, 0.7f, "Mix" },
 };
 
-static const PresetValue kP50S0[] = {
+static const PresetValue kP54S0[] = {
     { 0, 500.0f, "Frequency" },
     { 1, 0.2f, "Feedback" },
 };
-static const PresetValue kP50S1[] = {
+static const PresetValue kP54S1[] = {
     { 0, 35.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP50S2[] = {
+static const PresetValue kP54S2[] = {
     { 0, 40.0f, "Amount" },
 };
-static const PresetValue kP50S3[] = {
+static const PresetValue kP54S3[] = {
     { 0, 80.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -1588,7 +1688,7 @@ static const PresetValue kP50S3[] = {
     { 18, 3.0f, "High Type" },
     { 17, 0.7f, "High Q" },
 };
-static const PresetValue kP50S4[] = {
+static const PresetValue kP54S4[] = {
     { 0, 0.0f, "Mode" },
     { 1, -18.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
@@ -1597,18 +1697,18 @@ static const PresetValue kP50S4[] = {
     { 5, 120.0f, "Release" },
     { 6, 2.0f, "Makeup" },
 };
-static const PresetSlot kP50Slots[] = {
-    { "comb_filter", kP50S0, 2, 0, 0, 100.0f, true },
-    { "saturation", kP50S1, 3, 0, 1, 100.0f, true },
-    { "crunch", kP50S2, 1, 0, 2, 100.0f, true },
-    { "parametric_eq", kP50S3, 6, 0, 0, 100.0f, true },
-    { "dynamics", kP50S4, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP54Slots[] = {
+    { "comb_filter", kP54S0, 2, 0, 0, 100.0f, true },
+    { "saturation", kP54S1, 3, 0, 1, 100.0f, true },
+    { "crunch", kP54S2, 1, 0, 2, 100.0f, true },
+    { "parametric_eq", kP54S3, 6, 0, 0, 100.0f, true },
+    { "dynamics", kP54S4, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP50Routes[] = {
+static const PresetRoute kP54Routes[] = {
     { "lfo1", 0, 0, 0.1f, "Frequency" },
     { "env", 2, 0, 0.3f, "Amount" },
 };
-static const PresetGlobal kP50Globals[] = {
+static const PresetGlobal kP54Globals[] = {
     { "lfo1_rate", 0.1f, nullptr },
     { "lfo1_shape", 0.0f, "Triangle" },
     { "env_attack", 5.0f, nullptr },
@@ -1616,43 +1716,43 @@ static const PresetGlobal kP50Globals[] = {
     { "env_gain", 12.0f, nullptr },
 };
 
-static const PresetValue kP51S0[] = {
+static const PresetValue kP55S0[] = {
     { 10, 1000.0f, "Mid High Freq" },
     { 11, 4.0f, "Mid High Gain" },
     { 12, 0.8f, "Mid High Q" },
 };
-static const PresetValue kP51S1[] = {
+static const PresetValue kP55S1[] = {
     { 0, 25.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP51S2[] = {
+static const PresetValue kP55S2[] = {
     { 0, 20.0f, "Amount" },
 };
-static const PresetValue kP51S3[] = {
+static const PresetValue kP55S3[] = {
     { 0, -10.0f, "Amount" },
 };
-static const PresetValue kP51S4[] = {
+static const PresetValue kP55S4[] = {
     { 1, 2.0f, "Mode" },
     { 3, 5.0f, "Haas Delay" },
     { 4, -4.0f, "Output" },
 };
-static const PresetSlot kP51Slots[] = {
-    { "parametric_eq", kP51S0, 3, 0, 0, 100.0f, true },
-    { "saturation", kP51S1, 3, 0, 0, 100.0f, true },
-    { "crunch", kP51S2, 1, 3, 0, 100.0f, true },
-    { "tilt", kP51S3, 1, 0, 0, 100.0f, true },
-    { "panner", kP51S4, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP55Slots[] = {
+    { "parametric_eq", kP55S0, 3, 0, 0, 100.0f, true },
+    { "saturation", kP55S1, 3, 0, 0, 100.0f, true },
+    { "crunch", kP55S2, 1, 3, 0, 100.0f, true },
+    { "tilt", kP55S3, 1, 0, 0, 100.0f, true },
+    { "panner", kP55S4, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP51Routes[] = {
+static const PresetRoute kP55Routes[] = {
     { "macro1", 0, 10, 1.0f, "Mid High Freq" },
     { "macro2", 1, 0, 0.5f, "Drive" },
 };
-static const PresetGlobal kP51Globals[] = {
+static const PresetGlobal kP55Globals[] = {
     { "xover_high", 3000.0f, nullptr },
 };
 
-static const PresetValue kP52S0[] = {
+static const PresetValue kP56S0[] = {
     { 0, 0.0f, "Mode" },
     { 1, -24.0f, "Threshold" },
     { 2, 4.0f, "Ratio" },
@@ -1661,188 +1761,188 @@ static const PresetValue kP52S0[] = {
     { 5, 80.0f, "Release" },
     { 6, 3.0f, "Makeup" },
 };
-static const PresetValue kP52S1[] = {
+static const PresetValue kP56S1[] = {
     { 0, 30.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP52S2[] = {
+static const PresetValue kP56S2[] = {
     { 0, 0.0f, "Amount" },
 };
-static const PresetValue kP52S3[] = {
+static const PresetValue kP56S3[] = {
     { 0, 0.0f, "Amount" },
 };
-static const PresetSlot kP52Slots[] = {
-    { "dynamics", kP52S0, 7, 0, 0, 100.0f, true },
-    { "saturation", kP52S1, 3, 0, 0, 100.0f, true },
-    { "phatter", kP52S2, 1, 0, 0, 100.0f, true },
-    { "tilt", kP52S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP56Slots[] = {
+    { "dynamics", kP56S0, 7, 0, 0, 100.0f, true },
+    { "saturation", kP56S1, 3, 0, 0, 100.0f, true },
+    { "phatter", kP56S2, 1, 0, 0, 100.0f, true },
+    { "tilt", kP56S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP52Routes[] = {
+static const PresetRoute kP56Routes[] = {
     { "macro1", 2, 0, 0.4f, "Amount" },
     { "macro1", 3, 0, -0.1f, "Amount" },
     { "macro2", 1, 0, 0.5f, "Drive" },
 };
 
-static const PresetValue kP53S0[] = {
+static const PresetValue kP57S0[] = {
     { 0, 5.0f, "Shift" },
     { 3, 50.0f, "Mix" },
 };
-static const PresetValue kP53S1[] = {
+static const PresetValue kP57S1[] = {
     { 1, 300.0f, "Carrier Freq" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP53S2[] = {
+static const PresetValue kP57S2[] = {
     { 0, 700.0f, "Cutoff" },
     { 1, 0.3f, "Resonance" },
     { 2, 3.0f, "Gain" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP53S3[] = {
+static const PresetValue kP57S3[] = {
     { 0, 130.0f, "Width" },
 };
-static const PresetSlot kP53Slots[] = {
-    { "frequency_shifter", kP53S0, 2, 0, 2, 100.0f, true },
-    { "ring_mod", kP53S1, 2, 0, 0, 100.0f, true },
-    { "filter", kP53S2, 4, 0, 0, 100.0f, true },
-    { "stereo_width", kP53S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP57Slots[] = {
+    { "frequency_shifter", kP57S0, 2, 0, 2, 100.0f, true },
+    { "ring_mod", kP57S1, 2, 0, 0, 100.0f, true },
+    { "filter", kP57S2, 4, 0, 0, 100.0f, true },
+    { "stereo_width", kP57S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP53Routes[] = {
+static const PresetRoute kP57Routes[] = {
     { "lfo1", 0, 0, 0.002f, "Shift" },
     { "macro1", 1, 3, 0.6f, "Mix" },
 };
-static const PresetGlobal kP53Globals[] = {
+static const PresetGlobal kP57Globals[] = {
     { "lfo1_rate", 0.1f, nullptr },
     { "lfo1_shape", 0.0f, "Sine" },
 };
 
-static const PresetValue kP54S0[] = {
+static const PresetValue kP58S0[] = {
     { 0, 0.3f, "Rate" },
     { 1, 4.0f, "Stages" },
     { 2, 15.0f, "Mix" },
 };
-static const PresetValue kP54S1[] = {
+static const PresetValue kP58S1[] = {
     { 0, 0.2f, "Rate" },
     { 1, 3.0f, "Depth" },
     { 2, 30.0f, "Feedback" },
     { 3, 15.0f, "Mix" },
 };
-static const PresetValue kP54S2[] = {
+static const PresetValue kP58S2[] = {
     { 0, 0.6f, "Rate" },
     { 1, 3.0f, "Depth" },
     { 2, 15.0f, "Mix" },
 };
-static const PresetValue kP54S3[] = {
+static const PresetValue kP58S3[] = {
     { 0, 0.2f, "Rate" },
     { 1, 30.0f, "Depth" },
     { 2, 20.0f, "Mix" },
 };
-static const PresetSlot kP54Slots[] = {
-    { "phaser", kP54S0, 3, 0, 0, 100.0f, true },
-    { "flanger", kP54S1, 4, 0, 2, 100.0f, true },
-    { "chorus", kP54S2, 3, 0, 0, 100.0f, true },
-    { "auto_pan", kP54S3, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP58Slots[] = {
+    { "phaser", kP58S0, 3, 0, 0, 100.0f, true },
+    { "flanger", kP58S1, 4, 0, 2, 100.0f, true },
+    { "chorus", kP58S2, 3, 0, 0, 100.0f, true },
+    { "auto_pan", kP58S3, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP54Routes[] = {
+static const PresetRoute kP58Routes[] = {
     { "macro1", 0, 2, 0.45f, "Mix" },
     { "macro1", 1, 3, 0.45f, "Mix" },
     { "macro1", 2, 2, 0.45f, "Mix" },
     { "lfo1", 0, 0, 0.1f, "Rate" },
     { "lfo2", 1, 1, 0.2f, "Depth" },
 };
-static const PresetGlobal kP54Globals[] = {
+static const PresetGlobal kP58Globals[] = {
     { "lfo1_rate", 0.05f, nullptr },
     { "lfo1_shape", 0.0f, "Triangle" },
     { "lfo2_rate", 0.2f, nullptr },
     { "lfo2_shape", 0.0f, "Random" },
 };
 
-static const PresetValue kP55S0[] = {
+static const PresetValue kP59S0[] = {
     { 0, 4.0f, "Rate" },
     { 2, 1.0f, "Stutter" },
     { 7, 30.0f, "Reverse Chance" },
     { 8, 1.0f, "Reverse" },
     { 13, 0.0f, "Mix" },
 };
-static const PresetValue kP55S1[] = {
+static const PresetValue kP59S1[] = {
     { 0, 1.0f, "Buffer Length" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP55S2[] = {
+static const PresetValue kP59S2[] = {
     { 0, 0.0f, "Trigger" },
     { 1, 500.0f, "Stop Time" },
 };
-static const PresetValue kP55S3[] = {
+static const PresetValue kP59S3[] = {
     { 0, 5.0f, "Shape" },
     { 1, 3.0f, "Rate" },
     { 2, 0.0f, "Depth" },
 };
-static const PresetValue kP55S4[] = {
+static const PresetValue kP59S4[] = {
     { 0, 20000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP55Slots[] = {
-    { "glitch_fx", kP55S0, 5, 2, 0, 100.0f, true },
-    { "reverser", kP55S1, 2, 2, 0, 100.0f, true },
-    { "tape_stop", kP55S2, 2, 2, 0, 100.0f, true },
-    { "volume_shaper", kP55S3, 3, 0, 0, 100.0f, true },
-    { "filter", kP55S4, 3, 2, 0, 100.0f, true },
+static const PresetSlot kP59Slots[] = {
+    { "glitch_fx", kP59S0, 5, 2, 0, 100.0f, true },
+    { "reverser", kP59S1, 2, 2, 0, 100.0f, true },
+    { "tape_stop", kP59S2, 2, 2, 0, 100.0f, true },
+    { "volume_shaper", kP59S3, 3, 0, 0, 100.0f, true },
+    { "filter", kP59S4, 3, 2, 0, 100.0f, true },
 };
-static const PresetRoute kP55Routes[] = {
+static const PresetRoute kP59Routes[] = {
     { "macro1", 0, 13, 0.8f, "Mix" },
     { "macro1", 1, 3, 0.5f, "Mix" },
     { "macro1", 3, 2, 0.6f, "Depth" },
     { "macro1", 4, 0, -0.3f, "Cutoff" },
     { "macro2", 2, 0, 1.0f, "Trigger" },
 };
-static const PresetGlobal kP55Globals[] = {
+static const PresetGlobal kP59Globals[] = {
     { "xover_low", 150.0f, nullptr },
     { "xover_high", 16000.0f, nullptr },
 };
 
-static const PresetValue kP56S0[] = {
+static const PresetValue kP60S0[] = {
     { 2, 1.0f, "Stutter" },
     { 1, 16.0f, "Stutter Length" },
     { 13, 0.0f, "Mix" },
 };
-static const PresetValue kP56S1[] = {
+static const PresetValue kP60S1[] = {
     { 0, 0.0f, "Trigger" },
     { 1, 500.0f, "Stop Time" },
 };
-static const PresetValue kP56S2[] = {
+static const PresetValue kP60S2[] = {
     { 4, 0.0f, "Mix" },
 };
-static const PresetValue kP56S3[] = {
+static const PresetValue kP60S3[] = {
     { 0, 6.0f, "Bits" },
     { 1, 8000.0f, "Sample Rate" },
     { 5, 0.0f, "Mix" },
 };
-static const PresetValue kP56S4[] = {
+static const PresetValue kP60S4[] = {
     { 0, 0.0f, "Filter" },
 };
-static const PresetValue kP56S5[] = {
+static const PresetValue kP60S5[] = {
     { 0, 1.0f, "Buffer Length" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP56S6[] = {
+static const PresetValue kP60S6[] = {
     { 21, 0.0f, "Gate Depth" },
 };
-static const PresetValue kP56S7[] = {
+static const PresetValue kP60S7[] = {
     { 0, 0.0f, "Freeze" },
     { 4, 100.0f, "Mix" },
 };
-static const PresetSlot kP56Slots[] = {
-    { "glitch_fx", kP56S0, 3, 0, 0, 100.0f, true },
-    { "tape_stop", kP56S1, 2, 0, 0, 100.0f, true },
-    { "half_speed", kP56S2, 1, 0, 0, 100.0f, true },
-    { "bitcrusher", kP56S3, 3, 0, 0, 100.0f, true },
-    { "dj_filter", kP56S4, 1, 0, 0, 100.0f, true },
-    { "reverser", kP56S5, 2, 0, 0, 100.0f, true },
-    { "trance_gate", kP56S6, 1, 0, 0, 100.0f, true },
-    { "spectral_freeze", kP56S7, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP60Slots[] = {
+    { "glitch_fx", kP60S0, 3, 0, 0, 100.0f, true },
+    { "tape_stop", kP60S1, 2, 0, 0, 100.0f, true },
+    { "half_speed", kP60S2, 1, 0, 0, 100.0f, true },
+    { "bitcrusher", kP60S3, 3, 0, 0, 100.0f, true },
+    { "dj_filter", kP60S4, 1, 0, 0, 100.0f, true },
+    { "reverser", kP60S5, 2, 0, 0, 100.0f, true },
+    { "trance_gate", kP60S6, 1, 0, 0, 100.0f, true },
+    { "spectral_freeze", kP60S7, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP56Routes[] = {
+static const PresetRoute kP60Routes[] = {
     { "macro1", 0, 13, 1.0f, "Mix" },
     { "macro2", 1, 0, 1.0f, "Trigger" },
     { "macro3", 2, 4, 1.0f, "Mix" },
@@ -1853,7 +1953,7 @@ static const PresetRoute kP56Routes[] = {
     { "macro8", 7, 0, 1.0f, "Freeze" },
 };
 
-static const PresetValue kP57S0[] = {
+static const PresetValue kP61S0[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 0.0f, "Subdivision" },
     { 1, 45.0f, "Feedback" },
@@ -1863,107 +1963,107 @@ static const PresetValue kP57S0[] = {
     { 7, 8000.0f, "High Cut" },
     { 8, 30.0f, "Drive" },
 };
-static const PresetValue kP57S1[] = {
+static const PresetValue kP61S1[] = {
     { 0, 35.0f, "Drive" },
     { 2, 50.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP57S2[] = {
+static const PresetValue kP61S2[] = {
     { 0, 4000.0f, "Cutoff" },
     { 1, 1.2f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP57S3[] = {
+static const PresetValue kP61S3[] = {
     { 0, 130.0f, "Width" },
 };
-static const PresetSlot kP57Slots[] = {
-    { "delay", kP57S0, 8, 0, 0, 100.0f, true },
-    { "saturation", kP57S1, 3, 0, 0, 100.0f, true },
-    { "ladder_filter", kP57S2, 3, 0, 0, 100.0f, true },
-    { "stereo_width", kP57S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP61Slots[] = {
+    { "delay", kP61S0, 8, 0, 0, 100.0f, true },
+    { "saturation", kP61S1, 3, 0, 0, 100.0f, true },
+    { "ladder_filter", kP61S2, 3, 0, 0, 100.0f, true },
+    { "stereo_width", kP61S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP57Routes[] = {
+static const PresetRoute kP61Routes[] = {
     { "lfo1", 2, 0, 0.15f, "Cutoff" },
 };
-static const PresetGlobal kP57Globals[] = {
+static const PresetGlobal kP61Globals[] = {
     { "lfo1_sync", 0.0f, "2/1" },
     { "lfo1_shape", 0.0f, "Sine" },
 };
 
-static const PresetValue kP58S0[] = {
+static const PresetValue kP62S0[] = {
     { 0, 4.0f, "Depth" },
     { 5, 1000.0f, "Low Freq" },
     { 6, 12000.0f, "High Freq" },
 };
-static const PresetValue kP58S1[] = {
+static const PresetValue kP62S1[] = {
     { 8, 3500.0f, "B3 Freq" },
     { 9, -4.0f, "B3 Gain" },
     { 10, 1.0f, "B3 Q" },
     { 11, -24.0f, "B3 Threshold" },
 };
-static const PresetValue kP58S2[] = {
+static const PresetValue kP62S2[] = {
     { 0, 8000.0f, "Target" },
     { 1, -4.0f, "Reduction" },
 };
-static const PresetValue kP58S3[] = {
+static const PresetValue kP62S3[] = {
     { 0, -5.0f, "Amount" },
 };
-static const PresetSlot kP58Slots[] = {
-    { "resonance_suppressor", kP58S0, 3, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP58S1, 4, 0, 0, 100.0f, true },
-    { "deesser", kP58S2, 2, 0, 0, 100.0f, true },
-    { "tilt", kP58S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP62Slots[] = {
+    { "resonance_suppressor", kP62S0, 3, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP62S1, 4, 0, 0, 100.0f, true },
+    { "deesser", kP62S2, 2, 0, 0, 100.0f, true },
+    { "tilt", kP62S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP58Routes[] = {
+static const PresetRoute kP62Routes[] = {
     { "macro1", 0, 0, 0.25f, "Depth" },
     { "macro1", 1, 9, -0.15f, "B3 Gain" },
 };
 
-static const PresetValue kP59S0[] = {
+static const PresetValue kP63S0[] = {
     { 0, 400.0f, "Frequency" },
     { 1, 0.4f, "Feedback" },
     { 2, 1.0f, "Mode" },
     { 3, 4.0f, "Gain" },
 };
-static const PresetValue kP59S1[] = {
+static const PresetValue kP63S1[] = {
     { 0, 400.0f, "Delay Time" },
     { 6, 40.0f, "Feedback" },
     { 4, 50.0f, "Spray" },
     { 8, 30.0f, "Mix" },
 };
-static const PresetValue kP59S2[] = {
+static const PresetValue kP63S2[] = {
     { 0, 95.0f, "Room Size" },
     { 1, 90.0f, "Decay" },
     { 2, 30.0f, "Damping" },
     { 3, 30.0f, "Mix" },
 };
-static const PresetValue kP59S3[] = {
+static const PresetValue kP63S3[] = {
     { 0, 0.0f, "Freeze" },
     { 4, 70.0f, "Mix" },
 };
-static const PresetValue kP59S4[] = {
+static const PresetValue kP63S4[] = {
     { 0, 150.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 2, 3.0f, "Gain" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetSlot kP59Slots[] = {
-    { "comb_filter", kP59S0, 4, 0, 0, 100.0f, true },
-    { "granular_delay", kP59S1, 4, 0, 0, 100.0f, true },
-    { "reverb", kP59S2, 4, 0, 0, 100.0f, true },
-    { "spectral_freeze", kP59S3, 2, 0, 0, 100.0f, true },
-    { "filter", kP59S4, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP63Slots[] = {
+    { "comb_filter", kP63S0, 4, 0, 0, 100.0f, true },
+    { "granular_delay", kP63S1, 4, 0, 0, 100.0f, true },
+    { "reverb", kP63S2, 4, 0, 0, 100.0f, true },
+    { "spectral_freeze", kP63S3, 2, 0, 0, 100.0f, true },
+    { "filter", kP63S4, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP59Routes[] = {
+static const PresetRoute kP63Routes[] = {
     { "lfo1", 0, 0, 0.05f, "Frequency" },
     { "macro1", 3, 0, 1.0f, "Freeze" },
 };
-static const PresetGlobal kP59Globals[] = {
+static const PresetGlobal kP63Globals[] = {
     { "lfo1_rate", 0.05f, nullptr },
     { "lfo1_shape", 0.0f, "Sine" },
 };
 
-static const PresetValue kP60S0[] = {
+static const PresetValue kP64S0[] = {
     { 1, -36.0f, "Threshold" },
     { 2, 12.0f, "Ratio" },
     { 3, 2.0f, "Knee" },
@@ -1972,36 +2072,36 @@ static const PresetValue kP60S0[] = {
     { 6, 14.0f, "Makeup" },
     { 7, 2.0f, "Style" },
 };
-static const PresetValue kP60S1[] = {
+static const PresetValue kP64S1[] = {
     { 0, 40.0f, "Drive" },
     { 2, 100.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP60S2[] = {
+static const PresetValue kP64S2[] = {
     { 0, 30.0f, "Depth" },
     { 7, -3.0f, "Output" },
 };
-static const PresetValue kP60S3[] = {
+static const PresetValue kP64S3[] = {
     { 0, 10000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP60Slots[] = {
-    { "dynamics", kP60S0, 7, 0, 0, 100.0f, true, 1 },
-    { "saturation", kP60S1, 3, 0, 0, 100.0f, true, 1 },
-    { "ott", kP60S2, 2, 0, 0, 100.0f, true, 1 },
-    { "filter", kP60S3, 3, 0, 0, 100.0f, true, 1 },
+static const PresetSlot kP64Slots[] = {
+    { "dynamics", kP64S0, 7, 0, 0, 100.0f, true, 1 },
+    { "saturation", kP64S1, 3, 0, 0, 100.0f, true, 1 },
+    { "ott", kP64S2, 2, 0, 0, 100.0f, true, 1 },
+    { "filter", kP64S3, 3, 0, 0, 100.0f, true, 1 },
 };
-static const PresetRoute kP60Routes[] = {
+static const PresetRoute kP64Routes[] = {
     { "macro1", 0, 1, -0.2f, "Threshold" },
     { "macro2", 1, 0, 0.4f, "Drive" },
     { "macro2", 2, 0, 0.4f, "Depth" },
 };
-static const PresetGlobal kP60Globals[] = {
+static const PresetGlobal kP64Globals[] = {
     { "lane_mix", 35.0f, nullptr },
 };
 
-static const PresetValue kP61S0[] = {
+static const PresetValue kP65S0[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 0.0f, "Subdivision" },
     { 1, 0.0f, "Feedback" },
@@ -2011,41 +2111,41 @@ static const PresetValue kP61S0[] = {
     { 7, 7000.0f, "High Cut" },
     { 9, 20.0f, "Modulation" },
 };
-static const PresetValue kP61S1[] = {
+static const PresetValue kP65S1[] = {
     { 0, 0.3f, "Rate" },
     { 1, 6.0f, "Stages" },
     { 2, 50.0f, "Mix" },
 };
-static const PresetValue kP61S2[] = {
+static const PresetValue kP65S2[] = {
     { 1, 12.0f, "Semitones" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetValue kP61S3[] = {
+static const PresetValue kP65S3[] = {
     { 0, 2500.0f, "Cutoff" },
     { 1, 1.5f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP61S4[] = {
+static const PresetValue kP65S4[] = {
     { 0, 70.0f, "Room Size" },
     { 1, 60.0f, "Decay" },
     { 2, 40.0f, "Damping" },
     { 3, 20.0f, "Mix" },
 };
-static const PresetSlot kP61Slots[] = {
-    { "delay", kP61S0, 8, 0, 0, 100.0f, true },
-    { "phaser", kP61S1, 3, 0, 0, 100.0f, true },
-    { "pitch_shifter", kP61S2, 2, 0, 0, 100.0f, true },
-    { "ladder_filter", kP61S3, 3, 0, 0, 100.0f, true },
-    { "reverb", kP61S4, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP65Slots[] = {
+    { "delay", kP65S0, 8, 0, 0, 100.0f, true },
+    { "phaser", kP65S1, 3, 0, 0, 100.0f, true },
+    { "pitch_shifter", kP65S2, 2, 0, 0, 100.0f, true },
+    { "ladder_filter", kP65S3, 3, 0, 0, 100.0f, true },
+    { "reverb", kP65S4, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP61Routes[] = {
+static const PresetRoute kP65Routes[] = {
     { "lfo1", 3, 0, 0.25f, "Cutoff" },
     { "macro1", 4, 3, 0.3f, "Mix" },
     { "macro1", 1, 3, 0.3f, "Depth" },
     { "macro2", 2, 3, 0.4f, "Mix" },
     { "macro2", 1, 4, 0.3f, "Feedback" },
 };
-static const PresetGlobal kP61Globals[] = {
+static const PresetGlobal kP65Globals[] = {
     { "feedback", 60.0f, nullptr },
     { "fb_from", 1.0f, nullptr },
     { "fb_to", 4.0f, nullptr },
@@ -2053,24 +2153,24 @@ static const PresetGlobal kP61Globals[] = {
     { "lfo1_rate", 0.15f, nullptr },
 };
 
-static const PresetValue kP62S0[] = {
+static const PresetValue kP66S0[] = {
     { 0, 0.0f, "Shape" },
     { 1, 3.0f, "Rate" },
     { 2, 30.0f, "Depth" },
     { 3, 3.0f, "Smooth" },
 };
-static const PresetValue kP62S1[] = {
+static const PresetValue kP66S1[] = {
     { 0, 500.0f, "Cutoff" },
     { 1, 2.0f, "Resonance" },
     { 2, 20.0f, "Drive" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP62S2[] = {
+static const PresetValue kP66S2[] = {
     { 0, 20.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP62S3[] = {
+static const PresetValue kP66S3[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 7.0f, "Subdivision" },
     { 1, 30.0f, "Feedback" },
@@ -2079,20 +2179,20 @@ static const PresetValue kP62S3[] = {
     { 6, 300.0f, "Low Cut" },
     { 7, 6000.0f, "High Cut" },
 };
-static const PresetSlot kP62Slots[] = {
-    { "volume_shaper", kP62S0, 4, 0, 0, 100.0f, true },
-    { "ladder_filter", kP62S1, 4, 0, 0, 100.0f, true },
-    { "saturation", kP62S2, 3, 0, 0, 100.0f, true },
-    { "delay", kP62S3, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP66Slots[] = {
+    { "volume_shaper", kP66S0, 4, 0, 0, 100.0f, true },
+    { "ladder_filter", kP66S1, 4, 0, 0, 100.0f, true },
+    { "saturation", kP66S2, 3, 0, 0, 100.0f, true },
+    { "delay", kP66S3, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP62Routes[] = {
+static const PresetRoute kP66Routes[] = {
     { "seq", 1, 0, 0.5f, "Cutoff" },
     { "seq", 2, 0, 0.3f, "Drive" },
     { "macro1", 0, 2, 0.5f, "Depth" },
     { "macro1", 3, 2, 0.2f, "Mix" },
     { "macro2", 0, 0, 0.55f, "Shape" },
 };
-static const PresetGlobal kP62Globals[] = {
+static const PresetGlobal kP66Globals[] = {
     { "seq_steps", 16.0f, nullptr },
     { "seq_sync", 0.0f, "1/16" },
     { "seq_glide", 20.0f, nullptr },
@@ -2114,67 +2214,67 @@ static const PresetGlobal kP62Globals[] = {
     { "seq_step16", 0.0f, nullptr },
 };
 
-static const PresetValue kP63S0[] = {
+static const PresetValue kP67S0[] = {
     { 0, 20.0f, "Amount" },
 };
-static const PresetValue kP63S1[] = {
+static const PresetValue kP67S1[] = {
     { 0, 90.0f, "Source Frequency" },
     { 1, 15.0f, "Sub Level" },
     { 2, 0.0f, "Sub Octave" },
     { 3, 100.0f, "Original Mix" },
 };
-static const PresetValue kP63S2[] = {
+static const PresetValue kP67S2[] = {
     { 0, 120.0f, "Width" },
     { 2, 150.0f, "Crossover" },
 };
-static const PresetValue kP63S3[] = {
+static const PresetValue kP67S3[] = {
     { 0, 20.0f, "Amount" },
 };
-static const PresetSlot kP63Slots[] = {
-    { "exciter", kP63S0, 1, 0, 0, 100.0f, true },
-    { "sub_bloom", kP63S1, 4, 0, 0, 100.0f, true },
-    { "stereo_width", kP63S2, 2, 0, 0, 100.0f, true },
-    { "louder", kP63S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP67Slots[] = {
+    { "exciter", kP67S0, 1, 0, 0, 100.0f, true },
+    { "sub_bloom", kP67S1, 4, 0, 0, 100.0f, true },
+    { "stereo_width", kP67S2, 2, 0, 0, 100.0f, true },
+    { "louder", kP67S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP63Routes[] = {
+static const PresetRoute kP67Routes[] = {
     { "macro1", 3, 0, 0.3f, "Amount" },
     { "macro1", 1, 1, 0.3f, "Sub Level" },
     { "macro1", 2, 0, 0.2f, "Width" },
     { "macro2", 0, 0, 0.5f, "Amount" },
 };
 
-static const PresetValue kP64S0[] = {
+static const PresetValue kP68S0[] = {
     { 0, 0.6f, "Rate" },
     { 1, 4.0f, "Depth" },
     { 2, 25.0f, "Mix" },
     { 3, 3.0f, "Voices" },
     { 4, 60.0f, "Stereo Spread" },
 };
-static const PresetValue kP64S1[] = {
+static const PresetValue kP68S1[] = {
     { 0, 3000.0f, "Cutoff" },
     { 1, 1.5f, "Resonance" },
     { 2, 4.0f, "Gain" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP64S2[] = {
+static const PresetValue kP68S2[] = {
     { 1, 30.0f, "Depth" },
     { 2, 40.0f, "Mix" },
     { 3, 1.0f, "Tempo Sync" },
     { 4, 1.0f, "Subdivision" },
 };
-static const PresetValue kP64S3[] = {
+static const PresetValue kP68S3[] = {
     { 0, 70.0f, "Size" },
     { 1, 5.0f, "Decay" },
     { 2, 35.0f, "Shimmer" },
     { 5, 20.0f, "Mix" },
 };
-static const PresetSlot kP64Slots[] = {
-    { "chorus", kP64S0, 5, 0, 0, 100.0f, true },
-    { "filter", kP64S1, 4, 0, 0, 100.0f, true },
-    { "auto_pan", kP64S2, 4, 0, 0, 100.0f, true },
-    { "shimmer_reverb", kP64S3, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP68Slots[] = {
+    { "chorus", kP68S0, 5, 0, 0, 100.0f, true },
+    { "filter", kP68S1, 4, 0, 0, 100.0f, true },
+    { "auto_pan", kP68S2, 4, 0, 0, 100.0f, true },
+    { "shimmer_reverb", kP68S3, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP64Routes[] = {
+static const PresetRoute kP68Routes[] = {
     { "lfo1", 1, 0, 0.25f, "Cutoff" },
     { "macro1", 3, 5, 0.25f, "Mix" },
     { "macro1", 0, 2, 0.2f, "Mix" },
@@ -2182,15 +2282,15 @@ static const PresetRoute kP64Routes[] = {
     { "macro2", 2, 4, 0.67f, "Subdivision" },
     { "macro2", 0, 0, 0.15f, "Rate" },
 };
-static const PresetGlobal kP64Globals[] = {
+static const PresetGlobal kP68Globals[] = {
     { "lfo1_sync", 0.0f, "1/1" },
     { "lfo1_shape", 0.0f, "Sine" },
 };
 
-static const PresetValue kP65S0[] = {
+static const PresetValue kP69S0[] = {
     { 0, 15.0f, "Chorus Amount" },
 };
-static const PresetValue kP65S1[] = {
+static const PresetValue kP69S1[] = {
     { 0, 4.0f, "Drive" },
     { 1, 1.0f, "Speed" },
     { 2, 3.0f, "Head Bump" },
@@ -2199,7 +2299,7 @@ static const PresetValue kP65S1[] = {
     { 5, 5.0f, "Hiss" },
     { 6, 2.0f, "Output" },
 };
-static const PresetValue kP65S2[] = {
+static const PresetValue kP69S2[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 7.0f, "Subdivision" },
     { 1, 30.0f, "Feedback" },
@@ -2209,19 +2309,19 @@ static const PresetValue kP65S2[] = {
     { 7, 4500.0f, "High Cut" },
     { 8, 20.0f, "Drive" },
 };
-static const PresetValue kP65S3[] = {
+static const PresetValue kP69S3[] = {
     { 0, 50.0f, "Room Size" },
     { 1, 45.0f, "Decay" },
     { 2, 60.0f, "Damping" },
     { 3, 12.0f, "Mix" },
 };
-static const PresetSlot kP65Slots[] = {
-    { "chorus_one", kP65S0, 1, 0, 0, 100.0f, true },
-    { "tape", kP65S1, 7, 0, 0, 100.0f, true },
-    { "delay", kP65S2, 8, 0, 0, 100.0f, true },
-    { "reverb", kP65S3, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP69Slots[] = {
+    { "chorus_one", kP69S0, 1, 0, 0, 100.0f, true },
+    { "tape", kP69S1, 7, 0, 0, 100.0f, true },
+    { "delay", kP69S2, 8, 0, 0, 100.0f, true },
+    { "reverb", kP69S3, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP65Routes[] = {
+static const PresetRoute kP69Routes[] = {
     { "macro1", 2, 2, 0.2f, "Mix" },
     { "macro1", 3, 3, 0.15f, "Mix" },
     { "macro1", 0, 0, 0.3f, "Chorus Amount" },
@@ -2231,7 +2331,7 @@ static const PresetRoute kP65Routes[] = {
     { "macro2", 2, 7, -0.3f, "High Cut" },
 };
 
-static const PresetValue kP66S0[] = {
+static const PresetValue kP70S0[] = {
     { 0, 120.0f, "Delay Time" },
     { 1, 40.0f, "Grain Size" },
     { 2, 30.0f, "Density" },
@@ -2239,11 +2339,11 @@ static const PresetValue kP66S0[] = {
     { 6, 30.0f, "Feedback" },
     { 8, 20.0f, "Mix" },
 };
-static const PresetValue kP66S1[] = {
+static const PresetValue kP70S1[] = {
     { 0, 1.0f, "Buffer Length" },
     { 3, 8.0f, "Mix" },
 };
-static const PresetValue kP66S2[] = {
+static const PresetValue kP70S2[] = {
     { 0, 4.0f, "Rate" },
     { 1, 16.0f, "Stutter Length" },
     { 2, 1.0f, "Stutter" },
@@ -2251,12 +2351,12 @@ static const PresetValue kP66S2[] = {
     { 8, 1.0f, "Reverse" },
     { 13, 8.0f, "Mix" },
 };
-static const PresetSlot kP66Slots[] = {
-    { "granular_delay", kP66S0, 6, 0, 0, 100.0f, true },
-    { "reverser", kP66S1, 2, 0, 0, 100.0f, true },
-    { "glitch_fx", kP66S2, 6, 0, 0, 100.0f, true },
+static const PresetSlot kP70Slots[] = {
+    { "granular_delay", kP70S0, 6, 0, 0, 100.0f, true },
+    { "reverser", kP70S1, 2, 0, 0, 100.0f, true },
+    { "glitch_fx", kP70S2, 6, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP66Routes[] = {
+static const PresetRoute kP70Routes[] = {
     { "macro1", 0, 8, 0.3f, "Mix" },
     { "macro1", 1, 3, 0.2f, "Mix" },
     { "macro1", 2, 13, 0.3f, "Mix" },
@@ -2265,13 +2365,13 @@ static const PresetRoute kP66Routes[] = {
     { "macro2", 2, 0, 0.3f, "Rate" },
 };
 
-static const PresetValue kP67S0[] = {
+static const PresetValue kP71S0[] = {
     { 0, 4.5f, "Rate" },
     { 1, 45.0f, "Depth" },
     { 2, 60.0f, "Mix" },
     { 6, 1.0f, "Mode" },
 };
-static const PresetValue kP67S1[] = {
+static const PresetValue kP71S1[] = {
     { 0, 0.0f, "Model" },
     { 1, 3.0f, "Gain" },
     { 2, 4.0f, "Bass" },
@@ -2281,18 +2381,18 @@ static const PresetValue kP67S1[] = {
     { 7, 1.0f, "Bright" },
     { 10, 5.0f, "Output" },
 };
-static const PresetValue kP67S2[] = {
+static const PresetValue kP71S2[] = {
     { 0, 0.0f, "Cabinet" },
     { 1, 35.0f, "Mic Position" },
     { 2, 80.0f, "Low Cut" },
 };
-static const PresetValue kP67S3[] = {
+static const PresetValue kP71S3[] = {
     { 0, 2.5f, "Decay" },
     { 1, 60.0f, "Tension" },
     { 3, 50.0f, "Drip" },
     { 5, 25.0f, "Mix" },
 };
-static const PresetValue kP67S4[] = {
+static const PresetValue kP71S4[] = {
     { 0, 330.0f, "Time" },
     { 1, 25.0f, "Feedback" },
     { 2, 18.0f, "Mix" },
@@ -2300,14 +2400,14 @@ static const PresetValue kP67S4[] = {
     { 7, 5000.0f, "High Cut" },
     { 9, 15.0f, "Modulation" },
 };
-static const PresetSlot kP67Slots[] = {
-    { "tremolo", kP67S0, 4, 0, 0, 100.0f, true },
-    { "amp_simulator", kP67S1, 8, 0, 0, 100.0f, true },
-    { "cabinet_simulator", kP67S2, 3, 0, 0, 100.0f, true },
-    { "spring_reverb", kP67S3, 4, 0, 0, 100.0f, true },
-    { "delay", kP67S4, 6, 0, 0, 100.0f, true },
+static const PresetSlot kP71Slots[] = {
+    { "tremolo", kP71S0, 4, 0, 0, 100.0f, true },
+    { "amp_simulator", kP71S1, 8, 0, 0, 100.0f, true },
+    { "cabinet_simulator", kP71S2, 3, 0, 0, 100.0f, true },
+    { "spring_reverb", kP71S3, 4, 0, 0, 100.0f, true },
+    { "delay", kP71S4, 6, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP67Routes[] = {
+static const PresetRoute kP71Routes[] = {
     { "macro1", 3, 5, 0.2f, "Mix" },
     { "macro1", 4, 2, 0.2f, "Mix" },
     { "macro1", 0, 1, 0.4f, "Depth" },
@@ -2315,20 +2415,20 @@ static const PresetRoute kP67Routes[] = {
     { "macro2", 1, 6, -0.2f, "Master" },
 };
 
-static const PresetValue kP68S0[] = {
+static const PresetValue kP72S0[] = {
     { 0, 30.0f, "Drive" },
     { 1, -2.0f, "Tone" },
     { 2, 40.0f, "Mix" },
     { 3, 3.0f, "Mode" },
 };
-static const PresetValue kP68S1[] = {
+static const PresetValue kP72S1[] = {
     { 0, 0.5f, "Rate" },
     { 1, 5.0f, "Depth" },
     { 2, 40.0f, "Mix" },
     { 3, 3.0f, "Voices" },
     { 4, 80.0f, "Stereo Spread" },
 };
-static const PresetValue kP68S2[] = {
+static const PresetValue kP72S2[] = {
     { 0, 85.0f, "Room Size" },
     { 1, 80.0f, "Decay" },
     { 2, 50.0f, "Damping" },
@@ -2338,22 +2438,22 @@ static const PresetValue kP68S2[] = {
     { 9, 30.0f, "Modulation" },
     { 11, 2.0f, "Character" },
 };
-static const PresetValue kP68S3[] = {
+static const PresetValue kP72S3[] = {
     { 0, 0.0f, "Freeze" },
     { 2, 60.0f, "Smear" },
     { 4, 100.0f, "Mix" },
 };
-static const PresetValue kP68S4[] = {
+static const PresetValue kP72S4[] = {
     { 11, -4.0f, "Output Gain" },
 };
-static const PresetSlot kP68Slots[] = {
-    { "saturation", kP68S0, 4, 0, 0, 100.0f, true },
-    { "chorus", kP68S1, 5, 0, 0, 100.0f, true },
-    { "reverb", kP68S2, 8, 0, 0, 100.0f, true },
-    { "spectral_freeze", kP68S3, 3, 0, 0, 100.0f, true },
-    { "channel_utility", kP68S4, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP72Slots[] = {
+    { "saturation", kP72S0, 4, 0, 0, 100.0f, true },
+    { "chorus", kP72S1, 5, 0, 0, 100.0f, true },
+    { "reverb", kP72S2, 8, 0, 0, 100.0f, true },
+    { "spectral_freeze", kP72S3, 3, 0, 0, 100.0f, true },
+    { "channel_utility", kP72S4, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP68Routes[] = {
+static const PresetRoute kP72Routes[] = {
     { "macro1", 0, 0, 0.4f, "Drive" },
     { "macro1", 2, 3, 0.3f, "Mix" },
     { "macro1", 1, 2, 0.3f, "Mix" },
@@ -2362,80 +2462,80 @@ static const PresetRoute kP68Routes[] = {
     { "macro2", 2, 5, 0.2f, "Pre-Delay" },
 };
 
-static const PresetValue kP69S0[] = {
+static const PresetValue kP73S0[] = {
     { 0, 80.0f, "Room Size" },
     { 1, 70.0f, "Decay" },
     { 2, 30.0f, "Damping" },
     { 3, 22.0f, "Mix" },
     { 9, 40.0f, "Modulation" },
 };
-static const PresetValue kP69S1[] = {
+static const PresetValue kP73S1[] = {
     { 0, 1.0f, "Octave" },
     { 3, 10.0f, "Mix" },
 };
-static const PresetValue kP69S2[] = {
+static const PresetValue kP73S2[] = {
     { 1, 300.0f, "Carrier Freq" },
     { 2, 50.0f, "Depth" },
     { 3, 8.0f, "Mix" },
 };
-static const PresetSlot kP69Slots[] = {
-    { "reverb", kP69S0, 5, 0, 0, 100.0f, true },
-    { "pitch_shifter", kP69S1, 2, 0, 0, 100.0f, true },
-    { "ring_mod", kP69S2, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP73Slots[] = {
+    { "reverb", kP73S0, 5, 0, 0, 100.0f, true },
+    { "pitch_shifter", kP73S1, 2, 0, 0, 100.0f, true },
+    { "ring_mod", kP73S2, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP69Routes[] = {
+static const PresetRoute kP73Routes[] = {
     { "lfo1", 2, 1, 0.1f, "Carrier Freq" },
     { "macro1", 0, 3, 0.35f, "Mix" },
     { "macro1", 0, 1, 0.2f, "Decay" },
     { "macro2", 1, 3, 0.3f, "Mix" },
     { "macro2", 2, 3, 0.25f, "Mix" },
 };
-static const PresetGlobal kP69Globals[] = {
+static const PresetGlobal kP73Globals[] = {
     { "lfo1_rate", 0.15f, nullptr },
     { "lfo1_shape", 0.0f, "Triangle" },
 };
 
-static const PresetValue kP70S0[] = {
+static const PresetValue kP74S0[] = {
     { 0, 1.0f, "Type" },
     { 1, -40.0f, "Level" },
 };
-static const PresetValue kP70S1[] = {
+static const PresetValue kP74S1[] = {
     { 0, 1500.0f, "Cutoff" },
     { 1, 1.0f, "Resonance" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP70S2[] = {
+static const PresetValue kP74S2[] = {
     { 0, 70.0f, "Room Size" },
     { 1, 60.0f, "Decay" },
     { 2, 40.0f, "Damping" },
     { 3, 50.0f, "Mix" },
 };
-static const PresetSlot kP70Slots[] = {
-    { "noise_generator", kP70S0, 2, 0, 0, 100.0f, true, 1 },
-    { "filter", kP70S1, 3, 0, 0, 100.0f, true, 1 },
-    { "reverb", kP70S2, 4, 0, 0, 100.0f, true, 1 },
+static const PresetSlot kP74Slots[] = {
+    { "noise_generator", kP74S0, 2, 0, 0, 100.0f, true, 1 },
+    { "filter", kP74S1, 3, 0, 0, 100.0f, true, 1 },
+    { "reverb", kP74S2, 4, 0, 0, 100.0f, true, 1 },
 };
-static const PresetRoute kP70Routes[] = {
+static const PresetRoute kP74Routes[] = {
     { "env", 0, 1, 0.5f, "Level" },
     { "macro1", 0, 1, 0.2f, "Level" },
     { "macro2", 1, 0, 0.4f, "Cutoff" },
 };
-static const PresetGlobal kP70Globals[] = {
+static const PresetGlobal kP74Globals[] = {
     { "lane_mix", 12.0f, nullptr },
     { "env_attack", 2.0f, nullptr },
     { "env_release", 120.0f, nullptr },
     { "env_gain", 12.0f, nullptr },
 };
 
-static const PresetValue kP71S0[] = {
+static const PresetValue kP75S0[] = {
     { 0, 50.0f, "Sensitivity" },
     { 2, 12.0f, "Max Reduction" },
 };
-static const PresetValue kP71S1[] = {
+static const PresetValue kP75S1[] = {
     { 0, 6500.0f, "Target" },
     { 1, -5.0f, "Reduction" },
 };
-static const PresetValue kP71S2[] = {
+static const PresetValue kP75S2[] = {
     { 1, -20.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -2443,7 +2543,7 @@ static const PresetValue kP71S2[] = {
     { 5, 120.0f, "Release" },
     { 6, 5.0f, "Makeup" },
 };
-static const PresetValue kP71S3[] = {
+static const PresetValue kP75S3[] = {
     { 0, 90.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -2457,10 +2557,10 @@ static const PresetValue kP71S3[] = {
     { 16, 3.0f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetValue kP71S4[] = {
+static const PresetValue kP75S4[] = {
     { 0, 20.0f, "Amount" },
 };
-static const PresetValue kP71S5[] = {
+static const PresetValue kP75S5[] = {
     { 0, 45.0f, "Room Size" },
     { 1, 45.0f, "Decay" },
     { 2, 45.0f, "Damping" },
@@ -2469,28 +2569,28 @@ static const PresetValue kP71S5[] = {
     { 6, 200.0f, "Low Cut" },
     { 11, 1.0f, "Character" },
 };
-static const PresetSlot kP71Slots[] = {
-    { "de_plosive", kP71S0, 2, 0, 0, 100.0f, true },
-    { "deesser", kP71S1, 2, 0, 0, 100.0f, true },
-    { "dynamics", kP71S2, 6, 0, 0, 100.0f, true },
-    { "parametric_eq", kP71S3, 12, 0, 0, 100.0f, true },
-    { "doubler", kP71S4, 1, 0, 0, 100.0f, true },
-    { "reverb", kP71S5, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP75Slots[] = {
+    { "de_plosive", kP75S0, 2, 0, 0, 100.0f, true },
+    { "deesser", kP75S1, 2, 0, 0, 100.0f, true },
+    { "dynamics", kP75S2, 6, 0, 0, 100.0f, true },
+    { "parametric_eq", kP75S3, 12, 0, 0, 100.0f, true },
+    { "doubler", kP75S4, 1, 0, 0, 100.0f, true },
+    { "reverb", kP75S5, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP71Routes[] = {
+static const PresetRoute kP75Routes[] = {
     { "macro1", 2, 1, -0.15f, "Threshold" },
     { "macro1", 2, 6, 0.15f, "Makeup" },
     { "macro2", 4, 0, 0.4f, "Amount" },
     { "macro2", 5, 3, 0.2f, "Mix" },
 };
 
-static const PresetValue kP72S0[] = {
+static const PresetValue kP76S0[] = {
     { 0, -50.0f, "Threshold" },
     { 1, 2.0f, "Attack" },
     { 2, 150.0f, "Release" },
     { 4, -20.0f, "Range" },
 };
-static const PresetValue kP72S1[] = {
+static const PresetValue kP76S1[] = {
     { 1, -24.0f, "Threshold" },
     { 2, 6.0f, "Ratio" },
     { 3, 3.0f, "Knee" },
@@ -2499,16 +2599,16 @@ static const PresetValue kP72S1[] = {
     { 6, 8.0f, "Makeup" },
     { 7, 2.0f, "Style" },
 };
-static const PresetValue kP72S2[] = {
+static const PresetValue kP76S2[] = {
     { 0, 20.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP72S3[] = {
+static const PresetValue kP76S3[] = {
     { 0, 7000.0f, "Target" },
     { 1, -6.0f, "Reduction" },
 };
-static const PresetValue kP72S4[] = {
+static const PresetValue kP76S4[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 1.0f, "Subdivision" },
     { 1, 15.0f, "Feedback" },
@@ -2517,21 +2617,21 @@ static const PresetValue kP72S4[] = {
     { 7, 5000.0f, "High Cut" },
     { 11, 50.0f, "Ducking" },
 };
-static const PresetSlot kP72Slots[] = {
-    { "gate", kP72S0, 4, 0, 0, 100.0f, true },
-    { "dynamics", kP72S1, 7, 0, 0, 100.0f, true },
-    { "saturation", kP72S2, 3, 0, 0, 100.0f, true },
-    { "deesser", kP72S3, 2, 0, 0, 100.0f, true },
-    { "delay", kP72S4, 7, 0, 0, 100.0f, true },
+static const PresetSlot kP76Slots[] = {
+    { "gate", kP76S0, 4, 0, 0, 100.0f, true },
+    { "dynamics", kP76S1, 7, 0, 0, 100.0f, true },
+    { "saturation", kP76S2, 3, 0, 0, 100.0f, true },
+    { "deesser", kP76S3, 2, 0, 0, 100.0f, true },
+    { "delay", kP76S4, 7, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP72Routes[] = {
+static const PresetRoute kP76Routes[] = {
     { "macro1", 1, 1, -0.15f, "Threshold" },
     { "macro1", 1, 6, 0.1f, "Makeup" },
     { "macro2", 4, 2, 0.3f, "Mix" },
     { "macro2", 4, 1, 0.25f, "Feedback" },
 };
 
-static const PresetValue kP73S0[] = {
+static const PresetValue kP77S0[] = {
     { 1, -22.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
     { 3, 10.0f, "Knee" },
@@ -2540,10 +2640,10 @@ static const PresetValue kP73S0[] = {
     { 6, 5.0f, "Makeup" },
     { 7, 3.0f, "Style" },
 };
-static const PresetValue kP73S1[] = {
+static const PresetValue kP77S1[] = {
     { 0, 25.0f, "Amount" },
 };
-static const PresetValue kP73S2[] = {
+static const PresetValue kP77S2[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 0.0f, "Subdivision" },
     { 1, 30.0f, "Feedback" },
@@ -2554,27 +2654,27 @@ static const PresetValue kP73S2[] = {
     { 10, 30.0f, "Diffusion" },
     { 11, 40.0f, "Ducking" },
 };
-static const PresetValue kP73S3[] = {
+static const PresetValue kP77S3[] = {
     { 0, 75.0f, "Size" },
     { 1, 5.0f, "Decay" },
     { 2, 25.0f, "Shimmer" },
     { 4, 7000.0f, "Damping" },
     { 5, 20.0f, "Mix" },
 };
-static const PresetSlot kP73Slots[] = {
-    { "dynamics", kP73S0, 7, 0, 0, 100.0f, true },
-    { "exciter", kP73S1, 1, 0, 0, 100.0f, true },
-    { "delay", kP73S2, 9, 0, 0, 100.0f, true },
-    { "shimmer_reverb", kP73S3, 5, 0, 0, 100.0f, true },
+static const PresetSlot kP77Slots[] = {
+    { "dynamics", kP77S0, 7, 0, 0, 100.0f, true },
+    { "exciter", kP77S1, 1, 0, 0, 100.0f, true },
+    { "delay", kP77S2, 9, 0, 0, 100.0f, true },
+    { "shimmer_reverb", kP77S3, 5, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP73Routes[] = {
+static const PresetRoute kP77Routes[] = {
     { "macro1", 3, 5, 0.25f, "Mix" },
     { "macro1", 2, 2, 0.2f, "Mix" },
     { "macro2", 1, 0, 0.5f, "Amount" },
     { "macro2", 3, 2, 0.4f, "Shimmer" },
 };
 
-static const PresetValue kP74S0[] = {
+static const PresetValue kP78S0[] = {
     { 0, 7.0f, "Voice 1 Interval" },
     { 1, -12.0f, "Voice 2 Interval" },
     { 2, -3.0f, "Voice 1 Level" },
@@ -2584,10 +2684,10 @@ static const PresetValue kP74S0[] = {
     { 6, 90.0f, "Spread" },
     { 7, 30.0f, "Mix" },
 };
-static const PresetValue kP74S1[] = {
+static const PresetValue kP78S1[] = {
     { 0, 45.0f, "Formant Position" },
 };
-static const PresetValue kP74S2[] = {
+static const PresetValue kP78S2[] = {
     { 0, 0.4f, "Rate" },
     { 1, 5.0f, "Depth" },
     { 2, 20.0f, "Mix" },
@@ -2595,74 +2695,74 @@ static const PresetValue kP74S2[] = {
     { 4, 100.0f, "Stereo Spread" },
     { 8, 1.0f, "Mode" },
 };
-static const PresetValue kP74S3[] = {
+static const PresetValue kP78S3[] = {
     { 0, 85.0f, "Size" },
     { 1, 8.0f, "Decay" },
     { 2, 40.0f, "Shimmer" },
     { 4, 6000.0f, "Damping" },
     { 5, 20.0f, "Mix" },
 };
-static const PresetSlot kP74Slots[] = {
-    { "harmonizer", kP74S0, 8, 0, 0, 100.0f, true },
-    { "formant_shift", kP74S1, 1, 0, 0, 100.0f, true },
-    { "chorus", kP74S2, 6, 0, 0, 100.0f, true },
-    { "shimmer_reverb", kP74S3, 5, 0, 0, 100.0f, true },
+static const PresetSlot kP78Slots[] = {
+    { "harmonizer", kP78S0, 8, 0, 0, 100.0f, true },
+    { "formant_shift", kP78S1, 1, 0, 0, 100.0f, true },
+    { "chorus", kP78S2, 6, 0, 0, 100.0f, true },
+    { "shimmer_reverb", kP78S3, 5, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP74Routes[] = {
+static const PresetRoute kP78Routes[] = {
     { "macro1", 0, 7, 0.3f, "Mix" },
     { "macro1", 3, 5, 0.2f, "Mix" },
     { "macro2", 1, 0, -0.2f, "Formant Position" },
 };
 
-static const PresetValue kP75S0[] = {
+static const PresetValue kP79S0[] = {
     { 1, 1.0f, "Auto" },
     { 2, 10.0f, "Reduction" },
     { 3, 3.0f, "Threshold" },
 };
-static const PresetValue kP75S1[] = {
+static const PresetValue kP79S1[] = {
     { 0, 0.0f, "Frequency" },
     { 1, 4.0f, "Harmonics" },
     { 3, 30.0f, "Depth" },
     { 5, 3.0f, "Low Cut" },
 };
-static const PresetValue kP75S2[] = {
+static const PresetValue kP79S2[] = {
     { 0, 50.0f, "Sensitivity" },
     { 2, 15.0f, "Max Reduction" },
 };
-static const PresetValue kP75S3[] = {
+static const PresetValue kP79S3[] = {
     { 0, 6000.0f, "Target" },
     { 1, -5.0f, "Reduction" },
 };
-static const PresetValue kP75S4[] = {
+static const PresetValue kP79S4[] = {
     { 0, -17.0f, "Target" },
     { 1, 1000.0f, "Speed" },
     { 2, 12.0f, "Max Boost" },
     { 3, 9.0f, "Max Cut" },
 };
-static const PresetValue kP75S5[] = {
+static const PresetValue kP79S5[] = {
     { 0, 0.0f, "Mode" },
     { 1, -2.0f, "Threshold" },
     { 2, -1.0f, "Ceiling" },
 };
-static const PresetSlot kP75Slots[] = {
-    { "noise_reduction", kP75S0, 3, 0, 0, 100.0f, true },
-    { "de_hum", kP75S1, 4, 0, 0, 100.0f, true },
-    { "de_plosive", kP75S2, 2, 0, 0, 100.0f, true },
-    { "deesser", kP75S3, 2, 0, 0, 100.0f, true },
-    { "auto_leveler", kP75S4, 4, 0, 0, 100.0f, true },
-    { "limiter", kP75S5, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP79Slots[] = {
+    { "noise_reduction", kP79S0, 3, 0, 0, 100.0f, true },
+    { "de_hum", kP79S1, 4, 0, 0, 100.0f, true },
+    { "de_plosive", kP79S2, 2, 0, 0, 100.0f, true },
+    { "deesser", kP79S3, 2, 0, 0, 100.0f, true },
+    { "auto_leveler", kP79S4, 4, 0, 0, 100.0f, true },
+    { "limiter", kP79S5, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP75Routes[] = {
+static const PresetRoute kP79Routes[] = {
     { "macro1", 0, 2, 0.2f, "Reduction" },
     { "macro1", 3, 1, -0.2f, "Reduction" },
     { "macro2", 4, 0, 0.15f, "Target" },
 };
 
-static const PresetValue kP76S0[] = {
+static const PresetValue kP80S0[] = {
     { 0, 5.0f, "Attack" },
     { 1, -1.0f, "Sustain" },
 };
-static const PresetValue kP76S1[] = {
+static const PresetValue kP80S1[] = {
     { 0, 200.0f, "Low Freq" },
     { 1, 2.0f, "Low Gain" },
     { 2, 1.2f, "Low Q" },
@@ -2677,165 +2777,165 @@ static const PresetValue kP76S1[] = {
     { 16, 2.0f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetValue kP76S2[] = {
+static const PresetValue kP80S2[] = {
     { 0, 25.0f, "Drive" },
     { 2, 50.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP76S3[] = {
+static const PresetValue kP80S3[] = {
     { 0, 25.0f, "Room Size" },
     { 1, 30.0f, "Decay" },
     { 2, 40.0f, "Damping" },
     { 3, 15.0f, "Mix" },
     { 5, 10.0f, "Pre-Delay" },
 };
-static const PresetSlot kP76Slots[] = {
-    { "transient_shaper", kP76S0, 2, 0, 0, 100.0f, true },
-    { "parametric_eq", kP76S1, 13, 0, 0, 100.0f, true },
-    { "saturation", kP76S2, 3, 0, 0, 100.0f, true },
-    { "reverb", kP76S3, 5, 0, 0, 100.0f, true },
+static const PresetSlot kP80Slots[] = {
+    { "transient_shaper", kP80S0, 2, 0, 0, 100.0f, true },
+    { "parametric_eq", kP80S1, 13, 0, 0, 100.0f, true },
+    { "saturation", kP80S2, 3, 0, 0, 100.0f, true },
+    { "reverb", kP80S3, 5, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP76Routes[] = {
+static const PresetRoute kP80Routes[] = {
     { "macro1", 0, 0, 0.15f, "Attack" },
     { "macro1", 2, 0, 0.3f, "Drive" },
     { "macro2", 3, 3, 0.25f, "Mix" },
     { "macro2", 3, 1, 0.2f, "Decay" },
 };
 
-static const PresetValue kP77S0[] = {
+static const PresetValue kP81S0[] = {
     { 0, 300.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP77S1[] = {
+static const PresetValue kP81S1[] = {
     { 0, 30.0f, "Amount" },
 };
-static const PresetValue kP77S2[] = {
+static const PresetValue kP81S2[] = {
     { 0, 2.0f, "Attack" },
     { 1, -4.0f, "Sustain" },
 };
-static const PresetValue kP77S3[] = {
+static const PresetValue kP81S3[] = {
     { 0, 130.0f, "Width" },
     { 2, 300.0f, "Crossover" },
 };
-static const PresetSlot kP77Slots[] = {
-    { "filter", kP77S0, 3, 0, 0, 100.0f, true },
-    { "exciter", kP77S1, 1, 0, 0, 100.0f, true },
-    { "transient_shaper", kP77S2, 2, 0, 0, 100.0f, true },
-    { "stereo_width", kP77S3, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP81Slots[] = {
+    { "filter", kP81S0, 3, 0, 0, 100.0f, true },
+    { "exciter", kP81S1, 1, 0, 0, 100.0f, true },
+    { "transient_shaper", kP81S2, 2, 0, 0, 100.0f, true },
+    { "stereo_width", kP81S3, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP77Routes[] = {
+static const PresetRoute kP81Routes[] = {
     { "macro1", 1, 0, 0.4f, "Amount" },
     { "macro1", 2, 1, -0.15f, "Sustain" },
     { "macro2", 3, 0, 0.25f, "Width" },
 };
 
-static const PresetValue kP78S0[] = {
+static const PresetValue kP82S0[] = {
     { 0, 80.0f, "Source Frequency" },
     { 1, 20.0f, "Sub Level" },
     { 2, 0.0f, "Sub Octave" },
     { 3, 100.0f, "Original Mix" },
 };
-static const PresetValue kP78S1[] = {
+static const PresetValue kP82S1[] = {
     { 0, 30.0f, "Drive" },
     { 2, 60.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP78S2[] = {
+static const PresetValue kP82S2[] = {
     { 0, 2.0f, "Input" },
     { 1, -1.0f, "Ceiling" },
     { 2, 30.0f, "Knee" },
     { 3, 2.0f, "Oversampling" },
     { 5, -3.0f, "Output" },
 };
-static const PresetValue kP78S3[] = {
+static const PresetValue kP82S3[] = {
     { 0, 60.0f, "Amount" },
 };
-static const PresetSlot kP78Slots[] = {
-    { "sub_bloom", kP78S0, 4, 0, 0, 100.0f, true },
-    { "saturation", kP78S1, 3, 0, 0, 100.0f, true },
-    { "clipper", kP78S2, 5, 0, 0, 100.0f, true },
-    { "mono_maker", kP78S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP82Slots[] = {
+    { "sub_bloom", kP82S0, 4, 0, 0, 100.0f, true },
+    { "saturation", kP82S1, 3, 0, 0, 100.0f, true },
+    { "clipper", kP82S2, 5, 0, 0, 100.0f, true },
+    { "mono_maker", kP82S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP78Routes[] = {
+static const PresetRoute kP82Routes[] = {
     { "macro1", 1, 0, 0.4f, "Drive" },
     { "macro1", 2, 0, 0.15f, "Input" },
     { "macro1", 2, 5, -0.12f, "Output" },
     { "macro2", 0, 1, 0.4f, "Sub Level" },
 };
 
-static const PresetValue kP79S0[] = {
+static const PresetValue kP83S0[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetValue kP79S1[] = {
+static const PresetValue kP83S1[] = {
     { 0, 45.0f, "Drive" },
     { 2, 80.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP79S2[] = {
+static const PresetValue kP83S2[] = {
     { 0, 0.3f, "Rate" },
     { 1, 6.0f, "Depth" },
     { 2, 50.0f, "Mix" },
     { 3, 3.0f, "Voices" },
     { 4, 80.0f, "Stereo Spread" },
 };
-static const PresetValue kP79S3[] = {
+static const PresetValue kP83S3[] = {
     { 0, 0.2f, "Rate" },
     { 1, 6.0f, "Stages" },
     { 2, 40.0f, "Mix" },
     { 3, 60.0f, "Depth" },
     { 4, 40.0f, "Feedback" },
 };
-static const PresetSlot kP79Slots[] = {
-    { "mono_maker", kP79S0, 1, 1, 0, 100.0f, true },
-    { "saturation", kP79S1, 3, 2, 0, 100.0f, true },
-    { "chorus", kP79S2, 5, 2, 0, 100.0f, true },
-    { "phaser", kP79S3, 5, 2, 0, 100.0f, true },
+static const PresetSlot kP83Slots[] = {
+    { "mono_maker", kP83S0, 1, 1, 0, 100.0f, true },
+    { "saturation", kP83S1, 3, 2, 0, 100.0f, true },
+    { "chorus", kP83S2, 5, 2, 0, 100.0f, true },
+    { "phaser", kP83S3, 5, 2, 0, 100.0f, true },
 };
-static const PresetRoute kP79Routes[] = {
+static const PresetRoute kP83Routes[] = {
     { "lfo1", 3, 5, 0.2f, "Center" },
     { "macro1", 1, 0, 0.4f, "Drive" },
     { "macro1", 2, 2, 0.3f, "Mix" },
     { "macro2", 3, 2, 0.4f, "Mix" },
 };
-static const PresetGlobal kP79Globals[] = {
+static const PresetGlobal kP83Globals[] = {
     { "xover_low", 120.0f, nullptr },
     { "xover_high", 6000.0f, nullptr },
     { "lfo1_sync", 0.0f, "2/1" },
 };
 
-static const PresetValue kP80S0[] = {
+static const PresetValue kP84S0[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetValue kP80S1[] = {
+static const PresetValue kP84S1[] = {
     { 0, 100.0f, "B1 Freq" },
     { 1, -4.0f, "B1 Gain" },
     { 2, 1.2f, "B1 Q" },
     { 3, -20.0f, "B1 Threshold" },
 };
-static const PresetValue kP80S2[] = {
+static const PresetValue kP84S2[] = {
     { 0, 70.0f, "Source Frequency" },
     { 1, 15.0f, "Sub Level" },
     { 3, 100.0f, "Original Mix" },
 };
-static const PresetSlot kP80Slots[] = {
-    { "mono_maker", kP80S0, 1, 1, 0, 100.0f, true },
-    { "dynamic_eq", kP80S1, 4, 1, 0, 100.0f, true },
-    { "sub_bloom", kP80S2, 3, 1, 0, 100.0f, true },
+static const PresetSlot kP84Slots[] = {
+    { "mono_maker", kP84S0, 1, 1, 0, 100.0f, true },
+    { "dynamic_eq", kP84S1, 4, 1, 0, 100.0f, true },
+    { "sub_bloom", kP84S2, 3, 1, 0, 100.0f, true },
 };
-static const PresetRoute kP80Routes[] = {
+static const PresetRoute kP84Routes[] = {
     { "macro1", 1, 1, -0.25f, "B1 Gain" },
     { "macro2", 2, 1, 0.4f, "Sub Level" },
 };
-static const PresetGlobal kP80Globals[] = {
+static const PresetGlobal kP84Globals[] = {
     { "xover_low", 150.0f, nullptr },
 };
 
-static const PresetValue kP81S0[] = {
+static const PresetValue kP85S0[] = {
     { 0, -12.0f, "Attack" },
     { 1, 3.0f, "Sustain" },
 };
-static const PresetValue kP81S1[] = {
+static const PresetValue kP85S1[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 6.0f, "Subdivision" },
     { 1, 45.0f, "Feedback" },
@@ -2846,30 +2946,30 @@ static const PresetValue kP81S1[] = {
     { 9, 25.0f, "Modulation" },
     { 10, 40.0f, "Diffusion" },
 };
-static const PresetValue kP81S2[] = {
+static const PresetValue kP85S2[] = {
     { 0, 85.0f, "Size" },
     { 1, 8.0f, "Decay" },
     { 2, 45.0f, "Shimmer" },
     { 5, 30.0f, "Mix" },
 };
-static const PresetSlot kP81Slots[] = {
-    { "transient_shaper", kP81S0, 2, 0, 0, 100.0f, true },
-    { "delay", kP81S1, 9, 0, 0, 100.0f, true },
-    { "shimmer_reverb", kP81S2, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP85Slots[] = {
+    { "transient_shaper", kP85S0, 2, 0, 0, 100.0f, true },
+    { "delay", kP85S1, 9, 0, 0, 100.0f, true },
+    { "shimmer_reverb", kP85S2, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP81Routes[] = {
+static const PresetRoute kP85Routes[] = {
     { "macro1", 1, 2, 0.2f, "Mix" },
     { "macro1", 2, 5, 0.2f, "Mix" },
     { "macro2", 0, 0, -0.2f, "Attack" },
 };
 
-static const PresetValue kP82S0[] = {
+static const PresetValue kP86S0[] = {
     { 1, 1.0f, "Mode" },
     { 2, 0.0f, "Model" },
     { 3, 60.0f, "Resonance" },
     { 4, 50.0f, "Sensitivity" },
 };
-static const PresetValue kP82S1[] = {
+static const PresetValue kP86S1[] = {
     { 0, 1.0f, "Model" },
     { 1, 5.0f, "Gain" },
     { 2, 5.0f, "Bass" },
@@ -2878,27 +2978,27 @@ static const PresetValue kP82S1[] = {
     { 5, 5.0f, "Presence" },
     { 10, -1.0f, "Output" },
 };
-static const PresetValue kP82S2[] = {
+static const PresetValue kP86S2[] = {
     { 0, 1.0f, "Cabinet" },
     { 1, 30.0f, "Mic Position" },
     { 2, 80.0f, "Low Cut" },
 };
-static const PresetValue kP82S3[] = {
+static const PresetValue kP86S3[] = {
     { 5, 15.0f, "Mix" },
 };
-static const PresetSlot kP82Slots[] = {
-    { "wah", kP82S0, 4, 0, 0, 100.0f, true },
-    { "amp_simulator", kP82S1, 7, 0, 0, 100.0f, true },
-    { "cabinet_simulator", kP82S2, 3, 0, 0, 100.0f, true },
-    { "spring_reverb", kP82S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP86Slots[] = {
+    { "wah", kP86S0, 4, 0, 0, 100.0f, true },
+    { "amp_simulator", kP86S1, 7, 0, 0, 100.0f, true },
+    { "cabinet_simulator", kP86S2, 3, 0, 0, 100.0f, true },
+    { "spring_reverb", kP86S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP82Routes[] = {
+static const PresetRoute kP86Routes[] = {
     { "macro1", 0, 4, 0.4f, "Sensitivity" },
     { "macro1", 0, 3, 0.3f, "Resonance" },
     { "macro2", 1, 1, 0.3f, "Gain" },
 };
 
-static const PresetValue kP83S0[] = {
+static const PresetValue kP87S0[] = {
     { 1, 6.0f, "Depth" },
     { 2, 70.0f, "Feedback" },
     { 3, 50.0f, "Mix" },
@@ -2906,22 +3006,22 @@ static const PresetValue kP83S0[] = {
     { 5, 6.0f, "Tempo Sync" },
     { 6, 90.0f, "Stereo Phase" },
 };
-static const PresetValue kP83S1[] = {
+static const PresetValue kP87S1[] = {
     { 0, 25.0f, "Drive" },
     { 2, 50.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP83Slots[] = {
-    { "flanger", kP83S0, 6, 0, 0, 100.0f, true },
-    { "saturation", kP83S1, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP87Slots[] = {
+    { "flanger", kP87S0, 6, 0, 0, 100.0f, true },
+    { "saturation", kP87S1, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP83Routes[] = {
+static const PresetRoute kP87Routes[] = {
     { "macro1", 0, 3, 0.3f, "Mix" },
     { "macro1", 0, 2, 0.2f, "Feedback" },
     { "macro2", 0, 4, 0.3f, "Manual" },
 };
 
-static const PresetValue kP84S0[] = {
+static const PresetValue kP88S0[] = {
     { 0, 85.0f, "Room Size" },
     { 1, 75.0f, "Decay" },
     { 2, 40.0f, "Damping" },
@@ -2931,24 +3031,24 @@ static const PresetValue kP84S0[] = {
     { 9, 25.0f, "Modulation" },
     { 11, 2.0f, "Character" },
 };
-static const PresetValue kP84S1[] = {
+static const PresetValue kP88S1[] = {
     { 0, 12000.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP84Slots[] = {
-    { "reverb", kP84S0, 8, 0, 0, 100.0f, true },
-    { "filter", kP84S1, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP88Slots[] = {
+    { "reverb", kP88S0, 8, 0, 0, 100.0f, true },
+    { "filter", kP88S1, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP84Routes[] = {
+static const PresetRoute kP88Routes[] = {
     { "macro1", 0, 3, 0.4f, "Mix" },
     { "macro2", 0, 10, 1.0f, "Freeze" },
 };
 
-static const PresetValue kP85S0[] = {
+static const PresetValue kP89S0[] = {
     { 0, 5.0f, "Amount" },
 };
-static const PresetValue kP85S1[] = {
+static const PresetValue kP89S1[] = {
     { 3, -16.0f, "Low Threshold" },
     { 4, 2.0f, "Low Ratio" },
     { 7, -16.0f, "LowMid Threshold" },
@@ -2961,36 +3061,36 @@ static const PresetValue kP85S1[] = {
     { 20, 150.0f, "Release" },
     { 21, 50.0f, "Knee" },
 };
-static const PresetValue kP85S2[] = {
+static const PresetValue kP89S2[] = {
     { 0, 1.0f, "Input" },
     { 1, -0.5f, "Ceiling" },
     { 2, 40.0f, "Knee" },
     { 3, 2.0f, "Oversampling" },
 };
-static const PresetValue kP85S3[] = {
+static const PresetValue kP89S3[] = {
     { 0, 2.0f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
 };
-static const PresetSlot kP85Slots[] = {
-    { "tilt", kP85S0, 1, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP85S1, 11, 0, 0, 100.0f, true },
-    { "clipper", kP85S2, 4, 0, 0, 100.0f, true },
-    { "maximizer", kP85S3, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP89Slots[] = {
+    { "tilt", kP89S0, 1, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP89S1, 11, 0, 0, 100.0f, true },
+    { "clipper", kP89S2, 4, 0, 0, 100.0f, true },
+    { "maximizer", kP89S3, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP85Routes[] = {
+static const PresetRoute kP89Routes[] = {
     { "macro1", 3, 0, 0.25f, "Input Gain" },
     { "macro1", 2, 0, 0.1f, "Input" },
     { "macro2", 0, 0, 0.1f, "Amount" },
 };
 
-static const PresetValue kP86S0[] = {
+static const PresetValue kP90S0[] = {
     { 0, -55.0f, "Threshold" },
     { 1, 2.0f, "Attack" },
     { 2, 150.0f, "Release" },
     { 4, -30.0f, "Range" },
 };
-static const PresetValue kP86S1[] = {
+static const PresetValue kP90S1[] = {
     { 0, 60.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -3004,7 +3104,7 @@ static const PresetValue kP86S1[] = {
     { 16, 1.5f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetValue kP86S2[] = {
+static const PresetValue kP90S2[] = {
     { 1, -18.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -3013,29 +3113,29 @@ static const PresetValue kP86S2[] = {
     { 6, 3.0f, "Makeup" },
     { 7, 1.0f, "Style" },
 };
-static const PresetValue kP86S3[] = {
+static const PresetValue kP90S3[] = {
     { 0, 6500.0f, "Target" },
     { 1, -4.0f, "Reduction" },
 };
-static const PresetValue kP86S4[] = {
+static const PresetValue kP90S4[] = {
     { 0, 15.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP86Slots[] = {
-    { "gate", kP86S0, 4, 0, 0, 100.0f, true },
-    { "parametric_eq", kP86S1, 12, 0, 0, 100.0f, true },
-    { "dynamics", kP86S2, 7, 0, 0, 100.0f, true },
-    { "deesser", kP86S3, 2, 0, 0, 100.0f, true },
-    { "saturation", kP86S4, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP90Slots[] = {
+    { "gate", kP90S0, 4, 0, 0, 100.0f, true },
+    { "parametric_eq", kP90S1, 12, 0, 0, 100.0f, true },
+    { "dynamics", kP90S2, 7, 0, 0, 100.0f, true },
+    { "deesser", kP90S3, 2, 0, 0, 100.0f, true },
+    { "saturation", kP90S4, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP86Routes[] = {
+static const PresetRoute kP90Routes[] = {
     { "macro1", 2, 1, -0.15f, "Threshold" },
     { "macro1", 2, 6, 0.15f, "Makeup" },
     { "macro2", 4, 0, 0.4f, "Drive" },
 };
 
-static const PresetValue kP87S0[] = {
+static const PresetValue kP91S0[] = {
     { 0, 60.0f, "Low Freq" },
     { 1, 4.0f, "Low Gain" },
     { 2, 0.6f, "Low Q" },
@@ -3050,22 +3150,22 @@ static const PresetValue kP87S0[] = {
     { 21, -2.0f, "Ultra High Gain" },
     { 23, 1.0f, "Ultra High Type" },
 };
-static const PresetValue kP87S1[] = {
+static const PresetValue kP91S1[] = {
     { 0, 20.0f, "Drive" },
     { 2, 50.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetSlot kP87Slots[] = {
-    { "parametric_eq", kP87S0, 13, 0, 0, 100.0f, true },
-    { "saturation", kP87S1, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP91Slots[] = {
+    { "parametric_eq", kP91S0, 13, 0, 0, 100.0f, true },
+    { "saturation", kP91S1, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP87Routes[] = {
+static const PresetRoute kP91Routes[] = {
     { "macro1", 0, 1, 0.1f, "Low Gain" },
     { "macro1", 0, 16, 0.08f, "High Gain" },
     { "macro2", 1, 0, 0.4f, "Drive" },
 };
 
-static const PresetValue kP88S0[] = {
+static const PresetValue kP92S0[] = {
     { 0, 60.0f, "Room Size" },
     { 1, 55.0f, "Decay" },
     { 2, 50.0f, "Damping" },
@@ -3076,21 +3176,21 @@ static const PresetValue kP88S0[] = {
     { 8, 120.0f, "Width" },
     { 11, 1.0f, "Character" },
 };
-static const PresetValue kP88S1[] = {
+static const PresetValue kP92S1[] = {
     { 0, 15.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP88Slots[] = {
-    { "reverb", kP88S0, 9, 0, 0, 100.0f, true },
-    { "saturation", kP88S1, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP92Slots[] = {
+    { "reverb", kP92S0, 9, 0, 0, 100.0f, true },
+    { "saturation", kP92S1, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP88Routes[] = {
+static const PresetRoute kP92Routes[] = {
     { "macro1", 0, 3, 0.3f, "Mix" },
     { "macro2", 0, 1, 0.25f, "Decay" },
 };
 
-static const PresetValue kP89S0[] = {
+static const PresetValue kP93S0[] = {
     { 0, 100.0f, "Dry" },
     { 1, 30.0f, "Oct -1" },
     { 2, 0.0f, "Oct -2" },
@@ -3098,42 +3198,42 @@ static const PresetValue kP89S0[] = {
     { 4, 400.0f, "Tone" },
     { 5, 150.0f, "Tracking" },
 };
-static const PresetValue kP89S1[] = {
+static const PresetValue kP93S1[] = {
     { 0, 80.0f, "Source Frequency" },
     { 1, 15.0f, "Sub Level" },
     { 3, 100.0f, "Original Mix" },
 };
-static const PresetValue kP89S2[] = {
+static const PresetValue kP93S2[] = {
     { 0, 100.0f, "Amount" },
 };
-static const PresetSlot kP89Slots[] = {
-    { "octaver", kP89S0, 6, 1, 0, 100.0f, true },
-    { "sub_bloom", kP89S1, 3, 1, 0, 100.0f, true },
-    { "mono_maker", kP89S2, 1, 1, 0, 100.0f, true },
+static const PresetSlot kP93Slots[] = {
+    { "octaver", kP93S0, 6, 1, 0, 100.0f, true },
+    { "sub_bloom", kP93S1, 3, 1, 0, 100.0f, true },
+    { "mono_maker", kP93S2, 1, 1, 0, 100.0f, true },
 };
-static const PresetRoute kP89Routes[] = {
+static const PresetRoute kP93Routes[] = {
     { "macro1", 0, 1, 0.4f, "Oct -1" },
     { "macro1", 1, 1, 0.3f, "Sub Level" },
     { "macro2", 0, 2, 0.4f, "Oct -2" },
 };
-static const PresetGlobal kP89Globals[] = {
+static const PresetGlobal kP93Globals[] = {
     { "xover_low", 120.0f, nullptr },
 };
 
-static const PresetValue kP90S0[] = {
+static const PresetValue kP94S0[] = {
     { 0, 400.0f, "Cutoff" },
     { 1, 3.0f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP90Slots[] = {
-    { "filter", kP90S0, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP94Slots[] = {
+    { "filter", kP94S0, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP90Routes[] = {
+static const PresetRoute kP94Routes[] = {
     { "seq", 0, 0, 0.5f, "Cutoff" },
     { "macro1", 0, 1, 0.3f, "Resonance" },
     { "macro2", 0, 0, 0.15f, "Cutoff" },
 };
-static const PresetGlobal kP90Globals[] = {
+static const PresetGlobal kP94Globals[] = {
     { "seq_steps", 16.0f, nullptr },
     { "seq_sync", 0.0f, "1/16" },
     { "seq_glide", 10.0f, nullptr },
@@ -3155,30 +3255,30 @@ static const PresetGlobal kP90Globals[] = {
     { "seq_step16", 0.3f, nullptr },
 };
 
-static const PresetValue kP91S0[] = {
+static const PresetValue kP95S0[] = {
     { 0, 3.0f, "Attack" },
     { 1, 1.0f, "Sustain" },
 };
-static const PresetValue kP91S1[] = {
+static const PresetValue kP95S1[] = {
     { 0, 20.0f, "Amount" },
 };
-static const PresetValue kP91S2[] = {
+static const PresetValue kP95S2[] = {
     { 0, 115.0f, "Width" },
     { 2, 150.0f, "Crossover" },
 };
-static const PresetValue kP91S3[] = {
+static const PresetValue kP95S3[] = {
     { 0, 1.0f, "Input" },
     { 1, -1.0f, "Ceiling" },
     { 2, 30.0f, "Knee" },
     { 3, 2.0f, "Oversampling" },
 };
-static const PresetSlot kP91Slots[] = {
-    { "transient_shaper", kP91S0, 2, 0, 0, 100.0f, true },
-    { "exciter", kP91S1, 1, 0, 0, 100.0f, true },
-    { "stereo_width", kP91S2, 2, 0, 0, 100.0f, true },
-    { "clipper", kP91S3, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP95Slots[] = {
+    { "transient_shaper", kP95S0, 2, 0, 0, 100.0f, true },
+    { "exciter", kP95S1, 1, 0, 0, 100.0f, true },
+    { "stereo_width", kP95S2, 2, 0, 0, 100.0f, true },
+    { "clipper", kP95S3, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP91Routes[] = {
+static const PresetRoute kP95Routes[] = {
     { "macro1", 0, 0, 0.1f, "Attack" },
     { "macro1", 1, 0, 0.3f, "Amount" },
     { "macro1", 3, 0, 0.15f, "Input" },
@@ -3186,7 +3286,7 @@ static const PresetRoute kP91Routes[] = {
     { "macro2", 2, 0, 0.25f, "Width" },
 };
 
-static const PresetValue kP92S0[] = {
+static const PresetValue kP96S0[] = {
     { 0, 0.0f, "Step 1" },
     { 1, 0.0f, "Step 2" },
     { 2, 0.0f, "Step 3" },
@@ -3207,29 +3307,29 @@ static const PresetValue kP92S0[] = {
     { 19, 0.0f, "Repeat Size" },
     { 23, 0.0f, "Mix" },
 };
-static const PresetValue kP92S1[] = {
+static const PresetValue kP96S1[] = {
     { 0, 20.0f, "Cutoff" },
     { 1, 1.2f, "Resonance" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP92S2[] = {
+static const PresetValue kP96S2[] = {
     { 0, 70.0f, "Room Size" },
     { 1, 60.0f, "Decay" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetSlot kP92Slots[] = {
-    { "step_fx", kP92S0, 19, 0, 0, 100.0f, true },
-    { "filter", kP92S1, 3, 0, 0, 100.0f, true },
-    { "reverb", kP92S2, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP96Slots[] = {
+    { "step_fx", kP96S0, 19, 0, 0, 100.0f, true },
+    { "filter", kP96S1, 3, 0, 0, 100.0f, true },
+    { "reverb", kP96S2, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP92Routes[] = {
+static const PresetRoute kP96Routes[] = {
     { "macro1", 0, 23, 1.0f, "Mix" },
     { "macro1", 1, 0, 0.45f, "Cutoff" },
     { "macro1", 2, 3, 0.3f, "Mix" },
     { "macro2", 0, 19, 1.0f, "Repeat Size" },
 };
 
-static const PresetValue kP93S0[] = {
+static const PresetValue kP97S0[] = {
     { 1, 4.0f, "Tempo Sync" },
     { 2, 4.0f, "Heads" },
     { 3, 55.0f, "Intensity" },
@@ -3239,326 +3339,326 @@ static const PresetValue kP93S0[] = {
     { 8, 30.0f, "Spring" },
     { 9, 25.0f, "Mix" },
 };
-static const PresetValue kP93S1[] = {
+static const PresetValue kP97S1[] = {
     { 0, 60.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 2, 2.0f, "Gain" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP93S2[] = {
+static const PresetValue kP97S2[] = {
     { 0, 3.0f, "Decay" },
     { 5, 12.0f, "Mix" },
 };
-static const PresetSlot kP93Slots[] = {
-    { "tape_echo", kP93S0, 8, 0, 0, 100.0f, true },
-    { "filter", kP93S1, 4, 0, 0, 100.0f, true },
-    { "spring_reverb", kP93S2, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP97Slots[] = {
+    { "tape_echo", kP97S0, 8, 0, 0, 100.0f, true },
+    { "filter", kP97S1, 4, 0, 0, 100.0f, true },
+    { "spring_reverb", kP97S2, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP93Routes[] = {
+static const PresetRoute kP97Routes[] = {
     { "macro1", 0, 9, 0.3f, "Mix" },
     { "macro1", 0, 3, 0.25f, "Intensity" },
     { "macro2", 0, 6, 0.4f, "Wow/Flutter" },
 };
 
-static const PresetValue kP94S0[] = {
+static const PresetValue kP98S0[] = {
     { 1, 0.0f, "Reduction" },
 };
-static const PresetValue kP94S1[] = {
+static const PresetValue kP98S1[] = {
     { 0, 0.0f, "Threshold" },
     { 4, 0.0f, "Makeup" },
 };
-static const PresetValue kP94S2[] = {
+static const PresetValue kP98S2[] = {
     { 0, 0.0f, "Amount" },
 };
-static const PresetSlot kP94Slots[] = {
-    { "deesser", kP94S0, 1, 0, 0, 100.0f, true },
-    { "glue_comp", kP94S1, 2, 0, 0, 100.0f, true },
-    { "air", kP94S2, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP98Slots[] = {
+    { "deesser", kP98S0, 1, 0, 0, 100.0f, true },
+    { "glue_comp", kP98S1, 2, 0, 0, 100.0f, true },
+    { "air", kP98S2, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP94Routes[] = {
+static const PresetRoute kP98Routes[] = {
     { "macro1", 0, 1, -0.4f, "Reduction" },
     { "macro1", 1, 0, -0.4f, "Threshold" },
     { "macro1", 1, 4, 0.15f, "Makeup" },
     { "macro1", 2, 0, 0.6f, "Amount" },
-};
-static const PresetGlobal kP94Globals[] = {
-    { "macro1", 50.0f, nullptr },
-};
-
-static const PresetValue kP95S0[] = {
-    { 0, 0.0f, "Attack" },
-};
-static const PresetValue kP95S1[] = {
-    { 0, 0.0f, "Drive" },
-    { 2, 100.0f, "Mix" },
-    { 3, 1.0f, "Mode" },
-};
-static const PresetValue kP95S2[] = {
-    { 0, 0.0f, "Threshold" },
-};
-static const PresetSlot kP95Slots[] = {
-    { "transient_shaper", kP95S0, 1, 0, 0, 100.0f, true },
-    { "saturation", kP95S1, 3, 0, 0, 100.0f, true },
-    { "glue_comp", kP95S2, 1, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP95Routes[] = {
-    { "macro1", 0, 0, 0.2f, "Attack" },
-    { "macro1", 1, 0, 0.6f, "Drive" },
-    { "macro1", 2, 0, -0.5f, "Threshold" },
-};
-static const PresetGlobal kP95Globals[] = {
-    { "macro1", 50.0f, nullptr },
-};
-
-static const PresetValue kP96S0[] = {
-    { 0, 16.0f, "Bits" },
-    { 1, 48000.0f, "Sample Rate" },
-    { 5, 0.0f, "Mix" },
-};
-static const PresetValue kP96S1[] = {
-    { 7, 0.0f, "Mix" },
-};
-static const PresetValue kP96S2[] = {
-    { 0, 0.0f, "Filter" },
-};
-static const PresetSlot kP96Slots[] = {
-    { "bitcrusher", kP96S0, 3, 0, 0, 100.0f, true },
-    { "vinyl_age", kP96S1, 1, 0, 0, 100.0f, true },
-    { "dj_filter", kP96S2, 1, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP96Routes[] = {
-    { "macro1", 0, 5, 0.8f, "Mix" },
-    { "macro1", 0, 0, -0.5f, "Bits" },
-    { "macro1", 1, 7, 0.7f, "Mix" },
-    { "macro1", 2, 0, -0.35f, "Filter" },
-};
-static const PresetGlobal kP96Globals[] = {
-    { "macro1", 50.0f, nullptr },
-};
-
-static const PresetValue kP97S0[] = {
-    { 0, 100.0f, "Width" },
-};
-static const PresetValue kP97S1[] = {
-    { 0, 2.0f, "Type" },
-    { 6, 0.0f, "Mix" },
-};
-static const PresetValue kP97S2[] = {
-    { 2, 0.0f, "Mix" },
-};
-static const PresetSlot kP97Slots[] = {
-    { "stereo_width", kP97S0, 1, 0, 0, 100.0f, true },
-    { "space", kP97S1, 2, 0, 0, 100.0f, true },
-    { "chorus", kP97S2, 1, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP97Routes[] = {
-    { "macro1", 0, 0, 0.3f, "Width" },
-    { "macro1", 1, 6, 0.45f, "Mix" },
-    { "macro1", 2, 2, 0.3f, "Mix" },
-};
-static const PresetGlobal kP97Globals[] = {
-    { "macro1", 50.0f, nullptr },
-};
-
-static const PresetValue kP98S0[] = {
-    { 0, 0.0f, "Threshold" },
-    { 1, 0.0f, "Ratio" },
-};
-static const PresetValue kP98S1[] = {
-    { 0, 0.0f, "Drive" },
-    { 5, 0.0f, "Hiss" },
-    { 3, 0.0f, "Wow" },
-    { 4, 0.0f, "Flutter" },
-    { 7, 100.0f, "Mix" },
-};
-static const PresetValue kP98S2[] = {
-    { 0, 100.0f, "Width" },
-};
-static const PresetSlot kP98Slots[] = {
-    { "glue_comp", kP98S0, 2, 0, 0, 100.0f, true },
-    { "tape", kP98S1, 5, 0, 0, 100.0f, true },
-    { "stereo_width", kP98S2, 1, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP98Routes[] = {
-    { "macro1", 0, 0, -0.4f, "Threshold" },
-    { "macro1", 1, 0, 0.25f, "Drive" },
-    { "macro1", 2, 0, 0.1f, "Width" },
 };
 static const PresetGlobal kP98Globals[] = {
     { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP99S0[] = {
-    { 0, 20000.0f, "Cutoff" },
-    { 1, 0.9f, "Resonance" },
-    { 3, 0.0f, "Mode" },
+    { 0, 0.0f, "Attack" },
 };
 static const PresetValue kP99S1[] = {
-    { 6, 0.0f, "Mix" },
+    { 0, 0.0f, "Drive" },
+    { 2, 100.0f, "Mix" },
+    { 3, 1.0f, "Mode" },
+};
+static const PresetValue kP99S2[] = {
+    { 0, 0.0f, "Threshold" },
 };
 static const PresetSlot kP99Slots[] = {
-    { "filter", kP99S0, 3, 0, 0, 100.0f, true },
-    { "space", kP99S1, 1, 0, 0, 100.0f, true },
+    { "transient_shaper", kP99S0, 1, 0, 0, 100.0f, true },
+    { "saturation", kP99S1, 3, 0, 0, 100.0f, true },
+    { "glue_comp", kP99S2, 1, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP99Routes[] = {
-    { "macro1", 0, 0, -0.6f, "Cutoff" },
-    { "macro1", 1, 6, 0.35f, "Mix" },
+    { "macro1", 0, 0, 0.2f, "Attack" },
+    { "macro1", 1, 0, 0.6f, "Drive" },
+    { "macro1", 2, 0, -0.5f, "Threshold" },
 };
 static const PresetGlobal kP99Globals[] = {
     { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP100S0[] = {
-    { 0, 0.0f, "Drive" },
-    { 5, 0.0f, "Hiss" },
-    { 3, 0.0f, "Wow" },
-    { 4, 0.0f, "Flutter" },
-    { 7, 100.0f, "Mix" },
+    { 0, 16.0f, "Bits" },
+    { 1, 48000.0f, "Sample Rate" },
+    { 5, 0.0f, "Mix" },
 };
 static const PresetValue kP100S1[] = {
-    { 0, 20000.0f, "Cutoff" },
-    { 1, 0.7f, "Resonance" },
-    { 3, 0.0f, "Mode" },
+    { 7, 0.0f, "Mix" },
+};
+static const PresetValue kP100S2[] = {
+    { 0, 0.0f, "Filter" },
 };
 static const PresetSlot kP100Slots[] = {
-    { "tape", kP100S0, 5, 0, 0, 100.0f, true },
-    { "filter", kP100S1, 3, 0, 0, 100.0f, true },
+    { "bitcrusher", kP100S0, 3, 0, 0, 100.0f, true },
+    { "vinyl_age", kP100S1, 1, 0, 0, 100.0f, true },
+    { "dj_filter", kP100S2, 1, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP100Routes[] = {
-    { "macro1", 0, 3, 0.7f, "Wow" },
-    { "macro1", 0, 4, 0.5f, "Flutter" },
-    { "macro1", 0, 0, 0.2f, "Drive" },
-    { "macro1", 1, 0, -0.3f, "Cutoff" },
+    { "macro1", 0, 5, 0.8f, "Mix" },
+    { "macro1", 0, 0, -0.5f, "Bits" },
+    { "macro1", 1, 7, 0.7f, "Mix" },
+    { "macro1", 2, 0, -0.35f, "Filter" },
 };
 static const PresetGlobal kP100Globals[] = {
     { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP101S0[] = {
-    { 1, 5.0f, "Tempo Sync" },
-    { 3, 50.0f, "Intensity" },
-    { 9, 0.0f, "Mix" },
+    { 0, 100.0f, "Width" },
 };
 static const PresetValue kP101S1[] = {
+    { 0, 2.0f, "Type" },
     { 6, 0.0f, "Mix" },
 };
+static const PresetValue kP101S2[] = {
+    { 2, 0.0f, "Mix" },
+};
 static const PresetSlot kP101Slots[] = {
-    { "tape_echo", kP101S0, 3, 0, 0, 100.0f, true },
-    { "space", kP101S1, 1, 0, 0, 100.0f, true },
+    { "stereo_width", kP101S0, 1, 0, 0, 100.0f, true },
+    { "space", kP101S1, 2, 0, 0, 100.0f, true },
+    { "chorus", kP101S2, 1, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP101Routes[] = {
-    { "macro1", 0, 9, 0.6f, "Mix" },
-    { "macro1", 0, 3, 0.2f, "Intensity" },
-    { "macro1", 1, 6, 0.3f, "Mix" },
+    { "macro1", 0, 0, 0.3f, "Width" },
+    { "macro1", 1, 6, 0.45f, "Mix" },
+    { "macro1", 2, 2, 0.3f, "Mix" },
 };
 static const PresetGlobal kP101Globals[] = {
     { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP102S0[] = {
-    { 0, -3.0f, "Attack" },
-    { 1, -4.0f, "Sustain" },
+    { 0, 0.0f, "Threshold" },
+    { 1, 0.0f, "Ratio" },
 };
 static const PresetValue kP102S1[] = {
-    { 0, 6.0f, "Attack" },
+    { 0, 0.0f, "Drive" },
+    { 5, 0.0f, "Hiss" },
+    { 3, 0.0f, "Wow" },
+    { 4, 0.0f, "Flutter" },
+    { 7, 100.0f, "Mix" },
 };
 static const PresetValue kP102S2[] = {
-    { 0, -2.0f, "Attack" },
-    { 1, -2.0f, "Sustain" },
+    { 0, 100.0f, "Width" },
 };
 static const PresetSlot kP102Slots[] = {
-    { "transient_shaper", kP102S0, 2, 1, 0, 100.0f, true },
-    { "transient_shaper", kP102S1, 1, 2, 0, 100.0f, true },
-    { "transient_shaper", kP102S2, 2, 3, 0, 100.0f, true },
+    { "glue_comp", kP102S0, 2, 0, 0, 100.0f, true },
+    { "tape", kP102S1, 5, 0, 0, 100.0f, true },
+    { "stereo_width", kP102S2, 1, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP102Routes[] = {
+    { "macro1", 0, 0, -0.4f, "Threshold" },
+    { "macro1", 1, 0, 0.25f, "Drive" },
+    { "macro1", 2, 0, 0.1f, "Width" },
 };
 static const PresetGlobal kP102Globals[] = {
-    { "xover_low", 150.0f, nullptr },
-    { "xover_high", 4000.0f, nullptr },
+    { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP103S0[] = {
-    { 3, 1.0f, "Tempo Sync" },
-    { 4, 1.0f, "Subdivision" },
-    { 1, 35.0f, "Feedback" },
-    { 2, 30.0f, "Mix" },
+    { 0, 20000.0f, "Cutoff" },
+    { 1, 0.9f, "Resonance" },
+    { 3, 0.0f, "Mode" },
 };
 static const PresetValue kP103S1[] = {
-    { 0, 60.0f, "Room Size" },
-    { 1, 55.0f, "Decay" },
-    { 3, 30.0f, "Mix" },
+    { 6, 0.0f, "Mix" },
 };
 static const PresetSlot kP103Slots[] = {
-    { "delay", kP103S0, 4, 0, 0, 100.0f, true, 0, 2 },
-    { "reverb", kP103S1, 3, 0, 0, 100.0f, true, 0, 2 },
+    { "filter", kP103S0, 3, 0, 0, 100.0f, true },
+    { "space", kP103S1, 1, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP103Routes[] = {
+    { "macro1", 0, 0, -0.6f, "Cutoff" },
+    { "macro1", 1, 6, 0.35f, "Mix" },
 };
 static const PresetGlobal kP103Globals[] = {
-    { "split_bands", 2.0f, nullptr },
-    { "split_f1", 250.0f, nullptr },
+    { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP104S0[] = {
-    { 0, 65.0f, "Room Size" },
-    { 1, 55.0f, "Decay" },
-    { 3, 40.0f, "Mix" },
+    { 0, 0.0f, "Drive" },
+    { 5, 0.0f, "Hiss" },
+    { 3, 0.0f, "Wow" },
+    { 4, 0.0f, "Flutter" },
+    { 7, 100.0f, "Mix" },
 };
 static const PresetValue kP104S1[] = {
-    { 0, 30.0f, "Drive" },
-    { 2, 60.0f, "Mix" },
+    { 0, 20000.0f, "Cutoff" },
+    { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
 static const PresetSlot kP104Slots[] = {
-    { "reverb", kP104S0, 3, 0, 2, 100.0f, true },
-    { "saturation", kP104S1, 3, 0, 2, 100.0f, true },
+    { "tape", kP104S0, 5, 0, 0, 100.0f, true },
+    { "filter", kP104S1, 3, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP104Routes[] = {
+    { "macro1", 0, 3, 0.7f, "Wow" },
+    { "macro1", 0, 4, 0.5f, "Flutter" },
+    { "macro1", 0, 0, 0.2f, "Drive" },
+    { "macro1", 1, 0, -0.3f, "Cutoff" },
+};
+static const PresetGlobal kP104Globals[] = {
+    { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP105S0[] = {
-    { 0, -14.0f, "Threshold" },
+    { 1, 5.0f, "Tempo Sync" },
+    { 3, 50.0f, "Intensity" },
+    { 9, 0.0f, "Mix" },
 };
 static const PresetValue kP105S1[] = {
-    { 0, 1.0f, "Bass" },
-    { 1, 0.5f, "Treble" },
-};
-static const PresetValue kP105S2[] = {
-    { 0, 0.0f, "Amount" },
-};
-static const PresetValue kP105S3[] = {
-    { 1, -4.0f, "Reduction" },
-};
-static const PresetValue kP105S4[] = {
-    { 0, 100.0f, "Width" },
+    { 6, 0.0f, "Mix" },
 };
 static const PresetSlot kP105Slots[] = {
-    { "glue_comp", kP105S0, 1, 0, 1, 100.0f, true },
-    { "tone", kP105S1, 2, 0, 1, 100.0f, true },
-    { "air", kP105S2, 1, 0, 2, 100.0f, true },
-    { "deesser", kP105S3, 1, 0, 2, 100.0f, true },
-    { "stereo_width", kP105S4, 1, 0, 0, 100.0f, true },
+    { "tape_echo", kP105S0, 3, 0, 0, 100.0f, true },
+    { "space", kP105S1, 1, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP105Routes[] = {
-    { "macro1", 2, 0, 0.3f, "Amount" },
-    { "macro1", 4, 0, 0.15f, "Width" },
+    { "macro1", 0, 9, 0.6f, "Mix" },
+    { "macro1", 0, 3, 0.2f, "Intensity" },
+    { "macro1", 1, 6, 0.3f, "Mix" },
 };
 static const PresetGlobal kP105Globals[] = {
     { "macro1", 50.0f, nullptr },
 };
 
 static const PresetValue kP106S0[] = {
+    { 0, -3.0f, "Attack" },
+    { 1, -4.0f, "Sustain" },
+};
+static const PresetValue kP106S1[] = {
+    { 0, 6.0f, "Attack" },
+};
+static const PresetValue kP106S2[] = {
+    { 0, -2.0f, "Attack" },
+    { 1, -2.0f, "Sustain" },
+};
+static const PresetSlot kP106Slots[] = {
+    { "transient_shaper", kP106S0, 2, 1, 0, 100.0f, true },
+    { "transient_shaper", kP106S1, 1, 2, 0, 100.0f, true },
+    { "transient_shaper", kP106S2, 2, 3, 0, 100.0f, true },
+};
+static const PresetGlobal kP106Globals[] = {
+    { "xover_low", 150.0f, nullptr },
+    { "xover_high", 4000.0f, nullptr },
+};
+
+static const PresetValue kP107S0[] = {
+    { 3, 1.0f, "Tempo Sync" },
+    { 4, 1.0f, "Subdivision" },
+    { 1, 35.0f, "Feedback" },
+    { 2, 30.0f, "Mix" },
+};
+static const PresetValue kP107S1[] = {
+    { 0, 60.0f, "Room Size" },
+    { 1, 55.0f, "Decay" },
+    { 3, 30.0f, "Mix" },
+};
+static const PresetSlot kP107Slots[] = {
+    { "delay", kP107S0, 4, 0, 0, 100.0f, true, 0, 2 },
+    { "reverb", kP107S1, 3, 0, 0, 100.0f, true, 0, 2 },
+};
+static const PresetGlobal kP107Globals[] = {
+    { "split_bands", 2.0f, nullptr },
+    { "split_f1", 250.0f, nullptr },
+};
+
+static const PresetValue kP108S0[] = {
+    { 0, 65.0f, "Room Size" },
+    { 1, 55.0f, "Decay" },
+    { 3, 40.0f, "Mix" },
+};
+static const PresetValue kP108S1[] = {
+    { 0, 30.0f, "Drive" },
+    { 2, 60.0f, "Mix" },
+    { 3, 0.0f, "Mode" },
+};
+static const PresetSlot kP108Slots[] = {
+    { "reverb", kP108S0, 3, 0, 2, 100.0f, true },
+    { "saturation", kP108S1, 3, 0, 2, 100.0f, true },
+};
+
+static const PresetValue kP109S0[] = {
+    { 0, -14.0f, "Threshold" },
+};
+static const PresetValue kP109S1[] = {
+    { 0, 1.0f, "Bass" },
+    { 1, 0.5f, "Treble" },
+};
+static const PresetValue kP109S2[] = {
+    { 0, 0.0f, "Amount" },
+};
+static const PresetValue kP109S3[] = {
+    { 1, -4.0f, "Reduction" },
+};
+static const PresetValue kP109S4[] = {
+    { 0, 100.0f, "Width" },
+};
+static const PresetSlot kP109Slots[] = {
+    { "glue_comp", kP109S0, 1, 0, 1, 100.0f, true },
+    { "tone", kP109S1, 2, 0, 1, 100.0f, true },
+    { "air", kP109S2, 1, 0, 2, 100.0f, true },
+    { "deesser", kP109S3, 1, 0, 2, 100.0f, true },
+    { "stereo_width", kP109S4, 1, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP109Routes[] = {
+    { "macro1", 2, 0, 0.3f, "Amount" },
+    { "macro1", 4, 0, 0.15f, "Width" },
+};
+static const PresetGlobal kP109Globals[] = {
+    { "macro1", 50.0f, nullptr },
+};
+
+static const PresetValue kP110S0[] = {
     { 1, 0.0f, "Semitones" },
     { 3, 100.0f, "Mix" },
 };
-static const PresetValue kP106S1[] = {
+static const PresetValue kP110S1[] = {
     { 0, 1.0f, "Buffer Length" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetSlot kP106Slots[] = {
-    { "pitch_shifter", kP106S0, 2, 0, 0, 100.0f, true },
-    { "reverser", kP106S1, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP110Slots[] = {
+    { "pitch_shifter", kP110S0, 2, 0, 0, 100.0f, true },
+    { "reverser", kP110S1, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP106Routes[] = {
+static const PresetRoute kP110Routes[] = {
     { "seq", 0, 1, 0.5f, "Semitones" },
     { "seq", 1, 3, 0.5f, "Mix" },
 };
-static const PresetGlobal kP106Globals[] = {
+static const PresetGlobal kP110Globals[] = {
     { "seq_steps", 8.0f, nullptr },
     { "seq_sync", 0.0f, "1/16" },
     { "seq_glide", 0.0f, nullptr },
@@ -3572,198 +3672,198 @@ static const PresetGlobal kP106Globals[] = {
     { "seq_step8", 0.25f, nullptr },
 };
 
-static const PresetValue kP107S0[] = {
+static const PresetValue kP111S0[] = {
     { 3, 4.0f, "Decay" },
     { 5, 0.0f, "Spread" },
     { 6, 70.0f, "Mix" },
 };
-static const PresetValue kP107S1[] = {
+static const PresetValue kP111S1[] = {
     { 0, 3.0f, "Shift" },
     { 3, 50.0f, "Mix" },
 };
-static const PresetValue kP107S2[] = {
+static const PresetValue kP111S2[] = {
     { 0, 85.0f, "Room Size" },
     { 1, 80.0f, "Decay" },
     { 3, 60.0f, "Mix" },
 };
-static const PresetSlot kP107Slots[] = {
-    { "resonator", kP107S0, 3, 0, 0, 100.0f, true },
-    { "frequency_shifter", kP107S1, 2, 0, 0, 100.0f, true },
-    { "reverb", kP107S2, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP111Slots[] = {
+    { "resonator", kP111S0, 3, 0, 0, 100.0f, true },
+    { "frequency_shifter", kP111S1, 2, 0, 0, 100.0f, true },
+    { "reverb", kP111S2, 3, 0, 0, 100.0f, true },
 };
-static const PresetGlobal kP107Globals[] = {
+static const PresetGlobal kP111Globals[] = {
     { "feedback", 45.0f, nullptr },
     { "fb_from", 1.0f, nullptr },
     { "fb_to", 3.0f, nullptr },
     { "output", 10.0f, nullptr },
 };
 
-static const PresetValue kP108S0[] = {
+static const PresetValue kP112S0[] = {
     { 0, -18.0f, "Target" },
 };
-static const PresetValue kP108S1[] = {
+static const PresetValue kP112S1[] = {
     { 0, 1500.0f, "Cutoff" },
     { 1, 1.0f, "Resonance" },
     { 3, 2.0f, "Mode" },
 };
-static const PresetValue kP108S2[] = {
+static const PresetValue kP112S2[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 0.0f, "Subdivision" },
     { 1, 45.0f, "Feedback" },
     { 2, 0.0f, "Mix" },
 };
-static const PresetValue kP108S3[] = {
+static const PresetValue kP112S3[] = {
     { 0, 70.0f, "Room Size" },
     { 1, 60.0f, "Decay" },
     { 3, 0.0f, "Mix" },
 };
-static const PresetSlot kP108Slots[] = {
-    { "auto_leveler", kP108S0, 1, 0, 0, 100.0f, true },
-    { "filter", kP108S1, 3, 0, 0, 100.0f, true, 1 },
-    { "delay", kP108S2, 4, 0, 0, 100.0f, true, 1 },
-    { "reverb", kP108S3, 3, 0, 0, 100.0f, true, 1 },
+static const PresetSlot kP112Slots[] = {
+    { "auto_leveler", kP112S0, 1, 0, 0, 100.0f, true },
+    { "filter", kP112S1, 3, 0, 0, 100.0f, true, 1 },
+    { "delay", kP112S2, 4, 0, 0, 100.0f, true, 1 },
+    { "reverb", kP112S3, 3, 0, 0, 100.0f, true, 1 },
 };
-static const PresetRoute kP108Routes[] = {
+static const PresetRoute kP112Routes[] = {
     { "macro1", 2, 2, 1.0f, "Mix" },
     { "macro1", 3, 3, 0.8f, "Mix" },
 };
-static const PresetGlobal kP108Globals[] = {
+static const PresetGlobal kP112Globals[] = {
     { "lane_mix", 35.0f, nullptr },
 };
 
-static const PresetValue kP109S0[] = {
+static const PresetValue kP113S0[] = {
     { 2, 50.0f, "Mix" },
 };
-static const PresetValue kP109S1[] = {
+static const PresetValue kP113S1[] = {
     { 8, 100.0f, "Mix" },
 };
-static const PresetValue kP109S2[] = {
+static const PresetValue kP113S2[] = {
     { 3, 100.0f, "Mix" },
 };
-static const PresetValue kP109S3[] = {
+static const PresetValue kP113S3[] = {
     { 0, 7.0f, "Shift" },
     { 3, 100.0f, "Mix" },
 };
-static const PresetSlot kP109Slots[] = {
-    { "chorus", kP109S0, 1, 0, 0, 100.0f, true },
-    { "granular_delay", kP109S1, 1, 0, 0, 100.0f, true, 1 },
-    { "reverser", kP109S2, 1, 0, 0, 100.0f, true, 2 },
-    { "frequency_shifter", kP109S3, 2, 0, 0, 100.0f, true, 3 },
+static const PresetSlot kP113Slots[] = {
+    { "chorus", kP113S0, 1, 0, 0, 100.0f, true },
+    { "granular_delay", kP113S1, 1, 0, 0, 100.0f, true, 1 },
+    { "reverser", kP113S2, 1, 0, 0, 100.0f, true, 2 },
+    { "frequency_shifter", kP113S3, 2, 0, 0, 100.0f, true, 3 },
 };
-static const PresetGlobal kP109Globals[] = {
+static const PresetGlobal kP113Globals[] = {
     { "lane_mix", 50.0f, nullptr },
     { "laneb_pan", 40.0f, nullptr },
     { "lanec_pan", -40.0f, nullptr },
     { "output", 9.0f, nullptr },
 };
 
-static const PresetValue kP110S0[] = {
+static const PresetValue kP114S0[] = {
     { 1, -24.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
 };
-static const PresetValue kP110S1[] = {
+static const PresetValue kP114S1[] = {
     { 0, 20.0f, "Drive" },
     { 2, 50.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP110S2[] = {
+static const PresetValue kP114S2[] = {
     { 0, -16.0f, "Threshold" },
 };
-static const PresetValue kP110S3[] = {
+static const PresetValue kP114S3[] = {
     { 0, 15.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 1.0f, "Mode" },
 };
-static const PresetValue kP110S4[] = {
+static const PresetValue kP114S4[] = {
     { 1, -26.0f, "Threshold" },
     { 2, 2.0f, "Ratio" },
 };
-static const PresetSlot kP110Slots[] = {
-    { "dynamics", kP110S0, 2, 0, 0, 100.0f, true, 0, 1 },
-    { "saturation", kP110S1, 3, 0, 0, 100.0f, true, 0, 2 },
-    { "glue_comp", kP110S2, 1, 0, 0, 100.0f, true, 0, 3 },
-    { "saturation", kP110S3, 3, 0, 0, 100.0f, true, 0, 4 },
-    { "dynamics", kP110S4, 2, 0, 0, 100.0f, true, 0, 5 },
+static const PresetSlot kP114Slots[] = {
+    { "dynamics", kP114S0, 2, 0, 0, 100.0f, true, 0, 1 },
+    { "saturation", kP114S1, 3, 0, 0, 100.0f, true, 0, 2 },
+    { "glue_comp", kP114S2, 1, 0, 0, 100.0f, true, 0, 3 },
+    { "saturation", kP114S3, 3, 0, 0, 100.0f, true, 0, 4 },
+    { "dynamics", kP114S4, 2, 0, 0, 100.0f, true, 0, 5 },
 };
-static const PresetGlobal kP110Globals[] = {
+static const PresetGlobal kP114Globals[] = {
     { "split_bands", 5.0f, nullptr },
 };
 
-static const PresetValue kP111S0[] = {
+static const PresetValue kP115S0[] = {
     { 0, 20.0f, "Frequency" },
     { 1, 0.85f, "Feedback" },
     { 2, 1.0f, "Mode" },
     { 3, 0.0f, "Gain" },
 };
-static const PresetValue kP111S1[] = {
+static const PresetValue kP115S1[] = {
     { 0, 400.0f, "Cutoff" },
     { 1, 0.7f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP111S2[] = {
+static const PresetValue kP115S2[] = {
     { 0, 1.0f, "Type" },
     { 6, 15.0f, "Mix" },
 };
-static const PresetSlot kP111Slots[] = {
-    { "comb_filter", kP111S0, 4, 0, 0, 60.0f, true },
-    { "filter", kP111S1, 3, 0, 0, 100.0f, true },
-    { "space", kP111S2, 2, 0, 0, 100.0f, true },
+static const PresetSlot kP115Slots[] = {
+    { "comb_filter", kP115S0, 4, 0, 0, 60.0f, true },
+    { "filter", kP115S1, 3, 0, 0, 100.0f, true },
+    { "space", kP115S2, 2, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP111Routes[] = {
+static const PresetRoute kP115Routes[] = {
     { "note", 0, 0, 1.0f, "Frequency" },
     { "note", 1, 0, 0.6f, "Cutoff" },
     { "velocity", 1, 0, 0.2f, "Cutoff" },
 };
 
-static const PresetValue kP112S0[] = {
+static const PresetValue kP116S0[] = {
     { 0, 10.0f, "Drive" },
     { 3, 1.0f, "Mode" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetValue kP112S1[] = {
+static const PresetValue kP116S1[] = {
     { 0, 1500.0f, "Cutoff" },
     { 1, 0.8f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP112S2[] = {
+static const PresetValue kP116S2[] = {
     { 0, -12.0f, "Threshold" },
 };
-static const PresetSlot kP112Slots[] = {
-    { "saturation", kP112S0, 3, 0, 0, 100.0f, true },
-    { "filter", kP112S1, 3, 0, 0, 100.0f, true },
-    { "glue_comp", kP112S2, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP116Slots[] = {
+    { "saturation", kP116S0, 3, 0, 0, 100.0f, true },
+    { "filter", kP116S1, 3, 0, 0, 100.0f, true },
+    { "glue_comp", kP116S2, 1, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP112Routes[] = {
+static const PresetRoute kP116Routes[] = {
     { "velocity", 0, 0, 0.6f, "Drive" },
     { "velocity", 0, 5, -0.15f, "Output" },
     { "velocity", 1, 0, 0.35f, "Cutoff" },
     { "modwheel", 1, 0, 0.25f, "Cutoff" },
 };
 
-static const PresetValue kP113S0[] = {
+static const PresetValue kP117S0[] = {
     { 0, 20000.0f, "Cutoff" },
     { 1, 0.9f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP113S1[] = {
+static const PresetValue kP117S1[] = {
     { 0, 10.0f, "Drive" },
     { 3, 0.0f, "Mode" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetValue kP113S2[] = {
+static const PresetValue kP117S2[] = {
     { 0, 2.0f, "Type" },
     { 6, 20.0f, "Mix" },
 };
-static const PresetValue kP113S3[] = {
+static const PresetValue kP117S3[] = {
     { 0, 100.0f, "Width" },
 };
-static const PresetSlot kP113Slots[] = {
-    { "filter", kP113S0, 3, 0, 0, 100.0f, true },
-    { "saturation", kP113S1, 3, 0, 0, 100.0f, true },
-    { "space", kP113S2, 2, 0, 0, 100.0f, true },
-    { "stereo_width", kP113S3, 1, 0, 0, 100.0f, true },
+static const PresetSlot kP117Slots[] = {
+    { "filter", kP117S0, 3, 0, 0, 100.0f, true },
+    { "saturation", kP117S1, 3, 0, 0, 100.0f, true },
+    { "space", kP117S2, 2, 0, 0, 100.0f, true },
+    { "stereo_width", kP117S3, 1, 0, 0, 100.0f, true },
 };
-static const PresetSceneValue kP113Scenes[] = {
+static const PresetSceneValue kP117Scenes[] = {
     { 0, 0, 0, 900.0f, "Cutoff" },
     { 0, 1, 0, 10.0f, "Drive" },
     { 0, 2, 6, 35.0f, "Mix" },
@@ -3777,29 +3877,29 @@ static const PresetSceneValue kP113Scenes[] = {
     { 2, 2, 6, 12.0f, "Mix" },
     { 2, 3, 0, 130.0f, "Width" },
 };
-static const PresetGlobal kP113Globals[] = {
+static const PresetGlobal kP117Globals[] = {
     { "scenes", 0.0f, "On" },
     { "scene_morph", 0.0f, nullptr },
 };
 
-static const PresetValue kP114S0[] = {
+static const PresetValue kP118S0[] = {
     { 0, 300.0f, "Cutoff" },
     { 1, 3.0f, "Resonance" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetValue kP114S1[] = {
+static const PresetValue kP118S1[] = {
     { 0, 15.0f, "Drive" },
     { 2, 40.0f, "Mix" },
     { 3, 0.0f, "Mode" },
 };
-static const PresetSlot kP114Slots[] = {
-    { "filter", kP114S0, 3, 0, 0, 100.0f, true },
-    { "saturation", kP114S1, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP118Slots[] = {
+    { "filter", kP118S0, 3, 0, 0, 100.0f, true },
+    { "saturation", kP118S1, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP114Routes[] = {
+static const PresetRoute kP118Routes[] = {
     { "seq", 0, 0, 0.55f, "Cutoff" },
 };
-static const PresetGlobal kP114Globals[] = {
+static const PresetGlobal kP118Globals[] = {
     { "seq_steps", 16.0f, nullptr },
     { "seq_sync", 0.0f, "1/16" },
     { "seq_glide", 25.0f, nullptr },
@@ -3821,23 +3921,23 @@ static const PresetGlobal kP114Globals[] = {
     { "seq_step16", 0.1f, nullptr },
 };
 
-static const PresetValue kP115S0[] = {
+static const PresetValue kP119S0[] = {
     { 0, -100.0f, "Pan" },
 };
-static const PresetValue kP115S1[] = {
+static const PresetValue kP119S1[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 1.0f, "Subdivision" },
     { 1, 25.0f, "Feedback" },
     { 2, 15.0f, "Mix" },
 };
-static const PresetSlot kP115Slots[] = {
-    { "panner", kP115S0, 1, 0, 0, 100.0f, true },
-    { "delay", kP115S1, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP119Slots[] = {
+    { "panner", kP119S0, 1, 0, 0, 100.0f, true },
+    { "delay", kP119S1, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP115Routes[] = {
+static const PresetRoute kP119Routes[] = {
     { "seq", 0, 0, 1.0f, "Pan" },
 };
-static const PresetGlobal kP115Globals[] = {
+static const PresetGlobal kP119Globals[] = {
     { "seq_steps", 8.0f, nullptr },
     { "seq_sync", 0.0f, "1/8" },
     { "seq_glide", 40.0f, nullptr },
@@ -3851,7 +3951,7 @@ static const PresetGlobal kP115Globals[] = {
     { "seq_step8", 0.5f, nullptr },
 };
 
-static const PresetValue kP116S0[] = {
+static const PresetValue kP120S0[] = {
     { 8, 1.0f, "Custom" },
     { 1, 2.0f, "Rate" },
     { 2, 90.0f, "Depth" },
@@ -3873,29 +3973,29 @@ static const PresetValue kP116S0[] = {
     { 23, 0.0f, "Point 15" },
     { 24, 0.0f, "Point 16" },
 };
-static const PresetValue kP116S1[] = {
+static const PresetValue kP120S1[] = {
     { 17, 2.0f, "Step Length" },
     { 18, 300.0f, "Low" },
     { 19, 6000.0f, "High" },
     { 20, 40.0f, "Resonance" },
     { 22, 30.0f, "Glide" },
 };
-static const PresetValue kP116S2[] = {
+static const PresetValue kP120S2[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 1.0f, "Subdivision" },
     { 1, 40.0f, "Feedback" },
     { 2, 100.0f, "Mix" },
 };
-static const PresetSlot kP116Slots[] = {
-    { "volume_shaper", kP116S0, 20, 0, 0, 100.0f, true },
-    { "step_filter", kP116S1, 5, 0, 0, 100.0f, true },
-    { "delay", kP116S2, 4, 0, 0, 100.0f, true, 1 },
+static const PresetSlot kP120Slots[] = {
+    { "volume_shaper", kP120S0, 20, 0, 0, 100.0f, true },
+    { "step_filter", kP120S1, 5, 0, 0, 100.0f, true },
+    { "delay", kP120S2, 4, 0, 0, 100.0f, true, 1 },
 };
-static const PresetGlobal kP116Globals[] = {
+static const PresetGlobal kP120Globals[] = {
     { "lane_mix", 25.0f, nullptr },
 };
 
-static const PresetValue kP117S0[] = {
+static const PresetValue kP121S0[] = {
     { 0, 1.0f, "Model" },
     { 1, 6.0f, "Gain" },
     { 2, 4.5f, "Bass" },
@@ -3906,14 +4006,14 @@ static const PresetValue kP117S0[] = {
     { 8, 35.0f, "Sag" },
     { 9, 1.0f, "Oversampling" },
 };
-static const PresetValue kP117S1[] = {
+static const PresetValue kP121S1[] = {
     { 0, 2.0f, "Cabinet" },
     { 1, 35.0f, "Mic Position" },
     { 2, 90.0f, "Low Cut" },
     { 5, 70.0f, "Mic 2 Position" },
     { 6, 30.0f, "Mic Blend" },
 };
-static const PresetValue kP117S2[] = {
+static const PresetValue kP121S2[] = {
     { 0, 489.0f, "Repeat Time" },
     { 1, 5.0f, "Tempo Sync" },
     { 2, 3.0f, "Heads" },
@@ -3924,29 +4024,29 @@ static const PresetValue kP117S2[] = {
     { 7, 35.0f, "Saturation" },
     { 9, 22.0f, "Mix" },
 };
-static const PresetValue kP117S3[] = {
+static const PresetValue kP121S3[] = {
     { 0, 2.2f, "Decay" },
     { 1, 55.0f, "Tension" },
     { 2, 3500.0f, "Tone" },
     { 3, 30.0f, "Drip" },
     { 5, 18.0f, "Mix" },
 };
-static const PresetSlot kP117Slots[] = {
-    { "amp_simulator", kP117S0, 9, 0, 0, 100.0f, true },
-    { "cabinet_simulator", kP117S1, 5, 0, 0, 100.0f, true },
-    { "tape_echo", kP117S2, 9, 0, 0, 100.0f, true },
-    { "spring_reverb", kP117S3, 5, 0, 0, 100.0f, true },
+static const PresetSlot kP121Slots[] = {
+    { "amp_simulator", kP121S0, 9, 0, 0, 100.0f, true },
+    { "cabinet_simulator", kP121S1, 5, 0, 0, 100.0f, true },
+    { "tape_echo", kP121S2, 9, 0, 0, 100.0f, true },
+    { "spring_reverb", kP121S3, 5, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP117Routes[] = {
+static const PresetRoute kP121Routes[] = {
     { "macro1", 0, 1, 0.25f, "Gain" },
     { "macro2", 2, 9, 0.2f, "Mix" },
     { "macro2", 3, 5, 0.2f, "Mix" },
 };
 
-static const PresetValue kP118S0[] = {
+static const PresetValue kP122S0[] = {
     { 0, 60.0f, "Amount" },
 };
-static const PresetValue kP118S1[] = {
+static const PresetValue kP122S1[] = {
     { 0, 2.0f, "Model" },
     { 1, 7.5f, "Gain" },
     { 2, 4.5f, "Bass" },
@@ -3957,12 +4057,12 @@ static const PresetValue kP118S1[] = {
     { 8, 40.0f, "Sag" },
     { 9, 1.0f, "Oversampling" },
 };
-static const PresetValue kP118S2[] = {
+static const PresetValue kP122S2[] = {
     { 0, 0.0f, "Cabinet" },
     { 1, 30.0f, "Mic Position" },
     { 2, 100.0f, "Low Cut" },
 };
-static const PresetValue kP118S3[] = {
+static const PresetValue kP122S3[] = {
     { 0, 20.0f, "Room Size" },
     { 1, 25.0f, "Decay" },
     { 2, 50.0f, "Damping" },
@@ -3973,19 +4073,19 @@ static const PresetValue kP118S3[] = {
     { 8, 80.0f, "Width" },
     { 11, 0.0f, "Character" },
 };
-static const PresetSlot kP118Slots[] = {
-    { "crunch", kP118S0, 1, 0, 0, 100.0f, true },
-    { "amp_simulator", kP118S1, 9, 0, 0, 100.0f, true },
-    { "cabinet_simulator", kP118S2, 3, 0, 0, 100.0f, true },
-    { "reverb", kP118S3, 9, 0, 0, 100.0f, true },
+static const PresetSlot kP122Slots[] = {
+    { "crunch", kP122S0, 1, 0, 0, 100.0f, true },
+    { "amp_simulator", kP122S1, 9, 0, 0, 100.0f, true },
+    { "cabinet_simulator", kP122S2, 3, 0, 0, 100.0f, true },
+    { "reverb", kP122S3, 9, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP118Routes[] = {
+static const PresetRoute kP122Routes[] = {
     { "macro1", 0, 0, 0.3f, "Amount" },
     { "macro1", 1, 1, 0.2f, "Gain" },
     { "macro2", 3, 3, 0.25f, "Mix" },
 };
 
-static const PresetValue kP119S0[] = {
+static const PresetValue kP123S0[] = {
     { 0, 5.0f, "Model" },
     { 1, 5.5f, "Gain" },
     { 2, 4.5f, "Bass" },
@@ -3996,13 +4096,13 @@ static const PresetValue kP119S0[] = {
     { 8, 30.0f, "Sag" },
     { 9, 1.0f, "Oversampling" },
 };
-static const PresetValue kP119S1[] = {
+static const PresetValue kP123S1[] = {
     { 0, 1.0f, "Cabinet" },
     { 1, 45.0f, "Mic Position" },
     { 2, 90.0f, "Low Cut" },
     { 6, 20.0f, "Mic Blend" },
 };
-static const PresetValue kP119S2[] = {
+static const PresetValue kP123S2[] = {
     { 0, 652.0f, "Time" },
     { 3, 1.0f, "Tempo Sync" },
     { 4, 0.0f, "Subdivision" },
@@ -4014,7 +4114,7 @@ static const PresetValue kP119S2[] = {
     { 9, 15.0f, "Modulation" },
     { 11, 40.0f, "Ducking" },
 };
-static const PresetValue kP119S3[] = {
+static const PresetValue kP123S3[] = {
     { 0, 70.0f, "Room Size" },
     { 1, 55.0f, "Decay" },
     { 2, 45.0f, "Damping" },
@@ -4026,19 +4126,19 @@ static const PresetValue kP119S3[] = {
     { 12, 20.0f, "Ducking" },
     { 11, 0.0f, "Character" },
 };
-static const PresetSlot kP119Slots[] = {
-    { "amp_simulator", kP119S0, 9, 0, 0, 100.0f, true },
-    { "cabinet_simulator", kP119S1, 4, 0, 0, 100.0f, true },
-    { "delay", kP119S2, 10, 0, 0, 100.0f, true },
-    { "reverb", kP119S3, 10, 0, 0, 100.0f, true },
+static const PresetSlot kP123Slots[] = {
+    { "amp_simulator", kP123S0, 9, 0, 0, 100.0f, true },
+    { "cabinet_simulator", kP123S1, 4, 0, 0, 100.0f, true },
+    { "delay", kP123S2, 10, 0, 0, 100.0f, true },
+    { "reverb", kP123S3, 10, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP119Routes[] = {
+static const PresetRoute kP123Routes[] = {
     { "macro1", 0, 1, 0.25f, "Gain" },
     { "macro2", 2, 2, 0.2f, "Mix" },
     { "macro2", 3, 3, 0.2f, "Mix" },
 };
 
-static const PresetValue kP120S0[] = {
+static const PresetValue kP124S0[] = {
     { 0, 95.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -4046,11 +4146,11 @@ static const PresetValue kP120S0[] = {
     { 6, -2.5f, "Low Mid Gain" },
     { 7, 1.0f, "Low Mid Q" },
 };
-static const PresetValue kP120S1[] = {
+static const PresetValue kP124S1[] = {
     { 0, 6500.0f, "Target" },
     { 1, -5.0f, "Reduction" },
 };
-static const PresetValue kP120S2[] = {
+static const PresetValue kP124S2[] = {
     { 1, -22.0f, "Threshold" },
     { 2, 4.0f, "Ratio" },
     { 3, 3.0f, "Knee" },
@@ -4059,7 +4159,7 @@ static const PresetValue kP120S2[] = {
     { 6, 4.0f, "Makeup" },
     { 7, 2.0f, "Style" },
 };
-static const PresetValue kP120S3[] = {
+static const PresetValue kP124S3[] = {
     { 1, -18.0f, "Threshold" },
     { 2, 2.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -4068,7 +4168,7 @@ static const PresetValue kP120S3[] = {
     { 6, 1.5f, "Makeup" },
     { 7, 3.0f, "Style" },
 };
-static const PresetValue kP120S4[] = {
+static const PresetValue kP124S4[] = {
     { 10, 4000.0f, "Mid High Freq" },
     { 11, 2.0f, "Mid High Gain" },
     { 12, 0.8f, "Mid High Q" },
@@ -4076,21 +4176,21 @@ static const PresetValue kP120S4[] = {
     { 16, 1.5f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetSlot kP120Slots[] = {
-    { "parametric_eq", kP120S0, 6, 0, 0, 100.0f, true },
-    { "deesser", kP120S1, 2, 0, 0, 100.0f, true },
-    { "dynamics", kP120S2, 7, 0, 0, 100.0f, true },
-    { "dynamics", kP120S3, 7, 0, 0, 100.0f, true },
-    { "parametric_eq", kP120S4, 6, 0, 0, 100.0f, true },
+static const PresetSlot kP124Slots[] = {
+    { "parametric_eq", kP124S0, 6, 0, 0, 100.0f, true },
+    { "deesser", kP124S1, 2, 0, 0, 100.0f, true },
+    { "dynamics", kP124S2, 7, 0, 0, 100.0f, true },
+    { "dynamics", kP124S3, 7, 0, 0, 100.0f, true },
+    { "parametric_eq", kP124S4, 6, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP120Routes[] = {
+static const PresetRoute kP124Routes[] = {
     { "macro1", 2, 1, -0.12f, "Threshold" },
     { "macro1", 2, 6, 0.1f, "Makeup" },
     { "macro2", 4, 11, 0.08f, "Mid High Gain" },
     { "macro2", 4, 16, 0.08f, "High Gain" },
 };
 
-static const PresetValue kP121S0[] = {
+static const PresetValue kP125S0[] = {
     { 0, 80.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -4098,11 +4198,11 @@ static const PresetValue kP121S0[] = {
     { 6, -2.5f, "Low Mid Gain" },
     { 7, 3.0f, "Low Mid Q" },
 };
-static const PresetValue kP121S1[] = {
+static const PresetValue kP125S1[] = {
     { 0, 6000.0f, "Target" },
     { 1, -5.0f, "Reduction" },
 };
-static const PresetValue kP121S2[] = {
+static const PresetValue kP125S2[] = {
     { 1, -22.0f, "Threshold" },
     { 2, 4.0f, "Ratio" },
     { 3, 3.0f, "Knee" },
@@ -4111,7 +4211,7 @@ static const PresetValue kP121S2[] = {
     { 6, 4.0f, "Makeup" },
     { 7, 2.0f, "Style" },
 };
-static const PresetValue kP121S3[] = {
+static const PresetValue kP125S3[] = {
     { 1, -18.0f, "Threshold" },
     { 2, 2.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -4120,7 +4220,7 @@ static const PresetValue kP121S3[] = {
     { 6, 1.5f, "Makeup" },
     { 7, 3.0f, "Style" },
 };
-static const PresetValue kP121S4[] = {
+static const PresetValue kP125S4[] = {
     { 10, 3000.0f, "Mid High Freq" },
     { 11, 2.0f, "Mid High Gain" },
     { 12, 0.8f, "Mid High Q" },
@@ -4128,30 +4228,30 @@ static const PresetValue kP121S4[] = {
     { 16, 1.5f, "High Gain" },
     { 18, 1.0f, "High Type" },
 };
-static const PresetSlot kP121Slots[] = {
-    { "parametric_eq", kP121S0, 6, 0, 0, 100.0f, true },
-    { "deesser", kP121S1, 2, 0, 0, 100.0f, true },
-    { "dynamics", kP121S2, 7, 0, 0, 100.0f, true },
-    { "dynamics", kP121S3, 7, 0, 0, 100.0f, true },
-    { "parametric_eq", kP121S4, 6, 0, 0, 100.0f, true },
+static const PresetSlot kP125Slots[] = {
+    { "parametric_eq", kP125S0, 6, 0, 0, 100.0f, true },
+    { "deesser", kP125S1, 2, 0, 0, 100.0f, true },
+    { "dynamics", kP125S2, 7, 0, 0, 100.0f, true },
+    { "dynamics", kP125S3, 7, 0, 0, 100.0f, true },
+    { "parametric_eq", kP125S4, 6, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP121Routes[] = {
+static const PresetRoute kP125Routes[] = {
     { "macro1", 2, 1, -0.12f, "Threshold" },
     { "macro1", 2, 6, 0.1f, "Makeup" },
     { "macro2", 4, 11, 0.08f, "Mid High Gain" },
     { "macro2", 4, 16, 0.08f, "High Gain" },
 };
 
-static const PresetValue kP122S0[] = {
+static const PresetValue kP126S0[] = {
     { 0, 80.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
 };
-static const PresetValue kP122S1[] = {
+static const PresetValue kP126S1[] = {
     { 0, 7000.0f, "Target" },
     { 1, -3.0f, "Reduction" },
 };
-static const PresetValue kP122S2[] = {
+static const PresetValue kP126S2[] = {
     { 1, -22.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -4160,7 +4260,7 @@ static const PresetValue kP122S2[] = {
     { 6, 3.0f, "Makeup" },
     { 7, 0.0f, "Style" },
 };
-static const PresetValue kP122S3[] = {
+static const PresetValue kP126S3[] = {
     { 1, -18.0f, "Threshold" },
     { 2, 2.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -4169,25 +4269,25 @@ static const PresetValue kP122S3[] = {
     { 6, 1.5f, "Makeup" },
     { 7, 3.0f, "Style" },
 };
-static const PresetValue kP122S4[] = {
+static const PresetValue kP126S4[] = {
     { 10, 2500.0f, "Mid High Freq" },
     { 11, 1.5f, "Mid High Gain" },
     { 12, 0.8f, "Mid High Q" },
 };
-static const PresetSlot kP122Slots[] = {
-    { "parametric_eq", kP122S0, 3, 0, 0, 100.0f, true },
-    { "deesser", kP122S1, 2, 0, 0, 100.0f, true },
-    { "dynamics", kP122S2, 7, 0, 0, 100.0f, true },
-    { "dynamics", kP122S3, 7, 0, 0, 100.0f, true },
-    { "parametric_eq", kP122S4, 3, 0, 0, 100.0f, true },
+static const PresetSlot kP126Slots[] = {
+    { "parametric_eq", kP126S0, 3, 0, 0, 100.0f, true },
+    { "deesser", kP126S1, 2, 0, 0, 100.0f, true },
+    { "dynamics", kP126S2, 7, 0, 0, 100.0f, true },
+    { "dynamics", kP126S3, 7, 0, 0, 100.0f, true },
+    { "parametric_eq", kP126S4, 3, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP122Routes[] = {
+static const PresetRoute kP126Routes[] = {
     { "macro1", 2, 1, -0.12f, "Threshold" },
     { "macro1", 2, 6, 0.1f, "Makeup" },
     { "macro2", 4, 11, 0.08f, "Mid High Gain" },
 };
 
-static const PresetValue kP123S0[] = {
+static const PresetValue kP127S0[] = {
     { 0, 75.0f, "Low Freq" },
     { 3, 4.0f, "Low Type" },
     { 2, 0.7f, "Low Q" },
@@ -4198,11 +4298,11 @@ static const PresetValue kP123S0[] = {
     { 11, 1.0f, "Mid High Gain" },
     { 12, 0.8f, "Mid High Q" },
 };
-static const PresetValue kP123S1[] = {
+static const PresetValue kP127S1[] = {
     { 0, 6000.0f, "Target" },
     { 1, -3.0f, "Reduction" },
 };
-static const PresetValue kP123S2[] = {
+static const PresetValue kP127S2[] = {
     { 1, -24.0f, "Threshold" },
     { 2, 3.0f, "Ratio" },
     { 3, 6.0f, "Knee" },
@@ -4211,25 +4311,25 @@ static const PresetValue kP123S2[] = {
     { 6, 4.0f, "Makeup" },
     { 7, 0.0f, "Style" },
 };
-static const PresetValue kP123S3[] = {
+static const PresetValue kP127S3[] = {
     { 0, 0.0f, "Mode" },
     { 1, -3.0f, "Threshold" },
     { 2, -3.0f, "Ceiling" },
     { 5, 1.0f, "True Peak" },
 };
-static const PresetSlot kP123Slots[] = {
-    { "parametric_eq", kP123S0, 9, 0, 0, 100.0f, true },
-    { "deesser", kP123S1, 2, 0, 0, 100.0f, true },
-    { "dynamics", kP123S2, 7, 0, 0, 100.0f, true },
-    { "limiter", kP123S3, 4, 0, 0, 100.0f, true },
+static const PresetSlot kP127Slots[] = {
+    { "parametric_eq", kP127S0, 9, 0, 0, 100.0f, true },
+    { "deesser", kP127S1, 2, 0, 0, 100.0f, true },
+    { "dynamics", kP127S2, 7, 0, 0, 100.0f, true },
+    { "limiter", kP127S3, 4, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP123Routes[] = {
+static const PresetRoute kP127Routes[] = {
     { "macro1", 2, 1, -0.12f, "Threshold" },
     { "macro1", 2, 6, 0.1f, "Makeup" },
     { "macro2", 0, 11, 0.08f, "Mid High Gain" },
 };
 
-static const PresetValue kP124S0[] = {
+static const PresetValue kP128S0[] = {
     { 0, 50.0f, "Room Size" },
     { 1, 45.0f, "Decay" },
     { 2, 40.0f, "Damping" },
@@ -4239,14 +4339,14 @@ static const PresetValue kP124S0[] = {
     { 7, 8000.0f, "High Cut" },
     { 11, 1.0f, "Character" },
 };
-static const PresetSlot kP124Slots[] = {
-    { "reverb", kP124S0, 8, 0, 0, 100.0f, true },
+static const PresetSlot kP128Slots[] = {
+    { "reverb", kP128S0, 8, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP124Routes[] = {
+static const PresetRoute kP128Routes[] = {
     { "macro1", 0, 1, 0.3f, "Decay" },
 };
 
-static const PresetValue kP125S0[] = {
+static const PresetValue kP129S0[] = {
     { 3, 1.0f, "Tempo Sync" },
     { 4, 7.0f, "Subdivision" },
     { 1, 25.0f, "Feedback" },
@@ -4254,428 +4354,25 @@ static const PresetValue kP125S0[] = {
     { 6, 300.0f, "Low Cut" },
     { 7, 5000.0f, "High Cut" },
 };
-static const PresetSlot kP125Slots[] = {
-    { "delay", kP125S0, 6, 0, 0, 100.0f, true },
+static const PresetSlot kP129Slots[] = {
+    { "delay", kP129S0, 6, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP125Routes[] = {
+static const PresetRoute kP129Routes[] = {
     { "macro1", 0, 1, 0.3f, "Feedback" },
 };
 
-static const PresetValue kP126S0[] = {
+static const PresetValue kP130S0[] = {
     { 0, 110.0f, "Time" },
     { 1, 0.0f, "Feedback" },
     { 2, 100.0f, "Mix" },
     { 6, 200.0f, "Low Cut" },
     { 7, 6000.0f, "High Cut" },
 };
-static const PresetSlot kP126Slots[] = {
-    { "delay", kP126S0, 5, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP126Routes[] = {
-    { "macro1", 0, 1, 0.2f, "Feedback" },
-};
-
-static const PresetValue kP127S0[] = {
-    { 0, 25.0f, "Low Freq" },
-    { 3, 4.0f, "Low Type" },
-    { 2, 0.7f, "Low Q" },
-    { 15, 12000.0f, "High Freq" },
-    { 18, 1.0f, "High Type" },
-    { 17, 0.7f, "High Q" },
-};
-static const PresetValue kP127S1[] = {
-    { 0, 250.0f, "B1 Freq" },
-    { 1, -2.0f, "B1 Gain" },
-    { 2, 1.0f, "B1 Q" },
-    { 3, -28.0f, "B1 Threshold" },
-    { 4, 3500.0f, "B2 Freq" },
-    { 5, -1.5f, "B2 Gain" },
-    { 6, 1.5f, "B2 Q" },
-    { 7, -34.0f, "B2 Threshold" },
-    { 8, 7000.0f, "B3 Freq" },
-    { 9, -2.0f, "B3 Gain" },
-    { 10, 2.0f, "B3 Q" },
-    { 11, -36.0f, "B3 Threshold" },
-    { 12, 12000.0f, "B4 Freq" },
-    { 13, 0.0f, "B4 Gain" },
-    { 14, 1.0f, "B4 Q" },
-    { 15, -36.0f, "B4 Threshold" },
-    { 16, 5.0f, "Attack" },
-    { 17, 120.0f, "Release" },
-};
-static const PresetValue kP127S2[] = {
-    { 0, -20.0f, "Threshold" },
-    { 1, 0.0f, "Ratio" },
-    { 2, 5.0f, "Attack" },
-    { 3, 4.0f, "Release" },
-    { 4, 1.0f, "Makeup" },
-    { 6, 90.0f, "Sidechain HPF" },
-};
-static const PresetValue kP127S3[] = {
-    { 0, 120.0f, "Crossover 1" },
-    { 1, 1000.0f, "Crossover 2" },
-    { 2, 6000.0f, "Crossover 3" },
-    { 3, -22.0f, "Low Threshold" },
-    { 4, 2.0f, "Low Ratio" },
-    { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.5f, "LowMid Ratio" },
-    { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.5f, "HighMid Ratio" },
-    { 15, -28.0f, "High Threshold" },
-    { 16, 1.5f, "High Ratio" },
-    { 19, 30.0f, "Attack" },
-    { 20, 200.0f, "Release" },
-    { 21, 60.0f, "Knee" },
-};
-static const PresetValue kP127S4[] = {
-    { 3, 0.0f, "Mode" },
-    { 0, 12.0f, "Drive" },
-    { 2, 35.0f, "Mix" },
-    { 6, 1.0f, "Oversampling" },
-};
-static const PresetValue kP127S5[] = {
-    { 0, 1.0f, "Low Freq" },
-    { 1, 1.5f, "Low Boost" },
-    { 2, 1.0f, "Low Atten" },
-    { 3, 5.0f, "High Freq" },
-    { 4, 1.5f, "High Boost" },
-    { 5, 5.0f, "Bandwidth" },
-    { 6, 2.0f, "Atten Freq" },
-    { 7, 0.5f, "High Atten" },
-    { 8, 15.0f, "Tube" },
-};
-static const PresetValue kP127S6[] = {
-    { 0, 110.0f, "Width" },
-    { 2, 120.0f, "Crossover" },
-};
-static const PresetValue kP127S7[] = {
-    { 0, 5.5f, "Input Gain" },
-    { 1, -1.0f, "Ceiling" },
-    { 2, 80.0f, "Release" },
-    { 3, 3.0f, "Lookahead" },
-    { 6, 2.0f, "Dither" },
-    { 8, 0.0f, "Character" },
-    { 12, 1.0f, "True Peak" },
-    { 14, -14.0f, "Target" },
-};
-static const PresetSlot kP127Slots[] = {
-    { "parametric_eq", kP127S0, 6, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP127S1, 18, 0, 0, 100.0f, true },
-    { "glue_comp", kP127S2, 6, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP127S3, 14, 0, 0, 100.0f, true },
-    { "saturation", kP127S4, 4, 0, 0, 100.0f, true },
-    { "passive_eq", kP127S5, 9, 0, 0, 100.0f, true },
-    { "stereo_width", kP127S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP127S7, 8, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP127Routes[] = {
-    { "macro1", 7, 0, 0.25f, "Input Gain" },
-    { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 5, 4, 0.3f, "High Boost" },
-    { "macro3", 5, 1, 0.2f, "Low Boost" },
-    { "macro4", 6, 0, 0.15f, "Width" },
-    { "macro5", 4, 0, 0.4f, "Drive" },
-};
-
-static const PresetValue kP128S0[] = {
-    { 0, 25.0f, "Low Freq" },
-    { 3, 4.0f, "Low Type" },
-    { 2, 0.7f, "Low Q" },
-    { 15, 12000.0f, "High Freq" },
-    { 18, 1.0f, "High Type" },
-    { 17, 0.7f, "High Q" },
-};
-static const PresetValue kP128S1[] = {
-    { 0, 250.0f, "B1 Freq" },
-    { 1, -2.0f, "B1 Gain" },
-    { 2, 1.0f, "B1 Q" },
-    { 3, -28.0f, "B1 Threshold" },
-    { 4, 3500.0f, "B2 Freq" },
-    { 5, -1.5f, "B2 Gain" },
-    { 6, 1.5f, "B2 Q" },
-    { 7, -34.0f, "B2 Threshold" },
-    { 8, 7000.0f, "B3 Freq" },
-    { 9, -2.0f, "B3 Gain" },
-    { 10, 2.0f, "B3 Q" },
-    { 11, -36.0f, "B3 Threshold" },
-    { 12, 12000.0f, "B4 Freq" },
-    { 13, 0.0f, "B4 Gain" },
-    { 14, 1.0f, "B4 Q" },
-    { 15, -36.0f, "B4 Threshold" },
-    { 16, 5.0f, "Attack" },
-    { 17, 120.0f, "Release" },
-};
-static const PresetValue kP128S2[] = {
-    { 0, -20.0f, "Threshold" },
-    { 1, 0.0f, "Ratio" },
-    { 2, 5.0f, "Attack" },
-    { 3, 4.0f, "Release" },
-    { 4, 1.0f, "Makeup" },
-    { 6, 90.0f, "Sidechain HPF" },
-};
-static const PresetValue kP128S3[] = {
-    { 0, 120.0f, "Crossover 1" },
-    { 1, 1000.0f, "Crossover 2" },
-    { 2, 6000.0f, "Crossover 3" },
-    { 3, -22.0f, "Low Threshold" },
-    { 4, 2.0f, "Low Ratio" },
-    { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.5f, "LowMid Ratio" },
-    { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.5f, "HighMid Ratio" },
-    { 15, -28.0f, "High Threshold" },
-    { 16, 1.5f, "High Ratio" },
-    { 19, 30.0f, "Attack" },
-    { 20, 200.0f, "Release" },
-    { 21, 60.0f, "Knee" },
-};
-static const PresetValue kP128S4[] = {
-    { 3, 0.0f, "Mode" },
-    { 0, 12.0f, "Drive" },
-    { 2, 35.0f, "Mix" },
-    { 6, 1.0f, "Oversampling" },
-};
-static const PresetValue kP128S5[] = {
-    { 0, 1.0f, "Low Freq" },
-    { 1, 1.5f, "Low Boost" },
-    { 2, 1.0f, "Low Atten" },
-    { 3, 5.0f, "High Freq" },
-    { 4, 1.5f, "High Boost" },
-    { 5, 5.0f, "Bandwidth" },
-    { 6, 2.0f, "Atten Freq" },
-    { 7, 0.5f, "High Atten" },
-    { 8, 15.0f, "Tube" },
-};
-static const PresetValue kP128S6[] = {
-    { 0, 110.0f, "Width" },
-    { 2, 120.0f, "Crossover" },
-};
-static const PresetValue kP128S7[] = {
-    { 0, 3.6f, "Input Gain" },
-    { 1, -1.0f, "Ceiling" },
-    { 2, 80.0f, "Release" },
-    { 3, 3.0f, "Lookahead" },
-    { 6, 2.0f, "Dither" },
-    { 8, 0.0f, "Character" },
-    { 12, 1.0f, "True Peak" },
-    { 14, -16.0f, "Target" },
-};
-static const PresetSlot kP128Slots[] = {
-    { "parametric_eq", kP128S0, 6, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP128S1, 18, 0, 0, 100.0f, true },
-    { "glue_comp", kP128S2, 6, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP128S3, 14, 0, 0, 100.0f, true },
-    { "saturation", kP128S4, 4, 0, 0, 100.0f, true },
-    { "passive_eq", kP128S5, 9, 0, 0, 100.0f, true },
-    { "stereo_width", kP128S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP128S7, 8, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP128Routes[] = {
-    { "macro1", 7, 0, 0.25f, "Input Gain" },
-    { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 5, 4, 0.3f, "High Boost" },
-    { "macro3", 5, 1, 0.2f, "Low Boost" },
-    { "macro4", 6, 0, 0.15f, "Width" },
-    { "macro5", 4, 0, 0.4f, "Drive" },
-};
-
-static const PresetValue kP129S0[] = {
-    { 0, 25.0f, "Low Freq" },
-    { 3, 4.0f, "Low Type" },
-    { 2, 0.7f, "Low Q" },
-    { 15, 12000.0f, "High Freq" },
-    { 18, 1.0f, "High Type" },
-    { 17, 0.7f, "High Q" },
-};
-static const PresetValue kP129S1[] = {
-    { 0, 250.0f, "B1 Freq" },
-    { 1, -2.0f, "B1 Gain" },
-    { 2, 1.0f, "B1 Q" },
-    { 3, -28.0f, "B1 Threshold" },
-    { 4, 3500.0f, "B2 Freq" },
-    { 5, -1.5f, "B2 Gain" },
-    { 6, 1.5f, "B2 Q" },
-    { 7, -34.0f, "B2 Threshold" },
-    { 8, 7000.0f, "B3 Freq" },
-    { 9, -2.0f, "B3 Gain" },
-    { 10, 2.0f, "B3 Q" },
-    { 11, -36.0f, "B3 Threshold" },
-    { 12, 12000.0f, "B4 Freq" },
-    { 13, 0.0f, "B4 Gain" },
-    { 14, 1.0f, "B4 Q" },
-    { 15, -36.0f, "B4 Threshold" },
-    { 16, 5.0f, "Attack" },
-    { 17, 120.0f, "Release" },
-};
-static const PresetValue kP129S2[] = {
-    { 0, -16.0f, "Threshold" },
-    { 1, 0.0f, "Ratio" },
-    { 2, 5.0f, "Attack" },
-    { 3, 4.0f, "Release" },
-    { 4, 1.0f, "Makeup" },
-    { 6, 90.0f, "Sidechain HPF" },
-};
-static const PresetValue kP129S3[] = {
-    { 0, 120.0f, "Crossover 1" },
-    { 1, 1000.0f, "Crossover 2" },
-    { 2, 6000.0f, "Crossover 3" },
-    { 3, -22.0f, "Low Threshold" },
-    { 4, 1.5f, "Low Ratio" },
-    { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.2f, "LowMid Ratio" },
-    { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.2f, "HighMid Ratio" },
-    { 15, -28.0f, "High Threshold" },
-    { 16, 1.2f, "High Ratio" },
-    { 19, 30.0f, "Attack" },
-    { 20, 200.0f, "Release" },
-    { 21, 60.0f, "Knee" },
-};
-static const PresetValue kP129S4[] = {
-    { 3, 0.0f, "Mode" },
-    { 0, 8.0f, "Drive" },
-    { 2, 25.0f, "Mix" },
-    { 6, 1.0f, "Oversampling" },
-};
-static const PresetValue kP129S5[] = {
-    { 0, 1.0f, "Low Freq" },
-    { 1, 1.5f, "Low Boost" },
-    { 2, 1.0f, "Low Atten" },
-    { 3, 5.0f, "High Freq" },
-    { 4, 1.5f, "High Boost" },
-    { 5, 5.0f, "Bandwidth" },
-    { 6, 2.0f, "Atten Freq" },
-    { 7, 0.5f, "High Atten" },
-    { 8, 15.0f, "Tube" },
-};
-static const PresetValue kP129S6[] = {
-    { 0, 110.0f, "Width" },
-    { 2, 120.0f, "Crossover" },
-};
-static const PresetValue kP129S7[] = {
-    { 0, 0.9f, "Input Gain" },
-    { 1, -1.0f, "Ceiling" },
-    { 2, 150.0f, "Release" },
-    { 3, 3.0f, "Lookahead" },
-    { 6, 2.0f, "Dither" },
-    { 8, 0.0f, "Character" },
-    { 12, 1.0f, "True Peak" },
-    { 14, -18.0f, "Target" },
-};
-static const PresetSlot kP129Slots[] = {
-    { "parametric_eq", kP129S0, 6, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP129S1, 18, 0, 0, 100.0f, true },
-    { "glue_comp", kP129S2, 6, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP129S3, 14, 0, 0, 100.0f, true },
-    { "saturation", kP129S4, 4, 0, 0, 100.0f, true },
-    { "passive_eq", kP129S5, 9, 0, 0, 100.0f, true },
-    { "stereo_width", kP129S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP129S7, 8, 0, 0, 100.0f, true },
-};
-static const PresetRoute kP129Routes[] = {
-    { "macro1", 7, 0, 0.25f, "Input Gain" },
-    { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 5, 4, 0.3f, "High Boost" },
-    { "macro3", 5, 1, 0.2f, "Low Boost" },
-    { "macro4", 6, 0, 0.15f, "Width" },
-    { "macro5", 4, 0, 0.4f, "Drive" },
-};
-
-static const PresetValue kP130S0[] = {
-    { 0, 25.0f, "Low Freq" },
-    { 3, 4.0f, "Low Type" },
-    { 2, 0.7f, "Low Q" },
-    { 15, 12000.0f, "High Freq" },
-    { 18, 1.0f, "High Type" },
-    { 17, 0.7f, "High Q" },
-    { 16, 1.0f, "High Gain" },
-};
-static const PresetValue kP130S1[] = {
-    { 0, 250.0f, "B1 Freq" },
-    { 1, -2.0f, "B1 Gain" },
-    { 2, 1.0f, "B1 Q" },
-    { 3, -28.0f, "B1 Threshold" },
-    { 4, 3500.0f, "B2 Freq" },
-    { 5, -1.5f, "B2 Gain" },
-    { 6, 1.5f, "B2 Q" },
-    { 7, -34.0f, "B2 Threshold" },
-    { 8, 7000.0f, "B3 Freq" },
-    { 9, -2.0f, "B3 Gain" },
-    { 10, 2.0f, "B3 Q" },
-    { 11, -36.0f, "B3 Threshold" },
-    { 12, 12000.0f, "B4 Freq" },
-    { 13, 0.0f, "B4 Gain" },
-    { 14, 1.0f, "B4 Q" },
-    { 15, -36.0f, "B4 Threshold" },
-    { 16, 5.0f, "Attack" },
-    { 17, 120.0f, "Release" },
-};
-static const PresetValue kP130S2[] = {
-    { 0, -20.0f, "Threshold" },
-    { 1, 0.0f, "Ratio" },
-    { 2, 5.0f, "Attack" },
-    { 3, 4.0f, "Release" },
-    { 4, 1.0f, "Makeup" },
-    { 6, 90.0f, "Sidechain HPF" },
-};
-static const PresetValue kP130S3[] = {
-    { 0, 120.0f, "Crossover 1" },
-    { 1, 1000.0f, "Crossover 2" },
-    { 2, 6000.0f, "Crossover 3" },
-    { 3, -22.0f, "Low Threshold" },
-    { 4, 2.5f, "Low Ratio" },
-    { 7, -24.0f, "LowMid Threshold" },
-    { 8, 2.0f, "LowMid Ratio" },
-    { 11, -26.0f, "HighMid Threshold" },
-    { 12, 2.0f, "HighMid Ratio" },
-    { 15, -28.0f, "High Threshold" },
-    { 16, 2.0f, "High Ratio" },
-    { 19, 30.0f, "Attack" },
-    { 20, 200.0f, "Release" },
-    { 21, 60.0f, "Knee" },
-};
-static const PresetValue kP130S4[] = {
-    { 3, 0.0f, "Mode" },
-    { 0, 12.0f, "Drive" },
-    { 2, 35.0f, "Mix" },
-    { 6, 1.0f, "Oversampling" },
-};
-static const PresetValue kP130S5[] = {
-    { 0, 4.0f, "Input" },
-    { 1, -1.5f, "Ceiling" },
-    { 2, 30.0f, "Knee" },
-    { 3, 2.0f, "Oversampling" },
-};
-static const PresetValue kP130S6[] = {
-    { 0, 110.0f, "Width" },
-    { 2, 120.0f, "Crossover" },
-};
-static const PresetValue kP130S7[] = {
-    { 0, 8.8f, "Input Gain" },
-    { 1, -1.0f, "Ceiling" },
-    { 2, 80.0f, "Release" },
-    { 3, 3.0f, "Lookahead" },
-    { 6, 2.0f, "Dither" },
-    { 8, 1.0f, "Character" },
-    { 12, 1.0f, "True Peak" },
-    { 14, -9.0f, "Target" },
-};
 static const PresetSlot kP130Slots[] = {
-    { "parametric_eq", kP130S0, 7, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP130S1, 18, 0, 0, 100.0f, true },
-    { "glue_comp", kP130S2, 6, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP130S3, 14, 0, 0, 100.0f, true },
-    { "saturation", kP130S4, 4, 0, 0, 100.0f, true },
-    { "clipper", kP130S5, 4, 0, 0, 100.0f, true },
-    { "stereo_width", kP130S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP130S7, 8, 0, 0, 100.0f, true },
+    { "delay", kP130S0, 5, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP130Routes[] = {
-    { "macro1", 7, 0, 0.25f, "Input Gain" },
-    { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 0, 16, 0.1f, "High Gain" },
-    { "macro4", 6, 0, 0.15f, "Width" },
-    { "macro5", 4, 0, 0.4f, "Drive" },
+    { "macro1", 0, 1, 0.2f, "Feedback" },
 };
 
 static const PresetValue kP131S0[] = {
@@ -4685,7 +4382,6 @@ static const PresetValue kP131S0[] = {
     { 15, 12000.0f, "High Freq" },
     { 18, 1.0f, "High Type" },
     { 17, 0.7f, "High Q" },
-    { 16, 0.5f, "High Gain" },
 };
 static const PresetValue kP131S1[] = {
     { 0, 250.0f, "B1 Freq" },
@@ -4738,40 +4434,45 @@ static const PresetValue kP131S4[] = {
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP131S5[] = {
-    { 0, 1.0f, "Input" },
-    { 1, -1.5f, "Ceiling" },
-    { 2, 30.0f, "Knee" },
-    { 3, 2.0f, "Oversampling" },
+    { 0, 1.0f, "Low Freq" },
+    { 1, 1.5f, "Low Boost" },
+    { 2, 1.0f, "Low Atten" },
+    { 3, 5.0f, "High Freq" },
+    { 4, 1.5f, "High Boost" },
+    { 5, 5.0f, "Bandwidth" },
+    { 6, 2.0f, "Atten Freq" },
+    { 7, 0.5f, "High Atten" },
+    { 8, 15.0f, "Tube" },
 };
 static const PresetValue kP131S6[] = {
     { 0, 110.0f, "Width" },
     { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP131S7[] = {
-    { 0, 9.2f, "Input Gain" },
-    { 1, -0.3f, "Ceiling" },
+    { 0, 5.5f, "Input Gain" },
+    { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
-    { 6, 1.0f, "Dither" },
+    { 6, 2.0f, "Dither" },
     { 8, 0.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -10.0f, "Target" },
-    { 7, 1.0f, "Noise Shaping" },
+    { 14, -14.0f, "Target" },
 };
 static const PresetSlot kP131Slots[] = {
-    { "parametric_eq", kP131S0, 7, 0, 0, 100.0f, true },
+    { "parametric_eq", kP131S0, 6, 0, 0, 100.0f, true },
     { "dynamic_eq", kP131S1, 18, 0, 0, 100.0f, true },
     { "glue_comp", kP131S2, 6, 0, 0, 100.0f, true },
     { "multiband_compressor", kP131S3, 14, 0, 0, 100.0f, true },
     { "saturation", kP131S4, 4, 0, 0, 100.0f, true },
-    { "clipper", kP131S5, 4, 0, 0, 100.0f, true },
+    { "passive_eq", kP131S5, 9, 0, 0, 100.0f, true },
     { "stereo_width", kP131S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP131S7, 9, 0, 0, 100.0f, true },
+    { "maximizer", kP131S7, 8, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP131Routes[] = {
     { "macro1", 7, 0, 0.25f, "Input Gain" },
     { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 0, 16, 0.1f, "High Gain" },
+    { "macro3", 5, 4, 0.3f, "High Boost" },
+    { "macro3", 5, 1, 0.2f, "Low Boost" },
     { "macro4", 6, 0, 0.15f, "Width" },
     { "macro5", 4, 0, 0.4f, "Drive" },
 };
@@ -4805,7 +4506,7 @@ static const PresetValue kP132S1[] = {
     { 17, 120.0f, "Release" },
 };
 static const PresetValue kP132S2[] = {
-    { 0, -22.0f, "Threshold" },
+    { 0, -20.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
     { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
@@ -4839,25 +4540,25 @@ static const PresetValue kP132S5[] = {
     { 1, 1.5f, "Low Boost" },
     { 2, 1.0f, "Low Atten" },
     { 3, 5.0f, "High Freq" },
-    { 4, 2.5f, "High Boost" },
+    { 4, 1.5f, "High Boost" },
     { 5, 5.0f, "Bandwidth" },
     { 6, 2.0f, "Atten Freq" },
     { 7, 0.5f, "High Atten" },
     { 8, 15.0f, "Tube" },
 };
 static const PresetValue kP132S6[] = {
-    { 0, 115.0f, "Width" },
+    { 0, 110.0f, "Width" },
     { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP132S7[] = {
-    { 0, 9.8f, "Input Gain" },
+    { 0, 3.6f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
     { 8, 0.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -11.0f, "Target" },
+    { 14, -16.0f, "Target" },
 };
 static const PresetSlot kP132Slots[] = {
     { "parametric_eq", kP132S0, 6, 0, 0, 100.0f, true },
@@ -4907,7 +4608,7 @@ static const PresetValue kP133S1[] = {
     { 17, 120.0f, "Release" },
 };
 static const PresetValue kP133S2[] = {
-    { 0, -20.0f, "Threshold" },
+    { 0, -16.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
     { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
@@ -4919,29 +4620,29 @@ static const PresetValue kP133S3[] = {
     { 1, 1000.0f, "Crossover 2" },
     { 2, 6000.0f, "Crossover 3" },
     { 3, -22.0f, "Low Threshold" },
-    { 4, 2.5f, "Low Ratio" },
+    { 4, 1.5f, "Low Ratio" },
     { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.5f, "LowMid Ratio" },
+    { 8, 1.2f, "LowMid Ratio" },
     { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.5f, "HighMid Ratio" },
+    { 12, 1.2f, "HighMid Ratio" },
     { 15, -28.0f, "High Threshold" },
-    { 16, 1.5f, "High Ratio" },
+    { 16, 1.2f, "High Ratio" },
     { 19, 30.0f, "Attack" },
     { 20, 200.0f, "Release" },
     { 21, 60.0f, "Knee" },
 };
 static const PresetValue kP133S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 12.0f, "Drive" },
-    { 2, 35.0f, "Mix" },
+    { 0, 8.0f, "Drive" },
+    { 2, 25.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP133S5[] = {
-    { 0, 2.0f, "Low Freq" },
-    { 1, 2.0f, "Low Boost" },
+    { 0, 1.0f, "Low Freq" },
+    { 1, 1.5f, "Low Boost" },
     { 2, 1.0f, "Low Atten" },
     { 3, 5.0f, "High Freq" },
-    { 4, 1.0f, "High Boost" },
+    { 4, 1.5f, "High Boost" },
     { 5, 5.0f, "Bandwidth" },
     { 6, 2.0f, "Atten Freq" },
     { 7, 0.5f, "High Atten" },
@@ -4949,17 +4650,17 @@ static const PresetValue kP133S5[] = {
 };
 static const PresetValue kP133S6[] = {
     { 0, 110.0f, "Width" },
-    { 2, 150.0f, "Crossover" },
+    { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP133S7[] = {
-    { 0, 10.2f, "Input Gain" },
+    { 0, 0.9f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
-    { 2, 80.0f, "Release" },
+    { 2, 150.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
-    { 8, 1.0f, "Character" },
+    { 8, 0.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -10.0f, "Target" },
+    { 14, -18.0f, "Target" },
 };
 static const PresetSlot kP133Slots[] = {
     { "parametric_eq", kP133S0, 6, 0, 0, 100.0f, true },
@@ -5040,17 +4741,17 @@ static const PresetValue kP134S4[] = {
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP134S5[] = {
-    { 0, 6.0f, "Input" },
+    { 0, 4.0f, "Input" },
     { 1, -1.5f, "Ceiling" },
     { 2, 30.0f, "Knee" },
     { 3, 2.0f, "Oversampling" },
 };
 static const PresetValue kP134S6[] = {
-    { 0, 120.0f, "Width" },
-    { 2, 150.0f, "Crossover" },
+    { 0, 110.0f, "Width" },
+    { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP134S7[] = {
-    { 0, 6.6f, "Input Gain" },
+    { 0, 8.8f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
@@ -5084,14 +4785,15 @@ static const PresetValue kP135S0[] = {
     { 15, 12000.0f, "High Freq" },
     { 18, 1.0f, "High Type" },
     { 17, 0.7f, "High Q" },
+    { 16, 0.5f, "High Gain" },
 };
 static const PresetValue kP135S1[] = {
     { 0, 250.0f, "B1 Freq" },
     { 1, -2.0f, "B1 Gain" },
     { 2, 1.0f, "B1 Q" },
     { 3, -28.0f, "B1 Threshold" },
-    { 4, 3000.0f, "B2 Freq" },
-    { 5, -3.0f, "B2 Gain" },
+    { 4, 3500.0f, "B2 Freq" },
+    { 5, -1.5f, "B2 Gain" },
     { 6, 1.5f, "B2 Q" },
     { 7, -34.0f, "B2 Threshold" },
     { 8, 7000.0f, "B3 Freq" },
@@ -5108,7 +4810,7 @@ static const PresetValue kP135S1[] = {
 static const PresetValue kP135S2[] = {
     { 0, -20.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
-    { 2, 4.0f, "Attack" },
+    { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
     { 4, 1.0f, "Makeup" },
     { 6, 90.0f, "Sidechain HPF" },
@@ -5131,50 +4833,45 @@ static const PresetValue kP135S3[] = {
 };
 static const PresetValue kP135S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 20.0f, "Drive" },
-    { 2, 40.0f, "Mix" },
+    { 0, 12.0f, "Drive" },
+    { 2, 35.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP135S5[] = {
-    { 0, 2.0f, "Low Freq" },
-    { 1, 1.5f, "Low Boost" },
-    { 2, 1.0f, "Low Atten" },
-    { 3, 3.0f, "High Freq" },
-    { 4, 1.0f, "High Boost" },
-    { 5, 5.0f, "Bandwidth" },
-    { 6, 2.0f, "Atten Freq" },
-    { 7, 0.5f, "High Atten" },
-    { 8, 15.0f, "Tube" },
+    { 0, 1.0f, "Input" },
+    { 1, -1.5f, "Ceiling" },
+    { 2, 30.0f, "Knee" },
+    { 3, 2.0f, "Oversampling" },
 };
 static const PresetValue kP135S6[] = {
     { 0, 110.0f, "Width" },
     { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP135S7[] = {
-    { 0, 9.9f, "Input Gain" },
-    { 1, -1.0f, "Ceiling" },
+    { 0, 9.2f, "Input Gain" },
+    { 1, -0.3f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
-    { 6, 2.0f, "Dither" },
-    { 8, 1.0f, "Character" },
+    { 6, 1.0f, "Dither" },
+    { 8, 0.0f, "Character" },
     { 12, 1.0f, "True Peak" },
     { 14, -10.0f, "Target" },
+    { 7, 1.0f, "Noise Shaping" },
 };
 static const PresetSlot kP135Slots[] = {
-    { "parametric_eq", kP135S0, 6, 0, 0, 100.0f, true },
+    { "parametric_eq", kP135S0, 7, 0, 0, 100.0f, true },
     { "dynamic_eq", kP135S1, 18, 0, 0, 100.0f, true },
     { "glue_comp", kP135S2, 6, 0, 0, 100.0f, true },
     { "multiband_compressor", kP135S3, 14, 0, 0, 100.0f, true },
     { "saturation", kP135S4, 4, 0, 0, 100.0f, true },
-    { "passive_eq", kP135S5, 9, 0, 0, 100.0f, true },
+    { "clipper", kP135S5, 4, 0, 0, 100.0f, true },
     { "stereo_width", kP135S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP135S7, 8, 0, 0, 100.0f, true },
+    { "maximizer", kP135S7, 9, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP135Routes[] = {
     { "macro1", 7, 0, 0.25f, "Input Gain" },
     { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 5, 4, 0.3f, "High Boost" },
-    { "macro3", 5, 1, 0.2f, "Low Boost" },
+    { "macro3", 0, 16, 0.1f, "High Gain" },
     { "macro4", 6, 0, 0.15f, "Width" },
     { "macro5", 4, 0, 0.4f, "Drive" },
 };
@@ -5208,7 +4905,7 @@ static const PresetValue kP136S1[] = {
     { 17, 120.0f, "Release" },
 };
 static const PresetValue kP136S2[] = {
-    { 0, -17.0f, "Threshold" },
+    { 0, -22.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
     { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
@@ -5222,45 +4919,45 @@ static const PresetValue kP136S3[] = {
     { 3, -22.0f, "Low Threshold" },
     { 4, 2.0f, "Low Ratio" },
     { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.3f, "LowMid Ratio" },
+    { 8, 1.5f, "LowMid Ratio" },
     { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.3f, "HighMid Ratio" },
+    { 12, 1.5f, "HighMid Ratio" },
     { 15, -28.0f, "High Threshold" },
-    { 16, 1.3f, "High Ratio" },
+    { 16, 1.5f, "High Ratio" },
     { 19, 30.0f, "Attack" },
     { 20, 200.0f, "Release" },
     { 21, 60.0f, "Knee" },
 };
 static const PresetValue kP136S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 8.0f, "Drive" },
-    { 2, 25.0f, "Mix" },
+    { 0, 12.0f, "Drive" },
+    { 2, 35.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP136S5[] = {
     { 0, 1.0f, "Low Freq" },
     { 1, 1.5f, "Low Boost" },
     { 2, 1.0f, "Low Atten" },
-    { 3, 6.0f, "High Freq" },
-    { 4, 1.0f, "High Boost" },
+    { 3, 5.0f, "High Freq" },
+    { 4, 2.5f, "High Boost" },
     { 5, 5.0f, "Bandwidth" },
     { 6, 2.0f, "Atten Freq" },
     { 7, 0.5f, "High Atten" },
     { 8, 15.0f, "Tube" },
 };
 static const PresetValue kP136S6[] = {
-    { 0, 105.0f, "Width" },
+    { 0, 115.0f, "Width" },
     { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP136S7[] = {
-    { 0, 5.1f, "Input Gain" },
+    { 0, 9.8f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
     { 8, 0.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -14.0f, "Target" },
+    { 14, -11.0f, "Target" },
 };
 static const PresetSlot kP136Slots[] = {
     { "parametric_eq", kP136S0, 6, 0, 0, 100.0f, true },
@@ -5310,7 +5007,7 @@ static const PresetValue kP137S1[] = {
     { 17, 120.0f, "Release" },
 };
 static const PresetValue kP137S2[] = {
-    { 0, -14.0f, "Threshold" },
+    { 0, -20.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
     { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
@@ -5322,47 +5019,47 @@ static const PresetValue kP137S3[] = {
     { 1, 1000.0f, "Crossover 2" },
     { 2, 6000.0f, "Crossover 3" },
     { 3, -22.0f, "Low Threshold" },
-    { 4, 1.0f, "Low Ratio" },
+    { 4, 2.5f, "Low Ratio" },
     { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.0f, "LowMid Ratio" },
+    { 8, 1.5f, "LowMid Ratio" },
     { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.0f, "HighMid Ratio" },
+    { 12, 1.5f, "HighMid Ratio" },
     { 15, -28.0f, "High Threshold" },
-    { 16, 1.0f, "High Ratio" },
+    { 16, 1.5f, "High Ratio" },
     { 19, 30.0f, "Attack" },
     { 20, 200.0f, "Release" },
     { 21, 60.0f, "Knee" },
 };
 static const PresetValue kP137S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 5.0f, "Drive" },
-    { 2, 15.0f, "Mix" },
+    { 0, 12.0f, "Drive" },
+    { 2, 35.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP137S5[] = {
-    { 0, 1.0f, "Low Freq" },
-    { 1, 0.5f, "Low Boost" },
-    { 2, 0.0f, "Low Atten" },
+    { 0, 2.0f, "Low Freq" },
+    { 1, 2.0f, "Low Boost" },
+    { 2, 1.0f, "Low Atten" },
     { 3, 5.0f, "High Freq" },
-    { 4, 0.5f, "High Boost" },
+    { 4, 1.0f, "High Boost" },
     { 5, 5.0f, "Bandwidth" },
     { 6, 2.0f, "Atten Freq" },
     { 7, 0.5f, "High Atten" },
     { 8, 15.0f, "Tube" },
 };
 static const PresetValue kP137S6[] = {
-    { 0, 100.0f, "Width" },
-    { 2, 120.0f, "Crossover" },
+    { 0, 110.0f, "Width" },
+    { 2, 150.0f, "Crossover" },
 };
 static const PresetValue kP137S7[] = {
-    { 0, -0.2f, "Input Gain" },
+    { 0, 10.2f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
-    { 2, 150.0f, "Release" },
+    { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
-    { 8, 0.0f, "Character" },
+    { 8, 1.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -18.0f, "Target" },
+    { 14, -10.0f, "Target" },
 };
 static const PresetSlot kP137Slots[] = {
     { "parametric_eq", kP137S0, 6, 0, 0, 100.0f, true },
@@ -5390,6 +5087,7 @@ static const PresetValue kP138S0[] = {
     { 15, 12000.0f, "High Freq" },
     { 18, 1.0f, "High Type" },
     { 17, 0.7f, "High Q" },
+    { 16, 1.0f, "High Gain" },
 };
 static const PresetValue kP138S1[] = {
     { 0, 250.0f, "B1 Freq" },
@@ -5424,63 +5122,57 @@ static const PresetValue kP138S3[] = {
     { 1, 1000.0f, "Crossover 2" },
     { 2, 6000.0f, "Crossover 3" },
     { 3, -22.0f, "Low Threshold" },
-    { 4, 2.0f, "Low Ratio" },
+    { 4, 2.5f, "Low Ratio" },
     { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.5f, "LowMid Ratio" },
+    { 8, 2.0f, "LowMid Ratio" },
     { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.5f, "HighMid Ratio" },
+    { 12, 2.0f, "HighMid Ratio" },
     { 15, -28.0f, "High Threshold" },
-    { 16, 1.5f, "High Ratio" },
+    { 16, 2.0f, "High Ratio" },
     { 19, 30.0f, "Attack" },
     { 20, 200.0f, "Release" },
     { 21, 60.0f, "Knee" },
 };
 static const PresetValue kP138S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 30.0f, "Drive" },
-    { 2, 50.0f, "Mix" },
+    { 0, 12.0f, "Drive" },
+    { 2, 35.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP138S5[] = {
-    { 0, 2.0f, "Low Freq" },
-    { 1, 2.0f, "Low Boost" },
-    { 2, 1.0f, "Low Atten" },
-    { 3, 5.0f, "High Freq" },
-    { 4, 0.0f, "High Boost" },
-    { 5, 5.0f, "Bandwidth" },
-    { 6, 1.0f, "Atten Freq" },
-    { 7, 3.0f, "High Atten" },
-    { 8, 40.0f, "Tube" },
+    { 0, 6.0f, "Input" },
+    { 1, -1.5f, "Ceiling" },
+    { 2, 30.0f, "Knee" },
+    { 3, 2.0f, "Oversampling" },
 };
 static const PresetValue kP138S6[] = {
-    { 0, 95.0f, "Width" },
-    { 2, 120.0f, "Crossover" },
+    { 0, 120.0f, "Width" },
+    { 2, 150.0f, "Crossover" },
 };
 static const PresetValue kP138S7[] = {
-    { 0, 4.0f, "Input Gain" },
+    { 0, 6.6f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
-    { 8, 2.0f, "Character" },
+    { 8, 1.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -14.0f, "Target" },
+    { 14, -9.0f, "Target" },
 };
 static const PresetSlot kP138Slots[] = {
-    { "parametric_eq", kP138S0, 6, 0, 0, 100.0f, true },
+    { "parametric_eq", kP138S0, 7, 0, 0, 100.0f, true },
     { "dynamic_eq", kP138S1, 18, 0, 0, 100.0f, true },
     { "glue_comp", kP138S2, 6, 0, 0, 100.0f, true },
     { "multiband_compressor", kP138S3, 14, 0, 0, 100.0f, true },
     { "saturation", kP138S4, 4, 0, 0, 100.0f, true },
-    { "passive_eq", kP138S5, 9, 0, 0, 100.0f, true },
+    { "clipper", kP138S5, 4, 0, 0, 100.0f, true },
     { "stereo_width", kP138S6, 2, 0, 0, 100.0f, true },
     { "maximizer", kP138S7, 8, 0, 0, 100.0f, true },
 };
 static const PresetRoute kP138Routes[] = {
     { "macro1", 7, 0, 0.25f, "Input Gain" },
     { "macro2", 2, 0, -0.2f, "Threshold" },
-    { "macro3", 5, 4, 0.3f, "High Boost" },
-    { "macro3", 5, 1, 0.2f, "Low Boost" },
+    { "macro3", 0, 16, 0.1f, "High Gain" },
     { "macro4", 6, 0, 0.15f, "Width" },
     { "macro5", 4, 0, 0.4f, "Drive" },
 };
@@ -5498,8 +5190,8 @@ static const PresetValue kP139S1[] = {
     { 1, -2.0f, "B1 Gain" },
     { 2, 1.0f, "B1 Q" },
     { 3, -28.0f, "B1 Threshold" },
-    { 4, 3500.0f, "B2 Freq" },
-    { 5, -1.5f, "B2 Gain" },
+    { 4, 3000.0f, "B2 Freq" },
+    { 5, -3.0f, "B2 Gain" },
     { 6, 1.5f, "B2 Q" },
     { 7, -34.0f, "B2 Threshold" },
     { 8, 7000.0f, "B3 Freq" },
@@ -5516,7 +5208,7 @@ static const PresetValue kP139S1[] = {
 static const PresetValue kP139S2[] = {
     { 0, -20.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
-    { 2, 5.0f, "Attack" },
+    { 2, 4.0f, "Attack" },
     { 3, 4.0f, "Release" },
     { 4, 1.0f, "Makeup" },
     { 6, 90.0f, "Sidechain HPF" },
@@ -5539,16 +5231,16 @@ static const PresetValue kP139S3[] = {
 };
 static const PresetValue kP139S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 12.0f, "Drive" },
-    { 2, 35.0f, "Mix" },
+    { 0, 20.0f, "Drive" },
+    { 2, 40.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP139S5[] = {
     { 0, 2.0f, "Low Freq" },
     { 1, 1.5f, "Low Boost" },
     { 2, 1.0f, "Low Atten" },
-    { 3, 6.0f, "High Freq" },
-    { 4, 1.5f, "High Boost" },
+    { 3, 3.0f, "High Freq" },
+    { 4, 1.0f, "High Boost" },
     { 5, 5.0f, "Bandwidth" },
     { 6, 2.0f, "Atten Freq" },
     { 7, 0.5f, "High Atten" },
@@ -5559,14 +5251,14 @@ static const PresetValue kP139S6[] = {
     { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP139S7[] = {
-    { 0, 7.7f, "Input Gain" },
+    { 0, 9.9f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
-    { 8, 2.0f, "Character" },
+    { 8, 1.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -12.0f, "Target" },
+    { 14, -10.0f, "Target" },
 };
 static const PresetSlot kP139Slots[] = {
     { "parametric_eq", kP139S0, 6, 0, 0, 100.0f, true },
@@ -5601,7 +5293,7 @@ static const PresetValue kP140S1[] = {
     { 2, 1.0f, "B1 Q" },
     { 3, -28.0f, "B1 Threshold" },
     { 4, 3500.0f, "B2 Freq" },
-    { 5, -1.0f, "B2 Gain" },
+    { 5, -1.5f, "B2 Gain" },
     { 6, 1.5f, "B2 Q" },
     { 7, -34.0f, "B2 Threshold" },
     { 8, 7000.0f, "B3 Freq" },
@@ -5616,7 +5308,7 @@ static const PresetValue kP140S1[] = {
     { 17, 120.0f, "Release" },
 };
 static const PresetValue kP140S2[] = {
-    { 0, -20.0f, "Threshold" },
+    { 0, -17.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
     { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
@@ -5630,27 +5322,27 @@ static const PresetValue kP140S3[] = {
     { 3, -22.0f, "Low Threshold" },
     { 4, 2.0f, "Low Ratio" },
     { 7, -24.0f, "LowMid Threshold" },
-    { 8, 1.5f, "LowMid Ratio" },
+    { 8, 1.3f, "LowMid Ratio" },
     { 11, -26.0f, "HighMid Threshold" },
-    { 12, 1.5f, "HighMid Ratio" },
+    { 12, 1.3f, "HighMid Ratio" },
     { 15, -28.0f, "High Threshold" },
-    { 16, 1.5f, "High Ratio" },
+    { 16, 1.3f, "High Ratio" },
     { 19, 30.0f, "Attack" },
     { 20, 200.0f, "Release" },
     { 21, 60.0f, "Knee" },
 };
 static const PresetValue kP140S4[] = {
     { 3, 0.0f, "Mode" },
-    { 0, 12.0f, "Drive" },
-    { 2, 35.0f, "Mix" },
+    { 0, 8.0f, "Drive" },
+    { 2, 25.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
 static const PresetValue kP140S5[] = {
-    { 0, 2.0f, "Low Freq" },
-    { 1, 1.0f, "Low Boost" },
+    { 0, 1.0f, "Low Freq" },
+    { 1, 1.5f, "Low Boost" },
     { 2, 1.0f, "Low Atten" },
-    { 3, 4.0f, "High Freq" },
-    { 4, 1.5f, "High Boost" },
+    { 3, 6.0f, "High Freq" },
+    { 4, 1.0f, "High Boost" },
     { 5, 5.0f, "Bandwidth" },
     { 6, 2.0f, "Atten Freq" },
     { 7, 0.5f, "High Atten" },
@@ -5661,14 +5353,14 @@ static const PresetValue kP140S6[] = {
     { 2, 120.0f, "Crossover" },
 };
 static const PresetValue kP140S7[] = {
-    { 0, 9.3f, "Input Gain" },
+    { 0, 5.1f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
     { 3, 3.0f, "Lookahead" },
     { 6, 2.0f, "Dither" },
-    { 8, 2.0f, "Character" },
+    { 8, 0.0f, "Character" },
     { 12, 1.0f, "True Peak" },
-    { 14, -11.0f, "Target" },
+    { 14, -14.0f, "Target" },
 };
 static const PresetSlot kP140Slots[] = {
     { "parametric_eq", kP140S0, 6, 0, 0, 100.0f, true },
@@ -5718,7 +5410,7 @@ static const PresetValue kP141S1[] = {
     { 17, 120.0f, "Release" },
 };
 static const PresetValue kP141S2[] = {
-    { 0, -20.0f, "Threshold" },
+    { 0, -14.0f, "Threshold" },
     { 1, 0.0f, "Ratio" },
     { 2, 5.0f, "Attack" },
     { 3, 4.0f, "Release" },
@@ -5726,6 +5418,414 @@ static const PresetValue kP141S2[] = {
     { 6, 90.0f, "Sidechain HPF" },
 };
 static const PresetValue kP141S3[] = {
+    { 0, 120.0f, "Crossover 1" },
+    { 1, 1000.0f, "Crossover 2" },
+    { 2, 6000.0f, "Crossover 3" },
+    { 3, -22.0f, "Low Threshold" },
+    { 4, 1.0f, "Low Ratio" },
+    { 7, -24.0f, "LowMid Threshold" },
+    { 8, 1.0f, "LowMid Ratio" },
+    { 11, -26.0f, "HighMid Threshold" },
+    { 12, 1.0f, "HighMid Ratio" },
+    { 15, -28.0f, "High Threshold" },
+    { 16, 1.0f, "High Ratio" },
+    { 19, 30.0f, "Attack" },
+    { 20, 200.0f, "Release" },
+    { 21, 60.0f, "Knee" },
+};
+static const PresetValue kP141S4[] = {
+    { 3, 0.0f, "Mode" },
+    { 0, 5.0f, "Drive" },
+    { 2, 15.0f, "Mix" },
+    { 6, 1.0f, "Oversampling" },
+};
+static const PresetValue kP141S5[] = {
+    { 0, 1.0f, "Low Freq" },
+    { 1, 0.5f, "Low Boost" },
+    { 2, 0.0f, "Low Atten" },
+    { 3, 5.0f, "High Freq" },
+    { 4, 0.5f, "High Boost" },
+    { 5, 5.0f, "Bandwidth" },
+    { 6, 2.0f, "Atten Freq" },
+    { 7, 0.5f, "High Atten" },
+    { 8, 15.0f, "Tube" },
+};
+static const PresetValue kP141S6[] = {
+    { 0, 100.0f, "Width" },
+    { 2, 120.0f, "Crossover" },
+};
+static const PresetValue kP141S7[] = {
+    { 0, -0.2f, "Input Gain" },
+    { 1, -1.0f, "Ceiling" },
+    { 2, 150.0f, "Release" },
+    { 3, 3.0f, "Lookahead" },
+    { 6, 2.0f, "Dither" },
+    { 8, 0.0f, "Character" },
+    { 12, 1.0f, "True Peak" },
+    { 14, -18.0f, "Target" },
+};
+static const PresetSlot kP141Slots[] = {
+    { "parametric_eq", kP141S0, 6, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP141S1, 18, 0, 0, 100.0f, true },
+    { "glue_comp", kP141S2, 6, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP141S3, 14, 0, 0, 100.0f, true },
+    { "saturation", kP141S4, 4, 0, 0, 100.0f, true },
+    { "passive_eq", kP141S5, 9, 0, 0, 100.0f, true },
+    { "stereo_width", kP141S6, 2, 0, 0, 100.0f, true },
+    { "maximizer", kP141S7, 8, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP141Routes[] = {
+    { "macro1", 7, 0, 0.25f, "Input Gain" },
+    { "macro2", 2, 0, -0.2f, "Threshold" },
+    { "macro3", 5, 4, 0.3f, "High Boost" },
+    { "macro3", 5, 1, 0.2f, "Low Boost" },
+    { "macro4", 6, 0, 0.15f, "Width" },
+    { "macro5", 4, 0, 0.4f, "Drive" },
+};
+
+static const PresetValue kP142S0[] = {
+    { 0, 25.0f, "Low Freq" },
+    { 3, 4.0f, "Low Type" },
+    { 2, 0.7f, "Low Q" },
+    { 15, 12000.0f, "High Freq" },
+    { 18, 1.0f, "High Type" },
+    { 17, 0.7f, "High Q" },
+};
+static const PresetValue kP142S1[] = {
+    { 0, 250.0f, "B1 Freq" },
+    { 1, -2.0f, "B1 Gain" },
+    { 2, 1.0f, "B1 Q" },
+    { 3, -28.0f, "B1 Threshold" },
+    { 4, 3500.0f, "B2 Freq" },
+    { 5, -1.5f, "B2 Gain" },
+    { 6, 1.5f, "B2 Q" },
+    { 7, -34.0f, "B2 Threshold" },
+    { 8, 7000.0f, "B3 Freq" },
+    { 9, -2.0f, "B3 Gain" },
+    { 10, 2.0f, "B3 Q" },
+    { 11, -36.0f, "B3 Threshold" },
+    { 12, 12000.0f, "B4 Freq" },
+    { 13, 0.0f, "B4 Gain" },
+    { 14, 1.0f, "B4 Q" },
+    { 15, -36.0f, "B4 Threshold" },
+    { 16, 5.0f, "Attack" },
+    { 17, 120.0f, "Release" },
+};
+static const PresetValue kP142S2[] = {
+    { 0, -20.0f, "Threshold" },
+    { 1, 0.0f, "Ratio" },
+    { 2, 5.0f, "Attack" },
+    { 3, 4.0f, "Release" },
+    { 4, 1.0f, "Makeup" },
+    { 6, 90.0f, "Sidechain HPF" },
+};
+static const PresetValue kP142S3[] = {
+    { 0, 120.0f, "Crossover 1" },
+    { 1, 1000.0f, "Crossover 2" },
+    { 2, 6000.0f, "Crossover 3" },
+    { 3, -22.0f, "Low Threshold" },
+    { 4, 2.0f, "Low Ratio" },
+    { 7, -24.0f, "LowMid Threshold" },
+    { 8, 1.5f, "LowMid Ratio" },
+    { 11, -26.0f, "HighMid Threshold" },
+    { 12, 1.5f, "HighMid Ratio" },
+    { 15, -28.0f, "High Threshold" },
+    { 16, 1.5f, "High Ratio" },
+    { 19, 30.0f, "Attack" },
+    { 20, 200.0f, "Release" },
+    { 21, 60.0f, "Knee" },
+};
+static const PresetValue kP142S4[] = {
+    { 3, 0.0f, "Mode" },
+    { 0, 30.0f, "Drive" },
+    { 2, 50.0f, "Mix" },
+    { 6, 1.0f, "Oversampling" },
+};
+static const PresetValue kP142S5[] = {
+    { 0, 2.0f, "Low Freq" },
+    { 1, 2.0f, "Low Boost" },
+    { 2, 1.0f, "Low Atten" },
+    { 3, 5.0f, "High Freq" },
+    { 4, 0.0f, "High Boost" },
+    { 5, 5.0f, "Bandwidth" },
+    { 6, 1.0f, "Atten Freq" },
+    { 7, 3.0f, "High Atten" },
+    { 8, 40.0f, "Tube" },
+};
+static const PresetValue kP142S6[] = {
+    { 0, 95.0f, "Width" },
+    { 2, 120.0f, "Crossover" },
+};
+static const PresetValue kP142S7[] = {
+    { 0, 4.0f, "Input Gain" },
+    { 1, -1.0f, "Ceiling" },
+    { 2, 80.0f, "Release" },
+    { 3, 3.0f, "Lookahead" },
+    { 6, 2.0f, "Dither" },
+    { 8, 2.0f, "Character" },
+    { 12, 1.0f, "True Peak" },
+    { 14, -14.0f, "Target" },
+};
+static const PresetSlot kP142Slots[] = {
+    { "parametric_eq", kP142S0, 6, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP142S1, 18, 0, 0, 100.0f, true },
+    { "glue_comp", kP142S2, 6, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP142S3, 14, 0, 0, 100.0f, true },
+    { "saturation", kP142S4, 4, 0, 0, 100.0f, true },
+    { "passive_eq", kP142S5, 9, 0, 0, 100.0f, true },
+    { "stereo_width", kP142S6, 2, 0, 0, 100.0f, true },
+    { "maximizer", kP142S7, 8, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP142Routes[] = {
+    { "macro1", 7, 0, 0.25f, "Input Gain" },
+    { "macro2", 2, 0, -0.2f, "Threshold" },
+    { "macro3", 5, 4, 0.3f, "High Boost" },
+    { "macro3", 5, 1, 0.2f, "Low Boost" },
+    { "macro4", 6, 0, 0.15f, "Width" },
+    { "macro5", 4, 0, 0.4f, "Drive" },
+};
+
+static const PresetValue kP143S0[] = {
+    { 0, 25.0f, "Low Freq" },
+    { 3, 4.0f, "Low Type" },
+    { 2, 0.7f, "Low Q" },
+    { 15, 12000.0f, "High Freq" },
+    { 18, 1.0f, "High Type" },
+    { 17, 0.7f, "High Q" },
+};
+static const PresetValue kP143S1[] = {
+    { 0, 250.0f, "B1 Freq" },
+    { 1, -2.0f, "B1 Gain" },
+    { 2, 1.0f, "B1 Q" },
+    { 3, -28.0f, "B1 Threshold" },
+    { 4, 3500.0f, "B2 Freq" },
+    { 5, -1.5f, "B2 Gain" },
+    { 6, 1.5f, "B2 Q" },
+    { 7, -34.0f, "B2 Threshold" },
+    { 8, 7000.0f, "B3 Freq" },
+    { 9, -2.0f, "B3 Gain" },
+    { 10, 2.0f, "B3 Q" },
+    { 11, -36.0f, "B3 Threshold" },
+    { 12, 12000.0f, "B4 Freq" },
+    { 13, 0.0f, "B4 Gain" },
+    { 14, 1.0f, "B4 Q" },
+    { 15, -36.0f, "B4 Threshold" },
+    { 16, 5.0f, "Attack" },
+    { 17, 120.0f, "Release" },
+};
+static const PresetValue kP143S2[] = {
+    { 0, -20.0f, "Threshold" },
+    { 1, 0.0f, "Ratio" },
+    { 2, 5.0f, "Attack" },
+    { 3, 4.0f, "Release" },
+    { 4, 1.0f, "Makeup" },
+    { 6, 90.0f, "Sidechain HPF" },
+};
+static const PresetValue kP143S3[] = {
+    { 0, 120.0f, "Crossover 1" },
+    { 1, 1000.0f, "Crossover 2" },
+    { 2, 6000.0f, "Crossover 3" },
+    { 3, -22.0f, "Low Threshold" },
+    { 4, 2.0f, "Low Ratio" },
+    { 7, -24.0f, "LowMid Threshold" },
+    { 8, 1.5f, "LowMid Ratio" },
+    { 11, -26.0f, "HighMid Threshold" },
+    { 12, 1.5f, "HighMid Ratio" },
+    { 15, -28.0f, "High Threshold" },
+    { 16, 1.5f, "High Ratio" },
+    { 19, 30.0f, "Attack" },
+    { 20, 200.0f, "Release" },
+    { 21, 60.0f, "Knee" },
+};
+static const PresetValue kP143S4[] = {
+    { 3, 0.0f, "Mode" },
+    { 0, 12.0f, "Drive" },
+    { 2, 35.0f, "Mix" },
+    { 6, 1.0f, "Oversampling" },
+};
+static const PresetValue kP143S5[] = {
+    { 0, 2.0f, "Low Freq" },
+    { 1, 1.5f, "Low Boost" },
+    { 2, 1.0f, "Low Atten" },
+    { 3, 6.0f, "High Freq" },
+    { 4, 1.5f, "High Boost" },
+    { 5, 5.0f, "Bandwidth" },
+    { 6, 2.0f, "Atten Freq" },
+    { 7, 0.5f, "High Atten" },
+    { 8, 15.0f, "Tube" },
+};
+static const PresetValue kP143S6[] = {
+    { 0, 110.0f, "Width" },
+    { 2, 120.0f, "Crossover" },
+};
+static const PresetValue kP143S7[] = {
+    { 0, 7.7f, "Input Gain" },
+    { 1, -1.0f, "Ceiling" },
+    { 2, 80.0f, "Release" },
+    { 3, 3.0f, "Lookahead" },
+    { 6, 2.0f, "Dither" },
+    { 8, 2.0f, "Character" },
+    { 12, 1.0f, "True Peak" },
+    { 14, -12.0f, "Target" },
+};
+static const PresetSlot kP143Slots[] = {
+    { "parametric_eq", kP143S0, 6, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP143S1, 18, 0, 0, 100.0f, true },
+    { "glue_comp", kP143S2, 6, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP143S3, 14, 0, 0, 100.0f, true },
+    { "saturation", kP143S4, 4, 0, 0, 100.0f, true },
+    { "passive_eq", kP143S5, 9, 0, 0, 100.0f, true },
+    { "stereo_width", kP143S6, 2, 0, 0, 100.0f, true },
+    { "maximizer", kP143S7, 8, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP143Routes[] = {
+    { "macro1", 7, 0, 0.25f, "Input Gain" },
+    { "macro2", 2, 0, -0.2f, "Threshold" },
+    { "macro3", 5, 4, 0.3f, "High Boost" },
+    { "macro3", 5, 1, 0.2f, "Low Boost" },
+    { "macro4", 6, 0, 0.15f, "Width" },
+    { "macro5", 4, 0, 0.4f, "Drive" },
+};
+
+static const PresetValue kP144S0[] = {
+    { 0, 25.0f, "Low Freq" },
+    { 3, 4.0f, "Low Type" },
+    { 2, 0.7f, "Low Q" },
+    { 15, 12000.0f, "High Freq" },
+    { 18, 1.0f, "High Type" },
+    { 17, 0.7f, "High Q" },
+};
+static const PresetValue kP144S1[] = {
+    { 0, 250.0f, "B1 Freq" },
+    { 1, -2.0f, "B1 Gain" },
+    { 2, 1.0f, "B1 Q" },
+    { 3, -28.0f, "B1 Threshold" },
+    { 4, 3500.0f, "B2 Freq" },
+    { 5, -1.0f, "B2 Gain" },
+    { 6, 1.5f, "B2 Q" },
+    { 7, -34.0f, "B2 Threshold" },
+    { 8, 7000.0f, "B3 Freq" },
+    { 9, -2.0f, "B3 Gain" },
+    { 10, 2.0f, "B3 Q" },
+    { 11, -36.0f, "B3 Threshold" },
+    { 12, 12000.0f, "B4 Freq" },
+    { 13, 0.0f, "B4 Gain" },
+    { 14, 1.0f, "B4 Q" },
+    { 15, -36.0f, "B4 Threshold" },
+    { 16, 5.0f, "Attack" },
+    { 17, 120.0f, "Release" },
+};
+static const PresetValue kP144S2[] = {
+    { 0, -20.0f, "Threshold" },
+    { 1, 0.0f, "Ratio" },
+    { 2, 5.0f, "Attack" },
+    { 3, 4.0f, "Release" },
+    { 4, 1.0f, "Makeup" },
+    { 6, 90.0f, "Sidechain HPF" },
+};
+static const PresetValue kP144S3[] = {
+    { 0, 120.0f, "Crossover 1" },
+    { 1, 1000.0f, "Crossover 2" },
+    { 2, 6000.0f, "Crossover 3" },
+    { 3, -22.0f, "Low Threshold" },
+    { 4, 2.0f, "Low Ratio" },
+    { 7, -24.0f, "LowMid Threshold" },
+    { 8, 1.5f, "LowMid Ratio" },
+    { 11, -26.0f, "HighMid Threshold" },
+    { 12, 1.5f, "HighMid Ratio" },
+    { 15, -28.0f, "High Threshold" },
+    { 16, 1.5f, "High Ratio" },
+    { 19, 30.0f, "Attack" },
+    { 20, 200.0f, "Release" },
+    { 21, 60.0f, "Knee" },
+};
+static const PresetValue kP144S4[] = {
+    { 3, 0.0f, "Mode" },
+    { 0, 12.0f, "Drive" },
+    { 2, 35.0f, "Mix" },
+    { 6, 1.0f, "Oversampling" },
+};
+static const PresetValue kP144S5[] = {
+    { 0, 2.0f, "Low Freq" },
+    { 1, 1.0f, "Low Boost" },
+    { 2, 1.0f, "Low Atten" },
+    { 3, 4.0f, "High Freq" },
+    { 4, 1.5f, "High Boost" },
+    { 5, 5.0f, "Bandwidth" },
+    { 6, 2.0f, "Atten Freq" },
+    { 7, 0.5f, "High Atten" },
+    { 8, 15.0f, "Tube" },
+};
+static const PresetValue kP144S6[] = {
+    { 0, 105.0f, "Width" },
+    { 2, 120.0f, "Crossover" },
+};
+static const PresetValue kP144S7[] = {
+    { 0, 9.3f, "Input Gain" },
+    { 1, -1.0f, "Ceiling" },
+    { 2, 80.0f, "Release" },
+    { 3, 3.0f, "Lookahead" },
+    { 6, 2.0f, "Dither" },
+    { 8, 2.0f, "Character" },
+    { 12, 1.0f, "True Peak" },
+    { 14, -11.0f, "Target" },
+};
+static const PresetSlot kP144Slots[] = {
+    { "parametric_eq", kP144S0, 6, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP144S1, 18, 0, 0, 100.0f, true },
+    { "glue_comp", kP144S2, 6, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP144S3, 14, 0, 0, 100.0f, true },
+    { "saturation", kP144S4, 4, 0, 0, 100.0f, true },
+    { "passive_eq", kP144S5, 9, 0, 0, 100.0f, true },
+    { "stereo_width", kP144S6, 2, 0, 0, 100.0f, true },
+    { "maximizer", kP144S7, 8, 0, 0, 100.0f, true },
+};
+static const PresetRoute kP144Routes[] = {
+    { "macro1", 7, 0, 0.25f, "Input Gain" },
+    { "macro2", 2, 0, -0.2f, "Threshold" },
+    { "macro3", 5, 4, 0.3f, "High Boost" },
+    { "macro3", 5, 1, 0.2f, "Low Boost" },
+    { "macro4", 6, 0, 0.15f, "Width" },
+    { "macro5", 4, 0, 0.4f, "Drive" },
+};
+
+static const PresetValue kP145S0[] = {
+    { 0, 25.0f, "Low Freq" },
+    { 3, 4.0f, "Low Type" },
+    { 2, 0.7f, "Low Q" },
+    { 15, 12000.0f, "High Freq" },
+    { 18, 1.0f, "High Type" },
+    { 17, 0.7f, "High Q" },
+};
+static const PresetValue kP145S1[] = {
+    { 0, 250.0f, "B1 Freq" },
+    { 1, -2.0f, "B1 Gain" },
+    { 2, 1.0f, "B1 Q" },
+    { 3, -28.0f, "B1 Threshold" },
+    { 4, 3500.0f, "B2 Freq" },
+    { 5, -1.5f, "B2 Gain" },
+    { 6, 1.5f, "B2 Q" },
+    { 7, -34.0f, "B2 Threshold" },
+    { 8, 7000.0f, "B3 Freq" },
+    { 9, -2.0f, "B3 Gain" },
+    { 10, 2.0f, "B3 Q" },
+    { 11, -36.0f, "B3 Threshold" },
+    { 12, 12000.0f, "B4 Freq" },
+    { 13, 0.0f, "B4 Gain" },
+    { 14, 1.0f, "B4 Q" },
+    { 15, -36.0f, "B4 Threshold" },
+    { 16, 5.0f, "Attack" },
+    { 17, 120.0f, "Release" },
+};
+static const PresetValue kP145S2[] = {
+    { 0, -20.0f, "Threshold" },
+    { 1, 0.0f, "Ratio" },
+    { 2, 5.0f, "Attack" },
+    { 3, 4.0f, "Release" },
+    { 4, 1.0f, "Makeup" },
+    { 6, 90.0f, "Sidechain HPF" },
+};
+static const PresetValue kP145S3[] = {
     { 0, 120.0f, "Crossover 1" },
     { 1, 1000.0f, "Crossover 2" },
     { 2, 6000.0f, "Crossover 3" },
@@ -5741,13 +5841,13 @@ static const PresetValue kP141S3[] = {
     { 20, 200.0f, "Release" },
     { 21, 60.0f, "Knee" },
 };
-static const PresetValue kP141S4[] = {
+static const PresetValue kP145S4[] = {
     { 3, 0.0f, "Mode" },
     { 0, 10.0f, "Drive" },
     { 2, 30.0f, "Mix" },
     { 6, 1.0f, "Oversampling" },
 };
-static const PresetValue kP141S5[] = {
+static const PresetValue kP145S5[] = {
     { 0, 1.0f, "Low Freq" },
     { 1, 1.5f, "Low Boost" },
     { 2, 1.0f, "Low Atten" },
@@ -5758,11 +5858,11 @@ static const PresetValue kP141S5[] = {
     { 7, 0.5f, "High Atten" },
     { 8, 25.0f, "Tube" },
 };
-static const PresetValue kP141S6[] = {
+static const PresetValue kP145S6[] = {
     { 0, 105.0f, "Width" },
     { 2, 120.0f, "Crossover" },
 };
-static const PresetValue kP141S7[] = {
+static const PresetValue kP145S7[] = {
     { 0, 5.5f, "Input Gain" },
     { 1, -1.0f, "Ceiling" },
     { 2, 80.0f, "Release" },
@@ -5772,17 +5872,17 @@ static const PresetValue kP141S7[] = {
     { 12, 1.0f, "True Peak" },
     { 14, -14.0f, "Target" },
 };
-static const PresetSlot kP141Slots[] = {
-    { "parametric_eq", kP141S0, 6, 0, 0, 100.0f, true },
-    { "dynamic_eq", kP141S1, 18, 0, 0, 100.0f, true },
-    { "glue_comp", kP141S2, 6, 0, 0, 100.0f, true },
-    { "multiband_compressor", kP141S3, 14, 0, 0, 100.0f, true },
-    { "saturation", kP141S4, 4, 0, 0, 100.0f, true },
-    { "passive_eq", kP141S5, 9, 0, 0, 100.0f, true },
-    { "stereo_width", kP141S6, 2, 0, 0, 100.0f, true },
-    { "maximizer", kP141S7, 8, 0, 0, 100.0f, true },
+static const PresetSlot kP145Slots[] = {
+    { "parametric_eq", kP145S0, 6, 0, 0, 100.0f, true },
+    { "dynamic_eq", kP145S1, 18, 0, 0, 100.0f, true },
+    { "glue_comp", kP145S2, 6, 0, 0, 100.0f, true },
+    { "multiband_compressor", kP145S3, 14, 0, 0, 100.0f, true },
+    { "saturation", kP145S4, 4, 0, 0, 100.0f, true },
+    { "passive_eq", kP145S5, 9, 0, 0, 100.0f, true },
+    { "stereo_width", kP145S6, 2, 0, 0, 100.0f, true },
+    { "maximizer", kP145S7, 8, 0, 0, 100.0f, true },
 };
-static const PresetRoute kP141Routes[] = {
+static const PresetRoute kP145Routes[] = {
     { "macro1", 7, 0, 0.25f, "Input Gain" },
     { "macro2", 2, 0, -0.2f, "Threshold" },
     { "macro3", 5, 4, 0.3f, "High Boost" },
@@ -5813,127 +5913,131 @@ static const Preset kPresets[] = {
     { "Assisted Vocal", "Chain", kP18Slots, 1, nullptr, 0, nullptr, 0 },
     { "Assisted Podcast", "Chain", kP19Slots, 1, nullptr, 0, nullptr, 0 },
     { "Assisted Drum Bus", "Chain", nullptr, 0, nullptr, 0, nullptr, 0 },
-    { "Multiband Distortion", "Routing", kP21Slots, 3, nullptr, 0, kP21Globals, 2 },
-    { "Multiband Width", "Routing", kP22Slots, 3, nullptr, 0, kP22Globals, 2 },
-    { "Dynamic Width", "Routing", kP23Slots, 1, kP23Routes, 1, kP23Globals, 3 },
-    { "Mid/Side EQ", "Routing", kP24Slots, 2, nullptr, 0, nullptr, 0 },
-    { "Auto Filter", "Routing", kP25Slots, 1, kP25Routes, 1, kP25Globals, 2 },
-    { "Ducked Delay", "Routing", kP26Slots, 1, kP26Routes, 1, kP26Globals, 3 },
-    { "Build-Up", "Macro", kP27Slots, 3, kP27Routes, 3, nullptr, 0 },
-    { "Lo-Fi Fader", "Macro", kP28Slots, 3, kP28Routes, 3, nullptr, 0 },
-    { "Six-Fader Vocal", "Chain", kP29Slots, 6, kP29Routes, 7, nullptr, 0 },
-    { "Vocal Leveler", "Routing", kP30Slots, 6, nullptr, 0, kP30Globals, 1 },
-    { "Harmony Stack", "Chain", kP31Slots, 6, kP31Routes, 2, nullptr, 0 },
-    { "Robot Radio Voice", "Routing", kP32Slots, 6, kP32Routes, 1, kP32Globals, 2 },
-    { "VHS Tape", "Routing", kP33Slots, 6, kP33Routes, 7, kP33Globals, 2 },
-    { "Old Radio", "Routing", kP34Slots, 6, kP34Routes, 1, kP34Globals, 2 },
-    { "Sit-in-Mix", "Chain", kP35Slots, 4, kP35Routes, 2, nullptr, 0 },
-    { "Mix Bus Finisher", "Routing", kP36Slots, 8, kP36Routes, 3, kP36Globals, 2 },
-    { "Small Speaker Check", "Chain", kP37Slots, 5, nullptr, 0, nullptr, 0 },
-    { "Beat Smasher", "Macro", kP38Slots, 8, kP38Routes, 8, kP38Globals, 2 },
-    { "Parallel Punch", "Macro", kP39Slots, 4, kP39Routes, 6, nullptr, 0 },
-    { "Kick Fertilizer", "Routing", kP40Slots, 6, kP40Routes, 1, kP40Globals, 4 },
-    { "Bass Edge", "Routing", kP41Slots, 6, kP41Routes, 2, kP41Globals, 2 },
-    { "DJ Macro FX", "Macro", kP42Slots, 7, kP42Routes, 8, kP42Globals, 2 },
-    { "Fragment Gate", "Routing", kP43Slots, 6, kP43Routes, 3, kP43Globals, 4 },
-    { "Stepped Autopan", "Routing", kP44Slots, 4, kP44Routes, 3, kP44Globals, 2 },
-    { "Funk Rig", "Chain", kP45Slots, 5, kP45Routes, 2, nullptr, 0 },
-    { "Organ Rotary", "Chain", kP46Slots, 3, kP46Routes, 1, nullptr, 0 },
-    { "Octave Bloom", "Macro", kP47Slots, 4, kP47Routes, 4, nullptr, 0 },
-    { "Dirty Reverb", "Routing", kP48Slots, 4, kP48Routes, 1, kP48Globals, 4 },
-    { "Broken Media", "Chain", kP49Slots, 5, kP49Routes, 5, nullptr, 0 },
-    { "Mid/Side Drive", "Routing", kP50Slots, 5, kP50Routes, 2, kP50Globals, 5 },
-    { "Color Drive", "Routing", kP51Slots, 5, kP51Routes, 2, kP51Globals, 1 },
-    { "Tube Smash", "Chain", kP52Slots, 4, kP52Routes, 3, nullptr, 0 },
-    { "Shift Mod", "Routing", kP53Slots, 4, kP53Routes, 2, kP53Globals, 2 },
-    { "Triple Mod", "Routing", kP54Slots, 4, kP54Routes, 5, kP54Globals, 4 },
-    { "Glitch Band", "Macro", kP55Slots, 5, kP55Routes, 5, kP55Globals, 2 },
-    { "Punch Bar", "Macro", kP56Slots, 8, kP56Routes, 8, nullptr, 0 },
-    { "Distorted Throw", "Routing", kP57Slots, 4, kP57Routes, 1, kP57Globals, 2 },
-    { "Harshness Tamer", "Chain", kP58Slots, 4, kP58Routes, 2, nullptr, 0 },
-    { "Cosmic Space", "Routing", kP59Slots, 5, kP59Routes, 2, kP59Globals, 2 },
-    { "Parallel Drum Smash", "Routing", kP60Slots, 4, kP60Routes, 3, kP60Globals, 1 },
-    { "Psychedelic Echo", "Routing", kP61Slots, 5, kP61Routes, 5, kP61Globals, 5 },
-    { "Rhythm Engine", "Routing", kP62Slots, 4, kP62Routes, 5, kP62Globals, 19 },
-    { "Wide Lift", "Chain", kP63Slots, 4, kP63Routes, 4, nullptr, 0 },
-    { "Motion Pad", "Routing", kP64Slots, 4, kP64Routes, 6, kP64Globals, 2 },
-    { "Retro Bus", "Chain", kP65Slots, 4, kP65Routes, 7, nullptr, 0 },
-    { "Micro Grains", "Chain", kP66Slots, 3, kP66Routes, 6, nullptr, 0 },
-    { "Desert Twang", "Chain", kP67Slots, 5, kP67Routes, 5, nullptr, 0 },
-    { "Wall of Sound", "Chain", kP68Slots, 5, kP68Routes, 6, nullptr, 0 },
-    { "Mutant Space", "Routing", kP69Slots, 3, kP69Routes, 5, kP69Globals, 2 },
-    { "Noise Layer", "Routing", kP70Slots, 3, kP70Routes, 3, kP70Globals, 4 },
-    { "Pop Vocal", "Chain", kP71Slots, 6, kP71Routes, 4, nullptr, 0 },
-    { "Rap Vocal Upfront", "Chain", kP72Slots, 5, kP72Routes, 4, nullptr, 0 },
-    { "Airy Ballad", "Chain", kP73Slots, 4, kP73Routes, 4, nullptr, 0 },
-    { "Choir Pad Vocal", "Chain", kP74Slots, 4, kP74Routes, 3, nullptr, 0 },
-    { "Podcast Ready", "Chain", kP75Slots, 6, kP75Routes, 3, nullptr, 0 },
-    { "Snare Crack", "Chain", kP76Slots, 4, kP76Routes, 4, nullptr, 0 },
-    { "Hat Shine", "Chain", kP77Slots, 4, kP77Routes, 3, nullptr, 0 },
-    { "808 Glue", "Chain", kP78Slots, 4, kP78Routes, 4, nullptr, 0 },
-    { "Reese Bass", "Routing", kP79Slots, 4, kP79Routes, 4, kP79Globals, 3 },
-    { "Low End Focus", "Routing", kP80Slots, 3, kP80Routes, 2, kP80Globals, 1 },
-    { "Ambient Guitar", "Chain", kP81Slots, 3, kP81Routes, 3, nullptr, 0 },
-    { "Classic Wah Rig", "Chain", kP82Slots, 4, kP82Routes, 3, nullptr, 0 },
-    { "Jet Flange", "Chain", kP83Slots, 2, kP83Routes, 3, nullptr, 0 },
-    { "Frozen Hall", "Chain", kP84Slots, 2, kP84Routes, 2, nullptr, 0 },
-    { "Loud Master", "Chain", kP85Slots, 4, kP85Routes, 3, nullptr, 0 },
-    { "Channel Strip", "Chain", kP86Slots, 5, kP86Routes, 3, nullptr, 0 },
-    { "Pultec Lift", "Chain", kP87Slots, 2, kP87Routes, 3, nullptr, 0 },
-    { "Abbey Chamber", "Chain", kP88Slots, 2, kP88Routes, 2, nullptr, 0 },
-    { "Sub Harmonics", "Routing", kP89Slots, 3, kP89Routes, 3, kP89Globals, 1 },
-    { "Stepped Filter", "Routing", kP90Slots, 1, kP90Routes, 3, kP90Globals, 19 },
-    { "Pusher", "Chain", kP91Slots, 4, kP91Routes, 5, nullptr, 0 },
-    { "Stutter Build", "Macro", kP92Slots, 3, kP92Routes, 4, nullptr, 0 },
-    { "Dub Echo Bus", "Chain", kP93Slots, 3, kP93Routes, 3, nullptr, 0 },
-    { "Vocal Polish", "Macro", kP94Slots, 3, kP94Routes, 4, kP94Globals, 1 },
-    { "Drum Crush", "Macro", kP95Slots, 3, kP95Routes, 3, kP95Globals, 1 },
-    { "Lo-Fi Fade", "Macro", kP96Slots, 3, kP96Routes, 4, kP96Globals, 1 },
-    { "Wide Space", "Macro", kP97Slots, 3, kP97Routes, 3, kP97Globals, 1 },
-    { "Master Glue", "Macro", kP98Slots, 3, kP98Routes, 3, kP98Globals, 1 },
-    { "Breakdown Filter", "Macro", kP99Slots, 2, kP99Routes, 2, kP99Globals, 1 },
-    { "Tape Wobble", "Macro", kP100Slots, 2, kP100Routes, 4, kP100Globals, 1 },
-    { "Dub Throw", "Macro", kP101Slots, 2, kP101Routes, 3, kP101Globals, 1 },
-    { "Multiband Transient", "Routing", kP102Slots, 3, nullptr, 0, kP102Globals, 2 },
-    { "Mud-Free Space", "Routing", kP103Slots, 2, nullptr, 0, kP103Globals, 2 },
-    { "Side Space", "Routing", kP104Slots, 2, nullptr, 0, nullptr, 0 },
-    { "Mid/Side Master", "Routing", kP105Slots, 5, kP105Routes, 2, kP105Globals, 1 },
-    { "Melodic Glitch", "Routing", kP106Slots, 2, kP106Routes, 2, kP106Globals, 11 },
-    { "Feedback Drone", "Routing", kP107Slots, 3, nullptr, 0, kP107Globals, 4 },
-    { "Vocal Throw Lanes", "Routing", kP108Slots, 4, kP108Routes, 2, kP108Globals, 1 },
-    { "Quad Texture", "Routing", kP109Slots, 4, nullptr, 0, kP109Globals, 4 },
-    { "Multipass Master", "Routing", kP110Slots, 5, nullptr, 0, kP110Globals, 1 },
-    { "Keytracked Resonance", "Routing", kP111Slots, 3, kP111Routes, 3, nullptr, 0 },
-    { "Velocity Drive", "Routing", kP112Slots, 3, kP112Routes, 4, nullptr, 0 },
-    { "Scene Morph Build", "Routing", kP113Slots, 4, nullptr, 0, kP113Globals, 2, 3, kP113Scenes, 12 },
-    { "Sequenced Filter", "Routing", kP114Slots, 2, kP114Routes, 1, kP114Globals, 19 },
-    { "Sequenced Panner", "Routing", kP115Slots, 2, kP115Routes, 1, kP115Globals, 11 },
-    { "Looped Envelopes", "Routing", kP116Slots, 3, nullptr, 0, kP116Globals, 1 },
-    { "Old Studio Guitar", "Chain", kP117Slots, 4, kP117Routes, 3, nullptr, 0 },
-    { "Dirty Lead Guitar", "Chain", kP118Slots, 4, kP118Routes, 3, nullptr, 0 },
-    { "Open Guitar", "Chain", kP119Slots, 4, kP119Routes, 3, nullptr, 0 },
-    { "Electronic Vocal", "Chain", kP120Slots, 5, kP120Routes, 4, nullptr, 0 },
-    { "Greek Pop Vocal", "Chain", kP121Slots, 5, kP121Routes, 4, nullptr, 0 },
-    { "Laiko Vocal", "Chain", kP122Slots, 5, kP122Routes, 3, nullptr, 0 },
-    { "Narration Voice", "Chain", kP123Slots, 4, kP123Routes, 3, nullptr, 0 },
-    { "Vocal Plate Send", "Chain", kP124Slots, 1, kP124Routes, 1, nullptr, 0 },
-    { "Vocal Delay Send", "Chain", kP125Slots, 1, kP125Routes, 1, nullptr, 0 },
-    { "Slap Send", "Chain", kP126Slots, 1, kP126Routes, 1, nullptr, 0 },
-    { "Master -14 LUFS", "Mastering", kP127Slots, 8, kP127Routes, 6, nullptr, 0 },
-    { "Master -16 LUFS", "Mastering", kP128Slots, 8, kP128Routes, 6, nullptr, 0 },
-    { "Master -18 LUFS", "Mastering", kP129Slots, 8, kP129Routes, 6, nullptr, 0 },
-    { "Master -9 LUFS", "Mastering", kP130Slots, 8, kP130Routes, 5, nullptr, 0 },
-    { "Master CD -10 LUFS", "Mastering", kP131Slots, 8, kP131Routes, 5, nullptr, 0 },
-    { "Master Pop -11 LUFS", "Mastering", kP132Slots, 8, kP132Routes, 6, nullptr, 0 },
-    { "Master Hip-Hop -10 LUFS", "Mastering", kP133Slots, 8, kP133Routes, 6, nullptr, 0 },
-    { "Master EDM -9 LUFS", "Mastering", kP134Slots, 8, kP134Routes, 5, nullptr, 0 },
-    { "Master Rock -10 LUFS", "Mastering", kP135Slots, 8, kP135Routes, 6, nullptr, 0 },
-    { "Master Acoustic -14 LUFS", "Mastering", kP136Slots, 8, kP136Routes, 6, nullptr, 0 },
-    { "Master Orchestral -18 LUFS", "Mastering", kP137Slots, 8, kP137Routes, 6, nullptr, 0 },
-    { "Master Lo-Fi -14 LUFS", "Mastering", kP138Slots, 8, kP138Routes, 6, nullptr, 0 },
-    { "Master RnB -12 LUFS", "Mastering", kP139Slots, 8, kP139Routes, 6, nullptr, 0 },
-    { "Master Laiko -11 LUFS", "Mastering", kP140Slots, 8, kP140Routes, 6, nullptr, 0 },
-    { "Master Entechno -14 LUFS", "Mastering", kP141Slots, 8, kP141Routes, 6, nullptr, 0 },
+    { "Bass From Mix", "Chain", kP21Slots, 3, nullptr, 0, nullptr, 0 },
+    { "Sub From Mix", "Chain", kP22Slots, 5, nullptr, 0, nullptr, 0 },
+    { "Dystopic Voices", "Chain", kP23Slots, 3, nullptr, 0, nullptr, 0 },
+    { "Bad Signal", "Chain", kP24Slots, 2, nullptr, 0, nullptr, 0 },
+    { "Multiband Distortion", "Routing", kP25Slots, 3, nullptr, 0, kP25Globals, 2 },
+    { "Multiband Width", "Routing", kP26Slots, 3, nullptr, 0, kP26Globals, 2 },
+    { "Dynamic Width", "Routing", kP27Slots, 1, kP27Routes, 1, kP27Globals, 3 },
+    { "Mid/Side EQ", "Routing", kP28Slots, 2, nullptr, 0, nullptr, 0 },
+    { "Auto Filter", "Routing", kP29Slots, 1, kP29Routes, 1, kP29Globals, 2 },
+    { "Ducked Delay", "Routing", kP30Slots, 1, kP30Routes, 1, kP30Globals, 3 },
+    { "Build-Up", "Macro", kP31Slots, 3, kP31Routes, 3, nullptr, 0 },
+    { "Lo-Fi Fader", "Macro", kP32Slots, 3, kP32Routes, 3, nullptr, 0 },
+    { "Six-Fader Vocal", "Chain", kP33Slots, 6, kP33Routes, 7, nullptr, 0 },
+    { "Vocal Leveler", "Routing", kP34Slots, 6, nullptr, 0, kP34Globals, 1 },
+    { "Harmony Stack", "Chain", kP35Slots, 6, kP35Routes, 2, nullptr, 0 },
+    { "Robot Radio Voice", "Routing", kP36Slots, 6, kP36Routes, 1, kP36Globals, 2 },
+    { "VHS Tape", "Routing", kP37Slots, 6, kP37Routes, 7, kP37Globals, 2 },
+    { "Old Radio", "Routing", kP38Slots, 6, kP38Routes, 1, kP38Globals, 2 },
+    { "Sit-in-Mix", "Chain", kP39Slots, 4, kP39Routes, 2, nullptr, 0 },
+    { "Mix Bus Finisher", "Routing", kP40Slots, 8, kP40Routes, 3, kP40Globals, 2 },
+    { "Small Speaker Check", "Chain", kP41Slots, 5, nullptr, 0, nullptr, 0 },
+    { "Beat Smasher", "Macro", kP42Slots, 8, kP42Routes, 8, kP42Globals, 2 },
+    { "Parallel Punch", "Macro", kP43Slots, 4, kP43Routes, 6, nullptr, 0 },
+    { "Kick Fertilizer", "Routing", kP44Slots, 6, kP44Routes, 1, kP44Globals, 4 },
+    { "Bass Edge", "Routing", kP45Slots, 6, kP45Routes, 2, kP45Globals, 2 },
+    { "DJ Macro FX", "Macro", kP46Slots, 7, kP46Routes, 8, kP46Globals, 2 },
+    { "Fragment Gate", "Routing", kP47Slots, 6, kP47Routes, 3, kP47Globals, 4 },
+    { "Stepped Autopan", "Routing", kP48Slots, 4, kP48Routes, 3, kP48Globals, 2 },
+    { "Funk Rig", "Chain", kP49Slots, 5, kP49Routes, 2, nullptr, 0 },
+    { "Organ Rotary", "Chain", kP50Slots, 3, kP50Routes, 1, nullptr, 0 },
+    { "Octave Bloom", "Macro", kP51Slots, 4, kP51Routes, 4, nullptr, 0 },
+    { "Dirty Reverb", "Routing", kP52Slots, 4, kP52Routes, 1, kP52Globals, 4 },
+    { "Broken Media", "Chain", kP53Slots, 5, kP53Routes, 5, nullptr, 0 },
+    { "Mid/Side Drive", "Routing", kP54Slots, 5, kP54Routes, 2, kP54Globals, 5 },
+    { "Color Drive", "Routing", kP55Slots, 5, kP55Routes, 2, kP55Globals, 1 },
+    { "Tube Smash", "Chain", kP56Slots, 4, kP56Routes, 3, nullptr, 0 },
+    { "Shift Mod", "Routing", kP57Slots, 4, kP57Routes, 2, kP57Globals, 2 },
+    { "Triple Mod", "Routing", kP58Slots, 4, kP58Routes, 5, kP58Globals, 4 },
+    { "Glitch Band", "Macro", kP59Slots, 5, kP59Routes, 5, kP59Globals, 2 },
+    { "Punch Bar", "Macro", kP60Slots, 8, kP60Routes, 8, nullptr, 0 },
+    { "Distorted Throw", "Routing", kP61Slots, 4, kP61Routes, 1, kP61Globals, 2 },
+    { "Harshness Tamer", "Chain", kP62Slots, 4, kP62Routes, 2, nullptr, 0 },
+    { "Cosmic Space", "Routing", kP63Slots, 5, kP63Routes, 2, kP63Globals, 2 },
+    { "Parallel Drum Smash", "Routing", kP64Slots, 4, kP64Routes, 3, kP64Globals, 1 },
+    { "Psychedelic Echo", "Routing", kP65Slots, 5, kP65Routes, 5, kP65Globals, 5 },
+    { "Rhythm Engine", "Routing", kP66Slots, 4, kP66Routes, 5, kP66Globals, 19 },
+    { "Wide Lift", "Chain", kP67Slots, 4, kP67Routes, 4, nullptr, 0 },
+    { "Motion Pad", "Routing", kP68Slots, 4, kP68Routes, 6, kP68Globals, 2 },
+    { "Retro Bus", "Chain", kP69Slots, 4, kP69Routes, 7, nullptr, 0 },
+    { "Micro Grains", "Chain", kP70Slots, 3, kP70Routes, 6, nullptr, 0 },
+    { "Desert Twang", "Chain", kP71Slots, 5, kP71Routes, 5, nullptr, 0 },
+    { "Wall of Sound", "Chain", kP72Slots, 5, kP72Routes, 6, nullptr, 0 },
+    { "Mutant Space", "Routing", kP73Slots, 3, kP73Routes, 5, kP73Globals, 2 },
+    { "Noise Layer", "Routing", kP74Slots, 3, kP74Routes, 3, kP74Globals, 4 },
+    { "Pop Vocal", "Chain", kP75Slots, 6, kP75Routes, 4, nullptr, 0 },
+    { "Rap Vocal Upfront", "Chain", kP76Slots, 5, kP76Routes, 4, nullptr, 0 },
+    { "Airy Ballad", "Chain", kP77Slots, 4, kP77Routes, 4, nullptr, 0 },
+    { "Choir Pad Vocal", "Chain", kP78Slots, 4, kP78Routes, 3, nullptr, 0 },
+    { "Podcast Ready", "Chain", kP79Slots, 6, kP79Routes, 3, nullptr, 0 },
+    { "Snare Crack", "Chain", kP80Slots, 4, kP80Routes, 4, nullptr, 0 },
+    { "Hat Shine", "Chain", kP81Slots, 4, kP81Routes, 3, nullptr, 0 },
+    { "808 Glue", "Chain", kP82Slots, 4, kP82Routes, 4, nullptr, 0 },
+    { "Reese Bass", "Routing", kP83Slots, 4, kP83Routes, 4, kP83Globals, 3 },
+    { "Low End Focus", "Routing", kP84Slots, 3, kP84Routes, 2, kP84Globals, 1 },
+    { "Ambient Guitar", "Chain", kP85Slots, 3, kP85Routes, 3, nullptr, 0 },
+    { "Classic Wah Rig", "Chain", kP86Slots, 4, kP86Routes, 3, nullptr, 0 },
+    { "Jet Flange", "Chain", kP87Slots, 2, kP87Routes, 3, nullptr, 0 },
+    { "Frozen Hall", "Chain", kP88Slots, 2, kP88Routes, 2, nullptr, 0 },
+    { "Loud Master", "Chain", kP89Slots, 4, kP89Routes, 3, nullptr, 0 },
+    { "Channel Strip", "Chain", kP90Slots, 5, kP90Routes, 3, nullptr, 0 },
+    { "Pultec Lift", "Chain", kP91Slots, 2, kP91Routes, 3, nullptr, 0 },
+    { "Abbey Chamber", "Chain", kP92Slots, 2, kP92Routes, 2, nullptr, 0 },
+    { "Sub Harmonics", "Routing", kP93Slots, 3, kP93Routes, 3, kP93Globals, 1 },
+    { "Stepped Filter", "Routing", kP94Slots, 1, kP94Routes, 3, kP94Globals, 19 },
+    { "Pusher", "Chain", kP95Slots, 4, kP95Routes, 5, nullptr, 0 },
+    { "Stutter Build", "Macro", kP96Slots, 3, kP96Routes, 4, nullptr, 0 },
+    { "Dub Echo Bus", "Chain", kP97Slots, 3, kP97Routes, 3, nullptr, 0 },
+    { "Vocal Polish", "Macro", kP98Slots, 3, kP98Routes, 4, kP98Globals, 1 },
+    { "Drum Crush", "Macro", kP99Slots, 3, kP99Routes, 3, kP99Globals, 1 },
+    { "Lo-Fi Fade", "Macro", kP100Slots, 3, kP100Routes, 4, kP100Globals, 1 },
+    { "Wide Space", "Macro", kP101Slots, 3, kP101Routes, 3, kP101Globals, 1 },
+    { "Master Glue", "Macro", kP102Slots, 3, kP102Routes, 3, kP102Globals, 1 },
+    { "Breakdown Filter", "Macro", kP103Slots, 2, kP103Routes, 2, kP103Globals, 1 },
+    { "Tape Wobble", "Macro", kP104Slots, 2, kP104Routes, 4, kP104Globals, 1 },
+    { "Dub Throw", "Macro", kP105Slots, 2, kP105Routes, 3, kP105Globals, 1 },
+    { "Multiband Transient", "Routing", kP106Slots, 3, nullptr, 0, kP106Globals, 2 },
+    { "Mud-Free Space", "Routing", kP107Slots, 2, nullptr, 0, kP107Globals, 2 },
+    { "Side Space", "Routing", kP108Slots, 2, nullptr, 0, nullptr, 0 },
+    { "Mid/Side Master", "Routing", kP109Slots, 5, kP109Routes, 2, kP109Globals, 1 },
+    { "Melodic Glitch", "Routing", kP110Slots, 2, kP110Routes, 2, kP110Globals, 11 },
+    { "Feedback Drone", "Routing", kP111Slots, 3, nullptr, 0, kP111Globals, 4 },
+    { "Vocal Throw Lanes", "Routing", kP112Slots, 4, kP112Routes, 2, kP112Globals, 1 },
+    { "Quad Texture", "Routing", kP113Slots, 4, nullptr, 0, kP113Globals, 4 },
+    { "Multipass Master", "Routing", kP114Slots, 5, nullptr, 0, kP114Globals, 1 },
+    { "Keytracked Resonance", "Routing", kP115Slots, 3, kP115Routes, 3, nullptr, 0 },
+    { "Velocity Drive", "Routing", kP116Slots, 3, kP116Routes, 4, nullptr, 0 },
+    { "Scene Morph Build", "Routing", kP117Slots, 4, nullptr, 0, kP117Globals, 2, 3, kP117Scenes, 12 },
+    { "Sequenced Filter", "Routing", kP118Slots, 2, kP118Routes, 1, kP118Globals, 19 },
+    { "Sequenced Panner", "Routing", kP119Slots, 2, kP119Routes, 1, kP119Globals, 11 },
+    { "Looped Envelopes", "Routing", kP120Slots, 3, nullptr, 0, kP120Globals, 1 },
+    { "Old Studio Guitar", "Chain", kP121Slots, 4, kP121Routes, 3, nullptr, 0 },
+    { "Dirty Lead Guitar", "Chain", kP122Slots, 4, kP122Routes, 3, nullptr, 0 },
+    { "Open Guitar", "Chain", kP123Slots, 4, kP123Routes, 3, nullptr, 0 },
+    { "Electronic Vocal", "Chain", kP124Slots, 5, kP124Routes, 4, nullptr, 0 },
+    { "Greek Pop Vocal", "Chain", kP125Slots, 5, kP125Routes, 4, nullptr, 0 },
+    { "Laiko Vocal", "Chain", kP126Slots, 5, kP126Routes, 3, nullptr, 0 },
+    { "Narration Voice", "Chain", kP127Slots, 4, kP127Routes, 3, nullptr, 0 },
+    { "Vocal Plate Send", "Chain", kP128Slots, 1, kP128Routes, 1, nullptr, 0 },
+    { "Vocal Delay Send", "Chain", kP129Slots, 1, kP129Routes, 1, nullptr, 0 },
+    { "Slap Send", "Chain", kP130Slots, 1, kP130Routes, 1, nullptr, 0 },
+    { "Master -14 LUFS", "Mastering", kP131Slots, 8, kP131Routes, 6, nullptr, 0 },
+    { "Master -16 LUFS", "Mastering", kP132Slots, 8, kP132Routes, 6, nullptr, 0 },
+    { "Master -18 LUFS", "Mastering", kP133Slots, 8, kP133Routes, 6, nullptr, 0 },
+    { "Master -9 LUFS", "Mastering", kP134Slots, 8, kP134Routes, 5, nullptr, 0 },
+    { "Master CD -10 LUFS", "Mastering", kP135Slots, 8, kP135Routes, 5, nullptr, 0 },
+    { "Master Pop -11 LUFS", "Mastering", kP136Slots, 8, kP136Routes, 6, nullptr, 0 },
+    { "Master Hip-Hop -10 LUFS", "Mastering", kP137Slots, 8, kP137Routes, 6, nullptr, 0 },
+    { "Master EDM -9 LUFS", "Mastering", kP138Slots, 8, kP138Routes, 5, nullptr, 0 },
+    { "Master Rock -10 LUFS", "Mastering", kP139Slots, 8, kP139Routes, 6, nullptr, 0 },
+    { "Master Acoustic -14 LUFS", "Mastering", kP140Slots, 8, kP140Routes, 6, nullptr, 0 },
+    { "Master Orchestral -18 LUFS", "Mastering", kP141Slots, 8, kP141Routes, 6, nullptr, 0 },
+    { "Master Lo-Fi -14 LUFS", "Mastering", kP142Slots, 8, kP142Routes, 6, nullptr, 0 },
+    { "Master RnB -12 LUFS", "Mastering", kP143Slots, 8, kP143Routes, 6, nullptr, 0 },
+    { "Master Laiko -11 LUFS", "Mastering", kP144Slots, 8, kP144Routes, 6, nullptr, 0 },
+    { "Master Entechno -14 LUFS", "Mastering", kP145Slots, 8, kP145Routes, 6, nullptr, 0 },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
 
@@ -5957,6 +6061,7 @@ static const LogSlider kLogSliders[] = {
     { "bass", 13 },
     { "binaural_panner", 2 },
     { "bitcrusher", 1 },
+    { "bitcrusher", 8 },
     { "bloom_delay", 0 },
     { "bloom_delay", 5 },
     { "choir", 7 },
@@ -5991,6 +6096,7 @@ static const LogSlider kLogSliders[] = {
     { "fm", 25 },
     { "fm", 26 },
     { "fm", 28 },
+    { "foley", 4 },
     { "gate", 8 },
     { "granular", 3 },
     { "granular", 4 },

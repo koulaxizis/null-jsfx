@@ -51,7 +51,15 @@ public:
         const double sf = getScaleFactor();
         setGeometryConstraints(uint(kWidth * sf), uint(kHeight * sf), true, false);
         if (sf != 1.0)
+        {
             setSize(uint(kWidth * sf), uint(kHeight * sf));
+            // An embedded window is not "closed", so DPF's Window::setSize leaves the widget at
+            // the design size and waits for a configure event, which Windows does not send for
+            // the first size (issue #329). The frame (NanoVG, widget size) then stays 1x and is
+            // stretched over the scaled viewport, while uiScale() reads 1 and the mouse lands
+            // 1.5x off at 150 %. Set the widget to the window size here as well.
+            Widget::setSize(getWindow().getWidth(), getWindow().getHeight());
+        }
         createFontFromMemory("noto", kNotoSansRegular, sizeof(kNotoSansRegular), false);
         createFontFromMemory("noto-bold", kNotoSansBold, sizeof(kNotoSansBold), false);
     }

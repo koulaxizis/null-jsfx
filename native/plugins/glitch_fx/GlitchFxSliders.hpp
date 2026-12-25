@@ -16,7 +16,7 @@ namespace nullglitch {
 static const char* const kOnOff[] = { "OFF", "ON" };
 static const char* const kTriggerOptions[] = { "AUTO", "MIDI" };
 
-// slider1..slider17 of glitch_fx.jsfx, in order
+// slider1..slider21 of glitch_fx.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Rate", "rate", 0.1f, 20.0f, 4.0f, "Hz", 0.1f },
     { "Stutter Length", "length", 1.0f, 64.0f, 8.0f, "", 1.0f },
@@ -33,6 +33,10 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Granular", "granular", 0.0f, 1.0f, 0.0f, "", 1.0f, kOnOff },
     { "Mix", "mix", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Trigger", "trigger", 0.0f, 1.0f, 0.0f, "", 1.0f, kTriggerOptions },
+    { "Auto Pattern", "auto_pattern", 0.0f, 1.0f, 0.0f, "", 1.0f, kOnOff },
+    { "Pattern Bars", "pattern_bars", 1.0f, 8.0f, 2.0f, "", 1.0f },
+    { "Pattern Density", "pattern_density", 0.0f, 100.0f, 50.0f, "%", 1.0f },
+    { "Pattern Seed", "pattern_seed", 1.0f, 999.0f, 1.0f, "", 1.0f },
     { "Sweep Time", "sweep_time", 50.0f, 4000.0f, 800.0f, "ms", 10.0f },
     { "Crush Bits", "crush_bits", 1.0f, 16.0f, 6.0f, "", 1.0f },
 };
@@ -61,8 +65,12 @@ inline Params paramsFrom(V value)
     p.granular = value(12) >= 0.5f;
     p.mixPct = std::round(value(13));
     p.midi = value(14) >= 0.5f;
-    p.sweepMs = std::round(value(15));
-    p.crushBits = std::round(value(16));
+    p.autoPattern = value(15) >= 0.5f;
+    p.patBars = std::round(value(16));
+    p.patDensity = std::round(value(17));
+    p.patSeed = std::round(value(18));
+    p.sweepMs = std::round(value(19));
+    p.crushBits = std::round(value(20));
     return p;
 }
 

@@ -744,7 +744,7 @@ private:
         const double* qb = fPb;
         // fills and endings (after 4.5): at each new cycle of a World Groove, what it plays: the groove
         // (0), the fill (1), the ending (2), the last stroke (3), nothing until restarted (4). The cycle
-        // is tracked on every step of a World Groove (after 4.6), so A1 or A#1 at Fill Every Off waits
+        // is tracked on every step of a World Groove (4.7), so A1 or A#1 at Fill Every Off waits
         // for the next cycle instead of starting a new one at the next step
         const bool wf = fGCur > 8;
         if (wf)

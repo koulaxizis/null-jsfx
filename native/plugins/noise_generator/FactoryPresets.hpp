@@ -8,25 +8,29 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[8];
+    float values[9];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, -24.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "Pink Mono Calibration", { 1.0f, -20.0f, 0.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "Pink Stereo Reference", { 1.0f, -18.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "White Filter Test", { 0.0f, -24.0f, 0.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "White Riser Layer", { 0.0f, -18.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "Brown Rumble Bed", { 2.0f, -30.0f, 80.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "Soft Room Tone", { 1.0f, -48.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f } },
-    { "Riser Noise", { 0.0f, -18.0f, 100.0f, 400.0f, 20000.0f, 0.0f, 0.0f, 1.0f } },
-    { "Snare Noise Layer", { 0.0f, -12.0f, 60.0f, 1500.0f, 12000.0f, 100.0f, 0.0f, 1.0f } },
-    { "Hiss Bed", { 1.0f, -42.0f, 100.0f, 2000.0f, 20000.0f, 0.0f, 60.0f, 1.0f } },
-    { "Vinyl Air", { 1.0f, -36.0f, 80.0f, 300.0f, 8000.0f, 0.0f, 0.0f, 1.0f } },
-    { "Breathing Texture", { 2.0f, -24.0f, 100.0f, 60.0f, 4000.0f, 70.0f, 0.0f, 1.0f } },
+    { "Default", { 0.0f, -24.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Pink Mono Calibration", { 1.0f, -20.0f, 0.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Pink Stereo Reference", { 1.0f, -18.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "White Filter Test", { 0.0f, -24.0f, 0.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "White Riser Layer", { 0.0f, -18.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Brown Rumble Bed", { 2.0f, -30.0f, 80.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Soft Room Tone", { 1.0f, -48.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
+    { "Riser Noise", { 0.0f, -18.0f, 100.0f, 400.0f, 20000.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Snare Noise Layer", { 0.0f, -12.0f, 60.0f, 1500.0f, 12000.0f, 100.0f, 0.0f, 1.0f, 0.0f } },
+    { "Hiss Bed", { 1.0f, -42.0f, 100.0f, 2000.0f, 20000.0f, 0.0f, 60.0f, 1.0f, 0.0f } },
+    { "Vinyl Air", { 1.0f, -36.0f, 80.0f, 300.0f, 8000.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Breathing Texture", { 2.0f, -24.0f, 100.0f, 60.0f, 4000.0f, 70.0f, 0.0f, 1.0f, 0.0f } },
+    { "Vinyl Crackle Bed", { 0.0f, -30.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 1.0f, 1.0f } },
+    { "Tape Hiss Bed", { 0.0f, -42.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 40.0f, 1.0f, 2.0f } },
+    { "Room Air Fill", { 0.0f, -36.0f, 100.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 1.0f, 3.0f } },
+    { "Desk Fan", { 0.0f, -30.0f, 60.0f, 20.0f, 20000.0f, 0.0f, 0.0f, 1.0f, 4.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 8;
+static constexpr uint32_t kNumValues = 9;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -39,6 +43,7 @@ static const char* const kHints[] = {
     "Makes the noise level follow the input's envelope, so it breathes with the track (100% = silent when the",
     "Pushes the noise down while the input is loud and lets it back up in the gaps; 0% is off",
     "Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the",
+    "A bed in place of the noise Type, at Level: Vinyl Crackle, Tape Hiss, Room Air, Fan or Mains Hum (50 Hz)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -54,6 +59,7 @@ static const DiceParam kDice[] = {
     { 3, 20.0f, 2000.0f, 1.0f, true },
     { 4, 500.0f, 20000.0f, 1.0f, true },
     { 6, 0.0f, 100.0f, 1.0f, false },
+    { 8, 0.0f, 5.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

@@ -6,7 +6,8 @@
  * Port of DATA/Effects/null_jsfx/bitcrusher.jsfx, computed in double in the EEL2 order: Drive,
  * an optional 12 dB/oct low-pass at 0.45 x Sample Rate (Anti Alias), a sample-and-hold whose
  * phase runs at Sample Rate / srate, rounding to 2^(Bits - 1) steps on each side of zero, an
- * optional 12 dB/oct low-pass (Smooth), then Mix and Output.
+ * optional 12 dB/oct low-pass (Smooth), then Mix and Output. Dynamic (4.8) lowers Bits and the
+ * Sample Rate with the level of a peak follower on the driven input; at 0 it is not computed.
  */
 
 #pragma once
@@ -21,6 +22,7 @@ struct Params {
     double bits = 8.0, rate = 8000.0;
     int antiAlias = 0;
     double smooth = 0.0, drive = 0.0, mix = 100.0, output = 0.0;
+    double dynamic = 0.0, response = 100.0;
 };
 
 struct Biquad {
@@ -64,6 +66,7 @@ public:
         fHl = fHr = 0.0;
         fA1l = fA2l = fA1r = fA2r = 0.0;
         fS1l = fS2l = fS1r = fS2r = 0.0;
+        fEnv = 0.0;
     }
 
     // the levels the display shows (2^(Bits - 1)) and the Drive gain
@@ -85,12 +88,22 @@ public:
             fA2r = fAa.b2 * xr - fAa.a2 * y;
             xr = y;
         }
-        fPh += fInc;
+        double q = fQ, inc = fInc;
+        if (fDynOn)
+        {
+            const double a = std::fmax(std::fabs(xl), std::fabs(xr));
+            fEnv = a > fEnv ? a + (fEnv - a) * fEa : a + (fEnv - a) * fEr;
+            const double lv = std::fmin(std::fmax((20.0 * std::log10(fEnv + 0.000001) + 48.0) / 48.0, 0.0), 1.0);
+            const double amt = fDyn > 0.0 ? fDyn * lv : (0.0 - fDyn) * (1.0 - lv);
+            q = std::pow(2.0, std::fmax(fP.bits - 12.0 * amt, 1.0) - 1.0);
+            inc = fInc * std::pow(2.0, 0.0 - 4.0 * amt);
+        }
+        fPh += inc;
         if (fPh >= 1.0)
         {
             fPh -= std::floor(fPh);
-            fHl = std::floor(xl * fQ + 0.5) / fQ;
-            fHr = std::floor(xr * fQ + 0.5) / fQ;
+            fHl = std::floor(xl * q + 0.5) / q;
+            fHr = std::floor(xr * q + 0.5) / q;
         }
         double wl = fHl;
         double wr = fHr;
@@ -121,6 +134,10 @@ private:
         fDg = std::pow(10.0, fP.drive / 20.0);
         fMix = fP.mix / 100.0;
         fOg = std::pow(10.0, fP.output / 20.0);
+        fDyn = fP.dynamic / 100.0;
+        fDynOn = std::fabs(fDyn) >= 0.00001; // EEL2 fuzzy !=
+        fEa = std::exp(0.0 - 1.0 / (0.001 * fSr));
+        fEr = std::exp(0.0 - 1.0 / (fP.response * 0.001 * fSr));
     }
 
     double fSr = 48000.0;
@@ -129,6 +146,8 @@ private:
     bool fSmOn = false;
     double fQ = 128.0, fInc = 1.0 / 6.0, fDg = 1.0, fMix = 1.0, fOg = 1.0;
     double fPh = 1.0, fHl = 0.0, fHr = 0.0;
+    bool fDynOn = false;
+    double fDyn = 0.0, fEa = 0.0, fEr = 0.0, fEnv = 0.0;
     double fA1l = 0.0, fA2l = 0.0, fA1r = 0.0, fA2r = 0.0;
     double fS1l = 0.0, fS2l = 0.0, fS1r = 0.0, fS2r = 0.0;
 };

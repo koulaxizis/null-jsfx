@@ -1,0 +1,91 @@
+name: Notify orOS
+
+# Two notices to orOS Automations (Bible II.15; Christos, 2026-12-24), sent by tools/oros_notify.py
+# to the address in the repository secret OROS_WEBHOOK_URL. Without the secret each job ends
+# green and sends nothing. The address is never printed.
+#   release-ready  the Release workflow ended green on a release/<version> branch that has an open
+#                  PR: every package is on the draft and the PR waits for Christos's merge
+#   beta-merged    a PR merged into main (not a release PR) added or changed a plugin that the site
+#                  labels beta: a listening check is due
+# workflow_run always runs this file from main and checks out main, never the code of the run it
+# follows; the branch name reaches the shell only through env and the version is checked.
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs only main's code (above), never the run's
+    workflows: [Release]
+    types: [completed]
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-ready:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'release/')
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          OROS_WEBHOOK_URL: ${{ secrets.OROS_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          VERSION="${BRANCH#release/}"
+          url="$(gh api "repos/$GH_REPO/pulls?state=open&head=$OWNER:$BRANCH&per_page=5" --jq '.[0].html_url // ""')"
+          if [ -z "$url" ]; then
+            echo "No open PR from $BRANCH: no notice."; exit 0
+          fi
+          python3 tools/oros_notify.py release-ready --version "$VERSION" --pr-url "$url" --send
+
+  beta-merged:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      !startsWith(github.head_ref, 'release/')
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          sparse-checkout: |
+            tools
+            DATA/Effects/null_jsfx
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          OROS_WEBHOOK_URL: ${{ secrets.OROS_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          files="$RUNNER_TEMP/files.txt"
+          : > "$files"
+          for page in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+            got="$(gh api "repos/$GH_REPO/pulls/$PR/files?per_page=100&page=$page" --jq '.[] | .filename, (.previous_filename // empty)')"
+            [ -n "$got" ] || break
+            printf '%s\n' "$got" >> "$files"
+          done
+          python3 tools/oros_notify.py beta-merged --files "$files" --number "$PR" --title "$TITLE" --pr-url "$PR_URL" --send

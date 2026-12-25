@@ -1444,6 +1444,11 @@ a.download-option:hover {
     margin-top: 4px;
 }
 
+.footer-licence {
+    margin-top: 4px;
+    font-size: 0.9em;
+}
+
 .modal-download [hidden],
 .release-new[hidden] {
     display: none;

@@ -194,7 +194,7 @@ int main(int argc, char** argv)
     }
     const std::string dir = argv[1];
     const std::string plain = dir + "/glitch_fx.jsfx", gfx = dir + "/gfx/glitch_fx_gfx.jsfx";
-    const std::vector<std::pair<int, double>> midi = { { 15, 1 }, { 14, 100 }, { 16, 500 }, { 17, 3 } };
+    const std::vector<std::pair<int, double>> midi = { { 15, 1 }, { 14, 100 }, { 20, 500 }, { 21, 3 } };
 
     for (double sr : { 44100.0, 48000.0 })
     {

@@ -8,26 +8,28 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[17];
+    float values[21];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 4.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 50.0f, 0.0f, 800.0f, 6.0f } },
-    { "Beat Repeat", { 2.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 70.0f, 0.0f, 800.0f, 6.0f } },
-    { "Gated Stutter", { 4.0f, 32.0f, 1.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f, 800.0f, 6.0f } },
-    { "Reverse Glitch", { 2.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 50.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f, 800.0f, 6.0f } },
-    { "Tape Stop Hits", { 1.0f, 4.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 400.0f, 1.0f, 200.0f, 0.0f, 70.0f, 0.0f, 800.0f, 6.0f } },
-    { "Granular Buzz", { 8.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 40.0f, 1.0f, 50.0f, 0.0f, 800.0f, 6.0f } },
-    { "Live Reverse Chunks", { 2.0f, 4.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 40.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f, 800.0f, 6.0f } },
-    { "Granular Vocal Haze", { 4.0f, 8.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 120.0f, 1.0f, 50.0f, 0.0f, 800.0f, 6.0f } },
-    { "Chopped Pad Gate", { 4.0f, 16.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f, 800.0f, 6.0f } },
-    { "MIDI Stutter Pads", { 4.0f, 16.0f, 1.0f, 100.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 80.0f, 0.0f, 100.0f, 1.0f, 800.0f, 6.0f } },
-    { "MIDI Glitch Kit", { 4.0f, 32.0f, 1.0f, 80.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 40.0f, 0.0f, 100.0f, 1.0f, 800.0f, 6.0f } },
-    { "MIDI Slow Tape Drops", { 4.0f, 4.0f, 1.0f, 60.0f, 0.0f, -12.0f, 0.0f, 0.0f, 0.0f, 900.0f, 0.0f, 200.0f, 0.0f, 100.0f, 1.0f, 800.0f, 6.0f } },
-    { "Pocket Punch", { 4.0f, 16.0f, 1.0f, 100.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 500.0f, 0.0f, 60.0f, 0.0f, 100.0f, 1.0f, 1200.0f, 5.0f } },
+    { "Default", { 4.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 50.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Beat Repeat", { 2.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 70.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Gated Stutter", { 4.0f, 32.0f, 1.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Reverse Glitch", { 2.0f, 8.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 50.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 60.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Tape Stop Hits", { 1.0f, 4.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 400.0f, 1.0f, 200.0f, 0.0f, 70.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Granular Buzz", { 8.0f, 16.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 40.0f, 1.0f, 50.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Live Reverse Chunks", { 2.0f, 4.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 40.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Granular Vocal Haze", { 4.0f, 8.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 120.0f, 1.0f, 50.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Chopped Pad Gate", { 4.0f, 16.0f, 0.0f, 100.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 200.0f, 0.0f, 100.0f, 0.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "MIDI Stutter Pads", { 4.0f, 16.0f, 1.0f, 100.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 80.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "MIDI Glitch Kit", { 4.0f, 32.0f, 1.0f, 80.0f, 0.0f, 7.0f, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 40.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "MIDI Slow Tape Drops", { 4.0f, 4.0f, 1.0f, 60.0f, 0.0f, -12.0f, 0.0f, 0.0f, 0.0f, 900.0f, 0.0f, 200.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Pattern Glitch", { 4.0f, 16.0f, 1.0f, 80.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 300.0f, 0.0f, 200.0f, 0.0f, 70.0f, 0.0f, 1.0f, 2.0f, 50.0f, 1.0f, 800.0f, 6.0f } },
+    { "Pattern Fills", { 4.0f, 32.0f, 1.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 250.0f, 1.0f, 60.0f, 1.0f, 80.0f, 0.0f, 1.0f, 4.0f, 25.0f, 42.0f, 800.0f, 6.0f } },
+    { "Pocket Punch", { 4.0f, 16.0f, 1.0f, 100.0f, 0.0f, 12.0f, 0.0f, 0.0f, 0.0f, 500.0f, 0.0f, 60.0f, 0.0f, 100.0f, 1.0f, 0.0f, 2.0f, 50.0f, 1.0f, 1200.0f, 5.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 17;
+static constexpr uint32_t kNumValues = 21;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -47,6 +49,10 @@ static const char* const kHints[] = {
     "Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into",
     "Dry/wet blend",
     "What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes",
+    "Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on",
+    "How many bars one pattern lasts before a new one comes",
+    "How many of the sixteenths start an event",
+    "Picks the patterns: the same seed gives the same patterns at the same bars on every play and render",
     "Beta: how long the F#3 Filter Sweep takes to close its resonant low-pass from 18 kHz to 200 Hz (MIDI",
     "Beta: the bit depth of the G3 Crush, which also holds each value for a quarter of the 44.1 kHz rate (MIDI",
 };
@@ -73,8 +79,12 @@ static const DiceParam kDice[] = {
     { 11, 10.0f, 500.0f, 10.0f, false },
     { 12, 0.0f, 1.0f, 1.0f, false },
     { 14, 0.0f, 1.0f, 1.0f, false },
-    { 15, 50.0f, 4000.0f, 10.0f, false },
-    { 16, 1.0f, 16.0f, 1.0f, false },
+    { 15, 0.0f, 1.0f, 1.0f, false },
+    { 16, 1.0f, 8.0f, 1.0f, false },
+    { 17, 0.0f, 100.0f, 1.0f, false },
+    { 18, 1.0f, 999.0f, 1.0f, false },
+    { 19, 50.0f, 4000.0f, 10.0f, false },
+    { 20, 1.0f, 16.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 
