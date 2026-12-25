@@ -156,7 +156,7 @@ jobs:
           pr="$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:release/$VERSION" --jq '.[0].number // empty')"
           [ -n "$pr" ] || { echo "no open PR from release/$VERSION"; exit 0; }
           run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
-          gh api "repos/$GH_REPO/issues/$pr/comments" -f body="Draft release $VERSION is ready: all 18 assets are attached and the JSFX zip carries the v$VERSION footer (built on $GITHUB_SHA). It is published when Christos approves the run in a browser (the GitHub mobile app shows no Approve button): $run_url
+          gh api "repos/$GH_REPO/issues/$pr/comments" -f body="Draft release $VERSION is ready: all 18 assets are attached and the JSFX zip carries the v$VERSION footer (built on $GITHUB_SHA). It is published when Christos approves the run (Review deployments > release > Approve, in the GitHub mobile app or a browser): $run_url
           Do not merge this PR by hand: the Approve merges it and publishes $url together.
 
           ---

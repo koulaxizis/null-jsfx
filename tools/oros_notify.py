@@ -88,12 +88,13 @@ def fit(text):
 
 def release_text(version, pr_url, run_url=None):
     if run_url:
-        # Bible VI.2 since 2026-12-24: the run waits for the Approve; the GitHub mobile app shows
-        # no Approve button, so the text says to open the link in a browser
+        # Bible VI.2 since 2026-12-25: the run waits for the Approve, which Christos gives in the
+        # GitHub mobile app (its notice "Review deployments") or in a browser
         return fit(
             f"{PREFIX}Η έκδοση {version} είναι έτοιμη για δημοσίευση: το Release workflow έχτισε "
-            f"όλα τα πακέτα του release PR «Release {version}» ({pr_url}). Άνοιξε το run σε "
-            f"browser και πάτα Approve: δημοσιεύει την έκδοση και κάνει merge το PR.\n{run_url}"
+            f"όλα τα πακέτα του release PR «Release {version}» ({pr_url}). Άνοιξε το run "
+            f"(εφαρμογή GitHub ή browser), Review deployments, release, Approve: δημοσιεύει την "
+            f"έκδοση και κάνει merge το PR.\n{run_url}"
         )
     return fit(
         f"{PREFIX}Η έκδοση {version} είναι έτοιμη για δημοσίευση: το Release workflow έχτισε όλα "
