@@ -4,11 +4,14 @@
  * SPDX-License-Identifier: MIT
  *
  * Like the JSFX's file slider (slider2:/null_jsfx_ir), the IR File cell steps through the .wav
- * files in REAPER's Data/null_jsfx_ir folder, plus a null_jsfx_ir folder in the home folder for
+ * files in REAPER's Data/null_jsfx_ir folder (a portable REAPER's first,
+ * NullDataFolders.hpp), plus a null_jsfx_ir folder in the home folder for
  * other hosts. The list is sorted by file name.
  */
 
 #pragma once
+
+#include "../../common/NullDataFolders.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -29,24 +32,7 @@ namespace nullconv {
 
 inline std::vector<std::string> irFolders()
 {
-    std::vector<std::string> dirs;
-#ifdef _WIN32
-    if (const char* a = std::getenv("APPDATA"))
-        dirs.push_back(std::string(a) + "\\REAPER\\Data\\null_jsfx_ir");
-    if (const char* h = std::getenv("USERPROFILE"))
-        dirs.push_back(std::string(h) + "\\null_jsfx_ir");
-#else
-    const char* h = std::getenv("HOME");
-    const std::string home = h ? h : "";
-# ifdef __APPLE__
-    dirs.push_back(home + "/Library/Application Support/REAPER/Data/null_jsfx_ir");
-# else
-    const char* x = std::getenv("XDG_CONFIG_HOME");
-    dirs.push_back((x && x[0] ? std::string(x) : home + "/.config") + "/REAPER/Data/null_jsfx_ir");
-# endif
-    dirs.push_back(home + "/null_jsfx_ir");
-#endif
-    return dirs;
+    return nulljsfx::dataFolders("null_jsfx_ir");
 }
 
 inline bool isWav(const std::string& name)

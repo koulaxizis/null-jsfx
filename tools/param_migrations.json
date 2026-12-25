@@ -405,7 +405,7 @@
    "version": "4.8",
    "symbol": "kit",
    "change": "options",
-   "note": "The reserved slot Kit 15 (value 14) took the name of the kit that fills it, Found Objects (household objects, synthetic, beta), as Chris approved on 2026-12-23 (old studio apps study, Σ4). The slot played nothing before, so no value moves; every other kit keeps its index."
+   "note": "The reserved slot Kit 15 (value 14) took the name of the kit that fills it, Found Objects (household objects, synthetic, beta), as Chris approved on 2026-12-23 (old studio apps study, Σ4). The slot played nothing before, so no value moves; every other kit keeps its index. The reserved slots Kit 9 to Kit 14 (values 8 to 13) took the names of the six Pocket kits that fill them (Pocket Lo-Fi, Pocket Trap, Pocket House, Pocket Laiko, Pocket Epirus, Pocket Ambient; NULL JSFX Sounds); no value moves, and a project that chose an empty slot now hears that kit."
   }
  ]
 }
