@@ -1,0 +1,18 @@
+[
+  ["Pop Sketch", {"Progression": "Pop", "Extensions": "Triad", "Inside": "Chord Tones", "Colour": "Penta", "Outside": "Mode"}],
+  ["Neo-Soul Keys", {"Progression": "Neo-Soul", "Extensions": "Rich", "Voicing": "Drop 2", "Strum": 14, "Inside": "Guide Tones", "Colour": "Upper Triad", "Outside": "Tension"}],
+  ["Jazz ii-V-I", {"Progression": "ii-V-I", "Extensions": "9th", "Voicing": "Rootless", "Inside": "Guide Tones", "Colour": "Bebop", "Outside": "Diminished"}],
+  ["Bebop Turnaround", {"Progression": "Turnaround", "Extensions": "7th", "Voicing": "Shell", "Inside": "Chord Tones", "Colour": "Bebop", "Outside": "Next Chord"}],
+  ["Blues Jam", {"Progression": "Generate", "Seed": 12, "Complexity": 3, "Extensions": "7th", "Inside": "Penta", "Colour": "Blues", "Outside": "Tension"}],
+  ["Generated Major", {"Seed": 7, "Length": 4, "Complexity": 2}],
+  ["Generated Minor Eight", {"Mood": "Minor", "Key": "A", "Seed": 42, "Length": 8, "Complexity": 3, "Extensions": "7th"}],
+  ["Borrowed Colours", {"Seed": 21, "Length": 6, "Complexity": 4, "Extensions": "9th", "Voicing": "Drop 2"}],
+  ["Tritone Subs", {"Seed": 5, "Length": 6, "Complexity": 5, "Extensions": "9th", "Voicing": "Rootless", "Inside": "Guide Tones", "Colour": "Bebop", "Outside": "Whole Tone"}],
+  ["Open Modal", {"Modal": "Open", "Seed": 33, "Length": 5, "Extensions": "Rich", "Voicing": "Spread", "Inside": "Mode", "Colour": "Upper Triad", "Outside": "Tension"}],
+  ["Planing Pads", {"Modal": "Planing", "Seed": 9, "Extensions": "9th", "Voicing": "Spread", "Strum": 40, "Inside": "Chord Tones", "Colour": "Mode", "Outside": "Upper Triad"}],
+  ["Andalusian Strum", {"Progression": "Andalusian", "Key": "A", "Strum": 35, "Strum Direction": "Down", "Extensions": "Triad", "Inside": "Mode", "Colour": "Blues", "Outside": "Tension"}],
+  ["Epic Minor", {"Progression": "Epic", "Key": "D", "Extensions": "Triad", "Voicing": "Spread", "Bass": "Low", "Inside": "Penta", "Colour": "Mode", "Outside": "Next Chord"}],
+  ["Laiko Hijaz", {"Progression": "Hijaz", "Key": "D", "Extensions": "Triad", "Inside": "Chord Tones", "Colour": "Dromos", "Outside": "Tension", "Dromos": "Hijaz"}],
+  ["Rebetiko Usak", {"Progression": "Usak", "Key": "D", "Extensions": "Triad", "Inside": "Dromos", "Colour": "Chord Tones", "Outside": "Tension", "Dromos": "Usak"}],
+  ["Bright Leads", {"Progression": "Pop", "Extensions": "7th", "Bright": "Key Position"}]
+]

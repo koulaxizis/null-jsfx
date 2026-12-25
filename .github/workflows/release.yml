@@ -1,8 +1,8 @@
 name: Release
 
-# Builds a release as a draft (Bible VI.2). Claude runs it on the branch of the release PR
-# (release/<version>, made by tools/release_prep.py) once the version bump and the release notes
-# (release-notes/<version>.md) are on it; Christos publishes by merging that PR (publish.yml):
+# Builds a release as a draft and publishes it on Christos's Approve (Bible VI.2). Claude runs it
+# on the branch of the release PR (release/<version>, made by tools/release_prep.py) once the
+# version bump and the release notes (release-notes/<version>.md) are on it:
 #   draft    creates the draft release <version> on the commit this run builds (a draft that
 #            already exists is moved to it and its assets are rebuilt)
 #   native   native.yml: the JSFX zip, the Sounds zip (Drum Kit's kits), the 5 VST3/CLAP/LV2 zips
@@ -10,11 +10,19 @@ name: Release
 #   hub      hub.yml: the 4 Hub bundles and NULL-JSFX-Catalog.json
 #   android  android.yml: the signed APKs of the Android remotes, when the signing secrets are set
 #   check    all 18 assets are attached and the JSFX zip carries the new footer
-#            (tools/release_check.sh); on a release/<version> branch it says so on the open PR
+#            (tools/release_check.sh); on a release/<version> branch it says so on the open PR and
+#            sends the orOS notice with this run's link (tools/oros_notify.py, Bible II.18)
+#   publish  waits in the protected environment "release" for Christos's Approve (its only
+#            reviewer; admins cannot bypass it; only release/* branches may use it). Then it checks
+#            that he approved, that the branch is still the built commit and holds the whole of
+#            main, and that the release is still a draft; merges the release PR, publishes the
+#            draft on the merge commit as the latest release, builds the catalog again with the
+#            publish date, asks for a Pages build and starts fdroid-repo.yml and downloads.yml (a
+#            merge and a release made with the workflow's token send no events to other workflows)
+#   smoke    hub/tests/release_smoke.sh <version> against the published release
 # A draft is not public: releases/latest, and so the site's Download links, keep pointing to the
-# previous release until it is published, so no link is ever missing a file. publish.yml calls
-# this workflow too, to build the draft again on the merge commit when main moved after the
-# draft was built.
+# previous release until publish, and the site changes in the same minute (the PR's merge), so
+# no link is ever missing a file and the site never names a version that is not out.
 
 on:
   workflow_dispatch:
@@ -22,21 +30,6 @@ on:
       version:
         description: "Version to release, e.g. 3.1: numeric, no v, the one in FOOTER (tests/lint.py)"
         required: true
-  # from publish.yml, on the merge commit of the release PR
-  workflow_call:
-    inputs:
-      version:
-        type: string
-        required: true
-    secrets:
-      ANDROID_KEYSTORE:
-        required: false
-      ANDROID_KEYSTORE_PASSWORD:
-        required: false
-      ANDROID_KEY_ALIAS:
-        required: false
-      ANDROID_KEY_PASSWORD:
-        required: false
 
 concurrency:
   group: release-${{ inputs.version }}
@@ -96,6 +89,10 @@ jobs:
     needs: draft
     permissions:
       contents: write
+      # the build provenance (Bible B19) and the SignPath signing, dormant until set up (P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/native.yml
     with:
       release_tag: ${{ inputs.version }}
@@ -104,6 +101,10 @@ jobs:
     needs: draft
     permissions:
       contents: write
+      # the build provenance (Bible B19) and the SignPath signing, dormant until set up (P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/hub.yml
     with:
       release_tag: ${{ inputs.version }}
@@ -144,24 +145,135 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
         run: tools/release_check.sh "$VERSION"
-      - name: Tell the release PR
+      - name: Tell the release PR and orOS
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
+          OROS_WEBHOOK_URL: ${{ secrets.OROS_WEBHOOK_URL }}
         run: |
           set -euo pipefail
           url="$(gh release view "$VERSION" --json url --jq .url)"
           {
             echo "### Draft $VERSION is ready: 18/18 assets on $GITHUB_SHA"
             echo
-            echo "The notes come from release-notes/$VERSION.md. Merging the PR \`release/$VERSION\` publishes it (publish.yml): $url"
+            echo "The notes come from release-notes/$VERSION.md. Christos's Approve on this run (job publish) merges the PR \`release/$VERSION\` and publishes it: $url"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          # only a run on the release branch itself (a run by publish.yml is on main)
+          # only a run on the release branch itself
           [ "$GITHUB_REF" = "refs/heads/release/$VERSION" ] || exit 0
           pr="$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:release/$VERSION" --jq '.[0].number // empty')"
           [ -n "$pr" ] || { echo "no open PR from release/$VERSION"; exit 0; }
-          gh api "repos/$GH_REPO/issues/$pr/comments" -f body="Draft release $VERSION is ready: all 18 assets are attached and the JSFX zip carries the v$VERSION footer (built on $GITHUB_SHA). Merging this PR publishes it: $url
+          run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          gh api "repos/$GH_REPO/issues/$pr/comments" -f body="Draft release $VERSION is ready: all 18 assets are attached and the JSFX zip carries the v$VERSION footer (built on $GITHUB_SHA). It is published when Christos approves the run (Review deployments > release > Approve, in the GitHub mobile app or a browser): $run_url
+          Do not merge this PR by hand: the Approve merges it and publishes $url together.
 
----
-_Release workflow, run $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID_" > /dev/null
+          ---
+          _Release workflow, run ${run_url}_" > /dev/null
+          python3 tools/oros_notify.py release-ready --version "$VERSION" --pr-url "$(gh api "repos/$GH_REPO/pulls/$pr" --jq .html_url)" --run-url "$run_url" --send
+
+  publish:
+    needs: check
+    if: startsWith(github.ref, 'refs/heads/release/')
+    # Christos's one click (Bible VI.2, Part VII 2026-12-24): the environment holds the run here
+    # until he approves it
+    environment: release
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      pages: write
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    outputs:
+      merge: ${{ steps.merge.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Approved by Christos, branch whole and unmoved, still a draft
+        id: pre
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF" = "refs/heads/release/$VERSION" ] || { echo "::error::run it on release/$VERSION"; exit 1; }
+          approved="$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/approvals" --jq '[.[] | select(.state == "approved") | .user.login] | join(" ")')"
+          case " $approved " in *" $OWNER "*) ;; *) echo "::error::not approved by $OWNER (approvals: ${approved:-none})"; exit 1;; esac
+          # another way may have published it already (by hand on the draft): never twice
+          [ "$(gh release view "$VERSION" --json isDraft --jq .isDraft)" = true ] || { echo "::error::$VERSION is no longer a draft"; exit 1; }
+          pr="$(gh api "repos/$GH_REPO/pulls?state=open&head=$OWNER:release/$VERSION" --jq '.[0].number // empty')"
+          [ -n "$pr" ] || { echo "::error::no open PR from release/$VERSION"; exit 1; }
+          head="$(gh api "repos/$GH_REPO/pulls/$pr" --jq .head.sha)"
+          [ "$head" = "$GITHUB_SHA" ] || { echo "::error::release/$VERSION moved to $head after this build: run the Release workflow again"; exit 1; }
+          behind="$(gh api "repos/$GH_REPO/compare/main...$GITHUB_SHA" --jq .behind_by)"
+          [ "$behind" = 0 ] || { echo "::error::main has $behind commits the release branch lacks: merge main into release/$VERSION and run the Release workflow again"; exit 1; }
+          tools/release_check.sh "$VERSION"
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+      - name: Merge the release PR
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ steps.pre.outputs.pr }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api -X PUT "repos/$GH_REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$GITHUB_SHA" -f commit_title="Release $VERSION (#$PR)" --jq .sha)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "merged PR #$PR as $sha"
+      - name: Publish the draft on the merge commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          MERGE: ${{ steps.merge.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh release edit "$VERSION" --target "$MERGE" --draft=false --latest
+          echo "### $VERSION published on $MERGE: $(gh release view "$VERSION" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
+      - name: The catalog again, with the publish date
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          # the secret of this environment: the published catalog is signed (Bible B20)
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: tools/release_catalog.sh "$VERSION"
+      - name: Site, F-Droid repository and download counter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          gh api -X POST "repos/$GH_REPO/pages/builds" > /dev/null || echo "::warning::the Pages build request failed: the site follows main's next push"
+          gh workflow run fdroid-repo.yml --ref main -f release_tag="$VERSION"
+          gh workflow run downloads.yml --ref main
+      - name: Tell the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ steps.pre.outputs.pr }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          url="$(gh release view "$VERSION" --json url --jq .url)"
+          gh api "repos/$GH_REPO/issues/$PR/comments" -f body="Approved and published: $url (PR merged, catalog with today's date, Pages build, F-Droid repository and download counter started).
+
+          ---
+          _Release workflow, run $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID_" > /dev/null
+
+  smoke:
+    needs: publish
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install and remove from the published release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: hub/tests/release_smoke.sh "$VERSION"

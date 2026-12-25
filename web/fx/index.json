@@ -2582,6 +2582,20 @@
    "bytes": 120651
   },
   {
+   "id": "changes",
+   "name": "Changes",
+   "category": "MIDI",
+   "tags": "midi chords chord progression generator harmony lead solo improvise changes pentatonic blues bebop guide tones landing pads jazz neo-soul dromos gui",
+   "gfx": [
+    480,
+    468
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 26,
+   "bytes": 146551
+  },
+  {
    "id": "chords",
    "name": "Chords",
    "category": "MIDI",

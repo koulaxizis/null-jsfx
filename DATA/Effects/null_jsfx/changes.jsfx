@@ -1,0 +1,671 @@
+desc:NULL Changes
+author: Christos Koulaxizis
+tags: midi chords chord progression generator harmony lead solo improvise changes pentatonic blues bebop guide tones landing pads jazz neo-soul dromos
+//category: MIDI
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+slider1:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>Key
+slider2:0<0,1,1{Major,Minor}>Mood
+slider3:0<0,9,1{Generate,Pop,Neo-Soul,ii-V-I,Turnaround,Minor,Andalusian,Epic,Hijaz,Usak}>Progression
+slider4:1<1,999,1>Seed
+slider5:4<2,8,1>Length
+slider6:2<1,5,1>Complexity
+slider7:0<0,2,1{Functional,Open,Planing}>Modal
+slider8:2<0,3,1{Triad,7th,9th,Rich}>Extensions
+slider9:0<0,4,1{Close,Drop 2,Shell,Rootless,Spread}>Voicing
+slider10:3<1,5,1>Chord Octave
+slider11:0<0,200,1>Strum (ms)
+slider12:0<0,1,1{Up,Down}>Strum Direction
+slider13:1<0,2,1{Off,Root,Low}>Bass
+slider14:2<0,11,1{Chord Tones,Guide Tones,Penta,Blues,Mode,Upper Triad,Bebop,Next Chord,Tension,Diminished,Whole Tone,Dromos}>Inside
+slider15:4<0,11,1{Chord Tones,Guide Tones,Penta,Blues,Mode,Upper Triad,Bebop,Next Chord,Tension,Diminished,Whole Tone,Dromos}>Colour
+slider16:8<0,11,1{Chord Tones,Guide Tones,Penta,Blues,Mode,Upper Triad,Bebop,Next Chord,Tension,Diminished,Whole Tone,Dromos}>Outside
+slider17:0<0,10,1{Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>Dromos
+slider18:4<2,6,1>Lead Octave
+slider19:1<0,1,1{Off,On}>Landing
+slider20:1<0,1,1{Off,On}>Follow
+slider21:0<0,2,1{Off,Key Position,Mod Wheel}>Bright
+slider22:2<0,6,1>Chord Keys
+slider23:4<0,7,1>Lead Keys
+slider24:1<1,16,1>Chord Channel
+slider25:2<1,16,1>Bass Channel
+slider26:3<1,16,1>Lead Channel
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // A MIDI effect for playing over a chord progression. The progression (2 to 8 chords, each a
+  // root in semitones from Key and a quality: major, minor, diminished or dominant) is generated
+  // from Seed or picked from a list. The white keys of the Chord Keys octave (C to B, and the C
+  // above) play its steps: the chord, voiced, on Chord Channel, and its bass note on Bass
+  // Channel; the black keys C#, D# and F# play the bass alone (root, fifth, octave). The step
+  // played last is the current chord. The three octaves from Lead Keys are three lead zones,
+  // Inside, Colour and Outside: each of their 12 keys plays the next note of its zone's rule
+  // (chord tones, a pentatonic, the mode, tension notes ...) over the current chord, on Lead
+  // Channel, so no key plays a wrong note. Landing moves the first lead note after a chord
+  // change to the nearest chord tone when it is not one; Follow plays the lead keys held again
+  // over every new chord; Bright sends CC 74 from the key's place in its zone or from the mod
+  // wheel. Every other key and message passes through. The audio passes through untouched.
+  //
+  // Generate: the chords of Chords' generator (functional pulls of a Park-Miller stream from
+  // the tonic, the last leading home unless Modal is Open), then, from the last step back to the
+  // second, Complexity turns a step into the ii of a dominant after it (2), a secondary dominant
+  // of the chord after it (3), a chord borrowed from the parallel key (4) or the tritone
+  // substitute of a dominant (5); Modal Planing gives every chord the quality of the first.
+  //
+  // Every note-on that goes out is remembered with the key that made it and its channel, so
+  // the key's note-off ends exactly those notes; strummed notes still waiting when the key is
+  // released are never sent. A pitch two keys share on one channel stays on until both end.
+  // For a pads interface (orOS Studio's Pocket): VIEW holds the progression and the 36 lead
+  // notes of the current chord, and stays at this address (STATE in the web runtime docs).
+  ext_noinit = 1;
+  ACT = 0;       // per input channel * 128 + note: 1 while the key is held
+  SN = 2048;     // how many notes the key sounds
+  SO = 4096;     // the notes (8 per key)
+  SC = 20480;    // their output channels
+  SON = 36864;   // when each of them starts (in samples since the start)
+  KIND = 53248;  // what the key plays: 1 a chord, 2 a bass pad, 3 a lead note, 4 passes through
+  KZ = 55296;    // a lead key's zone (0 Inside, 1 Colour, 2 Outside)
+  KI = 57344;    // a lead key's place in its zone (0..11)
+  VEL = 59392;   // the velocity of the key held
+  CNT = 61440;   // per output channel * 128 + note: how many keys hold it
+  Q = 63488;     // the queue of outgoing messages: time, status, data 1, data 2, key (5 each)
+  QMAX = 1024;
+  STR = 68608;   // the progression: root per step, in semitones from Key (8)
+  STQ = 68616;   // quality per step: 0 major, 1 minor, 2 diminished, 3 dominant (8)
+  IV = 68624;    // a chord's intervals from its root (8)
+  FL = 68640;    // 12 flags: a set of pitch classes from a chord's root
+  LS = 68656;    // that set, ascending (12)
+  CHT = 68672;   // 12 flags: the current chord's tones from its root
+  DR = 68688;    // the dromoi: 7 semitones each, 11 of them
+  ML = 68768;    // a mode, ascending (7)
+  NT = 68776;    // the notes of a chord being built (8)
+  VIEW = 69000;  // for a pads interface (128): see cg_view
+  memset(0, 0, 69200);
+  qn = 0;
+  bpos = 0;
+  cur = 0;       // the current step
+  nst = 4;       // the steps of the progression
+  land_p = 0;    // 1 from a chord change to the next lead note
+
+  function cg_dr(i, a, b, c, d, e, f, g)
+  (
+    DR[i * 7] = a; DR[i * 7 + 1] = b; DR[i * 7 + 2] = c; DR[i * 7 + 3] = d;
+    DR[i * 7 + 4] = e; DR[i * 7 + 5] = f; DR[i * 7 + 6] = g;
+  );
+  // the Greek dromoi, tempered (as Chords and Scale)
+  cg_dr(0, 0, 1, 3, 5, 7, 8, 10);  // Usak
+  cg_dr(1, 0, 1, 4, 5, 7, 8, 10);  // Hijaz
+  cg_dr(2, 0, 1, 4, 5, 7, 8, 11);  // Hijazkiar
+  cg_dr(3, 0, 2, 3, 4, 7, 8, 10);  // Sabah
+  cg_dr(4, 0, 2, 4, 5, 7, 9, 10);  // Rast
+  cg_dr(5, 0, 2, 3, 6, 7, 9, 10);  // Nikriz
+  cg_dr(6, 0, 1, 4, 6, 7, 8, 11);  // Pireotikos
+  cg_dr(7, 0, 1, 3, 5, 7, 9, 10);  // Kiourdi
+  cg_dr(8, 0, 2, 3, 6, 7, 8, 11);  // Niavent
+  cg_dr(9, 0, 3, 4, 5, 7, 9, 11);  // Houzam
+  cg_dr(10, 0, 3, 4, 5, 7, 8, 11); // Segiah
+
+  function cg_pc(x) ( x - 12 * floor(x / 12); );
+
+  function cg_sort(o, n) local(i, j, t)
+  (
+    i = 1;
+    loop(n - 1,
+      t = o[i];
+      j = i - 1;
+      while (j >= 0 && o[j] > t) ( o[j + 1] = o[j]; j -= 1; );
+      o[j + 1] = t;
+      i += 1;
+    );
+  );
+
+  // the Park-Miller stream of Generate, in exact doubles, a value in [0, 1)
+  function cg_gr() ( cg_gst *= 16807; cg_gst -= floor(cg_gst / 2147483647) * 2147483647; cg_gst / 2147483648; );
+
+  // the chord after degree d (as Chords): weighted pulls of functional harmony (Major: I ii iii
+  // IV V vi; Minor: i III iv V vi VII), returned as the degree
+  function cg_next(m, d) local(r)
+  (
+    r = cg_gr();
+    m == 0 ? (
+      d == 0 ? ( r < 3 / 12 ? 3 : r < 6 / 12 ? 4 : r < 9 / 12 ? 5 : r < 11 / 12 ? 1 : 2 ) :
+      d == 1 ? ( r < 4 / 6 ? 4 : r < 5 / 6 ? 3 : 5 ) :
+      d == 2 ? ( r < 3 / 5 ? 5 : 3 ) :
+      d == 3 ? ( r < 3 / 8 ? 4 : r < 6 / 8 ? 0 : r < 7 / 8 ? 1 : 5 ) :
+      d == 4 ? ( r < 4 / 8 ? 0 : r < 7 / 8 ? 5 : 3 ) :
+      ( r < 3 / 8 ? 3 : r < 5 / 8 ? 1 : r < 7 / 8 ? 4 : 2 );
+    ) : (
+      d == 0 ? ( r < 3 / 12 ? 3 : r < 6 / 12 ? 5 : r < 9 / 12 ? 6 : r < 11 / 12 ? 2 : 4 ) :
+      d == 2 ? ( r < 3 / 7 ? 5 : r < 5 / 7 ? 6 : 3 ) :
+      d == 3 ? ( r < 2 / 7 ? 4 : r < 4 / 7 ? 0 : r < 6 / 7 ? 6 : 5 ) :
+      d == 4 ? ( r < 4 / 6 ? 0 : 5 ) :
+      d == 5 ? ( r < 3 / 8 ? 6 : r < 5 / 8 ? 3 : r < 7 / 8 ? 2 : 0 ) :
+      ( r < 3 / 7 ? 0 : r < 6 / 7 ? 2 : 5 );
+    );
+  );
+
+  // degree d of the mood as a step: root (semitones) and quality
+  function cg_deg(k, m, d)
+  (
+    m == 0 ? (
+      STR[k] = d == 0 ? 0 : d == 1 ? 2 : d == 2 ? 4 : d == 3 ? 5 : d == 4 ? 7 : d == 5 ? 9 : 11;
+      STQ[k] = d == 0 ? 0 : d == 1 ? 1 : d == 2 ? 1 : d == 3 ? 0 : d == 4 ? 3 : d == 5 ? 1 : 2;
+    ) : (
+      STR[k] = d == 0 ? 0 : d == 1 ? 2 : d == 2 ? 3 : d == 3 ? 5 : d == 4 ? 7 : d == 5 ? 8 : 10;
+      STQ[k] = d == 0 ? 1 : d == 1 ? 2 : d == 2 ? 0 : d == 3 ? 1 : d == 4 ? 3 : d == 5 ? 0 : 3;
+    );
+  );
+
+  // a chord borrowed from the parallel key, where there is one
+  function cg_borrow(k, m) local(r, q)
+  (
+    r = STR[k];
+    q = STQ[k];
+    m == 0 ? (
+      r == 5 && q == 0 ? STQ[k] = 1 :                       // IV -> iv
+      r == 9 && q == 1 ? ( STR[k] = 8; STQ[k] = 0; ) :       // vi -> bVI
+      r == 4 && q == 1 ? ( STR[k] = 3; STQ[k] = 0; ) :       // iii -> bIII
+      r == 7 && q == 3 ? STR[k] = 10 :                       // V7 -> bVII7
+      r == 2 && q == 1 ? STQ[k] = 2;                         // ii -> ii half-diminished
+    ) : (
+      r == 5 && q == 1 ? STQ[k] = 0 :                        // iv -> IV
+      r == 2 && q == 2 ? STQ[k] = 1;                         // ii half-diminished -> ii
+    );
+  );
+
+  function cg_set2(k, r, q) ( STR[k] = r; STQ[k] = q; );
+  function cg_fix4(r1, q1, r2, q2, r3, q3, r4, q4)
+  (
+    cg_set2(0, r1, q1); cg_set2(1, r2, q2); cg_set2(2, r3, q3); cg_set2(3, r4, q4);
+    nst = 4;
+  );
+
+  // the progression of the sliders into STR/STQ, nst steps
+  function cg_prog() local(k, d, e, r, r1, r2, sr, sq)
+  (
+    prog == 0 ? (
+      cg_gst = seed * 69621 + 17;
+      loop(4, cg_gr(););
+      nst = len;
+      cg_deg(0, mood, 0);
+      d = 0;
+      k = 1;
+      loop(nst - 1,
+        k == nst - 1 && modal != 1 ? (
+          // the last chord leads home (as Chords)
+          r = cg_gr();
+          mood == 0 ? (
+            e = r < 0.5 ? 3 : 4;
+            e == d ? e = 7 - e;
+          ) : (
+            e = r < 0.5 ? 4 : 6;
+            e == d ? e = 10 - e;
+          );
+        ) : (
+          e = cg_next(mood, d);
+        );
+        d = e;
+        cg_deg(k, mood, d);
+        k += 1;
+      );
+      // Complexity, from the last step back to the second
+      k = nst - 1;
+      loop(nst - 1,
+        r1 = cg_gr();
+        r2 = cg_gr();
+        sr = STR[(k + 1) % nst];
+        sq = STQ[(k + 1) % nst];
+        cplx >= 2 && sq == 3 && r1 < 0.45 ? (
+          STR[k] = (sr + 7) % 12; STQ[k] = 1;
+        ) : cplx >= 3 && sq != 2 && STQ[k] != 3 && r1 < 0.35 ? (
+          STR[k] = (sr + 7) % 12; STQ[k] = 3;
+        ) : cplx >= 4 && r1 >= 0.7 ? (
+          cg_borrow(k, mood);
+        );
+        cplx >= 5 && STQ[k] == 3 && STR[k] == (sr + 7) % 12 && r2 < 0.5 ? STR[k] = (sr + 1) % 12;
+        k -= 1;
+      );
+      modal == 2 ? ( k = 1; loop(nst - 1, STQ[k] = STQ[0]; k += 1;); );
+    ) : prog == 1 ? cg_fix4(0, 0, 7, 3, 9, 1, 5, 0)    // Pop: I V7 vi IV
+      : prog == 2 ? cg_fix4(5, 0, 4, 1, 2, 1, 0, 0)    // Neo-Soul: IV iii ii I
+      : prog == 3 ? ( cg_fix4(2, 1, 7, 3, 0, 0, 0, 0); nst = 3; ) // ii V7 I
+      : prog == 4 ? cg_fix4(0, 0, 9, 1, 2, 1, 7, 3)    // Turnaround: I vi ii V7
+      : prog == 5 ? cg_fix4(0, 1, 5, 1, 7, 3, 0, 1)    // Minor: i iv V7 i
+      : prog == 6 ? cg_fix4(0, 1, 10, 0, 8, 0, 7, 3)   // Andalusian: i bVII bVI V7
+      : prog == 7 ? cg_fix4(0, 1, 8, 0, 3, 0, 10, 0)   // Epic: i bVI bIII bVII
+      : prog == 8 ? cg_fix4(0, 0, 1, 0, 10, 1, 0, 0)   // Hijaz: I bII bvii I
+      : cg_fix4(0, 1, 1, 0, 10, 1, 0, 1);              // Usak: i bII bvii i
+  );
+
+  // the intervals of quality q at Extensions e into IV; returns how many
+  function cg_ivs(q, e) local(c)
+  (
+    IV[0] = 0;
+    IV[1] = q == 0 || q == 3 ? 4 : 3;
+    IV[2] = q == 2 ? 6 : 7;
+    c = 3;
+    e == 1 ? ( IV[3] = q == 0 ? 11 : 10; c = 4; );
+    e == 2 ? ( IV[3] = q == 0 ? 11 : 10; IV[4] = q == 2 ? 17 : 14; c = 5; );
+    e == 3 ? (
+      IV[3] = q == 0 ? 11 : 10;
+      q == 2 ? ( IV[4] = 17; c = 5; ) :
+      q == 1 ? ( IV[4] = 14; IV[5] = 17; c = 6; ) :
+      ( IV[4] = 14; IV[5] = 21; c = 6; );
+    );
+    c;
+  );
+
+  // the root of step k, a pitch class
+  function cg_root(k) ( (key + STR[k]) % 12; );
+
+  // the current chord's tones (from its root, with a seventh even at Extensions Triad) into CHT
+  function cg_cht() local(c, i)
+  (
+    memset(CHT, 0, 12);
+    c = cg_ivs(STQ[cur], max(ext, 1));
+    i = 0;
+    loop(c, CHT[IV[i] % 12] = 1; i += 1;);
+  );
+
+  function cg_fl(o) ( FL[cg_pc(o)] = 1; );
+
+  // the mode of the current chord into ML: the key's scale from its root when every chord tone
+  // is in it, else the chord's own scale
+  function cg_mode() local(r, q, i, ok, sc)
+  (
+    r = STR[cur];
+    q = STQ[cur];
+    ok = 1;
+    i = 0;
+    loop(12,
+      CHT[i] ? (
+        sc = cg_pc(r + i);
+        mood == 0 ? ( sc == 1 || sc == 3 || sc == 6 || sc == 8 || sc == 10 ? ok = 0; )
+                  : ( sc == 1 || sc == 4 || sc == 6 || sc == 9 || sc == 11 ? ok = 0; );
+      );
+      i += 1;
+    );
+    ok ? (
+      memset(FL, 0, 12);
+      i = 0;
+      loop(7, cg_fl((mood == 0 ? (i == 0 ? 0 : i == 1 ? 2 : i == 2 ? 4 : i == 3 ? 5 : i == 4 ? 7 : i == 5 ? 9 : 11)
+                               : (i == 0 ? 0 : i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 5 : i == 4 ? 7 : i == 5 ? 8 : 10)) - r); i += 1;);
+      i = 0;
+      ok = 0;
+      loop(12, FL[i] ? ( ML[ok] = i; ok += 1; ); i += 1;);
+    ) : (
+      ML[0] = 0;
+      ML[1] = q == 2 ? 1 : 2;
+      ML[2] = q == 0 || q == 3 ? 4 : 3;
+      ML[3] = 5;
+      ML[4] = q == 2 ? 6 : 7;
+      ML[5] = q == 2 ? 8 : 9;
+      ML[6] = q == 0 ? 11 : 10;
+    );
+  );
+
+  // rule u over the current chord into LS (ascending pitch classes from its root); returns how many
+  function cg_set(u) local(r, q, t, i, m, n)
+  (
+    r = STR[cur];
+    q = STQ[cur];
+    t = q == 0 || q == 3 ? 4 : 3;
+    memset(FL, 0, 12);
+    u == 0 ? (
+      i = 0; loop(12, FL[i] = CHT[i]; i += 1;);
+    ) : u == 1 ? (
+      cg_fl(0); cg_fl(t); cg_fl(q == 0 ? 11 : 10);
+    ) : u == 2 ? (
+      q == 2 ? ( cg_fl(0); cg_fl(3); cg_fl(6); cg_fl(10); ) :
+      t == 3 ? ( cg_fl(0); cg_fl(3); cg_fl(5); cg_fl(7); cg_fl(10); ) :
+      ( cg_fl(0); cg_fl(2); cg_fl(4); cg_fl(7); cg_fl(9); );
+    ) : u == 3 ? (
+      t == 3 ? ( cg_fl(0); cg_fl(3); cg_fl(5); cg_fl(6); cg_fl(7); cg_fl(10); ) :
+      ( cg_fl(0); cg_fl(2); cg_fl(3); cg_fl(4); cg_fl(7); cg_fl(9); );
+    ) : u == 4 || u == 5 || u == 6 ? (
+      cg_mode();
+      memset(FL, 0, 12);
+      u == 5 ? ( cg_fl(ML[4]); cg_fl(ML[6]); cg_fl(ML[1]); ) : (
+        i = 0; loop(7, cg_fl(ML[i]); i += 1;);
+        u == 6 ? (
+          FL[10] && FL[4] ? cg_fl(11) : FL[11] && FL[4] ? cg_fl(8) : FL[3] ? cg_fl(4) : cg_fl(11);
+        );
+      );
+    ) : u == 7 ? (
+      n = (cur + 1) % nst;
+      m = cg_ivs(STQ[n], max(ext, 1));
+      i = 0; loop(m, cg_fl(STR[n] + IV[i] - r); i += 1;);
+    ) : u == 8 ? (
+      cg_fl(1); cg_fl(t + 1); cg_fl((q == 2 ? 6 : 7) + 1); cg_fl((q == 0 ? 11 : 10) + 1);
+    ) : u == 9 ? (
+      cg_fl(0); cg_fl(1); cg_fl(3); cg_fl(4); cg_fl(6); cg_fl(7); cg_fl(9); cg_fl(10);
+    ) : u == 10 ? (
+      cg_fl(0); cg_fl(2); cg_fl(4); cg_fl(6); cg_fl(8); cg_fl(10);
+    ) : (
+      i = 0; loop(7, cg_fl(DR[dromos * 7 + i] - r); i += 1;);
+    );
+    m = 0;
+    i = 0;
+    loop(12, FL[i] ? ( LS[m] = i; m += 1; ); i += 1;);
+    m;
+  );
+
+  // the note of key i (0..11) of lead zone z over the current chord
+  function cg_lead_note(z, i) local(m, b, p)
+  (
+    m = cg_set(z == 0 ? rule0 : z == 1 ? rule1 : rule2);
+    b = 12 * (loct + 1) + cg_root(cur);
+    cg_root(cur) >= 6 ? b -= 12;
+    p = b + LS[i % m] + 12 * floor(i / m);
+    while (p > 127) ( p -= 12; );
+    p;
+  );
+
+  // the voiced chord of step k into NT; returns how many notes
+  function cg_build(k) local(c, i, j, m, b, t)
+  (
+    c = cg_ivs(STQ[k], ext);
+    voicing == 1 && c >= 3 ? ( IV[c - 2] -= 12; cg_sort(IV, c); );
+    voicing == 2 ? (
+      t = c > 3 ? IV[3] : IV[2];
+      j = IV[c - 1];
+      IV[2] = t;
+      c = 3;
+      ext >= 2 ? ( IV[3] = j; c = 4; );
+    );
+    voicing == 3 && c >= 4 ? (
+      i = 0; loop(c - 1, IV[i] = IV[i + 1]; i += 1;);
+      c -= 1;
+    );
+    voicing == 4 ? (
+      i = 1; while (i < c) ( IV[i] += 12; i += 2; );
+      cg_sort(IV, c);
+    );
+    b = 12 * (coct + 1) + cg_root(k);
+    j = 0;
+    i = 0;
+    loop(c,
+      m = b + IV[i];
+      m >= 0 && m <= 127 && (j == 0 || m != NT[j - 1]) ? ( NT[j] = m; j += 1; );
+      i += 1;
+    );
+    j;
+  );
+
+  // queue a message at time t (after every one already queued for t or earlier)
+  function cg_put(t, a, b, c, s) local(i, k)
+  (
+    qn < QMAX ? (
+      i = qn;
+      while (i > 0 && Q[(i - 1) * 5] > t) (
+        k = 0;
+        loop(5, Q[i * 5 + k] = Q[(i - 1) * 5 + k]; k += 1;);
+        i -= 1;
+      );
+      Q[i * 5] = t; Q[i * 5 + 1] = a; Q[i * 5 + 2] = b; Q[i * 5 + 3] = c; Q[i * 5 + 4] = s;
+      qn += 1;
+    );
+  );
+
+  // take back the note-on of note p on channel ch that key s still has waiting
+  function cg_drop(s, p, ch) local(i, f, k)
+  (
+    f = -1;
+    i = 0;
+    while (f < 0 && i < qn) (
+      Q[i * 5 + 4] == s && Q[i * 5 + 2] == p && Q[i * 5 + 1] == (0x90 | ch) ? f = i;
+      i += 1;
+    );
+    f >= 0 ? (
+      i = f;
+      loop(qn - 1 - f,
+        k = 0;
+        loop(5, Q[i * 5 + k] = Q[(i + 1) * 5 + k]; k += 1;);
+        i += 1;
+      );
+      qn -= 1;
+    );
+  );
+
+  // key s released at time t: note-offs for what it sounds, its strummed notes still waiting dropped
+  function cg_release(t, s, v) local(i)
+  (
+    i = 0;
+    loop(SN[s],
+      SON[s * 8 + i] <= t ? cg_put(t, 0x80 | SC[s * 8 + i], SO[s * 8 + i], v, s) : cg_drop(s, SO[s * 8 + i], SC[s * 8 + i]);
+      i += 1;
+    );
+    ACT[s] = 0;
+    SN[s] = 0;
+    KIND[s] = 0;
+  );
+
+  // key s sounds note p on channel ch from time t
+  function cg_start(t, s, p, ch, v) local(i)
+  (
+    i = SN[s];
+    i < 8 ? (
+      SO[s * 8 + i] = p;
+      SC[s * 8 + i] = ch;
+      SON[s * 8 + i] = t;
+      cg_put(t, 0x90 | ch, p, v, s);
+      SN[s] = i + 1;
+    );
+  );
+
+  // what a pads interface shows (VIEW): [0] steps, [1] the current step, [2..9] each step's root
+  // (pitch class), [10..17] its quality, [18] Key, [19] Extensions, [24 + 12 z + i] the note of
+  // key i of lead zone z, [64 + 12 z + i] its interval from the chord's root (0..11)
+  function cg_view() local(k, z, i, p)
+  (
+    VIEW[0] = nst;
+    VIEW[1] = cur;
+    k = 0;
+    loop(8, VIEW[2 + k] = k < nst ? cg_root(k) : 0; VIEW[10 + k] = k < nst ? STQ[k] : 0; k += 1;);
+    VIEW[18] = key;
+    VIEW[19] = ext;
+    z = 0;
+    loop(3,
+      i = 0;
+      loop(12,
+        p = cg_lead_note(z, i);
+        VIEW[24 + 12 * z + i] = p;
+        VIEW[64 + 12 * z + i] = cg_pc(p - cg_root(cur));
+        i += 1;
+      );
+      z += 1;
+    );
+  );
+
+  // a lead key: the note of its place in its zone over the current chord, landed when it is the
+  // first after a chord change, with CC 74 from its place first when Bright is Key Position
+  function cg_lead(t, s, z, i, v) local(p, d, f, q)
+  (
+    ACT[s] ? cg_release(t, s, 0);
+    p = cg_lead_note(z, i);
+    land && land_p && !CHT[cg_pc(p - cg_root(cur))] ? (
+      f = 0;
+      d = 1;
+      while (!f && d <= 6) (
+        q = p - d;
+        q >= 0 && CHT[cg_pc(q - cg_root(cur))] ? ( p = q; f = 1; ) : (
+          q = p + d;
+          q <= 127 && CHT[cg_pc(q - cg_root(cur))] ? ( p = q; f = 1; );
+        );
+        d += 1;
+      );
+    );
+    land_p = 0;
+    bright == 1 ? cg_put(t, 0xB0 | lch, 74, floor(i * 127 / 11 + 0.5), -1);
+    ACT[s] = 1;
+    KIND[s] = 3;
+    KZ[s] = z;
+    KI[s] = i;
+    VEL[s] = v;
+    cg_start(t, s, p, lch, v);
+  );
+
+  // a chord key: step k becomes the current chord; its bass, then its notes (strummed)
+  function cg_chord(t, s, k, v) local(c, i, b, prev)
+  (
+    ACT[s] ? cg_release(t, s, 0);
+    prev = cur;
+    cur = k;
+    cg_cht();
+    ACT[s] = 1;
+    KIND[s] = 1;
+    VEL[s] = v;
+    b = 12 * (coct + 1) + cg_root(k);
+    bass > 0 && b - 12 * bass >= 0 ? cg_start(t, s, b - 12 * bass, bch, v);
+    c = cg_build(k);
+    i = 0;
+    loop(c,
+      cg_start(t + i * st_samp, s, NT[sdir ? c - 1 - i : i], cch, v);
+      i += 1;
+    );
+    k != prev ? (
+      land_p = 1;
+      follow ? (
+        i = 0;
+        loop(2048,
+          i != s && ACT[i] && KIND[i] == 3 ? cg_lead(t, i, KZ[i], KI[i], VEL[i]);
+          i += 1;
+        );
+        land_p = 1;
+      );
+    );
+    cg_view();
+  );
+
+  // one note-on: what the key plays
+  function cg_on(t, ch, n, v) local(s, o, pc, w, b)
+  (
+    s = ch * 128 + n;
+    ACT[s] ? cg_release(t, s, 0);
+    o = floor(n / 12) - 1;
+    pc = n % 12;
+    w = pc == 0 ? 0 : pc == 2 ? 1 : pc == 4 ? 2 : pc == 5 ? 3 : pc == 7 ? 4 : pc == 9 ? 5 : pc == 11 ? 6 : -1;
+    o == ckeys + 1 && pc == 0 ? ( o = ckeys; w = 7; );
+    o == ckeys && w >= 0 ? (
+      cg_chord(t, s, w % nst, v);
+    ) : o == ckeys && (pc == 1 || pc == 3 || pc == 6) ? (
+      b = 12 * (coct + 1) + cg_root(cur) - 12 * max(bass, 1) + (pc == 1 ? 0 : pc == 3 ? 7 : 12);
+      ACT[s] = 1;
+      KIND[s] = 2;
+      VEL[s] = v;
+      b >= 0 && b <= 127 ? cg_start(t, s, b, bch, v);
+    ) : o >= lkeys && o <= lkeys + 2 ? (
+      cg_lead(t, s, o - lkeys, pc, v);
+    ) : (
+      ACT[s] = 1;
+      KIND[s] = 4;
+      VEL[s] = v;
+      cg_start(t, s, n, ch, v);
+    );
+  );
+
+  // one incoming message at time t
+  function cg_in(t, a, b, c) local(st, ch, s, i)
+  (
+    st = a & 0xF0;
+    ch = a & 0x0F;
+    s = ch * 128 + b;
+    st == 0x90 && c > 0 ? (
+      cg_on(t, ch, b, c);
+    ) : st == 0x80 || st == 0x90 ? (
+      ACT[s] ? cg_release(t, s, st == 0x80 ? c : 0);
+    ) : st == 0xA0 ? (
+      // poly pressure goes to every note the key sounds
+      i = 0;
+      loop(SN[s],
+        SON[s * 8 + i] <= t ? cg_put(t, 0xA0 | SC[s * 8 + i], SO[s * 8 + i], c, -1);
+        i += 1;
+      );
+    ) : st == 0xB0 && b == 1 && bright == 2 ? (
+      cg_put(t, 0xB0 | lch, 74, c, -1);
+    ) : st == 0xB0 && (b == 120 || b == 123) ? (
+      // all notes off: release every key of the channel first
+      i = 0;
+      loop(128, ACT[ch * 128 + i] ? cg_release(t, ch * 128 + i, 0); i += 1;);
+      cg_put(t, a, b, c, -1);
+    ) : (
+      cg_put(t, a, b, c, -1);
+    );
+  );
+
+  // send one queued message; a note shared by several keys starts again and ends with the last
+  function cg_emit(ofs, a, b, c) local(st, k)
+  (
+    st = a & 0xF0;
+    k = (a & 0x0F) * 128 + b;
+    st == 0x90 ? (
+      CNT[k] > 0 ? midisend(ofs, 0x80 | (a & 0x0F), b, 0);
+      midisend(ofs, a, b, c);
+      CNT[k] += 1;
+    ) : st == 0x80 ? (
+      CNT[k] > 0 ? (
+        CNT[k] -= 1;
+        CNT[k] == 0 ? midisend(ofs, a, b, c);
+      );
+    ) : (
+      midisend(ofs, a, b, c);
+    );
+  );
+
+@slider
+  key = slider1;
+  mood = slider2;
+  prog = slider3;
+  seed = slider4;
+  len = slider5;
+  cplx = slider6;
+  modal = slider7;
+  ext = slider8;
+  voicing = slider9;
+  coct = slider10;
+  sdir = slider12;
+  bass = slider13;
+  rule0 = slider14;
+  rule1 = slider15;
+  rule2 = slider16;
+  dromos = slider17;
+  loct = slider18;
+  land = slider19;
+  follow = slider20;
+  bright = slider21;
+  ckeys = slider22;
+  lkeys = slider23;
+  cch = slider24 - 1;
+  bch = slider25 - 1;
+  lch = slider26 - 1;
+  cg_prog();
+  cur >= nst ? cur = 0;
+  cg_cht();
+  cg_view();
+
+@block
+  st_samp = floor(slider11 * srate / 1000 + 0.5);
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    cg_in(bpos + m_ofs, m_1, m_2, m_3);
+  );
+  b_end = bpos + samplesblock;
+  q_i = 0;
+  while (q_i < qn && Q[q_i * 5] < b_end) (
+    cg_emit(Q[q_i * 5] - bpos, Q[q_i * 5 + 1], Q[q_i * 5 + 2], Q[q_i * 5 + 3]);
+    q_i += 1;
+  );
+  q_i > 0 ? (
+    q_j = 0;
+    loop((qn - q_i) * 5, Q[q_j] = Q[q_j + q_i * 5]; q_j += 1;);
+    qn -= q_i;
+  );
+  bpos = b_end;
+
+@sample
+  // the audio passes through
+  spl0 = spl0;
+  spl1 = spl1;

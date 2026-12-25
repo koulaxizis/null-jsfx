@@ -145,14 +145,14 @@ public:
         fLs = std::floor(x * fNfr);
         x = s[14] / 100;
         fLe = std::floor(x * fNfr);
+        fSlN = s[20] >= 1 ? std::pow(2.0, s[20] + 1) : 0.0;
+        fSKey = s[21];
         fLpOn = fChrom && s[12] >= 0.5 && fLe - fLs >= 64 && fSlN == 0;
         if (!fLpOn)
             fLe = fNfr + 1;
         x = s[15] / 100;
         fP0 = x * (fNfr - 1);
         fRev = s[16] >= 0.5;
-        fSlN = s[20] >= 1 ? std::pow(2.0, s[20] + 1) : 0.0;
-        fSKey = s[21];
         fVsens = s[17] / 100;
         fVol = std::pow(10.0, s[19] / 20);
         fFadeN = 0.003 * fSr;

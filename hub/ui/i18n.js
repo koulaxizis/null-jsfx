@@ -178,6 +178,12 @@ const EL = {
   "Some files are in use by another program, so they could not change yet. The Hub finishes this by itself the next time it starts. Close REAPER (for the Noto Sans font, sign out of Windows and back in), then open the Hub again.":
     "Κάποια αρχεία χρησιμοποιούνται από άλλο πρόγραμμα και δεν άλλαξαν ακόμη. Το Hub θα το ολοκληρώσει μόνο του την επόμενη φορά που θα ξεκινήσει. Κλείσε το REAPER (για τη γραμματοσειρά Noto Sans, αποσυνδέσου από τα Windows και συνδέσου ξανά) και άνοιξε πάλι το Hub.",
   "Continue": "Συνέχεια",
+  "The latest release has no signature on its catalog, so the Hub does not use it. Try again later.":
+    "Η τελευταία έκδοση δεν έχει υπογραφή στον κατάλογό της, γι' αυτό το Hub δεν τον χρησιμοποιεί. Δοκίμασε ξανά αργότερα.",
+  "The signature of the latest release's catalog cannot be read, so the Hub does not use it.":
+    "Η υπογραφή του καταλόγου της τελευταίας έκδοσης δεν διαβάζεται, γι' αυτό το Hub δεν τον χρησιμοποιεί.",
+  "The catalog of the latest release is not signed by NULL JSFX, so the Hub does not use it. If a release came out just now, try again in a few minutes.":
+    "Ο κατάλογος της τελευταίας έκδοσης δεν είναι υπογεγραμμένος από το NULL JSFX, γι' αυτό το Hub δεν τον χρησιμοποιεί. Αν μόλις βγήκε νέα έκδοση, δοκίμασε ξανά σε λίγα λεπτά.",
 
   // removing
   "Remove": "Αφαίρεση",

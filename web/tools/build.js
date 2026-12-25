@@ -26,7 +26,8 @@ var CATEGORY_ORDER = ["One Slider", "Essentials", "Advanced", "Assisted"];
 var SHARE = {
   drum_machine: { pokes: ["dm_preview"], flash: [["hit", 10]] },
   percussion: { pokes: ["pc_preview"], flash: [["hit", 11]] },
-  sampler: { pokes: ["sm_preview"] }
+  sampler: { pokes: ["sm_preview"] },
+  changes: { view: [["view", 128], ["cnt", 2048]] }
 };
 
 function isInstrument(file) { return /^\/\/category: Instruments$/m.test(fs.readFileSync(file, "utf8")); }

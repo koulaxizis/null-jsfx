@@ -1,0 +1,957 @@
+desc:NULL Changes GFX
+author: Christos Koulaxizis
+tags: midi chords chord progression generator harmony lead solo improvise changes pentatonic blues bebop guide tones landing pads jazz neo-soul dromos gui
+//category: MIDI
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,11,1{C,C#,D,D#,E,F,F#,G,G#,A,A#,B}>-Key
+slider2:0<0,1,1{Major,Minor}>-Mood
+slider3:0<0,9,1{Generate,Pop,Neo-Soul,ii-V-I,Turnaround,Minor,Andalusian,Epic,Hijaz,Usak}>-Progression
+slider4:1<1,999,1>-Seed
+slider5:4<2,8,1>-Length
+slider6:2<1,5,1>-Complexity
+slider7:0<0,2,1{Functional,Open,Planing}>-Modal
+slider8:2<0,3,1{Triad,7th,9th,Rich}>-Extensions
+slider9:0<0,4,1{Close,Drop 2,Shell,Rootless,Spread}>-Voicing
+slider10:3<1,5,1>-Chord Octave
+slider11:0<0,200,1>-Strum (ms)
+slider12:0<0,1,1{Up,Down}>-Strum Direction
+slider13:1<0,2,1{Off,Root,Low}>-Bass
+slider14:2<0,11,1{Chord Tones,Guide Tones,Penta,Blues,Mode,Upper Triad,Bebop,Next Chord,Tension,Diminished,Whole Tone,Dromos}>-Inside
+slider15:4<0,11,1{Chord Tones,Guide Tones,Penta,Blues,Mode,Upper Triad,Bebop,Next Chord,Tension,Diminished,Whole Tone,Dromos}>-Colour
+slider16:8<0,11,1{Chord Tones,Guide Tones,Penta,Blues,Mode,Upper Triad,Bebop,Next Chord,Tension,Diminished,Whole Tone,Dromos}>-Outside
+slider17:0<0,10,1{Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>-Dromos
+slider18:4<2,6,1>-Lead Octave
+slider19:1<0,1,1{Off,On}>-Landing
+slider20:1<0,1,1{Off,On}>-Follow
+slider21:0<0,2,1{Off,Key Position,Mod Wheel}>-Bright
+slider22:2<0,6,1>-Chord Keys
+slider23:4<0,7,1>-Lead Keys
+slider24:1<1,16,1>-Chord Channel
+slider25:2<1,16,1>-Bass Channel
+slider26:3<1,16,1>-Lead Channel
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // A MIDI effect for playing over a chord progression. The progression (2 to 8 chords, each a
+  // root in semitones from Key and a quality: major, minor, diminished or dominant) is generated
+  // from Seed or picked from a list. The white keys of the Chord Keys octave (C to B, and the C
+  // above) play its steps: the chord, voiced, on Chord Channel, and its bass note on Bass
+  // Channel; the black keys C#, D# and F# play the bass alone (root, fifth, octave). The step
+  // played last is the current chord. The three octaves from Lead Keys are three lead zones,
+  // Inside, Colour and Outside: each of their 12 keys plays the next note of its zone's rule
+  // (chord tones, a pentatonic, the mode, tension notes ...) over the current chord, on Lead
+  // Channel, so no key plays a wrong note. Landing moves the first lead note after a chord
+  // change to the nearest chord tone when it is not one; Follow plays the lead keys held again
+  // over every new chord; Bright sends CC 74 from the key's place in its zone or from the mod
+  // wheel. Every other key and message passes through. The audio passes through untouched.
+  //
+  // Generate: the chords of Chords' generator (functional pulls of a Park-Miller stream from
+  // the tonic, the last leading home unless Modal is Open), then, from the last step back to the
+  // second, Complexity turns a step into the ii of a dominant after it (2), a secondary dominant
+  // of the chord after it (3), a chord borrowed from the parallel key (4) or the tritone
+  // substitute of a dominant (5); Modal Planing gives every chord the quality of the first.
+  //
+  // Every note-on that goes out is remembered with the key that made it and its channel, so
+  // the key's note-off ends exactly those notes; strummed notes still waiting when the key is
+  // released are never sent. A pitch two keys share on one channel stays on until both end.
+  // For a pads interface (orOS Studio's Pocket): VIEW holds the progression and the 36 lead
+  // notes of the current chord, and stays at this address (STATE in the web runtime docs).
+  ext_noinit = 1;
+  ACT = 0;       // per input channel * 128 + note: 1 while the key is held
+  SN = 2048;     // how many notes the key sounds
+  SO = 4096;     // the notes (8 per key)
+  SC = 20480;    // their output channels
+  SON = 36864;   // when each of them starts (in samples since the start)
+  KIND = 53248;  // what the key plays: 1 a chord, 2 a bass pad, 3 a lead note, 4 passes through
+  KZ = 55296;    // a lead key's zone (0 Inside, 1 Colour, 2 Outside)
+  KI = 57344;    // a lead key's place in its zone (0..11)
+  VEL = 59392;   // the velocity of the key held
+  CNT = 61440;   // per output channel * 128 + note: how many keys hold it
+  Q = 63488;     // the queue of outgoing messages: time, status, data 1, data 2, key (5 each)
+  QMAX = 1024;
+  STR = 68608;   // the progression: root per step, in semitones from Key (8)
+  STQ = 68616;   // quality per step: 0 major, 1 minor, 2 diminished, 3 dominant (8)
+  IV = 68624;    // a chord's intervals from its root (8)
+  FL = 68640;    // 12 flags: a set of pitch classes from a chord's root
+  LS = 68656;    // that set, ascending (12)
+  CHT = 68672;   // 12 flags: the current chord's tones from its root
+  DR = 68688;    // the dromoi: 7 semitones each, 11 of them
+  ML = 68768;    // a mode, ascending (7)
+  NT = 68776;    // the notes of a chord being built (8)
+  VIEW = 69000;  // for a pads interface (128): see cg_view
+  memset(0, 0, 69200);
+  qn = 0;
+  bpos = 0;
+  cur = 0;       // the current step
+  nst = 4;       // the steps of the progression
+  land_p = 0;    // 1 from a chord change to the next lead note
+
+  function cg_dr(i, a, b, c, d, e, f, g)
+  (
+    DR[i * 7] = a; DR[i * 7 + 1] = b; DR[i * 7 + 2] = c; DR[i * 7 + 3] = d;
+    DR[i * 7 + 4] = e; DR[i * 7 + 5] = f; DR[i * 7 + 6] = g;
+  );
+  // the Greek dromoi, tempered (as Chords and Scale)
+  cg_dr(0, 0, 1, 3, 5, 7, 8, 10);  // Usak
+  cg_dr(1, 0, 1, 4, 5, 7, 8, 10);  // Hijaz
+  cg_dr(2, 0, 1, 4, 5, 7, 8, 11);  // Hijazkiar
+  cg_dr(3, 0, 2, 3, 4, 7, 8, 10);  // Sabah
+  cg_dr(4, 0, 2, 4, 5, 7, 9, 10);  // Rast
+  cg_dr(5, 0, 2, 3, 6, 7, 9, 10);  // Nikriz
+  cg_dr(6, 0, 1, 4, 6, 7, 8, 11);  // Pireotikos
+  cg_dr(7, 0, 1, 3, 5, 7, 9, 10);  // Kiourdi
+  cg_dr(8, 0, 2, 3, 6, 7, 8, 11);  // Niavent
+  cg_dr(9, 0, 3, 4, 5, 7, 9, 11);  // Houzam
+  cg_dr(10, 0, 3, 4, 5, 7, 8, 11); // Segiah
+
+  function cg_pc(x) ( x - 12 * floor(x / 12); );
+
+  function cg_sort(o, n) local(i, j, t)
+  (
+    i = 1;
+    loop(n - 1,
+      t = o[i];
+      j = i - 1;
+      while (j >= 0 && o[j] > t) ( o[j + 1] = o[j]; j -= 1; );
+      o[j + 1] = t;
+      i += 1;
+    );
+  );
+
+  // the Park-Miller stream of Generate, in exact doubles, a value in [0, 1)
+  function cg_gr() ( cg_gst *= 16807; cg_gst -= floor(cg_gst / 2147483647) * 2147483647; cg_gst / 2147483648; );
+
+  // the chord after degree d (as Chords): weighted pulls of functional harmony (Major: I ii iii
+  // IV V vi; Minor: i III iv V vi VII), returned as the degree
+  function cg_next(m, d) local(r)
+  (
+    r = cg_gr();
+    m == 0 ? (
+      d == 0 ? ( r < 3 / 12 ? 3 : r < 6 / 12 ? 4 : r < 9 / 12 ? 5 : r < 11 / 12 ? 1 : 2 ) :
+      d == 1 ? ( r < 4 / 6 ? 4 : r < 5 / 6 ? 3 : 5 ) :
+      d == 2 ? ( r < 3 / 5 ? 5 : 3 ) :
+      d == 3 ? ( r < 3 / 8 ? 4 : r < 6 / 8 ? 0 : r < 7 / 8 ? 1 : 5 ) :
+      d == 4 ? ( r < 4 / 8 ? 0 : r < 7 / 8 ? 5 : 3 ) :
+      ( r < 3 / 8 ? 3 : r < 5 / 8 ? 1 : r < 7 / 8 ? 4 : 2 );
+    ) : (
+      d == 0 ? ( r < 3 / 12 ? 3 : r < 6 / 12 ? 5 : r < 9 / 12 ? 6 : r < 11 / 12 ? 2 : 4 ) :
+      d == 2 ? ( r < 3 / 7 ? 5 : r < 5 / 7 ? 6 : 3 ) :
+      d == 3 ? ( r < 2 / 7 ? 4 : r < 4 / 7 ? 0 : r < 6 / 7 ? 6 : 5 ) :
+      d == 4 ? ( r < 4 / 6 ? 0 : 5 ) :
+      d == 5 ? ( r < 3 / 8 ? 6 : r < 5 / 8 ? 3 : r < 7 / 8 ? 2 : 0 ) :
+      ( r < 3 / 7 ? 0 : r < 6 / 7 ? 2 : 5 );
+    );
+  );
+
+  // degree d of the mood as a step: root (semitones) and quality
+  function cg_deg(k, m, d)
+  (
+    m == 0 ? (
+      STR[k] = d == 0 ? 0 : d == 1 ? 2 : d == 2 ? 4 : d == 3 ? 5 : d == 4 ? 7 : d == 5 ? 9 : 11;
+      STQ[k] = d == 0 ? 0 : d == 1 ? 1 : d == 2 ? 1 : d == 3 ? 0 : d == 4 ? 3 : d == 5 ? 1 : 2;
+    ) : (
+      STR[k] = d == 0 ? 0 : d == 1 ? 2 : d == 2 ? 3 : d == 3 ? 5 : d == 4 ? 7 : d == 5 ? 8 : 10;
+      STQ[k] = d == 0 ? 1 : d == 1 ? 2 : d == 2 ? 0 : d == 3 ? 1 : d == 4 ? 3 : d == 5 ? 0 : 3;
+    );
+  );
+
+  // a chord borrowed from the parallel key, where there is one
+  function cg_borrow(k, m) local(r, q)
+  (
+    r = STR[k];
+    q = STQ[k];
+    m == 0 ? (
+      r == 5 && q == 0 ? STQ[k] = 1 :                       // IV -> iv
+      r == 9 && q == 1 ? ( STR[k] = 8; STQ[k] = 0; ) :       // vi -> bVI
+      r == 4 && q == 1 ? ( STR[k] = 3; STQ[k] = 0; ) :       // iii -> bIII
+      r == 7 && q == 3 ? STR[k] = 10 :                       // V7 -> bVII7
+      r == 2 && q == 1 ? STQ[k] = 2;                         // ii -> ii half-diminished
+    ) : (
+      r == 5 && q == 1 ? STQ[k] = 0 :                        // iv -> IV
+      r == 2 && q == 2 ? STQ[k] = 1;                         // ii half-diminished -> ii
+    );
+  );
+
+  function cg_set2(k, r, q) ( STR[k] = r; STQ[k] = q; );
+  function cg_fix4(r1, q1, r2, q2, r3, q3, r4, q4)
+  (
+    cg_set2(0, r1, q1); cg_set2(1, r2, q2); cg_set2(2, r3, q3); cg_set2(3, r4, q4);
+    nst = 4;
+  );
+
+  // the progression of the sliders into STR/STQ, nst steps
+  function cg_prog() local(k, d, e, r, r1, r2, sr, sq)
+  (
+    prog == 0 ? (
+      cg_gst = seed * 69621 + 17;
+      loop(4, cg_gr(););
+      nst = len;
+      cg_deg(0, mood, 0);
+      d = 0;
+      k = 1;
+      loop(nst - 1,
+        k == nst - 1 && modal != 1 ? (
+          // the last chord leads home (as Chords)
+          r = cg_gr();
+          mood == 0 ? (
+            e = r < 0.5 ? 3 : 4;
+            e == d ? e = 7 - e;
+          ) : (
+            e = r < 0.5 ? 4 : 6;
+            e == d ? e = 10 - e;
+          );
+        ) : (
+          e = cg_next(mood, d);
+        );
+        d = e;
+        cg_deg(k, mood, d);
+        k += 1;
+      );
+      // Complexity, from the last step back to the second
+      k = nst - 1;
+      loop(nst - 1,
+        r1 = cg_gr();
+        r2 = cg_gr();
+        sr = STR[(k + 1) % nst];
+        sq = STQ[(k + 1) % nst];
+        cplx >= 2 && sq == 3 && r1 < 0.45 ? (
+          STR[k] = (sr + 7) % 12; STQ[k] = 1;
+        ) : cplx >= 3 && sq != 2 && STQ[k] != 3 && r1 < 0.35 ? (
+          STR[k] = (sr + 7) % 12; STQ[k] = 3;
+        ) : cplx >= 4 && r1 >= 0.7 ? (
+          cg_borrow(k, mood);
+        );
+        cplx >= 5 && STQ[k] == 3 && STR[k] == (sr + 7) % 12 && r2 < 0.5 ? STR[k] = (sr + 1) % 12;
+        k -= 1;
+      );
+      modal == 2 ? ( k = 1; loop(nst - 1, STQ[k] = STQ[0]; k += 1;); );
+    ) : prog == 1 ? cg_fix4(0, 0, 7, 3, 9, 1, 5, 0)    // Pop: I V7 vi IV
+      : prog == 2 ? cg_fix4(5, 0, 4, 1, 2, 1, 0, 0)    // Neo-Soul: IV iii ii I
+      : prog == 3 ? ( cg_fix4(2, 1, 7, 3, 0, 0, 0, 0); nst = 3; ) // ii V7 I
+      : prog == 4 ? cg_fix4(0, 0, 9, 1, 2, 1, 7, 3)    // Turnaround: I vi ii V7
+      : prog == 5 ? cg_fix4(0, 1, 5, 1, 7, 3, 0, 1)    // Minor: i iv V7 i
+      : prog == 6 ? cg_fix4(0, 1, 10, 0, 8, 0, 7, 3)   // Andalusian: i bVII bVI V7
+      : prog == 7 ? cg_fix4(0, 1, 8, 0, 3, 0, 10, 0)   // Epic: i bVI bIII bVII
+      : prog == 8 ? cg_fix4(0, 0, 1, 0, 10, 1, 0, 0)   // Hijaz: I bII bvii I
+      : cg_fix4(0, 1, 1, 0, 10, 1, 0, 1);              // Usak: i bII bvii i
+  );
+
+  // the intervals of quality q at Extensions e into IV; returns how many
+  function cg_ivs(q, e) local(c)
+  (
+    IV[0] = 0;
+    IV[1] = q == 0 || q == 3 ? 4 : 3;
+    IV[2] = q == 2 ? 6 : 7;
+    c = 3;
+    e == 1 ? ( IV[3] = q == 0 ? 11 : 10; c = 4; );
+    e == 2 ? ( IV[3] = q == 0 ? 11 : 10; IV[4] = q == 2 ? 17 : 14; c = 5; );
+    e == 3 ? (
+      IV[3] = q == 0 ? 11 : 10;
+      q == 2 ? ( IV[4] = 17; c = 5; ) :
+      q == 1 ? ( IV[4] = 14; IV[5] = 17; c = 6; ) :
+      ( IV[4] = 14; IV[5] = 21; c = 6; );
+    );
+    c;
+  );
+
+  // the root of step k, a pitch class
+  function cg_root(k) ( (key + STR[k]) % 12; );
+
+  // the current chord's tones (from its root, with a seventh even at Extensions Triad) into CHT
+  function cg_cht() local(c, i)
+  (
+    memset(CHT, 0, 12);
+    c = cg_ivs(STQ[cur], max(ext, 1));
+    i = 0;
+    loop(c, CHT[IV[i] % 12] = 1; i += 1;);
+  );
+
+  function cg_fl(o) ( FL[cg_pc(o)] = 1; );
+
+  // the mode of the current chord into ML: the key's scale from its root when every chord tone
+  // is in it, else the chord's own scale
+  function cg_mode() local(r, q, i, ok, sc)
+  (
+    r = STR[cur];
+    q = STQ[cur];
+    ok = 1;
+    i = 0;
+    loop(12,
+      CHT[i] ? (
+        sc = cg_pc(r + i);
+        mood == 0 ? ( sc == 1 || sc == 3 || sc == 6 || sc == 8 || sc == 10 ? ok = 0; )
+                  : ( sc == 1 || sc == 4 || sc == 6 || sc == 9 || sc == 11 ? ok = 0; );
+      );
+      i += 1;
+    );
+    ok ? (
+      memset(FL, 0, 12);
+      i = 0;
+      loop(7, cg_fl((mood == 0 ? (i == 0 ? 0 : i == 1 ? 2 : i == 2 ? 4 : i == 3 ? 5 : i == 4 ? 7 : i == 5 ? 9 : 11)
+                               : (i == 0 ? 0 : i == 1 ? 2 : i == 2 ? 3 : i == 3 ? 5 : i == 4 ? 7 : i == 5 ? 8 : 10)) - r); i += 1;);
+      i = 0;
+      ok = 0;
+      loop(12, FL[i] ? ( ML[ok] = i; ok += 1; ); i += 1;);
+    ) : (
+      ML[0] = 0;
+      ML[1] = q == 2 ? 1 : 2;
+      ML[2] = q == 0 || q == 3 ? 4 : 3;
+      ML[3] = 5;
+      ML[4] = q == 2 ? 6 : 7;
+      ML[5] = q == 2 ? 8 : 9;
+      ML[6] = q == 0 ? 11 : 10;
+    );
+  );
+
+  // rule u over the current chord into LS (ascending pitch classes from its root); returns how many
+  function cg_set(u) local(r, q, t, i, m, n)
+  (
+    r = STR[cur];
+    q = STQ[cur];
+    t = q == 0 || q == 3 ? 4 : 3;
+    memset(FL, 0, 12);
+    u == 0 ? (
+      i = 0; loop(12, FL[i] = CHT[i]; i += 1;);
+    ) : u == 1 ? (
+      cg_fl(0); cg_fl(t); cg_fl(q == 0 ? 11 : 10);
+    ) : u == 2 ? (
+      q == 2 ? ( cg_fl(0); cg_fl(3); cg_fl(6); cg_fl(10); ) :
+      t == 3 ? ( cg_fl(0); cg_fl(3); cg_fl(5); cg_fl(7); cg_fl(10); ) :
+      ( cg_fl(0); cg_fl(2); cg_fl(4); cg_fl(7); cg_fl(9); );
+    ) : u == 3 ? (
+      t == 3 ? ( cg_fl(0); cg_fl(3); cg_fl(5); cg_fl(6); cg_fl(7); cg_fl(10); ) :
+      ( cg_fl(0); cg_fl(2); cg_fl(3); cg_fl(4); cg_fl(7); cg_fl(9); );
+    ) : u == 4 || u == 5 || u == 6 ? (
+      cg_mode();
+      memset(FL, 0, 12);
+      u == 5 ? ( cg_fl(ML[4]); cg_fl(ML[6]); cg_fl(ML[1]); ) : (
+        i = 0; loop(7, cg_fl(ML[i]); i += 1;);
+        u == 6 ? (
+          FL[10] && FL[4] ? cg_fl(11) : FL[11] && FL[4] ? cg_fl(8) : FL[3] ? cg_fl(4) : cg_fl(11);
+        );
+      );
+    ) : u == 7 ? (
+      n = (cur + 1) % nst;
+      m = cg_ivs(STQ[n], max(ext, 1));
+      i = 0; loop(m, cg_fl(STR[n] + IV[i] - r); i += 1;);
+    ) : u == 8 ? (
+      cg_fl(1); cg_fl(t + 1); cg_fl((q == 2 ? 6 : 7) + 1); cg_fl((q == 0 ? 11 : 10) + 1);
+    ) : u == 9 ? (
+      cg_fl(0); cg_fl(1); cg_fl(3); cg_fl(4); cg_fl(6); cg_fl(7); cg_fl(9); cg_fl(10);
+    ) : u == 10 ? (
+      cg_fl(0); cg_fl(2); cg_fl(4); cg_fl(6); cg_fl(8); cg_fl(10);
+    ) : (
+      i = 0; loop(7, cg_fl(DR[dromos * 7 + i] - r); i += 1;);
+    );
+    m = 0;
+    i = 0;
+    loop(12, FL[i] ? ( LS[m] = i; m += 1; ); i += 1;);
+    m;
+  );
+
+  // the note of key i (0..11) of lead zone z over the current chord
+  function cg_lead_note(z, i) local(m, b, p)
+  (
+    m = cg_set(z == 0 ? rule0 : z == 1 ? rule1 : rule2);
+    b = 12 * (loct + 1) + cg_root(cur);
+    cg_root(cur) >= 6 ? b -= 12;
+    p = b + LS[i % m] + 12 * floor(i / m);
+    while (p > 127) ( p -= 12; );
+    p;
+  );
+
+  // the voiced chord of step k into NT; returns how many notes
+  function cg_build(k) local(c, i, j, m, b, t)
+  (
+    c = cg_ivs(STQ[k], ext);
+    voicing == 1 && c >= 3 ? ( IV[c - 2] -= 12; cg_sort(IV, c); );
+    voicing == 2 ? (
+      t = c > 3 ? IV[3] : IV[2];
+      j = IV[c - 1];
+      IV[2] = t;
+      c = 3;
+      ext >= 2 ? ( IV[3] = j; c = 4; );
+    );
+    voicing == 3 && c >= 4 ? (
+      i = 0; loop(c - 1, IV[i] = IV[i + 1]; i += 1;);
+      c -= 1;
+    );
+    voicing == 4 ? (
+      i = 1; while (i < c) ( IV[i] += 12; i += 2; );
+      cg_sort(IV, c);
+    );
+    b = 12 * (coct + 1) + cg_root(k);
+    j = 0;
+    i = 0;
+    loop(c,
+      m = b + IV[i];
+      m >= 0 && m <= 127 && (j == 0 || m != NT[j - 1]) ? ( NT[j] = m; j += 1; );
+      i += 1;
+    );
+    j;
+  );
+
+  // queue a message at time t (after every one already queued for t or earlier)
+  function cg_put(t, a, b, c, s) local(i, k)
+  (
+    qn < QMAX ? (
+      i = qn;
+      while (i > 0 && Q[(i - 1) * 5] > t) (
+        k = 0;
+        loop(5, Q[i * 5 + k] = Q[(i - 1) * 5 + k]; k += 1;);
+        i -= 1;
+      );
+      Q[i * 5] = t; Q[i * 5 + 1] = a; Q[i * 5 + 2] = b; Q[i * 5 + 3] = c; Q[i * 5 + 4] = s;
+      qn += 1;
+    );
+  );
+
+  // take back the note-on of note p on channel ch that key s still has waiting
+  function cg_drop(s, p, ch) local(i, f, k)
+  (
+    f = -1;
+    i = 0;
+    while (f < 0 && i < qn) (
+      Q[i * 5 + 4] == s && Q[i * 5 + 2] == p && Q[i * 5 + 1] == (0x90 | ch) ? f = i;
+      i += 1;
+    );
+    f >= 0 ? (
+      i = f;
+      loop(qn - 1 - f,
+        k = 0;
+        loop(5, Q[i * 5 + k] = Q[(i + 1) * 5 + k]; k += 1;);
+        i += 1;
+      );
+      qn -= 1;
+    );
+  );
+
+  // key s released at time t: note-offs for what it sounds, its strummed notes still waiting dropped
+  function cg_release(t, s, v) local(i)
+  (
+    i = 0;
+    loop(SN[s],
+      SON[s * 8 + i] <= t ? cg_put(t, 0x80 | SC[s * 8 + i], SO[s * 8 + i], v, s) : cg_drop(s, SO[s * 8 + i], SC[s * 8 + i]);
+      i += 1;
+    );
+    ACT[s] = 0;
+    SN[s] = 0;
+    KIND[s] = 0;
+  );
+
+  // key s sounds note p on channel ch from time t
+  function cg_start(t, s, p, ch, v) local(i)
+  (
+    i = SN[s];
+    i < 8 ? (
+      SO[s * 8 + i] = p;
+      SC[s * 8 + i] = ch;
+      SON[s * 8 + i] = t;
+      cg_put(t, 0x90 | ch, p, v, s);
+      SN[s] = i + 1;
+    );
+  );
+
+  // what a pads interface shows (VIEW): [0] steps, [1] the current step, [2..9] each step's root
+  // (pitch class), [10..17] its quality, [18] Key, [19] Extensions, [24 + 12 z + i] the note of
+  // key i of lead zone z, [64 + 12 z + i] its interval from the chord's root (0..11)
+  function cg_view() local(k, z, i, p)
+  (
+    VIEW[0] = nst;
+    VIEW[1] = cur;
+    k = 0;
+    loop(8, VIEW[2 + k] = k < nst ? cg_root(k) : 0; VIEW[10 + k] = k < nst ? STQ[k] : 0; k += 1;);
+    VIEW[18] = key;
+    VIEW[19] = ext;
+    z = 0;
+    loop(3,
+      i = 0;
+      loop(12,
+        p = cg_lead_note(z, i);
+        VIEW[24 + 12 * z + i] = p;
+        VIEW[64 + 12 * z + i] = cg_pc(p - cg_root(cur));
+        i += 1;
+      );
+      z += 1;
+    );
+  );
+
+  // a lead key: the note of its place in its zone over the current chord, landed when it is the
+  // first after a chord change, with CC 74 from its place first when Bright is Key Position
+  function cg_lead(t, s, z, i, v) local(p, d, f, q)
+  (
+    ACT[s] ? cg_release(t, s, 0);
+    p = cg_lead_note(z, i);
+    land && land_p && !CHT[cg_pc(p - cg_root(cur))] ? (
+      f = 0;
+      d = 1;
+      while (!f && d <= 6) (
+        q = p - d;
+        q >= 0 && CHT[cg_pc(q - cg_root(cur))] ? ( p = q; f = 1; ) : (
+          q = p + d;
+          q <= 127 && CHT[cg_pc(q - cg_root(cur))] ? ( p = q; f = 1; );
+        );
+        d += 1;
+      );
+    );
+    land_p = 0;
+    bright == 1 ? cg_put(t, 0xB0 | lch, 74, floor(i * 127 / 11 + 0.5), -1);
+    ACT[s] = 1;
+    KIND[s] = 3;
+    KZ[s] = z;
+    KI[s] = i;
+    VEL[s] = v;
+    cg_start(t, s, p, lch, v);
+  );
+
+  // a chord key: step k becomes the current chord; its bass, then its notes (strummed)
+  function cg_chord(t, s, k, v) local(c, i, b, prev)
+  (
+    ACT[s] ? cg_release(t, s, 0);
+    prev = cur;
+    cur = k;
+    cg_cht();
+    ACT[s] = 1;
+    KIND[s] = 1;
+    VEL[s] = v;
+    b = 12 * (coct + 1) + cg_root(k);
+    bass > 0 && b - 12 * bass >= 0 ? cg_start(t, s, b - 12 * bass, bch, v);
+    c = cg_build(k);
+    i = 0;
+    loop(c,
+      cg_start(t + i * st_samp, s, NT[sdir ? c - 1 - i : i], cch, v);
+      i += 1;
+    );
+    k != prev ? (
+      land_p = 1;
+      follow ? (
+        i = 0;
+        loop(2048,
+          i != s && ACT[i] && KIND[i] == 3 ? cg_lead(t, i, KZ[i], KI[i], VEL[i]);
+          i += 1;
+        );
+        land_p = 1;
+      );
+    );
+    cg_view();
+  );
+
+  // one note-on: what the key plays
+  function cg_on(t, ch, n, v) local(s, o, pc, w, b)
+  (
+    s = ch * 128 + n;
+    ACT[s] ? cg_release(t, s, 0);
+    o = floor(n / 12) - 1;
+    pc = n % 12;
+    w = pc == 0 ? 0 : pc == 2 ? 1 : pc == 4 ? 2 : pc == 5 ? 3 : pc == 7 ? 4 : pc == 9 ? 5 : pc == 11 ? 6 : -1;
+    o == ckeys + 1 && pc == 0 ? ( o = ckeys; w = 7; );
+    o == ckeys && w >= 0 ? (
+      cg_chord(t, s, w % nst, v);
+    ) : o == ckeys && (pc == 1 || pc == 3 || pc == 6) ? (
+      b = 12 * (coct + 1) + cg_root(cur) - 12 * max(bass, 1) + (pc == 1 ? 0 : pc == 3 ? 7 : 12);
+      ACT[s] = 1;
+      KIND[s] = 2;
+      VEL[s] = v;
+      b >= 0 && b <= 127 ? cg_start(t, s, b, bch, v);
+    ) : o >= lkeys && o <= lkeys + 2 ? (
+      cg_lead(t, s, o - lkeys, pc, v);
+    ) : (
+      ACT[s] = 1;
+      KIND[s] = 4;
+      VEL[s] = v;
+      cg_start(t, s, n, ch, v);
+    );
+  );
+
+  // one incoming message at time t
+  function cg_in(t, a, b, c) local(st, ch, s, i)
+  (
+    st = a & 0xF0;
+    ch = a & 0x0F;
+    s = ch * 128 + b;
+    st == 0x90 && c > 0 ? (
+      cg_on(t, ch, b, c);
+    ) : st == 0x80 || st == 0x90 ? (
+      ACT[s] ? cg_release(t, s, st == 0x80 ? c : 0);
+    ) : st == 0xA0 ? (
+      // poly pressure goes to every note the key sounds
+      i = 0;
+      loop(SN[s],
+        SON[s * 8 + i] <= t ? cg_put(t, 0xA0 | SC[s * 8 + i], SO[s * 8 + i], c, -1);
+        i += 1;
+      );
+    ) : st == 0xB0 && b == 1 && bright == 2 ? (
+      cg_put(t, 0xB0 | lch, 74, c, -1);
+    ) : st == 0xB0 && (b == 120 || b == 123) ? (
+      // all notes off: release every key of the channel first
+      i = 0;
+      loop(128, ACT[ch * 128 + i] ? cg_release(t, ch * 128 + i, 0); i += 1;);
+      cg_put(t, a, b, c, -1);
+    ) : (
+      cg_put(t, a, b, c, -1);
+    );
+  );
+
+  // send one queued message; a note shared by several keys starts again and ends with the last
+  function cg_emit(ofs, a, b, c) local(st, k)
+  (
+    st = a & 0xF0;
+    k = (a & 0x0F) * 128 + b;
+    st == 0x90 ? (
+      CNT[k] > 0 ? midisend(ofs, 0x80 | (a & 0x0F), b, 0);
+      midisend(ofs, a, b, c);
+      CNT[k] += 1;
+    ) : st == 0x80 ? (
+      CNT[k] > 0 ? (
+        CNT[k] -= 1;
+        CNT[k] == 0 ? midisend(ofs, a, b, c);
+      );
+    ) : (
+      midisend(ofs, a, b, c);
+    );
+  );
+
+  function update()
+  (
+    key = slider1;
+    mood = slider2;
+    prog = slider3;
+    seed = slider4;
+    len = slider5;
+    cplx = slider6;
+    modal = slider7;
+    ext = slider8;
+    voicing = slider9;
+    coct = slider10;
+    sdir = slider12;
+    bass = slider13;
+    rule0 = slider14;
+    rule1 = slider15;
+    rule2 = slider16;
+    dromos = slider17;
+    loct = slider18;
+    land = slider19;
+    follow = slider20;
+    bright = slider21;
+    ckeys = slider22;
+    lkeys = slider23;
+    cch = slider24 - 1;
+    bch = slider25 - 1;
+    lch = slider26 - 1;
+    cg_prog();
+    cur >= nst ? cur = 0;
+    cg_cht();
+    cg_view();
+  );
+
+  gfx_ext_retina = 1;
+
+  // ---- the display (memory past what the audio uses: it clears 0..69199) -------------------
+  GK = 70000;   // per lead note: 1 while it sounds on Lead Channel
+
+  function cg_qname(q) ( q == 0 ? (ext == 0 ? "" : ext == 1 ? "maj7" : ext == 2 ? "maj9" : "maj13") :
+                         q == 1 ? (ext == 0 ? "m" : ext == 1 ? "m7" : ext == 2 ? "m9" : "m11") :
+                         q == 2 ? (ext == 0 ? "dim" : "m7b5") :
+                         (ext == 0 ? "" : ext == 1 ? "7" : ext == 2 ? "9" : "13"); );
+  function cg_nname(pc) ( pc == 0 ? "C" : pc == 1 ? "Db" : pc == 2 ? "D" : pc == 3 ? "Eb" : pc == 4 ? "E" : pc == 5 ? "F" :
+                          pc == 6 ? "Gb" : pc == 7 ? "G" : pc == 8 ? "Ab" : pc == 9 ? "A" : pc == 10 ? "Bb" : "B"; );
+  // the degree of an interval from the chord's root
+  function cg_deg_name(i) ( i == 0 ? "R" : i == 1 ? "b9" : i == 2 ? "9" : i == 3 ? "b3" : i == 4 ? "3" : i == 5 ? "11" :
+                            i == 6 ? "b5" : i == 7 ? "5" : i == 8 ? "b13" : i == 9 ? "13" : i == 10 ? "b7" : "7"; );
+  // the Roman numeral of a root (semitones from Key) and a quality; a flat before the next
+  // degree up: 1 bII, 3 bIII, 6 bV, 8 bVI, 10 bVII
+  function cg_roman(dst, r, q) local(lo)
+  (
+    lo = q == 1 || q == 2;
+    sprintf(dst, "%s%s%s",
+      r == 1 || r == 3 || r == 6 || r == 8 || r == 10 ? "b" : "",
+      lo ? (r <= 0 ? "i" : r <= 2 ? "ii" : r <= 4 ? "iii" : r == 5 ? "iv" : r <= 7 ? "v" : r <= 9 ? "vi" : "vii")
+         : (r <= 0 ? "I" : r <= 2 ? "II" : r <= 4 ? "III" : r == 5 ? "IV" : r <= 7 ? "V" : r <= 9 ? "VI" : "VII"),
+      q == 2 ? "o" : q == 3 && ext > 0 ? "7" : "");
+  );
+  function cg_rule_name(u) ( u == 0 ? "CHORD TONES" : u == 1 ? "GUIDE TONES" : u == 2 ? "PENTA" : u == 3 ? "BLUES" :
+                             u == 4 ? "MODE" : u == 5 ? "UPPER TRIAD" : u == 6 ? "BEBOP" : u == 7 ? "NEXT CHORD" :
+                             u == 8 ? "TENSION" : u == 9 ? "DIMINISHED" : u == 10 ? "WHOLE TONE" : "DROMOS"; );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 17;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17); ng_hist_add(18); ng_hist_add(19); ng_hist_add(20); ng_hist_add(21); ng_hist_add(22); ng_hist_add(23); ng_hist_add(24); ng_hist_add(25); ng_hist_add(26);
+  ng_hist_init();
+  ng_dice_add(1, 0, 11, 1, 0); ng_dice_add(2, 0, 1, 1, 0); ng_dice_add(3, 0, 9, 1, 0); ng_dice_add(4, 1, 999, 1, 0); ng_dice_add(5, 2, 8, 1, 0); ng_dice_add(6, 1, 5, 1, 0); ng_dice_add(7, 0, 2, 1, 0); ng_dice_add(8, 0, 3, 1, 0); ng_dice_add(9, 0, 4, 1, 0); ng_dice_add(10, 1, 5, 1, 0); ng_dice_add(11, 0, 200, 1, 0); ng_dice_add(12, 0, 1, 1, 0); ng_dice_add(13, 0, 2, 1, 0); ng_dice_add(14, 0, 11, 1, 0); ng_dice_add(15, 0, 11, 1, 0); ng_dice_add(16, 0, 11, 1, 0); ng_dice_add(17, 0, 10, 1, 0); ng_dice_add(18, 2, 6, 1, 0); ng_dice_add(19, 0, 1, 1, 0); ng_dice_add(20, 0, 1, 1, 0); ng_dice_add(21, 0, 2, 1, 0); ng_dice_add(22, 0, 6, 1, 0); ng_dice_add(23, 0, 7, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 2); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 2); ng_slider_set(15, 4); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 2); ng_slider_set(16, 4); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 2); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 3); ng_slider_set(9, 1); ng_slider_set(10, 3); ng_slider_set(11, 14); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 1); ng_slider_set(15, 5); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 3); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 2); ng_slider_set(9, 3); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 1); ng_slider_set(15, 6); ng_slider_set(16, 9); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 4 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 4); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 1); ng_slider_set(9, 2); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 6); ng_slider_set(16, 7); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 5 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 12); ng_slider_set(5, 4); ng_slider_set(6, 3); ng_slider_set(7, 0); ng_slider_set(8, 1); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 2); ng_slider_set(15, 3); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 6 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 7); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 2); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 2); ng_slider_set(15, 4); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 7 ? ( ng_slider_set(1, 9); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 42); ng_slider_set(5, 8); ng_slider_set(6, 3); ng_slider_set(7, 0); ng_slider_set(8, 1); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 2); ng_slider_set(15, 4); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 8 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 21); ng_slider_set(5, 6); ng_slider_set(6, 4); ng_slider_set(7, 0); ng_slider_set(8, 2); ng_slider_set(9, 1); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 2); ng_slider_set(15, 4); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 5); ng_slider_set(5, 6); ng_slider_set(6, 5); ng_slider_set(7, 0); ng_slider_set(8, 2); ng_slider_set(9, 3); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 1); ng_slider_set(15, 6); ng_slider_set(16, 10); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 10 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 33); ng_slider_set(5, 5); ng_slider_set(6, 2); ng_slider_set(7, 1); ng_slider_set(8, 3); ng_slider_set(9, 4); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 4); ng_slider_set(15, 5); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 11 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 9); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 2); ng_slider_set(8, 2); ng_slider_set(9, 4); ng_slider_set(10, 3); ng_slider_set(11, 40); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 4); ng_slider_set(16, 5); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 12 ? ( ng_slider_set(1, 9); ng_slider_set(2, 0); ng_slider_set(3, 6); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 35); ng_slider_set(12, 1); ng_slider_set(13, 1); ng_slider_set(14, 4); ng_slider_set(15, 3); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 13 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 7); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 4); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 2); ng_slider_set(14, 2); ng_slider_set(15, 4); ng_slider_set(16, 7); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 14 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 8); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 11); ng_slider_set(16, 8); ng_slider_set(17, 1); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 15 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 9); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 11); ng_slider_set(15, 0); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 0); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+    p == 16 ? ( ng_slider_set(1, 0); ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 1); ng_slider_set(5, 4); ng_slider_set(6, 2); ng_slider_set(7, 0); ng_slider_set(8, 1); ng_slider_set(9, 0); ng_slider_set(10, 3); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 2); ng_slider_set(15, 4); ng_slider_set(16, 8); ng_slider_set(17, 0); ng_slider_set(18, 4); ng_slider_set(19, 1); ng_slider_set(20, 1); ng_slider_set(21, 1); ng_slider_set(22, 2); ng_slider_set(23, 4); ng_slider_set(24, 1); ng_slider_set(25, 2); ng_slider_set(26, 3); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 2) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 2) && ng_pre_eq(slider16, 4) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 2) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 3) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 14) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 5) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 3) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 2) && ng_pre_eq(slider9, 3) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 6) && ng_pre_eq(slider16, 9) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 4) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 1) && ng_pre_eq(slider9, 2) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 6) && ng_pre_eq(slider16, 7) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 12) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 1) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 3) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 7) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 2) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 9) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 42) && ng_pre_eq(slider5, 8) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 1) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 21) && ng_pre_eq(slider5, 6) && ng_pre_eq(slider6, 4) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 2) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 5) && ng_pre_eq(slider5, 6) && ng_pre_eq(slider6, 5) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 2) && ng_pre_eq(slider9, 3) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 6) && ng_pre_eq(slider16, 10) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 33) && ng_pre_eq(slider5, 5) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 3) && ng_pre_eq(slider9, 4) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 4) && ng_pre_eq(slider15, 5) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 9) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 2) && ng_pre_eq(slider9, 4) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 40) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 5) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 9) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 6) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 35) && ng_pre_eq(slider12, 1) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 4) && ng_pre_eq(slider15, 3) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 7) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 4) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 2) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 7) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 8) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 11) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 1) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 9) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 11) && ng_pre_eq(slider15, 0) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 0) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 1) && ng_pre_eq(slider5, 4) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 1) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 3) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 2) && ng_pre_eq(slider15, 4) && ng_pre_eq(slider16, 8) && ng_pre_eq(slider17, 0) && ng_pre_eq(slider18, 4) && ng_pre_eq(slider19, 1) && ng_pre_eq(slider20, 1) && ng_pre_eq(slider21, 1) && ng_pre_eq(slider22, 2) && ng_pre_eq(slider23, 4) && ng_pre_eq(slider24, 1) && ng_pre_eq(slider25, 2) && ng_pre_eq(slider26, 3) ? m = 16;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Pop Sketch";
+    p == 2 ? s = "Neo-Soul Keys";
+    p == 3 ? s = "Jazz ii-V-I";
+    p == 4 ? s = "Bebop Turnaround";
+    p == 5 ? s = "Blues Jam";
+    p == 6 ? s = "Generated Major";
+    p == 7 ? s = "Generated Minor Eight";
+    p == 8 ? s = "Borrowed Colours";
+    p == 9 ? s = "Tritone Subs";
+    p == 10 ? s = "Open Modal";
+    p == 11 ? s = "Planing Pads";
+    p == 12 ? s = "Andalusian Strum";
+    p == 13 ? s = "Epic Minor";
+    p == 14 ? s = "Laiko Hijaz";
+    p == 15 ? s = "Rebetiko Usak";
+    p == 16 ? s = "Bright Leads";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "The key of the progression and of every lead zone";
+    i == 2 ? s = "Major or minor harmony for the generated progression (the fixed progressions carry their own)";
+    i == 3 ? s = "Generate makes a progression from Seed, Length, Complexity and Modal";
+    i == 4 ? s = "Picks a different generated progression; the same seed always gives the same chords";
+    i == 5 ? s = "How many chords the generated progression has (2 to 8)";
+    i == 6 ? s = "How far the generated progression strays: 1 plain diatonic, 2 adds ii-V approaches, 3 secondary dominants";
+    i == 7 ? s = "Functional ends the progression on a chord that leads home; Open lets it end anywhere";
+    i == 8 ? s = "How rich every chord is: a triad, a 7th, a 9th, or a rich voicing with 11ths and 13ths";
+    i == 9 ? s = "How the chord notes are spread: Close, Drop 2, Shell (root, 3rd and 7th), Rootless (for playing with a";
+    i == 10 ? s = "The octave the chords sound in (C1 to C5)";
+    i == 11 ? s = "Plays the notes of each chord one after another, this far apart (0 to 200 ms)";
+    i == 12 ? s = "The order of the strum: upward or downward";
+    i == 13 ? s = "Adds the chord's root in the bass on the Bass Channel: Off, Root (an octave below the chord) or Low (two";
+    i == 14 ? s = "The rule of the first lead zone, the one nearest the chord: its 12 keys play the notes this rule allows";
+    i == 15 ? s = "The rule of the second lead zone, a step further out";
+    i == 16 ? s = "The rule of the third lead zone, the most outside colour: tensions, diminished or whole-tone lines";
+    i == 17 ? s = "The Greek dromos the Dromos rule plays (tempered to the nearest semitone), from the progression's key";
+    i == 18 ? s = "The octave the lead zones start in";
+    i == 19 ? s = "On: the first lead note after a chord change moves to the nearest chord tone, so a line lands on the new";
+    i == 20 ? s = "On: lead keys held across a chord change move to the new chord's notes on their own";
+    i == 21 ? s = "Sends CC 74 on the Lead Channel with every lead note: Key Position makes higher keys of a zone brighter";
+    i == 22 ? s = "The octave whose white keys play the progression's steps (C to B, the next C plays step 8)";
+    i == 23 ? s = "The first of the three octaves of lead zones";
+    i == 24 ? s = "The MIDI channel the chords are sent on";
+    i == 25 ? s = "The MIDI channel the bass notes are sent on";
+    i == 26 ? s = "The MIDI channel the lead notes are sent on";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  st_samp = floor(slider11 * srate / 1000 + 0.5);
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    cg_in(bpos + m_ofs, m_1, m_2, m_3);
+  );
+  b_end = bpos + samplesblock;
+  q_i = 0;
+  while (q_i < qn && Q[q_i * 5] < b_end) (
+    cg_emit(Q[q_i * 5] - bpos, Q[q_i * 5 + 1], Q[q_i * 5 + 2], Q[q_i * 5 + 3]);
+    q_i += 1;
+  );
+  q_i > 0 ? (
+    q_j = 0;
+    loop((qn - q_i) * 5, Q[q_j] = Q[q_j + q_i * 5]; q_j += 1;);
+    qn -= q_i;
+  );
+  bpos = b_end;
+
+@sample
+  // the audio passes through
+  spl0 = spl0;
+  spl1 = spl1;
+
+@gfx 480 468
+  ng_knobs_begin("CHANGES", "MIDI", 480, 180, 2, 1);
+
+  // display: the current chord (symbol and degree), the progression's steps with the current one
+  // lit, and the three lead zones, 12 keys each: the note each key plays now and its degree,
+  // the guide tones (3rd, 7th) outlined, the root marked, the notes sounding silver
+  memset(GK, 0, 128);
+  g_i = 0;
+  loop(128, CNT[lch * 128 + g_i] > 0 ? GK[g_i] = 1; g_i += 1;);
+
+  sprintf(#g_name, "%s%s", cg_nname(VIEW[2 + cur]), cg_qname(STQ[cur]));
+  ng_font(5, 22, 1);
+  ng_col(NG_TEXT, 1);
+  ng_txt(#g_name, 30, 78, 0, 0.5);
+  cg_roman(#g_num, STR[cur], STQ[cur]);
+  sprintf(#g_line, "%s   %s %s   %d CHORDS", #g_num, cg_nname(key), mood ? "MINOR" : "MAJOR", nst);
+  ng_font(1, 8, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt(#g_line, 30, 101, 0, 1.2);
+
+  // the steps: chips of their numerals, the current one lit
+  g_x = 456 - nst * 35 + 3;
+  g_i = 0;
+  loop(nst,
+    cg_roman(#g_chip, STR[g_i], STQ[g_i]);
+    ng_col(g_i == cur ? NG_ACCENT : NG_BG, 1);
+    gfx_roundrect(X(g_x), Y(70), 32 * ng_s, 18 * ng_s, 4 * ng_s, 1);
+    gfx_rect(X(g_x) + 1, Y(70) + 1, 32 * ng_s - 1, 18 * ng_s - 1);
+    ng_col(g_i == cur ? NG_ACCENT : NG_BORDER, 1);
+    gfx_roundrect(X(g_x), Y(70), 32 * ng_s, 18 * ng_s, 4 * ng_s, 1);
+    ng_font(1, 7.5, 1);
+    ng_col(g_i == cur ? NG_BG : NG_TEXT, 1);
+    ng_txt(#g_chip, g_x + 16, 79, 1, 0);
+    g_x += 35;
+    g_i += 1;
+  );
+  sprintf(#g_line, "%s  %s  BASS %s", ext == 0 ? "TRIADS" : ext == 1 ? "7THS" : ext == 2 ? "9THS" : "RICH",
+          voicing == 0 ? "CLOSE" : voicing == 1 ? "DROP 2" : voicing == 2 ? "SHELL" : voicing == 3 ? "ROOTLESS" : "SPREAD",
+          bass == 0 ? "OFF" : bass == 1 ? "ROOT" : "LOW");
+  ng_font(1, 7.5, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt(#g_line, 456, 101, 2, 1.2);
+
+  // the lead zones
+  g_z = 0;
+  loop(3,
+    g_y = 116 + g_z * 38;
+    ng_font(1, 7, 1);
+    ng_col(NG_MUTED, 1);
+    ng_txt(g_z == 0 ? "INSIDE" : g_z == 1 ? "COLOUR" : "OUTSIDE", 24, g_y + 7, 0, 1.2);
+    ng_col(NG_TEXT, 1);
+    ng_txt(cg_rule_name(g_z == 0 ? rule0 : g_z == 1 ? rule1 : rule2), 24, g_y + 21, 0, 0.6);
+    g_i = 0;
+    loop(12,
+      g_p = VIEW[24 + 12 * g_z + g_i];
+      g_d = VIEW[64 + 12 * g_z + g_i];
+      g_x = 96 + g_i * 30;
+      g_on = GK[g_p];
+      ng_col(g_on ? NG_ACCENT : g_d == 0 ? 0x3a3936 : NG_BG, 1);
+      gfx_roundrect(X(g_x), Y(g_y), 28 * ng_s, 32 * ng_s, 4 * ng_s, 1);
+      gfx_rect(X(g_x) + 1, Y(g_y) + 1, 28 * ng_s - 1, 32 * ng_s - 1);
+      ng_col(g_on ? NG_ACCENT : g_d == 3 || g_d == 4 || g_d == 10 || g_d == 11 ? NG_TEXT : NG_BORDER, 1);
+      gfx_roundrect(X(g_x), Y(g_y), 28 * ng_s, 32 * ng_s, 4 * ng_s, 1);
+      ng_font(1, 8, 1);
+      ng_col(g_on ? NG_BG : NG_TEXT, 1);
+      ng_txt(cg_deg_name(g_d), g_x + 14, g_y + 11, 1, 0);
+      ng_font(1, 6.5, 0);
+      ng_col(g_on ? NG_BG : NG_MUTED, 1);
+      ng_txt(cg_nname(g_p % 12), g_x + 14, g_y + 24, 1, 0);
+      g_i += 1;
+    );
+    g_z += 1;
+  );
+
+  cg_page = ng_tabs("PROGRESSION|LEADS|KEYS AND MIDI", cg_page);
+  cg_page == 0 ? (
+    ng_row(6);
+    ng_select_ctl(1, "KEY", "C|C#|D|D#|E|F|F#|G|G#|A|A#|B", 0) ? update();
+    ng_select_ctl(2, "MOOD", "MAJOR|MINOR", 0) ? update();
+    ng_select_ctl(3, "PROGRESSION", "GENERATE|POP|NEO-SOUL|II-V-I|TURNAROUND|MINOR|ANDALUSIAN|EPIC|HIJAZ|USAK", 0) ? update();
+    sprintf(#v4, "%d", slider4);
+    ng_knob_ctl(4, "SEED", #v4, 1, 999, 1, 1, 0) ? update();
+    sprintf(#v5, "%d", slider5);
+    ng_knob_ctl(5, "LENGTH", #v5, 2, 8, 4, 1, 0) ? update();
+    sprintf(#v6, "%d", slider6);
+    ng_knob_ctl(6, "COMPLEXITY", #v6, 1, 5, 2, 1, 0) ? update();
+    ng_row(6);
+    ng_select_ctl(7, "MODAL", "FUNC.|OPEN|PLANING", 0) ? update();
+    ng_select_ctl(8, "EXTENSIONS", "TRIAD|7TH|9TH|RICH", 0) ? update();
+    ng_select_ctl(9, "VOICING", "CLOSE|DROP 2|SHELL|ROOTLESS|SPREAD", 0) ? update();
+    sprintf(#v10, "C%d", slider10);
+    ng_knob_ctl(10, "OCTAVE", #v10, 1, 5, 3, 1, 0) ? update();
+    sprintf(#v11, "%d ms", slider11);
+    ng_knob_ctl(11, "STRUM", #v11, 0, 200, 0, 1, 0) ? update();
+    ng_select_ctl(12, "DIRECTION", "UP|DOWN", 0) ? update();
+  ) : cg_page == 1 ? (
+    ng_row(6);
+    ng_select_ctl(14, "INSIDE", "CHORD|GUIDE|PENTA|BLUES|MODE|UPPER|BEBOP|NEXT|TENSION|DIM|WHOLE|DROMOS", 0) ? update();
+    ng_select_ctl(15, "COLOUR", "CHORD|GUIDE|PENTA|BLUES|MODE|UPPER|BEBOP|NEXT|TENSION|DIM|WHOLE|DROMOS", 0) ? update();
+    ng_select_ctl(16, "OUTSIDE", "CHORD|GUIDE|PENTA|BLUES|MODE|UPPER|BEBOP|NEXT|TENSION|DIM|WHOLE|DROMOS", 0) ? update();
+    ng_select_ctl(17, "DROMOS", "USAK|HIJAZ|HIJAZKIAR|SABAH|RAST|NIKRIZ|PIREOTIKOS|KIOURDI|NIAVENT|HOUZAM|SEGIAH", 0) ? update();
+    sprintf(#v18, "C%d", slider18);
+    ng_knob_ctl(18, "LEAD OCTAVE", #v18, 2, 6, 4, 1, 0) ? update();
+    ng_select_ctl(19, "LANDING", "OFF|ON", 0) ? update();
+    ng_row(6);
+    ng_select_ctl(20, "FOLLOW", "OFF|ON", 0) ? update();
+    ng_select_ctl(21, "BRIGHT", "OFF|KEY|MOD WHEEL", 0) ? update();
+  ) : (
+    ng_row(6);
+    ng_select_ctl(13, "BASS", "OFF|ROOT|LOW", 0) ? update();
+    sprintf(#v22, "C%d", slider22);
+    ng_knob_ctl(22, "CHORD KEYS", #v22, 0, 6, 2, 1, 0) ? update();
+    sprintf(#v23, "C%d", slider23);
+    ng_knob_ctl(23, "LEAD KEYS", #v23, 0, 7, 4, 1, 0) ? update();
+    sprintf(#v24, "%d", slider24);
+    ng_knob_ctl(24, "CHORD CH", #v24, 1, 16, 1, 1, 0) ? update();
+    sprintf(#v25, "%d", slider25);
+    ng_knob_ctl(25, "BASS CH", #v25, 1, 16, 2, 1, 0) ? update();
+    sprintf(#v26, "%d", slider26);
+    ng_knob_ctl(26, "LEAD CH", #v26, 1, 16, 3, 1, 0) ? update();
+  );
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)
