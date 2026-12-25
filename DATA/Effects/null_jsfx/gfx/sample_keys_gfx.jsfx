@@ -694,11 +694,12 @@ filename:63,null_jsfx_keys/user-16.txt
     mpe_r = rp_r >= 0 ? rp_r : slider17;
     chf_set();
     // a new instrument (or the first @slider after @init): read it, the voices stop; Source Set
-    // File reads the set chosen on Set File (32 + its number)
+    // File reads the set chosen on Set File (33 + its number, so that Set File at -1, its folder
+    // missing in REAPER, is 32 and never the key of instrument 31, User 16)
     k = floor(slider1 + 0.5);
     k = max(0, min(31, k));
     slider12 >= 0.5 ? k = 32;
-    sk_key = k < 32 ? k : 32 + floor(slider13 + 0.5);
+    sk_key = k < 32 ? k : 33 + floor(slider13 + 0.5);
     sk_key != last_set ? (
       kill_all();
       load_set(k);
@@ -1125,7 +1126,7 @@ filename:63,null_jsfx_keys/user-16.txt
   // key for as long as the mouse button is held
   set_ok ? (
     last_set >= 32 ? (
-      sprintf(#sk_h, "SET %d (FORMAT %d): %d ZONES, %.1f KHZ, %.1f S", last_set - 31, fmt, nz, fsr / 1000, nfr / fsr);
+      sprintf(#sk_h, "SET %d (FORMAT %d): %d ZONES, %.1f KHZ, %.1f S", last_set - 32, fmt, nz, fsr / 1000, nfr / fsr);
     ) : (
       sprintf(#sk_h, "%s: %d SAMPLES, %.1f KHZ, %.1f S", sk_set(last_set), nz, fsr / 1000, nfr / fsr);
     );

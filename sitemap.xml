@@ -565,6 +565,12 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/plugins/looper/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/plugins/louder/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
@@ -1742,6 +1748,78 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/phone-vocal/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-ambient-beat/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-ambient-keys/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-epirus-beat/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-epirus-keys/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-house-beat/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-house-keys/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-laiko-beat/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-laiko-keys/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-lo-fi-beat/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-lo-fi-keys/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-trap-beat/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/pocket-trap-keys/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
