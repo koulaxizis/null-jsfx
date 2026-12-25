@@ -9,5 +9,9 @@
   ["Snare Noise Layer", {"Type": "White", "Level": -12, "Stereo Width": 60, "Low Cut": 1500, "High Cut": 12000, "Follow Input": 100, "Mix Mode": "Add"}],
   ["Hiss Bed", {"Type": "Pink", "Level": -42, "Stereo Width": 100, "Low Cut": 2000, "Ducking": 60, "Mix Mode": "Add"}],
   ["Vinyl Air", {"Type": "Pink", "Level": -36, "Stereo Width": 80, "Low Cut": 300, "High Cut": 8000, "Mix Mode": "Add"}],
-  ["Breathing Texture", {"Type": "Brown", "Level": -24, "Stereo Width": 100, "Low Cut": 60, "High Cut": 4000, "Follow Input": 70, "Mix Mode": "Add"}]
+  ["Breathing Texture", {"Type": "Brown", "Level": -24, "Stereo Width": 100, "Low Cut": 60, "High Cut": 4000, "Follow Input": 70, "Mix Mode": "Add"}],
+  ["Vinyl Crackle Bed", {"Level": -30, "Texture": "Vinyl Crackle", "Mix Mode": "Add"}],
+  ["Tape Hiss Bed", {"Level": -42, "Texture": "Tape Hiss", "Ducking": 40, "Mix Mode": "Add"}],
+  ["Room Air Fill", {"Level": -36, "Texture": "Room Air", "Mix Mode": "Add"}],
+  ["Desk Fan", {"Level": -30, "Texture": "Fan", "Stereo Width": 60, "Mix Mode": "Add"}]
 ]

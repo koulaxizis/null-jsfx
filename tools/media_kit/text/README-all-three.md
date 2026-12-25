@@ -8,7 +8,7 @@ The family kit of Christos Koulaxizis's five free projects. Free logos, wallpape
 - `print/`: Printful-ready t-shirt, mug and sticker files (see `print/README.md`).
 - `palettes/`: `.ase`, `.gpl`, `.css`, `.json`, swatch card.
 - `fonts/`: the brand font with its OFL licence (orOS: Nunito plus its Greek companion, M PLUS Rounded 1c; Soffitta: IBM Plex Sans).
-- `press/`: press releases in English and Greek (Waymark is in testing, with no stable release yet).
+- `press/`: press releases in English and Greek (Waymark is in public beta, with no stable release yet).
 - `brand-guidelines.en.md` / `.el.md` and `LICENSE-media-kit.md`.
 
 Press contact: koulaxizis@glarolykoi.net

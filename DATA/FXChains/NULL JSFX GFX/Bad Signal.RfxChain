@@ -1,0 +1,12 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/bitcrusher_gfx.jsfx ""
+  6 6000 0 0 6 100 0 40 60 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {EA3D669E-75BC-51E6-84F9-D99019ACBE50}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/speaker_sim_gfx.jsfx ""
+  4 100 30 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {8A9D5894-8A77-5F67-8061-19783D0C7FE5}
+WAK 0 0

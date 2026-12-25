@@ -2,7 +2,7 @@ desc:NULL Violin
 author: Christos Koulaxizis
 tags: instrument violin fiddle bowed string solo physical model waveguide bow mono synth midi folk klezmer epirus
 //category: Instruments
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,4,1{Velocity,Mod Wheel,Breath CC 2,Aftertouch,Expression CC 11}>Bow Source
 slider2:85<0,100,1>Bow Speed (%)
