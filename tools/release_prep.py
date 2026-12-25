@@ -6,13 +6,15 @@ Usage:
   release_prep.py <version> --dry-run             only print what would change
 
 It reads the current version from FOOTER in tests/lint.py and then:
-  1. stops unless release-notes/<version>.md exists and is filled in (it writes it from
-     release-notes/TEMPLATE.md the first time, for Claude to fill in, and stops);
+  1. stops unless release-notes/<version>.md and its Greek copy release-notes/el/<version>.md exist
+     and are filled in (it writes them from their TEMPLATE.md the first time, for Claude to fill
+     in, and stops); the Greek one feeds the Greek "What's new" RSS feed (tools/whatsnew_feed.py);
   2. changes every place of Bible VI.1: the footer of every .jsfx, .jsfx-inc, REAPER action, the
      remote's bridge and page, tests/lint.py, web/tools/eel2js.js and hub/core/src/lib.rs, the
      version in native/CMakeLists.txt, hub/Cargo.toml and hub/Cargo.lock, `- Version:` in
      llms.txt, and in index.html the Download button, "Download NULL JSFX v<v>", "Release Notes
-     v<v>" with its month, and a changelog section on top made from the release notes;
+     v<v>" with its month, and a changelog section on top made from the release notes; and the
+     release date in release-notes/dates.json, which dates the version in the RSS feeds;
   3. runs the generators: node web/tools/build.js (web/fx), tools/build_site.py (plugin, chain,
      Hub and Rack pages, sitemap) and tools/changelog.py --fold (Bible R29);
   4. runs tests/lint.py, build_site.py --check and web/tools/build.js --check;
@@ -23,6 +25,7 @@ added twice).
 """
 import datetime
 import html
+import json
 import re
 import subprocess
 import sys
@@ -67,19 +70,20 @@ def semver(v):
     return v + ".0" if v.count(".") == 1 else v
 
 
-def notes_path(v):
-    return NOTES_DIR / (v + ".md")
+def notes_path(v, lang=""):
+    return NOTES_DIR / lang / (v + ".md")
 
 
-def ensure_notes(v, old):
-    path = notes_path(v)
+def ensure_notes(v, old, lang=""):
+    """The release notes of <v> (lang "el": the Greek copy for the Greek RSS feed)."""
+    path = notes_path(v, lang)
     if not path.exists():
-        text = (NOTES_DIR / "TEMPLATE.md").read_text(encoding="utf-8")
+        text = (NOTES_DIR / lang / "TEMPLATE.md").read_text(encoding="utf-8")
         text = text.replace("<version>", v).replace("<previous version>", old)
         path.write_text(text, encoding="utf-8")
         die(f"wrote {path.relative_to(ROOT)} from TEMPLATE.md: fill it in, then run again")
     text = path.read_text(encoding="utf-8")
-    if re.search(r"<(three to five words|version|previous version)[^>]*>|NAME \(what it does", text):
+    if re.search(r"<(three to five words|τρεις έως πέντε|version|previous version)[^>]*>|NAME \(", text):
         die(f"{path.relative_to(ROOT)} still holds placeholders of TEMPLATE.md")
     if not re.search(r"^## " + re.escape(v) + r": \S", text, re.M):
         die(f"{path.relative_to(ROOT)} needs a heading '## {v}: <what is new>'")
@@ -183,6 +187,13 @@ def bump(v, old, date, notes, ch):
                        "changelog body")
     ch.write(path, text, new)
 
+    path = NOTES_DIR / "dates.json"
+    text = path.read_text(encoding="utf-8")
+    dates = json.loads(text)
+    if not dates.get(v, "").startswith(date.isoformat()):  # keep a time written after the publish
+        dates[v] = date.isoformat()
+    ch.write(path, text, json.dumps(dates, indent=2, ensure_ascii=False) + "\n")
+
 
 def run(cmd):
     print("+ " + " ".join(cmd[:4]) + (" ..." if len(cmd) > 4 else ""), flush=True)
@@ -223,6 +234,7 @@ def main(argv):
     if v == old and not (notes_path(v).exists()):
         die(f"FOOTER is already v{v} and there are no notes for it")
     notes = ensure_notes(v, old)
+    ensure_notes(v, old, "el")
     if old != v:
         if tuple(map(int, v.split("."))) <= tuple(map(int, old.split("."))):
             die(f"{v} is not above the current {old}")
