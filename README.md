@@ -23,9 +23,9 @@ Each plugin belongs to one of six categories, written on line 4 of its file:
 |----------|---------|
 | **One Slider** (27) | Air, Bass Presence, Brighter, Chorus One, Closer, Crunch, DJ Filter, Doubler, Driver, Echo One, Exciter, Formant Shift, Grit, Louder, Mono Maker, Phatter, Pressure, Pumper, Riser, Smoother, Snappy, Spread, Stretch, Sweeper, Tilt, Warmer, Wetter |
 | **Essentials** (61) | Auto Pan, Auto-Leveler, Band Splitter, Bitcrusher, Breath Control, Cabinet Simulator, Channel Utility, Chorus, Click Repair, Clipper, Crossfeed, De-Clip, De-Hum, De-Plosive, DeEsser, Delay, Disperser, Draw EQ, Dynamic EQ, Dynamics, Envelope Follower, Filter, Flanger, Gate, Glue Comp, Hit Layer, Limiter, Lo-Fi Comp, Master EQ, Maximizer, Mid/Side Matrix, Multi-Tap Delay, Multiband Comp, Noise Generator, Octaver, Panner, Parametric EQ, Passive EQ, Phase Align, Phaser, Pitch Shifter, Reverb, Ring Mod, Room Tone, Saturation, Shaper, Sidechain Ducker, Space, Speaker Sim, Step Filter, Stereo Width, Studio EQ, Tape, Tape Echo, Test Signal, Tone, Transient Shaper, Tremolo, Vibrato, Volume Shaper, Wah |
-| **Advanced** (61) | Ambi Binaural, Ambi Decoder, Ambi Encoder, Ambi Mic (beta), Ambi Rotator, Amp Simulator, Band Spin, Bass Management, Binaural Panner, Bloom Delay, Comb Filter, Console Buss, Console Channel, Convolution, Downmix Check, Feedback Finder (beta), Formant Filter, Frequency Shifter, Glitch FX, Granular Delay, Half Speed, Harmonizer, Key Detect (beta), Kick Shaper, Ladder Filter, Loudness Meter, Multichannel Loudness, Noise Reduction, Null Test, Oscilloscope, OTT, Phase Distortion, Pitch Correction, Reference, Resonance Suppressor, Resonator, Reverser, Robotizer, Rotary Speaker, Scratch (beta), Shimmer Reverb, Slicer, Spectral Blur, Spectral Ducker, Spectral Edit, Spectral Freeze, Spectrum Analyzer, Spring Reverb, Step FX, Stereo Scope, Sub Bloom, Surround Panner, Tape Stop, Trance Gate, Transient Split, Tuner, Vinyl Age, Visualizer (beta), Vocoder, VU Meter, Warped Delay |
+| **Advanced** (63) | Ambi Binaural, Ambi Decoder, Ambi Encoder, Ambi Mic (beta), Ambi Rotator, Amp Simulator, Band Spin, Bass Management, Binaural Panner, Bloom Delay, Comb Filter, Console Buss, Console Channel, Convolution, Downmix Check, Feedback Finder (beta), Formant Filter, Frequency Shifter, Glitch FX, Granular Delay, Half Speed, Harmonizer, Key Detect (beta), Kick Shaper, Ladder Filter, Loop Mix (beta), Looper (beta), Loudness Meter, Multichannel Loudness, Noise Reduction, Null Test, Oscilloscope, OTT, Phase Distortion, Pitch Correction, Reference, Resonance Suppressor, Resonator, Reverser, Robotizer, Rotary Speaker, Scratch (beta), Shimmer Reverb, Slicer, Spectral Blur, Spectral Ducker, Spectral Edit, Spectral Freeze, Spectrum Analyzer, Spring Reverb, Step FX, Stereo Scope, Sub Bloom, Surround Panner, Tape Stop, Trance Gate, Transient Split, Tuner, Vinyl Age, Visualizer (beta), Vocoder, VU Meter, Warped Delay |
 | **Assisted** (10) | Assisted Comp, Assisted De-Esser (beta), Assisted Delay, Assisted EQ, Assisted Gate (beta), Assisted Limiter (beta), Assisted Monitor Correction (beta), Assisted Reverb, Assisted Saturation (beta), Assisted Width (beta) |
-| **Instruments** (21) | Bass, Choir, Drum Kit (beta), Drum Machine, FM, Granular, Keys, Kick, Mallets, Modal Piano, Music Box, Organ, Percussion, Pluck, Sample Keys (beta), Sampler, String Ensemble, Synth, Violin, Voice Keys (beta), Wind |
+| **Instruments** (23) | Bass, Brushes (beta), Choir, Drum Kit (beta), Drum Machine, FM, Foley (beta), Granular, Keys, Kick, Mallets, Modal Piano, Music Box, Organ, Percussion, Pluck, Sample Keys (beta), Sampler, String Ensemble, Synth, Violin, Voice Keys (beta), Wind |
 | **MIDI** (15) | Arpeggiator, Beat Gen, Chords, Drum Trigger, Euclid, Humanize, MIDI LFO, MIDI Monitor, MIDI Utility, Note Echo, Pattern Morph (beta), Pitch to MIDI, Riff, Scale, Strum |
 <!-- END PLUGIN LIST -->
 
@@ -87,6 +87,9 @@ You can also [hire me](https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx) fo
 ## License
 
 MIT License, see [LICENSE.md](LICENSE.md).
+
+The music of the presentation videos (`assets/audio/music/`) and the videos that use it are
+CC BY-NC-SA 4.0, not MIT: see [LICENSE-MUSIC.md](LICENSE-MUSIC.md). Music made in orOS Studio with NULL JSFX.
 
 ---
 

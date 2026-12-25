@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Renders the Rack video: the Rack's JACK standalone runs live under Xvfb with the demo loop
+"""Renders the Rack video: the Rack's JACK standalone runs live under Xvfb with the main loop
+(assets/audio/music/null-jsfx-main-loop.flac, through make_videos.load_loop)
 going through it, its window is filmed while a script picks presets, opens modules, shows the
 modulation and turns a macro, and the result gets the same frame, captions and before/after
 panels as the plugin videos (make_videos.py).
@@ -271,7 +272,7 @@ def rack_title():
 
 
 def rack_end():
-    im = mv.end_card({"name": "Rack"})
+    im = mv.end_card({"name": "Rack"}, music=True)
     return im
 
 

@@ -52,6 +52,7 @@
   "keys": {"midi": "keys", "presets": ["Stereo Tine", "Reed Bark", "Vibes Motor"], "sweep": ["Tone", 5, 95], "sweep_base": "Stereo Tine"},
   "kick": {"midi": "kick", "presets": ["Punchy 909", "Deep 808", "Hard Distorted"], "sweep": ["Decay", 150, 1500], "sweep_base": "Punchy 909"},
   "lofi_comp": {"presets": ["Lo-Fi Drum Bus", "Cassette Drift", "Crushed Loop"], "sweep": ["Squash", 0, 100], "sweep_base": "Lo-Fi Drum Bus"},
+  "looper": {"presets": ["Two Bar Loop", "Reverse Phrase", "Half Speed Drone"], "sweep": null, "timeline": {"Mode": [[7.0, 1], [11.0, 3]], "Dry Level": [[11.0, -60]]}},
   "loudness_meter": {"sweep": null},
   "mallets": {"midi": "keys", "presets": ["Soft Marimba", "Jazz Vibes", "Tubular Bells"], "sweep": ["Mallet", 5, 95], "sweep_base": "Soft Marimba"},
   "maximizer": {"sweep": ["Input Gain", 0, 10]},

@@ -33,7 +33,7 @@ static constexpr uint32_t kNumValues = 11;
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
     "While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off",
-    "Tracks the noise floor continuously (minimum statistics) instead of a learnt profile",
+    "Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses",
     "Maximum attenuation of the noise (the gain floor)",
     "How far above the noise estimate a sound must rise to pass untouched",
     "Smoothing over time and across frequency against musical noise artefacts",
@@ -42,7 +42,7 @@ static const char* const kHints[] = {
     "Hear the cleaned output or only the removed noise",
     "Dry/wet blend",
     "On: the profile comes from the Noise File. Off clears a profile from the file or from Learn",
-    "Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds",
+    "How Auto finds the noise. Minimum follows the lowest level of the last seconds",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale

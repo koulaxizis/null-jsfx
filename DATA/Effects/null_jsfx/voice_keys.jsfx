@@ -2,7 +2,7 @@ desc:NULL Voice Keys
 author: Christos Koulaxizis
 tags: instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac
 //category: Instruments
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:/null_jsfx_samples:none:Sample File
 slider2:0<0,7,1{Natural,Robot,Whisper,Chipmunk,Giant,Choir,Radio,Vocoder}>Character

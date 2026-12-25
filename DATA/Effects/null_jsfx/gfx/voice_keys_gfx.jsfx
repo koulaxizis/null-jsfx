@@ -2,7 +2,7 @@ desc:NULL Voice Keys GFX
 author: Christos Koulaxizis
 tags: instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac gui
 //category: Instruments
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

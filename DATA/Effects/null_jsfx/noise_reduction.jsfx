@@ -2,7 +2,7 @@ desc:NULL Noise Reduction
 author: Christos Koulaxizis
 tags: noise reduction denoise hiss hum room tone spectral subtraction restoration fft
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,1,1{Off,On}>Learn
 slider2:0<0,1,1{Off,On}>Auto
@@ -43,7 +43,7 @@ out_pin:Right
   // The profile in use, from a file or from Learn, is saved with the project (@serialize), so it
   // comes back even when the file has moved; at another sample rate it is read from the file
   // again, or else mapped by frequency. Latency: 2047 samples (reported to REAPER).
-  // Auto Mode (appended after 4.6; default Minimum = the Auto above). Pauses learns the noise from the
+  // Auto Mode (appended in 4.7; default Minimum = the Auto above). Pauses learns the noise from the
   // pauses by itself (gated minimum statistics, after MCRA): a bin whose smoothed power, averaged
   // with its two neighbours, stays below 5 x (7 dB) the minimum-statistics noise holds no signal,
   // and its magnitude joins a running average with a 1 s time constant. That average is the noise
@@ -130,7 +130,7 @@ out_pin:Right
         j = 0;
         loop(U, m = min(m, as[j * NB + k]); j += 1);
         nk = m < 1000000000000000000000000000000 ? sqrt(m * abias) : 0;
-        // Pauses (after 4.6): the running average of the bins without signal, from the minimum on
+        // Pauses (4.7): the running average of the bins without signal, from the minimum on
         amode && ready && m < 1000000000000000000000000000000 ? (
           pstarted ? (
             x = ap[max(k - 1, 0)] * 0.25 + ap[k] * 0.5 + ap[min(k + 1, NB - 1)] * 0.25;
@@ -291,7 +291,7 @@ out_pin:Right
     nf_l = ptmp + NB; nf_r = nf_l + N; // noise file: the last N resampled samples per channel
     NFV = 65536;                       // noise file: values read per chunk
     nf_buf = nf_r + N;                 // noise file: the chunk (interleaved)
-    pn = nf_buf + NFV;                 // Auto Mode Pauses (after 4.6): the noise from the pauses
+    pn = nf_buf + NFV;                 // Auto Mode Pauses (4.7): the noise from the pauses
     dmag = pn + NB;                    // the magnitude of the frame per bin
     freembuf(dmag + NB);
     memset(win, 0, psum - win);
@@ -337,7 +337,7 @@ out_pin:Right
   (
     learn = slider1;
     auto_on = slider2;
-    amode = slider12 >= 0.5;           // Auto Mode (after 4.6): 0 Minimum, 1 Pauses
+    amode = slider12 >= 0.5;           // Auto Mode (4.7): 0 Minimum, 1 Pauses
     gfloor = 10 ^ (-slider3 / 20);
     thr = 10 ^ (slider4 / 20);
     ts = slider5 / 100 * 0.85;         // temporal smoothing of the power, per frame

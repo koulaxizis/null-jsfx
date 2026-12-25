@@ -66,8 +66,8 @@ fn is_deb_path(exe: &Path) -> bool {
 }
 
 /// The key of the Hub's own download for this computer in the catalog's `hub.assets`:
-/// "Linux-deb" for a Hub installed from the `.deb` when the release lists one (4.6.1 on, #316),
-/// otherwise "<OS>". Hubs before 4.6.1 read only "<OS>", which stays the AppImage on Linux.
+/// "Linux-deb" for a Hub installed from the `.deb` when the release lists one (4.7 on, #316),
+/// otherwise "<OS>". Hubs before 4.7 read only "<OS>", which stays the AppImage on Linux.
 pub fn hub_asset_key<V>(assets: &std::collections::BTreeMap<String, V>) -> String {
     hub_asset_key_for(os_name(), installed_from_deb(), assets)
 }
@@ -262,7 +262,7 @@ mod tests {
         new.insert("Linux-deb".into(), ());
         assert_eq!(hub_asset_key_for("Linux", true, &new), "Linux-deb");
         assert_eq!(hub_asset_key_for("Linux", false, &new), "Linux");
-        // a catalog from before 4.6.1: the AppImage, as before (the Hub then opens it by hand)
+        // a catalog from before 4.7: the AppImage, as before (the Hub then opens it by hand)
         assert_eq!(hub_asset_key_for("Linux", true, &old), "Linux");
         assert_eq!(hub_asset_key_for("Windows", false, &new), "Windows");
     }

@@ -2,7 +2,7 @@ desc:NULL Pattern Morph GFX
 author: Christos Koulaxizis
 tags: midi pattern morph sequencer step capture variation blend seed drum groove beat tempo sync gui
 //category: MIDI
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

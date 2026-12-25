@@ -2,7 +2,7 @@ desc:NULL Scratch GFX
 author: Christos Koulaxizis
 tags: scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance gui
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

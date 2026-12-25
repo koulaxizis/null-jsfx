@@ -37,8 +37,8 @@ static const int kScales[20][7] = {
     { 0, 1, 4, 6, 7, 8, 11 },  // Pireotikos
     { 0, 1, 3, 5, 7, 9, 10 },  // Kiourdi
     { 0, 2, 3, 6, 7, 8, 11 },  // Niavent
-    { 0, 3, 4, 5, 7, 9, 11 },  // Houzam (after 4.6)
-    { 0, 3, 4, 5, 7, 8, 11 },  // Segiah (after 4.6)
+    { 0, 3, 4, 5, 7, 9, 11 },  // Houzam (4.7)
+    { 0, 3, 4, 5, 7, 8, 11 },  // Segiah (4.7)
 };
 
 // progressions: steps of (degree, scale: 0 major, 1 minor, 2 harmonic minor for a major V)

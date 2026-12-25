@@ -505,10 +505,12 @@ const guides = {
       { name: 'Smooth', range: '0 to 100%', desc: 'Low-pass after the decimator, from 20 kHz (0%) down to 0.45 x Sample Rate (100%), to soften the steps.' },
       { name: 'Drive', range: '0 to 24 dB', desc: 'Level into the crusher (more level uses more of the steps).' },
       { name: 'Mix', range: '0 to 100%', desc: 'Blend of the crushed and the dry signal.' },
-      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level.' }
+      { name: 'Output', range: '−24 to +12 dB', desc: 'Output level.' },
+      { name: 'Dynamic', range: '−100 to +100%', desc: 'How the crush follows the level: positive crushes the loud parts harder, negative the quiet parts and the tails; 0 is a fixed crush (4.8, beta).' },
+      { name: 'Response', range: '10 to 1000 ms', desc: 'How fast the level follower lets go after a peak (it rises in 1 ms).' }
     ],
-    uses: ['Lo-fi drums and old sampler grit', '8-bit game sounds', 'Parallel crunch on a bus', 'Telephone and broken-device effects'],
-    properties: 'Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. No latency, stereo.',
+    uses: ['Lo-fi drums and old sampler grit', '8-bit game sounds', 'Parallel crunch on a bus', 'Telephone and broken-device effects', 'Crush that opens up on hits or on the tails'],
+    properties: 'Input → Drive → optional 12 dB/oct anti-alias low-pass → sample-and-hold at Sample Rate → rounding to Bits → optional 12 dB/oct Smooth low-pass → Mix → Output. Dynamic (4.8) follows the driven input\'s peak level (1 ms rise, Response fall, -48 to 0 dBFS) and lowers Bits by up to 12 and the Sample Rate by up to 4 octaves on the loud parts (positive) or the quiet parts (negative); at 0 % the crush is fixed. No latency, stereo.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/bitcrusher.png',
     video: 'assets/video/bitcrusher.mp4',
@@ -1251,10 +1253,11 @@ const guides = {
       { name: 'High Cut', range: '500 to 20000 Hz', desc: 'Low-pass filter on the noise (12 dB/oct); 20 kHz is off.' },
       { name: 'Follow Input', range: '0 to 100%', desc: 'Makes the noise level follow the input\'s envelope, so it breathes with the track (100% = silent when the input is silent); 0% keeps it constant.' },
       { name: 'Ducking', range: '0 to 100%', desc: 'Pushes the noise down while the input is loud and lets it back up in the gaps; 0% is off.' },
-      { name: 'Mix Mode', range: 'Replace / Add', desc: 'Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.' }
+      { name: 'Mix Mode', range: 'Replace / Add', desc: 'Replace outputs the noise alone (the input is only used for Follow Input and Ducking), Add layers the noise on top of the input.' },
+      { name: 'Texture', range: 'Off / Vinyl Crackle / Tape Hiss / Room Air / Fan / Mains Hum', desc: 'A bed in place of the noise Type, at Level: Vinyl Crackle, Tape Hiss, Room Air, Fan or Mains Hum (50 Hz). Off uses the Type (4.8, beta).' }
     ],
-    uses: ['Gain staging and monitor calibration', 'Testing filters and EQs', 'Sound design layers for risers and sweeps', 'Masking or ambience beds'],
-    properties: 'Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it.',
+    uses: ['Gain staging and monitor calibration', 'Testing filters and EQs', 'Sound design layers for risers and sweeps', 'Masking or ambience beds', 'Vinyl, tape, room and fan textures under a mix'],
+    properties: 'Random generator → colour filter (Pink: multi-pole filter bank; Brown: leaky integrator) → Level → Stereo Width → Output. The input is replaced by the noise, not mixed with it. Texture (4.8) replaces the Type noise with a bed before the filters: Vinyl Crackle (about 12 clicks a second over a 2.5 kHz surface hiss), Tape Hiss (the noise above 4 kHz), Room Air (two poles at 300 Hz), Fan (noise below 500 Hz beating at 14 Hz over a 100 Hz tone) or Mains Hum (50 Hz with harmonics 2, 3 and 5).',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/noise_generator.png',
     video: 'assets/video/noise_generator.mp4',
@@ -2373,10 +2376,14 @@ const guides = {
       { name: 'Grain Size', range: '10 to 500 ms', desc: 'Length of the Hann-windowed grain looped instead of the full slice' },
       { name: 'Granular', range: 'OFF / ON', desc: 'Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into overlapping grains' },
       { name: 'Mix', range: '0 to 100%', desc: 'Dry/wet blend' },
-      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' }
+      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' },
+      { name: 'Auto Pattern', range: 'OFF / ON', desc: 'Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on which sixteenths an event starts and which of the switched-on effects it plays, with the dry signal in between; stopped, Rate rolls the dice as before (4.8, beta)' },
+      { name: 'Pattern Bars', range: '1 to 8', desc: 'How many bars one pattern lasts before a new one comes' },
+      { name: 'Pattern Density', range: '0 to 100%', desc: 'How many of the sixteenths start an event' },
+      { name: 'Pattern Seed', range: '1 to 999', desc: 'Picks the patterns: the same seed gives the same patterns at the same bars on every play and render' }
     ],
-    uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation'],
-    properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency.',
+    uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation', 'Tempo-locked glitch fills that change every few bars (Auto Pattern)'],
+    properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency. Auto Pattern (4.8, beta): events on the transport\'s sixteenths from a seeded pattern, new every Pattern Bars bars, counted from the start of the current time signature section.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/glitch_fx.png',
     video: 'assets/video/glitch_fx.mp4',
@@ -2452,7 +2459,7 @@ const guides = {
       { name: 'Voice 3 Level', range: '−48 to 0 dB', desc: 'Level of voice 3' },
       { name: 'Voice 4 Level', range: '−48 to 0 dB', desc: 'Level of voice 4' },
       { name: 'Sustain Pedal', range: 'Off / On', desc: 'MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal' },
-      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' }
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' }
     ],
     uses: ['Instant backing vocal harmonies', 'Thirds and fifths on lead lines', 'Octave doubling on guitars and synths', 'Wide stereo harmony beds'],
     properties: 'Signal chain: Input (summed to mono) → 2 to 4 Crossfading Delay-Line Pitch Shifters (50 ms window) → Detune + Delay → Equal-Power Spread → Equal-Power Dry/Wet Mix → Output. Fixed intervals (no key detection); Mix at 100% outputs only the harmony for printing to its own track; zero latency.',
@@ -2524,6 +2531,61 @@ const guides = {
     demo: 'ladder_filter',
     page: 'plugins/ladder-filter/'
   },
+  'loop-mix': {
+    title: 'LOOP MIX',
+    subtitle: 'Four-Loop Slice Remixer',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Loop A', range: 'WAV file in REAPER/Data/null_jsfx_loops', desc: 'Loop A, the first loop: a WAV or FLAC file of REAPER\'s Data/null_jsfx_loops folder (VST3/CLAP: click the lane\'s name for a file browser, its ends step through the folder). Slices come from it unless Variation picks another loop.' },
+      { name: 'Loop B', range: 'WAV file in REAPER/Data/null_jsfx_loops', desc: 'Loop B, a second loop of the same tempo (a lane on the same file as one before it is left out).' },
+      { name: 'Loop C', range: 'WAV file in REAPER/Data/null_jsfx_loops', desc: 'Loop C, a third loop of the same tempo.' },
+      { name: 'Loop D', range: 'WAV file in REAPER/Data/null_jsfx_loops', desc: 'Loop D, a fourth loop of the same tempo. Without any loop file four built-in one-bar loops play (drums, a break, percussion, a bass with chords).' },
+      { name: 'Loop Length', range: '1 Bar / 2 Bars / 4 Bars / 8 Bars', desc: 'How long every loop is: 1, 2, 4 or 8 bars of 4/4; each loop plays at the host tempo stretched to that length (its speed and pitch follow).' },
+      { name: 'Slices', range: '8 / 16 / 32', desc: 'How many equal slices the loops are cut into: 8, 16 or 32.' },
+      { name: 'Variation', range: '0 to 100%', desc: 'Chance that a slice comes from another loop than Loop A (0% plays Loop A only).' },
+      { name: 'Shuffle', range: '0 to 100%', desc: 'Chance that a slice plays another place of its loop.' },
+      { name: 'Density', range: '0 to 100%', desc: 'Chance that a slice plays at all (100% every slice, lower leaves gaps).' },
+      { name: 'Reverse Chance', range: '0 to 100%', desc: 'Chance that a slice plays backwards.' },
+      { name: 'Repeat Chance', range: '0 to 100%', desc: 'Chance that a slice plays its first half twice.' },
+      { name: 'Pitch Chance', range: '0 to 100%', desc: 'Chance that a slice plays an octave up (twice as fast, twice) or down (its first half at half speed).' },
+      { name: 'Seed', range: '1 to 999', desc: 'Number that sets every choice (1 to 999): the same Seed always gives the same mix. GENERATE in the interface draws a new one.' },
+      { name: 'Reroll', range: 'Off / Every Loop / Every 2 Loops / Every 4 Loops', desc: 'Draws a new pattern every loop, 2 loops or 4 loops from Seed and the position, so the mix keeps changing but plays the same at the same song position.' },
+      { name: 'Gate', range: '0 to 100%', desc: 'Length of each slice (100% full); lower values cut every slice short with a fade.' },
+      { name: 'Input', range: 'Through / Muted', desc: 'Through lets the track\'s own audio pass with the loops added; Muted plays the loops alone.' },
+      { name: 'Volume', range: '−24 to +12 dB', desc: 'The level of the loops (-24 to +12 dB).' }
+    ],
+    uses: ['New variations of your drum loops in time with the song', 'Mashups of four loops: a break, a groove, percussion and a bass', 'Fills and stutters with Repeat, Reverse and Pitch Chance', 'Live remixing from a keyboard: every key is another variation', 'A pattern that changes every few loops with Reroll'],
+    properties: 'Signal chain: up to four loop files (each up to 7,900,000 values, 82 s of stereo at 48 kHz) taken as Loop Length long and read at the host tempo → the pattern: Loop Length cut into Slices, each output slice taking one slice of one loop by Variation, Shuffle, Density, Reverse, Repeat and Pitch Chance, drawn per slice from a Park-Miller generator seeded by Seed, the MIDI variation and the reroll block → Gate → 2.5 ms fades at every cut (slices that go on in their loop are not faded) → Volume → added to the input (or alone with Input Muted). While the transport plays the pattern is locked to the song (from the start of the current meter section); stopped, it free-runs at the host tempo. MIDI: a note picks a variation from the next slice on (C4 is Seed\'s own). Not in the Rack (file sliders, R13).',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/loop_mix.png',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/loop-mix/'
+  },
+  'looper': {
+    title: 'LOOPER',
+    subtitle: 'Record, Overdub and Play Loops',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Mode', range: 'Stop / Record / Overdub / Play / Clear', desc: 'Stop, Record, Overdub, Play or Clear. It acts when it changes: Record starts a new loop, Overdub adds on top, Play plays, Stop goes back to the start, Clear empties the loop.' },
+      { name: 'Length', range: 'Free / 1 Bar / 2 Bars / 4 Bars / 8 Bars', desc: 'Free: the loop is as long as you record (up to 60 s). 1 to 8 Bars: the loop has that length at the tempo when Record starts.' },
+      { name: 'Feedback', range: '0 to 100%', desc: 'How much of the old loop each overdub pass keeps: 100 keeps all of it, lower fades the older layers away.' },
+      { name: 'Loop Level', range: '−40 to +6 dB', desc: 'The level of the loop in the output.' },
+      { name: 'Dry Level', range: '−60 to 0 dB', desc: 'The level of the input in the output; -60 turns it off, for a loop alone.' },
+      { name: 'Reverse', range: 'Off / On', desc: 'Plays the loop backwards. Overdub plays without recording while it is on.' },
+      { name: 'Speed', range: 'Half / Normal / Double', desc: 'Plays the loop at half, normal or double speed (an octave down or up). Overdub plays without recording at Half and Double.' },
+      { name: 'Fade', range: '0 to 50 ms', desc: 'A short fade at the loop\'s start and end, so the seam does not click. 0 turns it off.' },
+      { name: 'MIDI Control', range: 'Off / On', desc: 'On: the MIDI notes C1 Record, D1 Overdub, E1 Play, F1 Stop and G1 Clear set the mode, at the note\'s sample.' }
+    ],
+    uses: ['Live looping of a guitar, voice or keys on a track', 'Building a beat layer by layer with overdubs', 'Quick ideas: record a phrase and jam over it', 'A foot controller or pad controller driving the loop from MIDI notes', 'Half-speed and reversed versions of a recorded phrase for sound design'],
+    properties: 'Signal chain: Input → Dry Level + Loop (60 s stereo buffer, recorded at the sample, overdub with Feedback, read forward or reversed at half, normal or double speed with linear interpolation, faded over Fade at both ends) → Output. Mode acts when it changes, from the slider or from MIDI notes under MIDI Control, so the slider never moves by itself. Bar lengths come from the host\'s tempo and time signature when Record starts. At a transport start the loop starts again from its beginning; it is not saved with the project, so render or print a loop you want to keep. Every MIDI message passes through. Zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/looper.png',
+    video: 'assets/video/looper.mp4',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/looper/'
+  },
   'loudness-meter': {
     title: 'LOUDNESS METER',
     subtitle: 'EBU R128 LUFS and True Peak Meter',
@@ -2569,7 +2631,7 @@ const guides = {
     category: 'Advanced',
     sliders: [
       { name: 'Learn', range: 'Off / On', desc: 'While On, averages the noise per frequency into a profile: play a noise-only passage, then switch Off' },
-      { name: 'Auto', range: 'Off / On', desc: 'Tracks the noise floor continuously (minimum statistics) instead of a learnt profile' },
+      { name: 'Auto', range: 'Off / On', desc: 'Tracks the noise floor continuously instead of a learnt profile; Auto Mode picks how: Minimum or Pauses' },
       { name: 'Reduction', range: '0 to 60 dB', desc: 'Maximum attenuation of the noise (the gain floor)' },
       { name: 'Threshold', range: '−10 to +20 dB', desc: 'How far above the noise estimate a sound must rise to pass untouched' },
       { name: 'Smoothing', range: '0 to 100%', desc: 'Smoothing over time and across frequency against musical noise artefacts' },
@@ -2579,10 +2641,10 @@ const guides = {
       { name: 'Mix', range: '0 to 100%', desc: 'Dry/wet blend' },
       { name: 'Noise File', range: 'WAV file in REAPER/Data/null_jsfx_noise', desc: 'Beta: WAV of noise alone (room tone, hiss, hum) from REAPER’s Data/null_jsfx_noise folder: its first 60 s are averaged into the profile, as Learn would (used when Use Noise File = On)' },
       { name: 'Use Noise File', range: 'Off / On', desc: 'On: the profile comes from the Noise File. Off clears a profile from the file or from Learn; a new Learn replaces the file’s profile' },
-      { name: 'Auto Mode', range: 'Minimum / Pauses', desc: 'Beta: how Auto finds the noise. Minimum follows the lowest level of the last seconds; Pauses learns the noise by itself from the pauses between words, steadier for speech, podcasts and interviews' }
+      { name: 'Auto Mode', range: 'Minimum / Pauses', desc: 'How Auto finds the noise. Minimum follows the lowest level of the last seconds; Pauses learns the noise by itself from the pauses between words, steadier for speech, podcasts and interviews' }
     ],
     uses: ['Remove tape and preamp hiss', 'Clean room tone and air-conditioning rumble from dialogue', 'Tame a hum or buzz bed under guitars', 'Lower the noise floor of field and home recordings', 'Learn the noise from a separate room-tone or hiss file instead of a passage of the track', 'Clean hiss from podcasts and radio interviews: Auto Mode Pauses learns the noise from the pauses by itself'],
-    properties: 'Signal chain: Input → 2048-Point FFT (4× overlap, Hann) → Noise Estimate (Learnt Profile, Profile from a Noise File, or Auto: Minimum Statistics, or Pauses (after 4.6), a running average of the bins without signal) → Wiener-Like Gain with Floor → Time + Frequency Smoothing → Attack/Release → IFFT Overlap-Add → Mix → Output. One gain for both channels; latency 2047 samples (reported). Since 4.2 (beta) the profile in use (learnt or from the file) is saved with the project and comes back without the file; a Noise File (WAV, mono or stereo, any sample rate, first 60 s) is read off the audio path, resampled and averaged exactly as Learn averages it while the same file plays.',
+    properties: 'Signal chain: Input → 2048-Point FFT (4× overlap, Hann) → Noise Estimate (Learnt Profile, Profile from a Noise File, or Auto: Minimum Statistics, or Pauses (4.7), a running average of the bins without signal) → Wiener-Like Gain with Floor → Time + Frequency Smoothing → Attack/Release → IFFT Overlap-Add → Mix → Output. One gain for both channels; latency 2047 samples (reported). Since 4.2 (beta) the profile in use (learnt or from the file) is saved with the project and comes back without the file; a Noise File (WAV, mono or stereo, any sample rate, first 60 s) is read off the audio path, resampled and averaged exactly as Learn averages it while the same file plays.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/noise_reduction.png',
     video: 'assets/video/noise_reduction.mp4',
@@ -2692,7 +2754,7 @@ const guides = {
       { name: 'Target', range: 'Scale / MIDI', desc: 'What the voice is tuned to: the nearest note of Key and Scale, or the latest held MIDI note (falling back to the scale when no note is held)' },
       { name: 'Vibrato Rate', range: '0 to 10 Hz', desc: 'Speed of the added vibrato' },
       { name: 'Vibrato Depth', range: '0 to 100 cents', desc: 'Width of the added vibrato, which fades in on every new note (0 = off)' },
-      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): tunes the voice to one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' },
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): tunes the voice to one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' },
       { name: 'No Note', range: 'Scale / Dry', desc: 'Beta (4.5): what Target MIDI does where no MIDI note is held: Scale tunes to Key and Scale as before; Dry lets the voice through untouched there (with a short crossfade), so only the notes you drew are tuned. The REAPER action “Tune with MIDI targets” sets it up.' }
     ],
     uses: ['Transparent tuning of lead and backing vocals', 'Hard-tune “T-Pain” robot vocal effect (Retune 0 ms)', 'Forcing a vocal or monophonic instrument onto a key and scale', 'Formant-preserving transposition of a sung line', 'Note-by-note vocal tuning in REAPER (beta): the action “Tune with MIDI targets” sets up a tuned copy of the vocal and a MIDI track of target notes, and “Tune audition” plays each note as you move it'],
@@ -3270,10 +3332,11 @@ const guides = {
       { name: 'Trails', range: '0 to 100%', desc: 'Keeps the last pictures and lets them fade: 0 shows only the newest, 100 about half a second of them.' },
       { name: 'Symmetry', range: '1 / 2 / 4 / 6 / 8', desc: 'Repeats the picture around the centre 1, 2, 4, 6 or 8 times, every second copy mirrored like a kaleidoscope.' },
       { name: 'Shape', range: 'Bloom / Orbit / Rings', desc: 'Bloom bends a circle by the waveform; Orbit draws the stereo image (mid up, side across); Rings draws four rings that swell with the lows, the mids, the highs and the level.' },
-      { name: 'Color', range: 'Silver / Graphite / White / Level', desc: 'Silver, graphite or white, or Level, which brightens with the sound. Greys only.' }
+      { name: 'Color', range: 'Silver / Graphite / White / Level', desc: 'Silver, graphite or white, or Level, which glows with the sound: at most 3 glows a second, never white. Greys only.' },
+      { name: 'Motion', range: 'Full / Calm', desc: 'Full draws the picture; Calm (reduce motion) shows a calm 12-bar level meter instead, which never turns, shakes, glows or flashes.' }
     ],
     uses: ['A moving picture on a second screen or a projector at a live show', 'Visuals for a stream, a podcast video or a music video', 'Seeing at a glance how much low end and stereo width a mix has', 'Something to watch while a track renders or a set plays'],
-    properties: 'Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER\'s full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.',
+    properties: 'Display only: the audio passes through untouched in every form. The interface listens to the mid and the side (the last 512 samples), the level and three bands (below 200 Hz, 200 Hz to 3 kHz, above 3 kHz, 150 ms release), scaled by the loudest peak of the last few seconds, so quiet and loud material both fill the picture. Each frame draws 96 points in one sector, repeated around the centre by Symmetry; Trails keeps up to 15 earlier pictures, taken 30 times a second. Photosensitivity limits, the same as the visualizer of orOS: Level glows at most 3 times a second (at least 334 ms apart), a glow adds at most 0.22 to the graphite grey and is never white, and Motion Calm (reduce motion) replaces the picture with a calm 12-bar level meter (4 dB a bar, -48 to 0 dBFS). A double-click on the picture fills the whole window with it (for a projector or a second screen, also in REAPER\'s full screen window); a double-click goes back. No latency, no Rack module. The plain JSFX draws nothing: use the GFX, VST3 or CLAP version to see the picture.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/visualizer.png',
     video: 'assets/video/visualizer.mp4',
@@ -3813,7 +3876,7 @@ const guides = {
       { name: 'Tuning Root', range: 'C / C# / D / D# / E / F / F# / G / G# / A / A# / B', desc: 'Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.' },
       { name: 'MPE', range: 'Off / On', desc: 'Beta (4.5): On for an MPE controller: channel 1 is the master channel (its pitch bend, +-2 semitones, moves the note), and on channels 2-16 the note sounding follows the pitch bend and pressure (louder, up to +6 dB) of its key\'s channel. Off plays as before.' },
       { name: 'MPE Bend Range', range: '0 to 96 st', desc: 'Beta (4.5): how far a note\'s own pitch bend goes on channels 2-16 (48 semitones is the MPE default); an RPN 0 message from the controller sets it too, and on channel 1 the master\'s range.' },
-      { name: 'World Phrase', range: 'Off / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Kamilierikos / Antikrystos / Aptaliko / Syrtos Chaniotikos / Pentozali / Maleviziotis / Sousta / Siganos / Ikariotikos / Pogonisios / Fisouni / Tik / Serra / Omal / Zonaradikos / Baintouska / Karagouna / Duyek / Curcuna / Aksak / Sofyan / Maqsum / Baladi / Saidi / Malfuf / Wahda / Ayyub / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Guaguanco / Maracatu / Buleria / Solea / Polka / Waltz / Reel / Keherwa / Dadra / Rupak / Jhaptaal / Teentaal / Zagorisios / Beratis / Leventikos / Mandilatos', desc: 'Beta (4.5): the bass part of a rhythm of the world (the same list as Strum\'s World Rhythm and Percussion\'s World Groove, the ones on 8ths or 16ths: zeibekiko, kalamatianos, tsifteteli, pogonisios, maqsum, rachenitsa, tango and more) as the phrase, in 16ths at the host\'s tempo, accented on the rhythm\'s strong strokes. It plays in place of Phrase; A1 (MIDI 33) chooses it again after a Phrase key. Since after 4.6 it starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays as before.' }
+      { name: 'World Phrase', range: 'Off / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Kamilierikos / Antikrystos / Aptaliko / Syrtos Chaniotikos / Pentozali / Maleviziotis / Sousta / Siganos / Ikariotikos / Pogonisios / Fisouni / Tik / Serra / Omal / Zonaradikos / Baintouska / Karagouna / Duyek / Curcuna / Aksak / Sofyan / Maqsum / Baladi / Saidi / Malfuf / Wahda / Ayyub / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Guaguanco / Maracatu / Buleria / Solea / Polka / Waltz / Reel / Keherwa / Dadra / Rupak / Jhaptaal / Teentaal / Zagorisios / Beratis / Leventikos / Mandilatos', desc: 'Beta (4.5): the bass part of a rhythm of the world (the same list as Strum\'s World Rhythm and Percussion\'s World Groove, the ones on 8ths or 16ths: zeibekiko, kalamatianos, tsifteteli, pogonisios, maqsum, rachenitsa, tango and more) as the phrase, in 16ths at the host\'s tempo, accented on the rhythm\'s strong strokes. It plays in place of Phrase; A1 (MIDI 33) chooses it again after a Phrase key. Since 4.7 it starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays as before.' }
     ],
     uses: ['Sub and 808 bass lines for trap, hip-hop and pop, with glides between notes', 'Squelchy acid lines with resonance, accents and slides', 'Wide detuned Reese basses for drum and bass and dubstep', 'Instant grooves: hold one key and the phrase player plays a bass line in time with the song', 'Switch phrases live with the keys below C2 while the right hand sets the root', 'Bass lines for Greek, Balkan, Turkish, Arabic, Latin and Indian rhythms with World Phrase, beside Percussion\'s World Groove'],
     properties: 'An instrument: MIDI in, stereo out (the same signal on both sides), no samples. One monophonic voice with last-note priority: releasing a key goes back to a key still held. Saw and Square are band-limited (PolyBLEP); the low-pass is two state-variable stages (24 dB per octave), the second one resonant, with an exponential envelope; Drive is a soft clipper after the filter; the amplitude has an ADSR with linear attack and exponential decay and release, so notes start and stop without clicks. Pitch bend covers +-2 semitones. The phrase player follows the host\'s beat while it plays (from the first key while it is stopped), assumes 4/4 and restarts the bar every 16 steps; the keys from C1 to G#1 (MIDI notes 24 to 32) choose the phrase, the newest key held from C2 (36) up sets its root, and a new root while a note sounds retunes it. All notes off (CC 123/120) releases everything. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.',
@@ -3821,6 +3884,40 @@ const guides = {
     shot: 'assets/img/gfx/bass.png',
     video: 'assets/video/bass.mp4',
     page: 'plugins/bass/'
+  },
+  'brushes': {
+    title: 'BRUSHES',
+    subtitle: 'Brush Drums with Taps and Swirls',
+    category: 'Instruments',
+    sliders: [
+      { name: 'Drum', range: 'Snare / Floor Tom / Ride / Hi-Hat / Frame Drum', desc: 'The drum the brushes play: Snare (with its wires), Floor Tom, Ride, Hi-Hat or Frame Drum; each has its own skin, ring and swirl.' },
+      { name: 'Groove', range: 'Off / Custom / Ballad / Jazz Swing / Bossa / Waltz / Shuffle / Train / Brush Pop / Laiko Slow', desc: 'The groove that plays in time with the host: Off (MIDI only), Custom (your own pattern, drawn in the two lanes), or one of eight ready grooves: Ballad, Jazz Swing, Bossa, Waltz, Shuffle, Train, Brush Pop, Laiko Slow.' },
+      { name: 'Grid', range: '1/16 / 1/8 Triplets', desc: 'The steps of the Custom pattern: sixteenths or eighth-note triplets (the ready grooves bring their own).' },
+      { name: 'Steps', range: '1 to 16', desc: 'How many steps the Custom pattern has (1 to 16), so it can be 3/4 or 12/8 long.' },
+      { name: 'Swing', range: '0 to 100%', desc: 'Swing of the off-beat steps (0% straight, 100% a full triplet feel).' },
+      { name: 'Humanize', range: '0 to 100%', desc: 'Random timing and level of each tap (0 to 100%), repeatable from play to play with Seed.' },
+      { name: 'Seed', range: '1 to 999', desc: 'Number that sets every random choice (1 to 999): the same Seed always plays the same way.' },
+      { name: 'Tap Level', range: '0 to 100%', desc: 'Level of the taps, the brush hitting the skin (0 to 100%).' },
+      { name: 'Swirl Level', range: '0 to 100%', desc: 'Level of the swirl, the brush sweeping round the skin (0 to 100%).' },
+      { name: 'Circle', range: '1 Beat / 2 Beats / 1 Bar', desc: 'How long one turn of the swirl takes: 1 beat, 2 beats or 1 bar.' },
+      { name: 'Tone', range: '0 to 100%', desc: 'Darker or brighter skin, wires and swirl (0 to 100%, 50% is the drum\'s own).' },
+      { name: 'Tune', range: '−12 to +12 st', desc: 'Tuning of the drum (-12 to +12 semitones).' },
+      { name: 'Decay', range: '0 to 100%', desc: 'How long the drum rings after a tap (0 to 100%, 50% is its natural length).' },
+      { name: 'Width', range: '0 to 100%', desc: 'How wide the taps and the swirl are spread in stereo (0 to 100%).' },
+      { name: 'Room', range: '0 to 100%', desc: 'How much room ambience is added (0 to 100%).' },
+      { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level of a tap played by MIDI (0% plays every tap the same).' },
+      { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' },
+      { name: 'Taps A', range: '0 to 65535', desc: 'The Custom pattern\'s taps, steps 1 to 8 (stored by the plugin; drawn in the TAPS lane).' },
+      { name: 'Taps B', range: '0 to 65535', desc: 'The Custom pattern\'s taps, steps 9 to 16 (stored by the plugin; drawn in the TAPS lane).' },
+      { name: 'Swirl A', range: '0 to 65535', desc: 'The Custom pattern\'s swirl, steps 1 to 8 (stored by the plugin; drawn in the SWIRL lane).' },
+      { name: 'Swirl B', range: '0 to 65535', desc: 'The Custom pattern\'s swirl, steps 9 to 16 (stored by the plugin; drawn in the SWIRL lane).' }
+    ],
+    uses: ['Brushes for jazz ballads, bossa and waltzes without a drummer', 'A soft swirl bed under acoustic songs and singer-songwriter demos', 'Train beats and brush pop grooves in time with the song', 'Your own brush pattern: click the steps of the two lanes', 'Brush taps and swirls played from a keyboard or a MIDI part'],
+    properties: 'Signal chain: the groove (a ready one or Custom\'s 16 steps, following the host\'s transport in quarter notes from the current meter section; stopped, it free-runs at the host tempo) → per step a tap (ghost, normal or accent, with Swing and Humanize from a Park-Miller generator seeded by Seed) on six voices: a band of noise for the bristles, the snare\'s wires and three partials of the drum → the swirl: noise through a band-pass that goes round the skin once per Circle, its level following the Swirl lane → Width → a small room (four combs and two all-passes per side) → Volume. MIDI: keys below C4 (60) tap at their velocity, C4 and above hold a swirl while held. Synthesized, no samples.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/brushes.png',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/brushes/'
   },
   'choir': {
     title: 'CHOIR',
@@ -3857,7 +3954,7 @@ const guides = {
     subtitle: 'Recorded Drum Kits, 16 Pads',
     category: 'Instruments',
     sliders: [
-      { name: 'Kit', range: 'Unruly Sticks / Swirly / Big Rusty / Virtuosity Jazz / Deep Boom / Punch Box / Vintage Box / Lo-Fi Dust / Kit 9 / Kit 10 / Kit 11 / Kit 12 / Kit 13 / Kit 14 / Kit 15 / Kit 16 / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The kit: 8 recorded and rendered kits from NULL JSFX Sounds (free, CC0, CC-BY and MIT), 8 slots for later kits and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_kits).' },
+      { name: 'Kit', range: 'Unruly Sticks / Swirly / Big Rusty / Virtuosity Jazz / Deep Boom / Punch Box / Vintage Box / Lo-Fi Dust / Pocket Lo-Fi / Pocket Trap / Pocket House / Pocket Laiko / Pocket Epirus / Pocket Ambient / Found Objects / Kit 16 / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / User 9 / User 10 / User 11 / User 12 / User 13 / User 14 / User 15 / User 16', desc: 'The kit: 8 recorded and rendered kits, the six Pocket kits in slots 9 to 14 (they match the Pocket Kits of Drum Machine) and Found Objects (beta), from NULL JSFX Sounds; the kits are free (CC0, CC-BY and MIT), Found Objects in slot 15 is household objects such as a cardboard box, a book, keys, pots, a glass and a baking tray, made with our own modal synthesis, slot 16 waits for a later kit and 16 User slots for your own (user-01 to user-16 in REAPER\'s Data/null_jsfx_kits).' },
       { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' },
       { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level (0% plays every hit the same; the velocity always picks the recorded layer).' },
       { name: 'Tune', range: '−12 to +12 st', desc: 'Tunes every hit (-12 to +12 semitones); a lower tune also plays longer.' },
@@ -3912,10 +4009,12 @@ const guides = {
       { name: 'Perc 3 Tune', range: '−12 to +12 st', desc: 'Tunes the Perc 3 pad (-12 to +12 semitones), on top of Tune.' },
       { name: 'Ride Level', range: '−40 to +6 dB', desc: 'Level of the Ride pad (-40 to +6 dB).' },
       { name: 'Ride Pan', range: '−100 to +100%', desc: 'Pan of the Ride pad (-100% left to +100% right).' },
-      { name: 'Ride Tune', range: '−12 to +12 st', desc: 'Tunes the Ride pad (-12 to +12 semitones), on top of Tune.' }
+      { name: 'Ride Tune', range: '−12 to +12 st', desc: 'Tunes the Ride pad (-12 to +12 semitones), on top of Tune.' },
+      { name: 'Kit File', range: 'WAV file in REAPER/Data/null_jsfx_kits/kitfiles', desc: 'Beta (4.8): your own kit as a text file in REAPER\'s Data/null_jsfx_kits/kitfiles, one hit per line: <key> [<low>-<high>] <file>, e.g. 36 kick.wav or 38 1-80 snare soft.wav. The files are WAV or FLAC (mono or stereo, any rate, up to 20 s each, 512 hits), named below Data/null_jsfx_kits/user or by their full path; lines starting with # are comments. Normalise your hits to about -3 dBFS: a full-scale hit at velocity 127 goes above 0 dBFS. Several files on one key and range play as round robin; the hi-hats 42, 44 and 46 choke each other.' },
+      { name: 'Use Kit File', range: 'Off / On', desc: 'Beta (4.8): On plays the chosen Kit File instead of the Kit; every other slider works on it as on a kit. Off (the default) leaves the Kit as before.' }
     ],
-    uses: ['Real recorded acoustic drums for any song, free to use', 'Electronic kits made with our own Drum Machine, ready to play', 'Drums from Beat Gen or a MIDI pattern, on any of the 8 kits', 'Separate kick, snare, hi-hat and percussion tracks with Groups outputs', 'Your own one-shot kits in the 16 User slots'],
-    properties: 'An instrument: MIDI in, up to 8 outputs (stereo main plus three stereo groups), 32 voices (a 33rd hit takes the oldest, with a 2 ms fade). Every kit fills General MIDI keys 36 to 51 with velocity layers and round robin; the hi-hats choke each other. The kits are one stereo FLAC per kit plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0, CC-BY and MIT, credits in its CREDITS.md), read at their own rate with 4-point Hermite interpolation. Without the kit\'s files it is silent and the GFX version says so. All sound off (CC 120); every MIDI message goes on to the next plugin.',
+    uses: ['Real recorded acoustic drums for any song, free to use', 'Electronic kits made with our own Drum Machine, ready to play', 'Drums from Beat Gen or a MIDI pattern, on any of the 8 kits', 'Separate kick, snare, hi-hat and percussion tracks with Groups outputs', 'Your own one-shot kits in the 16 User slots', 'Your own WAV or FLAC hits as a kit, named in a simple text Kit File (beta)', 'Household percussion from the Found Objects kit (beta): boxes, books, keys, pots and bottles'],
+    properties: 'An instrument: MIDI in, up to 8 outputs (stereo main plus three stereo groups), 32 voices (a 33rd hit takes the oldest, with a 2 ms fade). Every kit fills General MIDI keys 36 to 51 with velocity layers and round robin; the hi-hats choke each other. The kits are one stereo FLAC per kit plus a text map of its zones, from the separate NULL JSFX Sounds repository (CC0, CC-BY and MIT, credits in its CREDITS.md), read at their own rate with 4-point Hermite interpolation. Without the kit\'s files it is silent and the GFX version says so. A Kit File (beta, 4.8) names your own WAV or FLAC files, read at their own rate the same way; the GFX version and the plugin\'s status line show how many hits it read and which lines it could not read. All sound off (CC 120); every MIDI message goes on to the next plugin.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/drum_kit.png',
     video: 'assets/video/drum_kit.mp4',
@@ -3927,7 +4026,7 @@ const guides = {
     subtitle: 'Drum Synth with 16-Step Sequencer',
     category: 'Instruments',
     sliders: [
-      { name: 'Pattern', range: 'Off / User / House / Techno / Boom Bap / Electro / Breakbeat / Trap / Disco / Synth Pop / Dembow / Bossa / Rock / Funk / UK Garage / Jungle / Afrobeat / Reggae / Footwork / Industrial / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Pentozali / Ikariotikos / Tik / Zonaradikos / Karagouna / Duyek / Aksak / Maqsum / Baladi / Saidi / Malfuf / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Polka / Waltz', desc: 'The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX version, saved with the project), one of 18 factory patterns from House, Techno and Boom Bap to Bossa, Jungle, Afrobeat and Footwork, or (beta, 4.5) one of 31 rhythms of the world that suit a drum kit: Greek (chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8, syrtos, karsilamas 9/8, tsamiko, ballos, pentozali, ikariotikos, tik 5/8, zonaradikos, karagouna), Turkish (duyek, aksak 9/8), Arab (maqsum, baladi, saidi, malfuf), Balkan (rachenitsa 7/8, kopanitsa 11/16, lesnoto 7/8, cocek) and Latin and European (tango, merengue, bachata, cha-cha-cha, baiao, polka, waltz). Set the project\'s meter to the rhythm\'s. The new patterns were added at the end of the list, so saved projects keep their pattern; automation of Pattern written before 4.5 must be redrawn, because the longer list moves its normalised values. Since after 4.6 the pattern starts again on the bar where the time signature changes, once the transport has played through that change; the song counts its bars from the start of the project (beta).' },
+      { name: 'Pattern', range: 'Off / User / House / Techno / Boom Bap / Electro / Breakbeat / Trap / Disco / Synth Pop / Dembow / Bossa / Rock / Funk / UK Garage / Jungle / Afrobeat / Reggae / Footwork / Industrial / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Pentozali / Ikariotikos / Tik / Zonaradikos / Karagouna / Duyek / Aksak / Maqsum / Baladi / Saidi / Malfuf / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Polka / Waltz', desc: 'The pattern the sequencer plays while the host plays: Off (MIDI only), User (the one you draw in the GFX version, saved with the project), one of 18 factory patterns from House, Techno and Boom Bap to Bossa, Jungle, Afrobeat and Footwork, or (beta, 4.5) one of 31 rhythms of the world that suit a drum kit: Greek (chasapiko, zeibekiko 9/8, tsifteteli, kalamatianos 7/8, syrtos, karsilamas 9/8, tsamiko, ballos, pentozali, ikariotikos, tik 5/8, zonaradikos, karagouna), Turkish (duyek, aksak 9/8), Arab (maqsum, baladi, saidi, malfuf), Balkan (rachenitsa 7/8, kopanitsa 11/16, lesnoto 7/8, cocek) and Latin and European (tango, merengue, bachata, cha-cha-cha, baiao, polka, waltz). Set the project\'s meter to the rhythm\'s. The new patterns were added at the end of the list, so saved projects keep their pattern; automation of Pattern written before 4.5 must be redrawn, because the longer list moves its normalised values. Since 4.7 the pattern starts again on the bar where the time signature changes, once the transport has played through that change; the song counts its bars from the start of the project (beta).' },
       { name: 'Swing', range: '50 to 75%', desc: 'Swing of the off-beat sixteenths (50% = straight, up to 75%).' },
       { name: 'Accent', range: '0 to 100%', desc: 'How much louder the accented steps are than the normal ones (0 to 100%).' },
       { name: 'Drive', range: '0 to 100%', desc: 'Soft clipping of the whole kit (0 to 100%), for weight and glue.' },
@@ -4052,6 +4151,31 @@ const guides = {
     shot: 'assets/img/gfx/fm.png',
     video: 'assets/video/fm.mp4',
     page: 'plugins/fm/'
+  },
+  'foley': {
+    title: 'FOLEY',
+    subtitle: 'Live Sound Effects: Wind, Rain, Fire and More',
+    category: 'Instruments',
+    sliders: [
+      { name: 'Sound', range: 'Wind / Rain / Fire / Stream / Whoosh / Typewriter', desc: 'The sound: Wind (gusts over a low rumble), Rain (a hiss with drops), Fire (a roar with crackles and pops), Stream (the babble of water), Whoosh (a sweep passing across) or Typewriter (keys, the space bar, the bell and the carriage return).' },
+      { name: 'Play', range: 'Continuous / Notes', desc: 'Continuous plays the sound by itself (a whoosh repeats, the typewriter types); Notes plays only from MIDI: Wind, Rain, Fire and Stream sound while a key is held, every note starts a whoosh or a key (below C3 the space bar, from C6 the bell and the return).' },
+      { name: 'Intensity', range: '0 to 100%', desc: 'How strong the sound is: wind speed, how hard it rains, how big the fire, how fast the water and the typing (0 to 100%). With Mod Wheel on, the mod wheel sets it live.' },
+      { name: 'Variation', range: '0 to 100%', desc: 'How much the sound moves by itself: the gusts, the flicker, the timing of the drops and keys (0 to 100%).' },
+      { name: 'Whoosh Length', range: '100 to 4000 ms', desc: 'How long a whoosh lasts (100 ms to 4 s).' },
+      { name: 'Distance', range: '0 to 100%', desc: 'Moves the sound away: a darker, quieter sound with more room (0 to 100%).' },
+      { name: 'Width', range: '0 to 100%', desc: 'How wide the sound is in stereo (0 to 100%).' },
+      { name: 'Tone', range: '−100 to +100%', desc: 'Tilts the sound darker or brighter around 800 Hz (-100 to +100%).' },
+      { name: 'Mod Wheel', range: 'Off / Intensity', desc: 'Intensity follows the mod wheel (CC 1) until the Intensity slider moves again (Off: the mod wheel does nothing).' },
+      { name: 'Seed', range: '1 to 999', desc: 'Number that sets every random choice (1 to 999): the same Seed always plays the same way.' },
+      { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes a note\'s level (0% plays every note the same).' },
+      { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' }
+    ],
+    uses: ['Wind, rain and fire beds for films, games and podcasts', 'Whooshes for transitions and titles, on a note or by themselves', 'A typewriter under a story, with the bell at the end of a line', 'Ambience that changes with the scene: ride the mod wheel or automate Intensity', 'Distant weather behind a window with Distance and Tone'],
+    properties: 'Signal chain: two Park-Miller noise generators (one per side) and sixteen event voices (a decaying sine and noise, panned) → the sound: Wind a band-pass per side whose centre and level follow slow random gusts plus a low rumble; Rain a high hiss and falling drops; Fire a low roar flickering plus noise crackles and low pops; Stream a band-pass per side whose centre jumps fast plus a wash and rising bubbles; Whoosh a band-pass sweeping up and down under a raised sine over Whoosh Length, panned across, two at a time; Typewriter a click, the type bar\'s thump and a rattle per key, the space bar, the bell and the carriage return\'s ratchet → Width → Tone (a tilt around 800 Hz) → Distance (a low-pass, a lower level and a room of four combs and two all-passes per side) → Volume. MIDI: the mod wheel sets Intensity; with Play Notes the keys gate the continuous sounds and trigger whooshes and keys. Every random choice comes from Seed. Synthesized, no samples.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/foley.png',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/foley/'
   },
   'granular': {
     title: 'GRANULAR',
@@ -4306,7 +4430,7 @@ const guides = {
       { name: 'Triangle Tune', range: '−12 to +12 st', desc: 'Tuning of the triangle in semitones (-12 to +12).' },
       { name: 'Triangle Decay', range: '0 to 100%', desc: 'How long the triangle rings (0 to 100%, 50% is its natural length).' },
       { name: 'Triangle Pan', range: '−100 to +100%', desc: 'Stereo position of the triangle (L100 to R100).' },
-      { name: 'World Groove', range: 'Off / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Kamilierikos / Antikrystos / Aptaliko / Syrtos Chaniotikos / Pentozali / Maleviziotis / Sousta / Siganos / Ikariotikos / Pogonisios / Fisouni / Tik / Serra / Omal / Zonaradikos / Baintouska / Karagouna / Duyek / Curcuna / Aksak / Sofyan / Maqsum / Baladi / Saidi / Malfuf / Wahda / Ayyub / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Guaguanco / Maracatu / Buleria / Solea / Polka / Waltz / Jig / Reel / Keherwa / Dadra / Rupak / Jhaptaal / Teentaal / Gutgeori / Zagorisios / Beratis / Leventikos / Mandilatos', desc: 'Beta (4.5): plays one of 63 rhythms of the world instead of Groove, by region: Greece (laiko, Crete, Epirus, the islands, Pontus, Thrace, Thessaly, Macedonia: chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, pogonisios, tik 5/8, serra 7/16, and since after 4.6 zagorisios 5/4, beratis 8/4, leventikos 7/8+5/8 and mandilatos 7/8), Turkey, the Arab world, the Balkans, Latin America, flamenco, Europe, India and Korea. Set the project\'s meter and tempo to the rhythm\'s (see the rhythm reference); since after 4.6 the rhythm starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays Groove as before.' },
+      { name: 'World Groove', range: 'Off / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Kamilierikos / Antikrystos / Aptaliko / Syrtos Chaniotikos / Pentozali / Maleviziotis / Sousta / Siganos / Ikariotikos / Pogonisios / Fisouni / Tik / Serra / Omal / Zonaradikos / Baintouska / Karagouna / Duyek / Curcuna / Aksak / Sofyan / Maqsum / Baladi / Saidi / Malfuf / Wahda / Ayyub / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Guaguanco / Maracatu / Buleria / Solea / Polka / Waltz / Jig / Reel / Keherwa / Dadra / Rupak / Jhaptaal / Teentaal / Gutgeori / Zagorisios / Beratis / Leventikos / Mandilatos', desc: 'Beta (4.5): plays one of 63 rhythms of the world instead of Groove, by region: Greece (laiko, Crete, Epirus, the islands, Pontus, Thrace, Thessaly, Macedonia: chasapiko, zeibekiko 9/8, kalamatianos 7/8, pentozali, pogonisios, tik 5/8, serra 7/16, and since 4.7 zagorisios 5/4, beratis 8/4, leventikos 7/8+5/8 and mandilatos 7/8), Turkey, the Arab world, the Balkans, Latin America, flamenco, Europe, India and Korea. Set the project\'s meter and tempo to the rhythm\'s (see the rhythm reference); since 4.7 the rhythm starts again on the bar where the time signature changes, once the transport has played through that change (beta). Off plays Groove as before.' },
       { name: 'Davul Level', range: '−40 to +6 dB', desc: 'Beta (4.5): the level of the davul (daouli, tapan): a big two-headed drum, the beater on the low head and a thin stick on the other. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.' },
       { name: 'Davul Tune', range: '−12 to +12 st', desc: 'Beta (4.5): the pitch of the davul, in semitones.' },
       { name: 'Darbuka Level', range: '−40 to +6 dB', desc: 'Beta (4.5): the level of the darbuka (toumbeleki): dum, tek and ka strokes. It plays in the World Grooves that use it, and from MIDI keys with Folk Drum Keys On.' },
@@ -4727,7 +4851,7 @@ const guides = {
       { name: 'Generate Length', range: '4 Chords / 8 Chords', desc: 'How many chords the generated progression has: 4 or 8 (the last one always leads home)' },
       { name: 'Generate Mood', range: 'Major / Minor', desc: 'Major or minor harmony for the generated progression' },
       { name: 'Auto Advance', range: 'Off / Every 4 Beats / Every 2 Beats / Every Beat', desc: 'Moves to the next chord of the progression on its own, locked to the host\'s beat, while you hold the keys (Off = every new key press advances)' },
-      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): builds the chords of Chord mode in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor.' }
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): builds the chords of Chord mode in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before; Progression mode keeps its own major or minor.' }
     ],
     uses: ['Play full chords with one finger on any MIDI instrument, always in key', 'Sketch songs fast: the white keys play a whole progression in any key', 'Rich 7th and 9th voicings with Drop 2 or Open for keys and pads', 'Strummed guitar-like chords or harp rolls from a single key', 'Power chords for rock and synth leads'],
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). Chords are stacked in thirds inside the scale (sus2/sus4 swap the third for the second or fourth), then inverted, voiced, moved by octaves and kept within 0 to 127. Every note-on sent is remembered with the key that made it, so the key\'s release always ends exactly those notes, whatever was changed meanwhile; strum notes still waiting are dropped; a note two keys share sounds until both are released; all notes off (CC 120/123) releases every key of its channel. Pitch bend, controllers and sustain pass through; poly pressure goes to every note of the key\'s chord. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.',
@@ -4954,7 +5078,7 @@ const guides = {
       { name: 'Mutate Every', range: '1 Cycle / 2 Cycles / 4 Cycles / 8 Cycles', desc: 'How often Mutate draws a new variation, in cycles of the riff\'s Steps' },
       { name: 'Legato', range: 'Off / On', desc: 'On: each note runs into the next one (the new note starts before the old one ends, and a repeated pitch is held), for gliding synths and basses' },
       { name: 'Pitch Source', range: 'Scale / Held Chord', desc: 'Scale: the riff\'s pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords' },
-      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' },
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' },
       { name: 'Edit', range: 'Off / On', desc: 'Beta (4.5): On plays your edited pattern instead of the seed\'s. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed\'s pattern again and keeps the edits for later.' },
       { name: 'Rotate', range: '−31 to +31 steps', desc: 'Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed\'s pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play.' }
     ],
@@ -4975,7 +5099,7 @@ const guides = {
       { name: 'Mode', range: 'Nearest / Up / Down / White Keys / Filter', desc: 'How a note outside the scale is fixed: moved to the Nearest scale note (ties go down), always Up or always Down, dropped (Filter), or White Keys, where C, D, E, F, G, A and B play the scale\'s degrees from the key and the black keys are silent.' },
       { name: 'Transpose', range: '−12 to +12 st', desc: 'Moves the incoming notes by semitones before they are fitted to the scale, so the result stays in key (in White Keys mode it moves what the keys play).' },
       { name: 'Octave', range: '−3 to +3', desc: 'Moves the result up or down by octaves (-3 to +3).' },
-      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since after 4.6 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before.' }
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, used instead of Scale. Off uses Scale as before.' }
     ],
     uses: ['Never hit a wrong note: every key snaps into the song\'s key', 'Play any scale on the white keys alone, in any key', 'Clean up MIDI from a controller or a pitch-to-MIDI converter', 'Drop out-of-key notes from generated or recorded parts', 'Quick transposition and octave shifts that stay in key'],
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). Every note is mapped once, when it starts; its note-off always ends the very note that was sent, even when the settings change while it is held, and a note two keys share sounds until both are released. All notes off (CC 120/123) releases every key of its channel; pitch bend, controllers, sustain and pressure pass through (poly pressure follows the mapped note). Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.',

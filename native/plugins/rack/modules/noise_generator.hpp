@@ -47,7 +47,8 @@ public:
 private:
     void update()
     {
-        fDsp.setParams(int(std::lround(fV[0])), fV[1], fV[2], fV[3], fV[4], fV[5], fV[6], int(std::lround(fV[7])));
+        fDsp.setParams(int(std::lround(fV[0])), fV[1], fV[2], fV[3], fV[4], fV[5], fV[6], int(std::lround(fV[7])),
+                       int(std::lround(fV[8])));
     }
 
     nullnoise::NoiseProcessor fDsp;

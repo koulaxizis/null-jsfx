@@ -2,7 +2,7 @@ desc:NULL Scratch
 author: Christos Koulaxizis
 tags: scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance
 //category: Advanced
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,1,1{Off,On}>Hold
 slider2:100<0,100,0.1>Position (%)
