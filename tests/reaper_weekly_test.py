@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Tests of the PowerShell half of the weekly REAPER round (tests/reaper_round/weekly, Bible V.1 "REAPER round").
+r"""Tests of the PowerShell half of the weekly REAPER round (tests/reaper_round/weekly, Bible V.1 "REAPER round").
 
 1. No function of a script under tests/reaper_round has the name of a program the scripts call. PowerShell names are
    case-insensitive and a function wins over a program, so `function Gh { & gh @args }` called itself until "call
    depth overflow" (the first round on Christos's PC, 2026-12-25).
-2. With pwsh on PATH (the ubuntu runners have it): bootstrap.ps1 and weekly.ps1 on Linux, the Windows paths turned
+2. Every Lua case a script starts through run.ps1 exists, as the path run.ps1 hands to __startup.lua (harness\<path>):
+   shots.ps1 asked for harness\shots.lua while the file is weekly\shots.lua (2026-12-25).
+3. With pwsh on PATH (the ubuntu runners have it): bootstrap.ps1 and weekly.ps1 on Linux, the Windows paths turned
    into '/', with a fake gh: a pause (weekly/pause.txt of the pack or a pause.txt in the weekly folder) writes a
-   SKIPPED report and exits 0 before anything is downloaded; a round that cannot run writes INCOMPLETE and exits 1.
+   SKIPPED report and exits 0 before anything is downloaded; a round that cannot run writes INCOMPLETE and exits 1;
+   sweep_all.ps1 refuses to start without results\fxnames.txt (sweep.lua would stop on a ReaScript error dialog).
    Without pwsh this part is skipped (and says so)."""
 
 import json
@@ -43,6 +46,16 @@ def name_clashes():
         check(not clash, f'{p.relative_to(ROOT)}: no function named like a program it calls {clash or ""}')
 
 
+def lua_cases():
+    for p in sorted(RR.rglob('*.ps1')):
+        for n, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
+            if line.lstrip().startswith('#') or 'run.ps1' not in line:
+                continue
+            for case in re.findall(r"""['"]?([\w\\/.-]+\.lua)\b""", line):
+                ok = (RR / case.replace('\\', '/')).is_file()
+                check(ok, f'{p.relative_to(ROOT)}:{n}: the case {case} exists in tests/reaper_round')
+
+
 def to_linux(src, dst):
     # Windows paths to '/', but not the regex escapes \d and \s+ of the pause lines
     s = src.read_text(encoding='utf-8')
@@ -66,8 +79,8 @@ def scenarios(pwsh):
                 shutil.rmtree(tmp / d, ignore_errors=True)
             pack = tmp / 'pack'
             shutil.copytree(RR, pack / 'harness')
-            for f in ('weekly.ps1', 'bootstrap.ps1'):
-                to_linux(RR / 'weekly' / f, pack / 'harness' / 'weekly' / f)
+            for f in ('weekly/weekly.ps1', 'weekly/bootstrap.ps1', 'sweep_all.ps1'):
+                to_linux(RR / f, pack / 'harness' / f)
             (pack / 'sha.txt').write_text('abcdef1234\n')
             (pack / 'plugins.tsv').write_text('tilt\tOne Slider\t0\n')
             (pack / 'changed.txt').write_text('')
@@ -134,6 +147,16 @@ def scenarios(pwsh):
         check(rc == 1 and st.get('verdict') == 'INCOMPLETE' and 'fake gh' in (tmp / 'gh.log').read_text(),
               f'bootstrap.ps1, past pause, gh fails: gh called, INCOMPLETE, exit 1 (got {st.get("verdict")}, {rc})')
 
+        # sweep_all.ps1 without fxnames.txt: refuses, starts no REAPER (run.ps1 never called)
+        pack, base = setup()
+        (pack / 'results').mkdir()
+        (pack / 'list.txt').write_text('tilt\n')
+        rc = run(pack / 'harness' / 'sweep_all.ps1', [str(pack / 'list.txt')], path)
+        prog = pack / 'results' / 'sweep-progress.txt'
+        txt = prog.read_text() if prog.exists() else ''
+        check(rc == 1 and 'ABORT no results' in txt and 'tilt' not in txt,
+              f'sweep_all.ps1 without fxnames.txt: ABORT, exit 1, no plugin started (got {rc}, {txt.strip()!r})')
+
         pack, base = setup()
         rc = run(pack / 'harness' / 'weekly' / 'bootstrap.ps1', ['-Base', str(base), '-PauseUrl', ''], '/usr/bin:/bin')
         st = status(base)
@@ -142,6 +165,7 @@ def scenarios(pwsh):
 
 def main():
     name_clashes()
+    lua_cases()
     pwsh = os.environ.get('PWSH') or shutil.which('pwsh')
     if pwsh:
         scenarios(pwsh)

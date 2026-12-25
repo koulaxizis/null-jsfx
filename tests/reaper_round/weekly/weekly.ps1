@@ -85,8 +85,14 @@ try {
   New-Item -ItemType Directory -Force "$res\logs" | Out-Null
 
   # 4. Part A and B
-  $o = & "$H\run.ps1" probe probe.lua | Out-String
-  Need (Test-Path "$res\fxnames.txt") "the probe did not run: $($o -replace "`r?`n", ' | ')"
+  # the probe, up to 3 tries: a fresh portable REAPER first scans every plugin, and the later tries keep that portable
+  for ($k = 1; $k -le 3 -and -not (Test-Path "$res\fxnames.txt"); $k++) {
+    $o = if ($k -eq 1) { & "$H\run.ps1" probe probe.lua -start 300 | Out-String } else { & "$H\run.ps1" probe probe.lua -start 300 -keep | Out-String }
+    if (-not (Test-Path "$res\fxnames.txt")) { Say "probe try $k`: no fxnames.txt: $($o -replace "`r?`n", ' | ')" }
+  }
+  Need (Test-Path "$res\fxnames.txt") "the probe did not run in 3 tries: $($o -replace "`r?`n", ' | ')"
+  # the probe's plugin scan goes into the template, so the cases after it start without scanning again
+  Get-ChildItem "$R\portable" -File -Filter "reaper-*.ini" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^reaper-(vstplugins|clap)' } | Copy-Item -Destination $T -Force
   $pl = Get-Content "$res\logs\probe.txt" -TotalCount 1; if ($pl -match ' (\d+\.\d+\S*) fx total') { $run.reaper = $Matches[1] }
   python -I "$H\make_src.py" "$res\src" | Out-Null; python -I "$H\make_vocal.py" "$res\src" | Out-Null
   Need (Test-Path "$res\src\src.wav") "make_src.py wrote no input"

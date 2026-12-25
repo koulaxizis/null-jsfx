@@ -18,7 +18,11 @@ never inside the user's own REAPER, and is not part of CI.
 
 ## Steps
 
-1. `run.ps1 probe probe.lua` lists the NULL JSFX FX names REAPER sees (`results\fxnames.txt`).
+1. `run.ps1 probe probe.lua` lists the NULL JSFX FX names REAPER sees (`results\fxnames.txt`). A fresh portable REAPER
+   first scans every VST3 and CLAP, so `run.ps1` waits up to `-start` seconds (180) for it to start; the weekly round
+   gives the probe 300 s and 3 tries and copies its plugin scan into the template. `sweep_all.ps1` refuses to start
+   without `fxnames.txt`, and a case whose files are missing ends with FAILED in its log (`lib.lua` `M.need`) instead
+   of a ReaScript error dialog.
 2. `python -I make_src.py <ROUND>\results\src` and `make_vocal.py` write the inputs.
 3. Part A: `sweep_all.ps1 list-priority.txt`, then `list-rest.txt`: per plugin `sweep.lua` (defaults and the first two
    factory presets; one track per form; renders s1 clean, s2 again, s3 after Play 0-6 s, s4 after a seek while playing),
