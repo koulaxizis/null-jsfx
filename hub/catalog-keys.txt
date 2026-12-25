@@ -1,0 +1,6 @@
+# Public keys whose signature NULL JSFX Hub accepts on NULL-JSFX-Catalog.json (Bible B20, II.4).
+# One `ssh-ed25519 AAAA... comment` line per key; lines starting with # are ignored.
+# While this file holds no key, the Hub takes the catalog as before (checked against GitHub only).
+# Once it holds one, the Hub refuses a catalog without a good signature from one of them, and the
+# release fails when it cannot sign (tools/release_catalog.sh). Add a new key before the old one
+# goes, and keep the old one for one release, so Hubs of either key can update.
