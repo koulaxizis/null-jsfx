@@ -121,6 +121,88 @@ desc:NULL JSFX shared GFX library
     );
   );
 
+  // ---- keyboard (2026-12-25, Bible II.1 "Keyboard", R30) -----------------------------------
+  // Tab and Shift+Tab move a focus ring through the controls in the order they are drawn (the
+  // preset selector, the tab bar, then the knobs, selectors or the One Slider slider); Esc
+  // clears it, and so does a click. On the focused control: Left/Down and Right/Up step it
+  // (1% of the range, at least one slider step; Shift: one slider step; a log knob 1% of its
+  // log scale, Shift 0.1%), Page Down/Up ten steps, Home/End the ends, Backspace/Delete the
+  // default; a selector, the tab bar and the preset selector step by one option. A key edit
+  // goes through ng_slider_set, so it is one step on the undo list. REAPER passes these keys
+  // to the window only with "Send all keyboard input to plug-in" on (the FX window's menu).
+  // ng_key is the key of this frame (0 when none or taken by a control); a plugin that reads
+  // keys itself reads ng_key, never gfx_getchar(). The C++ twin is in NullUI (keyboard).
+  ng_focus = 0; ng_kn = 0; ng_kc = 0;
+
+  // the key of this frame in ng_key and the Shift state in ng_kshift: Tab, Shift+Tab, Esc and a
+  // click (tests/gfx_keys_test.jsfx calls it without a window)
+  function ng_key_in()
+  (
+    // the focusable controls of the last frame (a tab change can change the count)
+    ng_kn = ng_kc;
+    ng_kc = 0;
+    ng_focus > ng_kn ? ng_focus = ng_kn;
+    ng_key == 9 && ng_kn > 0 ? (
+      ng_focus = ng_kshift ? (ng_focus <= 1 ? ng_kn : ng_focus - 1) : (ng_focus >= ng_kn ? 1 : ng_focus + 1);
+      ng_key = 0;
+    );
+    ng_key == 27 ? ( ng_focus = 0; ng_pre_open = 0; ng_key = 0; );
+    ng_click ? ng_focus = 0;
+  );
+
+  function ng_keys()
+  (
+    ng_key = gfx_getchar();
+    ng_key < 0 ? ng_key = 0;
+    ng_kshift = mouse_cap & 8;
+    ng_key_in();
+  );
+
+  // the next focusable control: 1 when it holds the focus
+  function ng_kf() ( ng_kc += 1; ng_focus > 0 && ng_kc == ng_focus; );
+
+  // -1, 1 for a step key (Left/Down, Right/Up), -10, 10 for Page Down/Up, else 0
+  function ng_kdir()
+  (
+    ng_key == 'left' || ng_key == 'down' ? -1 : ng_key == 'rght' || ng_key == 'up' ? 1 :
+    ng_key == 'pgdn' ? -10 : ng_key == 'pgup' ? 10 : 0;
+  );
+
+  // the keys on a focused value in [lo, hi]: returns the new value (the caller snaps it).
+  // fine = the Shift step, coarse = the plain step.
+  function ng_kval(v, lo, hi, def, fine, coarse) local(d)
+  (
+    d = ng_kdir();
+    d != 0 ? ( v = max(lo, min(hi, v + d * (ng_kshift ? fine : coarse))); ng_key = 0; );
+    ng_key == 'home' ? ( v = lo; ng_key = 0; );
+    ng_key == 'end' ? ( v = hi; ng_key = 0; );
+    ng_key == 8 || ng_key == 'del' ? ( v = def; ng_key = 0; );
+    v;
+  );
+
+  // the plain step of a slider: 1% of its range, on its step grid, at least one step
+  function ng_kstep(lo, hi, step)
+  (
+    step > 0 ? max(step, floor((hi - lo) / 100 / step + 0.5) * step) : (hi - lo) / 100;
+  );
+
+  // the keys on a focused list of n options (a selector, the tab bar): the new index
+  function ng_kopt(cur, n) local(d)
+  (
+    d = ng_kdir();
+    d != 0 ? ( cur = max(0, min(n - 1, cur + (d > 0 ? 1 : -1))); ng_key = 0; );
+    ng_key == 'home' ? ( cur = 0; ng_key = 0; );
+    ng_key == 'end' ? ( cur = n - 1; ng_key = 0; );
+    cur;
+  );
+
+  // the focus ring: a silver outline around a design rectangle
+  function ng_ring(x, y, w, h)
+  (
+    ng_col(NG_ACCENT, 1);
+    gfx_roundrect(X(x), Y(y), w * ng_s, h * ng_s, 4 * ng_s, 1);
+  );
+
   // start a frame: fit the design (dw x dh) into the window, centred, and clear it
   function ng_begin(dw, dh)
   (
@@ -135,20 +217,25 @@ desc:NULL JSFX shared GFX library
     ng_lmb = mouse_cap & 1;
     ng_click = ng_lmb && !ng_prev_lmb;
     ng_now = time_precise();
+    ng_keys();
     // while the preset list is open it takes the clicks and the wheel
     ng_pre_click = ng_click;
     ng_pre_was = ng_pre_open;
     ng_pre_open ? ( ng_click = 0; mouse_wheel = 0; );
     ng_hint_i = 0;                  // the slider under the mouse (the hint line), set by the cells
+    ng_hint_m = 0;                  // 1 once a cell under the mouse set it (it wins over the focus)
     ng_hint_ok = 0;                 // only knob layouts have room for it (ng_knobs_begin)
   );
 
   // the hint line: a control cell under the mouse (or being dragged) names its slider ...
-  function ng_hint_cell(idx, cx, ry)
+  // ... or, with no cell under the mouse, the focused cell (foc) does
+  function ng_hint_cell_f(idx, cx, ry, foc)
   (
     ng_hint_ok && (ng_drag == ng_ctl_id || (mouse_x >= X(cx - ng_cw / 2) && mouse_x < X(cx + ng_cw / 2) &&
-      mouse_y >= Y(ry) && mouse_y < Y(ry + 86))) ? ng_hint_i = idx;
+      mouse_y >= Y(ry) && mouse_y < Y(ry + 86))) ? ( ng_hint_i = idx; ng_hint_m = 1; )
+    : foc && ng_hint_ok && !ng_hint_m ? ng_hint_i = idx;
   );
+  function ng_hint_cell(idx, cx, ry) ( ng_hint_cell_f(idx, cx, ry, 0); );
   // ... and its text is drawn in the bottom margin of the window (NullUI.hpp draws the same)
   function ng_hint(str)
   (
@@ -185,9 +272,10 @@ desc:NULL JSFX shared GFX library
   // a slider value matches a preset value (to 1e-4, relative above 1)
   function ng_pre_eq(a, b) ( abs(a - b) <= 0.0001 * max(1, abs(b)); );
 
-  function ng_pre_box(x0) local(y0, hover)
+  function ng_pre_box(x0) local(y0, hover, foc, k)
   (
     ng_pre_x = x0; y0 = 21;
+    foc = ng_kf();
     hover = mouse_x >= X(x0) && mouse_x < X(x0 + NG_PRE_W) && mouse_y >= Y(y0) && mouse_y < Y(y0 + 16);
     ng_col(NG_BG, 1);
     gfx_roundrect(X(x0), Y(y0), NG_PRE_W * ng_s, 16 * ng_s, 4 * ng_s, 1);
@@ -205,6 +293,15 @@ desc:NULL JSFX shared GFX library
       : mouse_x >= X(x0 + NG_PRE_W - 22) ? ng_pre_req = (ng_pre_cur + 1) % ng_pre_n
       : ng_pre_open = 1;
       ng_click = 0;
+    );
+    // focused: Left/Right the previous/next preset (as the arrows), Home/End the first/last
+    foc ? (
+      ng_ring(x0 - 2, y0 - 2, NG_PRE_W + 4, 20);
+      k = ng_kdir();
+      k < 0 ? ( ng_pre_req = ng_pre_cur < 0 ? ng_pre_n - 1 : (ng_pre_cur + ng_pre_n - 1) % ng_pre_n; ng_key = 0; );
+      k > 0 ? ( ng_pre_req = (ng_pre_cur + 1) % ng_pre_n; ng_key = 0; );
+      ng_key == 'home' ? ( ng_pre_req = 0; ng_key = 0; );
+      ng_key == 'end' ? ( ng_pre_req = ng_pre_n - 1; ng_key = 0; );
     );
   );
 
@@ -613,9 +710,11 @@ desc:NULL JSFX shared GFX library
   // Slider card. label: parameter name; caption: optional detail line (""); value: the value
   // text; left/right: end labels. Returns the new slider value (unrounded while dragging);
   // the caller stores it (see ng_set_slider) and re-runs its @slider code.
-  function ng_one_slider_control(label, caption, value, left, right, v, lo, hi, def, bipolar) local(hover, nv)
+  function ng_one_slider_control(label, caption, value, left, right, v, lo, hi, def, bipolar) local(hover, nv, foc)
   (
+    foc = ng_kf();
     ng_card(14, 172, 332, 54);
+    foc ? ng_ring(16, 174, 328, 50);
     ng_font(1, 8, 1);
     ng_col(NG_MUTED, 1);
     ng_txt(label, 28, 187, 0, 2);
@@ -629,7 +728,9 @@ desc:NULL JSFX shared GFX library
     ng_txt(left, 28, 210, 0, 1);
     ng_txt(right, 332, 210, 2, 1);
     hover = ng_slider(74, 210, 212, (v - lo) / (hi - lo), bipolar, ng_drag == 1);
-    ng_input(1, hover, v, lo, hi, def, 1, 212, 1);
+    nv = ng_input(1, hover, v, lo, hi, def, 1, 212, 1);
+    foc ? nv = ng_kval(nv, lo, hi, def, 1, ng_kstep(lo, hi, 1));
+    nv;
   );
 
   // Rounds to the slider step and, when it changed, writes slider1 and tells the host.
@@ -673,8 +774,9 @@ desc:NULL JSFX shared GFX library
   );
 
   // tab bar at the top of the controls card; names "A|B|C"; returns the selected tab (0..)
-  function ng_tabs(names, sel) local(n, i, p, q, tw, tx, ty, hover)
+  function ng_tabs(names, sel) local(n, i, p, q, tw, tx, ty, hover, foc)
   (
+    foc = ng_kf();
     n = 1; i = 0;
     loop(strlen(names), str_getchar(names, i) == '|' ? n += 1; i += 1;);
     tw = (ng_dw - 44 - (n - 1) * 4) / n;
@@ -695,8 +797,10 @@ desc:NULL JSFX shared GFX library
       ng_col(i == sel ? NG_TEXT : NG_MUTED, 1);
       ng_txt(#ng_tab, tx + tw / 2, ty + 10, 1, 1.5);
       ng_click && hover ? sel = i;
+      foc && i == sel ? ng_ring(tx - 2, ty - 2, tw + 4, 24);
       p = q + 1; i += 1;
     );
+    foc ? sel = ng_kopt(sel, n);
     sel;
   );
 
@@ -724,12 +828,14 @@ desc:NULL JSFX shared GFX library
 
   // knob cell for slider idx with range lo..hi, default def, step; value = the value text.
   // Drag up/right (Ctrl = fine), double-click resets, wheel steps. Returns 1 when it changed.
-  function ng_knob_ctl(idx, label, value, lo, hi, def, step, bipolar) local(cx, ry, v, hover, nv)
+  function ng_knob_ctl(idx, label, value, lo, hi, def, step, bipolar) local(cx, ry, v, hover, nv, foc)
   (
     ng_ctl_id += 1;
+    foc = ng_kf();
     cx = ng_cellx + ng_cw / 2;
     ry = ng_rowy;
-    ng_hint_cell(idx, cx, ry);
+    ng_hint_cell_f(idx, cx, ry, foc);
+    foc ? ng_ring(cx - ng_cw / 2 + 3, ry + 1, ng_cw - 6, 84);
     ng_cellx += ng_cw;
     v = ng_drag == ng_ctl_id ? ng_drag_val : slider(idx);
     ng_font(1, 7.5, 1);
@@ -740,17 +846,20 @@ desc:NULL JSFX shared GFX library
     ng_col(NG_TEXT, 1);
     ng_txt(value, cx, ry + 77, 1, 0);
     nv = ng_input(ng_ctl_id, hover, slider(idx), lo, hi, def, step, 200, 0);
+    foc ? nv = ng_kval(nv, lo, hi, def, step, ng_kstep(lo, hi, step));
     ng_slider_set(idx, max(lo, min(hi, floor((nv - lo) / step + 0.5) * step + lo)));
   );
 
   // the same knob for a slider REAPER shows on a log scale (":log", lo > 0): the knob, drag and
   // wheel (1% steps) work on log(v/lo)/log(hi/lo). Returns 1 when the value changed.
-  function ng_knob_ctl_log(idx, label, value, lo, hi, def, step) local(cx, ry, lr, t, tcur, nt, hover)
+  function ng_knob_ctl_log(idx, label, value, lo, hi, def, step) local(cx, ry, lr, t, tcur, nt, hover, foc)
   (
     ng_ctl_id += 1;
+    foc = ng_kf();
     cx = ng_cellx + ng_cw / 2;
     ry = ng_rowy;
-    ng_hint_cell(idx, cx, ry);
+    ng_hint_cell_f(idx, cx, ry, foc);
+    foc ? ng_ring(cx - ng_cw / 2 + 3, ry + 1, ng_cw - 6, 84);
     ng_cellx += ng_cw;
     lr = log(hi / lo);
     tcur = log(max(lo, slider(idx)) / lo) / lr;
@@ -763,18 +872,21 @@ desc:NULL JSFX shared GFX library
     ng_col(NG_TEXT, 1);
     ng_txt(value, cx, ry + 77, 1, 0);
     nt = ng_input(ng_ctl_id, hover, tcur, 0, 1, log(def / lo) / lr, 0.01, 200, 0);
+    foc ? nt = ng_kval(nt, 0, 1, log(def / lo) / lr, 0.001, 0.01);
     nt != tcur ? ng_slider_set(idx, max(lo, min(hi, floor((lo * exp(nt * lr) - lo) / step + 0.5) * step + lo))) : 0;
   );
 
   // selector cell for an enum slider idx whose values run lo, lo+1, ...; options "A|B|C".
   // Click the left half for the previous option, the right half for the next (wrapping);
   // wheel steps. Returns 1 when it changed.
-  function ng_select_ctl(idx, label, options, lo) local(cx, ry, n, i, p, q, cur, pw, hover, nv, tw, th)
+  function ng_select_ctl(idx, label, options, lo) local(cx, ry, n, i, p, q, cur, pw, hover, nv, tw, th, foc)
   (
     ng_ctl_id += 1;
+    foc = ng_kf();
     cx = ng_cellx + ng_cw / 2;
     ry = ng_rowy;
-    ng_hint_cell(idx, cx, ry);
+    ng_hint_cell_f(idx, cx, ry, foc);
+    foc ? ng_ring(cx - ng_cw / 2 + 3, ry + 1, ng_cw - 6, 84);
     ng_cellx += ng_cw;
     n = 1; i = 0;
     loop(strlen(options), str_getchar(options, i) == '|' ? n += 1; i += 1;);
@@ -809,6 +921,7 @@ desc:NULL JSFX shared GFX library
     nv = cur;
     hover && ng_click ? nv = mouse_x < X(cx) ? (cur + n - 1) % n : (cur + 1) % n;
     hover && mouse_wheel != 0 ? nv = mouse_wheel > 0 ? min(n - 1, cur + 1) : max(0, cur - 1);
+    foc ? nv = ng_kopt(nv, n);
     ng_slider_set(idx, lo + nv);
   );
 
