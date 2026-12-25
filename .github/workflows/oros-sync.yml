@@ -1,0 +1,66 @@
+name: Sync orOS Studio
+
+# Hands each published release to orOS Studio at once (Bible II.19; roadmap P17, Christos
+# 2026-12-22). orOS copies web/ into studio/nullfx/ with its own workflow sync-nullfx.yml, which
+# opens or updates ONE pull request in koulaxizis/oros; it looks for a new release once a day.
+# This file starts that workflow for the tag just published, through tools/oros_sync.py and the
+# repository secret OROS_SYNC_TOKEN (a fine-grained token of koulaxizis/oros, Actions read and
+# write only). Without the secret the job ends green and orOS's daily check opens the PR.
+#   after a green run of Release or Publish release, when the latest release was published
+#   during that run (both workflows can publish: the Approve flow and the older merge flow)
+#   by hand ("Run workflow"), for the latest release, or only if it is the version given
+# workflow_run always runs this file from main and checks out main, never the code of the run it
+# follows; the token is never printed.
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] runs only main's code (above), never the run's
+    workflows: [Release, Publish release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Only if the latest release is this version (empty = the latest release)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oros-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SINCE: ${{ github.event.workflow_run.run_started_at }}
+          VERSION: ${{ inputs.version }}
+          OROS_SYNC_TOKEN: ${{ secrets.OROS_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          rel="$RUNNER_TEMP/release.json"
+          if ! gh api "repos/$GH_REPO/releases/latest" > "$rel"; then
+            echo "No published release: nothing to sync."; exit 0
+          fi
+          args=(decide --release "$rel")
+          if [ "$EVENT" = "workflow_run" ]; then args+=(--since "$SINCE"); fi
+          if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
+          tag="$(python3 tools/oros_sync.py "${args[@]}")"
+          if [ -z "$tag" ]; then
+            echo "No release published by this run: nothing to sync."; exit 0
+          fi
+          python3 tools/oros_sync.py dispatch --tag "$tag" --send
