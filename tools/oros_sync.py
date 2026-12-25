@@ -13,7 +13,7 @@ up to a day later. Nothing reaches orOS's main without that PR being merged ther
 
 decide reads the JSON of `gh api repos/<repo>/releases/latest` and prints the tag when it is a
 published, numeric release (no draft, no pre-release) published at or after --since (the start
-of the run that published it) and, with --version, equal to it; otherwise it prints nothing.
+of the Release run that published it) and, with --version, equal to it; otherwise it prints nothing.
 
 dispatch POSTs workflow_dispatch of sync-nullfx.yml on orOS's main with input ref=<tag>. The
 token comes only from the environment variable OROS_SYNC_TOKEN (the repository secret of the

@@ -6,15 +6,16 @@ name: Sync orOS Studio
 # This file starts that workflow for the tag just published, through tools/oros_sync.py and the
 # repository secret OROS_SYNC_TOKEN (a fine-grained token of koulaxizis/oros, Actions read and
 # write only). Without the secret the job ends green and orOS's daily check opens the PR.
-#   after a green run of Release or Publish release, when the latest release was published
-#   during that run (both workflows can publish: the Approve flow and the older merge flow)
+#   after a run of Release (its job publish publishes once Christos approved it), when the latest
+#   release was published during that run; any conclusion, so a red smoke job after the publish
+#   still hands the release over, and a run that published nothing sends nothing
 #   by hand ("Run workflow"), for the latest release, or only if it is the version given
 # workflow_run always runs this file from main and checks out main, never the code of the run it
 # follows; the token is never printed.
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] runs only main's code (above), never the run's
-    workflows: [Release, Publish release]
+    workflows: [Release]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -34,8 +35,7 @@ jobs:
   sync:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+      github.event.workflow_run.head_repository.full_name == github.repository
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
