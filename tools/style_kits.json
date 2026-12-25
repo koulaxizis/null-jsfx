@@ -1,0 +1,61 @@
+{
+  "about": "The Style Kits (roadmap P10, beta): a genre as a set of tracks made only of what the suite already has. Each track is a REAPER FX chain of tools/build_chains.py (one plugin chain per track), the bus is a chain that is also a Rack preset, and the variations name factory presets or settings to swap in. No new DSP and no new presets. tools/style_kit_pages.py checks every name here against the chains, the presets and the .jsfx headers and makes the pages kits/<id>/ (called by tools/build_site.py).",
+  "kits": [
+    {
+      "id": "laiko",
+      "name": "Laiko",
+      "native": "Λαϊκό",
+      "tempo": 100,
+      "signature": "4/4",
+      "rhythm": "Tsifteteli",
+      "tonality": "Hijaz dromos on D",
+      "text": "Greek laiko as a band of six tracks: a tsifteteli on the drums and the darbuka, its bass phrase, a bouzouki line in the Hijaz dromos, a strummed rhythm part and the laiko vocal chain, on a warm mix bus. Swap the rhythm for a zeibekiko, a chasapiko or a karsilamas with the variations below.",
+      "tracks": [
+        {"role": "Drums", "chain": "Laiko Kit Drums", "play": "Nothing: it plays with REAPER's transport."},
+        {"role": "Darbuka", "chain": "Laiko Kit Darbuka", "play": "Nothing: it plays with REAPER's transport (A1 asks for a fill, A#1 for the ending)."},
+        {"role": "Bass", "chain": "Laiko Kit Bass", "play": "Hold the chord's root from C2 up (D2 for the kit's key); the phrase follows the transport."},
+        {"role": "Bouzouki", "chain": "Laiko Kit Bouzouki", "play": "Hold D (any octave): Riff plays its Hijaz line from it. Change Seed for another line, or delete Riff and play the bouzouki yourself."},
+        {"role": "Rhythm", "chain": "Laiko Kit Rhythm", "play": "Hold one key per chord (D, G and C: D major, G minor and C minor in Hijaz on D): Chords builds the chord and Strum plays it in the tsifteteli rhythm."},
+        {"role": "Vocal", "chain": "Laiko Vocal", "play": "Sing or load a vocal: the suite's laiko vocal chain, also a Rack preset with two macros."}
+      ],
+      "bus": "Laiko Kit Bus",
+      "variations": [
+        {"stem": "drum_machine", "preset": "Zeibekiko 9-8", "text": "A zeibekiko on the drums: set the project to 9/8 (felt as 9/4) at 50 to 70 BPM."},
+        {"stem": "percussion", "preset": "Zeibekiko 9-8", "text": "The darbuka and frame drums in the same zeibekiko."},
+        {"stem": "drum_machine", "preset": "Chasapiko", "text": "A chasapiko in 4/4 (2/4 twice) at 60 to 90 BPM."},
+        {"stem": "percussion", "preset": "Karsilamas 9-8", "text": "A karsilamas in 9/8 (2+2+2+3) at 90 to 120 BPM, from Asia Minor and Thrace."},
+        {"stem": "bass", "set": {"World Phrase": "Zeibekiko"}, "text": "The bass phrase of the zeibekiko, to go with it (Chasapiko and Karsilamas are in the same list)."},
+        {"stem": "strum", "set": {"World Rhythm": "Zeibekiko"}, "text": "The rhythm part in the zeibekiko too."},
+        {"stem": "riff", "set": {"Dromos": "Usak"}, "text": "The bouzouki line in Usak, Nikriz, Houzam or another of the eleven dromoi; set Chords' Dromos the same."},
+        {"stem": "brushes", "preset": "Laiko Slow", "text": "Brushes for a slow laiko ballad instead of the drum machine."},
+        {"stem": "pluck", "preset": "Bouzouki", "text": "A softer bouzouki for the line, or Smyrna Outi for an oud."}
+      ]
+    },
+    {
+      "id": "epirus",
+      "name": "Epirus",
+      "native": "Ηπειρώτικο",
+      "tempo": 80,
+      "signature": "3/4",
+      "rhythm": "Tsamiko",
+      "tonality": "A minor pentatonic",
+      "text": "The music of Epirus as a kompania of four tracks: the defi and the daouli in a tsamiko, the klarino in the region's pentatonic scale with its grace notes and glides, the violin and the laouto strumming in the same rhythm, on a tape mix bus. Turn it into a slow pogonisios, a zagorisios in 5/4 or a beratis with the variations below.",
+      "tracks": [
+        {"role": "Defi", "chain": "Epirus Kit Defi", "play": "Nothing: it plays with REAPER's transport (A1 asks for a fill, A#1 for the ending)."},
+        {"role": "Klarino", "chain": "Epirus Kit Klarino", "play": "Hold A (any octave): Riff plays a legato pentatonic line from it. Change Seed for another line, or delete Riff and play the klarino yourself (hold one of the keys C1 to F#1 to choose an ornament)."},
+        {"role": "Violin", "chain": "Epirus Kit Violin", "play": "Play the melody or double the klarino; a softer key glides more slowly into the next note."},
+        {"role": "Laouto", "chain": "Epirus Kit Laouto", "play": "Hold one key per chord (A, D, E, G in A minor): Chords builds an open chord and Strum plays it in the tsamiko rhythm."}
+      ],
+      "bus": "Epirus Kit Bus",
+      "variations": [
+        {"stem": "percussion", "preset": "Pogonisios", "text": "A pogonisios, the slow dance of Pogoni, in 4/4 (2/4 twice) at 60 to 80 BPM."},
+        {"stem": "percussion", "set": {"World Groove": "Zagorisios"}, "text": "A zagorisios in 5/4 at 60 to 90 BPM."},
+        {"stem": "percussion", "set": {"World Groove": "Beratis"}, "text": "A beratis in 8/4 (3+2+3) at 50 to 70 BPM."},
+        {"stem": "strum", "set": {"World Rhythm": "Pogonisios"}, "text": "The laouto in the pogonisios rhythm, to go with it."},
+        {"stem": "wind", "preset": "Epirus Klarino", "text": "The klarino without the automatic grace notes, for slow lines and a moiroloi."},
+        {"stem": "violin", "preset": "Kompania Violin", "text": "A brighter kompania violin."},
+        {"stem": "drum_machine", "preset": "Pocket Epirus", "text": "A drum machine tsamiko under the defi, for a modern arrangement."}
+      ]
+    }
+  ]
+}
