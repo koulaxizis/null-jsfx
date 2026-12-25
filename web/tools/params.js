@@ -10,7 +10,8 @@
 //    order, ranges, options, DPF state keys), written from the built plugins by
 //    native/scripts/param_symbols.py and checked against them by the native ctest param_symbols;
 //  - native/plugins/<id>/DistrhoPluginInfo.h: the LV2 URI;
-//  - tools/param_migrations.json: the symbol changes since a release (tests/param_stability.py).
+//  - tools/param_migrations.json: the symbol changes since a release (tests/param_stability.py);
+//  - tools/xy_pairs.json: the XY pad pairs that the first two continuous sliders do not give.
 // The k-th slider that is not a file slider is the k-th native parameter (as native/test/compare
 // .cpp drives them); every range and option list must agree, else the build stops.
 "use strict";
@@ -29,6 +30,28 @@ function unitOf(label) {
 }
 
 function bareName(label) { return label.replace(/\s*\([^()]*\)\s*$/, ""); }
+
+// the sliders not worth an XY pad: options, files, hidden, levels and seeds
+var NOT_XY = /^(mix|output|volume|gain|dry|wet|input|level|seed|bypass|learn|trim|makeup|ceiling)\b/i;
+
+// the two sliders an XY pad drives (orOS Studio Pocket): tools/xy_pairs.json where it names a
+// pair (or null: no pad), else the first two continuous sliders that are not levels or seeds;
+// { x, y } as slider numbers, y null when there is one such slider, or null with none
+function xyPair(id, sliders, pairs) {
+  if (Object.prototype.hasOwnProperty.call(pairs, id)) {
+    var want = pairs[id];
+    if (want === null) return null;
+    var nums = want.map(function (name) {
+      var s = sliders.filter(function (x) { return x.name === name && !x.file && !x.hidden; })[0];
+      if (!s) throw new Error("params.json: " + id + ": tools/xy_pairs.json names \"" + name + "\", which is not a visible slider");
+      return s.slider;
+    });
+    return { x: nums[0], y: nums.length > 1 ? nums[1] : null };
+  }
+  var c = sliders.filter(function (s) { return !s.hidden && !s.file && !s.enums && s.max > s.min && !NOT_XY.test(s.name); });
+  if (!c.length) return null;
+  return { x: c[0].slider, y: c.length > 1 ? c[1].slider : null };
+}
 
 // one plugin: header = readJsfx(plain).header, native = its param_symbols.json entry
 function pluginMap(id, header, sections, native, info, kind) {
@@ -82,6 +105,7 @@ function pluginMap(id, header, sections, native, info, kind) {
     vst3: { file: "null_jsfx_" + id + ".vst3", reaper: (instrument ? "VST3i: " : "VST3: ") + name + " (NULL JSFX)" },
     lv2: info.uri,
     states: native.states,
+    xy: xyPair(id, sliders, info.xy),
     sliders: sliders
   };
 }
@@ -92,6 +116,8 @@ function build(root, kinds, T) {
   var native = readJson(path.join(root, "native/param_symbols.json"));
   if (native.format !== 1) throw new Error("params.json: native/param_symbols.json has format " + native.format);
   var migrations = readJson(path.join(root, "tools/param_migrations.json"));
+  var xy = readJson(path.join(root, "tools/xy_pairs.json")).pairs;
+  Object.keys(xy).forEach(function (id) { if (!kinds[id]) throw new Error("params.json: tools/xy_pairs.json names " + id + ", which is not a plugin"); });
   var suite = null, plugins = {};
   Object.keys(kinds).sort().forEach(function (id) {
     var plain = path.join(src, id + ".jsfx");
@@ -106,7 +132,8 @@ function build(root, kinds, T) {
     if (!uri) throw new Error("params.json: " + id + ": no DISTRHO_PLUGIN_URI");
     plugins[id] = pluginMap(id, r.header, r.sections, native.plugins[id], {
       gfx: fs.existsSync(path.join(src, "gfx", id + "_gfx.jsfx")),
-      uri: uri[1]
+      uri: uri[1],
+      xy: xy
     }, kinds[id]);
   });
   var out = {
