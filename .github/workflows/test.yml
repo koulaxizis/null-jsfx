@@ -103,6 +103,8 @@ jobs:
       - run: python3 tests/release_prep_test.py
       # the orOS notices: paths, beta lookup, Greek texts, 4 KB, quiet skip (oros-notify.yml)
       - run: python3 tests/oros_notify_test.py
+      # the catalog signature (Bible B20): RFC 8032 vectors, an ssh-keygen key, the Hub's vector
+      - run: python3 tests/catalog_sign_test.py
       # released parameters keep their DPF symbol, position, range and options unless
       # tools/param_migrations.json says what an old value becomes (R27); the baseline is
       # native/param_symbols.json in the newest release tag that has it, else on origin/main
