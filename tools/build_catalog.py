@@ -133,7 +133,32 @@ def sounds(version):
     commit = next((line for line in lines if line and not line.startswith("#")), "")
     if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
         sys.exit(f"build_catalog: sounds.lock holds no commit: {commit!r}")
-    return {"file": "NULL-JSFX-Sounds.zip", "id": commit, **SOUNDS_TEXT}
+    return {"file": "NULL-JSFX-Sounds.zip", "id": commit, **SOUNDS_TEXT, "sets": sound_sets()}
+
+
+# the plugins that read the sounds, with the folder of REAPER's Data folder each one reads
+SOUND_PLUGINS = [("drum_kit", "Drum Kit", "null_jsfx_kits"), ("sample_keys", "Sample Keys", "null_jsfx_keys")]
+
+
+def sound_sets():
+    """Each kit and instrument of the Sounds package (4.8 on), so the Hub installs only the ones
+    the user picks: its id (folder/name of its files in the package, as the plugin's filename:
+    line names them), its name in the plugin's Kit or Instrument menu, and the plugin. Older Hubs
+    ignore it and install every set. The User slots are the user's own, never in the package; a
+    slot whose file the package lacks (Kit 16) is left out by the Hub, which lists only the sets
+    the package holds."""
+    out = []
+    for stem, plugin, folder in SOUND_PLUGINS:
+        text = (ROOT / "DATA/Effects/null_jsfx" / f"{stem}.jsfx").read_text(encoding="utf-8")
+        menu = re.search(r"^slider1:[^{]*\{([^}]*)\}", text, re.M)
+        if not menu:
+            sys.exit(f"build_catalog: {stem}.jsfx has no menu on slider1")
+        names = menu.group(1).split(",")
+        for slot, name in re.findall(rf"^filename:(\d+),{folder}/([a-z0-9-]+)\.flac\s*$", text, re.M):
+            if name.startswith("user-"):
+                continue
+            out.append({"id": f"{folder}/{name}", "name": names[int(slot)].strip(), "plugin": plugin})
+    return out
 
 
 DEMOS = ROOT / "assets/audio/demos"

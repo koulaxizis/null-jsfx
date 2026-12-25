@@ -33,6 +33,21 @@ pub fn sound_dest(t: &Targets, rel: &str) -> Option<PathBuf> {
     (SOUND_DIRS.contains(&dir) && crate::catalog::is_file_name(name) && !users_own(name)).then(|| t.reaper.join("Data").join(dir).join(name))
 }
 
+/// The kit or instrument a file of the Sounds package belongs to, from its path under the
+/// package's Data folder: "null_jsfx_kits/swirly.flac" (or .txt, .json) is "null_jsfx_kits/swirly".
+/// None for the folder's CREDITS.md, which comes with any set of its folder.
+pub fn sound_set_of(rel: &str) -> Option<String> {
+    let (dir, name) = rel.split_once('/')?;
+    let (stem, ext) = name.rsplit_once('.')?;
+    let id = format!("{dir}/{stem}");
+    (matches!(ext, "flac" | "txt" | "json") && crate::catalog::is_sound_set(&id) && !users_own(stem)).then_some(id)
+}
+
+/// True when this kit or instrument is here (its audio file is in place).
+pub fn sound_set_here(t: &Targets, id: &str) -> bool {
+    t.reaper.join("Data").join(format!("{id}.flac")).is_file()
+}
+
 /// True when sounds from a Sounds package are here (every set comes with its CREDITS.md), also
 /// when an installer or the user put them there.
 pub fn sounds_found(t: &Targets) -> bool {
@@ -272,6 +287,16 @@ pub fn unmerge_presets(theirs: &str, ours: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sound_sets_from_paths() {
+        assert_eq!(sound_set_of("null_jsfx_kits/swirly.flac").as_deref(), Some("null_jsfx_kits/swirly"));
+        assert_eq!(sound_set_of("null_jsfx_keys/french-horn.txt").as_deref(), Some("null_jsfx_keys/french-horn"));
+        assert_eq!(sound_set_of("null_jsfx_kits/CREDITS.md"), None);
+        assert_eq!(sound_set_of("null_jsfx_kits/user-01.flac"), None, "the user's own");
+        assert_eq!(sound_set_of("other/swirly.flac"), None);
+        assert_eq!(sound_set_of("null_jsfx_kits/Swirly.flac"), None);
+    }
 
     #[test]
     fn startup_keeps_the_users_lines() {
