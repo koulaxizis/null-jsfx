@@ -1,90 +1,820 @@
 {
- "amp_simulator": "Sparkling Clean",
- "auto_pan": "Quarter Note Pan",
- "band_spin": "Slow Swirl",
- "bass_presence": "Laptop Bass",
- "brighter": "Muffled Rescue",
- "cabinet_simulator": "Clean Combo",
- "channel_utility": "Pad Hot Input",
- "chorus": "Clean Guitar Shimmer",
- "chorus_one": "Lush Eighties",
- "click_repair": "Vinyl Crackle",
- "clipper": "Gentle Safety",
- "comb_filter": "Hollow Pad Color",
- "convolution": "Vocal Plate",
- "crunch": "Parallel Edge",
- "de_hum": "Mains Clean 50 Hz",
- "delay": "Quarter Note Echo",
- "disperser": "Kick Punch Focus",
- "dj_filter": "Low Cut Thin",
- "doubler": "Wide Mono Guitar",
- "draw_eq": "Smile",
- "driver": "Drum Bus Glue",
- "dynamics": "Vocal Leveler",
- "envelope_follower": "Funk Guitar Wah",
- "exciter": "Cymbal Forward",
- "filter": "Rumble Cut",
- "flanger": "Jet Sweep Drums",
- "formant_filter": "Talking Synth Ah",
- "formant_shift": "Giant Voice",
- "frequency_shifter": "Slow Phase Drift",
- "glitch_fx": "Beat Repeat",
- "granular_delay": "Ambient Cloud",
- "grit": "Lo-Fi Drums",
- "half_speed": "Halftime Bar",
- "harmonizer": "Minor Harmony",
- "hit_layer": "Kick Sub Thump",
- "kick_shaper": "Punchy Rock Kick",
- "ladder_filter": "Warm Bass Lowpass",
- "limiter": "Master Safety",
- "louder": "Gentle Lift",
- "maximizer": "Transparent Master",
- "multiband_compressor": "Broadcast Dense",
- "noise_reduction": "Gentle Hiss Auto",
- "octaver": "Bass Sub Octave",
- "ott": "Parallel Polish",
- "panner": "Hard Left Balance",
- "parametric_eq": "Vocal Clarity",
- "phase_align": "Flip Right",
- "phaser": "Slow Pad Swirl",
- "phatter": "Drum Bus Warmth",
- "pitch_correction": "Natural Vocal Polish",
- "pitch_shifter": "Octave Up Double",
- "pressure": "Room Mic Squash",
- "pumper": "Heavy EDM Pump",
- "resonance_suppressor": "Vocal Harshness",
- "resonator": "Drum Bus Tuned Ring",
- "reverb": "Large Hall",
- "reverser": "Short Reverse Chops",
- "ring_mod": "Metallic Bells",
- "riser": "Build Start",
- "robotizer": "Classic Robot Voice",
- "rotary_speaker": "Organ Chorale",
- "saturation": "Drum Crunch",
- "shaper": "Warm Tube",
- "shimmer_reverb": "Ethereal Pad",
- "sidechain_ducker": "Kick Ducks Bass",
- "slicer": "Light Shuffle",
- "snappy": "Snare Crack",
- "spectral_freeze": "Smooth Drone",
- "spread": "Wide Pad",
- "spring_reverb": "Surf Guitar Drench",
- "step_fx": "Stutter Build",
- "stretch": "Octave Down",
- "sub_bloom": "Kick Sub Boost",
- "sweeper": "Next Room Muffle",
- "tape": "Clean Mastering Tape",
- "tape_echo": "Dub Echo",
- "tape_stop": "Stutter Spin",
- "tilt": "Vintage Dark",
- "trance_gate": "Straight Sixteenths",
- "transient_shaper": "Kick Punch",
- "tremolo": "Vintage Amp Trem",
- "vibrato": "Vocal Vibrato",
- "vinyl_age": "Subtle Warmth",
- "vocoder": "Synth Voice Low",
- "volume_shaper": "Hard Dance Pump",
- "wah": "Slow Sweep",
- "warped_delay": "Tape Echo Wobble",
- "wetter": "Big Long Tail"
+ "air": {
+  "preset": "Open Mix",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "amp_simulator": {
+  "preset": "Sparkling Clean",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "arpeggiator": {
+  "preset": "Up & Down 8ths",
+  "kind": "midi",
+  "dry": "dry-keys-chords.mp3",
+  "via": "keys"
+ },
+ "assisted_comp": {
+  "preset": "Mix Glue",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "assisted_delay": {
+  "preset": "Long Dark Repeats",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "assisted_eq": {
+  "preset": "Mix Warm",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "assisted_limiter": {
+  "preset": "Streaming Master",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "assisted_reverb": {
+  "preset": "Piano Hall",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "assisted_saturation": {
+  "preset": "Mix Glue",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "assisted_width": {
+  "preset": "Mix Natural",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "auto_pan": {
+  "preset": "Quarter Note Pan",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "band_spin": {
+  "preset": "Slow Swirl",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "bass": {
+  "preset": "Sub Bass",
+  "kind": "instrument",
+  "dry": null
+ },
+ "bass_presence": {
+  "preset": "Laptop Bass",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "beat_gen": {
+  "preset": "House Groove",
+  "kind": "midi",
+  "dry": null,
+  "via": "drum_machine"
+ },
+ "binaural_panner": {
+  "preset": "Hard Right",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "bitcrusher": {
+  "preset": "12-Bit Sampler",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "bloom_delay": {
+  "preset": "Quarter Bloom",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "brighter": {
+  "preset": "Muffled Rescue",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "brushes": {
+  "preset": "Jazz Swing Snare",
+  "kind": "instrument",
+  "dry": null
+ },
+ "cabinet_simulator": {
+  "preset": "Clean Combo",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "channel_utility": {
+  "preset": "Pad Hot Input",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "choir": {
+  "preset": "Aah Choir",
+  "kind": "instrument",
+  "dry": null
+ },
+ "chords": {
+  "preset": "Seventh Chords",
+  "kind": "midi",
+  "dry": "dry-keys-roots.mp3",
+  "via": "keys"
+ },
+ "chorus": {
+  "preset": "Clean Guitar Shimmer",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "chorus_one": {
+  "preset": "Lush Eighties",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "click_repair": {
+  "preset": "Vinyl Crackle",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "clipper": {
+  "preset": "Gentle Safety",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "closer": {
+  "preset": "Gentle Forward",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "comb_filter": {
+  "preset": "Hollow Pad Color",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "console_buss": {
+  "preset": "Clean Sum",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "console_channel": {
+  "preset": "Clean Desk",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "convolution": {
+  "preset": "Vocal Plate",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "crossfeed": {
+  "preset": "Chu Moy",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "crunch": {
+  "preset": "Parallel Edge",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "de_clip": {
+  "preset": "Hard Clipped Master",
+  "kind": "loop",
+  "dry": "dry-drums.mp3"
+ },
+ "de_hum": {
+  "preset": "Mains Clean 50 Hz",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "delay": {
+  "preset": "Quarter Note Echo",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "disperser": {
+  "preset": "Kick Punch Focus",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "dj_filter": {
+  "preset": "Low Cut Thin",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "doubler": {
+  "preset": "Wide Mono Guitar",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "draw_eq": {
+  "preset": "Smile",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "driver": {
+  "preset": "Drum Bus Glue",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "drum_kit": {
+  "preset": "Big Rusty Rock",
+  "kind": "instrument",
+  "dry": null
+ },
+ "drum_machine": {
+  "preset": "808 Classic",
+  "kind": "instrument",
+  "dry": null
+ },
+ "drum_trigger": {
+  "preset": "Kick",
+  "kind": "midi",
+  "dry": "dry-drums.mp3",
+  "via": "drum_machine"
+ },
+ "dynamic_eq": {
+  "preset": "Drum Bus Punch Lift",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "dynamics": {
+  "preset": "Vocal Leveler",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "echo_one": {
+  "preset": "Soft Slapback",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "envelope_follower": {
+  "preset": "Funk Guitar Wah",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "euclid": {
+  "preset": "Tresillo 3 of 8",
+  "kind": "midi",
+  "dry": null,
+  "via": "drum_machine"
+ },
+ "exciter": {
+  "preset": "Cymbal Forward",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "filter": {
+  "preset": "Rumble Cut",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "flanger": {
+  "preset": "Jet Sweep Drums",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "fm": {
+  "preset": "Electric Piano",
+  "kind": "instrument",
+  "dry": null
+ },
+ "foley": {
+  "preset": "Breeze",
+  "kind": "instrument",
+  "dry": null
+ },
+ "formant_filter": {
+  "preset": "Talking Synth Ah",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "formant_shift": {
+  "preset": "Giant Voice",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "frequency_shifter": {
+  "preset": "Slow Phase Drift",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "gate": {
+  "preset": "Tight Kick",
+  "kind": "loop",
+  "dry": "dry-drums.mp3"
+ },
+ "glitch_fx": {
+  "preset": "Beat Repeat",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "glue_comp": {
+  "preset": "Mix Bus Glue",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "granular": {
+  "preset": "Soft Cloud",
+  "kind": "instrument",
+  "dry": null
+ },
+ "granular_delay": {
+  "preset": "Ambient Cloud",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "grit": {
+  "preset": "Lo-Fi Drums",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "half_speed": {
+  "preset": "Halftime Bar",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "harmonizer": {
+  "preset": "Minor Harmony",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "hit_layer": {
+  "preset": "Kick Sub Thump",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "humanize": {
+  "preset": "Subtle Feel",
+  "kind": "midi",
+  "dry": "dry-keys-line.mp3",
+  "via": "keys"
+ },
+ "keys": {
+  "preset": "Stereo Tine",
+  "kind": "instrument",
+  "dry": null
+ },
+ "kick": {
+  "preset": "Deep 808",
+  "kind": "instrument",
+  "dry": null
+ },
+ "kick_shaper": {
+  "preset": "Punchy Rock Kick",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "ladder_filter": {
+  "preset": "Warm Bass Lowpass",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "limiter": {
+  "preset": "Master Safety",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "lofi_comp": {
+  "preset": "Lo-Fi Drum Bus",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "louder": {
+  "preset": "Gentle Lift",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "mallets": {
+  "preset": "Soft Marimba",
+  "kind": "instrument",
+  "dry": null
+ },
+ "master_eq": {
+  "preset": "Gentle Master",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "maximizer": {
+  "preset": "Transparent Master",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "mid_side_matrix": {
+  "preset": "Encode To Mid Side",
+  "kind": "loop",
+  "dry": "dry-band.mp3"
+ },
+ "midi_lfo": {
+  "preset": "Mod Wheel Triangle 1 Bar",
+  "kind": "midi",
+  "dry": "dry-synth-chords.mp3",
+  "via": "synth"
+ },
+ "midi_utility": {
+  "preset": "Octave Up",
+  "kind": "midi",
+  "dry": "dry-keys-line.mp3",
+  "via": "keys"
+ },
+ "modal_piano": {
+  "preset": "Concert Grand",
+  "kind": "instrument",
+  "dry": null
+ },
+ "mono_maker": {
+  "preset": "Sub Only Mono",
+  "kind": "loop",
+  "dry": "dry-band.mp3"
+ },
+ "multi_tap_delay": {
+  "preset": "Dotted Eighths",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "multiband_compressor": {
+  "preset": "Broadcast Dense",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "music_box": {
+  "preset": "Lullaby",
+  "kind": "instrument",
+  "dry": null
+ },
+ "noise_reduction": {
+  "preset": "Gentle Hiss Auto",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "note_echo": {
+  "preset": "Eighth Echoes",
+  "kind": "midi",
+  "dry": "dry-keys-sparse.mp3",
+  "via": "keys"
+ },
+ "octaver": {
+  "preset": "Bass Sub Octave",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "organ": {
+  "preset": "Jazz",
+  "kind": "instrument",
+  "dry": null
+ },
+ "ott": {
+  "preset": "Parallel Polish",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "panner": {
+  "preset": "Hard Left Balance",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "parametric_eq": {
+  "preset": "Vocal Clarity",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "passive_eq": {
+  "preset": "Kick Weight",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "percussion": {
+  "preset": "Salsa Night",
+  "kind": "instrument",
+  "dry": null
+ },
+ "phase_align": {
+  "preset": "Flip Right",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "phase_distortion": {
+  "preset": "Subtle Edge",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "phaser": {
+  "preset": "Slow Pad Swirl",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "phatter": {
+  "preset": "Drum Bus Warmth",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "pitch_correction": {
+  "preset": "Natural Vocal Polish",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "pitch_shifter": {
+  "preset": "Octave Up Double",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "pitch_to_midi": {
+  "preset": "Bass Guitar",
+  "kind": "midi",
+  "dry": "dry-violin-line.mp3",
+  "via": "synth"
+ },
+ "pluck": {
+  "preset": "Nylon Fingerpick",
+  "kind": "instrument",
+  "dry": null
+ },
+ "pressure": {
+  "preset": "Room Mic Squash",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "pumper": {
+  "preset": "Heavy EDM Pump",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "resonance_suppressor": {
+  "preset": "Vocal Harshness",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "resonator": {
+  "preset": "Drum Bus Tuned Ring",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "reverb": {
+  "preset": "Large Hall",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "reverser": {
+  "preset": "Short Reverse Chops",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "riff": {
+  "preset": "Driving Bassline",
+  "kind": "midi",
+  "dry": "dry-keys-chords.mp3",
+  "via": "keys"
+ },
+ "ring_mod": {
+  "preset": "Metallic Bells",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "riser": {
+  "preset": "Build Start",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "robotizer": {
+  "preset": "Classic Robot Voice",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "rotary_speaker": {
+  "preset": "Organ Chorale",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "sample_keys": {
+  "preset": "Concert Grand",
+  "kind": "instrument",
+  "dry": null
+ },
+ "sampler": {
+  "preset": "One-Shot Hits",
+  "kind": "instrument",
+  "dry": null
+ },
+ "saturation": {
+  "preset": "Drum Crunch",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "scale": {
+  "preset": "A Hijaz",
+  "kind": "midi",
+  "dry": "dry-keys-line.mp3",
+  "via": "keys"
+ },
+ "shaper": {
+  "preset": "Warm Tube",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "shimmer_reverb": {
+  "preset": "Ethereal Pad",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "sidechain_ducker": {
+  "preset": "Kick Ducks Bass",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "slicer": {
+  "preset": "Light Shuffle",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "smoother": {
+  "preset": "Light Polish",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "snappy": {
+  "preset": "Snare Crack",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "space": {
+  "preset": "Small Room",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "speaker_sim": {
+  "preset": "Phone Check",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "spectral_blur": {
+  "preset": "Soft Blur",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "spectral_ducker": {
+  "preset": "Vocal Space",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "spectral_freeze": {
+  "preset": "Smooth Drone",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "spread": {
+  "preset": "Wide Pad",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "spring_reverb": {
+  "preset": "Surf Guitar Drench",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "step_filter": {
+  "preset": "Sixteenth Sweep",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "step_fx": {
+  "preset": "Stutter Build",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "stereo_width": {
+  "preset": "Mono Check",
+  "kind": "loop",
+  "dry": "dry-band.mp3"
+ },
+ "stretch": {
+  "preset": "Octave Down",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "string_ensemble": {
+  "preset": "Classic Strings",
+  "kind": "instrument",
+  "dry": null
+ },
+ "strum": {
+  "preset": "Fast Downstroke",
+  "kind": "midi",
+  "dry": "dry-keys-chords.mp3",
+  "via": "keys"
+ },
+ "studio_eq": {
+  "preset": "Mix Bus Polish",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "sub_bloom": {
+  "preset": "Kick Sub Boost",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "sweeper": {
+  "preset": "Next Room Muffle",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "synth": {
+  "preset": "Warm Pad",
+  "kind": "instrument",
+  "dry": null
+ },
+ "tape": {
+  "preset": "Clean Mastering Tape",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "tape_echo": {
+  "preset": "Dub Echo",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "tape_stop": {
+  "preset": "Stutter Spin",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "tilt": {
+  "preset": "Vintage Dark",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "tone": {
+  "preset": "Warm",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "trance_gate": {
+  "preset": "Straight Sixteenths",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "transient_shaper": {
+  "preset": "Kick Punch",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "transient_split": {
+  "preset": "More Attack",
+  "kind": "loop",
+  "dry": "dry-drums.mp3"
+ },
+ "tremolo": {
+  "preset": "Vintage Amp Trem",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "vibrato": {
+  "preset": "Vocal Vibrato",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "vinyl_age": {
+  "preset": "Subtle Warmth",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "violin": {
+  "preset": "Solo Violin",
+  "kind": "instrument",
+  "dry": null
+ },
+ "vocoder": {
+  "preset": "Synth Voice Low",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "volume_shaper": {
+  "preset": "Hard Dance Pump",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "wah": {
+  "preset": "Slow Sweep",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "warmer": {
+  "preset": "Touch of Warmth",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "warped_delay": {
+  "preset": "Tape Echo Wobble",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "wetter": {
+  "preset": "Big Long Tail",
+  "kind": "music",
+  "dry": "dry.mp3"
+ },
+ "wind": {
+  "preset": "Concert Flute",
+  "kind": "instrument",
+  "dry": null
+ }
 }

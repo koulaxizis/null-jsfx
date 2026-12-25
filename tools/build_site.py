@@ -98,8 +98,31 @@ def tags(p):
 
 
 def demos():
+    """{plugin: {"preset", "kind", "dry", "via"}} of the audio demos made by tools/render_demos.py."""
     index = DEMOS / "demos.json"
     return json.loads(index.read_text(encoding="utf-8")) if index.exists() else {}
+
+
+def demo_note(p):
+    """What the plugin's demo plays, as HTML for its page and its guide."""
+    d, e = p["demo"], html.escape
+    preset = f"<b>{e(d['preset'])}</b> preset"
+    if d["kind"] == "music":
+        return f"The same music with the {preset} and without the plugin. Switch while it plays."
+    if d["kind"] == "loop":
+        loop = {"drums": "drum"}.get(d["dry"][4:-4], d["dry"][4:-4])
+        return f"A NULL JSFX {e(loop)} loop with the {preset} and without the plugin. Switch while it plays."
+    if d["kind"] == "instrument":
+        return f"A short phrase played with the {preset}."
+    via = "NULL " + e(VIA_NAMES.get(d["via"], d["via"].replace("_", " ").title()))
+    if not d["dry"]:
+        return f"{via} playing the notes the plugin makes with the {preset}."
+    if not d["dry"].startswith(f"dry-{d['via']}-"):  # audio in, notes out
+        return f"The plugin's notes ({preset}) played by {via}, and the source it listens to. Switch while it plays."
+    return f"The same phrase on {via} through the plugin with the {preset} and without it. Switch while it plays."
+
+
+VIA_NAMES = {"keys": "Keys", "drum_machine": "Drum Machine", "synth": "Synth"}
 
 
 def number(v):
@@ -229,6 +252,20 @@ DEMO_BUTTONS = ("""<button type="button" class="demo-play" aria-label="Listen: w
                 """<svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button>"""
                 """<button type="button" class="demo-ab" title="Switch between the plugin and the dry sound">"""
                 """<span class="on">ON</span><span class="off">BYPASS</span></button>""")
+# a demo with nothing to compare (an instrument, a MIDI effect that makes its own notes): play only
+DEMO_PLAY = ("""<button type="button" class="demo-play" aria-label="Listen" title="Listen">"""
+             """<svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg>"""
+             """<svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button>""")
+
+
+def demo_attrs(p):
+    """The demo element's data: the plugin, and its dry file where it is not the music's dry.mp3."""
+    dry = p["demo"]["dry"]
+    return f'data-demo="{p["stem"]}"' + ("" if dry == "dry.mp3" else f' data-dry="{dry or ""}"')
+
+
+def demo_buttons(p):
+    return DEMO_BUTTONS if p["demo"]["dry"] else DEMO_PLAY
 
 
 LIVE_BUTTONS = ("""<button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live">"""
@@ -250,7 +287,7 @@ def card(p):
         badges = f"""
                         <div class="plugin-formats">{spans}</div>"""
     demo = f"""
-                    <div class="demo demo-card" data-demo="{p['stem']}">{DEMO_BUTTONS}</div>""" if p["demo"] else ""
+                    <div class="demo demo-card" {demo_attrs(p)}>{demo_buttons(p)}</div>""" if p["demo"] else ""
     return f"""                <article class="plugin-card" data-name="{e(keywords)}" data-tags="{e('|'.join(p['tags']))}" onclick="openGuide('{p['key']}')">{demo}
                     <div class="plugin-icon">
                         {icon}
@@ -397,7 +434,9 @@ def guides_block(plugins):
     shot: {js(p['shot'])}""" if p["shot"] else "") + (f""",
     video: {js(p['video'])}""" if p["video"] else "") + (""",
     studio: true""" if p["studio"] else "") + (f""",
-    demo: {js(p['stem'])}""" if p["demo"] else "") + (f""",
+    demo: {js(p['stem'])},
+    demoDry: {js(p['demo']['dry'] or '')},
+    demoNote: {js(demo_note(p))}""" if p["demo"] else "") + (f""",
     beta: {js(BETA_NOTE)}""" if p["beta"] else "") + f""",
     page: {js(p['page'])}
   }},
@@ -488,7 +527,7 @@ def page(p, plugins):
     uses = "".join(f"<li>{e(u)}</li>" for u in p["uses"])
     formats = "".join(f'<li><span class="format-tag">{f}</span>{e(FORMAT_NAMES[f])}</li>' for f in p["formats"])
     before_after = f"""
-                    <div class="demo demo-big" data-demo="{p['stem']}">{DEMO_BUTTONS}<span class="demo-note">The same music with the <b>{e(p['demo'])}</b> preset and without the plugin. Switch while it plays.</span></div>""" if p["demo"] else ""
+                    <div class="demo demo-big" {demo_attrs(p)}>{demo_buttons(p)}<span class="demo-note">{demo_note(p)}</span></div>""" if p["demo"] else ""
     live = ""
     if p["live"]:
         options = "".join(f'<option value="{k}">{e(name)}</option>' for k, (name, _) in enumerate(p["live"]["p"]))

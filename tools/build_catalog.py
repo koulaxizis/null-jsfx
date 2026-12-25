@@ -140,13 +140,16 @@ DEMOS = ROOT / "assets/audio/demos"
 
 
 def demos():
-    """{plugin: preset} of the audio demos made by tools/render_demos.py."""
+    """{plugin: preset} of the audio demos made by tools/render_demos.py that compare with the music's
+    dry.mp3, the catalog's demo_dry: the Hub plays every demo against that one file, so the demos on a
+    loop, on an instrument or through a MIDI effect stay on the site's pages only."""
     index = DEMOS / "demos.json"
     found = json.loads(index.read_text(encoding="utf-8")) if index.exists() else {}
-    missing = [stem for stem in found if not (DEMOS / f"{stem}.mp3").is_file()]
-    if missing or (found and not (DEMOS / "dry.mp3").is_file()):
-        sys.exit(f"build_catalog: audio demos missing: {' '.join(missing) or 'dry.mp3'} (tools/render_demos.py)")
-    return found
+    files = {stem for stem in found} | {d["dry"] for d in found.values() if d["dry"]}
+    missing = sorted(f for f in files if not (DEMOS / (f if f.endswith(".mp3") else f"{f}.mp3")).is_file())
+    if missing:
+        sys.exit(f"build_catalog: audio demos missing: {' '.join(missing)} (tools/render_demos.py)")
+    return {stem: d["preset"] for stem, d in found.items() if d["dry"] == "dry.mp3"}
 
 
 def plugins():
