@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  *
  * An instrument is <name>.txt (the map) and <name>.flac (the notes) in a null_jsfx_keys folder:
- * REAPER's Data/null_jsfx_keys (where the JSFX finds them), else null_jsfx_keys in the home
+ * REAPER's Data/null_jsfx_keys (where the JSFX finds them; a portable REAPER's first), else null_jsfx_keys in the home
  * folder. The file names are kSetFiles (SampleKeysSliders.hpp). The format and the reading are
  * the Drum Kit's (DrumKitFiles.hpp), plus format 2 (converted SFZ instruments, also chosen on
  * Set File). Not real-time safe: call it off the audio thread.

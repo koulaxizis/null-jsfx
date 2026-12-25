@@ -1,7 +1,8 @@
 name: Release
 
-# Builds a release as a draft (Bible VI.2). Claude runs it with the version, once the version bump
-# (Bible VI.1) and the release notes (release-notes/<version>.md) are on main; Christos publishes:
+# Builds a release as a draft (Bible VI.2). Claude runs it on the branch of the release PR
+# (release/<version>, made by tools/release_prep.py) once the version bump and the release notes
+# (release-notes/<version>.md) are on it; Christos publishes by merging that PR (publish.yml):
 #   draft    creates the draft release <version> on the commit this run builds (a draft that
 #            already exists is moved to it and its assets are rebuilt)
 #   native   native.yml: the JSFX zip, the Sounds zip (Drum Kit's kits), the 5 VST3/CLAP/LV2 zips
@@ -9,9 +10,11 @@ name: Release
 #   hub      hub.yml: the 4 Hub bundles and NULL-JSFX-Catalog.json
 #   android  android.yml: the signed APKs of the Android remotes, when the signing secrets are set
 #   check    all 18 assets are attached and the JSFX zip carries the new footer
+#            (tools/release_check.sh); on a release/<version> branch it says so on the open PR
 # A draft is not public: releases/latest, and so the site's Download links, keep pointing to the
-# previous release until Christos clicks Publish (Claude's sessions cannot publish releases), so no link is ever missing a file. On publish,
-# hub.yml builds the catalog again (final release notes and date) and downloads.yml counts.
+# previous release until it is published, so no link is ever missing a file. publish.yml calls
+# this workflow too, to build the draft again on the merge commit when main moved after the
+# draft was built.
 
 on:
   workflow_dispatch:
@@ -19,6 +22,21 @@ on:
       version:
         description: "Version to release, e.g. 3.1: numeric, no v, the one in FOOTER (tests/lint.py)"
         required: true
+  # from publish.yml, on the merge commit of the release PR
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+    secrets:
+      ANDROID_KEYSTORE:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
 
 concurrency:
   group: release-${{ inputs.version }}
@@ -113,46 +131,37 @@ jobs:
     # contents: read, `gh release view` answered "release not found" on 3.2)
     permissions:
       contents: write
+      pull-requests: write
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: All 18 assets (the APKs come on top), and the new footer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: tools/release_check.sh "$VERSION"
+      - name: Tell the release PR
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          want="NULL-JSFX-JSFX.zip
-          NULL-JSFX-Sounds.zip
-          NULL-JSFX-VST3-CLAP-Windows.zip
-          NULL-JSFX-VST3-CLAP-macOS.zip
-          NULL-JSFX-VST3-CLAP-Linux.zip
-          NULL-JSFX-VST3-CLAP-Windows-ARM64.zip
-          NULL-JSFX-VST3-CLAP-Linux-ARM64.zip
-          NULL-JSFX-Installer-Windows.exe
-          NULL-JSFX-Installer-Linux.sh
-          NULL-JSFX-Installer-macOS.pkg
-          NULL-JSFX-Installer-macOS.sh
-          NULL-JSFX-Installer-Windows-ARM64.exe
-          NULL-JSFX-Installer-Linux-ARM64.sh
-          NULL-JSFX-Hub-Windows-Setup.exe
-          NULL-JSFX-Hub-Linux.AppImage
-          NULL-JSFX-Hub-Linux.deb
-          NULL-JSFX-Hub-macOS.dmg
-          NULL-JSFX-Catalog.json"
-          have="$(gh release view "$VERSION" --json assets --jq '.assets[].name')"
-          missing="$(comm -23 <(sed 's/^ *//' <<<"$want" | sort) <(sort <<<"$have"))"
-          if [ -n "$missing" ]; then
-            echo "::error::missing from draft $VERSION: $(tr '\n' ' ' <<<"$missing")"; exit 1
-          fi
-          gh release download "$VERSION" --pattern NULL-JSFX-JSFX.zip --dir pkg
-          unzip -p pkg/NULL-JSFX-JSFX.zip 'NULL-JSFX-JSFX/null_jsfx/tilt.jsfx' | sed -n 5p | grep -qF "//NULL JSFX v$VERSION " \
-            || { echo "::error::the JSFX zip does not carry the v$VERSION footer"; exit 1; }
           url="$(gh release view "$VERSION" --json url --jq .url)"
           {
-            echo "### Draft $VERSION is ready: 17/17 assets"
+            echo "### Draft $VERSION is ready: 18/18 assets on $GITHUB_SHA"
             echo
-            echo "The notes come from release-notes/$VERSION.md: check them and publish it: $url"
-            echo "(after publishing: \`hub/tests/release_smoke.sh $VERSION\`, Bible VI.2)"
+            echo "The notes come from release-notes/$VERSION.md. Merging the PR \`release/$VERSION\` publishes it (publish.yml): $url"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          # only a run on the release branch itself (a run by publish.yml is on main)
+          [ "$GITHUB_REF" = "refs/heads/release/$VERSION" ] || exit 0
+          pr="$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:release/$VERSION" --jq '.[0].number // empty')"
+          [ -n "$pr" ] || { echo "no open PR from release/$VERSION"; exit 0; }
+          gh api "repos/$GH_REPO/issues/$pr/comments" -f body="Draft release $VERSION is ready: all 18 assets are attached and the JSFX zip carries the v$VERSION footer (built on $GITHUB_SHA). Merging this PR publishes it: $url
+
+---
+_Release workflow, run $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID_" > /dev/null

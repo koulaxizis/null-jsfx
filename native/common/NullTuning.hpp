@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "NullDataFolders.hpp"
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -40,26 +42,13 @@ inline constexpr double kCents[kFixed][12] = {
 };
 
 // the folders where the user slots are looked for: REAPER's Data/null_jsfx_tuning (where the
-// JSFX finds them), then null_jsfx_tuning in the home folder
+// JSFX finds them; a portable REAPER's first, NullDataFolders.hpp), then null_jsfx_tuning in the
+// home folder
 inline std::vector<std::string> userFolders()
 {
-    std::vector<std::string> dirs;
-#ifdef _WIN32
-    if (const char* a = std::getenv("APPDATA"))
-        dirs.push_back(std::string(a) + "\\REAPER\\Data\\null_jsfx_tuning\\");
-    if (const char* h = std::getenv("USERPROFILE"))
-        dirs.push_back(std::string(h) + "\\null_jsfx_tuning\\");
-#else
-    const char* h = std::getenv("HOME");
-    const std::string home = h ? h : "";
-# ifdef __APPLE__
-    dirs.push_back(home + "/Library/Application Support/REAPER/Data/null_jsfx_tuning/");
-# else
-    const char* x = std::getenv("XDG_CONFIG_HOME");
-    dirs.push_back((x && x[0] ? std::string(x) : home + "/.config") + "/REAPER/Data/null_jsfx_tuning/");
-# endif
-    dirs.push_back(home + "/null_jsfx_tuning/");
-#endif
+    std::vector<std::string> dirs = nulljsfx::dataFolders("null_jsfx_tuning");
+    for (std::string& d : dirs)
+        d += nulljsfx::kDirSep;
     return dirs;
 }
 

@@ -8,24 +8,26 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[7];
+    float values[9];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 8.0f, 8000.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f } },
-    { "12-Bit Sampler", { 12.0f, 26040.0f, 1.0f, 0.0f, 0.0f, 100.0f, 0.0f } },
-    { "Old Sampler Drums", { 12.0f, 22050.0f, 1.0f, 0.0f, 3.0f, 100.0f, 0.0f } },
-    { "8-Bit Console", { 8.0f, 11025.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f } },
-    { "4-Bit Grit", { 4.0f, 8000.0f, 0.0f, 0.0f, 0.0f, 60.0f, 0.0f } },
-    { "Telephone Lo-Fi", { 8.0f, 6000.0f, 1.0f, 40.0f, 0.0f, 100.0f, 0.0f } },
-    { "Aliasing Hash", { 16.0f, 3000.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f } },
-    { "Soft Steps", { 6.0f, 16000.0f, 0.0f, 70.0f, 0.0f, 100.0f, 0.0f } },
-    { "Parallel Crunch", { 5.0f, 9000.0f, 0.0f, 0.0f, 6.0f, 35.0f, 0.0f } },
-    { "Broken Toy", { 3.0f, 2500.0f, 0.0f, 0.0f, 9.0f, 100.0f, -6.0f } },
-    { "Gentle 16-Bit Grain", { 10.0f, 32000.0f, 1.0f, 0.0f, 0.0f, 50.0f, 0.0f } },
+    { "Default", { 8.0f, 8000.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "12-Bit Sampler", { 12.0f, 26040.0f, 1.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "Old Sampler Drums", { 12.0f, 22050.0f, 1.0f, 0.0f, 3.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "8-Bit Console", { 8.0f, 11025.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "4-Bit Grit", { 4.0f, 8000.0f, 0.0f, 0.0f, 0.0f, 60.0f, 0.0f, 0.0f, 100.0f } },
+    { "Telephone Lo-Fi", { 8.0f, 6000.0f, 1.0f, 40.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "Aliasing Hash", { 16.0f, 3000.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "Soft Steps", { 6.0f, 16000.0f, 0.0f, 70.0f, 0.0f, 100.0f, 0.0f, 0.0f, 100.0f } },
+    { "Parallel Crunch", { 5.0f, 9000.0f, 0.0f, 0.0f, 6.0f, 35.0f, 0.0f, 0.0f, 100.0f } },
+    { "Broken Toy", { 3.0f, 2500.0f, 0.0f, 0.0f, 9.0f, 100.0f, -6.0f, 0.0f, 100.0f } },
+    { "Gentle 16-Bit Grain", { 10.0f, 32000.0f, 1.0f, 0.0f, 0.0f, 50.0f, 0.0f, 0.0f, 100.0f } },
+    { "Hit Crush", { 14.0f, 32000.0f, 1.0f, 0.0f, 0.0f, 100.0f, 0.0f, 70.0f, 80.0f } },
+    { "Crushed Tails", { 12.0f, 22050.0f, 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, -60.0f, 250.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 7;
+static constexpr uint32_t kNumValues = 9;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -37,6 +39,8 @@ static const char* const kHints[] = {
     "Level into the crusher (more level uses more of the steps)",
     "Blend of the crushed and the dry signal",
     "Output level",
+    "How the crush follows the level: positive crushes the loud parts harder, negative the quiet parts and the",
+    "How fast the level follower lets go after a peak (it rises in 1 ms)",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -52,6 +56,8 @@ static const DiceParam kDice[] = {
     { 2, 0.0f, 1.0f, 1.0f, false },
     { 3, 0.0f, 100.0f, 1.0f, false },
     { 4, 0.0f, 24.0f, 0.1f, false },
+    { 7, -100.0f, 100.0f, 1.0f, false },
+    { 8, 10.0f, 1000.0f, 1.0f, true },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

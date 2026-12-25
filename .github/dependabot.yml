@@ -1,11 +1,82 @@
-# Keeps the GitHub Actions of .github/workflows on their newest release: every action is pinned
-# to a commit SHA with its tag in a comment (Bible V.2), and Dependabot moves both together.
+# Dependabot keeps the dependencies of NULL JSFX current (Bible V.2, Part 0.5; Christos
+# 2026-12-24, plan Σ19: it replaces the weekly dependency routine).
+#   github-actions  every action is pinned to a commit SHA with its tag in a comment (Bible V.2);
+#                   Dependabot moves both together
+#   npm             the Hub's UI and the Node test harnesses (DAW tabs, mixers, remote)
+#   cargo           the Hub (Tauri) workspace
+#   gradle          the Android remotes
+# Minor and patch updates come as one grouped PR per ecosystem; a major update comes on its own.
+# A new version waits a week (cooldown) before Dependabot offers it, a major two (not for actions,
+# where Dependabot has no semver cooldown); security updates
+# never wait. tools/dependabot_gate.py (.github/workflows/dependabot-gate.yml) merges a grouped
+# minor/patch PR once every check on it is green, and labels a major or a red one `needs-claude`
+# for the Monday digest. What Dependabot cannot see (DPF, the validators, the VST3 SDK, ysfx,
+# REAPER) is compared by tools/upstream_check.py in the same workflow.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Athens
+    cooldown:
+      default-days: 7 # semver-*-days are not supported for github-actions
+    open-pull-requests-limit: 5
+    labels: [dependencies]
     groups:
       actions:
+        update-types: [minor, patch]
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directories: [/hub, /tests/daws, /tests/mixers, /tests/remote]
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Athens
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    groups:
+      npm:
+        update-types: [minor, patch]
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /hub
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Athens
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    groups:
+      cargo:
+        update-types: [minor, patch]
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/Athens
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    open-pull-requests-limit: 5
+    labels: [dependencies]
+    groups:
+      gradle:
+        update-types: [minor, patch]
         patterns: ["*"]

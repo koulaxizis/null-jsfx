@@ -14,8 +14,9 @@ namespace nullviz {
 static const char* const kSymmetryOptions[] = { "1", "2", "4", "6", "8" };
 static const char* const kShapeOptions[] = { "Bloom", "Orbit", "Rings" };
 static const char* const kColorOptions[] = { "Silver", "Graphite", "White", "Level" };
+static const char* const kMotionOptions[] = { "Full", "Calm" };
 
-// slider1..slider6 of visualizer.jsfx, in order
+// slider1..slider7 of visualizer.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "React", "react", 0.0f, 100.0f, 60.0f, "%", 1.0f },
     { "Chaos", "chaos", 0.0f, 100.0f, 15.0f, "%", 1.0f },
@@ -23,12 +24,14 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Symmetry", "symmetry", 0.0f, 4.0f, 2.0f, "", 1.0f, kSymmetryOptions },
     { "Shape", "shape", 0.0f, 2.0f, 0.0f, "", 1.0f, kShapeOptions },
     { "Color", "color", 0.0f, 3.0f, 0.0f, "", 1.0f, kColorOptions },
+    { "Motion", "motion", 0.0f, 1.0f, 0.0f, "", 1.0f, kMotionOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // the same sliders with the interface's labels for the selectors
 static const char* const kUiShape[] = { "BLOOM", "ORBIT", "RINGS" };
 static const char* const kUiColor[] = { "SILVER", "GRAPHITE", "WHITE", "LEVEL" };
+static const char* const kUiMotion[] = { "FULL", "CALM" };
 static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[0],
     kSliders[1],
@@ -36,6 +39,7 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[3],
     { "Shape", "shape", 0.0f, 2.0f, 0.0f, "", 1.0f, kUiShape },
     { "Color", "color", 0.0f, 3.0f, 0.0f, "", 1.0f, kUiColor },
+    { "Motion", "motion", 0.0f, 1.0f, 0.0f, "", 1.0f, kUiMotion },
 };
 
 // the JSFX's double for a host float (NullSliders.hpp)

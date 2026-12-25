@@ -11,6 +11,9 @@
  * Park-Miller generator as the JSFX (prand), so both give the same output.
  * Trigger MIDI: held notes C3..F3 (60..65) play Stutter, Gate, Pitch Shift, Reverse, Tape Stop
  * and Granular, each note-on starts an event, the latest note's velocity scales the Mix.
+ * Auto Pattern (4.8, beta): while the transport plays (Trigger Auto), a pattern of Pattern Bars
+ * bars plays the switched-on effects on the sixteenths, as the JSFX's pat_make() writes it, from
+ * its own Park-Miller generator seeded by Pattern Seed and the pattern's block of bars.
  */
 
 #pragma once
@@ -38,6 +41,18 @@ struct Params {
     bool granular = false;
     double mixPct = 50.0;
     bool midi = false; // Trigger MIDI
+    bool autoPattern = false;
+    double patBars = 2.0;
+    double patDensity = 50.0;
+    double patSeed = 1.0;
+};
+
+// the host's position for Auto Pattern: as the JSFX's play_state, qn_pos - qn_org and ts_num / ts_denom
+struct Transport {
+    bool playing = false;
+    double qn = 0.0;  // quarter notes from the meter section's start, at the block's first frame
+    double num = 4.0; // time signature (0: none reported)
+    double den = 4.0;
 };
 
 // one MIDI message at its frame in the block
@@ -90,6 +105,14 @@ public:
         fSize = std::ceil(sr * 4.0);
         fL.assign(size_t(fSize), 0.0);
         fR.assign(size_t(fSize), 0.0);
+        reset();
+    }
+
+    // the JSFX's null_init() without the allocation: a transport start (null_tr()) and @init
+    void reset()
+    {
+        std::fill(fL.begin(), fL.end(), 0.0);
+        std::fill(fR.begin(), fR.end(), 0.0);
         fW = 0;
         fEvCnt = 1000000000.0;
         fSliceStart = 0.0;
@@ -107,7 +130,16 @@ public:
         fMNew = false;
         fMTgt = 0.0;
         fMAmt = 0.0;
-        fMK = 1.0 - std::exp(-1.0 / (sr * 0.005));
+        fMK = 1.0 - std::exp(-1.0 / (fSr * 0.005));
+        for (int k = 0; k < kPatMax; ++k)
+            fPatT[k] = 0.0;
+        fPatCur = -1000000000.0;
+        fPatLast = -1000000000.0;
+        fPatNew = false;
+        fPatMask = 0.0;
+        fPatN = 1.0;
+        fPatPsm = 0.0;
+        fPat = false;
         updateParams();
     }
 
@@ -121,6 +153,9 @@ public:
         return m;
     }
 
+    // Auto Pattern: 64 + the effects of the sixteenth now while it plays, else 0 (the display)
+    int patternMask() const noexcept { return fPat ? 64 + int(fPatMask) : 0; }
+
     // @slider
     void setParams(const Params& p)
     {
@@ -130,17 +165,57 @@ public:
 
     template <typename T>
     void process(const T* inL, const T* inR, T* outL, T* outR, uint32_t frames, double tempo,
-                 const MidiMsg* midi = nullptr, uint32_t midiCount = 0)
+                 const MidiMsg* midi = nullptr, uint32_t midiCount = 0, const Transport& tr = Transport())
     {
+        // Auto Pattern: where the block starts, in quarter notes from the meter section's start
+        fPat = fP.autoPattern && !fP.midi && tr.playing;
+        const double patQ0 = tr.qn;
+        const double patQi = (tempo > 0.0 ? tempo : 120.0) / (60.0 * fSr);
+        const double patBl = tr.num > 0.0 && tr.den > 0.0 ? tr.num * (4.0 / tr.den) : 4.0;
+        fPatPs = std::max(1.0, std::floor(patBl * 4.0 + 0.5));
         uint32_t mi = 0;
         for (uint32_t i = 0; i < frames; ++i)
         {
             // MIDI notes due now: C3..F3 held / released, all notes off
             for (; mi < midiCount && midi[mi].frame <= i; ++mi)
                 applyMidi(midi[mi]);
-            // the switches: the sliders, or under Trigger MIDI the held notes
+            if (fPat)
+            {
+                // Auto Pattern: the sixteenth now, a new pattern at each block of Pattern Bars bars
+                // 1/1000 of a sample late, so a tie at a grid point falls the same way in every form
+                const double q = patQ0 + double(i) * patQi + 0.001 * patQi;
+                const double bar = std::floor(q / patBl);
+                const double pb = std::floor(bar / fPatBars);
+                if (pb != fPatCur || fPatPs != fPatPsm)
+                {
+                    patMake(pb);
+                    fPatCur = pb;
+                    fPatPsm = fPatPs;
+                }
+                const double st = std::min(fPatPs - 1.0, std::floor((q - bar * patBl) * 4.0));
+                double ix = (bar - pb * fPatBars) * fPatPs + st;
+                ix -= std::floor(ix / fPatN) * fPatN;
+                fPatMask = fPatT[int(ix)];
+                const double g = pb * 10000.0 + ix;
+                if (g != fPatLast)
+                {
+                    fPatLast = g;
+                    if (fPatMask > 0.0)
+                        fPatNew = true;
+                }
+            }
+            // the switches: the sliders, or under Trigger MIDI the held notes, or the pattern's step
             bool swSt, swGate, swPitch = false, swRev = false, swTape = false, swGran;
-            if (fP.midi)
+            if (fPat)
+            {
+                const int pm = int(fPatMask);
+                swSt = (pm & 1) != 0; swGate = (pm & 2) != 0; swPitch = (pm & 4) != 0;
+                swRev = (pm & 8) != 0; swTape = (pm & 16) != 0; swGran = (pm & 32) != 0;
+                fMAmt += ((fPatMask > 0.0 ? 1.0 : 0.0) - fMAmt) * fMK;
+                fMNew = fPatNew;
+                fPatNew = false;
+            }
+            else if (fP.midi)
             {
                 swSt = fHeld[0] > 0.0; swGate = fHeld[1] > 0.0; swPitch = fHeld[2] > 0.0;
                 swRev = fHeld[3] > 0.0; swTape = fHeld[4] > 0.0; swGran = fHeld[5] > 0.0;
@@ -160,7 +235,7 @@ public:
             const double loopLen = swGran ? std::min(fGrainLen, sliceLen) : sliceLen;
 
             fEvCnt += 1.0;
-            if (fP.midi)
+            if (fP.midi || fPat)
             {
                 // a note-on starts a new event; Reverse and Tape Stop follow their notes
                 if (fMNew)
@@ -184,7 +259,7 @@ public:
                 fTape = (fP.tape && prand(100.0) < 30.0) ? 1.0 : 0.0;
             }
 
-            fSpeed = fP.midi ? (swPitch ? fPitchM : 1.0) : fPitch;
+            fSpeed = fP.midi || fPat ? (swPitch ? fPitchM : 1.0) : fPitch;
             if (fTape != 0.0)
                 fSpeed *= std::max(0.0, 1.0 - fEvCnt / fTapeLen);
 
@@ -266,7 +341,7 @@ public:
             if (fW >= fSize)
                 fW = 0.0;
 
-            const double mx = fP.midi ? fMix * fMAmt : fMix;
+            const double mx = fP.midi || fPat ? fMix * fMAmt : fMix;
             outL[i] = static_cast<T>(s0 * (1.0 - mx) + wl * mx);
             outR[i] = static_cast<T>(s1 * (1.0 - mx) + wr * mx);
         }
@@ -283,6 +358,49 @@ private:
         fGrainLen = std::max(16.0, std::floor(fSr * (fP.grainMs / 1000.0)));
         fMix = fP.mixPct / 100.0;
         fPitchM = std::pow(2.0, fP.pitchSt / 12.0);
+        // Auto Pattern: the effects switched on (bit k = note 60 + k; none = Stutter)
+        fPatBars = std::max(1.0, std::floor(fP.patBars + 0.5));
+        fPatEn = (fP.stutter ? 1 : 0) + (fP.gate ? 2 : 0) + (fP.pitch ? 4 : 0) + (fP.reverse ? 8 : 0) +
+                 (fP.tape ? 16 : 0) + (fP.granular ? 32 : 0);
+        fPatOne = 1;
+        for (int k = 0; k < 6; ++k)
+            if (fPatEn & (1 << k))
+            {
+                fPatOne = 1 << k;
+                break;
+            }
+        fPatCur = -1000000000.0;
+    }
+
+    // the pattern of pattern block pb, as pat_make() in the JSFX: per step 0 (no event) or the effects
+    void patMake(double pb) noexcept
+    {
+        fPSeed = fP.patSeed * 7919.0 + pb * 104729.0;
+        fPSeed = fPSeed - std::floor(fPSeed / 2147483646.0) * 2147483646.0 + 1.0;
+        pprand(1.0);
+        fPatN = std::min(double(kPatMax), fPatPs * fPatBars);
+        for (int i = 0; i < int(fPatN); ++i)
+        {
+            const bool ev = pprand(100.0) < fP.patDensity;
+            int m = 0;
+            for (int k = 0; k < 6; ++k)
+            {
+                const bool b = pprand(2.0) < 1.0;
+                if (b && (fPatEn & (1 << k)))
+                    m += 1 << k;
+            }
+            if (ev && m == 0)
+                m = fPatOne;
+            fPatT[i] = ev ? double(m) : 0.0;
+        }
+    }
+
+    // the pattern's own generator, as pprand() in the JSFX
+    double pprand(double x) noexcept
+    {
+        fPSeed *= 16807.0;
+        fPSeed -= std::floor(fPSeed / 2147483647.0) * 2147483647.0;
+        return fPSeed / 2147483648.0 * x;
     }
 
     void applyMidi(const MidiMsg& m) noexcept
@@ -342,6 +460,12 @@ private:
     double fG1ph = 0.0, fG2ph = 0.5, fG1st = 0.0, fG2st = 0.0, fSeed = 12345.0;
     double fHeld[8] = {}, fHVel[8] = {}, fStamp = 0.0, fMTgt = 0.0, fMAmt = 0.0, fMK = 0.0, fPitchM = 1.0;
     bool fMNew = false;
+    static constexpr int kPatMax = 1024;
+    double fPatT[kPatMax] = {};
+    double fPatCur = -1000000000.0, fPatLast = -1000000000.0, fPatMask = 0.0, fPatN = 1.0, fPatPs = 16.0, fPatPsm = 0.0;
+    double fPatBars = 2.0, fPSeed = 1.0;
+    int fPatEn = 1, fPatOne = 1;
+    bool fPatNew = false, fPat = false;
     double fEvLen = 1.0, fPitch = 1.0, fGateDepth = 0.0, fRevChance = 0.0, fTapeLen = 1.0, fGrainLen = 16.0, fMix = 0.5;
 };
 

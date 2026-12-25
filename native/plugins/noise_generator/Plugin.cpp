@@ -51,7 +51,7 @@ private:
     void update()
     {
         fDsp.setParams(int(std::lround(value(0))), value(1), value(2), value(3), value(4), value(5), value(6),
-                       int(std::lround(value(7))));
+                       int(std::lround(value(7))), int(std::lround(value(8))));
     }
 
     nullnoise::NoiseProcessor fDsp;

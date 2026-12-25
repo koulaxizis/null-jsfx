@@ -80,325 +80,332 @@
   },
   {
    "plugin": "scale",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "range",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "scale",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "options",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "chords",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "range",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "chords",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "options",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "riff",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "range",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "riff",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "options",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "harmonizer",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "range",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "harmonizer",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "options",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "pitch_correction",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "range",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "pitch_correction",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "dromos",
    "change": "options",
    "note": "Dromos grew from 10 to 12 choices: Houzam and Segiah, in the tempered form bouzouki players use (Houzam 0 3 4 5 7 9 11, Segiah 0 3 4 5 7 8 11; beta, sources named in the plugin text), were appended after Niavent, as Chris decided on 2026-12-21. Every existing dromos keeps its index (0..9), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different dromos, because the range is longer: automation of Dromos written before this change must be redrawn."
   },
   {
    "plugin": "synth",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "synth",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "fm",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "fm",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "keys",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "keys",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "pluck",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "pluck",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "bass",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "bass",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "organ",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "organ",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "string_ensemble",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "string_ensemble",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "wind",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "wind",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "violin",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "violin",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "choir",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "choir",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "modal_piano",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "modal_piano",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "mallets",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "mallets",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "music_box",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "music_box",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "sample_keys",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "sample_keys",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "sampler",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "range",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "sampler",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "tuning",
    "change": "options",
    "note": "Tuning grew from 19 to 20 choices: Maqam Huzam (beta; E half-flat F G A-flat B C D in quarter tones, the microtonal form of the Greek dromos Houzam) was appended after User 8, as Chris decided on 2026-12-21. Every existing table and User 1-8 keep their index (0..18), so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different table, because the range is longer: automation of Tuning written before this change must be redrawn."
   },
   {
    "plugin": "percussion",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "world_groove",
    "change": "range",
    "note": "World Groove (59 to 63 rhythms) grew by four choices: the Greek dances Zagorisios (5/4), Beratis (8/4), Leventikos (7/8 + 5/8) and Mandilatos (7/8), each meter confirmed by two sources (beta), were appended at the end of the list, as Chris decided on 2026-12-21. Every existing rhythm keeps its index, so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different rhythm, because the range is longer: automation of this slider written before this change must be redrawn."
   },
   {
    "plugin": "percussion",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "world_groove",
    "change": "options",
    "note": "World Groove (59 to 63 rhythms) grew by four choices: the Greek dances Zagorisios (5/4), Beratis (8/4), Leventikos (7/8 + 5/8) and Mandilatos (7/8), each meter confirmed by two sources (beta), were appended at the end of the list, as Chris decided on 2026-12-21. Every existing rhythm keeps its index, so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different rhythm, because the range is longer: automation of this slider written before this change must be redrawn."
   },
   {
    "plugin": "bass",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "world_phrase",
    "change": "range",
    "note": "World Phrase (57 to 61 rhythms) grew by four choices: the Greek dances Zagorisios (5/4), Beratis (8/4), Leventikos (7/8 + 5/8) and Mandilatos (7/8), each meter confirmed by two sources (beta), were appended at the end of the list, as Chris decided on 2026-12-21. Every existing rhythm keeps its index, so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different rhythm, because the range is longer: automation of this slider written before this change must be redrawn."
   },
   {
    "plugin": "bass",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "world_phrase",
    "change": "options",
    "note": "World Phrase (57 to 61 rhythms) grew by four choices: the Greek dances Zagorisios (5/4), Beratis (8/4), Leventikos (7/8 + 5/8) and Mandilatos (7/8), each meter confirmed by two sources (beta), were appended at the end of the list, as Chris decided on 2026-12-21. Every existing rhythm keeps its index, so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different rhythm, because the range is longer: automation of this slider written before this change must be redrawn."
   },
   {
    "plugin": "strum",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "world_rhythm",
    "change": "range",
    "note": "World Rhythm (57 to 61 rhythms) grew by four choices: the Greek dances Zagorisios (5/4), Beratis (8/4), Leventikos (7/8 + 5/8) and Mandilatos (7/8), each meter confirmed by two sources (beta), were appended at the end of the list, as Chris decided on 2026-12-21. Every existing rhythm keeps its index, so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different rhythm, because the range is longer: automation of this slider written before this change must be redrawn."
   },
   {
    "plugin": "strum",
-   "version": "after 4.6",
+   "version": "4.7",
    "symbol": "world_rhythm",
    "change": "options",
    "note": "World Rhythm (57 to 61 rhythms) grew by four choices: the Greek dances Zagorisios (5/4), Beratis (8/4), Leventikos (7/8 + 5/8) and Mandilatos (7/8), each meter confirmed by two sources (beta), were appended at the end of the list, as Chris decided on 2026-12-21. Every existing rhythm keeps its index, so saved projects, presets and states keep their meaning and no value moves. Hosts that store the parameter normalised (0..1), such as REAPER envelopes and VST3/CLAP automation, map an old automation point to a different rhythm, because the range is longer: automation of this slider written before this change must be redrawn."
+  },
+  {
+   "plugin": "drum_kit",
+   "version": "4.8",
+   "symbol": "kit",
+   "change": "options",
+   "note": "The reserved slot Kit 15 (value 14) took the name of the kit that fills it, Found Objects (household objects, synthetic, beta), as Chris approved on 2026-12-23 (old studio apps study, Σ4). The slot played nothing before, so no value moves; every other kit keeps its index. The reserved slots Kit 9 to Kit 14 (values 8 to 13) took the names of the six Pocket kits that fill them (Pocket Lo-Fi, Pocket Trap, Pocket House, Pocket Laiko, Pocket Epirus, Pocket Ambient; NULL JSFX Sounds); no value moves, and a project that chose an empty slot now hears that kit."
   }
  ]
 }
