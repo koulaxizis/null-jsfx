@@ -1,0 +1,731 @@
+desc:NULL Loop Mix GFX
+author: Christos Koulaxizis
+tags: loop remix slice slicer beat mashup rearrange shuffle variation generate reverse stutter tempo sync wav flac midi creative gui
+//category: Advanced
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:/null_jsfx_loops:none:-Loop A
+slider2:/null_jsfx_loops:none:-Loop B
+slider3:/null_jsfx_loops:none:-Loop C
+slider4:/null_jsfx_loops:none:-Loop D
+slider5:0<0,3,1{1 Bar,2 Bars,4 Bars,8 Bars}>-Loop Length
+slider6:1<0,2,1{8,16,32}>-Slices
+slider7:30<0,100,1>-Variation (%)
+slider8:20<0,100,1>-Shuffle (%)
+slider9:100<0,100,1>-Density (%)
+slider10:0<0,100,1>-Reverse Chance (%)
+slider11:10<0,100,1>-Repeat Chance (%)
+slider12:0<0,100,1>-Pitch Chance (%)
+slider13:1<1,999,1>-Seed
+slider14:0<0,3,1{Off,Every Loop,Every 2 Loops,Every 4 Loops}>-Reroll
+slider15:100<0,100,1>-Gate (%)
+slider16:0<0,1,1{Through,Muted}>-Input
+slider17:0<-24,12,0.1>-Volume (dB)
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+options:maxmem=33554432
+
+@init
+  ext_noinit = 1;              // a seek while playing keeps the pattern; a transport start resets it (null_tr)
+  // NULL  Loop Mix (../loop_mix.jsfx) with its own interface: same audio code, plus @gfx.
+  // Remixes up to four loops by slices. Put .wav (or .flac) loops of the same tempo in REAPER's
+  // Data/null_jsfx_loops folder and pick them as Loop A..D; each is taken as Loop Length long
+  // (bars of 4 quarter notes) and played at the host's tempo (its speed follows, so its pitch
+  // does too), in Slices equal slices. Every slice of the output takes a slice of one loop:
+  // Loop A's own (the first loop loaded) unless Variation picks another loaded loop for it, at
+  // the same place unless Shuffle picks another place; Density is the chance a slice plays at
+  // all, and each may play reversed (Reverse Chance), its first half twice (Repeat Chance) or an
+  // octave up (the slice twice as fast, twice) or down (its first half at half speed) (Pitch
+  // Chance). Every choice comes from Seed (an exact Park-Miller generator, one per slice, so a
+  // chance changes only the slices it picks); Reroll makes a new pattern every 1, 2 or 4 loops;
+  // a MIDI note picks a variation live from the next slice on (C4, 60, is Seed's own; every
+  // other key another one). Gate shortens every slice; a cut gets 2.5 ms fades, slices that go
+  // on in their loop are not faded. The input goes through (or is muted) and the loops are
+  // added. While the transport plays the pattern is locked to the song (from the start of the
+  // current meter section); stopped, it free-runs at the host tempo.
+  // A file slider on the same file as one before it is left out (REAPER points every file
+  // slider at the folder's first file at first). Without any loop file it plays four built-in
+  // one-bar loops (drums, a break, percussion, a bass with chords), so it sounds before you
+  // load anything. Each file holds up to 7,900,000 values (82 s of stereo at 48 kHz); longer
+  // files are cut there.
+  // Memory: 4000..5023 the MIDI of the block (256 x 4), 6000..6049 the loop tables (LK, LF, LR,
+  // LC, LI), 1000000 + k * 8000000.. loop k (A..D).
+
+  // the generator of the built-in loops' noise, and of the slices' choices
+  function gnoise()
+  (
+    gn_s *= 16807; gn_s -= floor(gn_s / 2147483647) * 2147483647;
+    gn_s / 1073741824 - 1;
+  );
+  function sprand()
+  (
+    ps *= 16807; ps -= floor(ps / 2147483647) * 2147483647;
+    ps / 2147483648;
+  );
+
+  // a hit of the built-in loops, added into the bar b (nf frames, wrapping round) from frame st:
+  // kind 1 kick, 2 snare, 3 hat, 4 rim, 5 shaker, 6 conga (f), 8 bass note (f), 9 minor chord (f)
+  function hit(b, nf, st, kind, lvl, f) local(i, n, t, y, ph, np, d, x)
+  (
+    n = floor((kind == 1 ? 0.35 : kind == 2 ? 0.22 : kind == 3 ? 0.06 : kind == 4 ? 0.04 :
+               kind == 5 ? 0.09 : kind == 8 ? 0.24 : 0.3) * srate);
+    i = 0; ph = 0; np = 0;
+    loop(n,
+      t = i / srate;
+      kind == 1 ? (
+        y = sin(2 * $pi * ph) * exp(-9 * t) * lvl * 0.9;
+        ph += (48 + 110 * exp(-30 * t)) / srate;
+      ) : kind == 2 ? (
+        y = (gnoise() * 0.55 * exp(-20 * t) + sin(2 * $pi * 185 * t) * 0.45 * exp(-28 * t)) * lvl;
+      ) : kind == 3 ? (
+        x = gnoise(); d = x - np; np = x;
+        y = d * 0.25 * exp(-80 * t) * lvl;
+      ) : kind == 4 ? (
+        y = (sin(2 * $pi * 1650 * t) * exp(-140 * t) * 0.5 + gnoise() * exp(-300 * t) * 0.25) * lvl;
+      ) : kind == 5 ? (
+        x = gnoise(); d = x - np; np = x;
+        y = sin($pi * t / 0.09); y = d * 0.18 * y * y * lvl;
+      ) : kind == 6 ? (
+        y = sin(2 * $pi * f * t) * exp(-14 * t) * 0.6 * lvl;
+      ) : kind == 8 ? (
+        ph = f * t;
+        y = (sin(2 * $pi * ph) + 0.5 * sin(4 * $pi * ph) + 0.33 * sin(6 * $pi * ph)) * exp(-6 * t) * 0.32 * lvl;
+      ) : (
+        y = (sin(2 * $pi * f * t) + sin(2 * $pi * f * 1.189207 * t) + sin(2 * $pi * f * 1.498307 * t)) * exp(-8 * t) * 0.14 * lvl;
+      );
+      b[(st + i) % nf] += y * 0.7;
+      i += 1;
+    );
+  );
+
+  // the four built-in loops: one bar of 2 s (120 bpm) each, mono, at the sample rate
+  function bi_make() local(b, nf, k, s)
+  (
+    nf = max(64, floor(2 * srate));
+    bi_sr = srate;
+    gn_s = 55555;
+    k = 0;
+    loop(4,
+      b = LB0 + k * LSTEP;
+      memset(b, 0, nf);
+      LR[k] = nf; LC[k] = 1;
+      k += 1;
+    );
+    // A: drums
+    b = LB0;
+    hit(b, nf, 0, 1, 1, 0); hit(b, nf, floor(8 * nf / 16), 1, 1, 0); hit(b, nf, floor(10 * nf / 16), 1, 0.6, 0);
+    hit(b, nf, floor(4 * nf / 16), 2, 0.9, 0); hit(b, nf, floor(12 * nf / 16), 2, 0.9, 0);
+    s = 0; loop(8, hit(b, nf, floor(s * nf / 16), 3, s % 4 == 0 ? 0.7 : 0.45, 0); s += 2;);
+    // B: a break
+    b = LB0 + LSTEP;
+    hit(b, nf, 0, 1, 1, 0); hit(b, nf, floor(6 * nf / 16), 1, 0.8, 0); hit(b, nf, floor(10 * nf / 16), 1, 0.7, 0);
+    hit(b, nf, floor(4 * nf / 16), 2, 1, 0); hit(b, nf, floor(12 * nf / 16), 2, 1, 0); hit(b, nf, floor(15 * nf / 16), 2, 0.35, 0);
+    s = 0; loop(16, hit(b, nf, floor(s * nf / 16), 3, s % 2 == 0 ? 0.55 : 0.35, 0); s += 1;);
+    // C: percussion
+    b = LB0 + 2 * LSTEP;
+    hit(b, nf, floor(3 * nf / 16), 4, 0.8, 0); hit(b, nf, floor(7 * nf / 16), 4, 0.8, 0);
+    hit(b, nf, floor(11 * nf / 16), 4, 0.8, 0); hit(b, nf, floor(14 * nf / 16), 4, 0.6, 0);
+    s = 0; loop(16, hit(b, nf, floor(s * nf / 16), 5, s % 2 == 0 ? 0.6 : 0.35, 0); s += 1;);
+    hit(b, nf, 0, 6, 1, 210); hit(b, nf, floor(6 * nf / 16), 6, 0.8, 210); hit(b, nf, floor(10 * nf / 16), 6, 0.8, 210);
+    hit(b, nf, floor(2 * nf / 16), 6, 0.7, 320); hit(b, nf, floor(8 * nf / 16), 6, 0.8, 320); hit(b, nf, floor(13 * nf / 16), 6, 0.6, 320);
+    // D: a bass with chords
+    b = LB0 + 3 * LSTEP;
+    hit(b, nf, 0, 8, 1, 55); hit(b, nf, floor(3 * nf / 16), 8, 0.7, 55); hit(b, nf, floor(6 * nf / 16), 8, 0.8, 55);
+    hit(b, nf, floor(8 * nf / 16), 8, 1, 65.41); hit(b, nf, floor(11 * nf / 16), 8, 0.7, 65.41); hit(b, nf, floor(14 * nf / 16), 8, 0.8, 49);
+    hit(b, nf, floor(4 * nf / 16), 9, 1, 220); hit(b, nf, floor(12 * nf / 16), 9, 1, 220);
+  );
+
+  // loop k from its file slider; LK[k] 1 when it holds a file
+  function lm_load(k) local(h, ch, rt, n)
+  (
+    LK[k] = 0; LF[k] = 0; LR[k] = 0; LC[k] = 1;
+    h = k == 0 ? file_open(slider1) : k == 1 ? file_open(slider2) : k == 2 ? file_open(slider3) : file_open(slider4);
+    h >= 0 ? (
+      ch = rt = 0;
+      file_riff(h, ch, rt);
+      ch > 0 && rt > 0 ? (
+        n = min(file_avail(h), LMAX - LMAX % ch);
+        n -= n % ch;
+        n >= 64 * ch ? (
+          file_mem(h, LB0 + k * LSTEP, n);
+          LC[k] = ch;
+          LR[k] = LF[k] = n / ch;
+          LK[k] = 1;
+        );
+      );
+      file_close(h);
+    );
+  );
+
+  // the loops that play (LI[0..nl-1]): the files, each once (a file slider on the same file
+  // as one before it adds nothing; REAPER sets every file slider to the folder's first file at
+  // first), or the built-in four without any
+  function lm_list() local(k, j, u)
+  (
+    nl = 0;
+    k = 0;
+    loop(4,
+      u = LK[k];
+      j = 0;
+      loop(k, u && LK[j] && slider(j + 1) == slider(k + 1) ? u = 0; j += 1;);
+      u ? ( LI[nl] = k; nl += 1; );
+      k += 1;
+    );
+    nl == 0 ? (
+      bi_make();
+      k = 0; loop(4, LI[k] = k; k += 1;);
+      nl = 4;
+      bi = 1;
+    ) : bi = 0;
+  );
+
+  // the choices for slice s of reroll block blk: the loop (pk_src), the place (pk_pos), whether
+  // it plays (pk_on), reversed (pk_rev), repeated (pk_rep), an octave up (pk_pit 1) or down (-1)
+  function pick(s, blk) local(d1, d2, d3, d4, d5, d6, d7, d8, d9)
+  (
+    ps = sd * 7919 + (vr + 128) * 1009 + blk * 7777 + s * 131 + 1;
+    sprand();
+    d1 = sprand(); d2 = sprand(); d3 = sprand(); d4 = sprand(); d5 = sprand();
+    d6 = sprand(); d7 = sprand(); d8 = sprand(); d9 = sprand();
+    pk_src = d1 < va ? LI[min(nl - 1, floor(d2 * nl))] : LI[0];
+    pk_pos = d3 < sh ? min(ns - 1, floor(d4 * ns)) : s;
+    pk_on = d5 < dn ? 1 : 0;
+    pk_rev = d6 < rv ? 1 : 0;
+    pk_rep = d7 < rp ? 1 : 0;
+    pk_pit = d8 < pc ? (d9 < 0.5 ? 1 : -1) : 0;
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    MQ = 4000;
+    LK = 6000; LF = 6010; LR = 6020; LC = 6030; LI = 6040;
+    LB0 = 1000000; LSTEP = 8000000; LMAX = 7900000;
+    memset(LK, 0, 50);
+    // the files are read again (the built-in loops depend on srate): -2, a value no file slider
+    // takes (REAPER sets one to -1 when its folder is missing, and then the built-in loops play)
+    la0 = la1 = la2 = la3 = -2;
+    nl = 0; bi = 0;
+    vr = 0;
+    cur_key = -1;
+    fb = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+  );
+  // the files: read when a file slider changed (as at load)
+  function lm_files() local(ch)
+  (
+    ch = 0;
+    slider1 != la0 ? ( lm_load(0); la0 = slider1; ch = 1; );
+    slider2 != la1 ? ( lm_load(1); la1 = slider2; ch = 1; );
+    slider3 != la2 ? ( lm_load(2); la2 = slider3; ch = 1; );
+    slider4 != la3 ? ( lm_load(3); la3 = slider4; ch = 1; );
+    ch ? lm_list();
+  );
+  // the slider code (@slider), also run by null_tr()
+  function update() local(k)
+  (
+    bars = slider5 == 0 ? 1 : slider5 == 1 ? 2 : slider5 == 2 ? 4 : 8;
+    lbt = bars * 4;
+    ns = slider6 == 0 ? 8 : slider6 == 1 ? 16 : 32;
+    va = slider7 / 100;
+    sh = slider8 / 100;
+    dn = slider9 / 100;
+    rv = slider10 / 100;
+    rp = slider11 / 100;
+    pc = slider12 / 100;
+    sd = slider13;
+    rr = slider14 == 0 ? 0 : slider14 == 1 ? 1 : slider14 == 2 ? 2 : 4;
+    gt = slider15 / 100;
+    in_on = slider16 < 0.5;
+    vol = 10 ^ (slider17 / 20);
+    // a built-in loop is one bar, read round as many times as Loop Length asks
+    bi ? ( k = 0; loop(4, LF[k] = bars * LR[k]; k += 1;); );
+    cur_key = -1;
+  );
+  // the audio state at a transport start (@block, Bible II.1); the loops stay loaded
+  function null_tr()
+  (
+    vr = 0;
+    cur_key = -1;
+    fb = 0;
+    m_ofs = m_1 = m_2 = m_3 = 0;
+    update();
+  );
+  null_init();
+
+  // the display only (never read by the audio): its own copy of the slices' choices (pick()
+  // with its own variables, as the interface runs beside the audio), the output peak
+  gfx_ext_retina = 1;
+  lg_pk = 0;
+  function lg_rand()
+  (
+    lg_ps *= 16807; lg_ps -= floor(lg_ps / 2147483647) * 2147483647;
+    lg_ps / 2147483648;
+  );
+  function lg_pick(s, blk) local(d1, d2, d3, d4, d5, d6, d7, d8, d9)
+  (
+    lg_ps = sd * 7919 + (vr + 128) * 1009 + blk * 7777 + s * 131 + 1;
+    lg_rand();
+    d1 = lg_rand(); d2 = lg_rand(); d3 = lg_rand(); d4 = lg_rand(); d5 = lg_rand();
+    d6 = lg_rand(); d7 = lg_rand(); d8 = lg_rand(); d9 = lg_rand();
+    lg_src = d1 < va ? LI[min(nl - 1, floor(d2 * nl))] : LI[0];
+    lg_pos = d3 < sh ? min(ns - 1, floor(d4 * ns)) : s;
+    lg_on = d5 < dn ? 1 : 0;
+    lg_rev = d6 < rv ? 1 : 0;
+    lg_rep = d7 < rp ? 1 : 0;
+    lg_pit = d8 < pc ? (d9 < 0.5 ? 1 : -1) : 0;
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 18;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15); ng_hist_add(16); ng_hist_add(17);
+  ng_hist_init();
+  ng_dice_add(5, 0, 3, 1, 0); ng_dice_add(6, 0, 2, 1, 0); ng_dice_add(7, 0, 100, 1, 0); ng_dice_add(8, 0, 100, 1, 0); ng_dice_add(9, 0, 100, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 100, 1, 0); ng_dice_add(12, 0, 100, 1, 0); ng_dice_add(13, 1, 999, 1, 0); ng_dice_add(14, 0, 3, 1, 0); ng_dice_add(15, 0, 100, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 30); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 1 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 0); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 2 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 15); ng_slider_set(8, 10); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 5); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 3 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 50); ng_slider_set(8, 10); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 5); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 4 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 75); ng_slider_set(8, 40); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 15); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 5 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 0); ng_slider_set(8, 60); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 6 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 30); ng_slider_set(8, 20); ng_slider_set(9, 65); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 2); );
+    p == 7 ? ( ng_slider_set(5, 0); ng_slider_set(6, 2); ng_slider_set(7, 20); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 35); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 8 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 30); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 30); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 9 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 25); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 25); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 10 ? ( ng_slider_set(5, 0); ng_slider_set(6, 2); ng_slider_set(7, 70); ng_slider_set(8, 60); ng_slider_set(9, 85); ng_slider_set(10, 25); ng_slider_set(11, 30); ng_slider_set(12, 20); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 11 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 30); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 50); ng_slider_set(16, 0); ng_slider_set(17, 3); );
+    p == 12 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 40); ng_slider_set(8, 30); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 1); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 13 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 35); ng_slider_set(8, 25); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 3); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 14 ? ( ng_slider_set(5, 1); ng_slider_set(6, 1); ng_slider_set(7, 30); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 15 ? ( ng_slider_set(5, 2); ng_slider_set(6, 2); ng_slider_set(7, 25); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 16 ? ( ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 40); ng_slider_set(8, 30); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 0); ng_slider_set(17, 0); );
+    p == 17 ? ( ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 30); ng_slider_set(8, 20); ng_slider_set(9, 100); ng_slider_set(10, 0); ng_slider_set(11, 10); ng_slider_set(12, 0); ng_slider_set(13, 1); ng_slider_set(14, 0); ng_slider_set(15, 100); ng_slider_set(16, 1); ng_slider_set(17, 0); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 0) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 15) && ng_pre_eq(slider8, 10) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 5) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 50) && ng_pre_eq(slider8, 10) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 5) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 75) && ng_pre_eq(slider8, 40) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 15) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 60) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 65) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 2) ? m = 6;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 20) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 35) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 25) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 25) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 70) && ng_pre_eq(slider8, 60) && ng_pre_eq(slider9, 85) && ng_pre_eq(slider10, 25) && ng_pre_eq(slider11, 30) && ng_pre_eq(slider12, 20) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 50) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 3) ? m = 11;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 40) && ng_pre_eq(slider8, 30) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 35) && ng_pre_eq(slider8, 25) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 3) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 13;
+    m < 0 && ng_pre_eq(slider5, 1) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 14;
+    m < 0 && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 2) && ng_pre_eq(slider7, 25) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 15;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 40) && ng_pre_eq(slider8, 30) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 0) && ng_pre_eq(slider17, 0) ? m = 16;
+    m < 0 && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 20) && ng_pre_eq(slider9, 100) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 10) && ng_pre_eq(slider12, 0) && ng_pre_eq(slider13, 1) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 100) && ng_pre_eq(slider16, 1) && ng_pre_eq(slider17, 0) ? m = 17;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Straight Loop A";
+    p == 2 ? s = "Gentle Mix";
+    p == 3 ? s = "Half and Half";
+    p == 4 ? s = "Mashup";
+    p == 5 ? s = "Shuffled Loop";
+    p == 6 ? s = "Sparse Cuts";
+    p == 7 ? s = "Stutter Fills";
+    p == 8 ? s = "Backwards Bits";
+    p == 9 ? s = "Octave Jumps";
+    p == 10 ? s = "Glitch Storm";
+    p == 11 ? s = "Choppy Gate";
+    p == 12 ? s = "New Every Loop";
+    p == 13 ? s = "New Every 4 Loops";
+    p == 14 ? s = "Two Bar Loops";
+    p == 15 ? s = "Four Bar Phrases";
+    p == 16 ? s = "Eight Slices";
+    p == 17 ? s = "Loops Only";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 5 ? s = "How long every loop is: 1, 2, 4 or 8 bars of 4/4";
+    i == 6 ? s = "How many equal slices the loops are cut into: 8, 16 or 32";
+    i == 7 ? s = "Chance that a slice comes from another loop than Loop A (0% plays Loop A only)";
+    i == 8 ? s = "Chance that a slice plays another place of its loop";
+    i == 9 ? s = "Chance that a slice plays at all (100% every slice, lower leaves gaps)";
+    i == 10 ? s = "Chance that a slice plays backwards";
+    i == 11 ? s = "Chance that a slice plays its first half twice";
+    i == 12 ? s = "Chance that a slice plays an octave up (twice as fast, twice) or down (its first half at half speed)";
+    i == 13 ? s = "Number that sets every choice (1 to 999): the same Seed always gives the same mix";
+    i == 14 ? s = "Draws a new pattern every loop, 2 loops or 4 loops from Seed and the position, so the mix keeps changing";
+    i == 15 ? s = "Length of each slice (100% full); lower values cut every slice short with a fade";
+    i == 16 ? s = "Through lets the track's own audio pass with the loops added; Muted plays the loops alone";
+    i == 17 ? s = "The level of the loops (-24 to +12 dB)";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  lm_files();
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices, noise, LFOs and effect tails start again as after loading; what the plugin keeps
+  // (its settings, files, saved state) stays. Not at a jump while playing: a JSFX cannot tell
+  // a seek from a loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // REAPER can run @init and @slider before it knows the rate (srate 0): the built-in loops
+  // again once it is known (or changes without a new @init)
+  bi && bi_sr != srate && srate > 0 ? ( lm_list(); update(); );
+  // BEGIN transport (tools/build_transport.py, do not edit)
+  // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
+  // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
+  // signature changes with each section in its own unit, so the changes of denominator are learnt
+  // while playing through them: tsm_n change points (beat, quarter note, denominator) at tsm_t.
+  // With none, qn_pos is beat_position * 4 / ts_denom, the same in every x/4 (Bible II.1).
+  tsm_t = 33554304;
+  tsm_d = ts_denom > 0 ? ts_denom : 0;
+  tsm_on = play_state & 1;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_d != tsm_pd && beat_position >= tsm_pb &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 ? (
+    // x old beats, then the rest in new beats, add up to the beats moved and to the quarter notes
+    // the tempo moved; the change falls on a whole beat
+    tsm_a = 4 / tsm_pd;
+    tsm_c = 4 / tsm_d;
+    tsm_x = ((play_position - tsm_pp) * tsm_pt / 60 - (beat_position - tsm_pb) * tsm_c) / (tsm_a - tsm_c);
+    tsm_bc = floor(tsm_pb + tsm_x + 0.5);
+    tsm_x > -0.25 && tsm_x < beat_position - tsm_pb + 0.25 && abs(tsm_pb + tsm_x - tsm_bc) < 0.05 &&
+    tsm_bc >= tsm_pb - 0.05 && tsm_bc <= beat_position + 0.05 ? (
+      tsm_qc = tsm_pq + (tsm_bc - tsm_pb) * tsm_a;
+      tsm_i = 0;
+      while (tsm_i < tsm_n && tsm_t[3 * tsm_i] < tsm_bc - 0.5) (tsm_i += 1);
+      tsm_i >= tsm_n || abs(tsm_t[3 * tsm_i] - tsm_bc) > 0.5 ? (
+        tsm_n >= 32 ? (tsm_n = 31; tsm_i = min(tsm_i, tsm_n));
+        tsm_j = tsm_n;
+        while (tsm_j > tsm_i) (
+          tsm_t[3 * tsm_j] = tsm_t[3 * tsm_j - 3];
+          tsm_t[3 * tsm_j + 1] = tsm_t[3 * tsm_j - 2];
+          tsm_t[3 * tsm_j + 2] = tsm_t[3 * tsm_j - 1];
+          tsm_j -= 1;
+        );
+        tsm_n += 1;
+      );
+      tsm_t[3 * tsm_i] = tsm_bc;
+      tsm_t[3 * tsm_i + 1] = tsm_qc;
+      tsm_t[3 * tsm_i + 2] = tsm_d;
+    );
+  );
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
+  tsm_n > 0 && tsm_d > 0 ? (
+    tsm_i = tsm_n - 1;
+    while (tsm_i >= 0 && tsm_t[3 * tsm_i] > beat_position + 0.000001) (tsm_i -= 1);
+    tsm_i >= 0 ? (
+      tsm_t[3 * tsm_i + 2] == tsm_d ? (
+        qn_pos = tsm_t[3 * tsm_i + 1] + (beat_position - tsm_t[3 * tsm_i]) * 4 / ts_denom;
+      ) : beat_position - tsm_t[3 * tsm_i] > 1 ? (
+        // another denominator well inside the section: the signatures were edited, forget it
+        tsm_n = tsm_i;
+      );
+    );
+  );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = 33554400;
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
+  tsm_run = tsm_on;
+  tsm_pb = beat_position;
+  tsm_pp = play_position;
+  tsm_pt = tempo > 0 ? tempo : 120;
+  tsm_pq = qn_pos;
+  tsm_pd = tsm_d;
+  // END transport
+  // the MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  playing = play_state & 1;
+  b_inc = (tempo > 0 ? tempo : 120) / (60 * srate);
+  // the pattern starts again at every change of time signature (Π14; qn_org 0 without one)
+  b_0 = qn_pos - qn_org;
+  // the fades' length as a part of a slice (2.5 ms)
+  ff = min(0.25, max(0.000001, 0.0025 * srate * b_inc * ns / lbt));
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    m_s = MQ[mq_i * 4 + 1] & 0xF0;
+    m_s == 0x90 && MQ[mq_i * 4 + 3] > 0 ? vr = MQ[mq_i * 4 + 2] - 60;
+    mq_i += 1;
+  );
+
+  playing ? bb = b_0 + si * b_inc : ( bb = fb; fb += b_inc; );
+  si += 1;
+  ol = orr = 0;
+  bb >= 0 && nl > 0 ? (
+    // the slice: decided with 1e-6 of a slice to spare, so a position a hair off a slice's
+    // start (a CLAP host's fixed-point beats) falls in the same one (Bible II.2)
+    t = bb / lbt * ns;
+    k = floor(t + 0.000001);
+    c = floor(k / ns);
+    s = k - c * ns;
+    // a new slice: its choices, and whether the slices before and after go on from it; the
+    // place in it counts on in whole samples from the sample it began on (with 1/1000 of a
+    // sample to spare), so the read does not hang on the position's last bits
+    key = c * 64 + s;
+    dt = b_inc / lbt * ns;
+    key != cur_key ? (
+      cur_key = key;
+      f = max(0, floor((t - k) / dt + 0.001)) * dt;
+      blk = rr > 0 ? floor(c / rr) : 0;
+      s > 0 ? pick(s - 1, blk) : pick(ns - 1, rr > 0 ? floor((c - 1) / rr) : 0);
+      p_src = pk_src; p_pos = pk_pos; p_norm = pk_on && !pk_rev && !pk_rep && pk_pit == 0;
+      s < ns - 1 ? pick(s + 1, blk) : pick(0, rr > 0 ? floor((c + 1) / rr) : 0);
+      n_src = pk_src; n_pos = pk_pos; n_norm = pk_on && !pk_rev && !pk_rep && pk_pit == 0;
+      pick(s, blk);
+      c_src = pk_src; c_pos = pk_pos; c_on = pk_on; c_rev = pk_rev; c_rep = pk_rep; c_pit = pk_pit;
+      c_norm = c_on && !c_rev && !c_rep && c_pit == 0;
+      cont_prev = c_norm && p_norm && p_src == c_src && p_pos == (c_pos + ns - 1) % ns;
+      cont_next = c_norm && n_norm && n_src == c_src && n_pos == (c_pos + 1) % ns;
+    ) : f += dt;
+    // where in the slice: an octave up plays it twice as fast, twice; down its first half at
+    // half speed; a repeat its first half twice
+    c_pit == 1 ? ( g = f * 2; g -= floor(g); sg = g; nsg = 2; ) :
+    c_pit == -1 ? ( g = f * 0.5; sg = f; nsg = 1; ) :
+    c_rep ? ( g = f * 2; g -= floor(g); sg = g; g *= 0.5; nsg = 2; ) :
+    ( g = f; sg = f; nsg = 1; );
+    c_rev ? g = 1 - g;
+    e = c_on ? 1 : 0;
+    c_norm ? (
+      !cont_prev ? e = min(e, f / ff);
+      gt < 1 || !cont_next ? e = min(e, max(0, (gt - f) / ff));
+    ) : (
+      e = min(e, min(sg, 1 - sg) / (ff * nsg));
+      gt < 1 ? e = min(e, max(0, (gt - f) / ff));
+    );
+    e > 0 ? (
+      q = (c_pos + g) * (LF[c_src] / ns);
+      i = floor(q);
+      fr = q - i;
+      lb = LB0 + c_src * LSTEP;
+      ch = LC[c_src];
+      i0 = i % LR[c_src];
+      i1 = (i + 1) % LR[c_src];
+      ch == 1 ? (
+        a0 = lb[i0]; a1 = lb[i1];
+        ol = (a0 + (a1 - a0) * fr) * e;
+        orr = ol;
+      ) : (
+        a0 = lb[i0 * ch]; a1 = lb[i1 * ch];
+        ol = (a0 + (a1 - a0) * fr) * e;
+        a0 = lb[i0 * ch + 1]; a1 = lb[i1 * ch + 1];
+        orr = (a0 + (a1 - a0) * fr) * e;
+      );
+    );
+  );
+
+  spl0 = (in_on ? spl0 : 0) + ol * vol;
+  spl1 = (in_on ? spl1 : 0) + orr * vol;
+
+  // the display only (never read by the audio): the output peak
+  lg_pk = max(lg_pk, max(abs(spl0), abs(spl1)));
+
+@gfx 560 410
+  ng_knobs_begin("LOOP MIX", "ADVANCED", 560, 150, 2, 0);
+
+  // display: a lane per loop (A..D) and a column per slice of the pattern playing: the cell
+  // lit in the lane of the loop the slice comes from, with the number of its place there (and
+  // R reversed, x2 repeated, +/- an octave up or down); a slice that does not play is a dim
+  // outline. The column playing is lit. The lane's label steps through the loop files (its
+  // left or right half); GENERATE draws a new Seed.
+  lg_lx = ng_vx + 70;
+  lg_lw = ng_vw - 70 - 104;
+  lg_cw = lg_lw / ns;
+  lg_mx = (mouse_x - ng_ox) / ng_s; lg_my = (mouse_y - ng_oy) / ng_s;
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 1);
+  sprintf(#lg_s, "%d SLICES - %s", ns, bars == 1 ? "1 BAR" : bars == 2 ? "2 BARS" : bars == 4 ? "4 BARS" : "8 BARS");
+  ng_txt(#lg_s, lg_lx, ng_vy + 6, 0, 1);
+  lg_c = bb >= 0 ? floor(bb / lbt) : 0;
+  lg_blk = rr > 0 ? floor(lg_c / rr) : 0;
+  lg_k = 0;
+  loop(4,
+    lg_y = ng_vy + 16 + lg_k * 28;
+    // the label: the lane's file
+    ng_col(NG_BG, 1);
+    gfx_rect(X(ng_vx), Y(lg_y), 64 * ng_s, 24 * ng_s);
+    ng_col(LK[lg_k] || bi ? NG_ACCENT : NG_MUTED, 1);
+    lg_k == 0 ? strcpy(#lg_n, "A") : lg_k == 1 ? strcpy(#lg_n, "B") : lg_k == 2 ? strcpy(#lg_n, "C") : strcpy(#lg_n, "D");
+    ng_txt(#lg_n, ng_vx + 6, lg_y + 12, 0, 1);
+    ng_col(NG_MUTED, 1);
+    lg_u = 0; lg_i = 0; loop(nl, LI[lg_i] == lg_k ? lg_u = 1; lg_i += 1;);
+    LK[lg_k] ? ( lg_u ? sprintf(#lg_s, "FILE %d", slider(lg_k + 1) + 1) : strcpy(#lg_s, "SAME"); ) :
+    bi ? strcpy(#lg_s, lg_k == 0 ? "DRUMS" : lg_k == 1 ? "BREAK" : lg_k == 2 ? "PERC" : "BASS") : strcpy(#lg_s, "EMPTY");
+    ng_txt(#lg_s, ng_vx + 18, lg_y + 12, 0, 1);
+    ng_click && lg_mx >= ng_vx && lg_mx < ng_vx + 64 && lg_my >= lg_y && lg_my < lg_y + 24 ? (
+      ng_slider_set(lg_k + 1, lg_mx < ng_vx + 32 ? max(0, slider(lg_k + 1) - 1) : slider(lg_k + 1) + 1);
+      lm_files(); update();
+    );
+    lg_k += 1;
+  );
+  lg_j = 0;
+  loop(ns,
+    lg_x = lg_lx + lg_j * lg_cw;
+    nl > 0 ? lg_pick(lg_j, lg_blk);
+    lg_j == s && bb >= 0 ? (
+      ng_col(NG_BORDER, 1);
+      gfx_rect(X(lg_x), Y(ng_vy + 16), max(1, (lg_cw - 1) * ng_s), (4 * 28 - 4) * ng_s);
+    );
+    nl > 0 ? (
+      lg_y = ng_vy + 16 + lg_src * 28;
+      lg_on ? (
+        ng_col(NG_ACCENT, lg_j == s ? 0.85 : 0.4);
+        gfx_rect(X(lg_x), Y(lg_y), max(1, (lg_cw - 1) * ng_s), 24 * ng_s);
+      ) : (
+        ng_col(NG_MUTED, 0.6);
+        gfx_rect(X(lg_x), Y(lg_y), max(1, (lg_cw - 1) * ng_s), 24 * ng_s, 0);
+      );
+      ns <= 16 ? (
+        lg_pit == 1 ? strcpy(#lg_s, "+") : lg_pit == -1 ? strcpy(#lg_s, "-") :
+        lg_rep ? strcpy(#lg_s, "x2") : lg_rev ? strcpy(#lg_s, "R") : sprintf(#lg_s, "%d", lg_pos + 1);
+        ng_col(lg_on ? NG_BG : NG_MUTED, 1);
+        ng_font(1, 6.5, 1);
+        ng_txt(#lg_s, lg_x + (lg_cw - 1) / 2, lg_y + 12, 1, 0);
+        ng_font(1, 7, 1);
+      );
+    );
+    lg_j += 1;
+  );
+
+  // GENERATE, the variation, the meter
+  lg_bx = ng_vx + ng_vw - 92; lg_by = ng_vy + 16;
+  lg_hv = lg_mx >= lg_bx && lg_mx < lg_bx + 92 && lg_my >= lg_by && lg_my < lg_by + 24;
+  ng_col(NG_BG, 1);
+  gfx_rect(X(lg_bx), Y(lg_by), 92 * ng_s, 24 * ng_s);
+  ng_col(lg_hv ? 0x45433f : NG_BORDER, 1);
+  gfx_rect(X(lg_bx), Y(lg_by), 92 * ng_s, 24 * ng_s, 0);
+  ng_col(NG_TEXT, 1);
+  ng_txt("GENERATE", lg_bx + 46, lg_by + 12, 1, 1);
+  ng_click && lg_hv ? ( ng_slider_set(13, floor(rand(999)) + 1); update(); );
+  ng_col(NG_MUTED, 1);
+  sprintf(#lg_s, "SEED %d", sd);
+  ng_txt(#lg_s, lg_bx, lg_by + 44, 0, 1);
+  vr == 0 ? strcpy(#lg_s, "MIDI: SEED'S OWN") : sprintf(#lg_s, "MIDI: VARIATION %+d", vr);
+  ng_txt(#lg_s, lg_bx, lg_by + 60, 0, 1);
+  ng_meter(lg_bx, ng_vy + ng_vh - 10, 92, 8, "OUT", ng_to_db(lg_pk), -140, -60);
+  lg_pk = 0;
+
+  ng_row(6);
+  ng_select_ctl(5, "LOOP LENGTH", "1 BAR|2 BARS|4 BARS|8 BARS", 0) ? update();
+  ng_select_ctl(6, "SLICES", "8|16|32", 0) ? update();
+  sprintf(#lg_v7, "%d%%", slider7);
+  ng_knob_ctl(7, "VARIATION", #lg_v7, 0, 100, 30, 1, 0) ? update();
+  sprintf(#lg_v8, "%d%%", slider8);
+  ng_knob_ctl(8, "SHUFFLE", #lg_v8, 0, 100, 20, 1, 0) ? update();
+  sprintf(#lg_v9, "%d%%", slider9);
+  ng_knob_ctl(9, "DENSITY", #lg_v9, 0, 100, 100, 1, 0) ? update();
+  sprintf(#lg_v13, "%d", slider13);
+  ng_knob_ctl(13, "SEED", #lg_v13, 1, 999, 1, 1, 0) ? update();
+  ng_row(7);
+  sprintf(#lg_v10, "%d%%", slider10);
+  ng_knob_ctl(10, "REVERSE", #lg_v10, 0, 100, 0, 1, 0) ? update();
+  sprintf(#lg_v11, "%d%%", slider11);
+  ng_knob_ctl(11, "REPEAT", #lg_v11, 0, 100, 10, 1, 0) ? update();
+  sprintf(#lg_v12, "%d%%", slider12);
+  ng_knob_ctl(12, "PITCH", #lg_v12, 0, 100, 0, 1, 0) ? update();
+  ng_select_ctl(14, "REROLL", "OFF|EVERY LOOP|EVERY 2|EVERY 4", 0) ? update();
+  sprintf(#lg_v15, "%d%%", slider15);
+  ng_knob_ctl(15, "GATE", #lg_v15, 0, 100, 100, 1, 0) ? update();
+  ng_select_ctl(16, "INPUT", "THROUGH|MUTED", 0) ? update();
+  sprintf(#lg_v17, "%+.1f dB", slider17);
+  ng_knob_ctl(17, "VOLUME", #lg_v17, -24, 12, 0, 0.1, 1) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

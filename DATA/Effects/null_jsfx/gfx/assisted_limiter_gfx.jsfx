@@ -2,7 +2,7 @@ desc:NULL Assisted Limiter GFX
 author: Christos Koulaxizis
 tags: limiter loudness lufs true peak mastering streaming podcast broadcast acx assisted learn assistant auto gui
 //category: Assisted
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

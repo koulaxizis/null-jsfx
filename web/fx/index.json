@@ -432,8 +432,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 7,
-   "bytes": 53442
+   "sliders": 9,
+   "bytes": 58708
   },
   {
    "id": "breath_control",
@@ -852,8 +852,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 8,
-   "bytes": 59101
+   "sliders": 9,
+   "bytes": 67053
   },
   {
    "id": "octaver",
@@ -1496,8 +1496,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 15,
-   "bytes": 76299
+   "sliders": 19,
+   "bytes": 98471
   },
   {
    "id": "granular_delay",
@@ -1584,6 +1584,34 @@
    "bytes": 67341
   },
   {
+   "id": "loop_mix",
+   "name": "Loop Mix",
+   "category": "Advanced",
+   "tags": "loop remix slice slicer beat mashup rearrange shuffle variation generate reverse stutter tempo sync wav flac midi creative gui",
+   "gfx": [
+    560,
+    410
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 17,
+   "bytes": 101088
+  },
+  {
+   "id": "looper",
+   "name": "Looper",
+   "category": "Advanced",
+   "tags": "looper loop record overdub phrase live sampler reverse half speed midi pocket gui",
+   "gfx": [
+    480,
+    380
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 9,
+   "bytes": 62751
+  },
+  {
    "id": "loudness_meter",
    "name": "Loudness Meter",
    "category": "Advanced",
@@ -1623,7 +1651,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 12,
-   "bytes": 94579
+   "bytes": 94652
   },
   {
    "id": "null_test",
@@ -2028,8 +2056,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 6,
-   "bytes": 56039
+   "sliders": 7,
+   "bytes": 59173
   },
   {
    "id": "vocoder",
@@ -2230,6 +2258,20 @@
    "bytes": 140362
   },
   {
+   "id": "brushes",
+   "name": "Brushes",
+   "category": "Instruments",
+   "tags": "instrument brushes brush drums snare jazz ballad bossa waltz swirl sweep groove acoustic synth midi gui",
+   "gfx": [
+    560,
+    458
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 21,
+   "bytes": 126637
+  },
+  {
    "id": "choir",
    "name": "Choir",
    "category": "Instruments",
@@ -2254,8 +2296,8 @@
    ],
    "ins": 0,
    "outs": 8,
-   "sliders": 56,
-   "bytes": 155327
+   "sliders": 58,
+   "bytes": 171171
   },
   {
    "id": "drum_machine",
@@ -2269,7 +2311,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 271773
+   "bytes": 302203
   },
   {
    "id": "fm",
@@ -2284,6 +2326,20 @@
    "outs": 2,
    "sliders": 41,
    "bytes": 277064
+  },
+  {
+   "id": "foley",
+   "name": "Foley",
+   "category": "Instruments",
+   "tags": "instrument foley sound effects sfx wind rain fire stream water whoosh typewriter ambience post-production procedural synth midi gui",
+   "gfx": [
+    560,
+    410
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 12,
+   "bytes": 95493
   },
   {
    "id": "granular",
@@ -2537,7 +2593,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 17,
-   "bytes": 132563
+   "bytes": 141127
   },
   {
    "id": "drum_trigger",

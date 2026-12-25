@@ -77,7 +77,7 @@ static bool is_midi_effect(const char *path)
     return yes;
 }
 
-static Render render(ysfx_t *fx, double sr, double seconds, int signal, bool midifx = false)
+static Render render(ysfx_t *fx, double sr, double seconds, int signal, bool midifx = false, std::vector<double> *cap = nullptr)
 {
     const uint32_t block = 256;
     std::vector<double> inL(block), inR(block), outL(block), outR(block), sc(block);
@@ -162,6 +162,7 @@ static Render render(ysfx_t *fx, double sr, double seconds, int signal, bool mid
         // in line with its MIDI: it is compared with the input that much earlier
         if (midifx) { histL.insert(histL.end(), inL.begin(), inL.end()); histR.insert(histR.end(), inR.begin(), inR.end()); }
         const uint64_t pdc = midifx ? (uint64_t)std::max(0.0, (double)ysfx_get_pdc_delay(fx)) : 0;
+        if (cap) for (uint32_t i = 0; i < block; ++i) { cap->push_back(outL[i]); cap->push_back(outR[i]); }
         for (uint32_t i = 0; i < block; ++i) {
             double o[2] = {outL[i], outR[i]};
             for (int c = 0; c < 2; ++c) {
@@ -255,12 +256,13 @@ static Result test_plugin(const char *path)
             else if (preset == DEFAULTS && (r.rms[0] < 1e-6 || r.rms[1] < 1e-6)) res.warnings.push_back(std::string("one channel silent (") + where + ")");
             if (preset == DEFAULTS && sr == 48000 && r.rms[0] + r.rms[1] >= 1e-6) {
                 // a file slider whose folder is missing: REAPER sets it to -1 (7.86, 2026-12-22;
-                // Granular played nothing there), and the plugin must sound as with no file
-                for (uint32_t i = 0; i < ysfx_max_sliders; ++i) {
-                    if (!ysfx_slider_exists(fx, i) || !ysfx_slider_is_path(fx, i))
-                        continue;
-                    // a fresh instance (ext_noinit keeps the state of this one), the value set
-                    // before @init, as a project loads it: the first @slider sees -1
+                // Granular played nothing there), and the plugin must sound as with no file.
+                // Each one at -1 alone, then all of them together (REAPER sets every file slider
+                // of a missing folder to -1; Loop Mix then played only its input, 2026-12-24),
+                // where the output must be the one with no folder in ysfx (its file sliders 0)
+                // to the last bit. A fresh instance each time (ext_noinit keeps the state of this
+                // one), the value set before @init, as a project loads it: the first @slider sees -1
+                auto fresh = [&](int at) {
                     ysfx_config_t *c2 = ysfx_config_new();
                     ysfx_guess_file_roots(c2, path);
                     ysfx_register_builtin_audio_formats(c2);
@@ -272,13 +274,38 @@ static Result test_plugin(const char *path)
                     ysfx_set_sample_rate(f2, sr);
                     ysfx_set_block_size(f2, 256);
                     apply_preset(f2, DEFAULTS, rng);
-                    ysfx_slider_set_value(f2, i, -1);
+                    for (uint32_t j = 0; j < ysfx_max_sliders; ++j)
+                        if ((at < 0 || (uint32_t)at == j) && ysfx_slider_exists(f2, j) && ysfx_slider_is_path(f2, j))
+                            ysfx_slider_set_value(f2, j, -1);
                     ysfx_init(f2);
+                    return f2;
+                };
+                int paths = 0;
+                for (uint32_t i = 0; i < ysfx_max_sliders; ++i) {
+                    if (!ysfx_slider_exists(fx, i) || !ysfx_slider_is_path(fx, i))
+                        continue;
+                    ++paths;
+                    ysfx_t *f2 = fresh((int)i);
                     Render m = render(f2, sr, 2.0, 0, midifx);
                     ysfx_free(f2);
                     if (m.rms[0] < 1e-6 && m.rms[1] < 1e-6) {
                         res.fail = true;
                         res.errors.push_back("silent output with slider" + std::to_string(i + 1) + " at -1 (its folder missing, as REAPER sets it)");
+                    }
+                }
+                if (paths > 0) {
+                    std::vector<double> want, got;
+                    ysfx_t *f0 = fresh(ysfx_max_sliders); // none at -1
+                    render(f0, sr, 2.0, 0, midifx, &want);
+                    ysfx_free(f0);
+                    ysfx_t *f1 = fresh(-1);               // all at -1
+                    render(f1, sr, 2.0, 0, midifx, &got);
+                    ysfx_free(f1);
+                    double dmax = 0;
+                    for (size_t k = 0; k < want.size() && k < got.size(); ++k) dmax = std::fmax(dmax, std::fabs(want[k] - got[k]));
+                    if (want.size() != got.size() || dmax > 0) {
+                        res.fail = true;
+                        res.errors.push_back("every file slider at -1 (its folder missing, as REAPER sets it) sounds other than with no file: max diff " + fmt(dmax));
                     }
                 }
             }

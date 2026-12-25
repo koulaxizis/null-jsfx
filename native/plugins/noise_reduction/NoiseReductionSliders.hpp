@@ -28,10 +28,10 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Listen", "listen", 0.0f, 1.0f, 0.0f, "", 1.0f, kListenOptions },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Use Noise File", "use_noise_file", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn }, // 4.2, appended
-    { "Auto Mode", "auto_mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kAutoModes },        // appended after 4.6
+    { "Auto Mode", "auto_mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kAutoModes },        // appended in 4.7
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
-// the Rack module's values: the first nine and Auto Mode (after 4.6), without Use Noise File, the
+// the Rack module's values: the first nine and Auto Mode (4.7), without Use Noise File, the
 // switch of a file the Rack does not keep (Bible R13; rack/modules/convolution.hpp)
 static constexpr uint32_t kAutoModeParam = 10;
 static const DISTRHO::SliderInfo kModuleSliders[] = {
