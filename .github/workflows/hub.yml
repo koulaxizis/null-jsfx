@@ -335,6 +335,12 @@ jobs:
         # retried: the upload endpoint can answer HTTP 500 for a while (2.6 release)
         run: |
           [[ "$TAG" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::'$TAG' is not a version"; exit 1; }
+          # a published release's packages change only through a new release and Christos's
+          # Approve (Bible VI.2): a run by hand attaches only to a draft
+          if [ "$GITHUB_EVENT_NAME" != release ]; then
+            draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+            [ "$draft" = true ] || { echo "::error::release $TAG is not a draft: nothing attached"; exit 1; }
+          fi
           ls -l out
           for i in 1 2 3 4 5; do gh release upload "$TAG" out/* --clobber --repo "$GITHUB_REPOSITORY" && exit 0; sleep $((i * 30)); done; exit 1
 
@@ -353,5 +359,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.release.body }}
         # the catalog with the checksum of every asset (tools/release_catalog.sh, also run by
-        # publish.yml, whose publish sends no `release` event)
+        # the publish job of release.yml, whose publish sends no `release` event)
         run: tools/release_catalog.sh "$TAG"
