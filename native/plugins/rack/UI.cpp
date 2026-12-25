@@ -294,6 +294,18 @@ protected:
         out[i] = '\0';
     }
 
+    // the label of macro m (0..7): the name the loaded preset gives it (P11, Preset.macroNames),
+    // also with the preset edited (" *"), else "MACRO <m + 1>"
+    void macroLabel(int m, char* out, size_t n) const
+    {
+        const int p = presetIndex();
+        const std::string name = p >= 0 ? presetMacroName(kPresets[p], uint32_t(m)) : std::string();
+        if (name.empty())
+            std::snprintf(out, n, "MACRO %d", m + 1);
+        else
+            upper(name.c_str(), out, n);
+    }
+
     // ---- parameter edits ---------------------------------------------------------------------
 
     void setParam(uint32_t p, float v)
@@ -1551,7 +1563,10 @@ protected:
 
             // source pill with its live value
             char src[24];
-            upper(kSourceNames[r.source], src, sizeof(src));
+            if (r.source >= kSrcMacro1 && r.source < kSrcMacro1 + 8)
+                macroLabel(r.source - kSrcMacro1, src, sizeof(src));
+            else
+                upper(kSourceNames[r.source], src, sizeof(src));
             routePill(c0, cy, 112.0f, src, kHitRouteSource, i);
             const float sv = e ? e->sourceValue(r.source) : 0.0f;
             const bool bi = r.source == kSrcLfo1 || r.source == kSrcLfo2;
@@ -1677,7 +1692,7 @@ protected:
         for (int m = 0; m < 8; ++m)
         {
             const float cx = 22.0f + 25.5f + float(m) * 51.0f;
-            std::snprintf(buf, sizeof(buf), "MACRO %d", m + 1);
+            macroLabel(m, buf, sizeof(buf));
             knobCell(cx, kBotY + 26.0f, kMacro1 + uint32_t(m), buf, 12.0f, 50.0f, 6.0f, 46.0f, 80.0f);
             const int n = routesFrom(kSrcMacro1 + m);
             // one dot per route from this macro

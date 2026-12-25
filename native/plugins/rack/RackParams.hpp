@@ -755,7 +755,28 @@ struct Preset {
     uint32_t numScenes = 0;
     const PresetSceneValue* sceneValues = nullptr;
     uint32_t numSceneValues = 0;
+    // 2026-12-25 (P11): the names of the preset's macros, '|' between them in macro order, an empty one
+    // unnamed (nullptr = none, the generator leaves it out): what the interface shows under the
+    // macro knobs while the preset is loaded. A label only: no sound, no parameter, no state.
+    const char* macroNames = nullptr;
 };
+
+// The name preset p gives macro m (0..7), or "" when it gives none.
+inline std::string presetMacroName(const Preset& p, uint32_t m)
+{
+    if (!p.macroNames)
+        return std::string();
+    const char* s = p.macroNames;
+    for (uint32_t k = 0; k < m; ++k)
+    {
+        s = std::strchr(s, '|');
+        if (!s)
+            return std::string();
+        ++s;
+    }
+    const char* e = std::strchr(s, '|');
+    return e ? std::string(s, size_t(e - s)) : std::string(s);
+}
 
 struct LogSlider {
     const char* id;
