@@ -1,0 +1,81 @@
+name: SignPath code signing
+
+# Windows code signing through the SignPath Foundation (Bible P6, C7), PREPARED AND DORMANT: the
+# jobs that call this workflow (native.yml and hub.yml, job sign-windows) run only on a release
+# and only once the repository variable SIGNPATH_ORGANIZATION_ID is set, which happens after
+# Christos's application to the SignPath Foundation is accepted and the project is set up there
+# (Bible VI.7). Until then every release is built and attached exactly as before, unsigned.
+#
+# Each artifact named in `artifacts` (made earlier in the same run, as SignPath requires: it
+# checks that the files come from this repository's build) is sent to SignPath, signed with the
+# certificate of the SignPath Foundation, and uploaded again as signed-<artifact> with the same
+# file names; the attach job of the caller lays those over the unsigned ones before it attests
+# and uploads them. A signing request that fails or is refused fails the release run, so an
+# unsigned file never replaces a signed one by surprise.
+#
+# Repository settings it reads (none is a secret but the token):
+#   secret   SIGNPATH_API_TOKEN            a SignPath user token with submitter rights (CI only)
+#   variable SIGNPATH_ORGANIZATION_ID      the organization id SignPath gives
+#   variable SIGNPATH_PROJECT_SLUG         default null-jsfx
+#   variable SIGNPATH_POLICY_SLUG          default release-signing
+#   variable SIGNPATH_ARTIFACT_CONFIG      default the project's default artifact configuration
+
+on:
+  workflow_call:
+    inputs:
+      artifacts:
+        description: "JSON list of artifact names of this run to sign, e.g. [\"release-NULL-JSFX-Hub-Windows\"]"
+        type: string
+        required: true
+    secrets:
+      # not required, so a release run without SignPath set up never stops on it; the
+      # signing step fails without it
+      SIGNPATH_API_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    permissions:
+      actions: read
+      contents: read
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        artifact: ${{ fromJSON(inputs.artifacts) }}
+    steps:
+      - name: The artifact's id
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ matrix.artifact }}
+        run: |
+          set -euo pipefail
+          id="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100&name=$NAME" --jq '.artifacts[0].id // empty')"
+          [ -n "$id" ] || { echo "::error::no artifact $NAME in this run"; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Sign at SignPath
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'null-jsfx' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG }}
+          github-artifact-id: ${{ steps.find.outputs.id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1800
+          output-artifact-directory: signed
+      - name: What came back
+        run: ls -l signed
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-${{ matrix.artifact }}
+          path: signed/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
