@@ -562,7 +562,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 - 125 Rack modules.
 - 138 FX chains in `NULL JSFX` and 138 in `NULL JSFX GFX`.
 - 2,433 factory presets, Default included.
-- 145 Rack presets, Init included.
+- 151 Rack presets, Init included.
 
 **Exceptions:**
 - **CLAP ids that differ from the file name** (released, frozen by R3): `tech.nulljsfx.granular-delay`, `tech.nulljsfx.shimmer-reverb`, `tech.nulljsfx.spring-reverb`, `tech.nulljsfx.vinyl-age`, `tech.nulljsfx.warped-delay`.
