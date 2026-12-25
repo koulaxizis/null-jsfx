@@ -21,6 +21,8 @@
     <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "description": "Free, open source suite of audio effects, instruments and MIDI tools for REAPER (JSFX) and any DAW (VST3, CLAP, LV2) on Windows, macOS and Linux.", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio plugins", "operatingSystem": "Windows, macOS, Linux", "downloadUrl": "https://github.com/koulaxizis/null-jsfx/releases/latest", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "sameAs": ["https://github.com/koulaxizis/null-jsfx"]}</script>
 
+    <link rel="alternate" type="application/rss+xml" title="NULL JSFX: What's new" href="https://nulljsfx.tech/whatsnew/en.xml">
+    <link rel="alternate" type="application/rss+xml" title="NULL JSFX: Τι νέο υπάρχει" href="https://nulljsfx.tech/whatsnew/el.xml" hreflang="el">
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -79,6 +81,10 @@
                 <button class="changelog-btn" onclick="openChangelog()">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
                     <span>Changelog</span>
+                </button>
+                <button class="changelog-btn" onclick="openRss()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+                    <span>Follow with RSS</span>
                 </button>
             </div>
             <a class="try-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener">
@@ -338,6 +344,32 @@
                 </div>
                 <div class="changelog-footer">
                     <small><a href="https://github.com/koulaxizis/null-jsfx/releases" target="_blank" rel="noopener">All releases on GitHub</a> &bull; macOS builds are not code-signed, see INSTALL.txt</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- What's new RSS feeds (whatsnew/*.xml, made by tools/build_site.py from the release notes) -->
+        <div id="rss-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rss-title">
+            <div class="modal-content modal-rss">
+                <button class="modal-close" onclick="closeRss()" aria-label="Close">&times;</button>
+                <div class="changelog-header">
+                    <h3 id="rss-title">Follow with RSS</h3>
+                    <p class="changelog-date">Add a feed to your RSS reader to hear of every new version. No sign-up, no tracking.</p>
+                </div>
+                <div class="rss-feeds">
+                    <div class="rss-feed">
+                        <span class="rss-feed-name">What's new, in English</span>
+                        <div class="rss-feed-row"><code>https://nulljsfx.tech/whatsnew/en.xml</code><button class="rss-copy" data-copy="https://nulljsfx.tech/whatsnew/en.xml">Copy</button></div>
+                    </div>
+                    <div class="rss-feed" lang="el">
+                        <span class="rss-feed-name">Τι νέο υπάρχει, στα ελληνικά</span>
+                        <div class="rss-feed-row"><code>https://nulljsfx.tech/whatsnew/el.xml</code><button class="rss-copy" data-copy="https://nulljsfx.tech/whatsnew/el.xml" data-done="Αντιγράφηκε">Αντιγραφή</button></div>
+                        <span class="rss-feed-note">Όλα τα νέα του Χρήστου Κουλαξίζη, στα ελληνικά (Τελευταίες Ενημερώσεις):</span>
+                        <div class="rss-feed-row"><code>https://koulaxizis.gr/feed.xml</code><button class="rss-copy" data-copy="https://koulaxizis.gr/feed.xml" data-done="Αντιγράφηκε">Αντιγραφή</button></div>
+                    </div>
+                </div>
+                <div class="changelog-footer">
+                    <small>The same news is in the <a href="#" onclick="closeRss(); openChangelog(); return false;">changelog</a> and on <a href="https://github.com/koulaxizis/null-jsfx/releases" target="_blank" rel="noopener">GitHub releases</a>.</small>
                 </div>
             </div>
         </div>
@@ -4248,9 +4280,40 @@
             document.getElementById('changelog-modal').classList.remove('active');
         };
 
+        // "Follow with RSS": the feed addresses with a Copy button each (no popup on its own, no tracking)
+        window.openRss = function() {
+            document.getElementById('rss-modal').classList.add('active');
+        };
+        window.closeRss = function() {
+            document.getElementById('rss-modal').classList.remove('active');
+        };
+        const rssModal = document.getElementById('rss-modal');
+        rssModal.addEventListener('click', function(e) {
+            if (e.target === this) closeRss();
+        });
+        rssModal.querySelectorAll('.rss-copy').forEach(function(b) {
+            const label = b.textContent;
+            b.addEventListener('click', function() {
+                const url = b.dataset.copy;
+                const done = function() {
+                    b.textContent = b.dataset.done || 'Copied';
+                    setTimeout(function() { b.textContent = label; }, 1500);
+                };
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(url).then(done, function() { window.prompt('', url); });
+                } else {
+                    const code = b.previousElementSibling, r = document.createRange();
+                    r.selectNodeContents(code);
+                    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+                    if (document.execCommand('copy')) done();
+                }
+            });
+        });
+
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 closeChangelog();
+                closeRss();
                 closeModal();
                 closeDownload();
             }
