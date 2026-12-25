@@ -9,6 +9,7 @@ pub mod hosts;
 pub mod media;
 pub mod package;
 pub mod paths;
+pub mod signature;
 
 pub use catalog::{compare_versions, Catalog, Format};
 pub use paths::Targets;
@@ -252,6 +253,13 @@ impl Hub {
     pub fn fetch_catalog(&mut self) -> Result<Catalog, String> {
         let text = package::fetch_text(&package::catalog_url())?;
         let catalog = Catalog::parse(&text)?;
+        // signed by the release once hub/catalog-keys.txt holds a key (Bible B20); the signature
+        // comes from the release the catalog names, so a new "latest" in between cannot mix them
+        let keys = signature::keys()?;
+        if !keys.is_empty() {
+            let sig = package::fetch_text(&package::asset_url(&catalog.version, signature::SIG_FILE)).ok();
+            signature::check(text.as_bytes(), sig.as_deref(), &keys)?;
+        }
         // what the new release adds, against the one known so far
         if let Some(old) = self.cached_catalog() {
             if old.version != catalog.version {

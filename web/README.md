@@ -18,6 +18,8 @@ the web version always follows the JSFX in `DATA/`. The first user is the Studio
 | `runtime/null-fx.js` | Runs one effect the way REAPER does (`@init` on load and at transport start unless `ext_noinit` is set, `@slider` on change, latency) |
 | `runtime/null-worklet.js` | AudioWorklet processor `null-fx-chain`: a chain of effects with bypass, sliders, tempo/transport and IR files |
 | `runtime/null-node.js` | Page side of the worklet: loads the files into an `AudioContext` and wraps the node |
+| `runtime/null-render.js` | `NULLRender.render(job)`: a chain rendered offline into buffers, without an AudioWorklet, sample for sample as the worklet plays it; `NULLRender.Worker`: the same in a Web Worker |
+| `runtime/null-render-worker.js` | The Web Worker behind `NULLRender.Worker` |
 | `runtime/null-state.js` | `NULLState.toDpf(id, state)` / `fromDpf(id, keys)`: a plugin's saved state (`getState`) to the DPF state keys of its CLAP/VST3 and back (`STATE_FORMATS.md` 7). Pure functions, no dependencies; `require()` or `globalThis.NULLState` |
 | `runtime/null-gfx.js` | Draws `@gfx` on a `<canvas>` like REAPER's LICE, and `View`: the interface of an effect with mouse and wheel |
 | `test/` | Null test against ysfx, runtime tests, `run.sh` |
@@ -46,6 +48,34 @@ page, then `new NULLGfx.View(NULLFX[id], canvas, { srate, sliders, onSlider })`.
 `view.setLive(await chain.peek(uid))` and `view.draw()` on each animation frame; the view runs
 its own copy of `@init`/`@slider` for what `@gfx` computes, and the worklet sends the values
 the audio produces (meters, scopes).
+
+## Offline render, without an AudioWorklet
+
+Where an AudioWorklet cannot play live (orOS Studio Pocket on Android phones, where worklets
+drop out), the effects and instruments are printed into buffers and played as plain
+`AudioBufferSourceNode`s. `NULLRender.render(job)` runs the worklet's block loop as a function,
+so the output is the worklet's, sample for sample (`test/render.test.js`):
+
+```js
+var w = new NULLRender.Worker("web/");          // or NULLRender.render(job) in Node
+w.load(["drum_machine", "reverb"]).then(function () {
+  return w.render({
+    srate: 48000, length: 4 * 48000,             // frames: two bars at 120
+    chain: [{ uid: "d", id: "drum_machine", sliders: { 1: 2 } }, { uid: "r", id: "reverb" }],
+    time: { tempo: 120, playing: true, position: 0 },
+    midi: [[1.5, 0x99, 38, 120]],                // seconds from the start of the render
+    input: null,                                 // or [left, right] for effects
+    loop: true,                                  // seamless: the end's tails sound at the start
+    compensate: true                             // the chain's latency taken out
+  });
+}).then(function (out) { /* out.outputs: [Float32Array, Float32Array]; out.pdc; out.states; out.errors */ });
+```
+
+Chain items are as in `NULLFXNode.Chain` plus `files` (`{ sliderN or N: { channels, srate, data } }`,
+what `setFile`/`setFiles` hand over). `loop` plays the job twice, the transport jumping back to
+`time.position` at the end of the first pass as a REAPER loop does, and returns the second pass.
+`states` holds what each effect saves afterwards (`getState()`), `errors` the effects that were
+missing or failed. A change of a knob is heard after the next render, not while it plays.
 
 ## How close to REAPER
 
@@ -76,7 +106,11 @@ and `chain.setState(uid, state)` does it in the worklet; `await chain.getState(u
 what an effect in the worklet saves now (4.2: the noise profile Noise Reduction learnt while it
 played, or read from its Noise File), for the page to store with its project. A GFX view that edits state (the drum pattern) hands changes over with
 `view.takeState()`; values the page sends to the audio (`pokes`) and short flags the audio
-sends back (`flash`) are listed per effect in `tools/build.js`.
+sends back (`flash`) are listed per effect in `tools/build.js`, and so is memory the audio
+keeps up to date for the view (`view`, copied at every peek): Changes (after 4.6) hands over
+`VIEW` (its progression and the 36 lead notes of the current chord, layout in `cg_view` of
+`changes.jsfx`) and `CNT` (the notes sounding per channel), which a pads page reads from the
+`live` message as `m.view` (`[{ base, data }]`).
 
 Files of `filename:N,path` lines (Drum Kit's kits, 4.3) are handed over by the page:
 `FX.filenames` lists them (`{ N: "null_jsfx_kits/swirly.flac", ... }`),

@@ -1,127 +1,720 @@
 {
-  "_about": "Source of HANDS.md, the checklist of what needs Christos's hands (plan after 4.6, P3). tools/build_hands.py writes the page and checks that every open item of Bible VIII.C (refs) and every beta plugin of tools/site_content.json (plugins) is sorted into exactly one item. Edit this file, never HANDS.md.",
-  "groups": [
-    {"id": "answers", "title": "Answers only", "intro": "One line each, from the phone."},
-    {"id": "settings", "title": "GitHub and the PC, once", "intro": "Settings and setups that only your accounts can do."},
-    {"id": "reaper", "title": "In REAPER, hands and eyes", "intro": "Your own REAPER with the suite installed by the Hub. Items marked \"after the next release\" need the release after 4.7."},
-    {"id": "listen", "title": "In REAPER, by ear", "intro": "Headphones or monitors; a MIDI keyboard helps."},
-    {"id": "phone", "title": "Phone with REAPER", "intro": "Phone and PC on the same Wi-Fi."},
-    {"id": "linux", "title": "A Linux computer", "intro": "Only if you have one at hand. Without one, say so: these stay open for a user's report."},
-    {"id": "gig", "title": "At a gig or in a room, with your own gear", "intro": "When the gear is set up anyway; no special trip."},
-    {"id": "nohw", "compact": true, "title": "Waiting for gear we do not have", "intro": "These stay beta until a user with the gear reports. If you have one of them at hand, tell Claude and it sends 5-minute steps."},
-    {"id": "claude", "compact": true, "title": "No action: Claude or a routine does these", "intro": "Listed so the page covers every open item. Portable REAPER on your PC, your own REAPER untouched."},
-    {"id": "closed", "compact": true, "title": "Already closed in the Bible", "intro": "Done; kept in VIII.C for the record until Claude prunes them."}
-  ],
-  "items": [
-    {"id": "H1", "group": "answers", "refs": ["C3"], "title": "Drum Machine defaults", "minutes": 1,
-     "steps": ["Drum Machine starts with its built-in voices (no samples) and plays its pattern only while the transport plays.", "Keep both as they are?"],
-     "reply": "H1 yes, or what to change"},
-    {"id": "H2", "group": "answers", "refs": ["C4"], "title": "Click Repair and Glitch, open since before 2.0", "minutes": 1,
-     "steps": ["Click Repair can trigger again right after a jump in level; Glitch's gate can cut a slice in half.", "If you have no other wish, both stay as they are and the item closes."],
-     "reply": "H2 keep, or what to change"},
-    {"id": "H3", "group": "answers", "refs": ["C5", "C8", "C9"], "title": "Three old items to close", "minutes": 1,
-     "steps": ["C5: the 1080p videos zip in the project files is history (1080p copies only on request since 2026-11-01).", "C8: the instructions text of 2026-10-26 was replaced by the texts you pasted since.", "C9: the null-jsfx skill of 2026-10-26 was replaced by the one in your account."],
-     "reply": "H3 close"},
-    {"id": "H4", "group": "answers", "refs": ["C22"], "title": "F-Droid on your phone", "minutes": 1,
-     "steps": ["On 2026-11-02 our F-Droid repository got its own key: the old entry had to be removed in F-Droid and the repository added again from nulljsfx.tech.", "Did you do it, and does F-Droid show both apps?"],
-     "reply": "H4 yes, or what F-Droid shows"},
-    {"id": "H5", "group": "answers", "refs": ["C70"], "title": "Updates feed and the first Approve release", "minutes": 1,
-     "steps": ["The koulaxizis.gr project follows our merges and reads no feed from this repository: OK that this repository adds nothing for it?", "Your part of the first release through the release PR is only the Approve of its run; Claude checks the rest on that run."],
-     "reply": "H5 ok"},
-
-    {"id": "H6", "group": "settings", "refs": ["C27"], "title": "Create the GitHub Environment `release`", "minutes": 3,
-     "steps": ["github.com/koulaxizis/null-jsfx > Settings > Environments > New environment, name `release`.", "Required reviewers: koulaxizis. Prevent self-review: off. Allow administrators to bypass: off.", "Deployment branches and tags: Selected branches and tags, add `release/*`. Save.", "Moving the signing secrets into it (the rest of C27) can wait."],
-     "reply": "H6 done"},
-    {"id": "H7", "group": "settings", "refs": ["C66"], "title": "Weekly REAPER round on the PC (once)", "minutes": 3,
-     "steps": ["Skip if you already did it: Task Scheduler then lists \"NULL JSFX weekly REAPER round\".", "Download https://github.com/koulaxizis/null-jsfx/raw/main/tests/reaper_round/weekly/install_task.cmd and double-click it.", "Sign in to GitHub once when the browser opens; wait for \"task registered\".", "The first runs themselves (the rest of C66) Claude checks from their reports."],
-     "reply": "H7 installed"},
-    {"id": "H8", "group": "settings", "refs": ["C7"], "title": "Windows code signing (plan P6)", "minutes": 5,
-     "steps": ["When the P6 thread sends the filled SignPath Foundation application, submit it at signpath.org as the project's owner.", "Make sure two-factor sign-in is on for your GitHub account (SignPath asks for it)."],
-     "reply": "H8 applied"},
-    {"id": "H9", "group": "settings", "refs": [], "title": "F-Droid's main catalogue (optional)", "minutes": 3,
-     "steps": ["The merge request for F-Droid's own catalogue (`android/fdroid/`) is made from your GitLab account; our own F-Droid repository and Obtainium already work without it.", "Say yes and Claude prepares it so that you only press Create."],
-     "reply": "H9 yes or later"},
-
-    {"id": "H10", "group": "reaper", "refs": ["C40"], "plugins": [], "title": "Riff: edit notes with the mouse", "minutes": 5,
-     "steps": ["Insert NULL Riff GFX on a track with an instrument after it (NULL Bass), press Play.", "Press Edit: click a step, drag up and down for the note, sideways to tie, right-click to clear, Ctrl+Z to undo.", "Turn Rotate's arrows while it plays.", "Save, close and reopen the project, then swap in plain NULL Riff: the same edits play.", "A short edit in the Riff CLAP too."],
-     "reply": "H10 ok, or what felt wrong"},
-    {"id": "H11", "group": "reaper", "refs": ["C36"], "title": "Sampler: drop a file from Windows Explorer", "minutes": 2,
-     "steps": ["Insert NULL Sampler GFX.", "Drag a WAV from a Windows Explorer window (not REAPER's Media Explorer) onto it: it plays and the FILE box shows the name.", "macOS only if a Mac is at hand."],
-     "reply": "H11 ok"},
-    {"id": "H12", "group": "reaper", "refs": ["C53"], "plugins": ["visualizer"], "after": true, "title": "Visualizer: look at it with music", "minutes": 5,
-     "steps": ["Insert NULL Visualizer GFX on a track with music, Play.", "Watch the motion and the trails; double-click for the full window and back (also on a second screen if you have one).", "The Level glows flash at most 3 times a second and never white; try Motion Calm.", "The same with the VST3."],
-     "reply": "H12 ok, or what looked wrong"},
-    {"id": "H13", "group": "reaper", "refs": ["C59"], "plugins": ["looper"], "after": true, "title": "Looper: record and overdub live", "minutes": 5,
-     "steps": ["Arm a track with a mic or an instrument, monitoring on, insert NULL Looper.", "Record a loop with the transport stopped, overdub; then the same while playing (a bar loop at the project tempo).", "Notes C1 to G1 from your keyboard or pedal work the controls.", "Play and Stop the project: the loop stays."],
-     "reply": "H13 ok, or what went wrong"},
-    {"id": "H14", "group": "reaper", "refs": ["C43"], "title": "Vocal tuning actions by ear", "minutes": 5,
-     "steps": ["On a copy of «Γκρίνια και κακό», run the action Transcribe on the vocal item, then Tune.", "Listen: do the very short notes need more cleanup? Is No Note Dry clean at the note edges?", "Try Tune audition from the Main and the MIDI Editor action lists."],
-     "reply": "H14 ok, or what you heard"},
-    {"id": "H15", "group": "reaper", "refs": [], "plugins": ["assisted_deesser", "assisted_gate", "assisted_limiter", "assisted_saturation", "assisted_width"], "title": "Assisted plugins: Learn on your own tracks", "minutes": 10,
-     "steps": ["On a real vocal: Assisted De-esser, Saturation, Width and Limiter; on a real drum track: Assisted Gate.", "In each, choose Source and Sound, press Learn and play 15 s.", "Listen: is the result a good starting point? About 2 minutes each."],
-     "reply": "H15 ok, or which one is off"},
-    {"id": "H16", "group": "reaper", "refs": [], "plugins": ["key_detect"], "title": "Key Detect on songs you know", "minutes": 3,
-     "steps": ["Insert NULL Key Detect on three songs whose key you know (one in a Greek dromos if you like), play 30 s each.", "Does it show the right key?"],
-     "reply": "H16 ok, or which song it missed"},
-
-    {"id": "H17", "group": "listen", "refs": ["C31", "C65"], "plugins": ["drum_kit"], "title": "Drum Kit by ear", "minutes": 5,
-     "steps": ["If the Hub has not installed NULL JSFX Sounds yet, install it there.", "Insert NULL Drum Kit, play the 15 presets from a MIDI keyboard or Drum Machine; change kit while it plays.", "Groups outputs: track with 8 channels, four stereo pairs.", "Found Objects (after the next release): the pads of `Dev\\NULL JSFX tests\\drum-kit-kitfile-20261224\\found-objects-pads.wav` are synthetic; are they usable?", "A quick listen to the VST3: it sounds the same."],
-     "reply": "H17 ok, or which preset or pad sounds wrong"},
-    {"id": "H18", "group": "listen", "refs": ["C32"], "plugins": ["sample_keys"], "title": "Sample Keys by ear and keyboard", "minutes": 5,
-     "steps": ["Insert NULL Sample Keys, play the instruments from a real keyboard; listen to the loops of the sustained ones (Strings above all).", "Move Expression (CC 11) and the mod wheel (CC 1), use the sustain pedal, change instrument while playing, click the keyboard in the window.", "SFZ through Source Set File: Claude prepares a converted instrument if you want to try it."],
-     "reply": "H18 ok, or which instrument sounds wrong"},
-    {"id": "H19", "group": "listen", "refs": ["C60"], "after": true, "title": "Pocket Kits by ear", "minutes": 5,
-     "steps": ["Add the FX chains \"Pocket <name> Beat\" and \"Pocket <name> Keys\" of one kit to two tracks, at the kit's tempo, Play.", "The same for the six kits: which sound wrong? (orOS Studio follows once it reads them.)"],
-     "reply": "H19 ok, or which kit"},
-    {"id": "H20", "group": "listen", "refs": [], "plugins": ["brushes", "foley", "loop_mix"], "after": true, "title": "Brushes, Foley and Loop Mix by ear", "minutes": 5,
-     "steps": ["Brushes and Foley: play through the presets from a MIDI keyboard.", "Loop Mix: play it with its built-in loops, then put four of your own loops in REAPER's `Data/null_jsfx_loops` and pick them."],
-     "reply": "H20 ok, or which preset sounds wrong"},
-
-    {"id": "H21", "group": "phone", "refs": ["C2", "C12"], "title": "Remote for DAWs with your REAPER", "minutes": 5,
-     "steps": ["Install the app from our F-Droid repository or the release APK; the Hub's tablet-remote option sets up REAPER (page and bridge), then restart REAPER.", "REAPER: Preferences > Control/OSC/web > Add > Web browser interface, page null_jsfx.html, port 8080, a user name and password.", "The app finds REAPER: move a fader, mute, open a track's FX, turn a NULL knob.", "The same address in a tablet's browser (the tablet page)."],
-     "reply": "H21 ok, or what did not work"},
-
-    {"id": "H22", "group": "linux", "refs": ["C1", "C41", "C39"], "title": "Linux: install and open", "minutes": 10,
-     "steps": ["Install with the Hub AppImage or NULL-JSFX-Installer-Linux.sh.", "REAPER for Linux: a JSFX, a VST3 and a CLAP (Tilt) load and sound.", "Carla or Ardour: the LV2 windows of Tilt, Bass, Glue Comp and the Rack open, and the meters move.", "Optional: an Ardour session in 9/8 with Tremolo (sync 1/8) keeps one eighth as in 4/4."],
-     "reply": "H22 ok, or what failed"},
-    {"id": "H23", "group": "linux", "refs": ["C52"], "after": true, "title": "Hub self-update from the .deb", "minutes": 3,
-     "steps": ["On Debian or Ubuntu with the 4.7 Hub installed from the .deb, once the next release is out: Update the Hub.", "It asks for your password, installs the new .deb and starts the new Hub; Cancel shows the file instead."],
-     "reply": "H23 ok"},
-
-    {"id": "H24", "group": "gig", "refs": ["C16"], "title": "Remote for Mixers on your X32 and M32", "minutes": 10,
-     "steps": ["Phone on the console's network, open Remote for Mixers, scan: it finds the console and its model.", "Faders, mutes, a mute group and solo both ways; the meters of channel 1 and Main LR.", "Two phones at once; optional: with Proton VPN on the phone."],
-     "reply": "H24 ok, or what did not move"},
-    {"id": "H25", "group": "gig", "refs": ["C37"], "plugins": ["feedback_finder"], "title": "Feedback Finder at a ring-out", "minutes": 5,
-     "steps": ["At a soundcheck with a speech mic and the PA or wedges, NULL Feedback Finder on the mic in REAPER.", "Push slowly toward feedback: its list against your ear and the console's RTA; try Latch and Listen on headphones."],
-     "reply": "H25 ok, or what it missed"},
-    {"id": "H26", "group": "gig", "refs": ["C34"], "plugins": ["assisted_monitor_correction"], "title": "Monitor Correction in a real room", "minutes": 10,
-     "steps": ["Needs a measurement microphone; without one it stays beta.", "Monitoring FX: NULL Assisted Monitor Correction, Learn with the mic at the listening spot.", "Measure with REW (or similar) with it on and off."],
-     "reply": "H26 ok, or no mic"},
-
-    {"id": "C10", "group": "nohw", "refs": ["C10"], "title": "X AIR mixers (Remote for Mixers)"},
-    {"id": "C17", "group": "nohw", "refs": ["C17"], "title": "Behringer WING"},
-    {"id": "C18", "group": "nohw", "refs": ["C18"], "title": "Allen & Heath SQ"},
-    {"id": "C21", "group": "nohw", "refs": ["C21"], "title": "Allen & Heath Qu"},
-    {"id": "C23", "group": "nohw", "refs": ["C23"], "title": "Allen & Heath CQ"},
-    {"id": "C24", "group": "nohw", "refs": ["C24"], "title": "Allen & Heath dLive and Avantis"},
-    {"id": "C25", "group": "nohw", "refs": ["C25"], "title": "Yamaha consoles (CL, QL, TF, DM7)"},
-    {"id": "C13", "group": "nohw", "refs": ["C13"], "title": "Ardour or Mixbus (Remote for DAWs tab)"},
-    {"id": "C14", "group": "nohw", "refs": ["C14"], "title": "Bitwig (Remote for DAWs tab)"},
-    {"id": "C15", "group": "nohw", "refs": ["C15"], "title": "Ableton Live 11 or 12 (Remote for DAWs tab)"},
-    {"id": "C19", "group": "nohw", "refs": ["C19"], "title": "Cubase 12 or newer (Remote for DAWs tab)"},
-    {"id": "C20", "group": "nohw", "refs": ["C20"], "title": "FL Studio 20.7 or newer (Remote for DAWs tab)"},
-    {"id": "C26", "group": "nohw", "refs": ["C26"], "title": "Logic, Studio One, Pro Tools, Cakewalk, Reason (Mackie Control tab)"},
-    {"id": "ambi_mic", "group": "nohw", "refs": [], "plugins": ["ambi_mic"], "title": "a tetrahedral (A-format) microphone"},
-
-    {"id": "C6", "group": "claude", "refs": ["C6"], "title": "LFOSPEED units and PLINK in REAPER's FX chain files"},
-    {"id": "C28", "group": "claude", "refs": ["C28"], "title": "Noise Reduction's Noise File in REAPER (file list, reopen, Clear)"},
-    {"id": "C29", "group": "claude", "refs": ["C29"], "title": "Legal texts read at the source; the processing record goes to the orOS project"},
-    {"id": "C30", "group": "claude", "refs": ["C30"], "title": "State formats: LV2, and the VST3 automation index of an instrument"},
-    {"id": "C33", "group": "claude", "refs": ["C33"], "title": "Sampler GFX display with the audio device closed"},
-    {"id": "C50", "group": "claude", "refs": ["C50"], "title": "REAPER's preset-load crash, checked again with each new REAPER"},
-    {"id": "C71", "group": "claude", "refs": ["C71"], "title": "Kit and instrument changes in an offline render, with the next release"},
-    {"id": "C72", "group": "claude", "refs": ["C72"], "title": "Dependabot's first pull requests (from 2026-12-28)"},
-
-    {"id": "closed", "group": "closed", "refs": ["C11", "C35", "C38", "C42", "C44", "C45", "C46", "C47", "C48", "C49", "C51", "C54", "C64"], "title": "C11, C35, C38, C42, C44, C45, C46, C47, C48, C49, C51, C54, C64"}
-  ]
+ "_about": "Source of HANDS.md, the checklist of what needs Christos's hands (plan after 4.6, P3). tools/build_hands.py writes the page and checks that every open item of Bible VIII.C (refs) and every beta plugin of tools/site_content.json (plugins) is sorted into exactly one item. Edit this file, never HANDS.md.",
+ "groups": [
+  {
+   "id": "answers",
+   "title": "Answers only",
+   "intro": "One line each, from the phone."
+  },
+  {
+   "id": "settings",
+   "title": "GitHub and the PC, once",
+   "intro": "Settings and setups that only your accounts can do."
+  },
+  {
+   "id": "reaper",
+   "title": "In REAPER, hands and eyes",
+   "intro": "Your own REAPER with the suite installed by the Hub. Items marked \"after the next release\" need the release after 4.7."
+  },
+  {
+   "id": "listen",
+   "title": "In REAPER, by ear",
+   "intro": "Headphones or monitors; a MIDI keyboard helps."
+  },
+  {
+   "id": "phone",
+   "title": "Phone with REAPER",
+   "intro": "Phone and PC on the same Wi-Fi."
+  },
+  {
+   "id": "linux",
+   "title": "A Linux computer",
+   "intro": "Only if you have one at hand. Without one, say so: these stay open for a user's report."
+  },
+  {
+   "id": "gig",
+   "title": "At a gig or in a room, with your own gear",
+   "intro": "When the gear is set up anyway; no special trip."
+  },
+  {
+   "id": "nohw",
+   "compact": true,
+   "title": "Waiting for gear we do not have",
+   "intro": "These stay beta until a user with the gear reports. If you have one of them at hand, tell Claude and it sends 5-minute steps."
+  },
+  {
+   "id": "claude",
+   "compact": true,
+   "title": "No action: Claude or a routine does these",
+   "intro": "Listed so the page covers every open item. Portable REAPER on your PC, your own REAPER untouched."
+  },
+  {
+   "id": "closed",
+   "compact": true,
+   "title": "Already closed in the Bible",
+   "intro": "Done; kept in VIII.C for the record until Claude prunes them."
+  }
+ ],
+ "items": [
+  {
+   "id": "H1",
+   "group": "answers",
+   "refs": [
+    "C3"
+   ],
+   "title": "Drum Machine defaults",
+   "minutes": 1,
+   "steps": [
+    "Drum Machine starts with its built-in voices (no samples) and plays its pattern only while the transport plays.",
+    "Keep both as they are?"
+   ],
+   "reply": "H1 yes, or what to change"
+  },
+  {
+   "id": "H2",
+   "group": "answers",
+   "refs": [
+    "C4"
+   ],
+   "title": "Click Repair and Glitch, open since before 2.0",
+   "minutes": 1,
+   "steps": [
+    "Click Repair can trigger again right after a jump in level; Glitch's gate can cut a slice in half.",
+    "If you have no other wish, both stay as they are and the item closes."
+   ],
+   "reply": "H2 keep, or what to change"
+  },
+  {
+   "id": "H3",
+   "group": "answers",
+   "refs": [
+    "C5",
+    "C8",
+    "C9"
+   ],
+   "title": "Three old items to close",
+   "minutes": 1,
+   "steps": [
+    "C5: the 1080p videos zip in the project files is history (1080p copies only on request since 2026-11-01).",
+    "C8: the instructions text of 2026-10-26 was replaced by the texts you pasted since.",
+    "C9: the null-jsfx skill of 2026-10-26 was replaced by the one in your account."
+   ],
+   "reply": "H3 close"
+  },
+  {
+   "id": "H4",
+   "group": "answers",
+   "refs": [
+    "C22"
+   ],
+   "title": "F-Droid on your phone",
+   "minutes": 1,
+   "steps": [
+    "On 2026-11-02 our F-Droid repository got its own key: the old entry had to be removed in F-Droid and the repository added again from nulljsfx.tech.",
+    "Did you do it, and does F-Droid show both apps?"
+   ],
+   "reply": "H4 yes, or what F-Droid shows"
+  },
+  {
+   "id": "H5",
+   "group": "answers",
+   "refs": [
+    "C70"
+   ],
+   "title": "Updates feed and the first Approve release",
+   "minutes": 1,
+   "steps": [
+    "The koulaxizis.gr project follows our merges and reads no feed from this repository: OK that this repository adds nothing for it?",
+    "Your part of the first release through the release PR is only the Approve of its run; Claude checks the rest on that run."
+   ],
+   "reply": "H5 ok"
+  },
+  {
+   "id": "H6",
+   "group": "settings",
+   "refs": [
+    "C27",
+    "C73"
+   ],
+   "title": "Create the GitHub Environment `release`",
+   "minutes": 3,
+   "steps": [
+    "github.com/koulaxizis/null-jsfx > Settings > Environments > New environment, name `release`.",
+    "Required reviewers: koulaxizis. Prevent self-review: off. Allow administrators to bypass: off.",
+    "Deployment branches and tags: Selected branches and tags, add `release/*`. Save.",
+    "Moving the signing secrets into it (the rest of C27) can wait."
+   ],
+   "reply": "H6 done"
+  },
+  {
+   "id": "H7",
+   "group": "settings",
+   "refs": [
+    "C66"
+   ],
+   "title": "Weekly REAPER round on the PC (once)",
+   "minutes": 3,
+   "steps": [
+    "Skip if you already did it: Task Scheduler then lists \"NULL JSFX weekly REAPER round\".",
+    "Download https://github.com/koulaxizis/null-jsfx/raw/main/tests/reaper_round/weekly/install_task.cmd and double-click it.",
+    "Sign in to GitHub once when the browser opens; wait for \"task registered\".",
+    "The first runs themselves (the rest of C66) Claude checks from their reports."
+   ],
+   "reply": "H7 installed"
+  },
+  {
+   "id": "H8",
+   "group": "settings",
+   "refs": [
+    "C7",
+    "C75"
+   ],
+   "title": "Windows code signing (plan P6)",
+   "minutes": 5,
+   "steps": [
+    "Claude prepared the SignPath workflow; nothing is submitted. The application and the account are yours: apply at signpath.org (SignPath Foundation, open source) as the project's owner.",
+    "Make sure two-factor sign-in is on for your GitHub account (SignPath asks for it)."
+   ],
+   "reply": "H8 applied"
+  },
+  {
+   "id": "H9",
+   "group": "settings",
+   "refs": [],
+   "title": "F-Droid's main catalogue (optional)",
+   "minutes": 3,
+   "steps": [
+    "The merge request for F-Droid's own catalogue (`android/fdroid/`) is made from your GitLab account; our own F-Droid repository and Obtainium already work without it.",
+    "Say yes and Claude prepares it so that you only press Create."
+   ],
+   "reply": "H9 yes or later"
+  },
+  {
+   "id": "H27",
+   "group": "settings",
+   "refs": [
+    "C74"
+   ],
+   "title": "Signing key for the Hub's catalog",
+   "minutes": 5,
+   "steps": [
+    "After H6. In a terminal (PowerShell): `ssh-keygen -t ed25519 -N \"\" -C null-jsfx-catalog -f null-jsfx-catalog`.",
+    "Paste the whole file `null-jsfx-catalog` into Settings > Environments > release > Environment secrets as `CATALOG_SIGNING_KEY`; keep a copy offline.",
+    "Send Claude the line in `null-jsfx-catalog.pub` (public, safe to share); it goes into the Hub in a PR."
+   ],
+   "reply": "H27 done, plus the .pub line"
+  },
+  {
+   "id": "H10",
+   "group": "reaper",
+   "refs": [
+    "C40"
+   ],
+   "plugins": [],
+   "title": "Riff: edit notes with the mouse",
+   "minutes": 5,
+   "steps": [
+    "Insert NULL Riff GFX on a track with an instrument after it (NULL Bass), press Play.",
+    "Press Edit: click a step, drag up and down for the note, sideways to tie, right-click to clear, Ctrl+Z to undo.",
+    "Turn Rotate's arrows while it plays.",
+    "Save, close and reopen the project, then swap in plain NULL Riff: the same edits play.",
+    "A short edit in the Riff CLAP too."
+   ],
+   "reply": "H10 ok, or what felt wrong"
+  },
+  {
+   "id": "H11",
+   "group": "reaper",
+   "refs": [
+    "C36"
+   ],
+   "title": "Sampler: drop a file from Windows Explorer",
+   "minutes": 2,
+   "steps": [
+    "Insert NULL Sampler GFX.",
+    "Drag a WAV from a Windows Explorer window (not REAPER's Media Explorer) onto it: it plays and the FILE box shows the name.",
+    "macOS only if a Mac is at hand."
+   ],
+   "reply": "H11 ok"
+  },
+  {
+   "id": "H12",
+   "group": "reaper",
+   "refs": [
+    "C53"
+   ],
+   "plugins": [
+    "visualizer"
+   ],
+   "after": true,
+   "title": "Visualizer: look at it with music",
+   "minutes": 5,
+   "steps": [
+    "Insert NULL Visualizer GFX on a track with music, Play.",
+    "Watch the motion and the trails; double-click for the full window and back (also on a second screen if you have one).",
+    "The Level glows flash at most 3 times a second and never white; try Motion Calm.",
+    "The same with the VST3."
+   ],
+   "reply": "H12 ok, or what looked wrong"
+  },
+  {
+   "id": "H13",
+   "group": "reaper",
+   "refs": [
+    "C59"
+   ],
+   "plugins": [
+    "looper"
+   ],
+   "after": true,
+   "title": "Looper: record and overdub live",
+   "minutes": 5,
+   "steps": [
+    "Arm a track with a mic or an instrument, monitoring on, insert NULL Looper.",
+    "Record a loop with the transport stopped, overdub; then the same while playing (a bar loop at the project tempo).",
+    "Notes C1 to G1 from your keyboard or pedal work the controls.",
+    "Play and Stop the project: the loop stays."
+   ],
+   "reply": "H13 ok, or what went wrong"
+  },
+  {
+   "id": "H14",
+   "group": "reaper",
+   "refs": [
+    "C43"
+   ],
+   "title": "Vocal tuning actions by ear",
+   "minutes": 5,
+   "steps": [
+    "On a copy of «Γκρίνια και κακό», run the action Transcribe on the vocal item, then Tune.",
+    "Listen: do the very short notes need more cleanup? Is No Note Dry clean at the note edges?",
+    "Try Tune audition from the Main and the MIDI Editor action lists."
+   ],
+   "reply": "H14 ok, or what you heard"
+  },
+  {
+   "id": "H15",
+   "group": "reaper",
+   "refs": [],
+   "plugins": [
+    "assisted_deesser",
+    "assisted_gate",
+    "assisted_limiter",
+    "assisted_saturation",
+    "assisted_width"
+   ],
+   "title": "Assisted plugins: Learn on your own tracks",
+   "minutes": 10,
+   "steps": [
+    "On a real vocal: Assisted De-esser, Saturation, Width and Limiter; on a real drum track: Assisted Gate.",
+    "In each, choose Source and Sound, press Learn and play 15 s.",
+    "Listen: is the result a good starting point? About 2 minutes each."
+   ],
+   "reply": "H15 ok, or which one is off"
+  },
+  {
+   "id": "H16",
+   "group": "reaper",
+   "refs": [],
+   "plugins": [
+    "key_detect"
+   ],
+   "title": "Key Detect on songs you know",
+   "minutes": 3,
+   "steps": [
+    "Insert NULL Key Detect on three songs whose key you know (one in a Greek dromos if you like), play 30 s each.",
+    "Does it show the right key?"
+   ],
+   "reply": "H16 ok, or which song it missed"
+  },
+  {
+   "id": "H28",
+   "group": "reaper",
+   "refs": [
+    "C80"
+   ],
+   "plugins": [
+    "changes"
+   ],
+   "after": true,
+   "title": "Changes with a MIDI keyboard",
+   "minutes": 5,
+   "steps": [
+    "Insert NULL Changes, then three instruments on its Chord, Bass and Lead channels (e.g. Keys, Bass, Synth).",
+    "Play the chord octave and bass pads; play the lead zones over a changing progression with Landing and Follow.",
+    "Listen to the presets, Laiko Hijaz and Rebetiko Usak above all, with a Greek player's ear.",
+    "The same quickly with the VST3: its MIDI reaches the instruments."
+   ],
+   "reply": "H28 ok, or what sounded wrong"
+  },
+  {
+   "id": "H17",
+   "group": "listen",
+   "refs": [
+    "C31",
+    "C65"
+   ],
+   "plugins": [
+    "drum_kit"
+   ],
+   "title": "Drum Kit by ear",
+   "minutes": 5,
+   "steps": [
+    "If the Hub has not installed NULL JSFX Sounds yet, install it there.",
+    "Insert NULL Drum Kit, play the 15 presets from a MIDI keyboard or Drum Machine; change kit while it plays.",
+    "Groups outputs: track with 8 channels, four stereo pairs.",
+    "Found Objects (after the next release): the pads of `Dev\\NULL JSFX tests\\drum-kit-kitfile-20261224\\found-objects-pads.wav` are synthetic; are they usable?",
+    "A quick listen to the VST3: it sounds the same."
+   ],
+   "reply": "H17 ok, or which preset or pad sounds wrong"
+  },
+  {
+   "id": "H18",
+   "group": "listen",
+   "refs": [
+    "C32"
+   ],
+   "plugins": [
+    "sample_keys"
+   ],
+   "title": "Sample Keys by ear and keyboard",
+   "minutes": 5,
+   "steps": [
+    "Insert NULL Sample Keys, play the instruments from a real keyboard; listen to the loops of the sustained ones (Strings above all).",
+    "Move Expression (CC 11) and the mod wheel (CC 1), use the sustain pedal, change instrument while playing, click the keyboard in the window.",
+    "SFZ through Source Set File: Claude prepares a converted instrument if you want to try it."
+   ],
+   "reply": "H18 ok, or which instrument sounds wrong"
+  },
+  {
+   "id": "H19",
+   "group": "listen",
+   "refs": [
+    "C60"
+   ],
+   "after": true,
+   "title": "Pocket Kits by ear",
+   "minutes": 5,
+   "steps": [
+    "Add the FX chains \"Pocket <name> Beat\" and \"Pocket <name> Keys\" of one kit to two tracks, at the kit's tempo, Play.",
+    "The same for the six kits: which sound wrong? (orOS Studio follows once it reads them.)"
+   ],
+   "reply": "H19 ok, or which kit"
+  },
+  {
+   "id": "H20",
+   "group": "listen",
+   "refs": [],
+   "plugins": [
+    "brushes",
+    "foley",
+    "loop_mix"
+   ],
+   "after": true,
+   "title": "Brushes, Foley and Loop Mix by ear",
+   "minutes": 5,
+   "steps": [
+    "Brushes and Foley: play through the presets from a MIDI keyboard.",
+    "Loop Mix: play it with its built-in loops, then put four of your own loops in REAPER's `Data/null_jsfx_loops` and pick them."
+   ],
+   "reply": "H20 ok, or which preset sounds wrong"
+  },
+  {
+   "id": "H21",
+   "group": "phone",
+   "refs": [
+    "C2",
+    "C12"
+   ],
+   "title": "Remote for DAWs with your REAPER",
+   "minutes": 5,
+   "steps": [
+    "Install the app from our F-Droid repository or the release APK; the Hub's tablet-remote option sets up REAPER (page and bridge), then restart REAPER.",
+    "REAPER: Preferences > Control/OSC/web > Add > Web browser interface, page null_jsfx.html, port 8080, a user name and password.",
+    "The app finds REAPER: move a fader, mute, open a track's FX, turn a NULL knob.",
+    "The same address in a tablet's browser (the tablet page)."
+   ],
+   "reply": "H21 ok, or what did not work"
+  },
+  {
+   "id": "H22",
+   "group": "linux",
+   "refs": [
+    "C1",
+    "C41",
+    "C39"
+   ],
+   "title": "Linux: install and open",
+   "minutes": 10,
+   "steps": [
+    "Install with the Hub AppImage or NULL-JSFX-Installer-Linux.sh.",
+    "REAPER for Linux: a JSFX, a VST3 and a CLAP (Tilt) load and sound.",
+    "Carla or Ardour: the LV2 windows of Tilt, Bass, Glue Comp and the Rack open, and the meters move.",
+    "Optional: an Ardour session in 9/8 with Tremolo (sync 1/8) keeps one eighth as in 4/4."
+   ],
+   "reply": "H22 ok, or what failed"
+  },
+  {
+   "id": "H23",
+   "group": "linux",
+   "refs": [
+    "C52"
+   ],
+   "after": true,
+   "title": "Hub self-update from the .deb",
+   "minutes": 3,
+   "steps": [
+    "On Debian or Ubuntu with the 4.7 Hub installed from the .deb, once the next release is out: Update the Hub.",
+    "It asks for your password, installs the new .deb and starts the new Hub; Cancel shows the file instead."
+   ],
+   "reply": "H23 ok"
+  },
+  {
+   "id": "H24",
+   "group": "gig",
+   "refs": [
+    "C16"
+   ],
+   "title": "Remote for Mixers on your X32 and M32",
+   "minutes": 10,
+   "steps": [
+    "Phone on the console's network, open Remote for Mixers, scan: it finds the console and its model.",
+    "Faders, mutes, a mute group and solo both ways; the meters of channel 1 and Main LR.",
+    "Two phones at once; optional: with Proton VPN on the phone."
+   ],
+   "reply": "H24 ok, or what did not move"
+  },
+  {
+   "id": "H25",
+   "group": "gig",
+   "refs": [
+    "C37"
+   ],
+   "plugins": [
+    "feedback_finder"
+   ],
+   "title": "Feedback Finder at a ring-out",
+   "minutes": 5,
+   "steps": [
+    "At a soundcheck with a speech mic and the PA or wedges, NULL Feedback Finder on the mic in REAPER.",
+    "Push slowly toward feedback: its list against your ear and the console's RTA; try Latch and Listen on headphones."
+   ],
+   "reply": "H25 ok, or what it missed"
+  },
+  {
+   "id": "H26",
+   "group": "gig",
+   "refs": [
+    "C34"
+   ],
+   "plugins": [
+    "assisted_monitor_correction"
+   ],
+   "title": "Monitor Correction in a real room",
+   "minutes": 10,
+   "steps": [
+    "Needs a measurement microphone; without one it stays beta.",
+    "Monitoring FX: NULL Assisted Monitor Correction, Learn with the mic at the listening spot.",
+    "Measure with REW (or similar) with it on and off."
+   ],
+   "reply": "H26 ok, or no mic"
+  },
+  {
+   "id": "C10",
+   "group": "nohw",
+   "refs": [
+    "C10"
+   ],
+   "title": "X AIR mixers (Remote for Mixers)"
+  },
+  {
+   "id": "C17",
+   "group": "nohw",
+   "refs": [
+    "C17"
+   ],
+   "title": "Behringer WING"
+  },
+  {
+   "id": "C18",
+   "group": "nohw",
+   "refs": [
+    "C18"
+   ],
+   "title": "Allen & Heath SQ"
+  },
+  {
+   "id": "C21",
+   "group": "nohw",
+   "refs": [
+    "C21"
+   ],
+   "title": "Allen & Heath Qu"
+  },
+  {
+   "id": "C23",
+   "group": "nohw",
+   "refs": [
+    "C23"
+   ],
+   "title": "Allen & Heath CQ"
+  },
+  {
+   "id": "C24",
+   "group": "nohw",
+   "refs": [
+    "C24"
+   ],
+   "title": "Allen & Heath dLive and Avantis"
+  },
+  {
+   "id": "C25",
+   "group": "nohw",
+   "refs": [
+    "C25"
+   ],
+   "title": "Yamaha consoles (CL, QL, TF, DM7)"
+  },
+  {
+   "id": "C13",
+   "group": "nohw",
+   "refs": [
+    "C13"
+   ],
+   "title": "Ardour or Mixbus (Remote for DAWs tab)"
+  },
+  {
+   "id": "C14",
+   "group": "nohw",
+   "refs": [
+    "C14"
+   ],
+   "title": "Bitwig (Remote for DAWs tab)"
+  },
+  {
+   "id": "C15",
+   "group": "nohw",
+   "refs": [
+    "C15"
+   ],
+   "title": "Ableton Live 11 or 12 (Remote for DAWs tab)"
+  },
+  {
+   "id": "C19",
+   "group": "nohw",
+   "refs": [
+    "C19"
+   ],
+   "title": "Cubase 12 or newer (Remote for DAWs tab)"
+  },
+  {
+   "id": "C20",
+   "group": "nohw",
+   "refs": [
+    "C20"
+   ],
+   "title": "FL Studio 20.7 or newer (Remote for DAWs tab)"
+  },
+  {
+   "id": "C26",
+   "group": "nohw",
+   "refs": [
+    "C26"
+   ],
+   "title": "Logic, Studio One, Pro Tools, Cakewalk, Reason (Mackie Control tab)"
+  },
+  {
+   "id": "ambi_mic",
+   "group": "nohw",
+   "refs": [],
+   "plugins": [
+    "ambi_mic"
+   ],
+   "title": "a tetrahedral (A-format) microphone"
+  },
+  {
+   "id": "C6",
+   "group": "claude",
+   "refs": [
+    "C6"
+   ],
+   "title": "LFOSPEED units and PLINK in REAPER's FX chain files"
+  },
+  {
+   "id": "C28",
+   "group": "claude",
+   "refs": [
+    "C28"
+   ],
+   "title": "Noise Reduction's Noise File in REAPER (file list, reopen, Clear)"
+  },
+  {
+   "id": "C29",
+   "group": "claude",
+   "refs": [
+    "C29"
+   ],
+   "title": "Legal texts read at the source; the processing record goes to the orOS project"
+  },
+  {
+   "id": "C30",
+   "group": "claude",
+   "refs": [
+    "C30"
+   ],
+   "title": "State formats: LV2, and the VST3 automation index of an instrument"
+  },
+  {
+   "id": "C33",
+   "group": "claude",
+   "refs": [
+    "C33"
+   ],
+   "title": "Sampler GFX display with the audio device closed"
+  },
+  {
+   "id": "C50",
+   "group": "claude",
+   "refs": [
+    "C50"
+   ],
+   "title": "REAPER's preset-load crash, checked again with each new REAPER"
+  },
+  {
+   "id": "C71",
+   "group": "claude",
+   "refs": [
+    "C71"
+   ],
+   "title": "Kit and instrument changes in an offline render, with the next release"
+  },
+  {
+   "id": "C72",
+   "group": "claude",
+   "refs": [
+    "C72"
+   ],
+   "title": "Dependabot's first pull requests (from 2026-12-28)"
+  },
+  {
+   "id": "closed",
+   "group": "closed",
+   "refs": [
+    "C11",
+    "C35",
+    "C38",
+    "C42",
+    "C44",
+    "C45",
+    "C46",
+    "C47",
+    "C48",
+    "C49",
+    "C51",
+    "C54",
+    "C64"
+   ],
+   "title": "C11, C35, C38, C42, C44, C45, C46, C47, C48, C49, C51, C54, C64"
+  }
+ ]
 }

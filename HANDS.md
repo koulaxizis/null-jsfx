@@ -6,7 +6,7 @@ Everything in NULL JSFX that only Christos can do: listening checks of the beta 
 
 **How to answer.** Reply in the project chat with the item number and what you found, e.g. «H17 ok» or «H12: the trails stutter». Claude closes the Bible item and takes off the beta label where the item was the last thing keeping it (rule 32). Do them in any order; skip what you cannot do.
 
-**26 items, about 117 minutes in all.** Covers 62 open items of Bible VIII.C and 16 beta plugins.
+**28 items, about 127 minutes in all.** Covers 66 open items of Bible VIII.C and 17 beta plugins.
 
 ## Answers only
 
@@ -64,7 +64,7 @@ Settings and setups that only your accounts can do.
 
 ### H6 · Create the GitHub Environment `release`
 
-_about 3 min · Bible C27_
+_about 3 min · Bible C27, C73_
 
 1. github.com/koulaxizis/null-jsfx > Settings > Environments > New environment, name `release`.
 2. Required reviewers: koulaxizis. Prevent self-review: off. Allow administrators to bypass: off.
@@ -86,9 +86,9 @@ Reply: «H7 installed»
 
 ### H8 · Windows code signing (plan P6)
 
-_about 5 min · Bible C7_
+_about 5 min · Bible C7, C75_
 
-1. When the P6 thread sends the filled SignPath Foundation application, submit it at signpath.org as the project's owner.
+1. Claude prepared the SignPath workflow; nothing is submitted. The application and the account are yours: apply at signpath.org (SignPath Foundation, open source) as the project's owner.
 2. Make sure two-factor sign-in is on for your GitHub account (SignPath asks for it).
 
 Reply: «H8 applied»
@@ -101,6 +101,16 @@ _about 3 min_
 2. Say yes and Claude prepares it so that you only press Create.
 
 Reply: «H9 yes or later»
+
+### H27 · Signing key for the Hub's catalog
+
+_about 5 min · Bible C74_
+
+1. After H6. In a terminal (PowerShell): `ssh-keygen -t ed25519 -N "" -C null-jsfx-catalog -f null-jsfx-catalog`.
+2. Paste the whole file `null-jsfx-catalog` into Settings > Environments > release > Environment secrets as `CATALOG_SIGNING_KEY`; keep a copy offline.
+3. Send Claude the line in `null-jsfx-catalog.pub` (public, safe to share); it goes into the Hub in a PR.
+
+Reply: «H27 done, plus the .pub line»
 
 ## In REAPER, hands and eyes
 
@@ -178,6 +188,17 @@ _about 3 min · beta: NULL Key Detect_
 2. Does it show the right key?
 
 Reply: «H16 ok, or which song it missed»
+
+### H28 · Changes with a MIDI keyboard
+
+_about 5 min · after the next release · Bible C80 · beta: NULL Changes_
+
+1. Insert NULL Changes, then three instruments on its Chord, Bass and Lead channels (e.g. Keys, Bass, Synth).
+2. Play the chord octave and bass pads; play the lead zones over a changing progression with Landing and Follow.
+3. Listen to the presets, Laiko Hijaz and Rebetiko Usak above all, with a Greek player's ear.
+4. The same quickly with the VST3: its MIDI reaches the instruments.
+
+Reply: «H28 ok, or what sounded wrong»
 
 ## In REAPER, by ear
 
