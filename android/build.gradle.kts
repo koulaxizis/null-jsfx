@@ -3,7 +3,7 @@
 // as developer.android.com/build/migrate-to-built-in-kotlin describes.
 buildscript {
     dependencies {
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
     }
 }
 plugins {
