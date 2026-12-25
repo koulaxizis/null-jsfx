@@ -273,14 +273,15 @@ def catalog(version, notes, date):
 
 def digests(text):
     """{asset name: sha256 hex} from `gh api .../releases/tags/T --jq '.assets[] | {name, digest}'`.
-    The catalog itself is left out (it is built after them), and so is an asset without a digest."""
+    The catalog and its signature are left out (they are made after them, Bible B20), and so is
+    an asset without a digest."""
     out = {}
     for line in text.splitlines():
         if not line.strip():
             continue
         a = json.loads(line)
         d = a.get("digest") or ""
-        if a["name"] != "NULL-JSFX-Catalog.json" and re.fullmatch(r"sha256:[0-9a-f]{64}", d):
+        if a["name"] not in ("NULL-JSFX-Catalog.json", "NULL-JSFX-Catalog.json.sig") and re.fullmatch(r"sha256:[0-9a-f]{64}", d):
             out[a["name"]] = d[len("sha256:"):]
     return dict(sorted(out.items()))
 

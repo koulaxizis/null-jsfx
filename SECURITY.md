@@ -8,6 +8,20 @@ are handled with care.
 Only the latest release on https://github.com/koulaxizis/null-jsfx/releases gets fixes. A fix
 ships as a new release, and NULL JSFX Hub and the Android remotes offer it as an update.
 
+## Checking a download
+
+Every package, installer and Hub of a release is built by GitHub Actions in this repository. From
+the first release after 4.7 on, each comes with a build attestation (signed through Sigstore and
+kept by GitHub). With the GitHub CLI you can check that a file you downloaded is the one this repository built:
+
+```
+gh attestation verify NULL-JSFX-JSFX.zip -R koulaxizis/null-jsfx
+```
+
+The release page also shows the SHA-256 of every file. NULL JSFX Hub checks each download
+against that checksum, and once the release signs its catalog, the Hub uses only a catalog
+signed by NULL JSFX.
+
 ## Reporting a vulnerability
 
 Please report it privately, not in a public issue:
