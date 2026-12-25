@@ -158,7 +158,9 @@ def scenarios(pwsh):
               f'sweep_all.ps1 without fxnames.txt: ABORT, exit 1, no plugin started (got {rc}, {txt.strip()!r})')
 
         pack, base = setup()
-        rc = run(pack / 'harness' / 'weekly' / 'bootstrap.ps1', ['-Base', str(base), '-PauseUrl', ''], '/usr/bin:/bin')
+        nogh = tmp / 'nogh'  # a PATH without gh (the runners have /usr/bin/gh)
+        nogh.mkdir(exist_ok=True)
+        rc = run(pack / 'harness' / 'weekly' / 'bootstrap.ps1', ['-Base', str(base), '-PauseUrl', ''], str(nogh))
         st = status(base)
         check(rc == 1 and 'gh CLI' in st.get('error', ''), f'bootstrap.ps1, no gh: INCOMPLETE, exit 1 (got {st.get("verdict")}, {rc})')
 
