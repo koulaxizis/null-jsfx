@@ -52,6 +52,7 @@ LIVE_SKIP = {
 }
 LOOP_NAMES = (("band", "Band"), ("drums", "Drums"), ("keys", "Keys and bass"))
 PRESETS = ROOT / "tools/presets"
+CPU_BENCH = ROOT / "tools/cpu_bench.json"  # CPU per plugin and form, measured by tools/cpu_bench/run.py
 SITEMAP = ROOT / "sitemap.xml"
 SITE = "https://nulljsfx.tech/"
 # the videos stream from the "media" release (.github/workflows/media.yml); the site's copy is the fallback
@@ -175,6 +176,7 @@ def load():
     content = json.loads(CONTENT.read_text(encoding="utf-8"))
     plugins, errors = [], []
     demo_index = demos()
+    bench = json.loads(CPU_BENCH.read_text(encoding="utf-8")) if CPU_BENCH.exists() else {"plugins": {}}
     studio = {fx["id"] for fx in json.loads(STUDIO_FX.read_text(encoding="utf-8"))["effects"]}
     files = sorted(PLUGINS.glob("*.jsfx"))
     unlisted = [p.name for p in files if p.stem not in content]
@@ -208,6 +210,7 @@ def load():
             if (PRESETS / f"{stem}.json").exists() else [],
             "page": f"plugins/{stem.replace('_', '-')}/",
             "beta": bool(c.get("beta")),
+            "cpu": bench["plugins"].get(stem) and {**bench["plugins"][stem], "_meta": bench},
             **{k: c[k] for k in ("card_desc", "keywords", "uses", "properties", "icon")},
         })
     for stem in sorted(set(content) - {p.stem for p in files}):
@@ -436,6 +439,37 @@ def fit(limit, *texts):
     return next((t for t in texts if len(t) <= limit), texts[-1])
 
 
+def cpu_text(v):
+    """A CPU share as people read it: two significant figures, at least 0.01 %."""
+    if v < 0.01:
+        return "under 0.01 %"
+    return f"{v:.2g} %" if v < 10 else f"{v:.0f} %"
+
+
+def performance(p):
+    """The plugin page's Performance section: CPU per form and the latency, from tools/cpu_bench.json."""
+    b = p["cpu"]
+    if not b or "jsfx" not in b:
+        return ""
+    e = html.escape
+    meta = b["_meta"]
+    rows = [(label, b[key], b.get(key + "_latency", 0)) for key, label in
+            (("jsfx", "JSFX"), ("native", "VST3 / CLAP"), ("web", "Web (orOS Studio)")) if key in b]
+    lat = {n for _, _, n in rows}
+    items = "".join(f'<li><span class="format-tag">{cpu_text(v)}</span>{e(label)}</li>' for label, v, _ in rows)
+    if lat == {0}:
+        latency = "No latency."
+    else:
+        n = max(lat)
+        latency = f"Latency: {n} samples ({1000 * n / meta['rate']:.1f} ms at {meta['rate'] // 1000} kHz), reported to the host, which compensates it."
+    return f"""
+                <section class="guide-section">
+                    <h2>Performance</h2>
+                    <ul class="guide-formats guide-cpu">{items}</ul>
+                    <p class="page-props">{e(latency)} CPU is the share of one core at Default settings, {meta['rate'] // 1000} kHz, blocks of {meta['block']}, on music, measured on {e(meta['cpu'])} ({e(meta['measured'])}). The JSFX runs in ysfx, the EEL2 engine of REAPER's JSFX, outside REAPER, and the web version in Node.js. Your computer gives other numbers; compare plugins with each other. <a href="https://github.com/koulaxizis/null-jsfx/tree/main/tools/cpu_bench">How it is measured</a>.</p>
+                </section>"""
+
+
 def page(p, plugins):
     """The plugin's own page: everything in its guide, its demo, presets, chains and neighbours."""
     e = html.escape
@@ -589,7 +623,7 @@ def page(p, plugins):
                 <section class="guide-section">
                     <h2>Formats</h2>
                     <ul class="guide-formats">{formats}</ul>
-                </section>{presets}{chains_html}{studio}
+                </section>{performance(p)}{presets}{chains_html}{studio}
             </div>
         </article>
         <section class="page-related">

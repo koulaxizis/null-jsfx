@@ -190,44 +190,66 @@ options:maxmem=33554432
   // the settings differ from the IR playing (or being built)
   function wanted() ( src != cur_src || slider2 != cur_file || slider3 != cur_len || slider4 != cur_pd; );
 
-  // the sum over the partitions of one IR, back in the time domain in dst
-  function conv_sum(X, H, np, dst) local(k, s, i)
+  // partitions from..to-1 of one IR added into dst: partition k meets the input spectrum k
+  // blocks older than the one in slot s0
+  function conv_add(X, H, s0, from, to, dst) local(k, s, i)
   (
-    memset(dst, 0, FS);
-    k = 0;
-    loop(np,
-      s = slot - k; s < 0 ? s += P_max;
+    k = from;
+    loop(to - from,
+      s = s0 - k; s < 0 ? s += P_max;
       memcpy(tmp, X + s * FS, FS);
       convolve_c(tmp, H + k * FS, M);
       i = 0;
       loop(FS, dst[i] += tmp[i]; i += 1);
       k += 1;
     );
-    ifft(dst, M);
+  );
+
+  // the next block's partitions 1..P-1 need only past input, so they are summed into part
+  // evenly while the block plays (sk = the next one; all by its last sample, bpos = B - 1),
+  // not all at its end (Bible B7)
+  function conv_spread() local(s0, sn)
+  (
+    sn = min(P, 1 + ceil((P - 1) * ((bpos + 1) / B)));
+    sk < sn ? (
+      s0 = slot + 1; s0 >= P_max ? s0 = 0;
+      conv_add(X_l, H_l, s0, sk, sn, part_l);
+      conv_add(X_r, H_r, s0, sk, sn, part_r);
+      sk = sn;
+    );
   );
 
   // one block of overlap-save convolution for one channel (the input spectra of the last P_max
-  // blocks stay in X, so a new IR carries the tail on); Ho = the old IR while crossfading
-  function conv_block(inb, X, H, Ho, ola) local(i, w)
+  // blocks stay in X, so a new IR carries the tail on); part = its partitions 1..sk-1 summed
+  // while the block played; Ho = the old IR while crossfading, the one part was summed with
+  function conv_block(inb, X, H, Ho, part, ola) local(i, w)
   (
     // spectrum of the last M input samples goes into the delay line slot
     i = 0;
     loop(M, X[slot * FS + 2 * i] = inb[(pos + i) % M]; X[slot * FS + 2 * i + 1] = 0; i += 1);
     fft(X + slot * FS, M);
-    conv_sum(X, H, P, acc);
+    // the partitions not summed yet, then partition 0 with the new spectrum, back in the time domain
+    conv_add(X, xf_on ? Ho : H, slot, sk, xf_on ? P_o : P, part);
+    conv_add(X, xf_on ? Ho : H, slot, 0, 1, part);
+    ifft(part, M);
     // overlap-save: the last B outputs are valid
     xf_on ? (
-      conv_sum(X, Ho, P_o, acc_o);
+      // the IR taking over: all its partitions now, in the same order (only at this block)
+      memset(acc, 0, FS);
+      conv_add(X, H, slot, 1, P, acc);
+      conv_add(X, H, slot, 0, 1, acc);
+      ifft(acc, M);
       i = 0;
       loop(B,
         w = (i + 1) / B;
-        ola[i] = acc_o[2 * (B + i)] / M * (1 - w) + acc[2 * (B + i)] / M * w;
+        ola[i] = part[2 * (B + i)] / M * (1 - w) + acc[2 * (B + i)] / M * w;
         i += 1;
       );
     ) : (
       i = 0;
-      loop(B, ola[i] = acc[2 * (B + i)] / M; i += 1);
+      loop(B, ola[i] = part[2 * (B + i)] / M; i += 1);
     );
+    memset(part, 0, FS);
   );
 
 
@@ -241,7 +263,7 @@ options:maxmem=33554432
     inb_l = 0; inb_r = M;              // last M input samples per channel (time domain)
     ola_l = 2 * M; ola_r = 3 * M;      // output of the current block per channel
     tmp = 4 * M; acc = tmp + FS;       // work buffers (one spectrum each)
-    acc_o = acc + 2 * FS;              // the old IR's output during a crossfade
+    part_l = acc + 2 * FS; part_r = part_l + FS; // the next block's partial sums (B7)
     H_l = 65536; H_r = H_l + P_max * FS;
     X_l = H_r + P_max * FS; X_r = X_l + P_max * FS;
     ir_tmp = X_r + P_max * FS;         // raw IR before partitioning (2 channels)
@@ -251,7 +273,7 @@ options:maxmem=33554432
     G_l = ir_tmp + 4 * ir_len_max + 4096; G_r = G_l + P_max * FS;
     freembuf(G_r + P_max * FS);
     memset(0, 0, G_r + P_max * FS);
-    P = 1; pos = 0; slot = 0;
+    P = 1; pos = 0; slot = 0; sk = 1;
     ir_len = 0;
     ir_gen = 0;                        // IRs that took over so far (0: none yet)
     st_file = -1;                      // the file read into the staging area
@@ -273,9 +295,9 @@ options:maxmem=33554432
   function null_tr()
   (
     // the input history, the spectra of past input and the output; the IR (H) and a build stay
-    memset(0, 0, acc_o + FS);
+    memset(0, 0, part_r + FS);
     memset(X_l, 0, 2 * P_max * FS);
-    pos = 0; slot = 0;
+    pos = 0; slot = 0; sk = 1;
     lc1 = lc2 = hc1 = hc2 = 0;
     lcr1 = lcr2 = hcr1 = 0;
   );
@@ -476,13 +498,14 @@ options:maxmem=33554432
   // dry signal delayed by one block to stay aligned with the wet signal
   dpos = pos - B - 1; dpos < 0 ? dpos += M;
   d_l = inb_l[dpos]; d_r = inb_r[dpos];
+  conv_spread();
   bpos == B - 1 ? (
     slot += 1; slot >= P_max ? slot = 0;
     // a finished IR takes over here, crossfaded from the old one over this block
     bst == 8 ? (build_apply(); xf_on = 1;);
-    conv_block(inb_l, X_l, H_l, G_l, ola_l);
-    conv_block(inb_r, X_r, H_r, G_r, ola_r);
-    xf_on = 0;
+    conv_block(inb_l, X_l, H_l, G_l, part_l, ola_l);
+    conv_block(inb_r, X_r, H_r, G_r, part_r, ola_r);
+    xf_on = 0; sk = 1;
     bst == 0 && wanted() ? build_start();
   );
   // one build step every 32 samples

@@ -53,9 +53,11 @@ public:
         fOlaR.assign(kB, 0.0);
         fTmp.assign(kFS, 0.0);
         fAcc.assign(kFS, 0.0);
-        fAccO.assign(kFS, 0.0);
+        fPartL.assign(kFS, 0.0);
+        fPartR.assign(kFS, 0.0);
         fP = fPo = 1;
         fPos = fSlot = 0;
+        fSk = 1;
         fIrLen = 0;
         fGen = 0;
         fStFile = -1;
@@ -142,6 +144,7 @@ public:
             if (dpos < 0)
                 dpos += kM;
             const double dl = fInL[size_t(dpos)], dr = fInR[size_t(dpos)];
+            convSpread(bpos);
             if (bpos == kB - 1)
             {
                 if (++fSlot >= fPmax)
@@ -152,9 +155,10 @@ public:
                     buildApply();
                     fXfOn = true;
                 }
-                convBlock(fInL, fXl, fH[0], fG[0], fOlaL);
-                convBlock(fInR, fXr, fH[1], fG[1], fOlaR);
+                convBlock(fInL, fXl, fH[0], fG[0], fPartL, fOlaL);
+                convBlock(fInR, fXr, fH[1], fG[1], fPartR, fOlaR);
                 fXfOn = false;
+                fSk = 1;
                 if (fBst == 0 && wanted())
                     buildStart();
             }
@@ -452,14 +456,14 @@ private:
         }
     }
 
-    // the sum over the partitions of one IR, back in the time domain in dst
-    void convSum(const std::vector<double>& X, const double* H, int np, double* dst)
+    // conv_add: partitions from..to-1 of one IR added into dst; partition p meets the input
+    // spectrum p blocks older than the one in slot s0
+    void convAdd(const std::vector<double>& X, const double* H, int s0, int from, int to, double* dst)
     {
         double* tmp = fTmp.data();
-        std::fill(dst, dst + kFS, 0.0);
-        for (int p = 0; p < np; ++p)
+        for (int p = from; p < to; ++p)
         {
-            int s = fSlot - p;
+            int s = s0 - p;
             if (s < 0)
                 s += fPmax;
             std::copy(X.data() + size_t(s) * kFS, X.data() + size_t(s + 1) * kFS, tmp);
@@ -467,14 +471,30 @@ private:
             for (int i = 0; i < kFS; ++i)
                 dst[i] += tmp[i];
         }
-        eelfft::ifft(dst, kM);
+    }
+
+    // conv_spread: the next block's partitions 1..P-1 need only past input, so they are summed
+    // evenly while the block plays (fSk = the next one; all by its last sample, bpos = kB - 1),
+    // not all at its end (Bible B7)
+    void convSpread(int bpos)
+    {
+        const int sn = std::min(fP, 1 + int(std::ceil(double(fP - 1) * (double(bpos + 1) / kB))));
+        if (fSk >= sn)
+            return;
+        int s0 = fSlot + 1;
+        if (s0 >= fPmax)
+            s0 = 0;
+        convAdd(fXl, fH[0], s0, fSk, sn, fPartL.data());
+        convAdd(fXr, fH[1], s0, fSk, sn, fPartR.data());
+        fSk = sn;
     }
 
     // conv_block: one block of overlap-save convolution for one channel (the input spectra of
-    // the last P_max blocks stay in X, so a new IR carries the tail on); Ho = the old IR while
-    // crossfading
+    // the last P_max blocks stay in X, so a new IR carries the tail on); part = its partitions
+    // 1..fSk-1 summed while the block played; Ho = the old IR while crossfading, the one part
+    // was summed with
     void convBlock(const std::vector<double>& inb, std::vector<double>& X, const double* H, const double* Ho,
-                   std::vector<double>& ola)
+                   std::vector<double>& partv, std::vector<double>& ola)
     {
         double* xs = X.data() + size_t(fSlot) * kFS;
         for (int i = 0; i < kM; ++i)
@@ -483,26 +503,35 @@ private:
             xs[2 * i + 1] = 0.0;
         }
         eelfft::fft(xs, kM);
-        double* acc = fAcc.data();
-        convSum(X, H, fP, acc);
+        // the partitions not summed yet, then partition 0 with the new spectrum, back in time
+        double* part = partv.data();
+        const double* Hp = fXfOn ? Ho : H;
+        convAdd(X, Hp, fSlot, fSk, fXfOn ? fPo : fP, part);
+        convAdd(X, Hp, fSlot, 0, 1, part);
+        eelfft::ifft(part, kM);
         if (fXfOn)
         {
-            double* acco = fAccO.data();
-            convSum(X, Ho, fPo, acco);
+            // the IR taking over: all its partitions now, in the same order (only at this block)
+            double* acc = fAcc.data();
+            std::fill(acc, acc + kFS, 0.0);
+            convAdd(X, H, fSlot, 1, fP, acc);
+            convAdd(X, H, fSlot, 0, 1, acc);
+            eelfft::ifft(acc, kM);
             for (int i = 0; i < kB; ++i)
             {
                 const double w = (i + 1.0) / kB;
-                ola[size_t(i)] = acco[2 * (kB + i)] / kM * (1.0 - w) + acc[2 * (kB + i)] / kM * w;
+                ola[size_t(i)] = part[2 * (kB + i)] / kM * (1.0 - w) + acc[2 * (kB + i)] / kM * w;
             }
         }
         else
             for (int i = 0; i < kB; ++i)
-                ola[size_t(i)] = acc[2 * (kB + i)] / kM;
+                ola[size_t(i)] = part[2 * (kB + i)] / kM;
+        std::fill(part, part + kFS, 0.0);
     }
 
     double fSr = 48000.0;
-    int fGen = 0, fPmax = 1, fIrLenMax = kB, fP = 1, fPo = 1, fPos = 0, fSlot = 0, fIrLen = 0;
-    std::vector<double> fSetA[2], fSetB[2], fXl, fXr, fIr, fInL, fInR, fOlaL, fOlaR, fTmp, fAcc, fAccO;
+    int fGen = 0, fPmax = 1, fIrLenMax = kB, fP = 1, fPo = 1, fPos = 0, fSlot = 0, fIrLen = 0, fSk = 1;
+    std::vector<double> fSetA[2], fSetB[2], fXl, fXr, fIr, fInL, fInR, fOlaL, fOlaR, fTmp, fAcc, fPartL, fPartR;
     double* fH[2] = { nullptr, nullptr }; // the IR playing (one of the two sets)
     double* fG[2] = { nullptr, nullptr }; // the set a new IR is built into
     bool fXfOn = false;
