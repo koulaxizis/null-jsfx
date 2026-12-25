@@ -1,0 +1,18 @@
+{
+  "about": "The Pocket Kits (after 4.6, beta): six genre sets that open the same in REAPER and in orOS Studio's Pocket. Each kit is a Beat track and a Keys track, the REAPER chains of the same names (tools/build_chains.py), a tempo, and the four Pocket FX knobs (0-100) for orOS. tools/build_kits.py writes web/kits/pocket_kits.json from this file and the chains.",
+  "pocket_fx": "filter: 100 = open, lower closes a low-pass; drive, delay, reverb: 0 = off",
+  "kits": [
+    {"id": "lofi", "name": "Lo-Fi", "tempo": 82, "signature": [4, 4],
+     "pocket_fx": {"filter": 70, "drive": 25, "delay": 15, "reverb": 20}},
+    {"id": "trap", "name": "Trap", "tempo": 140, "signature": [4, 4],
+     "pocket_fx": {"filter": 100, "drive": 35, "delay": 20, "reverb": 15}},
+    {"id": "house", "name": "House", "tempo": 124, "signature": [4, 4],
+     "pocket_fx": {"filter": 90, "drive": 15, "delay": 20, "reverb": 15}},
+    {"id": "laiko", "name": "Laiko", "tempo": 98, "signature": [4, 4],
+     "pocket_fx": {"filter": 100, "drive": 20, "delay": 5, "reverb": 20}},
+    {"id": "epirus", "name": "Epirus", "tempo": 72, "signature": [3, 4],
+     "pocket_fx": {"filter": 95, "drive": 10, "delay": 0, "reverb": 25}},
+    {"id": "ambient", "name": "Ambient", "tempo": 76, "signature": [4, 4],
+     "pocket_fx": {"filter": 80, "drive": 0, "delay": 40, "reverb": 55}}
+  ]
+}

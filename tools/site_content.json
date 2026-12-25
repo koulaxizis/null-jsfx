@@ -1429,7 +1429,7 @@
     "card_desc": "Recorded Drum Kits, 16 Pads",
     "keywords": "drum kit drums sampled recorded acoustic electronic one-shot multisample velocity layers round robin choke hi-hat general midi gm multi-out free cc0 kits midi instrument",
     "slider_desc": [
-      "The kit: 8 recorded and rendered kits and Found Objects (beta), from NULL JSFX Sounds; the kits are free (CC0, CC-BY and MIT), Found Objects in slot 15 is household objects such as a cardboard box, a book, keys, pots, a glass and a baking tray, made with our own modal synthesis, the other slots wait for later kits and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_kits).",
+      "The kit: 8 recorded and rendered kits, the six Pocket kits in slots 9 to 14 (they match the Pocket Kits of Drum Machine) and Found Objects (beta), from NULL JSFX Sounds; the kits are free (CC0, CC-BY and MIT), Found Objects in slot 15 is household objects such as a cardboard box, a book, keys, pots, a glass and a baking tray, made with our own modal synthesis, slot 16 waits for a later kit and 16 User slots for your own (user-01 to user-16 in REAPER's Data/null_jsfx_kits).",
       "The output level (-24 to +12 dB).",
       "How much the key velocity changes the level (0% plays every hit the same; the velocity always picks the recorded layer).",
       "Tunes every hit (-12 to +12 semitones); a lower tune also plays longer.",
@@ -2350,6 +2350,31 @@
     ],
     "properties": "Input → drive (Ceiling − Threshold) → Limiter/Brickwall: held peak detector + delayed signal + gain, followed by a safety clamp at Ceiling; Clipper: smooth knee from 70% of Ceiling → Output. Stereo-linked; latency equals Lookahead (0 in Clipper mode) and is reported for delay compensation.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\">\n<defs><linearGradient id=\"icon-limit\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs>\n<path d=\"M 8,20 L 16,20 L 16,44 L 24,44 L 24,20 L 32,20 L 32,44 L 40,44 L 40,20 L 48,20 L 48,44 L 56,44\" stroke=\"url(#icon-limit)\" stroke-width=\"2\" opacity=\"0.4\"/>\n<path d=\"M 8,32 L 16,32 L 16,20 L 24,44 L 32,16 L 40,40 L 48,24 L 56,32\" stroke=\"url(#icon-limit)\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>"
+  },
+  "looper": {
+    "card_desc": "Record, Overdub and Play Loops",
+    "keywords": "looper loop station phrase looper live looping record overdub play reverse half speed double speed bars tempo midi pocket beatmaking",
+    "slider_desc": [
+      "Stop, Record, Overdub, Play or Clear. It acts when it changes: Record starts a new loop, Overdub adds on top, Play plays, Stop goes back to the start, Clear empties the loop.",
+      "Free: the loop is as long as you record (up to 60 s). 1 to 8 Bars: the loop has that length at the tempo when Record starts.",
+      "How much of the old loop each overdub pass keeps: 100 keeps all of it, lower fades the older layers away.",
+      "The level of the loop in the output.",
+      "The level of the input in the output; -60 turns it off, for a loop alone.",
+      "Plays the loop backwards. Overdub plays without recording while it is on.",
+      "Plays the loop at half, normal or double speed (an octave down or up). Overdub plays without recording at Half and Double.",
+      "A short fade at the loop's start and end, so the seam does not click. 0 turns it off.",
+      "On: the MIDI notes C1 Record, D1 Overdub, E1 Play, F1 Stop and G1 Clear set the mode, at the note's sample."
+    ],
+    "uses": [
+      "Live looping of a guitar, voice or keys on a track",
+      "Building a beat layer by layer with overdubs",
+      "Quick ideas: record a phrase and jam over it",
+      "A foot controller or pad controller driving the loop from MIDI notes",
+      "Half-speed and reversed versions of a recorded phrase for sound design"
+    ],
+    "properties": "Signal chain: Input → Dry Level + Loop (60 s stereo buffer, recorded at the sample, overdub with Feedback, read forward or reversed at half, normal or double speed with linear interpolation, faded over Fade at both ends) → Output. Mode acts when it changes, from the slider or from MIDI notes under MIDI Control, so the slider never moves by itself. Bar lengths come from the host's tempo and time signature when Record starts. At a transport start the loop starts again from its beginning; it is not saved with the project, so render or print a loop you want to keep. Every MIDI message passes through. Zero latency.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-looper\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"18\" stroke=\"url(#icon-looper)\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"100,13\"/><path d=\"M 44,14 L 50,19 L 43,23\" stroke=\"url(#icon-looper)\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-looper)\" opacity=\"0.6\"/><path d=\"M 20,32 L 24,27 L 28,36 L 32,24 L 36,38 L 40,29 L 44,32\" stroke=\"url(#icon-looper)\" stroke-width=\"1\" fill=\"none\" opacity=\"0.35\"/></svg>"
   },
   "lofi_comp": {
     "card_desc": "Lo-Fi Beat Compressor",

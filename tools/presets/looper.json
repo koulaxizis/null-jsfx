@@ -1,0 +1,16 @@
+[
+  ["One Bar Loop", {"Length": "1 Bar"}],
+  ["Two Bar Loop", {"Length": "2 Bars"}],
+  ["Four Bar Loop", {"Length": "4 Bars"}],
+  ["Eight Bar Loop", {"Length": "8 Bars"}],
+  ["Fading Layers", {"Feedback": 75}],
+  ["Endless Layers", {"Feedback": 92, "Length": "4 Bars"}],
+  ["Loop Only", {"Dry Level": -60}],
+  ["Reverse Phrase", {"Reverse": "On", "Fade": 10}],
+  ["Half Speed Drone", {"Speed": "Half", "Fade": 30, "Loop Level": -3}],
+  ["Octave Up Sparkle", {"Speed": "Double", "Loop Level": -6}],
+  ["Reverse Half Wash", {"Reverse": "On", "Speed": "Half", "Fade": 40, "Loop Level": -3}],
+  ["MIDI Pedal", {"MIDI Control": "On"}],
+  ["MIDI Bar Pedal", {"MIDI Control": "On", "Length": "2 Bars"}],
+  ["Hard Seam", {"Fade": 0}]
+]

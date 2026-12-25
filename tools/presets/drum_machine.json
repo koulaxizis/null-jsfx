@@ -19,5 +19,11 @@
   ["Zeibekiko 9-8", {"Pattern": "Zeibekiko", "Kit": "Vintage", "Kick Decay": 60, "Cymbal Level": -6}],
   ["Tsifteteli", {"Pattern": "Tsifteteli", "Kit": "Pop Studio", "Swing": 54}],
   ["Kalamatianos 7-8", {"Pattern": "Kalamatianos", "Kit": "Vintage", "Volume (dB)": 6}],
-  ["Syrtos", {"Pattern": "Syrtos", "Kit": "Pop Studio"}]
+  ["Syrtos", {"Pattern": "Syrtos", "Kit": "Pop Studio"}],
+  ["Pocket Lo-Fi", {"Pattern": "Boom Bap", "Kit": "Lo-Fi Dust", "Swing": 60, "Grit": 40, "Drive": 10, "Kick Decay": 40, "Snare Tune": -2, "Closed Hat Level": -4}],
+  ["Pocket Trap", {"Pattern": "Trap", "Kit": "Deep Boom", "Swing": 52, "Kick Decay": 100, "Kick Tune": -3, "Snare Tone": 80, "Closed Hat Decay": 20}],
+  ["Pocket House", {"Pattern": "House", "Kit": "Punch Box", "Swing": 56, "Kick Tone": 70, "Clap Tone": 60, "Open Hat Decay": 40}],
+  ["Pocket Laiko", {"Pattern": "Tsifteteli", "Kit": "Vintage", "Swing": 55, "Accent": 60, "Rim Tone": 40, "Volume": 5}],
+  ["Pocket Epirus", {"Pattern": "Tsamiko", "Kit": "Vintage", "Kick Decay": 60, "Low Tom Tone": 50, "Cymbal Level": -8, "Volume": 5}],
+  ["Pocket Ambient", {"Generate": "On", "Style": "Half Time", "Density": 45, "Seed": 21, "Probability": 85, "Kit": "Minimal", "Cymbal Level": -6, "Volume": 12}]
 ]
