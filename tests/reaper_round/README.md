@@ -69,8 +69,12 @@ The same round every week on Christos's PC, unattended (Bible Part 0, light rout
    (changed effects), play (changed instruments and MIDI effects) or look at (changed windows, `changed.png`).
 
 Pauses: `weekly/pause.txt` lists date ranges when nothing runs (the first: 2026-12-28 to 2027-01-03, Christos's
-request); `weekly.ps1` then writes only a SKIPPED report, and the Monday routine stays silent.
+request). `bootstrap.ps1` reads it from main (and a `pause.txt` in the weekly folder, if there is one) before it
+downloads anything, `weekly.ps1` reads the pack's copy and the local one again; either writes only a SKIPPED report,
+and the Monday routine stays silent. The task's Last Result is 0 for PASS and SKIPPED, 1 for FAIL and INCOMPLETE.
+`tests/reaper_weekly_test.py` (CI) runs both scripts with pwsh on Linux: no function named like a program it calls
+(`function Gh { & gh ... }` called itself), the pauses, the exit codes.
 
 Verdicts in `status.json`: PASS, FAIL (a plugin failed, a planned plugin could not be run, or `%APPDATA%\REAPER`
-changed), INCOMPLETE (the run stopped: `error`), SKIPPED (Christos's REAPER stayed open). Cloud differences and changed
+changed), INCOMPLETE (the run stopped: `error`), SKIPPED (a pause, or Christos's REAPER stayed open). Cloud differences and changed
 screenshots are reported, not failed (Bible VIII C66). The weekly folder is under `Dev`, never in Documents.
