@@ -6,7 +6,8 @@
 #   cargo           the Hub (Tauri) workspace
 #   gradle          the Android remotes
 # Minor and patch updates come as one grouped PR per ecosystem; a major update comes on its own.
-# A new version waits a week (cooldown) before Dependabot offers it, a major two; security updates
+# A new version waits a week (cooldown) before Dependabot offers it, a major two (not for actions,
+# where Dependabot has no semver cooldown); security updates
 # never wait. tools/dependabot_gate.py (.github/workflows/dependabot-gate.yml) merges a grouped
 # minor/patch PR once every check on it is green, and labels a major or a red one `needs-claude`
 # for the Monday digest. What Dependabot cannot see (DPF, the validators, the VST3 SDK, ysfx,
@@ -21,8 +22,7 @@ updates:
       time: "05:00"
       timezone: Europe/Athens
     cooldown:
-      default-days: 7
-      semver-major-days: 14
+      default-days: 7 # semver-*-days are not supported for github-actions
     open-pull-requests-limit: 5
     labels: [dependencies]
     groups:
