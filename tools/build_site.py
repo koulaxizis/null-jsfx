@@ -717,7 +717,8 @@ def main(check):
             continue
         new = replace_between(current, begin, end, block)
         # the counts in the hand-written text around the generated blocks
-        new = re.sub(r"\b\d+ (professional audio plugins|free audio plugins)", f"{len(plugins)} \\1", new)
+        new = re.sub(r"\b\d+ (professional audio plugins|free audio plugins|free plugins for|audio plugins for)",
+                     f"{len(plugins)} \\1", new)
         new = re.sub(r"\b(All |suite of )\d+( (?:audio )?plugins)", f"\\g<1>{len(plugins)}\\2", new)
         new = re.sub(r"\b\d+( ready-made FX chains| REAPER FX chains)", f"{n_chains}\\1", new)
         new = re.sub(r"\b\d+ Rack presets", f"{len(product_pages.rack_presets())} Rack presets", new)
@@ -731,6 +732,11 @@ def main(check):
         files.append((path, path.read_text(encoding="utf-8") if path.exists() else None, new))
     gone = [d for d in PAGES.glob("*") if d.is_dir() and d.name not in {p["page"].split("/")[1] for p in plugins}]
     gone += [d for d in chain_pages.PAGES.glob("*") if d.is_dir() and d.name not in {c["slug"] for c in site_chains(plugins)}]
+    # the <title> and the meta descriptions must name the live count (a title once said 195 while the site said 196)
+    head = texts.get(INDEX, INDEX.read_text(encoding="utf-8")).split("</head>")[0]
+    wrong = sorted({n for n in re.findall(r"\b(\d+) (?:free |audio |professional )*plugins\b", head) if int(n) != len(plugins)})
+    if wrong:
+        sys.exit(f"build_site: index.html <head> names {', '.join(wrong)} plugins, not {len(plugins)}; extend the count patterns in main()")
     stale = [str(f.relative_to(ROOT)) for f, old, new in files if old != new] + [str(d.relative_to(ROOT)) for d in gone]
     if check:
         if stale:
