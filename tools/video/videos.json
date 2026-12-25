@@ -24,6 +24,7 @@
   "bloom_delay": {"presets": ["Quarter Bloom", "Tape Echo", "Ambient Swell"], "sweep": ["Bloom", 0, 100], "sweep_base": "Quarter Bloom"},
   "channel_utility": {"sweep": null},
   "choir": {"midi": "pad", "presets": ["Aah Choir", "Ooh Pad", "Tenor Section"], "sweep": ["Vowel", 0, 4], "sweep_base": "Aah Choir"},
+  "changes": {"midi": "changes", "play": ["keys", "Stereo Tine"], "presets": ["Pop Sketch", "Neo-Soul Keys", "Laiko Hijaz"], "sweep": ["Strum", 0, 150], "sweep_base": "Neo-Soul Keys"},
   "chords": {"midi": "roots", "play": ["keys", "Stereo Tine"], "presets": ["Seventh Chords", "Neo Soul Drop 2", "Guitar Strum Down"], "sweep": ["Strum", 0, 150], "sweep_base": "Seventh Chords"},
   "click_repair": {"input": "clicks"},
   "clipper": {"presets": ["Drum Bus Clip", "Loud Master", "Soft Saturate"], "sweep": ["Input", 0, 18], "sweep_base": "Drum Bus Clip"},
