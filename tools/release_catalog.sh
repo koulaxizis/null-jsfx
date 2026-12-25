@@ -2,7 +2,7 @@
 # Builds NULL-JSFX-Catalog.json for the release <tag> from its notes, its date and the checksum
 # of every asset, and attaches it (replacing the one there). A draft has no publish date yet, so
 # its catalog carries today's date until it is built again on publish. Used by hub.yml (job
-# catalog) and publish.yml (a release published by a workflow sends no `release` event).
+# catalog) and release.yml's job publish (a release published by a workflow sends no `release` event).
 # Needs GH_TOKEN with contents: write and GH_REPO; NOTES may hold the notes already.
 # With CATALOG_SIGNING_KEY (the secret of the environment "release", Bible B20) it signs the
 # catalog (tools/catalog_sign.py) and attaches NULL-JSFX-Catalog.json.sig with it. Without it a
