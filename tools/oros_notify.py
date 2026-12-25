@@ -3,7 +3,8 @@
 
 Christos approved exactly two notices (2026-12-24, Koulaxizis project):
   release-ready  the Release workflow built every package of version <v> on the branch of an
-                 open release PR "Release <v>": the PR waits for his merge, which publishes it
+                 open release PR "Release <v>": the run waits for his Approve, which publishes
+                 the release and merges the PR (Bible VI.2); the link is the run's page
   beta-merged    a merged PR added or changed a plugin that the site labels beta
                  (tools/site_content.json "beta": true): a listening check is due
 
@@ -15,7 +16,7 @@ environment variable OROS_WEBHOOK_URL (the repository secret of the same name). 
 send step prints one line and succeeds, so nothing fails before Christos sets the secret. The
 address is never printed: errors name only the HTTP status or the kind of failure.
 
-  oros_notify.py release-ready --version 4.8 --pr-url URL [--send]
+  oros_notify.py release-ready --version 4.8 --pr-url URL [--run-url URL] [--send]
   oros_notify.py beta-merged --files FILE --number N --title T --pr-url URL [--send]
 
 Without --send the text is printed, so the workflow and the tests can see it. beta-merged reads
@@ -87,7 +88,16 @@ def fit(text):
     return head + "…\n" + link
 
 
-def release_text(version, pr_url):
+def release_text(version, pr_url, run_url=None):
+    if run_url:
+        # Bible VI.2 since 2026-12-25: the run waits for the Approve, which Christos gives in the
+        # GitHub mobile app (its notice "Review deployments") or in a browser
+        return fit(
+            f"{PREFIX}Έτοιμη η έκδοση {version} για δημοσίευση: το Release workflow έχτισε "
+            f"όλα τα πακέτα του release PR «Release {version}» ({pr_url}). Άνοιξε το run "
+            f"(εφαρμογή GitHub ή browser), Review deployments, release, Approve: δημοσιεύει την "
+            f"έκδοση και κάνει merge το PR.\n{run_url}"
+        )
     return fit(
         f"{PREFIX}Έτοιμη η έκδοση {version} για δημοσίευση: το Release workflow έχτισε όλα "
         f"τα πακέτα στο release PR «Release {version}». Το merge του PR τη δημοσιεύει.\n{pr_url}"
@@ -143,6 +153,7 @@ def main(argv=None):
     r = sub.add_parser("release-ready")
     r.add_argument("--version", required=True)
     r.add_argument("--pr-url", required=True)
+    r.add_argument("--run-url")
     b = sub.add_parser("beta-merged")
     b.add_argument("--files", required=True)
     b.add_argument("--number", required=True)
@@ -156,7 +167,7 @@ def main(argv=None):
         if not re.fullmatch(r"[0-9]+(\.[0-9]+)+", a.version):
             print(f"::error::{a.version!r} is not a version")
             return 1
-        text = release_text(a.version, a.pr_url)
+        text = release_text(a.version, a.pr_url, a.run_url)
     else:
         paths = Path(a.files).read_text(encoding="utf-8").splitlines()
         beta = beta_plugins(changed_plugins(paths))
