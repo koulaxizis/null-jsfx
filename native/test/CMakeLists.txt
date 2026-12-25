@@ -409,6 +409,22 @@ if(NULL_NODE)
         ${_p} $<TARGET_FILE:compare> "${_jsfx_dir}/${_p}.jsfx" "${_sm_bin}")
     endif()
   endforeach()
+  # 2026-12-23: the Sampler's loop is off with Slices on (the JSFX's update() sets sl_n before
+  # lp_on). With the sample of the state above and Loop On (10-60 %), Slices moves mid-play
+  # (--changes) on its own, as a host sends it (--changed-only): Off -> 4 -> Off. Before the fix
+  # the CLAP kept the old loop state until the next change, so its slices looped (and the loop
+  # stayed off going back to Off).
+  if(TARGET null_jsfx_sampler-clap)
+    if(APPLE)
+      set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_sampler.clap/Contents/MacOS/null_jsfx_sampler")
+    else()
+      set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_sampler.clap")
+    endif()
+    set(_sl_off "0,1,60,0,0,1,800,100,250,20000,0,0,300,1,10,60,0,0,100,2,0,0,36,0,0,0,50,2")
+    set(_sl_4 "0,1,60,0,0,1,800,100,250,20000,0,0,300,1,10,60,0,0,100,2,0,1,36,0,0,0,50,2")
+    add_test(NAME slices_loop_sampler COMMAND "${NULL_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../web/test/state_check.js"
+      sampler $<TARGET_FILE:compare> "${_jsfx_dir}/sampler.jsfx" "${_sm_bin}" --changes 1 --changed-only 1 --sets "${_sl_off};${_sl_4};${_sl_off}")
+  endif()
 endif()
 
 # 4.2: Noise Reduction learns its profile from a Noise File. The fixed noise files of
