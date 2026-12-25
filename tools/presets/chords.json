@@ -17,5 +17,11 @@
   ["Generative Major Loop", {"Generate": "On", "Generate Seed": 7, "Generate Mood": "Major", "Auto Advance": "Every 4 Beats"}],
   ["Generative Minor Eight", {"Generate": "On", "Generate Seed": 42, "Generate Length": "8 Chords", "Generate Mood": "Minor", "Auto Advance": "Every 4 Beats", "Chord Type": "7th"}],
   ["Generative Fast Changes", {"Generate": "On", "Generate Seed": 123, "Auto Advance": "Every 2 Beats", "Voicing": "Open"}],
-  ["D Hijaz Chords", {"Key": "D", "Dromos": "Hijaz"}]
+  ["D Hijaz Chords", {"Key": "D", "Dromos": "Hijaz"}],
+  ["Pocket Lo-Fi", {"Mode": "Progression", "Key": "F", "Progression": "ii-V-I", "Chord Type": "9th", "Voicing": "Drop 2", "Strum": 30, "Auto Advance": "Every 4 Beats"}],
+  ["Pocket Trap", {"Mode": "Progression", "Key": "F", "Scale": "Minor", "Progression": "i-VI-III-VII", "Voicing": "Open", "Auto Advance": "Every 4 Beats"}],
+  ["Pocket House", {"Mode": "Progression", "Key": "A", "Progression": "vi-IV-I-V", "Chord Type": "7th", "Auto Advance": "Every 4 Beats"}],
+  ["Pocket Laiko", {"Mode": "Progression", "Key": "D", "Scale": "Minor", "Progression": "i-iv-V-i", "Dromos": "Hijaz", "Strum": 25, "Strum Direction": "Down", "Auto Advance": "Every 2 Beats"}],
+  ["Pocket Epirus", {"Mode": "Progression", "Key": "A", "Scale": "Minor", "Progression": "i-VII-VI-V", "Voicing": "Open", "Strum": 40, "Strum Direction": "Down", "Auto Advance": "Every Beat"}],
+  ["Pocket Ambient", {"Generate": "On", "Generate Seed": 9, "Generate Length": "8 Chords", "Chord Type": "9th", "Voicing": "Wide", "Auto Advance": "Every 4 Beats"}]
 ]

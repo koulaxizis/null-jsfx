@@ -240,12 +240,12 @@ protected:
             const bool beat = i % 4 == 0;
             dtext(cellX(i) + 12.5f, 71.0f, ALIGN_CENTER, 7.0f, 0.0f, beat ? theme::kText : theme::kMuted, beat ? 0.9f : 0.6f, buf, true);
         }
-        // the edit mode (after 4.6)
+        // the edit mode (after 4.7)
         box(562.0f, 64.0f, 58.0f, 14.0f, theme::kBackground, 1.0f);
         outline(562.0f, 64.0f, 58.0f, 14.0f, fHoverKind == 7 ? theme::kTrackHover : theme::kBorder);
         dtext(591.0f, 71.0f, ALIGN_CENTER, 6.5f, 0.5f, fMode > 0 ? theme::kText : theme::kMuted, 1.0f, fMode == 1 ? "RATCHET" : fMode == 2 ? "COND" : "STEP", true);
         const int songN = songSections(), songK = songSection();
-        // a fill or an ending that plays (after 4.6)
+        // a fill or an ending that plays (4.7)
         const int fillMode = taps() ? int(std::lround(taps()->aux[nulldrum::kTracks + 1].load(std::memory_order_relaxed))) : 0;
         if (fillMode > 0)
             dtext(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kText, 0.9f, fillMode == 1 || fillMode == 5 ? "FILL" : fillMode == 2 ? "ENDING" : "ENDED", true);
@@ -293,7 +293,7 @@ protected:
             fontFace("noto");
             fFlash[t] *= 0.8f;
 
-            // the track's speed and its own step (after 4.6, User pattern)
+            // the track's speed and its own step (after 4.7, User pattern)
             const bool user = pat == fUser;
             const int sp = user ? int(fSteps[nulldrum::kStepSpeed + t]) : 0;
             const double ts = sp == 1 ? std::floor(step / 2) : sp == 3 ? half : sp == 2 ? trip : step;
@@ -344,7 +344,7 @@ protected:
             outline(562.0f, yy, 28.0f, 15.0f, fHoverKind == 3 && fHoverT == t ? theme::kTrackHover : theme::kBorder);
             std::snprintf(buf, sizeof(buf), "%d", len);
             dtext(576.0f, yy + 7.5f, ALIGN_CENTER, 7.5f, 0.0f, len != 16 ? theme::kText : theme::kMuted, 1.0f, buf, false);
-            // the speed (after 4.6)
+            // the speed (after 4.7)
             box(592.0f, yy, 28.0f, 15.0f, theme::kBackground, 1.0f);
             outline(592.0f, yy, 28.0f, 15.0f, fHoverKind == 8 && fHoverT == t ? theme::kTrackHover : theme::kBorder);
             dtext(606.0f, yy + 7.5f, ALIGN_CENTER, 7.5f, 0.0f, sp != 0 ? theme::kText : theme::kMuted, 1.0f,
@@ -717,7 +717,7 @@ private:
     double fFactory[nulldrum::kPatternSize];
     double fGen[nulldrum::kPatternSize] = {};
     double fSong[nulldrum::kSongSize];
-    double fSteps[nulldrum::kStepsSize] = {}; // conditions, ratchets, speeds (after 4.6)
+    double fSteps[nulldrum::kStepsSize] = {}; // conditions, ratchets, speeds (after 4.7)
     int fMode = 0;                             // the edit mode: 0 STEP, 1 RATCHET, 2 COND
     int fFactoryShown = -1;
     float fHits[nulldrum::kTracks] = {}, fFlash[nulldrum::kTracks] = {};

@@ -1,0 +1,105 @@
+name: Dependabot gate
+
+# Model-free follow-up of Dependabot (Christos 2026-12-24, plan Σ19: Dependabot replaces the
+# weekly dependency routine; Claude is woken only when a Dependabot PR fails or needs a decision).
+#   gate      tools/dependabot_gate.py: merges a minor/patch Dependabot PR once every workflow on
+#             it is green (and starts the workflows its files touch on main, since a merge made
+#             with the workflow token starts none), labels a red, major or conflicting one
+#             `needs-claude`; never merges while a release PR is open
+#   upstream  (Mondays and manual runs) tools/upstream_check.py: the pins Dependabot cannot read
+#             (DPF, ysfx, pluginval, clap-validator, VST3 SDK) and REAPER's newest version; keeps
+#             one issue labelled `upstream-versions` open while anything differs, comments when
+#             the list changes, closes it when nothing differs
+# The Monday digest reads both labels and hands each new item to Claude (Bible Part 0.5).
+
+on:
+  schedule:
+    - cron: "23 7,19 * * *" # gate, twice a day
+    - cron: "47 4 * * 1" # gate + upstream, Mondays 04:47 UTC (before the 08:37 Athens digest)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Report only: no label, comment, merge or issue"
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - .github/workflows/dependabot-gate.yml
+      - .github/dependabot.yml
+      - tools/dependabot_gate.py
+      - tools/upstream_check.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-gate-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Self-tests
+        run: |
+          python3 -I tools/dependabot_gate.py --self-test
+          python3 -I tools/upstream_check.py --self-test
+
+      - name: Dependabot pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY: ${{ github.event_name == 'pull_request' || inputs.dry_run == true }}
+        run: |
+          args=(--report gate.md)
+          if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
+          python3 -I tools/dependabot_gate.py "${args[@]}"
+          cat gate.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upstream versions
+        if: github.event_name != 'schedule' || github.event.schedule == '47 4 * * 1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DRY: ${{ github.event_name == 'pull_request' || inputs.dry_run == true }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set +e
+          gh api "repos/$REPO/issues?state=all&labels=upstream-versions&sort=created&direction=desc&per_page=1" \
+            --jq '.[0].body // ""' > previous.md
+          python3 -I tools/upstream_check.py --previous previous.md --report upstream.md
+          status=$?
+          set -e
+          printf '\n[Run](%s)\n' "$RUN_URL" >> upstream.md
+          cat upstream.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DRY" = "true" ]; then exit 0; fi
+          open=$(gh api "repos/$REPO/issues?state=open&labels=upstream-versions&per_page=1" --jq '.[0].number // empty')
+          if [ "$status" = "0" ]; then
+            if [ -n "$open" ]; then
+              gh api "repos/$REPO/issues/$open/comments" -F body=@upstream.md > /dev/null
+              gh api -X PATCH "repos/$REPO/issues/$open" -F body=@upstream.md -f state=closed > /dev/null
+            fi
+            exit 0
+          fi
+          if [ -z "$open" ]; then
+            gh api "repos/$REPO/labels" -f name=upstream-versions -f color=c4c4c4 \
+              -f description="Upstream pins Dependabot cannot see" > /dev/null 2>&1 || true
+            gh api "repos/$REPO/issues" -f title="Upstream versions to review" -F body=@upstream.md \
+              -f "labels[]=upstream-versions" > /dev/null
+            exit 0
+          fi
+          # comment only when the table changed, so the issue shows news and not a weekly echo
+          if ! diff -q <(grep -v '^\[Run\]' previous.md | grep '^|') <(grep '^|' upstream.md) > /dev/null; then
+            gh api "repos/$REPO/issues/$open/comments" -F body=@upstream.md > /dev/null
+          fi
+          gh api -X PATCH "repos/$REPO/issues/$open" -F body=@upstream.md > /dev/null

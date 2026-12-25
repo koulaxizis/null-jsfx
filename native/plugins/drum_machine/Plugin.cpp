@@ -238,7 +238,7 @@ protected:
             taps.aux[t].store(float(fDsp.hits[t]), std::memory_order_relaxed);
         taps.aux[nulldrum::kTracks].store(float(fDsp.songK), std::memory_order_relaxed);
         taps.aux[nulldrum::kTracks + 1].store(float(fDsp.step >= 0 ? fDsp.fillMode : 0), std::memory_order_relaxed);
-        // the steps of the tracks at x2 and x1.5 (after 4.6), for their playheads
+        // the steps of the tracks at x2 and x1.5 (after 4.7), for their playheads
         taps.aux[nulldrum::kTracks + 2].store(float(fDsp.halfStep()), std::memory_order_relaxed);
         taps.aux[nulldrum::kTracks + 3].store(float(fDsp.tripletStep()), std::memory_order_relaxed);
     }

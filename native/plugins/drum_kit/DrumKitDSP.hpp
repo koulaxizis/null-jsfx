@@ -6,7 +6,8 @@
  * A port of DATA/Effects/null_jsfx/drum_kit.jsfx, computed in double like EEL2 and in the same
  * order: 32 voices that read a kit's hits with 4-point Hermite interpolation, velocity layers,
  * round robin, choke groups, per-pad level, pan and tune, Humanize (Park-Miller), group outputs.
- * Comments name the JSFX variables.
+ * Comments name the JSFX variables. A Kit File (4.8, DrumKitFiles.hpp readKitFile) is a Kit
+ * like the others, whose zones each have their own rate (zr, the JSFX's ZRT).
  *
  * A kit is a Kit (DrumKitFiles.hpp reads it off the audio thread). Call setSampleRate (the
  * JSFX @init), setKit (a new kit, or none), setParams (@slider without the kit loading), then
@@ -55,6 +56,11 @@ struct Kit {
     std::vector<double> zx;      // ZT of format 2
     std::vector<int> zg;         // ZG
     std::string audio;           // #sk_path without "null_jsfx_keys/"
+    // a Kit File's (4.8): each zone's rate over the kit's (ZRT; empty: 1), the lines whose
+    // file did not play (kf_miss) and the seconds of its hits (kf_secs)
+    std::vector<double> zr;
+    int miss = 0;
+    double secs = 0;
 };
 
 class DrumKit {
@@ -69,6 +75,7 @@ public:
         int grp = 0;         // V_GRP
         double chk = 0;      // V_CHK
         double ll = 0, lr = 0;
+        double zr = 1;       // V_ZR
     };
 
     // the JSFX's @init: every voice stops, the round robin starts again (its load_kit runs
@@ -99,6 +106,9 @@ public:
         std::swap(fKit.ok, k.ok);
         for (int i = 0; i < kZoneMax * kZoneValues; ++i)
             std::swap(fKit.zt[i], k.zt[i]);
+        std::swap(fKit.zr, k.zr);
+        std::swap(fKit.miss, k.miss);
+        std::swap(fKit.secs, k.secs);
         if (!fKit.ok)
             fKit.zones = 0;
         std::fill(fRrc, fRrc + kZoneMax, 0.0);
@@ -156,7 +166,7 @@ public:
         // the voices that sound take the new tune
         for (Voice& v : fV)
             if (v.on)
-                v.rate = fPad[padOf(v.key)][2];
+                v.rate = fPad[padOf(v.key)][2] * v.zr;
     }
 
     // @block: this block's MIDI (in time order), and a pad heard from the interface (its key,
@@ -228,6 +238,8 @@ public:
     int zones() const { return fKit.zones; }
     double kitRate() const { return fKit.rate; }
     double frames() const { return fKit.frames; }
+    int missing() const { return fKit.miss; }
+    double seconds() const { return fKit.secs; }
     const Voice& voice(int i) const { return fV[i]; }
 
     // keys outside 36..51 play with the settings of the nearest pad
@@ -352,7 +364,9 @@ private:
         vb.zs = zb[6];
         vb.ze = zb[6] + zb[7];
         vb.pos = zb[6];
-        vb.rate = p[2];
+        const double zr = size_t(z) < fKit.zr.size() ? fKit.zr[size_t(z)] : 1.0; // ZRT[z]
+        vb.rate = p[2] * zr;
+        vb.zr = zr;
         vb.gl = g * p[0];
         vb.gr = g * p[1];
         vb.env = 1;

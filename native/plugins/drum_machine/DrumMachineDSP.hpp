@@ -27,7 +27,7 @@ static constexpr double kPi = 3.141592653589793; // EEL2 $pi
 static constexpr int kNumSliders = 64;
 static constexpr int kNumOutputs = 8;
 static constexpr int kMaxNotes = 128;
-// after 4.6: the User pattern's step conditions (kTracks x kSteps, 0 Always, 1 1:2, 2 2:2, 3 1:4,
+// after 4.7: the User pattern's step conditions (kTracks x kSteps, 0 Always, 1 1:2, 2 2:2, 3 1:4,
 // 4 2:4, 5 3:4, 6 4:4, 7 Fill, 8 Not Fill, 9 First, 10 Not First), its ratchets (the hits after
 // the first, 0..3) and its track speeds (0 x1, 1 x1/2, 2 x1.5, 3 x2): the JSFX's STC, STR, SPD
 static constexpr int kStepCond = 0;
@@ -314,7 +314,7 @@ public:
     // the song (kSongSize values)
     double* song() { return fSong; }
 
-    // the User pattern's conditions, ratchets and speeds (kStepsSize values, after 4.6)
+    // the User pattern's conditions, ratchets and speeds (kStepsSize values, after 4.7)
     double* steps() { return fSteps; }
     const double* steps() const { return fSteps; }
 
@@ -349,7 +349,7 @@ public:
             std::fill(fFs, fFs + kTracks, false);
             std::fill(fRn, fRn + kTracks, 0.0);
         }
-        // the User pattern: Fill or Not Fill steps (its own fill), tracks at x1.5 or x2 (after 4.6)
+        // the User pattern: Fill or Not Fill steps (its own fill), tracks at x1.5 or x2 (after 4.7)
         fUf = fXs = false;
         for (int k = 0; k < kTracks * kSteps; ++k)
             if (fSteps[kStepCond + k] >= 7 && fSteps[kStepCond + k] <= 8 && fUser[k] > 0)
@@ -389,7 +389,7 @@ public:
     // General MIDI drum notes to voices
     void noteOn(int n, double v)
     {
-        // A1 and A#1 ask for a fill and an ending (after 4.6)
+        // A1 and A#1 ask for a fill and an ending (4.7)
         if (n == 33) fReqF = true;
         else if (n == 34) fReqE = true;
         else if (n == 35 || n == 36) trig(0, v);
@@ -434,7 +434,7 @@ public:
                 const double bb = fB0 + fSi * fInc;
                 if (bb >= 0)
                 {
-                    // the ratchets' further hits (after 4.6), each when the position reaches it
+                    // the ratchets' further hits (after 4.7), each when the position reaches it
                     for (int t = 0; t < kTracks; ++t)
                         if (fRn[t] > 0 && bb + 0.000001 >= fRs[t] + fRk[t] * fRl[t])
                         {
@@ -453,7 +453,7 @@ public:
                         fLastS = s;
                     }
                     // tracks at x2 step at every half sixteenth (Swing keeps its share), at x1.5 on
-                    // the sixteenth triplets (after 4.6)
+                    // the sixteenth triplets (after 4.7)
                     if (fXs)
                     {
                         const bool odd = (int64_t(s) & 1) != 0;
@@ -648,7 +648,7 @@ public:
     // song's section that plays
     double step = -1;
     int songK = 0;
-    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence, 5 the User pattern's own fill (after 4.6)
+    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence, 5 the User pattern's own fill (after 4.7)
     // the step of the tracks at x2 and at x1.5 (-1000 when none plays)
     double halfStep() const { return fLastH; }
     double tripletStep() const { return fLast3; }
@@ -673,7 +673,7 @@ private:
         tm.nc = dcy(0.004);
     }
 
-    // the speed of track t (after 4.6): only the User pattern has its own
+    // the speed of track t (after 4.7): only the User pattern has its own
     int trkSpd(int t) const { return fPb == fUser ? int(fSteps[kStepSpeed + t]) : 0; }
 
     // a track that gives way while a fill, an ending or its last stroke plays (the fill keeps
@@ -812,7 +812,7 @@ private:
         // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
         const bool fact = fPb != fUser && fPb != fGen;
         wPo = fact ? fPb + kPatternSize : nullptr;
-        // fills and endings (after 4.6): the cycle is a bar in the song, else the pattern's
+        // fills and endings (4.7; track speeds and the own fill after 4.7): the cycle is a bar in the song, else the pattern's
         // longest track (in sixteenths, at the track's speed); its last beat (4 steps, half of a
         // cycle under 8) is the fill zone (w_l, w_z, w_md, w_c in the JSFX); a User pattern with
         // Fill or Not Fill steps plays its own fill instead (5), for the whole next cycle
@@ -868,7 +868,7 @@ private:
 
     double fGen[kPatternSize] = {}; // the generated pattern
     double fSong[kSongSize];
-    double fSteps[kStepsSize] = {}; // conditions, ratchets, speeds (after 4.6)
+    double fSteps[kStepsSize] = {}; // conditions, ratchets, speeds (after 4.7)
     bool fSongOn = false;
     int fSongN = 0;
     double fSongLen = 0;

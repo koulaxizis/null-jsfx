@@ -122,9 +122,10 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Convolution | `irfile` | path of the IR file (the JSFX's IR File slider) |
 | Granular, Sampler | `sample` | path of the sample file |
 | Synth | `wavetable` | path of the Wavetable File |
+| Loop Mix | `loop_a`, `loop_b`, `loop_c`, `loop_d` | (2026-12-23) paths of the four loop files (the JSFX's Loop A to Loop D sliders); `""` = no file |
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
 | Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
-| Drum Machine | `pattern`, `song`, `steps` | the user pattern and the song, as integers separated by spaces; `steps` (after 4.6): 160 step conditions (0 Always, 1 1:2, 2 2:2, 3 1:4, 4 2:4, 5 3:4, 6 4:4, 7 Fill, 8 Not Fill, 9 First, 10 Not First), 160 ratchets (the hits after the first, 0..3) and 10 track speeds (0 x1, 1 x1/2, 2 x1.5, 3 x2); missing = all 0 (`native/plugins/drum_machine/Plugin.cpp`) |
+| Drum Machine | `pattern`, `song`, `steps` | the user pattern and the song, as integers separated by spaces; `steps` (after 4.7): 160 step conditions (0 Always, 1 1:2, 2 2:2, 3 1:4, 4 2:4, 5 3:4, 6 4:4, 7 Fill, 8 Not Fill, 9 First, 10 Not First), 160 ratchets (the hits after the first, 0..3) and 10 track speeds (0 x1, 1 x1/2, 2 x1.5, 3 x2); missing = all 0 (`native/plugins/drum_machine/Plugin.cpp`) |
 | Riff | `pattern` | (4.5) the edited pattern: `1 <has>` and 160 integers, 32 each of plays, degree, velocity draw (thousandths), accent and tie; `""` = no edits (`native/plugins/riff/RiffDSP.hpp`, `encodeEdits`) |
 | Spectral Edit | `edits` | (4.3) the edits, each `a b lo hi g;` (start and end in seconds of the source, or of the project with Time Base = Project; low and high in Hz; gain in dB), numbers as `%.17g`, at most 256 (`native/plugins/spectral_edit/SpectralEditPlugin.hpp`) |
 
@@ -183,8 +184,11 @@ rather than trusting an offset.
   `"Ratio / NULL Glue Comp GFX"`).
 - Automation of a VST3: `<PARMENV n:n 0 1 0.5 "Name / Plugin"`, range normalised to 0..1 and no
   symbol, e.g. `<PARMENV 1:1 0 1 0.5 "Ratio / Glue Comp"`; `n` was `param` for Glue Comp (an
-  effect with no MIDI input). For an instrument or MIDI effect DPF adds MIDI CC parameters, so
-  match by name there until one is seen.
+  effect with no MIDI input and no latency). A plugin with latency (`DISTRHO_PLUGIN_WANT_LATENCY`,
+  e.g. Noise Reduction) has DPF's hidden read-only `Latency` at id 0, and REAPER lists it, so there
+  `n` is `param` + 1 (inferred 2026-12-23 from a REAPER check, not yet seen in a saved file: Noise Reduction's index 10 in REAPER is Use Noise File,
+  `param` 9). For an instrument or MIDI effect DPF adds MIDI CC parameters, so match by name there
+  until one is seen.
 - All three: **verified**, REAPER 7.86/win64, orOS portable test, 2026-12-14. ReaScript's
   `TrackFX_SetParam` with the audio device stopped changed neither a CLAP nor a VST3; loading a
   state does. LV2 is still unseen (C30).
@@ -218,7 +222,7 @@ the sound.
 | Maximizer | Learn (slider16) moves Input Gain (slider1) towards Target (slider15), then switches itself off | parameters only | the worklet writes slider1 and slider16 back like any slider |
 | Assisted Comp, EQ, Delay, Reverb | what Learn and Learn Reference measured | hidden `-Learned …` and `-Reference …` sliders, so parameters only | as above |
 | Noise Reduction | the profile in use, learnt or read from the Noise File | JSFX `@serialize`; native state `noiseprofile`, and `noisefile` for the file's path | `chain.getState(uid)` / `setState` |
-| Drum Machine | the user pattern and the song, and (after 4.6) the User pattern's step conditions, ratchets and track speeds | JSFX `@serialize`; native state `pattern`, `song`, `steps` | `chain.getState(uid)` / `setState` |
+| Drum Machine | the user pattern and the song, and (after 4.7) the User pattern's step conditions, ratchets and track speeds | JSFX `@serialize`; native state `pattern`, `song`, `steps` | `chain.getState(uid)` / `setState` |
 | Convolution, Granular, Sampler, Synth | a file the user chose (IR, sample, wavetable) | JSFX file slider (a position in the folder's listing, section 4), and for Sampler since the release after 4.3 the full path of a file dropped on its GFX (JSFX `@serialize`, section 4); native state `irfile`, `sample` or `wavetable` (a path) | the page stores the file and hands it over with `chain.setFile` |
 | Drum Kit, Sample Keys | the chosen kit or instrument | a parameter (slider1); the sound is a file `null_jsfx_kits/…` or `null_jsfx_keys/…` in the host's Data folder, never in the project | factory slots: `NULLFXNode.fetchFiles` from NULL JSFX Sounds (`web/README.md`). `User 1`..`User 16` are the user's own files (`user-01.flac` + `.txt` …) on the computer that made the project: copy both with the project, or the slot is silent |
 | Reference | nothing | the reference arrives live on input pins 3/4 (a send or a second item), so the routing must travel, not a file | sidechain input |
@@ -243,7 +247,7 @@ var state = NULLState.fromDpf("noise_reduction", keys);                     // t
 |---|---|---|
 | Noise Reduction | 1312, 1, source, rate, length, Use Noise File, cut, 1025 averages (with a source) | `noiseprofile` (base64, `""` = none); `noisefile` only from `opts.noisefile` |
 | Room Tone | 1312, 1, rate, frames learnt, 4 × 1025 sums (with frames) | `roomtoneprofile` (base64, `""` = none) |
-| Drum Machine | version, 170 pattern values, then (version 2) 16 song values, then (version 3, after 4.6) 330 values: 160 conditions, 160 ratchets, 10 speeds | `pattern`, `song`, `steps` (integers separated by spaces) |
+| Drum Machine | version, 170 pattern values, then (version 2) 16 song values, then (version 3, after 4.7) 330 values: 160 conditions, 160 ratchets, 10 speeds | `pattern`, `song`, `steps` (integers separated by spaces) |
 | Spectral Edit | 1313, 1, count, then per edit whole and fraction of `a` and `b`, `lo`, `hi`, `g` | `edits` (`a b lo hi g;` per edit) |
 | Sampler | 7351, 1, length, one value per UTF-8 byte of a dropped file's path | `sample` (the path); no dropped path gives `null`, since the Sample File slider has no native counterpart |
 

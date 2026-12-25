@@ -1,0 +1,6 @@
+### 2026-12-24 — media — 3D renders of Brushes, Foley, Loop Mix, Pattern Morph, Scratch and Voice Keys
+- **Why:** rule 24 asks for a 3D hardware render with every new plugin, and these six had none; they are the first renders made through the new shared render queue (Christos: "πάρε τον έλεγχο ... κάνε εσύ την δοκιμή", 2026-12-24).
+- **Changes:** `assets/hardware/{brushes,foley,loop_mix,pattern_morph,scratch,voice_keys}{.webp,_og.jpg,_thumb.webp,.mp4}` rendered on Christos's PC by the queue (`koulaxizis/render-queue` jobs `20261224-test-brushes` and `20261224-hw-<name>`, type `null-hardware` = `native_hardware.py` with the approved arguments) from the native UI captures of 2026-12-23. `build_site.py` added the hero, caption and orbit to the Brushes, Foley and Loop Mix pages; Pattern Morph, Scratch and Voice Keys get theirs when PR #370 brings their pages.
+- **Files:** the 24 files above; `plugins/{brushes,foley,loop-mix}/index.html` (generated); this fragment.
+- **Tests:** every file's SHA-256 equals the job's `result.json`; sizes 1600x900, 1200x630, 480x270, orbits H.264 1280x720 100 frames; the six heroes were looked at (whole unit, controls at their places, the same look as the units on main); `build_site.py --check`, `build_catalog.py --check`. Not done: presentation videos with the orbit intro (`make_videos.py`).
+- **Version:** 4.7 (no change).

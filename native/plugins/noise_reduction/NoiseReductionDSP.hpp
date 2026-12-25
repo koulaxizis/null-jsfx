@@ -177,7 +177,7 @@ public:
         publish();
     }
 
-    // Auto Mode (slider12, after 4.6): false Minimum, true Pauses
+    // Auto Mode (slider12, 4.7): false Minimum, true Pauses
     void setAutoMode(bool pauses) noexcept { fAmode = pauses; }
 
     // Use Noise File (slider11), read at the next block start like the JSFX's @block
@@ -462,7 +462,7 @@ private:
                 for (int j = 0; j < kU; ++j)
                     m = std::min(m, fAs[size_t(j * kNB + k)]);
                 nk = m < kBig ? std::sqrt(m * fAbias) : 0.0;
-                // Pauses (after 4.6): the running average of the bins without signal, from the minimum on
+                // Pauses (4.7): the running average of the bins without signal, from the minimum on
                 if (fAmode && ready && m < kBig)
                 {
                     if (fPstarted)

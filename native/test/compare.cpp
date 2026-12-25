@@ -20,6 +20,7 @@
  * With --changes 1, the sliders also change while it plays: each setting is followed by the next
  * one at 1 s and the one after it at 2 s (at a block start, between blocks in both renders).
  * --notes a,b,... gives an instrument those notes in turn instead of the drum map's 16.
+ * --offline 1 (2026-12-24) tells the CLAP it renders offline (clap.render) before anything else.
  * --cc 1 gives an instrument CC 11 and CC 1 (mod wheel) changes and a CC 121 besides its notes.
  * --sets "a,b,...;c,d,..." adds settings of every slider, in order, after the generated ones (a
  * plugin whose sound depends on a sequence, such as Room Tone's Learn On then Off, with --changes).
@@ -77,6 +78,7 @@
 #include <clap/ext/audio-ports.h>
 #include <clap/events.h>
 #include <clap/ext/params.h>
+#include <clap/ext/render.h>
 #include <clap/ext/state.h>
 #include <clap/stream.h>
 #include <clap/fixedpoint.h>
@@ -179,7 +181,7 @@ static double maxDiff(const Channels& a, const Channels& b, size_t* where, size_
 }
 
 // the notes an instrument gets: (sample, note, velocity); --notes a,b,... plays those in turn
-// instead (Drum Machine's A1 fill and A#1 ending keys, after 4.6)
+// instead (Drum Machine's A1 fill and A#1 ending keys, after 4.7)
 struct TestNote { uint32_t at; uint8_t note, vel; };
 static std::vector<uint8_t> g_notes; // --notes
 static std::vector<TestNote> testNotes(double sr, uint32_t frames)
@@ -262,6 +264,7 @@ struct Slider { uint32_t index; double min, max, def, inc; std::string name; boo
 static std::string g_dataRoot;                                   // --data-root
 static std::vector<std::pair<uint32_t, double>> g_fileValues;     // --file n=v
 static std::vector<std::pair<std::string, std::string>> g_states; // --clap-state key=value
+static bool g_offline = false; // --offline 1: the CLAP is told it renders offline (clap.render)
 
 static ysfx_t* loadJsfx(const char* path)
 {
@@ -564,6 +567,15 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
         return false;
     }
 
+    // --offline: the host renders offline, as a DAW tells a plugin before a bounce
+    if (g_offline) {
+        const auto* render = static_cast<const clap_plugin_render_t*>(plugin->get_extension(plugin, CLAP_EXT_RENDER));
+        if (!render || !render->set(plugin, CLAP_RENDER_OFFLINE)) {
+            std::fprintf(stderr, "--offline: the CLAP has no render extension\n");
+            return false;
+        }
+    }
+
     // --clap-state: DPF's state stream (keys and values, each ending in a 0 byte), loaded before
     // the parameters
     if (!g_states.empty()) {
@@ -763,7 +775,7 @@ static bool renderModule(const std::string& id, double sr, const std::vector<dou
     }
     // a module may stop short of the JSFX's last sliders: features the Rack does not have. The
     // switch of a file slider ("Use <file slider>", Noise Reduction's Use Noise File, 4.2) is no
-    // module value (Bible R13): the caller leaves it out, so Noise Reduction's Auto Mode (after 4.6)
+    // module value (Bible R13): the caller leaves it out, so Noise Reduction's Auto Mode (4.7)
     // is module value 9. Without a file it does not change the sound.
     if (desc->numSliders > values.size()) {
         std::fprintf(stderr, "module %s has %u sliders, the JSFX %zu (without file sliders)\n", id.c_str(), desc->numSliders, values.size());
@@ -955,6 +967,8 @@ int main(int argc, char** argv)
             g_cc = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--changes"))
             withChanges = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--offline"))
+            g_offline = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--sets")) {
             const std::string v = argv[i + 1];
             for (size_t p = 0; p < v.size();) {

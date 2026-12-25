@@ -51,7 +51,7 @@
   var NB = 1025;           // bins of Noise Reduction's and Room Tone's 2048-point FFT
   var MARK = 1312;         // @serialize mark of Noise Reduction and Room Tone
   var DM_TRACKS = 10, DM_STEPS = 16, DM_PATTERN = DM_TRACKS * DM_STEPS + DM_TRACKS, DM_SONG = 16, DM_SECTIONS = 8;
-  var DM_STEPSTATE = 2 * DM_TRACKS * DM_STEPS + DM_TRACKS; // Drum Machine "steps" (after 4.6)
+  var DM_STEPSTATE = 2 * DM_TRACKS * DM_STEPS + DM_TRACKS; // Drum Machine "steps" (after 4.7)
   var SE_MARK = 1313, SE_MAX = 256;
   var SM_MARK = 7351, SM_MAX = 4096;
   var RF_MARK = 1314, RF_N = 160;
@@ -92,7 +92,7 @@
     },
 
     // JSFX: version (1, 2 or 3), the User pattern (170: 10 tracks x 16 steps, then 10 lengths),
-    // then with version 2 the song (8 sections, then 8 bar counts), with version 3 (after 4.6) the
+    // then with version 2 the song (8 sections, then 8 bar counts), with version 3 (after 4.7) the
     // step conditions (160, 0..10), ratchets (160, 0..3) and track speeds (10, 0..3). Native
     // "pattern", "song" and "steps": the same integers separated by spaces (drum_machine/Plugin.cpp
     // encode, decode, decodeSong, decodeSteps).

@@ -1,5 +1,5 @@
 -- NULL Pitch Correction: tune audition
--- NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+-- NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 --
 -- Based on orOS Studio's Tune Audition (orOS-Tune-Audition.lua, MIT, https://useoros.online),
 -- the same "Hear while dragging" as Studio's Tune view. Beta.
