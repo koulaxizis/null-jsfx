@@ -65,17 +65,17 @@ check(n.display_name("no_such_plugin") == "no_such_plugin", "display name fallba
 
 # texts
 t = n.release_text("4.8", "https://github.com/koulaxizis/null-jsfx/pull/1")
-check(t.startswith("[NULL JSFX] ") and "«Release 4.8»" in t and t.endswith("/pull/1"), "release text")
+check(t.startswith("[NULL JSFX] Έτοιμη η έκδοση 4.8 ") and "«Release 4.8»" in t and t.endswith("/pull/1"), "release text")
 t = n.release_text("4.8", "https://x/pull/1", "https://x/actions/runs/9")
-check(t.startswith("[NULL JSFX] ") and "Approve" in t and "/pull/1" in t and t.endswith("/actions/runs/9"), "release text with the run to approve")
+check(t.startswith("[NULL JSFX] Έτοιμη η έκδοση 4.8 ") and "Approve" in t and "/pull/1" in t and t.endswith("/actions/runs/9"), "release text with the run to approve")
 t1 = n.beta_text(7, "Fix X", ["Brushes"], "https://x/pull/7")
 t2 = n.beta_text(7, "Fix X", ["Brushes", "Foley"], "https://x/pull/7")
-check(t1.startswith("[NULL JSFX] ") and "το beta plugin Brushes" in t1, "beta text, one")
-check("τα beta plugins Brushes, Foley" in t2 and t2.endswith("https://x/pull/7"), "beta text, two")
+check(t1.startswith("[NULL JSFX] Beta plugin Brushes: "), "beta text, one")
+check(t2.startswith("[NULL JSFX] Beta plugins Brushes, Foley: ") and t2.endswith("https://x/pull/7"), "beta text, two")
 check(t != t1, "different wording per event")
 long = n.beta_text(9, "Τ" * 5000, ["A"] * 400, "https://x/pull/9")
 check(len(json.dumps({"text": long}).encode()) <= n.MAX_BYTES, "long text fits 4 KB")
-check(long.startswith("[NULL JSFX] ") and long.endswith("https://x/pull/9"), "long text keeps prefix and link")
+check(long.startswith("[NULL JSFX] Beta plugins ") and long.endswith("https://x/pull/9"), "long text keeps prefix and link")
 
 # command line, without the secret: prints, sends nothing, succeeds
 with tempfile.TemporaryDirectory() as d:
@@ -108,7 +108,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{srv.server_port}/"
 code, out = run(["release-ready", "--version", "4.8", "--pr-url", "https://x/pull/2", "--send"], {n.ENV: base + "200"})
 check(code == 0 and "Notice sent" in out, f"POST ok: {out!r}")
-check(got and got[0][0] == "application/json" and json.loads(got[0][1])["text"].startswith("[NULL JSFX] Η έκδοση 4.8"), "POST body")
+check(got and got[0][0] == "application/json" and json.loads(got[0][1])["text"].startswith("[NULL JSFX] Έτοιμη η έκδοση 4.8"), "POST body")
 code, out = run(["release-ready", "--version", "4.8", "--pr-url", "u", "--send"], {n.ENV: base + "500"})
 check(code == 1 and "HTTP 500" in out, "HTTP error fails")
 check(str(srv.server_port) not in out and "127.0.0.1" not in out, "address not printed (HTTP error)")
