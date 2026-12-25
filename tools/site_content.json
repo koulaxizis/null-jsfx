@@ -994,6 +994,48 @@
     "properties": "A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). Chords are stacked in thirds inside the scale (sus2/sus4 swap the third for the second or fourth), then inverted, voiced, moved by octaves and kept within 0 to 127. Every note-on sent is remembered with the key that made it, so the key's release always ends exactly those notes, whatever was changed meanwhile; strum notes still waiting are dropped; a note two keys share sounds until both are released; all notes off (CC 120/123) releases every key of its channel. Pitch bend, controllers and sustain pass through; poly pressure goes to every note of the key's chord. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-chords\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"10\" width=\"48\" height=\"44\" rx=\"3\" fill=\"none\" stroke=\"url(#icon-chords)\" stroke-width=\"2\"/><path d=\"M 18,10 L 18,54 M 28,10 L 28,54 M 38,10 L 38,54 M 46,10 L 46,54\" stroke=\"url(#icon-chords)\" stroke-width=\"1.5\" opacity=\"0.6\"/><rect x=\"15\" y=\"10\" width=\"6\" height=\"24\" fill=\"url(#icon-chords)\"/><rect x=\"25\" y=\"10\" width=\"6\" height=\"24\" fill=\"url(#icon-chords)\" opacity=\"0.45\"/><rect x=\"43\" y=\"10\" width=\"6\" height=\"24\" fill=\"url(#icon-chords)\" opacity=\"0.45\"/><circle cx=\"13\" cy=\"47\" r=\"3\" fill=\"url(#icon-chords)\"/><circle cx=\"33\" cy=\"47\" r=\"3\" fill=\"url(#icon-chords)\"/><circle cx=\"51\" cy=\"47\" r=\"3\" fill=\"url(#icon-chords)\"/></svg>"
   },
+  "changes": {
+    "card_desc": "Chord Progressions and Leads That Always Fit (MIDI)",
+    "keywords": "midi chord progression generator harmony lead solo improvise changes pentatonic blues bebop guide tones landing jazz neo-soul reharmonisation secondary dominant tritone substitution borrowed chords greek dromos dromoi usak hijaz performance pads",
+    "slider_desc": [
+      "The key of the progression and of every lead zone.",
+      "Major or minor harmony for the generated progression (the fixed progressions carry their own).",
+      "Generate makes a progression from Seed, Length, Complexity and Modal; the others are fixed progressions: Pop I-V-vi-IV, Neo-Soul IV-iii-ii-I, ii-V-I, the I-vi-ii-V turnaround, Minor i-iv-V-i, Andalusian, Epic, Hijaz and Usak.",
+      "Picks a different generated progression; the same seed always gives the same chords.",
+      "How many chords the generated progression has (2 to 8).",
+      "How far the generated progression strays: 1 plain diatonic, 2 adds ii-V approaches, 3 secondary dominants, 4 borrowed chords, 5 tritone substitutions.",
+      "Functional ends the progression on a chord that leads home; Open lets it end anywhere; Planing keeps the first chord's quality on every root.",
+      "How rich every chord is: a triad, a 7th, a 9th, or a rich voicing with 11ths and 13ths.",
+      "How the chord notes are spread: Close, Drop 2, Shell (root, 3rd and 7th), Rootless (for playing with a bass player) or Spread over two octaves.",
+      "The octave the chords sound in (C1 to C5).",
+      "Plays the notes of each chord one after another, this far apart (0 to 200 ms).",
+      "The order of the strum: upward or downward.",
+      "Adds the chord's root in the bass on the Bass Channel: Off, Root (an octave below the chord) or Low (two octaves below).",
+      "The rule of the first lead zone, the one nearest the chord: its 12 keys play the notes this rule allows over the current chord.",
+      "The rule of the second lead zone, a step further out.",
+      "The rule of the third lead zone, the most outside colour: tensions, diminished or whole-tone lines.",
+      "The Greek dromos the Dromos rule plays (tempered to the nearest semitone), from the progression's key.",
+      "The octave the lead zones start in.",
+      "On: the first lead note after a chord change moves to the nearest chord tone, so a line lands on the new harmony.",
+      "On: lead keys held across a chord change move to the new chord's notes on their own.",
+      "Sends CC 74 on the Lead Channel with every lead note: Key Position makes higher keys of a zone brighter, Mod Wheel passes the mod wheel on as CC 74.",
+      "The octave whose white keys play the progression's steps (C to B, the next C plays step 8); C#, D# and F# of it play bass pads.",
+      "The first of the three octaves of lead zones.",
+      "The MIDI channel the chords are sent on.",
+      "The MIDI channel the bass notes are sent on.",
+      "The MIDI channel the lead notes are sent on."
+    ],
+    "uses": [
+      "Play a whole chord progression from one octave of keys and solo over it with three octaves that never play a wrong note",
+      "Generate fresh progressions from a seed, from plain diatonic to secondary dominants, borrowed chords and tritone subs",
+      "Send chords, bass and lead on their own channels to three instruments",
+      "Practise improvising: guide tones, pentatonic, blues, bebop and modal lines over every chord",
+      "Laiko and rebetiko lines over the chords with the Greek dromoi"
+    ],
+    "properties": "A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before one or more instruments). The progression is computed when a control changes; a key of the chord octave plays its step, and the lead zones then follow the step that sounds. Every note-on sent is remembered with the key that made it, so the key's release always ends exactly those notes, whatever changed meanwhile; strum notes still waiting are dropped; all notes off (CC 120/123) releases every key of its channel. Keys outside the chord octave and the lead zones pass through on their own channel; other MIDI passes unchanged. Sample-accurate and the same in the JSFX, the GFX version, the VST3/CLAP and the web runtime.",
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-changes\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"10\" width=\"11\" height=\"14\" rx=\"2\" fill=\"url(#icon-changes)\"/><rect x=\"22\" y=\"10\" width=\"11\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-changes)\" stroke-width=\"1.5\"/><rect x=\"36\" y=\"10\" width=\"11\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-changes)\" stroke-width=\"1.5\"/><rect x=\"50\" y=\"10\" width=\"6\" height=\"14\" rx=\"2\" fill=\"none\" stroke=\"url(#icon-changes)\" stroke-width=\"1.5\" opacity=\"0.5\"/><path d=\"M 8,34 L 56,34 M 8,44 L 56,44 M 8,54 L 56,54\" stroke=\"url(#icon-changes)\" stroke-width=\"1.5\" opacity=\"0.45\"/><circle cx=\"14\" cy=\"34\" r=\"3\" fill=\"url(#icon-changes)\"/><circle cx=\"30\" cy=\"44\" r=\"3\" fill=\"url(#icon-changes)\"/><circle cx=\"44\" cy=\"34\" r=\"3\" fill=\"url(#icon-changes)\"/><circle cx=\"52\" cy=\"54\" r=\"3\" fill=\"url(#icon-changes)\" opacity=\"0.6\"/></svg>",
+    "beta": true
+  },
   "chorus": {
     "card_desc": "Classic Delay Chorus",
     "keywords": "chorus modulation thickening detune doubling lfo ensemble",
