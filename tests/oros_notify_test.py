@@ -66,6 +66,8 @@ check(n.display_name("no_such_plugin") == "no_such_plugin", "display name fallba
 # texts
 t = n.release_text("4.8", "https://github.com/koulaxizis/null-jsfx/pull/1")
 check(t.startswith("[NULL JSFX] ") and "«Release 4.8»" in t and t.endswith("/pull/1"), "release text")
+t = n.release_text("4.8", "https://x/pull/1", "https://x/actions/runs/9")
+check(t.startswith("[NULL JSFX] ") and "Approve" in t and "/pull/1" in t and t.endswith("/actions/runs/9"), "release text with the run to approve")
 t1 = n.beta_text(7, "Fix X", ["Brushes"], "https://x/pull/7")
 t2 = n.beta_text(7, "Fix X", ["Brushes", "Foley"], "https://x/pull/7")
 check(t1.startswith("[NULL JSFX] ") and "το beta plugin Brushes" in t1, "beta text, one")
