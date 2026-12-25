@@ -529,3 +529,37 @@ test("Drum Machine in 9/8 and 7/8 plays at the speed it has in 4/4", function ()
       if (y[0][i] !== ref[0][i] || y[1][i] !== ref[1][i]) assert.fail(s[0] + "/" + s[1] + " differs from 4/4 at sample " + i);
   });
 });
+
+// Changes (after 4.6): the audio's progression state reaches a page (orOS Studio's pads, the
+// GFX view) through FX.view, copied at every peek, as a pads interface would read it
+test("Changes: a chord key moves the current step, and VIEW tells a pads page", function () {
+  globalThis.NULLRT = R; globalThis.NULLFXHost = HOST;
+  var FX = fx("changes"), sr = 48000;
+  assert.deepStrictEqual(FX.view, [["view", 128], ["cnt", 2048]]);
+  // Progression Pop (I V7 vi IV), Extensions Triad, Bass Off
+  var e = new HOST.Effect(FX, R, { srate: sr, blockSize: 64, sliders: { 3: 1, 8: 0, 13: 0 } });
+  function block(midi) {
+    var outs = [new Float64Array(64), new Float64Array(64)];
+    e.process([outs[0], outs[1]], outs, 64, 2, midi || []);
+    return e.midiOut;
+  }
+  block();
+  var base = e.inst.getVar("view");
+  assert.strictEqual(e.inst.mem.r(base), 4, "four steps");
+  // E2 (MIDI 40) is the third white key of the chord octave: step 3, A minor in C
+  assert.deepStrictEqual(block([[0, 0x90, 40, 100]]), [[0, 0x90, 57, 100], [0, 0x90, 60, 100], [0, 0x90, 64, 100]]);
+  assert.strictEqual(e.inst.mem.r(base + 1), 2, "the current step");
+  assert.strictEqual(e.inst.mem.r(base + 3), 7, "step 2's root is G (V7)");
+  assert.strictEqual(e.inst.mem.r(base + 4), 9, "step 3's root is A");
+  // the first lead key of the Inside zone (Penta over A minor) plays A3 (a root from F# up
+  // starts the zone an octave lower), on Lead Channel 3
+  assert.strictEqual(e.inst.mem.r(base + 24), 57);
+  assert.deepStrictEqual(block([[0, 0x90, 60, 90]]), [[0, 0x92, 57, 90]]);
+  // a page view copies the memory from a peek
+  var cv = fakeCanvas();
+  var view = new GFX.View(FX, cv, { srate: sr, sliders: { 3: 1, 8: 0, 13: 0 } });
+  var data = e.inst.mem.read(base, 128);
+  view.setLive({ live: new Float64Array(FX.live.length), view: [{ base: base, data: data }] });
+  assert.strictEqual(view.fx.inst.mem.r(base + 1), 2);
+  view.destroy();
+});
