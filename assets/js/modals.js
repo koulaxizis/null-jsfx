@@ -5178,6 +5178,9 @@ const guides = {
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before one or more instruments). The progression is computed when a control changes; a key of the chord octave plays its step, and the lead zones then follow the step that sounds. Every note-on sent is remembered with the key that made it, so the key\'s release always ends exactly those notes, whatever changed meanwhile; strum notes still waiting are dropped; all notes off (CC 120/123) releases every key of its channel. Keys outside the chord octave and the lead zones pass through on their own channel; other MIDI passes unchanged. Sample-accurate and the same in the JSFX, the GFX version, the VST3/CLAP and the web runtime.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/changes.png',
+    demo: 'changes',
+    demoDry: '',
+    demoNote: 'NULL Keys playing the notes the plugin makes with the <b>Pop Sketch</b> preset.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/changes/'
   },

@@ -118,6 +118,7 @@ VIA = {
     "midi_utility": ("keys", "line"), "midi_lfo": ("synth", "chords"), "riff": ("keys", "chords"),
     "beat_gen": ("drum_machine", None), "euclid": ("drum_machine", None),
     "drum_trigger": ("drum_machine", None), "pitch_to_midi": ("synth", "violin"),
+    "changes": ("keys", "changes"),  # its keys pick chords and lead notes: no dry to compare with
 }
 
 
@@ -190,6 +191,11 @@ def phrase(kind):
         if kind == "drums":
             note(16, 49, 4, 100)
             note(16, 36, 1, 110)
+    elif kind == "changes":  # Changes' keys: a progression step per bar (C2 D2 E2 F2 C2), a lead in eighths
+        for bar, key in enumerate((36, 38, 40, 41, 36)):
+            note(bar * 4, key, 3.9 if bar < 4 else 3.6, 90)
+            for e in range(8 if bar < 4 else 2):
+                note(bar * 4 + e / 2, (60, 62, 64, 65, 67, 69, 72, 74)[(bar + e) % 8] + (12 if bar == 3 else 0), 0.45, 84)
     else:
         sys.exit(f"render_demos: no phrase {kind}")
     return sorted(ev)
@@ -372,8 +378,8 @@ def main():
                 wet = r.run(line, [(stem, name), (via, via_preset)])
                 g = reference / max(rms(tail(wet)), 1e-9)
                 dry = dry_file("dry-violin-line.mp3", line)
-            elif kind is None:  # the effect makes the notes itself
-                wet = r.run(silence(), [(stem, name), (via, via_preset)])
+            elif kind is None or stem == "changes":  # the effect makes the notes itself
+                wet = r.run(silence(), [(stem, name), (via, via_preset)], phrase(kind) if kind else None)
                 g = reference / max(rms(tail(wet)), 1e-9)
                 dry = None
             else:

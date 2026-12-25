@@ -106,6 +106,12 @@
   "kind": "music",
   "dry": "dry.mp3"
  },
+ "changes": {
+  "preset": "Pop Sketch",
+  "kind": "midi",
+  "dry": null,
+  "via": "keys"
+ },
  "channel_utility": {
   "preset": "Pad Hot Input",
   "kind": "music",
