@@ -546,6 +546,16 @@ int main(int argc, char** argv)
     uint32_t numOuts = 2;
     if (!sliders(ref, sl, &numOuts) || sl.empty())
         return 1;
+    // a Rack module has no value for a file slider nor for its switch "Use <file slider>" (Bible
+    // R13; Noise Reduction's Use Noise File): the module behaves as the JSFX with that switch at its
+    // default, so the JSFX keeps it there (Off, On -> Off would clear a learnt profile) and the
+    // module gets the values without it, as compare.cpp drives it (Auto Mode is value 9)
+    std::vector<bool> fileSwitch(sl.size(), false);
+    if (!g_modId.empty())
+        for (size_t k = 0; k < sl.size(); ++k)
+            for (const Slider& f : sl)
+                if (f.path && sl[k].name == "Use " + f.name)
+                    fileSwitch[k] = true;
     // the settings: defaults, each slider at min and max, random ones on the step grid
     std::vector<std::vector<double>> sets;
     std::vector<std::string> labels;
@@ -556,7 +566,7 @@ int main(int argc, char** argv)
     labels.push_back("defaults");
     for (size_t k = 0; k < sl.size(); ++k)
         for (double v : { sl[k].min, sl[k].max }) {
-            if (v == sl[k].def || sl[k].path)
+            if (v == sl[k].def || sl[k].path || fileSwitch[k])
                 continue;
             std::vector<double> set = defs;
             set[k] = v;
@@ -573,7 +583,8 @@ int main(int argc, char** argv)
         }
     for (int r = 0; r < randoms; ++r) {
         std::vector<double> set;
-        for (const Slider& s : sl) {
+        for (size_t k = 0; k < sl.size(); ++k) {
+            const Slider& s = sl[k];
             if (s.path) {
                 set.push_back(s.def);
                 continue;
@@ -584,7 +595,7 @@ int main(int argc, char** argv)
                 v = std::fmin(s.max, s.min + std::round((v - s.min) / s.inc) * s.inc);
                 v = std::strtod(decimal(v).c_str(), nullptr);
             }
-            set.push_back(v);
+            set.push_back(fileSwitch[k] ? s.def : v); // the draw still advances the seed
         }
         sets.push_back(set);
         labels.push_back("random #" + std::to_string(r + 1));
@@ -609,21 +620,23 @@ int main(int argc, char** argv)
         const Inputs in(sig, g_modId.empty() ? sc : sig);
         for (size_t i = 0; i < sets.size(); ++i) {
             DChannels a(numOuts, std::vector<double>(sig.l.size())), b = a;
-            std::vector<double> params;
-            for (size_t k = 0; k < sl.size(); ++k)
-                if (!sl[k].path)
-                    params.push_back(sets[i][k]);
+            // the native gets every slider's value except the file sliders' (a module: also without
+            // the file switch, see fileSwitch above)
+            auto nativeValues = [&](const std::vector<double>& set) {
+                std::vector<double> p;
+                for (size_t k = 0; k < sl.size(); ++k)
+                    if (!sl[k].path && !fileSwitch[k])
+                        p.push_back(set[k]);
+                return p;
+            };
+            const std::vector<double> params = nativeValues(sets[i]);
             Changes jc, oc;
             if (withChanges && sets.size() > 1)
                 for (uint32_t c = 1; c <= 2; ++c) {
                     const std::vector<double>& set = sets[(i + c) % sets.size()];
                     const uint32_t at = uint32_t(c * sr) / kBlock * kBlock;
-                    std::vector<double> p;
-                    for (size_t k = 0; k < sl.size(); ++k)
-                        if (!sl[k].path)
-                            p.push_back(set[k]);
                     jc.push_back({ at, set });
-                    oc.push_back({ at, p });
+                    oc.push_back({ at, nativeValues(set) });
                 }
             std::vector<MidiMsg> ma, mb;
             if (!renderJsfxD(ref, sr, sl, sets[i], in, a, &ma, jc) || !renderNative(sr, params, in, b, &mb, oc))
