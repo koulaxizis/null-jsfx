@@ -2221,6 +2221,12 @@
         <priority>0.7</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/el/plugins/changes/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/el/plugins/channel-utility/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
