@@ -2,7 +2,7 @@
 // served from the repo, a loop plays through the plugin's web version, and the sound that reaches
 // the speakers changes with the preset and with bypass. Also reads every plugin page's player data,
 // and does the same for the FX chain pages (chains/<slug>/): their chain data, their pictures, the
-// chain window and a whole chain playing live. Last, the product pages (rack/, hub/, remotes/) and the
+// chain window and a whole chain playing live. Last, the product pages (rack/, hub/, remotes/), tested/ and the
 // homepage's "One plugin, every form": every file they show is there, and their silent loops start only when they come on screen.
 // Usage: node tests/site/live_test.cjs   (Playwright from tests/remote: npm ci there first)
 'use strict';
@@ -144,6 +144,13 @@ const server = http.createServer((req, res) => {
   const after = await preloads();
   check(after[0] === 'auto' && after.slice(1).includes('none'), `the loop on screen starts and the others wait (${after.join(' ')})`);
   check(errors.length === 0, `no errors on the Rack page ${errors.join(' | ')}`);
+  // the tested hosts page: a row for every plugin on the site, each linking to a page that is there
+  await page.goto(`${base}/tested/`);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.th-plugins tbody tr')].map((r) => r.querySelector('a').getAttribute('href')));
+  const cards = (fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').match(/nulljsfx\.tech\/plugins\//g) || []).length;
+  check(rows.length === cards && rows.every((h) => fs.existsSync(path.join(root, h, 'index.html'))),
+    `the tested hosts page lists every plugin (${rows.length} of ${cards}) and each link has its page`);
+  check(errors.length === 0, `no errors on the tested hosts page ${errors.join(' | ')}`);
   const still = await browser.newPage({ reducedMotion: 'reduce' });
   await still.goto(`${base}/hub/`);
   await still.waitForTimeout(500);

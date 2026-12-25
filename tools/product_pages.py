@@ -548,7 +548,7 @@ def forms_block(plugins):
                     for t, c, media in tiles if media)
     return f"""        <section class="forms" aria-labelledby="forms-title">
             <h2 class="section-title" id="forms-title">One plugin, every form</h2>
-            <p class="forms-lead">Every NULL effect comes in each form you need, and each one is tested to sound the same. Here is <a href="{delay["page"]}">Delay</a>; hear it in your browser on its page.</p>
+            <p class="forms-lead">Every NULL effect comes in each form you need, and each one is tested to sound the same (<a href="/tested/">where and how</a>). Here is <a href="{delay["page"]}">Delay</a>; hear it in your browser on its page.</p>
             <div class="fm-grid">{cards}
             </div>{trailer}
         </section>
