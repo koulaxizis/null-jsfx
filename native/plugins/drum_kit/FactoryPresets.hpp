@@ -35,7 +35,7 @@ static constexpr uint32_t kNumValues = 57;
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
 static const char* const kHints[] = {
-    "The kit: 8 recorded and rendered kits and Found Objects (beta), from NULL JSFX Sounds",
+    "The kit: 8 recorded and rendered kits, the six Pocket kits in slots 9 to 14 (they match the Pocket Kits of",
     "The output level (-24 to +12 dB)",
     "How much the key velocity changes the level (0% plays every hit the same",
     "Tunes every hit (-12 to +12 semitones); a lower tune also plays longer",

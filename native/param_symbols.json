@@ -1027,7 +1027,7 @@
    "clap": "tech.nulljsfx.drum_kit", "name": "Drum Kit",
    "states": ["kitfile"],
    "params": [
-    {"symbol": "kit", "name": "Kit", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Unruly Sticks", "Swirly", "Big Rusty", "Virtuosity Jazz", "Deep Boom", "Punch Box", "Vintage Box", "Lo-Fi Dust", "Kit 9", "Kit 10", "Kit 11", "Kit 12", "Kit 13", "Kit 14", "Found Objects", "Kit 16", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
+    {"symbol": "kit", "name": "Kit", "min": 0, "max": 31, "def": 0, "int": true, "enums": ["Unruly Sticks", "Swirly", "Big Rusty", "Virtuosity Jazz", "Deep Boom", "Punch Box", "Vintage Box", "Lo-Fi Dust", "Pocket Lo-Fi", "Pocket Trap", "Pocket House", "Pocket Laiko", "Pocket Epirus", "Pocket Ambient", "Found Objects", "Kit 16", "User 1", "User 2", "User 3", "User 4", "User 5", "User 6", "User 7", "User 8", "User 9", "User 10", "User 11", "User 12", "User 13", "User 14", "User 15", "User 16"]},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0},
     {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 50, "int": true},
     {"symbol": "tune", "name": "Tune", "min": -12, "max": 12, "def": 0},
@@ -1683,6 +1683,21 @@
     {"symbol": "gate", "name": "Gate", "min": 0, "max": 100, "def": 100, "int": true},
     {"symbol": "input", "name": "Input", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Through", "Muted"]},
     {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "looper": {
+   "clap": "tech.nulljsfx.looper", "name": "Looper",
+   "states": [],
+   "params": [
+    {"symbol": "mode", "name": "Mode", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Stop", "Record", "Overdub", "Play", "Clear"]},
+    {"symbol": "length", "name": "Length", "min": 0, "max": 4, "def": 0, "int": true, "enums": ["Free", "1 Bar", "2 Bars", "4 Bars", "8 Bars"]},
+    {"symbol": "feedback", "name": "Feedback", "min": 0, "max": 100, "def": 100, "int": true},
+    {"symbol": "loop_level", "name": "Loop Level", "min": -40, "max": 6, "def": 0},
+    {"symbol": "dry_level", "name": "Dry Level", "min": -60, "max": 0, "def": 0},
+    {"symbol": "reverse", "name": "Reverse", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "speed", "name": "Speed", "min": 0, "max": 2, "def": 1, "int": true, "enums": ["Half", "Normal", "Double"]},
+    {"symbol": "fade", "name": "Fade", "min": 0, "max": 50, "def": 5, "int": true},
+    {"symbol": "midi_control", "name": "MIDI Control", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]}
    ]
   },
   "louder": {
