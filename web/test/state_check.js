@@ -64,9 +64,11 @@ var CASES = {
       // an edited User pattern (every track, all five step values, odd lengths) and a song
       for (var k = 0; k < 160; k++) a[1 + k] = (k * 7 + (k >> 4)) % 6;
       for (k = 0; k < 10; k++) a[161 + k] = [16, 12, 7, 16, 9, 3, 16, 5, 11, 1][k];
-      // the song: two bars of the User pattern, then one of Techno
-      if (a.length >= 187) [1, 3, 0, 5, 19, 0, 0, 0, 2, 1, 1, 16, 1, 1, 1, 1].forEach(function (v, i) { a[171 + i] = v; });
-      // (after 4.6) step conditions (every one, Fill and Not Fill too), ratchets and track speeds
+      // the song: two bars of the User pattern, then sections past Industrial (19) up to the
+      // last option (Waltz, 50), so the whole Pattern list carries over (fromDpf(toDpf) must give
+      // them back, and the CLAP plays them)
+      if (a.length >= 187) [1, 22, 5, 50, 19, 37, 3, 0, 2, 4, 1, 16, 1, 3, 1, 1].forEach(function (v, i) { a[171 + i] = v; });
+      // (after 4.7) step conditions (every one, Fill and Not Fill too), ratchets and track speeds
       if (a.length >= 517) {
         for (k = 0; k < 160; k++) { a[187 + k] = (k * 5 + (k >> 4)) % 11; a[347 + k] = (k * 3 + (k >> 3)) % 4; }
         [0, 1, 0, 3, 2, 0, 1, 3, 0, 2].forEach(function (v, t) { a[507 + t] = v; });
