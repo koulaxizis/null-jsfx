@@ -6,6 +6,11 @@ publish dates in release-notes/dates.json (written by tools/release_prep.py). A 
 a date, or without a Greek note for the Greek feed, is left out of that feed. Nothing is invented
 here: the title is the notes' "## <version>: ..." heading and the text is their items.
 
+The Greek notes open with a "> " line under their heading: the short text that koulaxizis.gr's
+feed collector posts to its «Ενημερώσεις» (koulaxizis/koulaxizis tools/FEEDS.md). The Greek feed
+carries it as <kx:summary> with the site's link appended: at most 280 characters with exactly one
+link, so a longer line or one with its own link stops the build.
+
 The output only changes when the notes or the dates change (no build time in the feed), so
 build_site.py --check stays stable.
 """
@@ -22,6 +27,9 @@ OUT = ROOT / "whatsnew"
 SITE = "https://nulljsfx.tech/"
 RELEASE = "https://github.com/koulaxizis/null-jsfx/releases/tag/"
 MAX_ITEMS = 20
+KX_NS = "https://koulaxizis.gr/ns/updates"
+KX_LINK = "https://nulljsfx.tech"
+KX_MAX = 280  # characters (code points) with the link, as tools/check-updates.js counts them
 
 CHANNELS = {
     "en": {
@@ -69,6 +77,19 @@ def inline(md):
     return out
 
 
+def summary(v, text):
+    """The "> " line under the heading (the Greek notes' text for koulaxizis.gr), or None."""
+    m = re.search(r"^## " + re.escape(v) + r": .+\n+> (.+)$", text, re.M)
+    if not m:
+        return None
+    out = m.group(1).strip() + " " + KX_LINK
+    if re.search(r"https?://", m.group(1)):
+        raise SystemExit(f"whatsnew_feed: the summary of {v} must have no link of its own ({KX_LINK} is added)")
+    if len(out) > KX_MAX:
+        raise SystemExit(f"whatsnew_feed: the summary of {v} has {len(out)} characters with the link (at most {KX_MAX})")
+    return out
+
+
 def note(v, text):
     """(title, html) of one version's notes."""
     m = re.search(r"^## " + re.escape(v) + r": (.+)$", text, re.M)
@@ -84,6 +105,9 @@ def note(v, text):
         if items:
             parts.append("<ul>" + "".join(items) + "</ul>")
             items = []
+        if line.startswith("> "):
+            parts.append(f"<p>{inline(line[2:].strip())}</p>")
+            continue
         img = re.match(r"!\[([^\]]*)\]\((https://[^)]+)\)$", line)
         if img:
             parts.append(f'<p><img src="{html.escape(img.group(2))}" alt="{html.escape(img.group(1))}"></p>')
@@ -104,18 +128,22 @@ def feed(lang):
     e = lambda s: html.escape(s, quote=False)  # noqa: E731
     items = []
     for v in versions:
-        title, body = note(v, (c["dir"] / f"{v}.md").read_text(encoding="utf-8"))
+        text = (c["dir"] / f"{v}.md").read_text(encoding="utf-8")
+        title, body = note(v, text)
+        kx = summary(v, text) if lang == "el" else None
+        if lang == "el" and not kx:
+            raise SystemExit(f"whatsnew_feed: release-notes/el/{v}.md needs a '> ' summary line under its heading")
         items.append(f"""    <item>
       <title>{e(f"NULL JSFX {v}: {title}")}</title>
       <link>{RELEASE}{v}</link>
       <guid isPermaLink="true">{RELEASE}{v}</guid>
       <pubDate>{when(known[v])}</pubDate>
       <description>{e(body)}</description>
-    </item>
+{f"      <kx:summary>{e(kx)}</kx:summary>" + chr(10) if kx else ""}    </item>
 """)
     built = f"    <lastBuildDate>{when(known[versions[0]])}</lastBuildDate>\n" if versions else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"{f' xmlns:kx="{KX_NS}"' if lang == "el" else ""}>
   <channel>
     <title>{e(c["title"])}</title>
     <link>{c["link"]}</link>
