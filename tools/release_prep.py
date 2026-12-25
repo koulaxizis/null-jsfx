@@ -83,10 +83,12 @@ def ensure_notes(v, old, lang=""):
         path.write_text(text, encoding="utf-8")
         die(f"wrote {path.relative_to(ROOT)} from TEMPLATE.md: fill it in, then run again")
     text = path.read_text(encoding="utf-8")
-    if re.search(r"<(three to five words|τρεις έως πέντε|version|previous version)[^>]*>|NAME \(", text):
+    if re.search(r"<(three to five words|τρεις έως πέντε|σύνοψη|version|previous version)[^>]*>|NAME \(", text):
         die(f"{path.relative_to(ROOT)} still holds placeholders of TEMPLATE.md")
     if not re.search(r"^## " + re.escape(v) + r": \S", text, re.M):
         die(f"{path.relative_to(ROOT)} needs a heading '## {v}: <what is new>'")
+    if lang == "el" and not re.search(r"^## " + re.escape(v) + r": .+\n+> \S", text, re.M):
+        die(f"{path.relative_to(ROOT)} needs a '> ' line under its heading: the summary for koulaxizis.gr")
     return text
 
 
