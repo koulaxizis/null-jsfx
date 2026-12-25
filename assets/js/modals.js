@@ -15,6 +15,9 @@ const guides = {
     shot: 'assets/img/gfx/air.png',
     video: 'assets/video/air.mp4',
     studio: true,
+    demo: 'air',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Open Mix</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/air/'
   },
   'bass-presence': {
@@ -31,6 +34,8 @@ const guides = {
     video: 'assets/video/bass_presence.mp4',
     studio: true,
     demo: 'bass_presence',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Laptop Bass</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/bass-presence/'
   },
   'brighter': {
@@ -47,6 +52,8 @@ const guides = {
     video: 'assets/video/brighter.mp4',
     studio: true,
     demo: 'brighter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Muffled Rescue</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/brighter/'
   },
   'chorus-one': {
@@ -63,6 +70,8 @@ const guides = {
     video: 'assets/video/chorus_one.mp4',
     studio: true,
     demo: 'chorus_one',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Lush Eighties</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/chorus-one/'
   },
   'closer': {
@@ -78,6 +87,9 @@ const guides = {
     shot: 'assets/img/gfx/closer.png',
     video: 'assets/video/closer.mp4',
     studio: true,
+    demo: 'closer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Gentle Forward</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/closer/'
   },
   'crunch': {
@@ -94,6 +106,8 @@ const guides = {
     video: 'assets/video/crunch.mp4',
     studio: true,
     demo: 'crunch',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Parallel Edge</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/crunch/'
   },
   'dj-filter': {
@@ -110,6 +124,8 @@ const guides = {
     video: 'assets/video/dj_filter.mp4',
     studio: true,
     demo: 'dj_filter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Low Cut Thin</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/dj-filter/'
   },
   'doubler': {
@@ -126,6 +142,8 @@ const guides = {
     video: 'assets/video/doubler.mp4',
     studio: true,
     demo: 'doubler',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Wide Mono Guitar</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/doubler/'
   },
   'driver': {
@@ -142,6 +160,8 @@ const guides = {
     video: 'assets/video/driver.mp4',
     studio: true,
     demo: 'driver',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Drum Bus Glue</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/driver/'
   },
   'echo-one': {
@@ -157,6 +177,9 @@ const guides = {
     shot: 'assets/img/gfx/echo_one.png',
     video: 'assets/video/echo_one.mp4',
     studio: true,
+    demo: 'echo_one',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Soft Slapback</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/echo-one/'
   },
   'exciter': {
@@ -173,6 +196,8 @@ const guides = {
     video: 'assets/video/exciter.mp4',
     studio: true,
     demo: 'exciter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Cymbal Forward</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/exciter/'
   },
   'formant-shift': {
@@ -189,6 +214,8 @@ const guides = {
     video: 'assets/video/formant_shift.mp4',
     studio: true,
     demo: 'formant_shift',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Giant Voice</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/formant-shift/'
   },
   'grit': {
@@ -205,6 +232,8 @@ const guides = {
     video: 'assets/video/grit.mp4',
     studio: true,
     demo: 'grit',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Lo-Fi Drums</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/grit/'
   },
   'louder': {
@@ -221,6 +250,8 @@ const guides = {
     video: 'assets/video/louder.mp4',
     studio: true,
     demo: 'louder',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Gentle Lift</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/louder/'
   },
   'mono-maker': {
@@ -236,6 +267,9 @@ const guides = {
     shot: 'assets/img/gfx/mono_maker.png',
     video: 'assets/video/mono_maker.mp4',
     studio: true,
+    demo: 'mono_maker',
+    demoDry: 'dry-band.mp3',
+    demoNote: 'A NULL JSFX band loop with the <b>Sub Only Mono</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/mono-maker/'
   },
   'phatter': {
@@ -252,6 +286,8 @@ const guides = {
     video: 'assets/video/phatter.mp4',
     studio: true,
     demo: 'phatter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Drum Bus Warmth</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/phatter/'
   },
   'pressure': {
@@ -268,6 +304,8 @@ const guides = {
     video: 'assets/video/pressure.mp4',
     studio: true,
     demo: 'pressure',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Room Mic Squash</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/pressure/'
   },
   'pumper': {
@@ -284,6 +322,8 @@ const guides = {
     video: 'assets/video/pumper.mp4',
     studio: true,
     demo: 'pumper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Heavy EDM Pump</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/pumper/'
   },
   'riser': {
@@ -300,6 +340,8 @@ const guides = {
     video: 'assets/video/riser.mp4',
     studio: true,
     demo: 'riser',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Build Start</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/riser/'
   },
   'smoother': {
@@ -315,6 +357,9 @@ const guides = {
     shot: 'assets/img/gfx/smoother.png',
     video: 'assets/video/smoother.mp4',
     studio: true,
+    demo: 'smoother',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Light Polish</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/smoother/'
   },
   'snappy': {
@@ -331,6 +376,8 @@ const guides = {
     video: 'assets/video/snappy.mp4',
     studio: true,
     demo: 'snappy',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Snare Crack</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/snappy/'
   },
   'spread': {
@@ -347,6 +394,8 @@ const guides = {
     video: 'assets/video/spread.mp4',
     studio: true,
     demo: 'spread',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Wide Pad</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/spread/'
   },
   'stretch': {
@@ -363,6 +412,8 @@ const guides = {
     video: 'assets/video/stretch.mp4',
     studio: true,
     demo: 'stretch',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Octave Down</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/stretch/'
   },
   'sweeper': {
@@ -379,6 +430,8 @@ const guides = {
     video: 'assets/video/sweeper.mp4',
     studio: true,
     demo: 'sweeper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Next Room Muffle</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/sweeper/'
   },
   'tilt': {
@@ -395,6 +448,8 @@ const guides = {
     video: 'assets/video/tilt.mp4',
     studio: true,
     demo: 'tilt',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vintage Dark</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/tilt/'
   },
   'warmer': {
@@ -410,6 +465,9 @@ const guides = {
     shot: 'assets/img/gfx/warmer.png',
     video: 'assets/video/warmer.mp4',
     studio: true,
+    demo: 'warmer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Touch of Warmth</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/warmer/'
   },
   'wetter': {
@@ -426,6 +484,8 @@ const guides = {
     video: 'assets/video/wetter.mp4',
     studio: true,
     demo: 'wetter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Big Long Tail</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/wetter/'
   },
 
@@ -453,6 +513,8 @@ const guides = {
     video: 'assets/video/auto_pan.mp4',
     studio: true,
     demo: 'auto_pan',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Quarter Note Pan</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/auto-pan/'
   },
   'auto-leveler': {
@@ -515,6 +577,9 @@ const guides = {
     shot: 'assets/img/gfx/bitcrusher.png',
     video: 'assets/video/bitcrusher.mp4',
     studio: true,
+    demo: 'bitcrusher',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>12-Bit Sampler</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/bitcrusher/'
   },
   'breath-control': {
@@ -555,6 +620,8 @@ const guides = {
     video: 'assets/video/cabinet_simulator.mp4',
     studio: true,
     demo: 'cabinet_simulator',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Clean Combo</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/cabinet-simulator/'
   },
   'channel-utility': {
@@ -583,6 +650,8 @@ const guides = {
     video: 'assets/video/channel_utility.mp4',
     studio: true,
     demo: 'channel_utility',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Pad Hot Input</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/channel-utility/'
   },
   'chorus': {
@@ -607,6 +676,8 @@ const guides = {
     video: 'assets/video/chorus.mp4',
     studio: true,
     demo: 'chorus',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Clean Guitar Shimmer</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/chorus/'
   },
   'click-repair': {
@@ -625,6 +696,8 @@ const guides = {
     video: 'assets/video/click_repair.mp4',
     studio: true,
     demo: 'click_repair',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vinyl Crackle</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/click-repair/'
   },
   'clipper': {
@@ -648,6 +721,8 @@ const guides = {
     video: 'assets/video/clipper.mp4',
     studio: true,
     demo: 'clipper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Gentle Safety</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/clipper/'
   },
   'crossfeed': {
@@ -669,6 +744,9 @@ const guides = {
     shot: 'assets/img/gfx/crossfeed.png',
     video: 'assets/video/crossfeed.mp4',
     studio: true,
+    demo: 'crossfeed',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Chu Moy</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/crossfeed/'
   },
   'de-clip': {
@@ -687,6 +765,9 @@ const guides = {
     shot: 'assets/img/gfx/de_clip.png',
     video: 'assets/video/de_clip.mp4',
     studio: true,
+    demo: 'de_clip',
+    demoDry: 'dry-drums.mp3',
+    demoNote: 'A NULL JSFX drum loop with the <b>Hard Clipped Master</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/de-clip/'
   },
   'de-hum': {
@@ -708,6 +789,8 @@ const guides = {
     video: 'assets/video/de_hum.mp4',
     studio: true,
     demo: 'de_hum',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mains Clean 50 Hz</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/de-hum/'
   },
   'de-plosive': {
@@ -781,6 +864,8 @@ const guides = {
     video: 'assets/video/delay.mp4',
     studio: true,
     demo: 'delay',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Quarter Note Echo</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/delay/'
   },
   'disperser': {
@@ -801,6 +886,8 @@ const guides = {
     video: 'assets/video/disperser.mp4',
     studio: true,
     demo: 'disperser',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Kick Punch Focus</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/disperser/'
   },
   'draw-eq': {
@@ -829,6 +916,8 @@ const guides = {
     video: 'assets/video/draw_eq.mp4',
     studio: true,
     demo: 'draw_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Smile</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/draw-eq/'
   },
   'dynamic-eq': {
@@ -864,6 +953,9 @@ const guides = {
     shot: 'assets/img/gfx/dynamic_eq.png',
     video: 'assets/video/dynamic_eq.mp4',
     studio: true,
+    demo: 'dynamic_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Drum Bus Punch Lift</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/dynamic-eq/'
   },
   'dynamics': {
@@ -892,6 +984,8 @@ const guides = {
     video: 'assets/video/dynamics.mp4',
     studio: true,
     demo: 'dynamics',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vocal Leveler</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/dynamics/'
   },
   'envelope-follower': {
@@ -916,6 +1010,8 @@ const guides = {
     video: 'assets/video/envelope_follower.mp4',
     studio: true,
     demo: 'envelope_follower',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Funk Guitar Wah</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/envelope-follower/'
   },
   'filter': {
@@ -948,6 +1044,8 @@ const guides = {
     video: 'assets/video/filter.mp4',
     studio: true,
     demo: 'filter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Rumble Cut</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/filter/'
   },
   'flanger': {
@@ -972,6 +1070,8 @@ const guides = {
     video: 'assets/video/flanger.mp4',
     studio: true,
     demo: 'flanger',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Jet Sweep Drums</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/flanger/'
   },
   'gate': {
@@ -997,6 +1097,9 @@ const guides = {
     shot: 'assets/img/gfx/gate.png',
     video: 'assets/video/gate.mp4',
     studio: true,
+    demo: 'gate',
+    demoDry: 'dry-drums.mp3',
+    demoNote: 'A NULL JSFX drum loop with the <b>Tight Kick</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/gate/'
   },
   'glue-comp': {
@@ -1018,6 +1121,9 @@ const guides = {
     shot: 'assets/img/gfx/glue_comp.png',
     video: 'assets/video/glue_comp.mp4',
     studio: true,
+    demo: 'glue_comp',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mix Bus Glue</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/glue-comp/'
   },
   'hit-layer': {
@@ -1045,6 +1151,8 @@ const guides = {
     video: 'assets/video/hit_layer.mp4',
     studio: true,
     demo: 'hit_layer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Kick Sub Thump</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/hit-layer/'
   },
   'limiter': {
@@ -1067,6 +1175,8 @@ const guides = {
     video: 'assets/video/limiter.mp4',
     studio: true,
     demo: 'limiter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Master Safety</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/limiter/'
   },
   'lofi-comp': {
@@ -1088,6 +1198,9 @@ const guides = {
     shot: 'assets/img/gfx/lofi_comp.png',
     video: 'assets/video/lofi_comp.mp4',
     studio: true,
+    demo: 'lofi_comp',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Lo-Fi Drum Bus</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/lofi-comp/'
   },
   'master-eq': {
@@ -1126,6 +1239,9 @@ const guides = {
     shot: 'assets/img/gfx/master_eq.png',
     video: 'assets/video/master_eq.mp4',
     studio: true,
+    demo: 'master_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Gentle Master</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/master-eq/'
   },
   'maximizer': {
@@ -1157,6 +1273,8 @@ const guides = {
     video: 'assets/video/maximizer.mp4',
     studio: true,
     demo: 'maximizer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Transparent Master</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/maximizer/'
   },
   'mid-side-matrix': {
@@ -1174,6 +1292,9 @@ const guides = {
     shot: 'assets/img/gfx/mid_side_matrix.png',
     video: 'assets/video/mid_side_matrix.mp4',
     studio: true,
+    demo: 'mid_side_matrix',
+    demoDry: 'dry-band.mp3',
+    demoNote: 'A NULL JSFX band loop with the <b>Encode To Mid Side</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/mid-side-matrix/'
   },
   'multi-tap-delay': {
@@ -1199,6 +1320,9 @@ const guides = {
     shot: 'assets/img/gfx/multi_tap_delay.png',
     video: 'assets/video/multi_tap_delay.mp4',
     studio: true,
+    demo: 'multi_tap_delay',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Dotted Eighths</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/multi-tap-delay/'
   },
   'multiband-compressor': {
@@ -1239,6 +1363,8 @@ const guides = {
     video: 'assets/video/multiband_compressor.mp4',
     studio: true,
     demo: 'multiband_compressor',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Broadcast Dense</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/multiband-compressor/'
   },
   'noise-generator': {
@@ -1283,6 +1409,8 @@ const guides = {
     video: 'assets/video/octaver.mp4',
     studio: true,
     demo: 'octaver',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Bass Sub Octave</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/octaver/'
   },
   'panner': {
@@ -1303,6 +1431,8 @@ const guides = {
     video: 'assets/video/panner.mp4',
     studio: true,
     demo: 'panner',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Hard Left Balance</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/panner/'
   },
   'parametric-eq': {
@@ -1343,6 +1473,8 @@ const guides = {
     video: 'assets/video/parametric_eq.mp4',
     studio: true,
     demo: 'parametric_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vocal Clarity</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/parametric-eq/'
   },
   'passive-eq': {
@@ -1370,6 +1502,9 @@ const guides = {
     shot: 'assets/img/gfx/passive_eq.png',
     video: 'assets/video/passive_eq.mp4',
     studio: true,
+    demo: 'passive_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Kick Weight</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/passive-eq/'
   },
   'phase-align': {
@@ -1393,6 +1528,8 @@ const guides = {
     video: 'assets/video/phase_align.mp4',
     studio: true,
     demo: 'phase_align',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Flip Right</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/phase-align/'
   },
   'phaser': {
@@ -1417,6 +1554,8 @@ const guides = {
     video: 'assets/video/phaser.mp4',
     studio: true,
     demo: 'phaser',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Slow Pad Swirl</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/phaser/'
   },
   'pitch-shifter': {
@@ -1436,6 +1575,8 @@ const guides = {
     video: 'assets/video/pitch_shifter.mp4',
     studio: true,
     demo: 'pitch_shifter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Octave Up Double</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/pitch-shifter/'
   },
   'reverb': {
@@ -1466,6 +1607,8 @@ const guides = {
     video: 'assets/video/reverb.mp4',
     studio: true,
     demo: 'reverb',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Large Hall</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/reverb/'
   },
   'ring-mod': {
@@ -1485,6 +1628,8 @@ const guides = {
     video: 'assets/video/ring_mod.mp4',
     studio: true,
     demo: 'ring_mod',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Metallic Bells</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/ring-mod/'
   },
   'room-tone': {
@@ -1532,6 +1677,8 @@ const guides = {
     video: 'assets/video/saturation.mp4',
     studio: true,
     demo: 'saturation',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Drum Crunch</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/saturation/'
   },
   'shaper': {
@@ -1571,6 +1718,8 @@ const guides = {
     video: 'assets/video/shaper.mp4',
     studio: true,
     demo: 'shaper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Warm Tube</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/shaper/'
   },
   'sidechain-ducker': {
@@ -1593,6 +1742,8 @@ const guides = {
     video: 'assets/video/sidechain_ducker.mp4',
     studio: true,
     demo: 'sidechain_ducker',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Kick Ducks Bass</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/sidechain-ducker/'
   },
   'space': {
@@ -1614,6 +1765,9 @@ const guides = {
     shot: 'assets/img/gfx/space.png',
     video: 'assets/video/space.mp4',
     studio: true,
+    demo: 'space',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Small Room</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/space/'
   },
   'speaker-sim': {
@@ -1632,6 +1786,9 @@ const guides = {
     shot: 'assets/img/gfx/speaker_sim.png',
     video: 'assets/video/speaker_sim.mp4',
     studio: true,
+    demo: 'speaker_sim',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Phone Check</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/speaker-sim/'
   },
   'step-filter': {
@@ -1671,6 +1828,9 @@ const guides = {
     shot: 'assets/img/gfx/step_filter.png',
     video: 'assets/video/step_filter.mp4',
     studio: true,
+    demo: 'step_filter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Sixteenth Sweep</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/step-filter/'
   },
   'stereo-width': {
@@ -1690,6 +1850,9 @@ const guides = {
     shot: 'assets/img/gfx/stereo_width.png',
     video: 'assets/video/stereo_width.mp4',
     studio: true,
+    demo: 'stereo_width',
+    demoDry: 'dry-band.mp3',
+    demoNote: 'A NULL JSFX band loop with the <b>Mono Check</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/stereo-width/'
   },
   'studio-eq': {
@@ -1755,6 +1918,9 @@ const guides = {
     shot: 'assets/img/gfx/studio_eq.png',
     video: 'assets/video/studio_eq.mp4',
     studio: true,
+    demo: 'studio_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mix Bus Polish</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/studio-eq/'
   },
   'tape': {
@@ -1783,6 +1949,8 @@ const guides = {
     video: 'assets/video/tape.mp4',
     studio: true,
     demo: 'tape',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Clean Mastering Tape</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/tape/'
   },
   'tape-echo': {
@@ -1809,6 +1977,8 @@ const guides = {
     video: 'assets/video/tape_echo.mp4',
     studio: true,
     demo: 'tape_echo',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Dub Echo</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/tape-echo/'
   },
   'test-signal': {
@@ -1849,6 +2019,9 @@ const guides = {
     shot: 'assets/img/gfx/tone.png',
     video: 'assets/video/tone.mp4',
     studio: true,
+    demo: 'tone',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Warm</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/tone/'
   },
   'transient-shaper': {
@@ -1872,6 +2045,8 @@ const guides = {
     video: 'assets/video/transient_shaper.mp4',
     studio: true,
     demo: 'transient_shaper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Kick Punch</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/transient-shaper/'
   },
   'tremolo': {
@@ -1894,6 +2069,8 @@ const guides = {
     video: 'assets/video/tremolo.mp4',
     studio: true,
     demo: 'tremolo',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vintage Amp Trem</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/tremolo/'
   },
   'vibrato': {
@@ -1912,6 +2089,8 @@ const guides = {
     video: 'assets/video/vibrato.mp4',
     studio: true,
     demo: 'vibrato',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vocal Vibrato</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/vibrato/'
   },
   'volume-shaper': {
@@ -1952,6 +2131,8 @@ const guides = {
     video: 'assets/video/volume_shaper.mp4',
     studio: true,
     demo: 'volume_shaper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Hard Dance Pump</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/volume-shaper/'
   },
   'wah': {
@@ -1978,6 +2159,8 @@ const guides = {
     video: 'assets/video/wah.mp4',
     studio: true,
     demo: 'wah',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Slow Sweep</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/wah/'
   },
 
@@ -2103,6 +2286,8 @@ const guides = {
     video: 'assets/video/amp_simulator.mp4',
     studio: true,
     demo: 'amp_simulator',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Sparkling Clean</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/amp-simulator/'
   },
   'band-spin': {
@@ -2130,6 +2315,8 @@ const guides = {
     video: 'assets/video/band_spin.mp4',
     studio: true,
     demo: 'band_spin',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Slow Swirl</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/band-spin/'
   },
   'bass-management': {
@@ -2173,6 +2360,9 @@ const guides = {
     shot: 'assets/img/gfx/binaural_panner.png',
     video: 'assets/video/binaural_panner.mp4',
     studio: true,
+    demo: 'binaural_panner',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Hard Right</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/binaural-panner/'
   },
   'bloom-delay': {
@@ -2196,6 +2386,9 @@ const guides = {
     shot: 'assets/img/gfx/bloom_delay.png',
     video: 'assets/video/bloom_delay.mp4',
     studio: true,
+    demo: 'bloom_delay',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Quarter Bloom</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/bloom-delay/'
   },
   'comb-filter': {
@@ -2215,6 +2408,8 @@ const guides = {
     video: 'assets/video/comb_filter.mp4',
     studio: true,
     demo: 'comb_filter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Hollow Pad Color</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/comb-filter/'
   },
   'console-buss': {
@@ -2232,6 +2427,9 @@ const guides = {
     shot: 'assets/img/gfx/console_buss.png',
     video: 'assets/video/console_buss.mp4',
     studio: true,
+    demo: 'console_buss',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Clean Sum</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/console-buss/'
   },
   'console-channel': {
@@ -2249,6 +2447,9 @@ const guides = {
     shot: 'assets/img/gfx/console_channel.png',
     video: 'assets/video/console_channel.mp4',
     studio: true,
+    demo: 'console_channel',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Clean Desk</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/console-channel/'
   },
   'convolution': {
@@ -2272,6 +2473,8 @@ const guides = {
     video: 'assets/video/convolution.mp4',
     studio: true,
     demo: 'convolution',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vocal Plate</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/convolution/'
   },
   'downmix-check': {
@@ -2335,6 +2538,8 @@ const guides = {
     video: 'assets/video/formant_filter.mp4',
     studio: true,
     demo: 'formant_filter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Talking Synth Ah</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/formant-filter/'
   },
   'frequency-shifter': {
@@ -2355,6 +2560,8 @@ const guides = {
     video: 'assets/video/frequency_shifter.mp4',
     studio: true,
     demo: 'frequency_shifter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Slow Phase Drift</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/frequency-shifter/'
   },
   'glitch-fx': {
@@ -2389,6 +2596,8 @@ const guides = {
     video: 'assets/video/glitch_fx.mp4',
     studio: true,
     demo: 'glitch_fx',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Beat Repeat</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/glitch-fx/'
   },
   'granular-delay': {
@@ -2413,6 +2622,8 @@ const guides = {
     video: 'assets/video/granular_delay.mp4',
     studio: true,
     demo: 'granular_delay',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Ambient Cloud</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/granular-delay/'
   },
   'half-speed': {
@@ -2434,6 +2645,8 @@ const guides = {
     video: 'assets/video/half_speed.mp4',
     studio: true,
     demo: 'half_speed',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Halftime Bar</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/half-speed/'
   },
   'harmonizer': {
@@ -2468,6 +2681,8 @@ const guides = {
     video: 'assets/video/harmonizer.mp4',
     studio: true,
     demo: 'harmonizer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Minor Harmony</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/harmonizer/'
   },
   'key-detect': {
@@ -2508,6 +2723,8 @@ const guides = {
     video: 'assets/video/kick_shaper.mp4',
     studio: true,
     demo: 'kick_shaper',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Punchy Rock Kick</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/kick-shaper/'
   },
   'ladder-filter': {
@@ -2529,6 +2746,8 @@ const guides = {
     video: 'assets/video/ladder_filter.mp4',
     studio: true,
     demo: 'ladder_filter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Warm Bass Lowpass</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/ladder-filter/'
   },
   'loop-mix': {
@@ -2650,6 +2869,8 @@ const guides = {
     video: 'assets/video/noise_reduction.mp4',
     studio: true,
     demo: 'noise_reduction',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Gentle Hiss Auto</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/noise-reduction/'
   },
   'null-test': {
@@ -2716,6 +2937,8 @@ const guides = {
     video: 'assets/video/ott.mp4',
     studio: true,
     demo: 'ott',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Parallel Polish</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/ott/'
   },
   'phase-distortion': {
@@ -2737,6 +2960,9 @@ const guides = {
     shot: 'assets/img/gfx/phase_distortion.png',
     video: 'assets/video/phase_distortion.mp4',
     studio: true,
+    demo: 'phase_distortion',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Subtle Edge</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/phase-distortion/'
   },
   'pitch-correction': {
@@ -2764,6 +2990,8 @@ const guides = {
     video: 'assets/video/pitch_correction.mp4',
     studio: true,
     demo: 'pitch_correction',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Natural Vocal Polish</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/pitch-correction/'
   },
   'reference': {
@@ -2807,6 +3035,8 @@ const guides = {
     video: 'assets/video/resonance_suppressor.mp4',
     studio: true,
     demo: 'resonance_suppressor',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vocal Harshness</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/resonance-suppressor/'
   },
   'resonator': {
@@ -2830,6 +3060,8 @@ const guides = {
     video: 'assets/video/resonator.mp4',
     studio: true,
     demo: 'resonator',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Drum Bus Tuned Ring</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/resonator/'
   },
   'reverser': {
@@ -2849,6 +3081,8 @@ const guides = {
     video: 'assets/video/reverser.mp4',
     studio: true,
     demo: 'reverser',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Short Reverse Chops</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/reverser/'
   },
   'robotizer': {
@@ -2868,6 +3102,8 @@ const guides = {
     video: 'assets/video/robotizer.mp4',
     studio: true,
     demo: 'robotizer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Classic Robot Voice</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/robotizer/'
   },
   'rotary-speaker': {
@@ -2890,6 +3126,8 @@ const guides = {
     video: 'assets/video/rotary_speaker.mp4',
     studio: true,
     demo: 'rotary_speaker',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Organ Chorale</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/rotary-speaker/'
   },
   'shimmer-reverb': {
@@ -2911,6 +3149,8 @@ const guides = {
     video: 'assets/video/shimmer_reverb.mp4',
     studio: true,
     demo: 'shimmer_reverb',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Ethereal Pad</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/shimmer-reverb/'
   },
   'slicer': {
@@ -2936,6 +3176,8 @@ const guides = {
     video: 'assets/video/slicer.mp4',
     studio: true,
     demo: 'slicer',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Light Shuffle</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/slicer/'
   },
   'spectral-blur': {
@@ -2956,6 +3198,9 @@ const guides = {
     shot: 'assets/img/gfx/spectral_blur.png',
     video: 'assets/video/spectral_blur.mp4',
     studio: true,
+    demo: 'spectral_blur',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Soft Blur</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/spectral-blur/'
   },
   'spectral-ducker': {
@@ -2980,6 +3225,9 @@ const guides = {
     shot: 'assets/img/gfx/spectral_ducker.png',
     video: 'assets/video/spectral_ducker.mp4',
     studio: true,
+    demo: 'spectral_ducker',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Vocal Space</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/spectral-ducker/'
   },
   'spectral-edit': {
@@ -3019,6 +3267,8 @@ const guides = {
     video: 'assets/video/spectral_freeze.mp4',
     studio: true,
     demo: 'spectral_freeze',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Smooth Drone</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/spectral-freeze/'
   },
   'spectrum-analyzer': {
@@ -3063,6 +3313,8 @@ const guides = {
     video: 'assets/video/spring_reverb.mp4',
     studio: true,
     demo: 'spring_reverb',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Surf Guitar Drench</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/spring-reverb/'
   },
   'step-fx': {
@@ -3107,6 +3359,8 @@ const guides = {
     video: 'assets/video/step_fx.mp4',
     studio: true,
     demo: 'step_fx',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Stutter Build</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/step-fx/'
   },
   'stereo-scope': {
@@ -3147,6 +3401,8 @@ const guides = {
     video: 'assets/video/sub_bloom.mp4',
     studio: true,
     demo: 'sub_bloom',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Kick Sub Boost</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/sub-bloom/'
   },
   'surround-panner': {
@@ -3187,6 +3443,8 @@ const guides = {
     video: 'assets/video/tape_stop.mp4',
     studio: true,
     demo: 'tape_stop',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Stutter Spin</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/tape-stop/'
   },
   'trance-gate': {
@@ -3232,6 +3490,8 @@ const guides = {
     video: 'assets/video/trance_gate.mp4',
     studio: true,
     demo: 'trance_gate',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Straight Sixteenths</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/trance-gate/'
   },
   'transient-split': {
@@ -3252,6 +3512,9 @@ const guides = {
     shot: 'assets/img/gfx/transient_split.png',
     video: 'assets/video/transient_split.mp4',
     studio: true,
+    demo: 'transient_split',
+    demoDry: 'dry-drums.mp3',
+    demoNote: 'A NULL JSFX drum loop with the <b>More Attack</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/transient-split/'
   },
   'tuner': {
@@ -3296,6 +3559,8 @@ const guides = {
     video: 'assets/video/vinyl_age.mp4',
     studio: true,
     demo: 'vinyl_age',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Subtle Warmth</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/vinyl-age/'
   },
   'visualizer': {
@@ -3343,6 +3608,8 @@ const guides = {
     video: 'assets/video/vocoder.mp4',
     studio: true,
     demo: 'vocoder',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Synth Voice Low</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/vocoder/'
   },
   'vu-meter': {
@@ -3384,6 +3651,8 @@ const guides = {
     video: 'assets/video/warped_delay.mp4',
     studio: true,
     demo: 'warped_delay',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Tape Echo Wobble</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/warped-delay/'
   },
 
@@ -3428,6 +3697,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_comp.png',
     video: 'assets/video/assisted_comp.mp4',
     studio: true,
+    demo: 'assisted_comp',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mix Glue</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/assisted-comp/'
   },
   'assisted-deesser': {
@@ -3502,6 +3774,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_delay.png',
     video: 'assets/video/assisted_delay.mp4',
     studio: true,
+    demo: 'assisted_delay',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Long Dark Repeats</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/assisted-delay/'
   },
   'assisted-eq': {
@@ -3556,6 +3831,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_eq.png',
     video: 'assets/video/assisted_eq.mp4',
     studio: true,
+    demo: 'assisted_eq',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mix Warm</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/assisted-eq/'
   },
   'assisted-gate': {
@@ -3627,6 +3905,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_limiter.png',
     video: 'assets/video/assisted_limiter.mp4',
     studio: true,
+    demo: 'assisted_limiter',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Streaming Master</b> preset and without the plugin. Switch while it plays.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-limiter/'
   },
@@ -3743,6 +4024,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_reverb.png',
     video: 'assets/video/assisted_reverb.mp4',
     studio: true,
+    demo: 'assisted_reverb',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Piano Hall</b> preset and without the plugin. Switch while it plays.',
     page: 'plugins/assisted-reverb/'
   },
   'assisted-saturation': {
@@ -3777,6 +4061,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_saturation.png',
     video: 'assets/video/assisted_saturation.mp4',
     studio: true,
+    demo: 'assisted_saturation',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mix Glue</b> preset and without the plugin. Switch while it plays.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-saturation/'
   },
@@ -3819,6 +4106,9 @@ const guides = {
     shot: 'assets/img/gfx/assisted_width.png',
     video: 'assets/video/assisted_width.mp4',
     studio: true,
+    demo: 'assisted_width',
+    demoDry: 'dry.mp3',
+    demoNote: 'The same music with the <b>Mix Natural</b> preset and without the plugin. Switch while it plays.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-width/'
   },
@@ -3859,6 +4149,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/bass.png',
     video: 'assets/video/bass.mp4',
+    demo: 'bass',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Sub Bass</b> preset.',
     page: 'plugins/bass/'
   },
   'brushes': {
@@ -3892,6 +4185,9 @@ const guides = {
     properties: 'Signal chain: the groove (a ready one or Custom\'s 16 steps, following the host\'s transport in quarter notes from the current meter section; stopped, it free-runs at the host tempo) → per step a tap (ghost, normal or accent, with Swing and Humanize from a Park-Miller generator seeded by Seed) on six voices: a band of noise for the bristles, the snare\'s wires and three partials of the drum → the swirl: noise through a band-pass that goes round the skin once per Circle, its level following the Swirl lane → Width → a small room (four combs and two all-passes per side) → Volume. MIDI: keys below C4 (60) tap at their velocity, C4 and above hold a swirl while held. Synthesized, no samples.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/brushes.png',
+    demo: 'brushes',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Jazz Swing Snare</b> preset.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/brushes/'
   },
@@ -3923,6 +4219,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/choir.png',
     video: 'assets/video/choir.mp4',
+    demo: 'choir',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Aah Choir</b> preset.',
     page: 'plugins/choir/'
   },
   'drum-kit': {
@@ -3994,6 +4293,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/drum_kit.png',
     video: 'assets/video/drum_kit.mp4',
+    demo: 'drum_kit',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Big Rusty Rock</b> preset.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/drum-kit/'
   },
@@ -4072,6 +4374,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/drum_machine.png',
     video: 'assets/video/drum_machine.mp4',
+    demo: 'drum_machine',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>808 Classic</b> preset.',
     page: 'plugins/drum-machine/'
   },
   'fm': {
@@ -4126,6 +4431,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/fm.png',
     video: 'assets/video/fm.mp4',
+    demo: 'fm',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Electric Piano</b> preset.',
     page: 'plugins/fm/'
   },
   'foley': {
@@ -4150,6 +4458,9 @@ const guides = {
     properties: 'Signal chain: two Park-Miller noise generators (one per side) and sixteen event voices (a decaying sine and noise, panned) → the sound: Wind a band-pass per side whose centre and level follow slow random gusts plus a low rumble; Rain a high hiss and falling drops; Fire a low roar flickering plus noise crackles and low pops; Stream a band-pass per side whose centre jumps fast plus a wash and rising bubbles; Whoosh a band-pass sweeping up and down under a raised sine over Whoosh Length, panned across, two at a time; Typewriter a click, the type bar\'s thump and a rattle per key, the space bar, the bell and the carriage return\'s ratchet → Width → Tone (a tilt around 800 Hz) → Distance (a low-pass, a lower level and a room of four combs and two all-passes per side) → Volume. MIDI: the mod wheel sets Intensity; with Play Notes the keys gate the continuous sounds and trigger whooshes and keys. Every random choice comes from Seed. Synthesized, no samples.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/foley.png',
+    demo: 'foley',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Breeze</b> preset.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/foley/'
   },
@@ -4178,6 +4489,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/granular.png',
     video: 'assets/video/granular.mp4',
+    demo: 'granular',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Soft Cloud</b> preset.',
     page: 'plugins/granular/'
   },
   'keys': {
@@ -4207,6 +4521,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/keys.png',
     video: 'assets/video/keys.mp4',
+    demo: 'keys',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Stereo Tine</b> preset.',
     page: 'plugins/keys/'
   },
   'kick': {
@@ -4230,6 +4547,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/kick.png',
     video: 'assets/video/kick.mp4',
+    demo: 'kick',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Deep 808</b> preset.',
     page: 'plugins/kick/'
   },
   'mallets': {
@@ -4258,6 +4578,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/mallets.png',
     video: 'assets/video/mallets.mp4',
+    demo: 'mallets',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Soft Marimba</b> preset.',
     page: 'plugins/mallets/'
   },
   'modal-piano': {
@@ -4283,6 +4606,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/modal_piano.png',
     video: 'assets/video/modal_piano.mp4',
+    demo: 'modal_piano',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Concert Grand</b> preset.',
     page: 'plugins/modal-piano/'
   },
   'music-box': {
@@ -4309,6 +4635,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/music_box.png',
     video: 'assets/video/music_box.mp4',
+    demo: 'music_box',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Lullaby</b> preset.',
     page: 'plugins/music-box/'
   },
   'organ': {
@@ -4347,6 +4676,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/organ.png',
     video: 'assets/video/organ.mp4',
+    demo: 'organ',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Jazz</b> preset.',
     page: 'plugins/organ/'
   },
   'percussion': {
@@ -4424,6 +4756,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/percussion.png',
     video: 'assets/video/percussion.mp4',
+    demo: 'percussion',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Salsa Night</b> preset.',
     page: 'plugins/percussion/'
   },
   'pluck': {
@@ -4454,6 +4789,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/pluck.png',
     video: 'assets/video/pluck.mp4',
+    demo: 'pluck',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Nylon Fingerpick</b> preset.',
     page: 'plugins/pluck/'
   },
   'sample-keys': {
@@ -4484,6 +4822,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/sample_keys.png',
     video: 'assets/video/sample_keys.mp4',
+    demo: 'sample_keys',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Concert Grand</b> preset.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/sample-keys/'
   },
@@ -4523,6 +4864,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/sampler.png',
     video: 'assets/video/sampler.mp4',
+    demo: 'sampler',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>One-Shot Hits</b> preset.',
     page: 'plugins/sampler/'
   },
   'string-ensemble': {
@@ -4549,6 +4893,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/string_ensemble.png',
     video: 'assets/video/string_ensemble.mp4',
+    demo: 'string_ensemble',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Classic Strings</b> preset.',
     page: 'plugins/string-ensemble/'
   },
   'synth': {
@@ -4612,6 +4959,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/synth.png',
     video: 'assets/video/synth.mp4',
+    demo: 'synth',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Warm Pad</b> preset.',
     page: 'plugins/synth/'
   },
   'violin': {
@@ -4648,6 +4998,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/violin.png',
     video: 'assets/video/violin.mp4',
+    demo: 'violin',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Solo Violin</b> preset.',
     page: 'plugins/violin/'
   },
   'wind': {
@@ -4683,6 +5036,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/wind.png',
     video: 'assets/video/wind.mp4',
+    demo: 'wind',
+    demoDry: '',
+    demoNote: 'A short phrase played with the <b>Concert Flute</b> preset.',
     page: 'plugins/wind/'
   },
 
@@ -4722,6 +5078,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/arpeggiator.png',
     video: 'assets/video/arpeggiator.mp4',
+    demo: 'arpeggiator',
+    demoDry: 'dry-keys-chords.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Up &amp; Down 8ths</b> preset and without it. Switch while it plays.',
     page: 'plugins/arpeggiator/'
   },
   'beat-gen': {
@@ -4778,6 +5137,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/beat_gen.png',
     video: 'assets/video/beat_gen.mp4',
+    demo: 'beat_gen',
+    demoDry: '',
+    demoNote: 'NULL Drum Machine playing the notes the plugin makes with the <b>House Groove</b> preset.',
     page: 'plugins/beat-gen/'
   },
   'changes': {
@@ -4816,6 +5178,9 @@ const guides = {
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before one or more instruments). The progression is computed when a control changes; a key of the chord octave plays its step, and the lead zones then follow the step that sounds. Every note-on sent is remembered with the key that made it, so the key\'s release always ends exactly those notes, whatever changed meanwhile; strum notes still waiting are dropped; all notes off (CC 120/123) releases every key of its channel. Keys outside the chord octave and the lead zones pass through on their own channel; other MIDI passes unchanged. Sample-accurate and the same in the JSFX, the GFX version, the VST3/CLAP and the web runtime.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/changes.png',
+    demo: 'changes',
+    demoDry: '',
+    demoNote: 'NULL Keys playing the notes the plugin makes with the <b>Pop Sketch</b> preset.',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/changes/'
   },
@@ -4847,6 +5212,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/chords.png',
     video: 'assets/video/chords.mp4',
+    demo: 'chords',
+    demoDry: 'dry-keys-roots.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Seventh Chords</b> preset and without it. Switch while it plays.',
     page: 'plugins/chords/'
   },
   'drum-trigger': {
@@ -4868,6 +5236,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/drum_trigger.png',
     video: 'assets/video/drum_trigger.mp4',
+    demo: 'drum_trigger',
+    demoDry: 'dry-drums.mp3',
+    demoNote: 'The plugin\'s notes (<b>Kick</b> preset) played by NULL Drum Machine, and the source it listens to. Switch while it plays.',
     page: 'plugins/drum-trigger/'
   },
   'euclid': {
@@ -4892,6 +5263,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/euclid.png',
     video: 'assets/video/euclid.mp4',
+    demo: 'euclid',
+    demoDry: '',
+    demoNote: 'NULL Drum Machine playing the notes the plugin makes with the <b>Tresillo 3 of 8</b> preset.',
     page: 'plugins/euclid/'
   },
   'humanize': {
@@ -4910,6 +5284,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/humanize.png',
     video: 'assets/video/humanize.mp4',
+    demo: 'humanize',
+    demoDry: 'dry-keys-line.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Subtle Feel</b> preset and without it. Switch while it plays.',
     page: 'plugins/humanize/'
   },
   'midi-lfo': {
@@ -4935,6 +5312,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/midi_lfo.png',
     video: 'assets/video/midi_lfo.mp4',
+    demo: 'midi_lfo',
+    demoDry: 'dry-synth-chords.mp3',
+    demoNote: 'The same phrase on NULL Synth through the plugin with the <b>Mod Wheel Triangle 1 Bar</b> preset and without it. Switch while it plays.',
     page: 'plugins/midi-lfo/'
   },
   'midi-monitor': {
@@ -4979,6 +5359,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/midi_utility.png',
     video: 'assets/video/midi_utility.mp4',
+    demo: 'midi_utility',
+    demoDry: 'dry-keys-line.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Octave Up</b> preset and without it. Switch while it plays.',
     page: 'plugins/midi-utility/'
   },
   'note-echo': {
@@ -5000,6 +5383,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/note_echo.png',
     video: 'assets/video/note_echo.mp4',
+    demo: 'note_echo',
+    demoDry: 'dry-keys-sparse.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Eighth Echoes</b> preset and without it. Switch while it plays.',
     page: 'plugins/note-echo/'
   },
   'pitch-to-midi': {
@@ -5022,6 +5408,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/pitch_to_midi.png',
     video: 'assets/video/pitch_to_midi.mp4',
+    demo: 'pitch_to_midi',
+    demoDry: 'dry-violin-line.mp3',
+    demoNote: 'The plugin\'s notes (<b>Bass Guitar</b> preset) played by NULL Synth, and the source it listens to. Switch while it plays.',
     page: 'plugins/pitch-to-midi/'
   },
   'riff': {
@@ -5054,6 +5443,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/riff.png',
     video: 'assets/video/riff.mp4',
+    demo: 'riff',
+    demoDry: 'dry-keys-chords.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Driving Bassline</b> preset and without it. Switch while it plays.',
     page: 'plugins/riff/'
   },
   'scale': {
@@ -5073,6 +5465,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/scale.png',
     video: 'assets/video/scale.mp4',
+    demo: 'scale',
+    demoDry: 'dry-keys-line.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>A Hijaz</b> preset and without it. Switch while it plays.',
     page: 'plugins/scale/'
   },
   'strum': {
@@ -5095,6 +5490,9 @@ const guides = {
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/strum.png',
     video: 'assets/video/strum.mp4',
+    demo: 'strum',
+    demoDry: 'dry-keys-chords.mp3',
+    demoNote: 'The same phrase on NULL Keys through the plugin with the <b>Fast Downstroke</b> preset and without it. Switch while it plays.',
     page: 'plugins/strum/'
   }
 };
@@ -5125,12 +5523,15 @@ function openGuide(pluginId) {
   }
 
   if (guide.demo) {
-    html += '<div class="guide-section"><h4>Listen</h4><div class="demo demo-big" data-demo="' + guide.demo + '">'
-      + '<button type="button" class="demo-play" aria-label="Listen: with and without the plugin" title="Listen">'
+    // demoDry: the file to compare with ('' for an instrument: nothing to compare, no switch)
+    const dry = guide.demoDry === undefined ? 'dry.mp3' : guide.demoDry;
+    html += '<div class="guide-section"><h4>Listen</h4><div class="demo demo-big" data-demo="' + guide.demo + '"'
+      + (dry === 'dry.mp3' ? '' : ' data-dry="' + dry + '"') + '>'
+      + '<button type="button" class="demo-play" aria-label="' + (dry ? 'Listen: with and without the plugin' : 'Listen') + '" title="Listen">'
       + '<svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg>'
       + '<svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button>'
-      + '<button type="button" class="demo-ab" title="Switch between the plugin and the dry sound"><span class="on">ON</span><span class="off">BYPASS</span></button>'
-      + '<span class="demo-note">The same music with and without the plugin. Switch while it plays.</span></div></div>';
+      + (dry ? '<button type="button" class="demo-ab" title="Switch between the plugin and the dry sound"><span class="on">ON</span><span class="off">BYPASS</span></button>' : '')
+      + '<span class="demo-note">' + (guide.demoNote || 'The same music with and without the plugin. Switch while it plays.') + '</span></div></div>';
   }
 
   html += '<div class="guide-section"><h4>Controls</h4><ul class="guide-sliders">';

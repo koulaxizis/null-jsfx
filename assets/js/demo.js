@@ -1,6 +1,8 @@
 // Before/after audio demos: assets/audio/demos/<plugin>.mp3 is the music through the plugin and
-// dry.mp3 the same music without it (tools/render_demos.py). Both play together and the switch
-// only unmutes one, so they stay in step. One demo plays at a time; a video starting stops it.
+// dry.mp3 the same music without it (tools/render_demos.py); data-dry names another dry file (a
+// loop, the instrument a MIDI effect plays into), or is empty where there is nothing to compare
+// (an instrument): then only the demo plays. Both play together and the switch only unmutes one,
+// so they stay in step. One demo plays at a time; a video starting stops it.
 (function () {
     const script = document.currentScript;
     const base = new URL('../audio/demos/', script ? script.src : location.href).href;
@@ -26,18 +28,20 @@
     function play(el) {
         if (owner === el) return stop();
         stop();
+        const dryName = el.dataset.dry === undefined ? 'dry.mp3' : el.dataset.dry;
         wet.src = base + el.dataset.demo + '.mp3';
-        dry.src = base + 'dry.mp3';
+        if (dryName) dry.src = base + dryName; else dry.removeAttribute('src');
         owner = el;
         bypass = false;
         wet.muted = false;
         dry.muted = true;
         render();
-        Promise.all([wet.play(), dry.play()]).catch(stop);
+        Promise.all(dryName ? [wet.play(), dry.play()] : [wet.play()]).catch(stop);
     }
 
     function toggle(el) {
         if (owner !== el) return play(el);
+        if (!dry.getAttribute('src')) return;
         bypass = !bypass;
         wet.muted = bypass;
         dry.muted = !bypass;
@@ -47,7 +51,7 @@
     wet.addEventListener('ended', stop);
     // keep the dry copy in step if the wet one stalled while loading
     wet.addEventListener('playing', function () {
-        if (Math.abs(dry.currentTime - wet.currentTime) > 0.05) dry.currentTime = wet.currentTime;
+        if (dry.getAttribute('src') && Math.abs(dry.currentTime - wet.currentTime) > 0.05) dry.currentTime = wet.currentTime;
     });
 
     // capture phase, so a click on the demo buttons inside a card does not open the card's guide
