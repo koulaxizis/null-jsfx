@@ -359,5 +359,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.release.body }}
         # the catalog with the checksum of every asset (tools/release_catalog.sh, also run by
-        # publish.yml, whose publish sends no `release` event)
+        # the publish job of release.yml, whose publish sends no `release` event)
         run: tools/release_catalog.sh "$TAG"
