@@ -12,8 +12,10 @@
  *   - when Instrument, Source or the set file changes while the plugin plays, the voices stop and the instrument is
  *     read by the plugin's own loader thread, then handed to the DSP without a lock at the start
  *     of a block (NullMailbox.hpp). Until it arrives (a fraction of a second) the plugin is
- *     silent; the JSFX reads it inside @slider instead, so this is the one place the two can
- *     differ.
+ *     silent; the JSFX reads it inside @slider instead, so in real time this is the one place
+ *     the two can differ;
+ *   - in an offline render (NullRenderSpeed.hpp) the instrument is read inside process()
+ *     instead, in the block where it changed, as the JSFX does: no note is lost (2026-12-24).
  */
 
 #include "NullPlugin.hpp"
@@ -21,6 +23,7 @@
 #include "SampleKeysFiles.hpp"
 #include "SampleKeysSliders.hpp"
 #include "NullMailbox.hpp"
+#include "NullRenderSpeed.hpp"
 
 #include <chrono>
 #include <condition_variable>
@@ -106,13 +109,7 @@ protected:
             fInstalled = false;
         }
         if (!fInstalled)
-        {
-            nullsk::Kit* kit = new nullsk::Kit();
-            readWanted(fCurSet, *kit);
-            fDsp.setSet(*kit);
-            delete kit;
-            fInstalled = true;
-        }
+            readNow();
         update();
         publish();
     }
@@ -136,6 +133,16 @@ protected:
         {
             fSeenPathGen = pg;
             update();
+        }
+
+        // offline (an offline render): a new instrument is read here and now, as the JSFX reads
+        // it inside @slider; whatever the loader reads for it as well is dropped below
+        fSpeed.block(frames, getSampleRate(), isOfflineProcessing());
+        if (!fInstalled && fSpeed.offline())
+        {
+            readNow();
+            update();
+            publish();
         }
 
         // an instrument read by the loader: the JSFX's @slider after slider1 changed
@@ -208,6 +215,17 @@ private:
             path = fPath;
         }
         nullsk::readSetFile(path, out);
+    }
+
+    // the instrument the parameters chose (fCurSet), read and put in the DSP at once: activate,
+    // and process() in an offline render (which may allocate and wait, as the JSFX's @slider)
+    void readNow()
+    {
+        nullsk::Kit* kit = new nullsk::Kit();
+        readWanted(fCurSet, *kit);
+        fDsp.setSet(*kit); // the old set goes back in kit
+        delete kit;
+        fInstalled = true;
     }
 
     // @slider: a new instrument (or set file) is asked of the loader (the voices stop, silent
@@ -290,6 +308,8 @@ private:
     int fCurSet = -1;
     uint32_t fSerial = 0;
     bool fInstalled = false;
+    // whether this block runs offline (audio thread)
+    nulljsfx::RenderSpeed fSpeed;
     // the set file: its path (setState, the loader and activate, under the mutex), its
     // generation, the generation in the DSP and the last one process() saw
     std::string fPath;

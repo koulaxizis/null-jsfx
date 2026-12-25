@@ -79,6 +79,8 @@ jobs:
       # the pictures of the FX chain pages exist and match the chains (tools/site_visuals/chain_shots.py)
       - run: python3 tools/site_visuals/chain_shots.py --check
       - run: python3 tools/build_chains.py --check
+      # the Pocket Kits for orOS Studio (web/kits/pocket_kits.json) match their chains
+      - run: python3 tools/build_kits.py --check
       - run: python3 tools/build_presets.py --check
       # the VST3 and CLAP presets for REAPER's own preset list are the bytes REAPER writes (4.7)
       - run: python3 tests/native_presets_test.py
@@ -99,6 +101,10 @@ jobs:
       - run: python3 tests/bible_order.py
       # our F-Droid repository: store texts, APK names, pruning (fdroid-repo.yml)
       - run: python3 tests/fdroid_repo_test.py
+      # the release PR tool: every place of Bible VI.1 and the site section (tools/release_prep.py)
+      - run: python3 tests/release_prep_test.py
+      # the orOS notices: paths, beta lookup, Greek texts, 4 KB, quiet skip (oros-notify.yml)
+      - run: python3 tests/oros_notify_test.py
       # released parameters keep their DPF symbol, position, range and options unless
       # tools/param_migrations.json says what an old value becomes (R27); the baseline is
       # native/param_symbols.json in the newest release tag that has it, else on origin/main

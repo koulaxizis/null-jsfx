@@ -35,6 +35,17 @@ RACK_SLOTS = 8  # kSlots in RackParams.hpp: a scene value with this slot is a ma
 RACK_PRESETS_H = RACK / "RackPresets.hpp"
 FOLDERS = {"plain": "NULL JSFX", "gfx": "NULL JSFX GFX"}
 
+
+def preset(stem, name):
+    """The {slider: value} of factory preset name of a plugin (tools/presets/<stem>.json), so a
+    chain can start from a preset without repeating it (the Pocket Kits)."""
+    import json
+    for pname, values in json.loads((ROOT / "tools/presets" / f"{stem}.json").read_text(encoding="utf-8")):
+        if pname == name:
+            return dict(values)
+    sys.exit(f"build_chains: {stem} has no preset {name!r}")
+
+
 # (chain name, [(plugin file stem, {slider name: value}[, pins]), ...]). pins, optional:
 # (input channels, output channels), one track channel (from 0) per pin, None = not connected;
 # a chain that uses them gets as many track channels as its highest channel needs.
@@ -280,13 +291,109 @@ CHAINS = [
         ("ambi_rotator", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
         ("ambi_binaural", {}, ([0, 1, 2, 3], [0, 1])),
     ]),
+    # the Pocket Kits (after 4.6): six genre sets that open the same in REAPER and in orOS Studio's
+    # Pocket. Each is a Beat track (Drum Machine) and a Keys track (Chords into an instrument),
+    # both from the plugins' "Pocket <Genre>" presets; tools/pocket_kits.json ties them together
+    ("Pocket Lo-Fi Beat", [
+        ("drum_machine", preset("drum_machine", "Pocket Lo-Fi")),
+        ("lofi_comp", {"Squash": 45, "Sample Rate": 26000, "Bits": 12, "Wow": 20}),
+        ("vinyl_age", {"Crackle": 25, "Noise Level": 8, "Mix": 60}),
+        ("filter", {"Cutoff": 7000, "Resonance": 0.7, "Mode": "Low Pass"}),
+    ]),
+    ("Pocket Lo-Fi Keys", [
+        ("chords", preset("chords", "Pocket Lo-Fi")),
+        ("keys", {"Model": "Tine EP", "Tone": 40, "Tremolo Depth": 25, "Drive": 10}),
+        ("lofi_comp", {"Squash": 35, "Sample Rate": 22050, "Bits": 12, "Wow": 30}),
+        ("vinyl_age", {"Crackle": 20, "Mix": 50}),
+        ("reverb", {"Room Size": 45, "Decay": 40, "Mix": 18}),
+    ]),
+    ("Pocket Trap Beat", [
+        ("drum_machine", preset("drum_machine", "Pocket Trap")),
+        ("saturation", {"Drive": 25, "Mix": 40, "Mode": "Tube"}),
+        ("clipper", {"Input": 3, "Ceiling": -0.3, "Knee": 30}),
+    ]),
+    ("Pocket Trap Keys", [
+        ("chords", preset("chords", "Pocket Trap")),
+        ("synth", {"Osc 1 Wave": "Saw", "Osc 2 Wave": "Square", "Cutoff": 1800, "Resonance": 15,
+                   "Attack": 20, "Release": 900, "Reverb Mix": 30, "Reverb Size": 70, "Chorus Mix": 30}),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/8D", "Feedback": 30, "Mix": 18, "Low Cut": 300}),
+    ]),
+    ("Pocket House Beat", [
+        ("drum_machine", preset("drum_machine", "Pocket House")),
+        ("saturation", {"Drive": 15, "Mix": 35, "Mode": "Tape"}),
+        ("glue_comp", {"Threshold": -12, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s"}),
+    ]),
+    ("Pocket House Keys", [
+        ("chords", preset("chords", "Pocket House")),
+        ("organ", {"Drawbar 16'": 0, "Drawbar 5 1/3'": 0, "Drawbar 8'": 8, "Drawbar 4'": 8, "Drawbar 2'": 6,
+                   "Percussion": "On", "Vibrato": "Off", "Rotary": "Off", "Drive": 10}),
+        ("filter", {"Cutoff": 3500, "Resonance": 1.5, "Mode": "Low Pass"}),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/8D", "Feedback": 25, "Mix": 15, "Low Cut": 400}),
+    ]),
+    ("Pocket Laiko Beat", [
+        ("drum_machine", preset("drum_machine", "Pocket Laiko")),
+        ("saturation", {"Drive": 20, "Mix": 35, "Mode": "Tape"}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "2"}),
+    ]),
+    ("Pocket Laiko Keys", [
+        ("chords", preset("chords", "Pocket Laiko")),
+        ("pluck", {"Model": "Bouzouki", "Brightness": 65, "Body": 55}),
+        ("spring_reverb", {"Decay": 1.8, "Mix": 18}),
+    ]),
+    ("Pocket Epirus Beat", [
+        ("drum_machine", preset("drum_machine", "Pocket Epirus")),
+        ("tape", {"Drive": 4, "Speed": "15 ips", "Wow": 15, "Flutter": 10, "Hiss": 5}),
+        ("reverb", {"Room Size": 35, "Decay": 30, "Damping": 50, "Mix": 15}),
+    ]),
+    ("Pocket Epirus Keys", [
+        ("chords", preset("chords", "Pocket Epirus")),
+        ("pluck", {"Model": "Laouto", "Brightness": 45, "Body": 65}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 45, "Mix": 16}),
+    ]),
+    ("Pocket Ambient Beat", [
+        ("drum_machine", preset("drum_machine", "Pocket Ambient")),
+        ("filter", {"Cutoff": 120, "Resonance": 0.7, "Mode": "High Pass"}),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/4D", "Feedback": 45, "Mix": 25, "Low Cut": 400, "High Cut": 6000}),
+        ("reverb", {"Room Size": 85, "Decay": 75, "Mix": 30}),
+    ]),
+    ("Pocket Ambient Keys", [
+        ("chords", preset("chords", "Pocket Ambient")),
+        ("string_ensemble", {"Attack": 900, "Release": 2500, "Brightness": 45}),
+        ("chorus", {"Rate": 0.4, "Depth": 5, "Mix": 30}),
+        ("shimmer_reverb", {"Size": 85, "Decay": 9, "Shimmer": 40, "Mix": 40}),
+    ]),
+    # 4.8: four of Christos's own REAPER chains of 2019-2020, rebuilt from NULL plugins
+    ("Bass From Mix", [
+        ("filter", {"Cutoff": 250, "Resonance": 0.7, "Mode": "Low Pass", "Slope": "24 dB"}),
+        ("mono_maker", {"Amount": 100}),
+        ("glue_comp", {"Threshold": -20, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s", "Makeup": 4}),
+    ]),
+    ("Sub From Mix", [
+        ("filter", {"Cutoff": 120, "Resonance": 0.7, "Mode": "Low Pass", "Slope": "24 dB"}),
+        ("mono_maker", {"Amount": 100}),
+        ("ladder_filter", {"Cutoff": 90, "Resonance": 0.3, "Drive": 20}),
+        ("saturation", {"Drive": 25, "Tone": -6, "Mix": 30, "Mode": "Fuzz"}),
+        ("glue_comp", {"Threshold": -18, "Ratio": "4", "Attack": "30 ms", "Release": "0.6 s", "Makeup": 6}),
+    ]),
+    ("Dystopic Voices", [
+        ("chorus", {"Rate": 0.6, "Depth": 6, "Mix": 60, "Voices": 3, "Stereo Spread": 60}),
+        ("filter", {"Cutoff": 1500, "Resonance": 1.5, "Mode": "Band Pass", "Gain": 6}),
+        ("glitch_fx", {"Rate": 2, "Stutter Length": 16, "Gate": "ON", "Reverse": "ON", "Reverse Chance": 30,
+                       "Mix": 35}),
+    ]),
+    ("Bad Signal", [
+        ("bitcrusher", {"Bits": 6, "Sample Rate": 6000, "Drive": 6, "Dynamic": 40, "Response": 60}),
+        ("speaker_sim", {"Device": "Radio", "Drive": 30}),
+    ]),
 ]
 
 # chains whose plugins the Rack does not have (MIDI, instruments, more than two channels):
 # REAPER chains only, no Rack preset
 REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp Pluck", "Chord Pad",
                "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam",
-               "Laiko Groove", "Brass Band", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones"}
+               "Laiko Groove", "Brass Band", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones",
+               *(f"Pocket {g} {t}" for g in ("Lo-Fi", "Trap", "House", "Laiko", "Epirus", "Ambient")
+                 for t in ("Beat", "Keys"))}
 
 
 # The Rack's own presets: what a REAPER chain cannot do. A slot is (module, {slider: value}) plus

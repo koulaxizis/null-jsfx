@@ -2,7 +2,7 @@ desc:NULL Sample Keys
 author: Christos Koulaxizis
 tags: instrument sampler multisample keys piano grand upright guitar bass vibraphone marimba strings horn flute sax organ voice recorded velocity layers round robin sustain pedal expression mod wheel polyphonic midi sfz
 //category: Instruments
-//NULL JSFX v4.6 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,31,1{Concert Grand,Salamander Grand,Upright Piano,Scary Piano,Green Guitar,Pizz Bass,Vibraphone,Marimba,Strings,French Horn,Flute,Sax,Electric Bass,Electric Guitar,Organ,Voice Ah,User 1,User 2,User 3,User 4,User 5,User 6,User 7,User 8,User 9,User 10,User 11,User 12,User 13,User 14,User 15,User 16}>Instrument
 slider2:-6<-24,12,0.1>Volume (dB)
@@ -687,11 +687,12 @@ filename:63,null_jsfx_keys/user-16.txt
     mpe_r = rp_r >= 0 ? rp_r : slider17;
     chf_set();
     // a new instrument (or the first @slider after @init): read it, the voices stop; Source Set
-    // File reads the set chosen on Set File (32 + its number)
+    // File reads the set chosen on Set File (33 + its number, so that Set File at -1, its folder
+    // missing in REAPER, is 32 and never the key of instrument 31, User 16)
     k = floor(slider1 + 0.5);
     k = max(0, min(31, k));
     slider12 >= 0.5 ? k = 32;
-    sk_key = k < 32 ? k : 32 + floor(slider13 + 0.5);
+    sk_key = k < 32 ? k : 33 + floor(slider13 + 0.5);
     sk_key != last_set ? (
       kill_all();
       load_set(k);
