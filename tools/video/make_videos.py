@@ -208,7 +208,16 @@ PATTERNS = {  # name: what the video says is played
     "wrong": "A melody with notes out of key",
     "drums": "A straight drum beat (GM notes)",
     "kick": "A kick on every beat, C1",
+    "changes": "One chord key per bar (C2 to F2) and a line on the lead keys",
 }
+# Changes: the chord key of each bar (white keys of octave 2 play steps 1 to 4) and a line on
+# the lead keys (Inside zone from C4, Colour zone from C5 in the last bar): (beat, length, key)
+CHANGES_LEAD = [
+    [(0, 0.5, 60), (0.5, 0.5, 62), (1, 0.5, 64), (1.5, 0.5, 65), (2, 1, 67), (3, 1, 65)],
+    [(0, 1, 64), (1, 0.5, 62), (1.5, 0.5, 60), (2, 2, 64)],
+    [(0, 0.5, 60), (0.5, 0.5, 64), (1, 0.5, 67), (1.5, 0.5, 69), (2, 1.5, 71), (3.5, 0.5, 69)],
+    [(0, 0.5, 72), (0.5, 0.5, 74), (1, 0.5, 76), (1.5, 0.5, 77), (2, 2, 79)],
+]
 
 
 def midi_pattern(name, seconds):
@@ -250,6 +259,10 @@ def midi_pattern(name, seconds):
         elif name == "wrong":
             for at, ln, n in WRONG[bar % 4]:
                 note(b + at, ln * 0.9, n, 90)
+        elif name == "changes":
+            note(b, 4, [36, 38, 40, 41][bar % 4], 90)
+            for at, ln, n in CHANGES_LEAD[bar % 4]:
+                note(b + at, ln * 0.9, n, 92)
         elif name == "kick":
             for beat in range(4):
                 note(b + beat, 0.25, 36, 112 if beat % 2 == 0 else 96)
