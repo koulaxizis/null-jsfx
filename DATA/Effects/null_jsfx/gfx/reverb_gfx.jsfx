@@ -317,7 +317,7 @@ out_pin:Right
     i == 2 ? s = "Comb feedback; higher values give a longer tail (roughly 0.4 s to 4 s at default size)";
     i == 3 ? s = "High-frequency absorption in the tail: 0% is bright, higher values make the tail progressively darker";
     i == 4 ? s = "Blend between dry signal and reverb";
-    i == 5 ? s = "Passes the input unprocessed when set to 1";
+    i == 5 ? s = "Passes the input unprocessed when On";
     i == 6 ? s = "Delays the signal feeding the reverb (0–250 ms) so the tail starts after the dry sound";
     i == 7 ? s = "12 dB/oct high-pass on the reverb only, to keep the tail out of the low end; off at 20 Hz";
     i == 8 ? s = "12 dB/oct low-pass on the reverb only, for a darker, less splashy tail; off at 20 kHz";
