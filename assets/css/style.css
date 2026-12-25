@@ -3379,6 +3379,94 @@ a.download-option:hover {
     color: var(--muted);
 }
 
+/* /tested/ (tools/tested_page.py): the rounds and every plugin's result */
+.th-text {
+    max-width: 760px;
+    margin: 0 0 16px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.th-rules {
+    margin: 0 0 20px 20px;
+    line-height: 1.7;
+    color: var(--text);
+}
+
+.th-cols {
+    columns: 2 260px;
+}
+
+.th-wrap {
+    overflow-x: auto;
+    margin: 0 0 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.th-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.th-table th,
+.th-table td {
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+}
+
+.th-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--bg-secondary);
+    white-space: nowrap;
+}
+
+.th-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.th-table tbody th {
+    font-weight: 600;
+}
+
+.th-table a {
+    color: var(--text);
+}
+
+.th-plugins th:first-child {
+    width: 40%;
+}
+
+.th-table td:first-child + td {
+    white-space: nowrap;
+}
+
+.th-table td:last-child {
+    min-width: 220px;
+}
+
+.th-pass {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.th-wait {
+    color: var(--muted);
+}
+
+.th-cat {
+    margin: 28px 0 10px;
+    font-size: 15px;
+    color: var(--text);
+}
+
 @media (max-width: 760px) {
     .pp-row {
         grid-template-columns: 1fr;

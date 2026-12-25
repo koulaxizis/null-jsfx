@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NULL JSFX: tested hosts</title>
+    <meta name="description" content="Where NULL JSFX was tried for real: 191 of 197 plugins in REAPER 7.86 on Windows (x64), in JSFX, GFX, VST3, CLAP, rendered and compared form against form.">
+    <link rel="canonical" href="https://nulljsfx.tech/tested/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="NULL JSFX: tested hosts">
+    <meta property="og:description" content="Where NULL JSFX was tried for real: 191 of 197 plugins in REAPER 7.86 on Windows (x64), in JSFX, GFX, VST3, CLAP, rendered and compared form against form.">
+    <meta property="og:url" content="https://nulljsfx.tech/tested/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NULL JSFX: tested hosts">
+    <meta name="twitter:description" content="Where NULL JSFX was tried for real: 191 of 197 plugins in REAPER 7.86 on Windows (x64), in JSFX, GFX, VST3, CLAP, rendered and compared form against form.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "NULL JSFX: tested hosts", "description": "Where NULL JSFX was tried for real: 191 of 197 plugins in REAPER 7.86 on Windows (x64), in JSFX, GFX, VST3, CLAP, rendered and compared form against form.", "url": "https://nulljsfx.tech/tested/", "isPartOf": {"@type": "WebSite", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Tested hosts", "item": "https://nulljsfx.tech/tested/"}]}</script>
+</head>
+<body class="plugin-page product-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <span>Tested hosts</span>
+        </nav>
+        <article class="page-product">
+            <header class="pp-hero">
+                <span class="pp-kicker">Tested hosts</span>
+                <h1>TESTED HOSTS</h1>
+                <p class="pp-lead">Every NULL plugin is checked by machine on each build. On top of that we run the whole suite in a real host and compare every form against the others. This page says where, when and with what result.</p>
+            </header>
+            <div class="pp-stats"><div><b>191</b><span>plugins tested</span></div><div><b>4</b><span>forms each</span></div><div><b>4</b><span>rounds</span></div><div><b>6</b><span>not yet</span></div></div>
+            <section class="pp-block">
+                <h2 class="pp-h">REAPER 7.86 on Windows (x64)</h2>
+                <p class="th-text">A fresh portable REAPER for every case, with Dummy Audio at 48 kHz and the CI builds of the commit named; no other REAPER on the computer is touched. Each plugin goes in as <b>JSFX &middot; GFX &middot; VST3 &middot; CLAP</b>, at its defaults and with its first two factory presets, and each is rendered four times: clean, again, after Play and after a seek while playing.</p>
+                <ul class="th-rules">
+                    <li>The GFX renders the same samples as the plain JSFX, exactly.</li>
+                    <li>VST3 and CLAP stay within 1e-5 of the JSFX (rounds 2 and 3: within 1.94e-7).</li>
+                    <li>The second, after-Play and after-seek renders equal the first.</li>
+                    <li>No NaN, no inf, no crash.</li>
+                </ul>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="Rounds in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table">
+                    <thead><tr><th scope="col">Round</th><th scope="col">Date</th><th scope="col">Build</th><th scope="col">Plugins</th><th scope="col">Pass</th><th scope="col">Report</th><th scope="col">Fail</th><th scope="col">Note</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>22 December 2026</td><td><a href="https://github.com/koulaxizis/null-jsfx/commit/b1d0de5"><code>b1d0de5</code></a></td><td>191</td><td>165</td><td>19</td><td>7</td><td>The 7 failures and the 19 reports went to their own fixes.</td></tr>
+                        <tr><td>2</td><td>22 December 2026</td><td><a href="https://github.com/koulaxizis/null-jsfx/commit/0ee19a8"><code>0ee19a8</code></a></td><td>191</td><td>191</td><td>0</td><td>0</td><td>Every fix of round 1 holds; 25 plugins left beta.</td></tr>
+                        <tr><td>3</td><td>23 December 2026</td><td><a href="https://github.com/koulaxizis/null-jsfx/commit/b6742ca"><code>b6742ca</code></a></td><td>191</td><td>191</td><td>0</td><td>0</td><td>Every one of 9,136 rows equals round 2; no REAPER crash.</td></tr>
+                        <tr><td>4</td><td>24 December 2026</td><td><a href="https://github.com/koulaxizis/null-jsfx/commit/022d2c7"><code>022d2c7</code></a></td><td>3</td><td>3</td><td>0</td><td>0</td><td>The three plugins whose controls changed, with 14 extra settings for the new controls.</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </section>
+            <section class="pp-block">
+                <h2 class="pp-h">Every plugin in REAPER 7.86 on Windows (x64)</h2>
+                <p class="th-text">A plugin marked BETA is not yet confirmed beyond doubt: it is new, or it needs real hardware, a real room or a listening test that a scripted round cannot give.</p>
+                <h3 class="th-cat">One Slider (27)</h3>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="One Slider: results in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table th-plugins">
+                    <thead><tr><th scope="col">Plugin</th><th scope="col">JSFX &middot; GFX &middot; VST3 &middot; CLAP</th><th scope="col">Last round</th></tr></thead>
+                    <tbody>
+                        <tr id="air"><th scope="row"><a href="/plugins/air/">Air</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="bass_presence"><th scope="row"><a href="/plugins/bass-presence/">Bass Presence</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="brighter"><th scope="row"><a href="/plugins/brighter/">Brighter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="chorus_one"><th scope="row"><a href="/plugins/chorus-one/">Chorus One</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="closer"><th scope="row"><a href="/plugins/closer/">Closer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="crunch"><th scope="row"><a href="/plugins/crunch/">Crunch</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="dj_filter"><th scope="row"><a href="/plugins/dj-filter/">DJ Filter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="doubler"><th scope="row"><a href="/plugins/doubler/">Doubler</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="driver"><th scope="row"><a href="/plugins/driver/">Driver</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="echo_one"><th scope="row"><a href="/plugins/echo-one/">Echo One</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="exciter"><th scope="row"><a href="/plugins/exciter/">Exciter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="formant_shift"><th scope="row"><a href="/plugins/formant-shift/">Formant Shift</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="grit"><th scope="row"><a href="/plugins/grit/">Grit</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="louder"><th scope="row"><a href="/plugins/louder/">Louder</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="mono_maker"><th scope="row"><a href="/plugins/mono-maker/">Mono Maker</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="phatter"><th scope="row"><a href="/plugins/phatter/">Phatter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="pressure"><th scope="row"><a href="/plugins/pressure/">Pressure</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="pumper"><th scope="row"><a href="/plugins/pumper/">Pumper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="riser"><th scope="row"><a href="/plugins/riser/">Riser</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="smoother"><th scope="row"><a href="/plugins/smoother/">Smoother</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="snappy"><th scope="row"><a href="/plugins/snappy/">Snappy</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spread"><th scope="row"><a href="/plugins/spread/">Spread</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="stretch"><th scope="row"><a href="/plugins/stretch/">Stretch</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="sweeper"><th scope="row"><a href="/plugins/sweeper/">Sweeper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tilt"><th scope="row"><a href="/plugins/tilt/">Tilt</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="warmer"><th scope="row"><a href="/plugins/warmer/">Warmer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="wetter"><th scope="row"><a href="/plugins/wetter/">Wetter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <h3 class="th-cat">Essentials (61)</h3>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="Essentials: results in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table th-plugins">
+                    <thead><tr><th scope="col">Plugin</th><th scope="col">JSFX &middot; GFX &middot; VST3 &middot; CLAP</th><th scope="col">Last round</th></tr></thead>
+                    <tbody>
+                        <tr id="auto_pan"><th scope="row"><a href="/plugins/auto-pan/">Auto Pan</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="auto_leveler"><th scope="row"><a href="/plugins/auto-leveler/">Auto-Leveler</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="band_splitter"><th scope="row"><a href="/plugins/band-splitter/">Band Splitter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="bitcrusher"><th scope="row"><a href="/plugins/bitcrusher/">Bitcrusher</a></th><td class="th-pass">Pass</td><td>Round 4, 24 December 2026</td></tr>
+                        <tr id="breath_control"><th scope="row"><a href="/plugins/breath-control/">Breath Control</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="cabinet_simulator"><th scope="row"><a href="/plugins/cabinet-simulator/">Cabinet Simulator</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="channel_utility"><th scope="row"><a href="/plugins/channel-utility/">Channel Utility</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="chorus"><th scope="row"><a href="/plugins/chorus/">Chorus</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="click_repair"><th scope="row"><a href="/plugins/click-repair/">Click Repair</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="clipper"><th scope="row"><a href="/plugins/clipper/">Clipper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="crossfeed"><th scope="row"><a href="/plugins/crossfeed/">Crossfeed</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="de_clip"><th scope="row"><a href="/plugins/de-clip/">De-Clip</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="de_hum"><th scope="row"><a href="/plugins/de-hum/">De-Hum</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="de_plosive"><th scope="row"><a href="/plugins/de-plosive/">De-Plosive</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="deesser"><th scope="row"><a href="/plugins/deesser/">DeEsser</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="delay"><th scope="row"><a href="/plugins/delay/">Delay</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="disperser"><th scope="row"><a href="/plugins/disperser/">Disperser</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="draw_eq"><th scope="row"><a href="/plugins/draw-eq/">Draw EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="dynamic_eq"><th scope="row"><a href="/plugins/dynamic-eq/">Dynamic EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="dynamics"><th scope="row"><a href="/plugins/dynamics/">Dynamics</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="envelope_follower"><th scope="row"><a href="/plugins/envelope-follower/">Envelope Follower</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="filter"><th scope="row"><a href="/plugins/filter/">Filter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="flanger"><th scope="row"><a href="/plugins/flanger/">Flanger</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="gate"><th scope="row"><a href="/plugins/gate/">Gate</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="glue_comp"><th scope="row"><a href="/plugins/glue-comp/">Glue Comp</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="hit_layer"><th scope="row"><a href="/plugins/hit-layer/">Hit Layer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="limiter"><th scope="row"><a href="/plugins/limiter/">Limiter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="lofi_comp"><th scope="row"><a href="/plugins/lofi-comp/">Lo-Fi Comp</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="master_eq"><th scope="row"><a href="/plugins/master-eq/">Master EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="maximizer"><th scope="row"><a href="/plugins/maximizer/">Maximizer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="mid_side_matrix"><th scope="row"><a href="/plugins/mid-side-matrix/">Mid/Side Matrix</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="multi_tap_delay"><th scope="row"><a href="/plugins/multi-tap-delay/">Multi-Tap Delay</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="multiband_compressor"><th scope="row"><a href="/plugins/multiband-compressor/">Multiband Comp</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="noise_generator"><th scope="row"><a href="/plugins/noise-generator/">Noise Generator</a></th><td class="th-pass">Pass</td><td>Round 4, 24 December 2026</td></tr>
+                        <tr id="octaver"><th scope="row"><a href="/plugins/octaver/">Octaver</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="panner"><th scope="row"><a href="/plugins/panner/">Panner</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="parametric_eq"><th scope="row"><a href="/plugins/parametric-eq/">Parametric EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="passive_eq"><th scope="row"><a href="/plugins/passive-eq/">Passive EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="phase_align"><th scope="row"><a href="/plugins/phase-align/">Phase Align</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="phaser"><th scope="row"><a href="/plugins/phaser/">Phaser</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="pitch_shifter"><th scope="row"><a href="/plugins/pitch-shifter/">Pitch Shifter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="reverb"><th scope="row"><a href="/plugins/reverb/">Reverb</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ring_mod"><th scope="row"><a href="/plugins/ring-mod/">Ring Mod</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="room_tone"><th scope="row"><a href="/plugins/room-tone/">Room Tone</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="saturation"><th scope="row"><a href="/plugins/saturation/">Saturation</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="shaper"><th scope="row"><a href="/plugins/shaper/">Shaper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="sidechain_ducker"><th scope="row"><a href="/plugins/sidechain-ducker/">Sidechain Ducker</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="space"><th scope="row"><a href="/plugins/space/">Space</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="speaker_sim"><th scope="row"><a href="/plugins/speaker-sim/">Speaker Sim</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="step_filter"><th scope="row"><a href="/plugins/step-filter/">Step Filter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="stereo_width"><th scope="row"><a href="/plugins/stereo-width/">Stereo Width</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="studio_eq"><th scope="row"><a href="/plugins/studio-eq/">Studio EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tape"><th scope="row"><a href="/plugins/tape/">Tape</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tape_echo"><th scope="row"><a href="/plugins/tape-echo/">Tape Echo</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="test_signal"><th scope="row"><a href="/plugins/test-signal/">Test Signal</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tone"><th scope="row"><a href="/plugins/tone/">Tone</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="transient_shaper"><th scope="row"><a href="/plugins/transient-shaper/">Transient Shaper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tremolo"><th scope="row"><a href="/plugins/tremolo/">Tremolo</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="vibrato"><th scope="row"><a href="/plugins/vibrato/">Vibrato</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="volume_shaper"><th scope="row"><a href="/plugins/volume-shaper/">Volume Shaper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="wah"><th scope="row"><a href="/plugins/wah/">Wah</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <h3 class="th-cat">Advanced (62)</h3>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="Advanced: results in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table th-plugins">
+                    <thead><tr><th scope="col">Plugin</th><th scope="col">JSFX &middot; GFX &middot; VST3 &middot; CLAP</th><th scope="col">Last round</th></tr></thead>
+                    <tbody>
+                        <tr id="ambi_binaural"><th scope="row"><a href="/plugins/ambi-binaural/">Ambi Binaural</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ambi_decoder"><th scope="row"><a href="/plugins/ambi-decoder/">Ambi Decoder</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ambi_encoder"><th scope="row"><a href="/plugins/ambi-encoder/">Ambi Encoder</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ambi_mic"><th scope="row"><a href="/plugins/ambi-mic/">Ambi Mic</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ambi_rotator"><th scope="row"><a href="/plugins/ambi-rotator/">Ambi Rotator</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="amp_simulator"><th scope="row"><a href="/plugins/amp-simulator/">Amp Simulator</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="band_spin"><th scope="row"><a href="/plugins/band-spin/">Band Spin</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="bass_management"><th scope="row"><a href="/plugins/bass-management/">Bass Management</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="binaural_panner"><th scope="row"><a href="/plugins/binaural-panner/">Binaural Panner</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="bloom_delay"><th scope="row"><a href="/plugins/bloom-delay/">Bloom Delay</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="comb_filter"><th scope="row"><a href="/plugins/comb-filter/">Comb Filter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="console_buss"><th scope="row"><a href="/plugins/console-buss/">Console Buss</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="console_channel"><th scope="row"><a href="/plugins/console-channel/">Console Channel</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="convolution"><th scope="row"><a href="/plugins/convolution/">Convolution</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="downmix_check"><th scope="row"><a href="/plugins/downmix-check/">Downmix Check</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="feedback_finder"><th scope="row"><a href="/plugins/feedback-finder/">Feedback Finder</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="formant_filter"><th scope="row"><a href="/plugins/formant-filter/">Formant Filter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="frequency_shifter"><th scope="row"><a href="/plugins/frequency-shifter/">Frequency Shifter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="glitch_fx"><th scope="row"><a href="/plugins/glitch-fx/">Glitch FX</a></th><td class="th-pass">Pass</td><td>Round 4, 24 December 2026</td></tr>
+                        <tr id="granular_delay"><th scope="row"><a href="/plugins/granular-delay/">Granular Delay</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="half_speed"><th scope="row"><a href="/plugins/half-speed/">Half Speed</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="harmonizer"><th scope="row"><a href="/plugins/harmonizer/">Harmonizer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="key_detect"><th scope="row"><a href="/plugins/key-detect/">Key Detect</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="kick_shaper"><th scope="row"><a href="/plugins/kick-shaper/">Kick Shaper</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ladder_filter"><th scope="row"><a href="/plugins/ladder-filter/">Ladder Filter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="loop_mix"><th scope="row"><a href="/plugins/loop-mix/">Loop Mix</a> <span class="beta-badge">BETA</span></th><td class="th-wait">Not yet</td><td>Waits for the next round</td></tr>
+                        <tr id="looper"><th scope="row"><a href="/plugins/looper/">Looper</a> <span class="beta-badge">BETA</span></th><td class="th-wait">Not yet</td><td>Waits for the next round</td></tr>
+                        <tr id="loudness_meter"><th scope="row"><a href="/plugins/loudness-meter/">Loudness Meter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="multichannel_loudness"><th scope="row"><a href="/plugins/multichannel-loudness/">Multichannel Loudness</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="noise_reduction"><th scope="row"><a href="/plugins/noise-reduction/">Noise Reduction</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="null_test"><th scope="row"><a href="/plugins/null-test/">Null Test</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="oscilloscope"><th scope="row"><a href="/plugins/oscilloscope/">Oscilloscope</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="ott"><th scope="row"><a href="/plugins/ott/">OTT</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="phase_distortion"><th scope="row"><a href="/plugins/phase-distortion/">Phase Distortion</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="pitch_correction"><th scope="row"><a href="/plugins/pitch-correction/">Pitch Correction</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="reference"><th scope="row"><a href="/plugins/reference/">Reference</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="resonance_suppressor"><th scope="row"><a href="/plugins/resonance-suppressor/">Resonance Suppressor</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="resonator"><th scope="row"><a href="/plugins/resonator/">Resonator</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="reverser"><th scope="row"><a href="/plugins/reverser/">Reverser</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="robotizer"><th scope="row"><a href="/plugins/robotizer/">Robotizer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="rotary_speaker"><th scope="row"><a href="/plugins/rotary-speaker/">Rotary Speaker</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="shimmer_reverb"><th scope="row"><a href="/plugins/shimmer-reverb/">Shimmer Reverb</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="slicer"><th scope="row"><a href="/plugins/slicer/">Slicer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spectral_blur"><th scope="row"><a href="/plugins/spectral-blur/">Spectral Blur</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spectral_ducker"><th scope="row"><a href="/plugins/spectral-ducker/">Spectral Ducker</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spectral_edit"><th scope="row"><a href="/plugins/spectral-edit/">Spectral Edit</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spectral_freeze"><th scope="row"><a href="/plugins/spectral-freeze/">Spectral Freeze</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spectrum_analyzer"><th scope="row"><a href="/plugins/spectrum-analyzer/">Spectrum Analyzer</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="spring_reverb"><th scope="row"><a href="/plugins/spring-reverb/">Spring Reverb</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="step_fx"><th scope="row"><a href="/plugins/step-fx/">Step FX</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="stereo_scope"><th scope="row"><a href="/plugins/stereo-scope/">Stereo Scope</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="sub_bloom"><th scope="row"><a href="/plugins/sub-bloom/">Sub Bloom</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="surround_panner"><th scope="row"><a href="/plugins/surround-panner/">Surround Panner</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tape_stop"><th scope="row"><a href="/plugins/tape-stop/">Tape Stop</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="trance_gate"><th scope="row"><a href="/plugins/trance-gate/">Trance Gate</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="transient_split"><th scope="row"><a href="/plugins/transient-split/">Transient Split</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="tuner"><th scope="row"><a href="/plugins/tuner/">Tuner</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="vinyl_age"><th scope="row"><a href="/plugins/vinyl-age/">Vinyl Age</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="visualizer"><th scope="row"><a href="/plugins/visualizer/">Visualizer</a> <span class="beta-badge">BETA</span></th><td class="th-wait">Not yet</td><td>Waits for the next round</td></tr>
+                        <tr id="vocoder"><th scope="row"><a href="/plugins/vocoder/">Vocoder</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="vu_meter"><th scope="row"><a href="/plugins/vu-meter/">VU Meter</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="warped_delay"><th scope="row"><a href="/plugins/warped-delay/">Warped Delay</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <h3 class="th-cat">Assisted (10)</h3>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="Assisted: results in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table th-plugins">
+                    <thead><tr><th scope="col">Plugin</th><th scope="col">JSFX &middot; GFX &middot; VST3 &middot; CLAP</th><th scope="col">Last round</th></tr></thead>
+                    <tbody>
+                        <tr id="assisted_comp"><th scope="row"><a href="/plugins/assisted-comp/">Assisted Comp</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_deesser"><th scope="row"><a href="/plugins/assisted-deesser/">Assisted De-Esser</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_delay"><th scope="row"><a href="/plugins/assisted-delay/">Assisted Delay</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_eq"><th scope="row"><a href="/plugins/assisted-eq/">Assisted EQ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_gate"><th scope="row"><a href="/plugins/assisted-gate/">Assisted Gate</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_limiter"><th scope="row"><a href="/plugins/assisted-limiter/">Assisted Limiter</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_monitor_correction"><th scope="row"><a href="/plugins/assisted-monitor-correction/">Assisted Monitor Correction</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_reverb"><th scope="row"><a href="/plugins/assisted-reverb/">Assisted Reverb</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_saturation"><th scope="row"><a href="/plugins/assisted-saturation/">Assisted Saturation</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="assisted_width"><th scope="row"><a href="/plugins/assisted-width/">Assisted Width</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <h3 class="th-cat">Instruments (22)</h3>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="Instruments: results in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table th-plugins">
+                    <thead><tr><th scope="col">Plugin</th><th scope="col">JSFX &middot; GFX &middot; VST3 &middot; CLAP</th><th scope="col">Last round</th></tr></thead>
+                    <tbody>
+                        <tr id="bass"><th scope="row"><a href="/plugins/bass/">Bass</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="brushes"><th scope="row"><a href="/plugins/brushes/">Brushes</a> <span class="beta-badge">BETA</span></th><td class="th-wait">Not yet</td><td>Waits for the next round</td></tr>
+                        <tr id="choir"><th scope="row"><a href="/plugins/choir/">Choir</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="drum_kit"><th scope="row"><a href="/plugins/drum-kit/">Drum Kit</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="drum_machine"><th scope="row"><a href="/plugins/drum-machine/">Drum Machine</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="fm"><th scope="row"><a href="/plugins/fm/">FM</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="foley"><th scope="row"><a href="/plugins/foley/">Foley</a> <span class="beta-badge">BETA</span></th><td class="th-wait">Not yet</td><td>Waits for the next round</td></tr>
+                        <tr id="granular"><th scope="row"><a href="/plugins/granular/">Granular</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="keys"><th scope="row"><a href="/plugins/keys/">Keys</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="kick"><th scope="row"><a href="/plugins/kick/">Kick</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="mallets"><th scope="row"><a href="/plugins/mallets/">Mallets</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="modal_piano"><th scope="row"><a href="/plugins/modal-piano/">Modal Piano</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="music_box"><th scope="row"><a href="/plugins/music-box/">Music Box</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="organ"><th scope="row"><a href="/plugins/organ/">Organ</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="percussion"><th scope="row"><a href="/plugins/percussion/">Percussion</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="pluck"><th scope="row"><a href="/plugins/pluck/">Pluck</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="sample_keys"><th scope="row"><a href="/plugins/sample-keys/">Sample Keys</a> <span class="beta-badge">BETA</span></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="sampler"><th scope="row"><a href="/plugins/sampler/">Sampler</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="string_ensemble"><th scope="row"><a href="/plugins/string-ensemble/">String Ensemble</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="synth"><th scope="row"><a href="/plugins/synth/">Synth</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="violin"><th scope="row"><a href="/plugins/violin/">Violin</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="wind"><th scope="row"><a href="/plugins/wind/">Wind</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                    </tbody>
+                </table>
+                </div>
+                <h3 class="th-cat">MIDI (15)</h3>
+                <div class="th-wrap" tabindex="0" role="region" aria-label="MIDI: results in REAPER 7.86 on Windows (x64) (scrolls sideways)">
+                <table class="th-table th-plugins">
+                    <thead><tr><th scope="col">Plugin</th><th scope="col">JSFX &middot; GFX &middot; VST3 &middot; CLAP</th><th scope="col">Last round</th></tr></thead>
+                    <tbody>
+                        <tr id="arpeggiator"><th scope="row"><a href="/plugins/arpeggiator/">Arpeggiator</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="beat_gen"><th scope="row"><a href="/plugins/beat-gen/">Beat Gen</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="changes"><th scope="row"><a href="/plugins/changes/">Changes</a> <span class="beta-badge">BETA</span></th><td class="th-wait">Not yet</td><td>Waits for the next round</td></tr>
+                        <tr id="chords"><th scope="row"><a href="/plugins/chords/">Chords</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="drum_trigger"><th scope="row"><a href="/plugins/drum-trigger/">Drum Trigger</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="euclid"><th scope="row"><a href="/plugins/euclid/">Euclid</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="humanize"><th scope="row"><a href="/plugins/humanize/">Humanize</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="midi_lfo"><th scope="row"><a href="/plugins/midi-lfo/">MIDI LFO</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="midi_monitor"><th scope="row"><a href="/plugins/midi-monitor/">MIDI Monitor</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="midi_utility"><th scope="row"><a href="/plugins/midi-utility/">MIDI Utility</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="note_echo"><th scope="row"><a href="/plugins/note-echo/">Note Echo</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="pitch_to_midi"><th scope="row"><a href="/plugins/pitch-to-midi/">Pitch to MIDI</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="riff"><th scope="row"><a href="/plugins/riff/">Riff</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="scale"><th scope="row"><a href="/plugins/scale/">Scale</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                        <tr id="strum"><th scope="row"><a href="/plugins/strum/">Strum</a></th><td class="th-pass">Pass</td><td>Round 3, 23 December 2026</td></tr>
+                    </tbody>
+                </table>
+                </div>
+            </section>
+            <section class="pp-block">
+                <h2 class="pp-h">Checked by machine on every build</h2>
+                <ul class="th-rules">
+                    <li>Every plain JSFX and its GFX rendered in ysfx at 44.1, 48 and 96 kHz; the native DSP and the web runtime compared with the JSFX.</li>
+                    <li>pluginval 2 on the VST3 plugins (Windows, Linux; macOS report only).</li>
+                    <li>clap-validator on the CLAP plugins (Windows, Linux, Windows ARM64, Linux ARM64).</li>
+                    <li>Steinberg's VST3 validator (report only for now).</li>
+                    <li>Apple auval on the Audio Units (macOS).</li>
+                </ul>
+            </section>
+            <section class="pp-block">
+                <h2 class="pp-h">Not tried by us yet</h2>
+                <p class="th-text">The VST3, CLAP and LV2 plugins are built for every DAW, but we have not run a round in these hosts yet:</p>
+                <ul class="th-rules th-cols"><li>REAPER on Linux and macOS</li><li>Bitwig Studio</li><li>Ardour and Harrison Mixbus</li><li>Cubase</li><li>Ableton Live</li><li>FL Studio</li><li>Studio One</li><li>Logic Pro (AU)</li><li>Carla and Qtractor (LV2)</li></ul>
+                <p class="th-text">Using NULL JSFX in one of them? Tell us how it went in a <a href="https://github.com/koulaxizis/null-jsfx/issues" target="_blank" rel="noopener">GitHub issue</a>.</p>
+            </section>
+            <section class="pp-get">
+                <h2>Free, open source, MIT</h2>
+                <p>Every plugin in every form, tested to sound the same.</p>
+                <div class="pp-actions">
+                    <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                    <a class="pp-ghost" href="/hub/"><span>Get the Hub</span></a>
+                </div>
+                <small>NULL JSFX 4.7: 197 plugins.</small>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/clips.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>
