@@ -122,6 +122,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Convolution | `irfile` | path of the IR file (the JSFX's IR File slider) |
 | Granular, Sampler | `sample` | path of the sample file |
 | Synth | `wavetable` | path of the Wavetable File |
+| Loop Mix | `loop_a`, `loop_b`, `loop_c`, `loop_d` | (2026-12-23) paths of the four loop files (the JSFX's Loop A to Loop D sliders); `""` = no file |
 | Noise Reduction | `noisefile`, `noiseprofile` | path of the Noise File; the profile in use (`native/plugins/noise_reduction/NoiseFile.hpp`) |
 | Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song` | the user pattern and the song, as integers separated by spaces (`native/plugins/drum_machine/Plugin.cpp`) |

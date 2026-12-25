@@ -3,7 +3,7 @@
 //! Windows: runs the setup in its passive mode (progress bar only), which starts the new Hub.
 //! macOS: copies the app out of the disk image over this one and starts it.
 //! Linux: replaces the AppImage; a Hub installed from the .deb downloads the .deb (when the
-//! release lists one, 4.6.1 on, #316) and installs it through pkexec and apt-get, or opens it by hand.
+//! release lists one, 4.7 on, #316) and installs it through pkexec and apt-get, or opens it by hand.
 
 use null_hub_core::{package, paths, Catalog, Progress};
 use std::path::{Path, PathBuf};

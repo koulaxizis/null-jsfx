@@ -19,6 +19,8 @@ static const NullKnobsUI::Control kControls[] = {
     { 4, NullKnobsUI::kKnob, "DRIVE", 1, -1, false },
     { 5, NullKnobsUI::kKnob, "MIX", 1, -1, false },
     { 6, NullKnobsUI::kKnob, "OUTPUT", 1, -1, true },
+    { 7, NullKnobsUI::kKnob, "DYNAMIC", 1, -1, true },
+    { 8, NullKnobsUI::kKnob, "RESPONSE", 1, -1, false, true },
 };
 
 class UIBitcrusher : public NullKnobsUI
@@ -89,6 +91,10 @@ protected:
             std::snprintf(buf, n, "%.1f dB", x);
         else if (param == 6)
             std::snprintf(buf, n, "%+.1f dB", x);
+        else if (param == 7)
+            std::snprintf(buf, n, "%+d%%", int(x));
+        else if (param == 8)
+            std::snprintf(buf, n, "%d ms", int(x));
         else
             NullKnobsUI::formatValue(param, v, buf, n);
     }

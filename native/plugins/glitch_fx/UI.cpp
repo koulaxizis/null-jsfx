@@ -30,13 +30,18 @@ static const NullKnobsUI::Control kControls[] = {
     { 10, NullKnobsUI::kSelect, "TAPE STOP", 1, 1, false },
     { 9, NullKnobsUI::kKnob, "TAPE TIME", 1, 1, false },
     { 14, NullKnobsUI::kSelect, "TRIGGER", 1, 1, false },
+    // PATTERN tab (Auto Pattern, beta)
+    { 15, NullKnobsUI::kSelect, "AUTO PATTERN", 0, 2, false },
+    { 16, NullKnobsUI::kKnob, "BARS", 0, 2, false },
+    { 17, NullKnobsUI::kKnob, "DENSITY", 0, 2, false },
+    { 18, NullKnobsUI::kKnob, "SEED", 0, 2, false },
 };
 
 class UIGlitchFx : public NullKnobsUI
 {
 public:
     UIGlitchFx()
-        : NullKnobsUI({ "GLITCH FX", "ADVANCED", 480, 120, "STUTTER|EFFECTS", 2, nullglitch::kSliders,
+        : NullKnobsUI({ "GLITCH FX", "ADVANCED", 480, 120, "STUTTER|EFFECTS|PATTERN", 2, nullglitch::kSliders,
                         nullglitch::kNumSliders, kControls, sizeof(kControls) / sizeof(kControls[0]), false }) {}
 
 protected:
@@ -58,13 +63,14 @@ protected:
         }
 
         double bpm = 120.0;
-        int held = 0;
+        int held = 0, pat = 0;
         if (nulljsfx::Taps* t = taps())
         {
             const float tp = t->extra.load(std::memory_order_relaxed);
             if (tp > 0.0f)
                 bpm = tp;
             held = int(std::lround(t->aux[0].load(std::memory_order_relaxed)));
+            pat = int(std::lround(t->aux[1].load(std::memory_order_relaxed)));
         }
         nullglitch::Params p = nullglitch::paramsFrom([this](uint32_t i) { return value(i); });
         if (p.midi)
@@ -120,6 +126,23 @@ protected:
                 std::snprintf(m, sizeof(m), "MIDI: HOLD C3 TO F3");
             label(fPX + 6.0f, fPY + 8.0f, ALIGN_LEFT, 8.0f, 0.0f, theme::kText, m);
         }
+        else if (p.autoPattern)
+        {
+            // Auto Pattern: the effects of the sixteenth now, by name
+            static const char* const kNames[] = { "STUTTER", "GATE", "PITCH", "REVERSE", "TAPE STOP", "GRANULAR" };
+            char m[96] = "PATTERN:";
+            for (int k = 0; k < 6; ++k)
+                if (pat & (1 << k))
+                {
+                    std::strncat(m, " ", sizeof(m) - std::strlen(m) - 1);
+                    std::strncat(m, kNames[k], sizeof(m) - std::strlen(m) - 1);
+                }
+            if (pat == 0)
+                std::snprintf(m, sizeof(m), "PATTERN: PLAY TO FOLLOW THE BARS");
+            else if (pat == 64)
+                std::snprintf(m, sizeof(m), "PATTERN: -");
+            label(fPX + 6.0f, fPY + 8.0f, ALIGN_LEFT, 8.0f, 0.0f, theme::kText, m);
+        }
     }
 
     void formatValue(uint32_t param, float v, char* buf, size_t n) override
@@ -128,6 +151,8 @@ protected:
         {
         case 0: std::snprintf(buf, n, "%.1f Hz", nullglitch::tenths(v)); break;
         case 1: std::snprintf(buf, n, "1/%d", int(std::lround(v))); break;
+        case 16:
+        case 18: std::snprintf(buf, n, "%d", int(std::lround(v))); break;
         case 5:
             std::snprintf(buf, n, nullglitch::tenths(v) > 0.0 ? "+%.1f st" : "%.1f st", nullglitch::tenths(v));
             break;

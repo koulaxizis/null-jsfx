@@ -8,7 +8,8 @@
  * stereo width from mono (0%) to two independent channels (100%). Low Cut / High Cut (12 dB/oct
  * Butterworth SVFs, off at 20 Hz / 20 kHz), Follow Input (the noise follows the input's envelope)
  * and Ducking (the noise dips while the input is loud), then Mix Mode: Replace (the default, the
- * input is replaced) or Add.
+ * input is replaced) or Add. Texture (4.8) puts a bed in place of the Type noise: Vinyl Crackle,
+ * Tape Hiss, Room Air, Fan or Mains Hum; Off (the default) is the noise of 4.7.
  * The noise source is the JSFX's Park-Miller generator in exact double arithmetic, so the
  * output matches the JSFX sample for sample.
  */
@@ -34,11 +35,13 @@ public:
         fLc1L = fLc2L = fLc1R = fLc2R = 0.0;
         fHc1L = fHc2L = fHc1R = fHc2R = 0.0;
         fFoEnv = fDkEnv = 0.0;
+        fTxCl = fTxCr = fTxHl = fTxHr = fTxGl = fTxGr = 0.0;
+        fTxPh = fTxPh2 = 0.0;
     }
 
     // @slider
     void setParams(int type, double levelDb, double widthPct, double lowCut = 20.0, double highCut = 20000.0,
-                   double followPct = 0.0, double duckPct = 0.0, int mixMode = 0)
+                   double followPct = 0.0, double duckPct = 0.0, int mixMode = 0, int texture = 0)
     {
         fType = type;
         fWidth = widthPct / 100.0;
@@ -58,6 +61,16 @@ public:
         fDkAtt = 1.0 - std::exp(-1.0 / (0.01 * fSr));
         fDkRel = 1.0 - std::exp(-1.0 / (0.25 * fSr));
         fAdd = mixMode != 0;
+        fTx = texture;
+        fTxPop = 12.0 / fSr;
+        fTxDec = std::exp(-1.0 / (0.0004 * fSr));
+        fTxVs = 1.0 - std::exp(-2.0 * kPi * (2500.0 / fSr));
+        fTxTh = 1.0 - std::exp(-2.0 * kPi * (4000.0 / fSr));
+        fTxRa = 1.0 - std::exp(-2.0 * kPi * (std::min(300.0, fSr * 0.45) / fSr));
+        fTxFa = 1.0 - std::exp(-2.0 * kPi * (std::min(500.0, fSr * 0.45) / fSr));
+        fTxD1 = 2.0 * kPi * (14.0 / fSr); // EEL2: a * b / c = a * (b / c)
+        fTxD2 = 2.0 * kPi * (100.0 / fSr);
+        fTxD3 = 2.0 * kPi * (50.0 / fSr);
     }
 
     // inputs may be the outputs (in place): each input sample is read before it is written
@@ -88,6 +101,8 @@ public:
             }
             fNl = nl;
             fNr = nr;
+            if (fTx >= 1 && fTx <= 5)
+                texture(rl, rr, nl, nr);
             if (fLcOn)
             {
                 nl = svf(nl, fLc1L, fLc2L, fLcG, fLcD, true);
@@ -141,6 +156,70 @@ private:
         return hp ? v3 : v2;
     }
 
+    // the Texture beds, in the JSFX's order (they do not feed fNl/fNr, the Type noise's last value)
+    void texture(double rl, double rr, double& nl, double& nr) noexcept
+    {
+        const double twoPi = 2.0 * kPi;
+        if (fTx == 1)
+        {
+            fSeed *= 16807.0;
+            fSeed -= std::floor(fSeed / 2147483647.0) * 2147483647.0;
+            const double r = fSeed / 2147483647.0;
+            if (r < fTxPop)
+            {
+                fTxCl = rl;
+                fTxCr = rr;
+            }
+            fTxHl += fTxVs * (rl - fTxHl);
+            fTxHr += fTxVs * (rr - fTxHr);
+            nl = (fTxCl + fTxHl * 0.3) * fGain;
+            nr = (fTxCr + fTxHr * 0.3) * fGain;
+            fTxCl *= fTxDec;
+            fTxCr *= fTxDec;
+        }
+        else if (fTx == 2)
+        {
+            fTxHl += fTxTh * (rl - fTxHl);
+            fTxHr += fTxTh * (rr - fTxHr);
+            nl = (rl - fTxHl) * 1.2 * fGain;
+            nr = (rr - fTxHr) * 1.2 * fGain;
+        }
+        else if (fTx == 3)
+        {
+            fTxHl += fTxRa * (rl - fTxHl);
+            fTxHr += fTxRa * (rr - fTxHr);
+            fTxGl += fTxRa * (fTxHl - fTxGl);
+            fTxGr += fTxRa * (fTxHr - fTxGr);
+            nl = fTxGl * 4.0 * fGain;
+            nr = fTxGr * 4.0 * fGain;
+        }
+        else if (fTx == 4)
+        {
+            fTxPh += fTxD1;
+            if (fTxPh >= twoPi)
+                fTxPh -= twoPi;
+            fTxPh2 += fTxD2;
+            if (fTxPh2 >= twoPi)
+                fTxPh2 -= twoPi;
+            fTxHl += fTxFa * (rl - fTxHl);
+            fTxHr += fTxFa * (rr - fTxHr);
+            const double m = 1.0 + 0.35 * std::sin(fTxPh);
+            const double t = 0.08 * std::sin(fTxPh2);
+            nl = (fTxHl * 2.5 * m + t) * fGain;
+            nr = (fTxHr * 2.5 * m + t) * fGain;
+        }
+        else
+        {
+            fTxPh2 += fTxD3;
+            if (fTxPh2 >= twoPi)
+                fTxPh2 -= twoPi;
+            const double t = std::sin(fTxPh2) + 0.5 * std::sin(2.0 * fTxPh2) + 0.3 * std::sin(3.0 * fTxPh2)
+                             + 0.15 * std::sin(5.0 * fTxPh2);
+            nl = (t * 0.6 + rl * 0.01) * fGain;
+            nr = (t * 0.6 + rr * 0.01) * fGain;
+        }
+    }
+
     double next() noexcept
     {
         fSeed *= 16807.0;
@@ -180,6 +259,10 @@ private:
     double fLc1L = 0, fLc2L = 0, fLc1R = 0, fLc2R = 0, fHc1L = 0, fHc2L = 0, fHc1R = 0, fHc2R = 0;
     double fFoAmt = 0.0, fFoAtt = 0.0, fFoRel = 0.0, fFoEnv = 0.0;
     double fDkAmt = 0.0, fDkAtt = 0.0, fDkRel = 0.0, fDkEnv = 0.0;
+    int fTx = 0;
+    double fTxPop = 0.0, fTxDec = 0.0, fTxVs = 0.0, fTxTh = 0.0, fTxRa = 0.0, fTxFa = 0.0;
+    double fTxD1 = 0.0, fTxD2 = 0.0, fTxD3 = 0.0;
+    double fTxCl = 0, fTxCr = 0, fTxHl = 0, fTxHr = 0, fTxGl = 0, fTxGr = 0, fTxPh = 0, fTxPh2 = 0;
 };
 
 } // namespace nullnoise

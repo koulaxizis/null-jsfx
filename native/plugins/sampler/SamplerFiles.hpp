@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: MIT
  *
  * Like the JSFX's file slider (slider1:/null_jsfx_samples), the FILE cell steps through the
- * .wav and .flac files in REAPER's Data/null_jsfx_samples folder, plus a null_jsfx_samples
+ * .wav and .flac files in REAPER's Data/null_jsfx_samples folder (a portable REAPER's first, NullDataFolders.hpp), plus a null_jsfx_samples
  * folder in the home folder for other hosts. The list is sorted by file name. Any other file
  * can be opened with the file browser.
  */
 
 #pragma once
+
+#include "../../common/NullDataFolders.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -31,24 +33,7 @@ namespace nullsmp {
 // (folder: the Synth's wavetables use null_jsfx_wavetables the same way)
 inline std::vector<std::string> sampleFolders(const std::string& folder = "null_jsfx_samples")
 {
-    std::vector<std::string> dirs;
-#ifdef _WIN32
-    if (const char* a = std::getenv("APPDATA"))
-        dirs.push_back(std::string(a) + "\\REAPER\\Data\\" + folder);
-    if (const char* h = std::getenv("USERPROFILE"))
-        dirs.push_back(std::string(h) + "\\" + folder);
-#else
-    const char* h = std::getenv("HOME");
-    const std::string home = h ? h : "";
-# ifdef __APPLE__
-    dirs.push_back(home + "/Library/Application Support/REAPER/Data/" + folder);
-# else
-    const char* x = std::getenv("XDG_CONFIG_HOME");
-    dirs.push_back((x && x[0] ? std::string(x) : home + "/.config") + "/REAPER/Data/" + folder);
-# endif
-    dirs.push_back(home + "/" + folder);
-#endif
-    return dirs;
+    return nulljsfx::dataFolders(folder);
 }
 
 // .wav or .flac (any case), not hidden

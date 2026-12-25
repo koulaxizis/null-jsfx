@@ -100,6 +100,8 @@ KEPT_NAMES = {
     "spectral_edit": ("Time Base", "Playrate", "Solo Edit"),
     # Feedback Finder's Clear is a button: a preset, A/B, undo or the dice never presses it
     "feedback_finder": ("Clear",),
+    # Looper's Mode acts when it changes (Record, Stop, Clear): a preset never touches the loop
+    "looper": ("Mode",),
 }
 
 
