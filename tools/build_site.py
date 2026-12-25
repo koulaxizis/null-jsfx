@@ -8,7 +8,9 @@ uses, properties, icon) lives in tools/site_content.json, keyed by file name wit
 The FX chains come from tools/build_chains.py, with one line of text each in
 tools/site_chains.json.
 
-Every plugin also gets its own page, plugins/<key>/index.html, and sitemap.xml lists them.
+Every plugin also gets its own page, plugins/<key>/index.html, and its Greek page
+el/plugins/<key>/index.html (Greek texts in tools/site_content_el.json, words and the Greek home
+page el/index.html in tools/site_el.py, Bible B28); sitemap.xml lists them.
 The site's "page not found", 404.html, comes from tools/not_found_page.py.
 
 Usage: build_site.py           rewrite the generated blocks
@@ -31,6 +33,8 @@ VIDEOS = ROOT / "assets/video"  # presentation videos and their posters, made by
 HARDWARE = ROOT / "assets/hardware"
 HW_CAPTION = "3D render · software plugin"
 CONTENT = ROOT / "tools/site_content.json"
+CONTENT_EL = ROOT / "tools/site_content_el.json"  # the Greek texts of the plugins (tools/site_el.py)
+EL = ROOT / "el"  # the Greek pages: el/index.html and el/plugins/<key>/index.html
 INDEX = ROOT / "index.html"
 MODALS = ROOT / "assets/js/modals.js"
 README = ROOT / "README.md"
@@ -63,6 +67,7 @@ from build_chains import CHAINS, RACK_PRESETS, rack_only  # noqa: E402
 import chain_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
+import site_el  # noqa: E402  (the Greek pages, Bible B28)
 
 CATEGORIES = [
     ("One Slider", "one-slider", "One control, instant result. Turn it up until it sounds right."),
@@ -212,8 +217,13 @@ def load():
         errors.append(f"{stem}: in {CONTENT.name} but there is no {stem}.jsfx")
     if errors:
         sys.exit("build_site: " + "\n  ".join(["content does not match the plugins:"] + errors))
+    greek, missing = site_el.merge(content, json.loads(CONTENT_EL.read_text(encoding="utf-8")) if CONTENT_EL.exists() else {})
+    if missing:
+        print(f"build_site: {len(missing)} plugins have English texts on their Greek page ({CONTENT_EL.name}): "
+              + " ".join(f"{s}({','.join(f)})" for s, f in missing[:8]) + (" ..." if len(missing) > 8 else ""), file=sys.stderr)
     for p in plugins:
         p["tags"] = tags(p)
+        p["el"] = greek[p["stem"]]
     return sorted(plugins, key=lambda p: p["name"].lower())
 
 
@@ -434,42 +444,52 @@ def fit(limit, *texts):
     return next((t for t in texts if len(t) <= limit), texts[-1])
 
 
-def page(p, plugins):
-    """The plugin's own page: everything in its guide, its demo, presets, chains and neighbours."""
+def page(p, plugins, lang="en"):
+    """The plugin's own page: everything in its guide, its demo, presets, chains and neighbours.
+    lang "el" makes its Greek page el/plugins/<key>/ (Bible B28), with the Greek texts of p["el"]."""
     e = html.escape
-    kind = KIND.get(p["category"], "audio plugin")
-    url = SITE + p["page"]
+    L = site_el.STRINGS[lang]
+    t = p["el"] if lang == "el" else p  # card_desc, uses, properties and the slider texts in this language
+    tag = t["card_desc"]
+    kind = L["kind"].get(p["category"], L["kind_default"])
+    page_path = L["pages"] + p["key"] + "/"
+    url = SITE + page_path
+    urls = {"en": SITE + p["page"], "el": SITE + "el/" + p["page"]}
+    home = L["home"]
     # the longest that fits what search results show (about 60 characters of title, 160 of
     # description): the formats go first when the name or the description is long
-    title = fit(TITLE_MAX, f"{p['name']}: free {kind} for REAPER, VST3, CLAP | NULL JSFX",
-                f"{p['name']}: free {kind.replace('audio ', '')} for REAPER, VST3, CLAP | NULL JSFX",
-                f"{p['name']}: free {kind} for REAPER and VST3 | NULL JSFX",
-                f"{p['name']}: free {kind} for REAPER | NULL JSFX",
-                f"{p['name']}: free {kind} | NULL JSFX", f"{p['name']} | NULL JSFX")
-    desc = fit(DESC_MAX, f"{p['name']}: {p['card_desc']}. Free, open source {kind} for REAPER (JSFX) and any DAW (VST3, CLAP, LV2) on Windows, macOS and Linux.",
-               f"{p['name']}: {p['card_desc']}. Free {kind} for REAPER and any DAW: JSFX, VST3, CLAP, LV2.",
-               f"{p['name']}: {p['card_desc']}. Free: JSFX, VST3, CLAP, LV2.",
-               f"{p['name']}: {p['card_desc']}.")
+    kind_short = kind.replace("audio ", "") if lang == "en" else "plugin" if kind == L["kind_default"] else kind
+    title = fit(TITLE_MAX, *(x.format(name=p["name"], kind=kind, kind_short=kind_short) for x in L["titles"]))
+    desc = fit(DESC_MAX, *(x.format(name=p["name"], tag=tag, kind=kind) for x in L["descs"]))
     poster = p["video"].rsplit("/", 1)[-1].replace(".mp4", ".jpg") if p["video"] else None
     hw = p["hw"]
     image = SITE + (hw["og"] or (f"assets/video/{poster}" if poster else "assets/img/social-preview.jpg"))
     ld = {
         "@context": "https://schema.org", "@type": "SoftwareApplication", "name": f"NULL {p['name']}",
-        "description": p["card_desc"], "url": url, "image": image,
-        "applicationCategory": "MultimediaApplication", "applicationSubCategory": f"Audio {kind}",
+        "description": tag, "url": url, "image": image,
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": f"Audio {KIND.get(p['category'], 'audio plugin')}",
         "operatingSystem": "Windows, macOS, Linux", "softwareVersion": VERSION, "license": "https://opensource.org/licenses/MIT",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
         "author": {"@type": "Person", "name": "Christos Koulaxizis"},
         "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": SITE},
     }
+    if lang != "en":
+        ld["inLanguage"] = lang
+    tab_name = L["tab"][CATEGORY_TAB[p["category"]]]
+    if lang == "en":
+        tab_hash = {"Effects": "", "Instruments": "#instruments", "MIDI": "#midi"}[CATEGORY_TAB[p["category"]]]
+        cat_item = SITE + "#" + CATEGORY_TAB[p["category"]].lower()
+    else:
+        tab_hash = "#" + next(slug for title_, slug, _ in CATEGORIES if title_ == p["category"])
+        cat_item = SITE + "el/" + tab_hash
     crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": SITE},
-        {"@type": "ListItem", "position": 2, "name": p["category"], "item": SITE + "#" + CATEGORY_TAB[p["category"]].lower()},
+        {"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": SITE + home[1:]},
+        {"@type": "ListItem", "position": 2, "name": p["category"], "item": cat_item},
         {"@type": "ListItem", "position": 3, "name": p["name"], "item": url}]}
-    tab_hash = {"Effects": "", "Instruments": "#instruments", "MIDI": "#midi"}[CATEGORY_TAB[p["category"]]]
-    media = (f'<video class="guide-shot guide-video" poster="/{p["video"][:-4]}.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="{e(p["name"])} presentation video">'
+    media = (f'<video class="guide-shot guide-video" poster="/{p["video"][:-4]}.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="{e(L["video_label"].format(name=p["name"]))}">'
              f'<source src="{MEDIA_VIDEOS}{p["stem"]}.mp4" type="video/mp4"><source src="/{p["video"]}" type="video/mp4"></video>'
-             if p["video"] else f'<img class="guide-shot" src="/{p["shot"]}" alt="{e(p["name"])} interface" width="720" height="480">')
+             if p["video"] else f'<img class="guide-shot" src="/{p["shot"]}" alt="{e(L["shot_alt"].format(name=p["name"]))}" width="720" height="480">')
     # the 3D unit at the top with its caption: the 4 s orbit (muted, played once by assets/js/orbit.js when it
     # comes on screen, then it settles on the still; hover or tap plays it again (Christos, 2026-11-21); streamed only from the "media" release; _config.yml keeps the orbits off
     # Pages, B24) with the still as its poster; the still alone only where there is no orbit. The still is
@@ -478,75 +498,86 @@ def page(p, plugins):
     if hw["hero"] and hw["orbit"]:
         hero = (f'\n            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/{hw["hero"]})">'
                 f'<video class="hw-orbit" muted playsinline preload="none" poster="/{hw["hero"]}" '
-                f'width="1280" height="720" aria-label="{e(p["name"])}: 3D render of the plugin as a hardware unit, turning">'
-                f'<source src="{MEDIA_VIDEOS}{p["stem"]}_orbit.mp4" type="video/mp4"></video></div><figcaption>{e(HW_CAPTION)}</figcaption></figure>')
+                f'width="1280" height="720" aria-label="{e(L["orbit_label"].format(name=p["name"]))}">'
+                f'<source src="{MEDIA_VIDEOS}{p["stem"]}_orbit.mp4" type="video/mp4"></video></div><figcaption>{e(L["hw_caption"])}</figcaption></figure>')
     elif hw["hero"]:
-        hero = (f'\n            <figure class="hw-hero"><img src="/{hw["hero"]}" alt="{e(p["name"])}: 3D render of the plugin as a hardware unit" '
-                f'width="1600" height="900" fetchpriority="high"><figcaption>{e(HW_CAPTION)}</figcaption></figure>')
-    sliders = "".join(f'<li><span class="slider-name">{e(n)}</span><span class="slider-desc">{e(r)} — {e(d)}</span></li>'
-                      for n, r, d in p["sliders"])
-    uses = "".join(f"<li>{e(u)}</li>" for u in p["uses"])
-    formats = "".join(f'<li><span class="format-tag">{f}</span>{e(FORMAT_NAMES[f])}</li>' for f in p["formats"])
+        hero = (f'\n            <figure class="hw-hero"><img src="/{hw["hero"]}" alt="{e(L["hero_alt"].format(name=p["name"]))}" '
+                f'width="1600" height="900" fetchpriority="high"><figcaption>{e(L["hw_caption"])}</figcaption></figure>')
+    rng = (lambda r: r) if lang == "en" else \
+        (lambda r: r.replace(site_el.STRINGS["en"]["wav"], L["wav"]) if r.startswith(site_el.STRINGS["en"]["wav"])
+         else re.sub(r"^(\S+) to (\S+)", rf"\1{L['to']}\2", r))
+    sliders = "".join(f'<li><span class="slider-name">{e(n)}</span><span class="slider-desc">{e(rng(r))} — {e(d)}</span></li>'
+                      for (n, r, _), d in zip(p["sliders"], t["slider_desc"] if lang != "en" else [d for _, _, d in p["sliders"]]))
+    uses = "".join(f"<li>{e(u)}</li>" for u in t["uses"])
+    formats = "".join(f'<li><span class="format-tag">{f}</span>{e(L["format_names"][f])}</li>' for f in p["formats"])
+    demo_buttons = DEMO_BUTTONS if lang == "en" else demo_buttons_for(L)
+    live_buttons = LIVE_BUTTONS if lang == "en" else live_buttons_for(L)
     before_after = f"""
-                    <div class="demo demo-big" data-demo="{p['stem']}">{DEMO_BUTTONS}<span class="demo-note">The same music with the <b>{e(p['demo'])}</b> preset and without the plugin. Switch while it plays.</span></div>""" if p["demo"] else ""
+                    <div class="demo demo-big" data-demo="{p['stem']}">{demo_buttons}<span class="demo-note">{L['demo_note'].format(preset=e(p['demo']))}</span></div>""" if p["demo"] else ""
     live = ""
     if p["live"]:
         options = "".join(f'<option value="{k}">{e(name)}</option>' for k, (name, _) in enumerate(p["live"]["p"]))
-        loops = "".join(f'<option value="{k}">{e(v)}</option>' for k, v in LOOP_NAMES)
+        loops = "".join(f'<option value="{k}">{e(L["loops"][k])}</option>' for k, v in LOOP_NAMES)
         live = f"""
-                    <div class="live demo-big" data-live="{p['stem']}" data-presets="{e(json.dumps(p['live'], separators=(',', ':')))}">{LIVE_BUTTONS}
-                        <label class="live-field">Loop <select class="live-loop">{loops}</select></label>
-                        <label class="live-field">Preset <select class="live-preset">{options}</select></label>
-                        <span class="demo-note">Live: the plugin itself runs in your browser on a loop of NULL JSFX instruments. Change the preset or bypass it while it plays.</span>
+                    <div class="live demo-big" data-live="{p['stem']}" data-presets="{e(json.dumps(p['live'], separators=(',', ':')))}">{live_buttons}
+                        <label class="live-field">{L['loop']} <select class="live-loop">{loops}</select></label>
+                        <label class="live-field">{L['preset']} <select class="live-preset">{options}</select></label>
+                        <span class="demo-note">{L['live_note']}</span>
                         <span class="live-status demo-note" role="status"></span>
                     </div>"""
     demo = f"""
                 <section class="guide-section">
-                    <h2>Listen</h2>{before_after}{live}
+                    <h2>{L['listen']}</h2>{before_after}{live}
                 </section>""" if before_after or live else ""
     presets = f"""
                 <section class="guide-section">
-                    <h2>Factory presets</h2>
+                    <h2>{L['presets']}</h2>
                     <p class="page-list">{" · ".join(e(x) for x in p["presets"] if x != "Default")}</p>
                 </section>""" if [x for x in p["presets"] if x != "Default"] else ""
     beta = f"""
-                <p class="beta-note">{e(BETA_NOTE)}</p>""" if p["beta"] else ""
+                <p class="beta-note">{e(L['beta_note'])}</p>""" if p["beta"] else ""
     chains = chains_with(p["stem"])
     chains_html = f"""
                 <section class="guide-section">
-                    <h2>In the FX chains and Rack presets</h2>
+                    <h2>{L['chains']}</h2>
                     <p class="page-list">{" · ".join(e(c) for c in chains)}</p>
-                    <p class="page-more"><a href="/#fx-chains">See every FX chain</a></p>
+                    <p class="page-more"><a href="/#fx-chains">{L['all_chains']}</a></p>
                 </section>""" if chains else ""
-    studio = """
+    studio = f"""
                 <section class="guide-section">
-                    <h2>Try it</h2>
-                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                    <h2>{L['try']}</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>{L['try_b']}</b><small>{L['try_small']}</small></span></a>
                 </section>""" if p["studio"] else ""
     shared = set(p["tags"])
     near = sorted((q for q in plugins if q is not p),
                   key=lambda q: (-(q["category"] == p["category"]) - len(shared & set(q["tags"])), q["name"].lower()))[:6]
-    related = "".join(f'<a class="related-card" href="/{q["page"]}"><b>{e(q["name"])}</b><small>{e(q["card_desc"])}</small></a>' for q in near)
+    related = "".join(f'<a class="related-card" href="/{L["pages"]}{q["key"]}/"><b>{e(q["name"])}</b>'
+                      f'<small>{e(q["el"]["card_desc"] if lang == "el" else q["card_desc"])}</small></a>' for q in near)
     live_js = """
     <script src="/assets/js/live.js"></script>""" if p["live"] else ""
     if hw["hero"] and hw["orbit"]:
         live_js += """
     <script src="/assets/js/orbit.js"></script>"""
+    other = "el" if lang == "en" else "en"
+    alternates = "".join(f'\n    <link rel="alternate" hreflang="{k}" href="{v}">' for k, v in
+                         (("en", urls["en"]), ("el", urls["el"]), ("x-default", urls["en"])))
+    locale = """
+    <meta property="og:locale" content="el_GR">""" if lang == "el" else ""
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{e(title)}</title>
     <meta name="description" content="{e(desc)}">
-    <link rel="canonical" href="{url}">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="{e(p['name'])}: {e(p['card_desc'])}">
+    <link rel="canonical" href="{url}">{alternates}
+    <meta property="og:type" content="website">{locale}
+    <meta property="og:title" content="{e(p['name'])}: {e(tag)}">
     <meta property="og:description" content="{e(desc)}">
     <meta property="og:url" content="{url}">
     <meta property="og:image" content="{image}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{e(p['name'])}: {e(p['card_desc'])}">
+    <meta name="twitter:title" content="{e(p['name'])}: {e(tag)}">
     <meta name="twitter:description" content="{e(desc)}">
     <meta name="twitter:image" content="{image}">
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
@@ -556,78 +587,53 @@ def page(p, plugins):
 </head>
 <body class="plugin-page">
     <main>
-        <nav class="page-crumbs" aria-label="Breadcrumb">
-            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
-            <a href="/">NULL JSFX</a> <span>/</span> <a href="/{tab_hash}">{CATEGORY_TAB[p['category']]}</a> <span>/</span> <span>{e(p['name'])}</span>
+        <nav class="page-crumbs" aria-label="{L['crumbs']}">
+            <a href="{home}" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="{home}">NULL JSFX</a> <span>/</span> <a href="{home}{tab_hash}">{tab_name}</a> <span>/</span> <span>{e(p['name'])}</span>
+            <a class="page-lang" href="{urls[other][len(SITE) - 1:]}" hreflang="{other}" lang="{other}" title="{L['other_lang_label']}">{L['other_lang']}</a>
         </nav>
         <article class="page-plugin">{hero}
             <header class="guide-header page-header">
                 <span class="guide-category">{e(p['category'])}</span>
                 <h1>{e(p['name'].upper())}{' ' + BETA_BADGE if p['beta'] else ''}</h1>
-                <p>{e(p['card_desc'])}</p>{beta}
+                <p>{e(tag)}</p>{beta}
             </header>
             {media}
             <div class="page-actions">
-                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
-                <small>Part of NULL JSFX {VERSION}: {len(plugins)} plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>{L['download']}</span></a>
+                <small>{L['part_of'].format(version=VERSION, n=len(plugins))}</small>
             </div>
             <div class="guide-body">{demo}
                 <section class="guide-section">
-                    <h2>Controls</h2>
+                    <h2>{L['controls']}</h2>
                     <ul class="guide-sliders">{sliders}</ul>
                 </section>
                 <section class="guide-section">
-                    <h2>Best uses</h2>
+                    <h2>{L['uses']}</h2>
                     <ul class="use-cases">{uses}</ul>
                 </section>
                 <section class="guide-section">
-                    <h2>Properties</h2>
-                    <p class="page-props">{e(p['properties'])}</p>
+                    <h2>{L['properties']}</h2>
+                    <p class="page-props">{e(t['properties'])}</p>
                 </section>
                 <section class="guide-section">
-                    <h2>Formats</h2>
+                    <h2>{L['formats']}</h2>
                     <ul class="guide-formats">{formats}</ul>
                 </section>{presets}{chains_html}{studio}
             </div>
         </article>
         <section class="page-related">
-            <h2 class="section-title">Goes well with</h2>
+            <h2 class="section-title">{L['related']}</h2>
             <div class="related-grid">{related}</div>
-            <p class="page-more"><a href="/{tab_hash}">All {len(plugins)} NULL JSFX plugins</a></p>
+            <p class="page-more"><a href="{home}{tab_hash}">{L['all_plugins'].format(n=len(plugins))}</a></p>
         </section>
     </main>
     <footer class="site-footer">
         <div class="footer-content">
-            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
-            <div class="footer-links">
-                <a href="/support/">Support NULL JSFX</a>
-                <span class="sep">&bull;</span>
-                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
-                <span class="sep">&bull;</span>
-                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
-                <span class="sep">&bull;</span>
-                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
-                <span class="sep">&bull;</span>
-                <a href="/privacy/">Privacy</a>
-                <span class="sep">&bull;</span>
-                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
-                <span class="sep">&bull;</span>
-                <a href="/">nulljsfx.tech</a>
-            </div>
-            <div class="footer-links footer-projects">
-                More free projects:
-                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
-                <span class="sep">&bull;</span>
-                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
-                <span class="sep">&bull;</span>
-                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
-                <span class="sep">&bull;</span>
-                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
-            </div>
-            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+{L['footer']}
         </div>
     </footer>
-    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="{L['theme'][0]}" title="{L['theme'][1]}">
         <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
         <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
@@ -636,6 +642,20 @@ def page(p, plugins):
 </body>
 </html>
 """
+
+
+def demo_buttons_for(L):
+    """DEMO_BUTTONS with the labels of language L."""
+    aria, title, ab = L["demo_play"]
+    en = site_el.STRINGS["en"]["demo_play"]
+    return DEMO_BUTTONS.replace(en[0], aria).replace(f'title="{en[1]}"', f'title="{title}"').replace(en[2], ab)
+
+
+def live_buttons_for(L):
+    """LIVE_BUTTONS with the labels of language L."""
+    aria, title, ab = L["live_play"]
+    en = site_el.STRINGS["en"]["live_play"]
+    return LIVE_BUTTONS.replace(en[0], aria).replace(f'title="{en[1]}"', f'title="{title}"').replace(en[2], ab)
 
 
 def site_chains(plugins):
@@ -659,6 +679,7 @@ def sitemap(plugins):
     today = f"20{y}-{m}-{d}"  # the release date: changes with each release, not each run
     urls = [(SITE, "1.0", "weekly")] + [(SITE + p["page"], "0.8", "monthly") for p in plugins] + \
         [(f"{SITE}chains/{c['slug']}/", "0.6", "monthly") for c in site_chains(plugins)] + \
+        [(SITE + "el/", "0.9", "weekly")] + [(SITE + "el/" + p["page"], "0.7", "monthly") for p in plugins] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
         [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
@@ -727,9 +748,12 @@ def main(check):
     # whole files: the plugin, chain and product (/rack/, /hub/, /remotes/) pages, 404.html and the sitemap
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
             chain_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + \
+            [(EL / p["page"] / "index.html", page(p, plugins, "el")) for p in plugins] + \
+            [(EL / "index.html", site_el.home(plugins, CATEGORIES, VERSION, n_chains))] + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))]:
         files.append((path, path.read_text(encoding="utf-8") if path.exists() else None, new))
     gone = [d for d in PAGES.glob("*") if d.is_dir() and d.name not in {p["page"].split("/")[1] for p in plugins}]
+    gone += [d for d in (EL / "plugins").glob("*") if d.is_dir() and d.name not in {p["key"] for p in plugins}]
     gone += [d for d in chain_pages.PAGES.glob("*") if d.is_dir() and d.name not in {c["slug"] for c in site_chains(plugins)}]
     stale = [str(f.relative_to(ROOT)) for f, old, new in files if old != new] + [str(d.relative_to(ROOT)) for d in gone]
     if check:

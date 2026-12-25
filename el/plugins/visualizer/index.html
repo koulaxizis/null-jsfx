@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizer: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Visualizer: Εικόνες που ζωγραφίζει ο ήχος. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/visualizer/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/visualizer/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/visualizer/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/visualizer/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Visualizer: Εικόνες που ζωγραφίζει ο ήχος">
+    <meta property="og:description" content="Visualizer: Εικόνες που ζωγραφίζει ο ήχος. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/visualizer/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/visualizer_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Visualizer: Εικόνες που ζωγραφίζει ο ήχος">
+    <meta name="twitter:description" content="Visualizer: Εικόνες που ζωγραφίζει ο ήχος. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/visualizer_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Visualizer", "description": "\u0395\u03b9\u03ba\u03cc\u03bd\u03b5\u03c2 \u03c0\u03bf\u03c5 \u03b6\u03c9\u03b3\u03c1\u03b1\u03c6\u03af\u03b6\u03b5\u03b9 \u03bf \u03ae\u03c7\u03bf\u03c2", "url": "https://nulljsfx.tech/el/plugins/visualizer/", "image": "https://nulljsfx.tech/assets/hardware/visualizer_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/el/#advanced"}, {"@type": "ListItem", "position": 3, "name": "Visualizer", "item": "https://nulljsfx.tech/el/plugins/visualizer/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#advanced">Εφέ</a> <span>/</span> <span>Visualizer</span>
+            <a class="page-lang" href="/plugins/visualizer/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/visualizer.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/visualizer.webp" width="1280" height="720" aria-label="Visualizer: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/visualizer_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>VISUALIZER <span class="beta-badge">BETA</span></h1>
+                <p>Εικόνες που ζωγραφίζει ο ήχος</p>
+                <p class="beta-note">Beta: οι κανόνες του έχουν δοκιμαστεί μέχρι τώρα σε σήματα δοκιμής και μπορεί να ρυθμιστούν ακόμη από τα σχόλιά σου, οπότε ένα project που αποθηκεύεις τώρα μπορεί να ακούγεται λίγο διαφορετικά μετά από μια ενημέρωση.</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/visualizer.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Visualizer: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/visualizer.mp4" type="video/mp4"><source src="/assets/video/visualizer.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 196 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">React</span><span class="slider-desc">0 έως 100% — Πόσο ακολουθεί η εικόνα τον ήχο: τη στάθμη του, τα χαμηλά, τα μεσαία και τα ψηλά του και την κυματομορφή του. Το 0 σχεδιάζει ένα ήρεμο σχήμα που μόνο γυρίζει.</span></li><li><span class="slider-name">Chaos</span><span class="slider-desc">0 έως 100% — Τραντάζει κάθε σημείο της εικόνας κατά ένα τυχαίο ποσό, περισσότερο στα δυνατά μέρη.</span></li><li><span class="slider-name">Trails</span><span class="slider-desc">0 έως 100% — Κρατά τις τελευταίες εικόνες και τις αφήνει να σβήνουν: το 0 δείχνει μόνο τη νεότερη, το 100 περίπου μισό δευτερόλεπτο από αυτές.</span></li><li><span class="slider-name">Symmetry</span><span class="slider-desc">1 / 2 / 4 / 6 / 8 — Επαναλαμβάνει την εικόνα γύρω από το κέντρο 1, 2, 4, 6 ή 8 φορές, με κάθε δεύτερο αντίγραφο καθρεφτισμένο σαν καλειδοσκόπιο.</span></li><li><span class="slider-name">Shape</span><span class="slider-desc">Bloom / Orbit / Rings — Το Bloom λυγίζει έναν κύκλο με την κυματομορφή· το Orbit σχεδιάζει τη στερεοφωνική εικόνα (mid πάνω, side απέναντι)· το Rings σχεδιάζει τέσσερις δακτυλίους που φουσκώνουν με τα χαμηλά, τα μεσαία, τα ψηλά και τη στάθμη.</span></li><li><span class="slider-name">Color</span><span class="slider-desc">Silver / Graphite / White / Level — Ασημί, γραφίτης ή λευκό, ή Level, που λάμπει με τον ήχο: το πολύ 3 λάμψεις το δευτερόλεπτο, ποτέ λευκό. Μόνο γκρίζα.</span></li><li><span class="slider-name">Motion</span><span class="slider-desc">Full / Calm — Το Full σχεδιάζει την εικόνα· το Calm (λιγότερη κίνηση) δείχνει αντί γι&#x27; αυτό έναν ήρεμο μετρητή στάθμης 12 μπαρών, που ποτέ δεν γυρίζει, δεν τραντάζεται, δεν λάμπει ούτε αναβοσβήνει.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Μια κινούμενη εικόνα σε δεύτερη οθόνη ή σε προβολέα σε μια ζωντανή εμφάνιση</li><li>Εικόνα για ένα stream, ένα βίντεο podcast ή ένα μουσικό βίντεο</li><li>Βλέπεις με μια ματιά πόσα χαμηλά και πόσο στερεοφωνικό εύρος έχει μια μίξη</li><li>Κάτι να κοιτάς όσο γίνεται το render ενός κομματιού ή παίζει ένα set</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Μόνο οθόνη: ο ήχος περνά ανέγγιχτος σε κάθε μορφή. Το περιβάλλον ακούει το mid και το side (τα τελευταία 512 δείγματα), τη στάθμη και τρεις μπάντες (κάτω από 200 Hz, 200 Hz ως 3 kHz, πάνω από 3 kHz, release 150 ms), κλιμακωμένα από την πιο δυνατή κορυφή των τελευταίων δευτερολέπτων, ώστε και το ήσυχο και το δυνατό υλικό να γεμίζουν την εικόνα. Κάθε καρέ σχεδιάζει 96 σημεία σε έναν τομέα, που επαναλαμβάνεται γύρω από το κέντρο κατά Symmetry· το Trails κρατά έως 15 προηγούμενες εικόνες, παρμένες 30 φορές το δευτερόλεπτο. Όρια φωτοευαισθησίας, τα ίδια με τον visualizer του orOS: το Level λάμπει το πολύ 3 φορές το δευτερόλεπτο (σε απόσταση τουλάχιστον 334 ms), μια λάμψη προσθέτει το πολύ 0.22 στο γκρι του γραφίτη και δεν είναι ποτέ λευκή, και το Motion Calm (λιγότερη κίνηση) αντικαθιστά την εικόνα με έναν ήρεμο μετρητή στάθμης 12 μπαρών (4 dB ανά μπάρα, -48 ως 0 dBFS). Ένα διπλό κλικ στην εικόνα τη βάζει σε όλο το παράθυρο (για προβολικό ή δεύτερη οθόνη, και στο παράθυρο πλήρους οθόνης του REAPER)· ένα διπλό κλικ γυρίζει πίσω. Χωρίς latency, χωρίς module Rack. Το απλό JSFX δεν σχεδιάζει τίποτα: χρησιμοποίησε την έκδοση GFX, VST3 ή CLAP για να δεις την εικόνα.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Calm Bloom · Kaleidoscope · Mandala · Pulse Rings · Stereo Orbit · Star Orbit · Storm · Long Exposure · Sharp · Smoke</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/binaural-panner/"><b>Binaural Panner</b><small>Τρισδιάστατο panning για ακουστικά</small></a><a class="related-card" href="/el/plugins/bloom-delay/"><b>Bloom Delay</b><small>Delay που ανθίζει σε reverb</small></a><a class="related-card" href="/el/plugins/formant-filter/"><b>Formant Filter</b><small>Φίλτρο φωνηέντων (formants)</small></a><a class="related-card" href="/el/plugins/granular-delay/"><b>Granular Delay</b><small>Delay με σύννεφο κόκκων</small></a><a class="related-card" href="/el/plugins/half-speed/"><b>Half Speed</b><small>Halftime και επιβράδυνση σε πραγματικό χρόνο</small></a><a class="related-card" href="/el/plugins/harmonizer/"><b>Harmonizer</b><small>Harmonizer τόνου με δύο φωνές</small></a></div>
+            <p class="page-more"><a href="/el/#advanced">Όλα τα 196 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

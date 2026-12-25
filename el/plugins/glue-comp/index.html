@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glue Comp: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Glue Comp: Στερεοφωνικός compressor για bus. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/glue-comp/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/glue-comp/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/glue-comp/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/glue-comp/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Glue Comp: Στερεοφωνικός compressor για bus">
+    <meta property="og:description" content="Glue Comp: Στερεοφωνικός compressor για bus. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/glue-comp/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/glue_comp_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Glue Comp: Στερεοφωνικός compressor για bus">
+    <meta name="twitter:description" content="Glue Comp: Στερεοφωνικός compressor για bus. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/glue_comp_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Glue Comp", "description": "\u03a3\u03c4\u03b5\u03c1\u03b5\u03bf\u03c6\u03c9\u03bd\u03b9\u03ba\u03cc\u03c2 compressor \u03b3\u03b9\u03b1 bus", "url": "https://nulljsfx.tech/el/plugins/glue-comp/", "image": "https://nulljsfx.tech/assets/hardware/glue_comp_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Glue Comp", "item": "https://nulljsfx.tech/el/plugins/glue-comp/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Glue Comp</span>
+            <a class="page-lang" href="/plugins/glue-comp/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/glue_comp.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/glue_comp.webp" width="1280" height="720" aria-label="Glue Comp: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/glue_comp_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>GLUE COMP</h1>
+                <p>Στερεοφωνικός compressor για bus</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/glue_comp.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Glue Comp: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/glue_comp.mp4" type="video/mp4"><source src="/assets/video/glue_comp.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 196 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="live demo-big" data-live="glue_comp" data-presets="{&quot;d&quot;:{&quot;1&quot;:-10,&quot;2&quot;:0,&quot;3&quot;:4,&quot;4&quot;:4,&quot;5&quot;:0,&quot;6&quot;:100,&quot;7&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Mix Bus Glue&quot;,{&quot;1&quot;:-12,&quot;5&quot;:2}],[&quot;Drum Bus Punch&quot;,{&quot;1&quot;:-18,&quot;2&quot;:1,&quot;3&quot;:5,&quot;4&quot;:1,&quot;5&quot;:4,&quot;7&quot;:80}],[&quot;Parallel Drums&quot;,{&quot;1&quot;:-30,&quot;2&quot;:2,&quot;3&quot;:1,&quot;4&quot;:1,&quot;5&quot;:8,&quot;6&quot;:40}],[&quot;Gentle Master&quot;,{&quot;1&quot;:-8,&quot;3&quot;:5,&quot;5&quot;:1,&quot;7&quot;:100}],[&quot;Vocal Group&quot;,{&quot;1&quot;:-16,&quot;2&quot;:1,&quot;3&quot;:3,&quot;4&quot;:2,&quot;5&quot;:3}],[&quot;Pumping Bus&quot;,{&quot;1&quot;:-24,&quot;2&quot;:2,&quot;3&quot;:3,&quot;4&quot;:0,&quot;5&quot;:6}],[&quot;Piano Bus&quot;,{&quot;1&quot;:-14,&quot;4&quot;:3,&quot;5&quot;:2}],[&quot;Room Mics Smash&quot;,{&quot;1&quot;:-28,&quot;2&quot;:2,&quot;3&quot;:2,&quot;4&quot;:1,&quot;5&quot;:10,&quot;6&quot;:50}],[&quot;Synth Bus&quot;,{&quot;1&quot;:-16,&quot;2&quot;:1,&quot;3&quot;:3,&quot;5&quot;:3}],[&quot;Loud Master&quot;,{&quot;1&quot;:-14,&quot;2&quot;:1,&quot;5&quot;:4,&quot;7&quot;:120}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Mix Bus Glue</option><option value="2">Drum Bus Punch</option><option value="3">Parallel Drums</option><option value="4">Gentle Master</option><option value="5">Vocal Group</option><option value="6">Pumping Bus</option><option value="7">Piano Bus</option><option value="8">Room Mics Smash</option><option value="9">Synth Bus</option><option value="10">Loud Master</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Threshold</span><span class="slider-desc">−40 έως 0 dB — Η στάθμη πάνω από την οποία αρχίζει να δουλεύει ο compressor (soft knee 4 dB γύρω της).</span></li><li><span class="slider-name">Ratio</span><span class="slider-desc">2 / 4 / 10 — Λόγος συμπίεσης: 2:1 για απαλή «κόλλα», 4:1 για έλεγχο, 10:1 για βαρύ στρίμωγμα.</span></li><li><span class="slider-name">Attack</span><span class="slider-desc">0.1 ms / 0.3 ms / 1 ms / 3 ms / 10 ms / 30 ms — Πόσο γρήγορα μπαίνει η μείωση gain· τα πιο αργά attacks αφήνουν τα transients να περάσουν.</span></li><li><span class="slider-name">Release</span><span class="slider-desc">0.1 s / 0.3 s / 0.6 s / 1.2 s / Auto — Πόσο γρήγορα επανέρχεται το gain· το Auto ακολουθεί το υλικό (γρήγορα μετά από κορυφές, αργά σε πυκνά περάσματα).</span></li><li><span class="slider-name">Makeup</span><span class="slider-desc">0 έως 20 dB — Gain μετά τη συμπίεση.</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 έως 100% — Μείξη ανάμεσα στο στεγνό και στο συμπιεσμένο σήμα (παράλληλη συμπίεση).</span></li><li><span class="slider-name">Sidechain HPF</span><span class="slider-desc">0 έως 300 Hz — High-pass μόνο στον ανιχνευτή, ώστε τα μπάσα να μην κάνουν τη μείξη να «αντλεί» (0 = κλειστό).</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Δένει ένα bus μίξης</li><li>Δυνατή συμπίεση στο bus των ντραμς</li><li>Παράλληλη συμπίεση (New York)</li><li>Απαλός έλεγχος σε ένα master ή μια ομάδα</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Είσοδος → key (προαιρετικό high-pass ενός πόλου) → ανιχνευτής κορυφών με στερεοφωνική σύνδεση → υπολογισμός gain (2/4/10:1, soft knee 4 dB) → εξομάλυνση σε dB (attack σε βήματα 0.1–30 ms, release 0.1–1.2 s ή Auto: η βαθύτερη από μια περιβάλλουσα 80 ms και μια 0.5 s / 1.5 s) → Makeup → μείξη Dry/Wet → Έξοδος. Μηδενικό latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Mix Bus Glue · Drum Bus Punch · Parallel Drums · Gentle Master · Vocal Group · Pumping Bus · Piano Bus · Room Mics Smash · Synth Bus · Loud Master</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Bass From Mix · Broadcast -23 LUFS · Drum Crush · Generative Beat · Laiko Groove · Master -14 LUFS · Master -16 LUFS · Master -18 LUFS · Master -9 LUFS · Master Acoustic -14 LUFS · Master CD -10 LUFS · Master EDM -9 LUFS · Master Entechno -14 LUFS · Master Glue · Master Hip-Hop -10 LUFS · Master Laiko -11 LUFS · Master Lo-Fi -14 LUFS · Master Orchestral -18 LUFS · Master Pop -11 LUFS · Master RnB -12 LUFS · Master Rock -10 LUFS · Mid/Side Master · Multipass Master · Pocket House Beat · Pocket Laiko Beat · Sub From Mix · Velocity Drive · Vocal Polish</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/passive-eq/"><b>Passive EQ</b><small>Program EQ σε στυλ passive</small></a><a class="related-card" href="/el/plugins/channel-utility/"><b>Channel Utility</b><small>Gain, φάση και δρομολόγηση</small></a><a class="related-card" href="/el/plugins/clipper/"><b>Clipper</b><small>Hard και soft clipper με oversampling</small></a><a class="related-card" href="/el/plugins/master-eq/"><b>Master EQ</b><small>EQ mastering τεσσάρων μπαντών, γραμμική φάση και Mid/Side</small></a><a class="related-card" href="/el/plugins/phase-align/"><b>Phase Align</b><small>Ευθυγράμμιση χρόνου, πολικότητας και φάσης</small></a><a class="related-card" href="/el/plugins/stereo-width/"><b>Stereo Width</b><small>Εύρος M/S με mono μπάσο</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 196 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>
