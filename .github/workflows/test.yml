@@ -81,6 +81,11 @@ jobs:
       - run: python3 tools/build_chains.py --check
       # the Pocket Kits for orOS Studio (web/kits/pocket_kits.json) match their chains
       - run: python3 tools/build_kits.py --check
+      # HANDS.md, the checklist of what needs Christos's hands (tools/hands.json): a warning, not a
+      # failure, so that a PR adding or closing a Bible VIII.C item or a beta label elsewhere never turns
+      # main red; the page lists such items under "Not sorted yet" until tools/hands.json sorts them
+      - run: python3 tools/build_hands.py --check
+        continue-on-error: true
       - run: python3 tools/build_presets.py --check
       - run: python3 tools/build_assisted.py --check
       # the tuning tables of the 14 pitched instruments (B39): JSFX blocks and NullTuning.hpp
