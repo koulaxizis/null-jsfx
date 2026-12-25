@@ -72,6 +72,7 @@ jobs:
       # code with the GFX versions, so they are enough here
       - run: NULL_TEST_RATES=8000,22050,1234.57,12345.68 tests/run.sh DATA/Effects/null_jsfx/*.jsfx
       - run: python3 tools/build_site.py --check
+      - run: python3 tests/tutorials_test.py
       # the WebP copies of the home page's large pictures match their sources (tools/site_images.py)
       - run: python3 tools/site_images.py --check
       # the Rack's "How it works" figure and the kit styles match their generator (tools/site_visuals/rack_explainer.mjs)

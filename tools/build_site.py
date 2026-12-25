@@ -9,6 +9,7 @@ The FX chains come from tools/build_chains.py, with one line of text each in
 tools/site_chains.json.
 
 Every plugin also gets its own page, plugins/<key>/index.html, and sitemap.xml lists them.
+The tutorials per category, tutorials/, come from tools/tutorials.json through tools/tutorial_pages.py.
 The site's "page not found", 404.html, comes from tools/not_found_page.py.
 
 Usage: build_site.py           rewrite the generated blocks
@@ -63,6 +64,7 @@ from build_chains import CHAINS, RACK_PRESETS, rack_only  # noqa: E402
 import chain_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
+import tutorial_pages  # noqa: E402  (tutorials/, the tutorials per category)
 
 CATEGORIES = [
     ("One Slider", "one-slider", "One control, instant result. Turn it up until it sounds right."),
@@ -264,6 +266,12 @@ def card(p):
 """
 
 
+def tutorial_link(category):
+    """The link from a category's header on the home page to its tutorial (tools/tutorials.json), or ""."""
+    slug = tutorial_pages.slugs().get(category)
+    return f' <a class="category-tutorial" href="tutorials/{slug}/">Tutorial: {category} step by step</a>' if slug else ""
+
+
 def cards_block(plugins, cats):
     out = []
     for title, slug, desc in (c for c in CATEGORIES if c[0] in cats):
@@ -272,7 +280,7 @@ def cards_block(plugins, cats):
             continue  # a category whose plugins all wait for launch (R18) stays off the site too
         out.append(f"""            <div class="plugin-category" id="{slug}">
                 <h3 class="category-title">{title} <span class="category-count">{len(group)}</span></h3>
-                <p class="category-desc">{desc}</p>
+                <p class="category-desc">{desc}{tutorial_link(title)}</p>
                 <div class="plugin-grid">
 """)
         out += [card(p) for p in group]
@@ -602,6 +610,8 @@ def page(p, plugins):
             <div class="footer-links">
                 <a href="/support/">Support NULL JSFX</a>
                 <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
                 <span class="sep">&bull;</span>
                 <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
@@ -660,6 +670,7 @@ def sitemap(plugins):
     urls = [(SITE, "1.0", "weekly")] + [(SITE + p["page"], "0.8", "monthly") for p in plugins] + \
         [(f"{SITE}chains/{c['slug']}/", "0.6", "monthly") for c in site_chains(plugins)] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
+        [(SITE + "tutorials/", "0.7", "monthly")] + [(f"{SITE}tutorials/{s}/", "0.7", "monthly") for s in tutorial_pages.slugs().values()] + \
         [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
         <loc>{u}</loc>
@@ -724,13 +735,14 @@ def main(check):
         new = re.sub(r"\bof \d+ NULL modules", f"of {len(product_pages.rack_modules())} NULL modules", new)
         texts[path] = new
     files += [(path, path.read_text(encoding="utf-8"), new) for path, new in texts.items()]
-    # whole files: the plugin, chain and product (/rack/, /hub/, /remotes/) pages, 404.html and the sitemap
+    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, 404.html and the sitemap
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
-            chain_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + \
+            chain_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))]:
         files.append((path, path.read_text(encoding="utf-8") if path.exists() else None, new))
     gone = [d for d in PAGES.glob("*") if d.is_dir() and d.name not in {p["page"].split("/")[1] for p in plugins}]
     gone += [d for d in chain_pages.PAGES.glob("*") if d.is_dir() and d.name not in {c["slug"] for c in site_chains(plugins)}]
+    gone += [d for d in tutorial_pages.PAGES.glob("*") if d.is_dir() and d.name not in set(tutorial_pages.slugs().values())]
     stale = [str(f.relative_to(ROOT)) for f, old, new in files if old != new] + [str(d.relative_to(ROOT)) for d in gone]
     if check:
         if stale:
