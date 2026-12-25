@@ -96,6 +96,10 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # what release.yml grants native.yml and hub.yml (Bible B19, P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/release.yml
     with:
       version: ${{ needs.decide.outputs.version }}
@@ -133,6 +137,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.decide.outputs.version }}
+          # signs the catalog when the key is reachable here (Bible B20)
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
         run: tools/release_catalog.sh "$VERSION"
       - name: F-Droid repository and download counter
         env:

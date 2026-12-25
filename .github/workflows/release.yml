@@ -96,6 +96,10 @@ jobs:
     needs: draft
     permissions:
       contents: write
+      # the build provenance (Bible B19) and the SignPath signing, dormant until set up (P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/native.yml
     with:
       release_tag: ${{ inputs.version }}
@@ -104,6 +108,10 @@ jobs:
     needs: draft
     permissions:
       contents: write
+      # the build provenance (Bible B19) and the SignPath signing, dormant until set up (P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/hub.yml
     with:
       release_tag: ${{ inputs.version }}
