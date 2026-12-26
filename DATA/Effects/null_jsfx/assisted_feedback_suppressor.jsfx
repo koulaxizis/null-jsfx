@@ -1,0 +1,643 @@
+desc:NULL Assisted Feedback Suppressor
+author: Christos Koulaxizis
+tags: feedback suppressor anti feedback howl ring out notch filter live sound conference speech lectern lavalier handheld monitor wedge assisted learn assistant
+//category: Assisted
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+slider1:0<0,1,1{Off,On}>Learn
+slider2:1<0,2,1{Off,On,Freeze}>Live
+slider3:0<0,1,1{Speech,Music}>Mode
+slider4:12<6,20,0.5>Sensitivity (dB)
+slider5:-12<-24,-3,0.5>Max Depth (dB)
+slider6:1<0,3,1{1/5 oct,1/10 oct,1/20 oct,1/40 oct}>Width
+slider7:3<0,4,1{Never,10 s,30 s,1 min,5 min}>Lift
+slider8:80<20,1000,1>Low Limit (Hz)
+slider9:12000<2000,20000,10>High Limit (Hz)
+slider10:0<0,2,1{Off,Live,All}>Clear
+slider11:0<0,1,1{Linked,Dual Mono}>Link
+slider12:0<-24,12,0.1>Output (dB)
+slider13:0<0,1,1{No,Yes}>-Learned Notches
+slider14:0<0,20000,0.1>-Learned 1 Freq (Hz)
+slider15:0<0,20000,0.1>-Learned 2 Freq (Hz)
+slider16:0<0,20000,0.1>-Learned 3 Freq (Hz)
+slider17:0<0,20000,0.1>-Learned 4 Freq (Hz)
+slider18:0<0,20000,0.1>-Learned 5 Freq (Hz)
+slider19:0<0,20000,0.1>-Learned 6 Freq (Hz)
+slider20:0<0,20000,0.1>-Learned 7 Freq (Hz)
+slider21:0<0,20000,0.1>-Learned 8 Freq (Hz)
+slider22:0<0,20000,0.1>-Learned 9 Freq (Hz)
+slider23:0<0,20000,0.1>-Learned 10 Freq (Hz)
+slider24:0<0,20000,0.1>-Learned 11 Freq (Hz)
+slider25:0<0,20000,0.1>-Learned 12 Freq (Hz)
+slider26:0<-24,0,0.1>-Learned 1 Depth (dB)
+slider27:0<-24,0,0.1>-Learned 2 Depth (dB)
+slider28:0<-24,0,0.1>-Learned 3 Depth (dB)
+slider29:0<-24,0,0.1>-Learned 4 Depth (dB)
+slider30:0<-24,0,0.1>-Learned 5 Depth (dB)
+slider31:0<-24,0,0.1>-Learned 6 Depth (dB)
+slider32:0<-24,0,0.1>-Learned 7 Depth (dB)
+slider33:0<-24,0,0.1>-Learned 8 Depth (dB)
+slider34:0<-24,0,0.1>-Learned 9 Depth (dB)
+slider35:0<-24,0,0.1>-Learned 10 Depth (dB)
+slider36:0<-24,0,0.1>-Learned 11 Depth (dB)
+slider37:0<-24,0,0.1>-Learned 12 Depth (dB)
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // Suppresses acoustic feedback with narrow notch filters, as a hardware suppressor does: the
+  // rings that Feedback Finder lists become notches. No AI: fixed rules, below.
+  //
+  // The audio goes only through up to 36 peaking biquads with negative gain (RBJ, transposed
+  // direct form II), so there is no latency. Slots 1-12 are the fixed notches (both channels),
+  // 13-24 the live notches of the left channel (of both with Link Linked), 25-36 those of the
+  // right channel (Link Dual Mono).
+  //
+  // Detection, on the output of the notches (Linked: (L + R) / 2; Dual Mono: each channel):
+  // every hop (N/8 samples) the last N samples (N = 4096 up to 66.15 kHz, 8192 up to 132.3 kHz,
+  // 16384 above: about 11.7 Hz per bin) get a Hann window and an FFT. As in Feedback Finder, a
+  // bin is a hit when it is a local maximum between Low and High Limit, within 30 dB of the
+  // loudest bin there, and stands Sensitivity dB above the mean of its 1/3-octave neighbourhood.
+  // A hit joins the candidate whose first bin is within one bin of it (strongest hits first;
+  // 16 candidates a channel, a full table gives the slot of the candidate with the fewest frames
+  // that was not hit in this frame); a candidate missed in two frames in a row is dropped, so
+  // a speech harmonic that glides with the pitch never lasts. A candidate hit for Hold time
+  // (0.25 s Speech, 0.5 s Music) rings when its level did not fall by more than 1 dB over that
+  // time (Music: when it rose by 6 dB/s or more, as a held note is as steady as a ring); then
+  // it starts over.
+  //
+  // A ring within half a notch width (at least 1.5 Hz) of a notch of its kind deepens that notch
+  // by 3 dB, down to Max Depth; else it gets a new notch at -6 dB (its frequency from a parabola
+  // through the log levels of three bins). Learn On: rings become fixed notches (up to 12; Learn
+  // On again starts over); Learn Off writes them into the hidden sliders, saved with the project,
+  // and the fixed notches play from those. Live On (not while learning): rings become live
+  // notches (12 a channel; a full set reuses the shallowest one, the oldest of equals); after
+  // Lift time without a ring a live notch rises by 3 dB a second until it is gone. Live Freeze
+  // keeps the live notches as they are and adds none; Live Off removes them. Every change of a
+  // notch's depth glides at 3 dB per 50 ms (the coefficients every 32 samples). Width is one
+  // setting for every notch, and its band is never narrower than 3 Hz.
+  ext_noinit = 1;
+
+  // ---- notches ----
+
+  // the coefficients of slot s at its current depth
+  function sp_coef(s) local(f, q, A, w, cw, al, a0, p)
+  (
+    f = max(10, min(sp_nf[s], 0.45 * srate));
+    q = min(sp_q, f / 3);
+    A = 10 ^ (sp_nc[s] / 40);
+    w = 2 * $pi * f / srate;
+    cw = cos(w);
+    al = sin(w) / (2 * q);
+    a0 = 1 + al / A;
+    p = sp_cf + s * 5;
+    p[0] = (1 + al * A) / a0;
+    p[1] = (-2 * cw) / a0;
+    p[2] = (1 - al * A) / a0;
+    p[3] = (-2 * cw) / a0;
+    p[4] = (1 - al / A) / a0;
+  );
+
+  // a free slot between a and a + n - 1 (none playing first, then none wanted); -1 when none
+  function sp_free(a, n) local(s, b)
+  (
+    b = -1;
+    s = a;
+    loop(n, b < 0 && sp_nt[s] == 0 && sp_nc[s] == 0 ? b = s; s += 1;);
+    s = a;
+    loop(n, b < 0 && sp_nt[s] == 0 ? b = s; s += 1;);
+    b;
+  );
+
+  // a ring at f (Hz) on channel c: deepen the notch of its kind that is near, else a new one
+  function sp_act(c, f) local(a, n, s, b, d, bd, hw, w, fd, lim)
+  (
+    a = sp_learn ? 0 : 12 + 12 * c;
+    n = 12;
+    // a live notch over a fixed one goes only as deep as Max Depth allows the two together
+    lim = sp_max;
+    !sp_learn ? (
+      fd = 0;
+      s = 0;
+      loop(12, sp_nt[s] < 0 && abs(f - sp_nf[s]) <= max(1.5, sp_nf[s] * sp_hw) ? fd = min(fd, sp_nt[s]); s += 1;);
+      lim = min(0, sp_max - fd);
+    );
+    lim <= -1 ? (
+      b = -1;
+      w = 0;
+      bd = 1000000;
+      s = a;
+      loop(n,
+        sp_nt[s] < 0 ? (
+          hw = max(1.5, sp_nf[s] * sp_hw);
+          d = abs(f - sp_nf[s]);
+          d <= hw && d < bd ? ( bd = d; b = s; );
+        );
+        s += 1;
+      );
+      b >= 0 ? (
+        sp_nt[b] = max(lim, sp_nt[b] - 3);
+      ) : (
+        b = sp_free(a, n);
+        b < 0 && !sp_learn ? (
+          // the live set is full: reuse the shallowest notch, the oldest of equals
+          w = -1000;
+          b = a;
+          s = a;
+          loop(n,
+            sp_nt[s] > w || (sp_nt[s] == w && sp_nl[s] > sp_nl[b]) ? ( w = sp_nt[s]; b = s; );
+            s += 1;
+          );
+          sp_nc[b] = 0;
+        );
+        b >= 0 ? (
+          sp_nf[b] = f;
+          sp_nt[b] = max(lim, -6);
+          sp_learn ? sp_hold = floor(2 * srate);
+        );
+      );
+      b >= 0 ? (
+        sp_nl[b] = 0;
+        sp_nr[b] = 0;
+      );
+    );
+  );
+
+  // ---- detection ----
+
+  // prominence of bin k: its level minus the mean of its 1/3-octave neighbourhood
+  function sp_prom(k) local(h, a, b)
+  (
+    h = max(3, floor(k * 0.12246204830937));
+    a = max(0, k - h);
+    b = min(sp_nb - 1, k + h);
+    sp_db[k] - (sp_cs[b + 1] - sp_cs[a]) / (b - a + 1);
+  );
+
+  function sp_frame(c) local(i, p, k, re, im, pw, s, k0, k1, mx, nh, j, pr, t, best, bd, d, w, a, b, cc, den, off,
+                             lv, g, act, sp, cb)
+  (
+    // the spectrum of the last N samples of channel c
+    i = 0;
+    p = sp_wp - sp_n;
+    p < 0 ? p += 65536;
+    sp = sp_ring + c * 65536;
+    loop(sp_n,
+      sp_buf[2 * i] = sp[p] * sp_win[i];
+      sp_buf[2 * i + 1] = 0;
+      p += 1;
+      p >= 65536 ? p = 0;
+      i += 1;
+    );
+    fft(sp_buf, sp_n);
+    fft_permute(sp_buf, sp_n);
+    sp = sp_spec + c * 8448;
+    k = 0;
+    sp_cs[0] = 0;
+    loop(sp_nb,
+      re = sp_buf[2 * k];
+      im = sp_buf[2 * k + 1];
+      pw = (re * re + im * im) * sp_norm;
+      sp_db[k] = 10 * log10(pw + 0.00000000000000000001);
+      sp_cs[k + 1] = sp_cs[k] + sp_db[k];
+      s = sp[k];
+      sp[k] = pw > s ? pw : s * sp_rc + pw * (1 - sp_rc);
+      k += 1;
+    );
+
+    // the loudest bin between the limits
+    k0 = max(1, ceil(sp_lo / sp_df));
+    k1 = min(sp_nb - 2, floor(sp_hi / sp_df));
+    mx = -1000;
+    k = k0;
+    while (k <= k1) ( sp_db[k] > mx ? mx = sp_db[k]; k += 1; );
+
+    // hits: local maxima loud enough and prominent enough, strongest prominence first
+    nh = 0;
+    k = k0;
+    while (k <= k1) (
+      sp_db[k] > sp_db[k - 1] && sp_db[k] >= sp_db[k + 1] && sp_db[k] >= mx - 30 ? (
+        pr = sp_prom(k);
+        pr >= sp_sens ? (
+          sp_hk[nh] = k;
+          sp_hp[nh] = pr;
+          nh += 1;
+        );
+      );
+      k += 1;
+    );
+    i = 1;
+    while (i < nh) (
+      k = sp_hk[i];
+      pr = sp_hp[i];
+      j = i - 1;
+      while (j >= 0 && sp_hp[j] < pr) ( sp_hk[j + 1] = sp_hk[j]; sp_hp[j + 1] = sp_hp[j]; j -= 1; );
+      sp_hk[j + 1] = k;
+      sp_hp[j + 1] = pr;
+      i += 1;
+    );
+
+    // each hit joins its candidate or takes a slot
+    cb = c * 16;
+    t = 0;
+    loop(16, sp_cnew[cb + t] = 0; t += 1;);
+    i = 0;
+    loop(nh,
+      k = sp_hk[i];
+      best = -1;
+      bd = 2;
+      t = 0;
+      loop(16,
+        sp_con[cb + t] && sp_cnew[cb + t] == 0 ? (
+          d = abs(sp_cb0[cb + t] - k);
+          d < bd ? ( bd = d; best = t; );
+        );
+        t += 1;
+      );
+      best < 0 ? (
+        t = 0;
+        while (best < 0 && t < 16) ( sp_con[cb + t] == 0 ? best = t; t += 1; );
+        best < 0 ? (
+          w = 1000000;
+          t = 0;
+          loop(16,
+            sp_cnew[cb + t] == 0 && sp_cn[cb + t] < w ? ( w = sp_cn[cb + t]; best = t; );
+            t += 1;
+          );
+        );
+        best >= 0 ? (
+          sp_con[cb + best] = 1;
+          sp_cb0[cb + best] = k;
+          sp_cn[cb + best] = 0;
+        );
+      );
+      best >= 0 ? (
+        sp_cnew[cb + best] = 1;
+        sp_cbin[cb + best] = k;
+      );
+      i += 1;
+    );
+
+    // each candidate's frame: missed twice, it is dropped; hit for Hold time, it may ring. Of the
+    // ones that ring, only the loudest acts in a frame, and only within 12 dB of the loudest bin
+    // (a howl's distortion products and the rings it masks wait for their turn)
+    best = -1;
+    bd = -1000;
+    t = 0;
+    loop(16,
+      j = cb + t;
+      sp_con[j] ? (
+        sp_cnew[j] ? (
+          sp_cm[j] = 0;
+          k = sp_cbin[j];
+          lv = sp_db[k];
+          sp_cn[j] += 1;
+          sp_cn[j] == sp_hm ? sp_cl0[j] = lv;
+          // Music: a ring grows in each quarter of Hold time; notes that share a bin step up
+          // and stay
+          sp_cn[j] == 1 ? (
+            sp_cls[j] = lv;
+            sp_cw[j] = 1000;
+          ) : (sp_cn[j] - 1) % sp_hq == 0 ? (
+            sp_cw[j] = min(sp_cw[j], (lv - sp_cls[j]) / (sp_hq * sp_hop / srate));
+            sp_cls[j] = lv;
+          );
+          sp_cn[j] >= sp_hn ? (
+            g = (lv - sp_cl0[j]) / ((sp_hn - sp_hm) * sp_hop / srate);
+            act = sp_music && !sp_learn ? sp_cw[j] >= 6 : g >= -1 / ((sp_hn - sp_hm) * sp_hop / srate);
+            act && lv >= mx - 12 ? (
+              lv > bd ? ( bd = lv; best = j; );
+            ) : (
+              sp_cn[j] = 0;
+            );
+          );
+        ) : (
+          sp_cm[j] += 1;
+          sp_cm[j] >= 2 ? sp_con[j] = 0;
+        );
+      );
+      t += 1;
+    );
+    best >= 0 && sp_on ? (
+      k = sp_cbin[best];
+      a = sp_db[k - 1];
+      b = sp_db[k];
+      cc = sp_db[k + 1];
+      den = a - 2 * b + cc;
+      off = den < 0 ? max(-1, min(1, 0.5 * (a - cc) / den)) : 0;
+      sp_act(c, (k + off) * sp_df);
+      sp_cn[best] = 0;
+    );
+  );
+
+  // the live notches' clocks, once a frame of channel c: Lift time without a ring, then up
+  // 3 dB a second until gone
+  function sp_lift(c) local(s)
+  (
+    s = 12 + 12 * c;
+    loop(12,
+      sp_nt[s] < 0 && sp_live == 1 && sp_liftn > 0 ? (
+        sp_nl[s] += sp_hop;
+        sp_nl[s] >= sp_liftn ? (
+          sp_nr[s] += sp_hop;
+          sp_nr[s] >= srate ? (
+            sp_nr[s] -= srate;
+            sp_nt[s] = min(0, sp_nt[s] + 3);
+          );
+        );
+      );
+      s += 1;
+    );
+  );
+
+  // the live notches of channel c, removed (they glide out)
+  function sp_clear_live(c) local(s)
+  (
+    s = 12 + 12 * c;
+    loop(12, sp_nt[s] = 0; sp_nl[s] = 0; sp_nr[s] = 0; s += 1;);
+  );
+
+  function sp_clear_cand() local(t)
+  (
+    t = 0;
+    loop(32, sp_con[t] = 0; sp_cn[t] = 0; sp_cm[t] = 0; t += 1;);
+  );
+
+  // the fixed notches from the hidden sliders
+  function sp_read() local(s, f, d)
+  (
+    s = 0;
+    loop(12,
+      // an empty slot keeps its last frequency, so a notch that goes glides out where it was
+      f = slider13 >= 0.5 ? slider(14 + s) : 0;
+      d = f > 0 ? max(-24, min(0, slider(26 + s))) : 0;
+      sp_nt[s] = d < 0 ? d : 0;
+      sp_nt[s] < 0 ? sp_nf[s] = f;
+      s += 1;
+    );
+  );
+
+  // the fixed notches into the hidden sliders (after Learn, or Clear All)
+  function sp_write() local(s, any)
+  (
+    any = 0;
+    s = 0;
+    loop(12, sp_nt[s] < 0 ? any = 1; sp_fw[s] = sp_nt[s] < 0 ? floor(sp_nf[s] * 10 + 0.5) / 10 : 0;
+                           sp_dw[s] = sp_nt[s] < 0 ? floor(sp_nt[s] * 10 + 0.5) / 10 : 0; s += 1;);
+    slider13 = any;
+    slider14 = sp_fw[0]; slider15 = sp_fw[1]; slider16 = sp_fw[2]; slider17 = sp_fw[3];
+    slider18 = sp_fw[4]; slider19 = sp_fw[5]; slider20 = sp_fw[6]; slider21 = sp_fw[7];
+    slider22 = sp_fw[8]; slider23 = sp_fw[9]; slider24 = sp_fw[10]; slider25 = sp_fw[11];
+    slider26 = sp_dw[0]; slider27 = sp_dw[1]; slider28 = sp_dw[2]; slider29 = sp_dw[3];
+    slider30 = sp_dw[4]; slider31 = sp_dw[5]; slider32 = sp_dw[6]; slider33 = sp_dw[7];
+    slider34 = sp_dw[8]; slider35 = sp_dw[9]; slider36 = sp_dw[10]; slider37 = sp_dw[11];
+    sliderchange(slider13);
+    sliderchange(slider14); sliderchange(slider15); sliderchange(slider16); sliderchange(slider17);
+    sliderchange(slider18); sliderchange(slider19); sliderchange(slider20); sliderchange(slider21);
+    sliderchange(slider22); sliderchange(slider23); sliderchange(slider24); sliderchange(slider25);
+    sliderchange(slider26); sliderchange(slider27); sliderchange(slider28); sliderchange(slider29);
+    sliderchange(slider30); sliderchange(slider31); sliderchange(slider32); sliderchange(slider33);
+    sliderchange(slider34); sliderchange(slider35); sliderchange(slider36); sliderchange(slider37);
+    // the fixed notches play what was saved, rounded as saved
+    sp_read();
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    sp_ring = 0;                 // detection input rings, 2 x 65536
+    sp_win = 131072;             // Hann window, N
+    sp_buf = 196608;             // FFT buffer, 2N, does not cross a 65536 boundary
+    sp_db = 229376;              // level of each bin (dB), N/2 + 1
+    sp_cs = 237824;              // running sum of sp_db, N/2 + 2
+    sp_spec = 246272;            // smoothed power for the display, 2 x 8448
+    sp_con = 263168;             // candidates (16 a channel): in use
+    sp_cb0 = sp_con + 32;        // first bin
+    sp_cbin = sp_cb0 + 32;       // bin of the last hit
+    sp_cn = sp_cbin + 32;        // frames hit
+    sp_cm = sp_cn + 32;          // frames missed in a row
+    sp_cl0 = sp_cm + 32;         // level in the middle of Hold time (dB)
+    sp_cnew = sp_cl0 + 32;       // hit in this frame
+    sp_cls = sp_cnew + 32;       // level at the last quarter of Hold time (dB)
+    sp_nf = 263424;              // notches (36 slots): frequency (Hz)
+    sp_nt = sp_nf + 40;          // target depth (dB)
+    sp_nc = sp_nt + 40;          // current depth (dB)
+    sp_nl = sp_nc + 40;          // samples since its last ring
+    sp_nr = sp_nl + 40;          // lift clock (samples)
+    sp_cf = sp_nr + 40;          // coefficients, 5 a slot
+    sp_z = sp_cf + 180;          // states: 2 a slot and channel
+    sp_fw = sp_z + 144;          // write buffers, 12 each
+    sp_dw = sp_fw + 12;
+    sp_hk = 264192;              // this frame's hits: bin, N/4 + 16
+    sp_hp = sp_hk + 4112;        // this frame's hits: prominence (dB)
+    sp_cw = sp_hp + 4112;        // candidates: slowest growth of a quarter (dB/s)
+    sp_keep = sp_cw + 32;        // null_tr(): the fixed notches of a ring-out under way, 5 x 12
+    freembuf(sp_keep + 64);
+    memset(0, 0, sp_keep);
+    sp_n = srate > 132300 ? 16384 : srate > 66150 ? 8192 : 4096;
+    sp_nb = sp_n / 2 + 1;
+    sp_hop = sp_n / 8;
+    sp_df = srate / sp_n;
+    sp_norm = 16 / (sp_n * sp_n);
+    sp_rc = exp(-sp_hop / (srate * 0.3));
+    sp_i = 0;
+    loop(sp_n, sp_win[sp_i] = 0.5 - 0.5 * cos(2 * $pi * sp_i / sp_n); sp_i += 1;);
+    sp_wp = 0;
+    sp_hc = 0;
+    sp_uc = 0;
+    sp_hold = 0;                 // samples left of the HOLD lamp (a new fixed notch)
+    sp_learn = 0;
+    sp_lprev = 0;
+    sp_live_prev = -1;
+    sp_link_prev = -1;
+  );
+
+  // the slider settings (from @slider, and from null_tr(); the GFX also calls it from its controls)
+  function update()
+  (
+    sp_live = floor(slider2 + 0.5);
+    sp_music = slider3 >= 0.5;
+    sp_sens = slider4;
+    sp_max = min(-3, slider5);
+    sp_bw = slider6 < 0.5 ? 0.2 : slider6 < 1.5 ? 0.1 : slider6 < 2.5 ? 0.05 : 0.025;
+    sp_q = sqrt(2 ^ sp_bw) / (2 ^ sp_bw - 1);
+    sp_hw = 2 ^ (sp_bw / 2) - 1;
+    sp_lt = floor(slider7 + 0.5);
+    sp_liftn = sp_lt == 1 ? 10 * srate : sp_lt == 2 ? 30 * srate : sp_lt == 3 ? 60 * srate : sp_lt == 4 ? 300 * srate : 0;
+    sp_lo = slider8;
+    sp_hi = max(slider8, slider9);
+    sp_dual = slider11 >= 0.5;
+    sp_out = 10 ^ (slider12 / 20);
+    sp_hold_n = max(4, floor((sp_music ? 1 : 0.5) * srate / sp_hop + 0.5));
+    sp_hold_l = max(4, floor(0.4 * srate / sp_hop + 0.5));
+    // the fixed notches follow the hidden sliders, except while learning
+    !sp_learn ? sp_read();
+    // Live Off, or another Link, removes the live notches
+    sp_live != sp_live_prev || sp_dual != sp_link_prev ? (
+      (sp_live == 0 && sp_live_prev >= 0) || (sp_dual != sp_link_prev && sp_link_prev >= 0) ? (
+        sp_clear_live(0);
+        sp_clear_live(1);
+      );
+      sp_live_prev = sp_live;
+      sp_link_prev = sp_dual;
+    );
+  );
+
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // filters and the analysis start again and the live notches go, as after loading. The fixed
+  // notches stay: from the Learned sliders, or, during a ring-out, the ones Learn has set so far
+  // (so Play or Record never wipes a ring-out under way)
+  function null_tr() local(i, l, lp, h)
+  (
+    l = sp_learn;
+    lp = sp_lprev;
+    h = sp_hold;
+    i = 0;
+    loop(12,
+      sp_keep[i] = sp_nf[i]; sp_keep[12 + i] = sp_nt[i]; sp_keep[24 + i] = sp_nc[i];
+      sp_keep[36 + i] = sp_nl[i];
+      i += 1;
+    );
+    null_init();
+    sp_learn = l;
+    sp_lprev = lp;
+    sp_hold = h;
+    l ? (
+      i = 0;
+      loop(12,
+        sp_nf[i] = sp_keep[i]; sp_nt[i] = sp_keep[12 + i]; sp_nc[i] = sp_keep[24 + i];
+        sp_nl[i] = sp_keep[36 + i];
+        i += 1;
+      );
+    );
+    update();
+    // a ring-out's notches play on at the depth they had (the saved ones glide in, as at load)
+    i = 0;
+    loop(12, sp_nc[i] != 0 ? sp_coef(i); i += 1;);
+  );
+  null_init();
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the audio
+  // state starts again (null_tr). Not at a jump while playing: a JSFX cannot tell a seek from a
+  // loop wrap, where REAPER keeps the VST3/CLAP going by default (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // Learn On starts a ring-out (the fixed notches start over), Learn Off keeps what it found;
+  // Clear Live or All removes notches and goes back to Off. Checked per block, however the
+  // slider was set.
+  sp_l = slider1 >= 0.5;
+  sp_l && !sp_lprev ? (
+    sp_i = 0;
+    loop(12, sp_nt[sp_i] = 0; sp_i += 1;);
+    sp_clear_cand();
+    sp_learn = 1;
+  ) : !sp_l && sp_lprev ? (
+    sp_learn = 0;
+    sp_write();
+  );
+  sp_lprev = sp_l;
+  sp_cl = floor(slider10 + 0.5);
+  sp_cl >= 1 ? (
+    sp_clear_live(0);
+    sp_clear_live(1);
+    sp_clear_cand();
+    sp_cl == 2 ? (
+      sp_i = 0;
+      loop(12, sp_nt[sp_i] = 0; sp_i += 1;);
+      !sp_learn ? sp_write();
+    );
+    slider10 = 0;
+    sliderchange(slider10);
+  );
+  sp_on = sp_learn || sp_live == 1;
+  // Hold time in frames, and its middle, where the level it is measured from is taken
+  sp_hn = sp_learn ? sp_hold_l : sp_hold_n;
+  sp_hm = floor(sp_hn / 2);
+  sp_hq = floor(sp_hn / 4);
+
+@sample
+  // every 32 samples: the depths glide, and the coefficients follow
+  sp_uc += 1;
+  sp_uc >= 32 ? (
+    sp_uc = 0;
+    sp_step = 3 * 32 / (0.05 * srate);
+    sp_i = 0;
+    loop(36,
+      sp_nc[sp_i] != sp_nt[sp_i] ? (
+        sp_nc[sp_i] = sp_nc[sp_i] > sp_nt[sp_i] ? max(sp_nt[sp_i], sp_nc[sp_i] - sp_step) : min(sp_nt[sp_i], sp_nc[sp_i] + sp_step);
+        sp_nc[sp_i] == 0 ? (
+          // gone: the filter is out of the path, with clean states for next time
+          sp_z[sp_i * 4] = sp_z[sp_i * 4 + 1] = sp_z[sp_i * 4 + 2] = sp_z[sp_i * 4 + 3] = 0;
+        ) : sp_coef(sp_i);
+      );
+      sp_i += 1;
+    );
+    sp_hold > 0 ? sp_hold = max(0, sp_hold - 32);
+  );
+
+  // the notches: fixed on both channels (slots 0-11), live by channel: the left one (and both
+  // with Link Linked) slots 12-23, the right one with Dual Mono slots 24-35
+  sp_x = spl0;
+  sp_i = 0;
+  loop(24,
+    sp_nc[sp_i] < 0 ? (
+      sp_p = sp_cf + sp_i * 5;
+      sp_s = sp_z + sp_i * 4;
+      sp_y = sp_p[0] * sp_x + sp_s[0];
+      sp_s[0] = sp_p[1] * sp_x - sp_p[3] * sp_y + sp_s[1];
+      sp_s[1] = sp_p[2] * sp_x - sp_p[4] * sp_y;
+      sp_x = sp_y;
+    );
+    sp_i += 1;
+  );
+  sp_x0 = sp_x;
+  sp_x = spl1;
+  sp_i = 0;
+  loop(24,
+    sp_ch = sp_dual && sp_i >= 12 ? sp_i + 12 : sp_i;
+    sp_nc[sp_ch] < 0 ? (
+      sp_p = sp_cf + sp_ch * 5;
+      sp_s = sp_z + sp_ch * 4 + 2;
+      sp_y = sp_p[0] * sp_x + sp_s[0];
+      sp_s[0] = sp_p[1] * sp_x - sp_p[3] * sp_y + sp_s[1];
+      sp_s[1] = sp_p[2] * sp_x - sp_p[4] * sp_y;
+      sp_x = sp_y;
+    );
+    sp_i += 1;
+  );
+  sp_x1 = sp_x;
+
+  // detection on the notched signal
+  sp_dual ? (
+    sp_ring[sp_wp] = sp_x0;
+    sp_ring[65536 + sp_wp] = sp_x1;
+  ) : (
+    sp_ring[sp_wp] = (sp_x0 + sp_x1) * 0.5;
+  );
+  sp_wp += 1;
+  sp_wp >= 65536 ? sp_wp = 0;
+  sp_hc += 1;
+  sp_hc >= sp_hop ? (
+    sp_hc = 0;
+    sp_frame(0);
+    sp_lift(0);
+    sp_dual ? (
+      sp_frame(1);
+      sp_lift(1);
+    );
+  );
+
+  spl0 = sp_x0 * sp_out;
+  spl1 = sp_x1 * sp_out;

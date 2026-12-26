@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assisted Feedback Suppressor: free audio plugin | NULL JSFX</title>
+    <meta name="description" content="Assisted Feedback Suppressor: Finds the frequencies that ring and notches them, in a ring-out and during the show. Free: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/assisted-feedback-suppressor/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Assisted Feedback Suppressor: Finds the frequencies that ring and notches them, in a ring-out and during the show">
+    <meta property="og:description" content="Assisted Feedback Suppressor: Finds the frequencies that ring and notches them, in a ring-out and during the show. Free: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/assisted-feedback-suppressor/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Assisted Feedback Suppressor: Finds the frequencies that ring and notches them, in a ring-out and during the show">
+    <meta name="twitter:description" content="Assisted Feedback Suppressor: Finds the frequencies that ring and notches them, in a ring-out and during the show. Free: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Assisted Feedback Suppressor", "description": "Finds the frequencies that ring and notches them, in a ring-out and during the show", "url": "https://nulljsfx.tech/plugins/assisted-feedback-suppressor/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Assisted", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Assisted Feedback Suppressor", "item": "https://nulljsfx.tech/plugins/assisted-feedback-suppressor/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Assisted Feedback Suppressor</span>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Assisted</span>
+                <h1>ASSISTED FEEDBACK SUPPRESSOR <span class="beta-badge">BETA</span></h1>
+                <p>Finds the frequencies that ring and notches them, in a ring-out and during the show</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/assisted_feedback_suppressor.png" alt="Assisted Feedback Suppressor interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.7: 198 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Listen</h2>
+                    <div class="live demo-big" data-live="assisted_feedback_suppressor" data-presets="{&quot;d&quot;:{&quot;2&quot;:1,&quot;3&quot;:0,&quot;4&quot;:12,&quot;5&quot;:-12,&quot;6&quot;:1,&quot;7&quot;:3,&quot;8&quot;:80,&quot;9&quot;:12000},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Conference Speech&quot;,{&quot;8&quot;:100,&quot;9&quot;:8000}],[&quot;Lectern Gooseneck&quot;,{&quot;4&quot;:11,&quot;8&quot;:150,&quot;9&quot;:8000}],[&quot;Lavalier&quot;,{&quot;4&quot;:10,&quot;6&quot;:2,&quot;8&quot;:200,&quot;9&quot;:10000}],[&quot;Handheld Q&amp;A&quot;,{&quot;7&quot;:2,&quot;8&quot;:120}],[&quot;Panel (Many Mics)&quot;,{&quot;7&quot;:4,&quot;8&quot;:100,&quot;9&quot;:10000}],[&quot;Worship Speech&quot;,{&quot;5&quot;:-15,&quot;7&quot;:4,&quot;8&quot;:100,&quot;9&quot;:10000}],[&quot;Music Stage&quot;,{&quot;3&quot;:1,&quot;4&quot;:14,&quot;6&quot;:2,&quot;8&quot;:100}],[&quot;Monitor Wedge&quot;,{&quot;5&quot;:-15,&quot;7&quot;:0,&quot;8&quot;:100}],[&quot;Gentle (-6 dB)&quot;,{&quot;5&quot;:-6}],[&quot;Safe (-18 dB)&quot;,{&quot;5&quot;:-18,&quot;7&quot;:0}],[&quot;Freeze After Ring-Out&quot;,{&quot;2&quot;:2}],[&quot;Fixed Notches Only&quot;,{&quot;2&quot;:0}]]}"><button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Switch between the plugin and the dry loop"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Loop <select class="live-loop"><option value="band">Band</option><option value="drums">Drums</option><option value="keys">Keys and bass</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Conference Speech</option><option value="2">Lectern Gooseneck</option><option value="3">Lavalier</option><option value="4">Handheld Q&amp;A</option><option value="5">Panel (Many Mics)</option><option value="6">Worship Speech</option><option value="7">Music Stage</option><option value="8">Monitor Wedge</option><option value="9">Gentle (-6 dB)</option><option value="10">Safe (-18 dB)</option><option value="11">Freeze After Ring-Out</option><option value="12">Fixed Notches Only</option></select></label>
+                        <span class="demo-note">Live: the plugin itself runs in your browser on a loop of NULL JSFX instruments. Change the preset or bypass it while it plays.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — On: the ring-out. Raise the gain slowly with talk or pink noise on the microphone: every frequency that starts to ring (steady for 0.4 s) gets a fixed notch, starting at -6 dB and deeper by 3 dB each time it rings again, up to twelve. HOLD lights for two seconds after a new notch; RAISE means raise the gain again. Off keeps what it found, in the project.</span></li><li><span class="slider-name">Live</span><span class="slider-desc">Off / On / Freeze — On: during the show, a ring that starts gets a live notch (up to twelve, 24 in Dual Mono) that lifts by itself after Lift time without ringing. Freeze keeps the live notches as they are and adds no new ones. Off removes the live notches; the fixed ones stay.</span></li><li><span class="slider-name">Mode</span><span class="slider-desc">Speech / Music — Speech: a ring is a peak steady for 0.5 s. Music: it must also grow by at least 6 dB a second in each quarter of a second, so held notes and chords are left alone.</span></li><li><span class="slider-name">Sensitivity</span><span class="slider-desc">6 to 20 dB — How far, in dB, a narrow peak must stand above its 1/3-octave neighbourhood to count as a ring. Lower catches rings earlier but notches more that are not; 12 dB is a safe start.</span></li><li><span class="slider-name">Max Depth</span><span class="slider-desc">−24 to −3 dB — The deepest any notch may go (-24 to -3 dB). Each ring that comes back deepens its notch by 3 dB, up to this.</span></li><li><span class="slider-name">Width</span><span class="slider-desc">1/5 oct / 1/10 oct / 1/20 oct / 1/40 oct — How wide each notch is: 1/5, 1/10 (default), 1/20 or 1/40 octave. Narrow notches change the sound less; at least 3 Hz wide below 200 Hz.</span></li><li><span class="slider-name">Lift</span><span class="slider-desc">Never / 10 s / 30 s / 1 min / 5 min — How long a live notch waits without ringing before it lifts (it then rises 3 dB a second until gone): Never, 10 s, 30 s, 1 min (default) or 5 min. Fixed notches never lift.</span></li><li><span class="slider-name">Low Limit</span><span class="slider-desc">20 to 1000 Hz — Lowest frequency searched for rings (20 to 1000 Hz). Raise it to ignore rumble and handling noise.</span></li><li><span class="slider-name">High Limit</span><span class="slider-desc">2000 to 20000 Hz — Highest frequency searched for rings (2 to 20 kHz).</span></li><li><span class="slider-name">Clear</span><span class="slider-desc">Off / Live / All — Live removes the live notches, All also the fixed ones (a new ring-out); it goes back to Off by itself.</span></li><li><span class="slider-name">Link</span><span class="slider-desc">Linked / Dual Mono — Linked: one analysis of both channels summed, the same notches on both. Dual Mono: each channel is analysed alone and gets its own live notches (the fixed ones are shared), for two different microphones.</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−24 to +12 dB — Level after the notches.</span></li><li><span class="slider-name">Learned Notches</span><span class="slider-desc">No / Yes — Hidden: whether Learn found anything. Saved with the project.</span></li><li><span class="slider-name">Learned 1 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 1&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 2 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 2&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 3 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 3&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 4 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 4&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 5 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 5&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 6 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 6&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 7 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 7&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 8 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 8&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 9 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 9&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 10 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 10&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 11 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 11&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 12 Freq</span><span class="slider-desc">0 to 20000 Hz — Hidden: fixed notch 12&#x27;s frequency (0 = unused). Saved with the project.</span></li><li><span class="slider-name">Learned 1 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 1&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 2 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 2&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 3 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 3&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 4 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 4&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 5 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 5&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 6 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 6&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 7 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 7&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 8 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 8&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 9 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 9&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 10 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 10&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 11 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 11&#x27;s depth in dB. Saved with the project.</span></li><li><span class="slider-name">Learned 12 Depth</span><span class="slider-desc">−24 to 0 dB — Hidden: fixed notch 12&#x27;s depth in dB. Saved with the project.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Ringing out a conference PA before the guests arrive (Learn)</li><li>Lectern, lavalier and handheld mics in a hotel hall</li><li>Catching a ring that starts during Q&amp;A or a panel (Live)</li><li>Wedges and in-ear mixes on a small stage (Mode Music)</li><li>More gain before feedback without a graphic EQ full of cuts</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">Beta: checked only in simulated rooms (a closed loop of speaker, room and microphone at 44.1, 48 and 96 kHz), not yet in a real one. The detector is Feedback Finder&#x27;s, made faster: a Hann window and FFT (4096 points up to 48 kHz, 8192 up to 96 kHz, 16384 above) every eighth of a frame, each bin against the mean of its 1/3-octave neighbourhood; a ring is a narrow peak at least Sensitivity dB above it, within 30 dB of the loudest bin, steady within one bin for Hold time (Learn 0.4 s, Speech 0.5 s, Music 1 s) and not falling (Music: growing by at least 6 dB/s in each quarter of it). Only the loudest ring within 12 dB of the loudest bin acts in a frame, so a howl&#x27;s distortion products wait their turn. Each ring gets a notch at its frequency (parabolic interpolation), an RBJ peaking filter of the chosen width starting at -6 dB and deepened by 3 dB each time it rings again, up to Max Depth; the depth glides over 50 ms. Twelve fixed notches (Learn, saved in the project) and twelve live ones per channel (Lift time, then up 3 dB/s). In simulated rooms the fixed notches gave 2 to 5 dB more gain before feedback (at least 70 % of the best placement of twelve -6 dB notches), and the show stayed stable 1.5 dB above that with Live On; a voice alone and held notes (Mode Music) set no notch. It cannot replace a good mic position and a ring-out: notching is the last 3 to 6 dB. No latency (the FFT only analyses), no Rack module. Presets leave the learned notches, Learn and Clear alone.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Conference Speech · Lectern Gooseneck · Lavalier · Handheld Q&amp;A · Panel (Many Mics) · Worship Speech · Music Stage · Monitor Wedge · Gentle (-6 dB) · Safe (-18 dB) · Freeze After Ring-Out · Fixed Notches Only</p>
+                </section>
+                <section class="guide-section">
+                    <h2>In the FX chains and Rack presets</h2>
+                    <p class="page-list">Conference Mic · Lectern and Handheld</p>
+                    <p class="page-more"><a href="/#fx-chains">See every FX chain</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/assisted-delay/"><b>Assisted Delay</b><small>Delay that sets itself from the track</small></a><a class="related-card" href="/plugins/assisted-gate/"><b>Assisted Gate</b><small>Gate that learns the noise floor and the hits</small></a><a class="related-card" href="/plugins/assisted-monitor-correction/"><b>Assisted Monitor Correction</b><small>Measures your speakers with a microphone and corrects the room</small></a><a class="related-card" href="/plugins/assisted-reverb/"><b>Assisted Reverb</b><small>Reverb that sets itself from the track</small></a><a class="related-card" href="/plugins/amp-simulator/"><b>Amp Simulator</b><small>Guitar &amp; Bass Amp, No Cabinet</small></a><a class="related-card" href="/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor that sets itself from the track</small></a></div>
+            <p class="page-more"><a href="/">All 198 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+</body>
+</html>

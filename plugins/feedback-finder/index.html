@@ -37,7 +37,7 @@
             <video class="guide-shot guide-video" poster="/assets/video/feedback_finder.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Feedback Finder presentation video"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/feedback_finder.mp4" type="video/mp4"><source src="/assets/video/feedback_finder.mp4" type="video/mp4"></video>
             <div class="page-actions">
                 <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
-                <small>Part of NULL JSFX 4.7: 197 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+                <small>Part of NULL JSFX 4.7: 198 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
             </div>
             <div class="guide-body">
                 <section class="guide-section">
@@ -50,7 +50,7 @@
                 </section>
                 <section class="guide-section">
                     <h2>Properties</h2>
-                    <p class="page-props">Display only: it never notches, the audio passes through untouched (Mute silences it, Listen plays a band-pass at ring 1). The real-time form of the ring_finder.py method: Hann window and FFT of about 5.9 Hz per bin (8192 points at 44.1 and 48 kHz, 16384 at 88.2 and 96 kHz) every quarter frame, each bin&#x27;s level against the mean of its 1/3-octave neighbourhood, narrow peaks at least Threshold dB above it and within Range dB of the loudest bin, tracked over time. A ring is seen in at least max(2 frames, 30 %) of the Memory window; up to 8 are listed with frequency (parabolic interpolation), nearest note, nearest ISO 1/3-octave GEQ band, a PEQ cut (Q 9, -3 dB, -6 dB from 15 dB of prominence), how often it was seen, how far it stands out and its growth in dB/s (a growing ring is marked). A held note or a steady test tone looks like a ring too: use it on speech mics during a ring-out. No latency, no Rack module. The plain JSFX only analyses; the GFX, VST3 and CLAP versions show the spectrum and the list.</p>
+                    <p class="page-props">Display only: it never notches, the audio passes through untouched (Mute silences it, Listen plays a band-pass at ring 1). The real-time form of the ring_finder.py method: Hann window and FFT of about 5.9 Hz per bin (8192 points at 44.1 and 48 kHz, 16384 at 88.2 and 96 kHz) every quarter frame, each bin&#x27;s level against the mean of its 1/3-octave neighbourhood, narrow peaks at least Threshold dB above it and within Range dB of the loudest bin, tracked over time. A ring is seen in at least max(2 frames, 30 %) of the Memory window; up to 8 are listed with frequency (parabolic interpolation), nearest note, nearest ISO 1/3-octave GEQ band, a PEQ cut (Q 9, -3 dB, -6 dB from 15 dB of prominence), how often it was seen, how far it stands out and its growth in dB/s (a growing ring is marked). A held note or a steady test tone looks like a ring too: use it on speech mics during a ring-out. No latency, no Rack module. The plain JSFX only analyses; the GFX, VST3 and CLAP versions show the spectrum and the list. To notch the rings too, Assisted Feedback Suppressor runs the same detector, faster, and sets the notches itself.</p>
                 </section>
                 <section class="guide-section">
                     <h2>Formats</h2>
@@ -69,7 +69,7 @@
         <section class="page-related">
             <h2 class="section-title">Goes well with</h2>
             <div class="related-grid"><a class="related-card" href="/plugins/ambi-binaural/"><b>Ambi Binaural</b><small>First-Order Ambisonics on Headphones</small></a><a class="related-card" href="/plugins/ambi-decoder/"><b>Ambi Decoder</b><small>First-Order Ambisonics to Stereo, Quad, 5.1, 7.1, 7.1.4</small></a><a class="related-card" href="/plugins/ambi-encoder/"><b>Ambi Encoder</b><small>Mono or Stereo into First-Order Ambisonics</small></a><a class="related-card" href="/plugins/ambi-mic/"><b>Ambi Mic</b><small>Tetrahedral Microphone A-Format to First-Order Ambisonics</small></a><a class="related-card" href="/plugins/ambi-rotator/"><b>Ambi Rotator</b><small>Turn, Tilt and Mirror First-Order Ambisonics</small></a><a class="related-card" href="/plugins/amp-simulator/"><b>Amp Simulator</b><small>Guitar &amp; Bass Amp, No Cabinet</small></a></div>
-            <p class="page-more"><a href="/">All 197 NULL JSFX plugins</a></p>
+            <p class="page-more"><a href="/">All 198 NULL JSFX plugins</a></p>
         </section>
     </main>
     <footer class="site-footer">

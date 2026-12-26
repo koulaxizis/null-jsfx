@@ -147,5 +147,7 @@
   "Epirus Kit Klarino": "Riff plays a legato line in A minor pentatonic, the scale of Epirus, on the klarino with grace notes from below and wide glides: hold A. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
   "Epirus Kit Violin": "Violin with the Epirus bowing: wide vibrato, glides by velocity and ornaments from the keys, in the same small room as the klarino. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
   "Epirus Kit Laouto": "Chords builds open minor chords in A and Strum strums them in the tsamiko rhythm on the laouto. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
-  "Epirus Kit Bus": "The mix bus of the kit: a low cut, a little less boom, 15 ips tape, glue and a true-peak limiter, also as a Rack preset. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page."
+  "Epirus Kit Bus": "The mix bus of the kit: a low cut, a little less boom, 15 ips tape, glue and a true-peak limiter, also as a Rack preset. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Conference Mic": "A speech microphone for a PA: low cut, feedback notches (press Learn on the suppressor to ring out the room) and gentle compression.",
+  "Lectern and Handheld": "A lectern or handheld Q&A microphone: a higher low cut, feedback notches that lift after 30 s and firmer compression for distant talkers."
 }

@@ -79,6 +79,12 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/plugins/assisted-feedback-suppressor/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/plugins/assisted-gate/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
@@ -1369,6 +1375,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/conference-mic/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/cosmic-space/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
@@ -1598,6 +1610,12 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/laiko-vocal/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/lectern-and-handheld/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>

@@ -2158,6 +2158,20 @@
    "bytes": 278163
   },
   {
+   "id": "assisted_feedback_suppressor",
+   "name": "Assisted Feedback Suppressor",
+   "category": "Assisted",
+   "tags": "feedback suppressor anti feedback howl ring out notch filter live sound conference speech lectern lavalier handheld monitor wedge assisted learn assistant gui",
+   "gfx": [
+    640,
+    560
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 37,
+   "bytes": 119776
+  },
+  {
    "id": "assisted_gate",
    "name": "Assisted Gate",
    "category": "Assisted",

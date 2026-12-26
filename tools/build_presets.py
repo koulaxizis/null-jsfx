@@ -91,7 +91,7 @@ def file_sliders(stem):
 # Plugins whose Learn measures something outside the audio (the room): presets, A/B, undo and the
 # dice leave the measurement (every "-Learned ..." slider) and these sliders alone, so a preset
 # never wipes a measurement or unmutes the plugin on the microphone's track
-MEASURED = {"assisted_monitor_correction": ("Learn", "Mode")}
+MEASURED = {"assisted_monitor_correction": ("Learn", "Mode"), "assisted_feedback_suppressor": ("Learn",)}
 
 # sliders that belong to the project rather than to a sound (4.3): Spectral Edit's time base, the
 # item anchor that orOS Studio and the "Follow items" action write, and its listening aid; and
@@ -100,6 +100,8 @@ KEPT_NAMES = {
     "spectral_edit": ("Time Base", "Playrate", "Solo Edit"),
     # Feedback Finder's Clear is a button: a preset, A/B, undo or the dice never presses it
     "feedback_finder": ("Clear",),
+    # so is Feedback Suppressor's Clear
+    "assisted_feedback_suppressor": ("Clear",),
     # Looper's Mode acts when it changes (Record, Stop, Clear): a preset never touches the loop
     "looper": ("Mode",),
 }
