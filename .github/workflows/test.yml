@@ -82,6 +82,8 @@ jobs:
       # the Pocket Kits for orOS Studio (web/kits/pocket_kits.json) match their chains
       - run: python3 tools/build_kits.py --check
       - run: python3 tools/build_presets.py --check
+      # the VST3 and CLAP presets for REAPER's own preset list are the bytes REAPER writes (4.7)
+      - run: python3 tests/native_presets_test.py
       - run: python3 tools/build_assisted.py --check
       # the tuning tables of the 14 pitched instruments (B39): JSFX blocks and NullTuning.hpp
       - run: python3 tools/build_tuning.py --check
