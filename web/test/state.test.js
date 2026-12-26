@@ -59,11 +59,20 @@ test("Room Tone: the profile as RoomToneState.hpp lays it out, and back", functi
 test("Drum Machine: pattern and song as drum_machine/Plugin.cpp writes them, and back", function () {
   var e = new HOST.Effect(fx("drum_machine"), R, { srate: 48000, blockSize: 256 });
   var a = e.getState();
-  assert.strictEqual(a.length, 187);
+  assert.strictEqual(a.length, 517);
+  a[187 + 5] = 10; a[347 + 9] = 3; a[507 + 2] = 1; // Not First, four hits, x1/2 (after 4.6)
   var d = S.toDpf("drum_machine", a);
   assert.strictEqual(d.pattern.split(" ").length, 170);
   assert.strictEqual(d.song.split(" ").length, 16);
+  assert.strictEqual(d.steps.split(" ").length, 330);
   assert.deepStrictEqual(S.fromDpf("drum_machine", d), a);
+  // version 2 (no steps): the steps key is left out, and a state without one reads as version 2
+  var v2 = S.toDpf("drum_machine", [2].concat(a.slice(1, 187)));
+  assert.ok(!("steps" in v2));
+  assert.deepStrictEqual(S.fromDpf("drum_machine", v2), [2].concat(a.slice(1, 187)));
+  // steps out of range are held as the native decodeSteps holds them
+  var bs = S.fromDpf("drum_machine", { pattern: d.pattern, song: d.song, steps: Array(331).join("99 ").trim() });
+  assert.strictEqual(bs[187], 10); assert.strictEqual(bs[347], 3); assert.strictEqual(bs[516], 3);
   // version 1 (no song): the song key is left out, and a state without one reads as version 1
   var v1 = S.toDpf("drum_machine", [1].concat(a.slice(1, 171)));
   assert.ok(!("song" in v1));

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let a vocal chain set itself: Assisted tutorial | NULL JSFX</title>
+    <meta name="description" content="Four plugins that listen to the track and set themselves by fixed rules: press Learn, play 15 seconds, pick the sound you want.">
+    <link rel="canonical" href="https://nulljsfx.tech/tutorials/assisted/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Let a vocal chain set itself: Assisted tutorial | NULL JSFX">
+    <meta property="og:description" content="Four plugins that listen to the track and set themselves by fixed rules: press Learn, play 15 seconds, pick the sound you want.">
+    <meta property="og:url" content="https://nulljsfx.tech/tutorials/assisted/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/assisted_eq_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Let a vocal chain set itself: Assisted tutorial | NULL JSFX">
+    <meta name="twitter:description" content="Four plugins that listen to the track and set themselves by fixed rules: press Learn, play 15 seconds, pick the sound you want.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/assisted_eq_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Let a vocal chain set itself", "description": "Four plugins that listen to the track and set themselves by fixed rules: press Learn, play 15 seconds, pick the sound you want.", "url": "https://nulljsfx.tech/tutorials/assisted/", "totalTime": "PT10M", "tool": [{"@type": "HowToTool", "name": "NULL Assisted EQ"}, {"@type": "HowToTool", "name": "NULL Assisted Comp"}, {"@type": "HowToTool", "name": "NULL Assisted Delay"}, {"@type": "HowToTool", "name": "NULL Assisted Reverb"}], "step": [{"@type": "HowToStep", "position": 1, "name": "An EQ that corrects the voice", "url": "https://nulljsfx.tech/tutorials/assisted/#step-1", "text": "Set Source to Vocal and Target to Natural, then set Learn to On and play the busiest 15 seconds of the vocal. Learn goes back to Off by itself when it is done."}, {"@type": "HowToStep", "position": 2, "name": "A compressor that fits the performance", "url": "https://nulljsfx.tech/tutorials/assisted/#step-2", "text": "Learn on the same 15 seconds. It measures the loud parts, the crest and the space between phrases and sets threshold, ratio and timing from them."}, {"@type": "HowToStep", "position": 3, "name": "An echo timed to the song", "url": "https://nulljsfx.tech/tutorials/assisted/#step-3", "text": "Learn, then choose the amount. The rules pick the time from the tempo and the space between phrases, and duck the repeats under the voice."}, {"@type": "HowToStep", "position": 4, "name": "A room that suits the voice", "url": "https://nulljsfx.tech/tutorials/assisted/#step-4", "text": "Learn last. The length and the level follow the tempo and how dense the singing is; Warm gives a darker, smoother tail."}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://nulljsfx.tech/tutorials/"}, {"@type": "ListItem", "position": 3, "name": "Assisted", "item": "https://nulljsfx.tech/tutorials/assisted/"}]}</script>
+</head>
+<body class="plugin-page product-page tutorial-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/tutorials/">Tutorials</a> <span>/</span> <span>Assisted</span>
+        </nav>
+        <article class="page-product">
+            <header class="pp-hero tut-hero">
+                <span class="pp-kicker">Tutorial &middot; Assisted &middot; 10 minutes &middot; beta</span>
+                <h1>Let a vocal chain set itself</h1>
+                <p class="pp-lead">Four plugins that listen to the track and set themselves by fixed rules: press Learn, play 15 seconds, pick the sound you want.</p>
+            </header>
+            <section class="pp-block tut-intro">
+                <h2 class="pp-h">You need</h2>
+                <ul class="pp-points"><li>REAPER, or orOS Studio in a browser</li><li>A vocal recording on its own track</li></ul>
+                <p>An Assisted plugin listens while it learns and then works like a normal effect; what it learned is saved with the project. Learn them one at a time, from the top: each learns the sound that the one before it already corrected. No AI is involved: fixed rules decide every setting, and you can always move the trims yourself.</p>
+                <h2 class="pp-h">The chain</h2>
+                <p class="tut-chain"><a href="#step-1">Assisted EQ</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-2">Assisted Comp</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-3">Assisted Delay</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-4">Assisted Reverb</a></p>
+            </section>
+            <section class="tut-step" id="step-1">
+                <div class="tut-text">
+                    <span class="tut-num">Step 01</span>
+                    <h2>An EQ that corrects the voice</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/assisted-eq/">Assisted EQ</a> <small>(NULL Assisted EQ in REAPER's FX browser)</small></p>
+                    <p>Set <b>Source</b> to Vocal and <b>Target</b> to Natural, then set <b>Learn</b> to On and play the busiest 15 seconds of the vocal. Learn goes back to Off by itself when it is done.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Source</th><td>Vocal</td></tr><tr><th>Target</th><td>Natural</td></tr><tr><th>Amount</th><td>100%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Mud, honk and dull presence move toward a healthy vocal balance. Try Target Warm or Bright, and the three Trims for your own taste.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/assisted-eq/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/assisted_eq.png" width="960" height="800" loading="lazy" decoding="async" alt="Assisted EQ interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-2">
+                <div class="tut-text">
+                    <span class="tut-num">Step 02</span>
+                    <h2>A compressor that fits the performance</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/assisted-comp/">Assisted Comp</a> <small>(NULL Assisted Comp in REAPER's FX browser)</small></p>
+                    <p>Learn on the same 15 seconds. It measures the loud parts, the crest and the space between phrases and sets threshold, ratio and timing from them.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Source</th><td>Vocal</td></tr><tr><th>Target</th><td>Natural</td></tr><tr><th>Amount</th><td>100%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> An even, natural vocal. More control: <b>Squash Trim</b> +2 dB. Faster, more modern: <b>Speed Trim</b> +1. For a podcast, Target Podcast also brings the voice to −16 LUFS.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/assisted-comp/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/assisted_comp.png" width="960" height="800" loading="lazy" decoding="async" alt="Assisted Comp interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-3">
+                <div class="tut-text">
+                    <span class="tut-num">Step 03</span>
+                    <h2>An echo timed to the song</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/assisted-delay/">Assisted Delay</a> <small>(NULL Assisted Delay in REAPER's FX browser)</small></p>
+                    <p>Learn, then choose the amount. The rules pick the time from the tempo and the space between phrases, and duck the repeats under the voice.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Source</th><td>Vocal</td></tr><tr><th>Target</th><td>Natural</td></tr><tr><th>Amount</th><td>60%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Echoes fill the gaps between phrases. Fewer repeats: <b>Repeats Trim</b> −1.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/assisted-delay/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/assisted_delay.png" width="960" height="800" loading="lazy" decoding="async" alt="Assisted Delay interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-4">
+                <div class="tut-text">
+                    <span class="tut-num">Step 04</span>
+                    <h2>A room that suits the voice</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/assisted-reverb/">Assisted Reverb</a> <small>(NULL Assisted Reverb in REAPER's FX browser)</small></p>
+                    <p>Learn last. The length and the level follow the tempo and how dense the singing is; Warm gives a darker, smoother tail.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Source</th><td>Vocal</td></tr><tr><th>Target</th><td>Warm</td></tr><tr><th>Amount</th><td>100%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Space behind the voice. Shorter tail: <b>Length Trim</b> −1. Less: <b>Level Trim</b> −3 dB.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/assisted-reverb/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/assisted_reverb.png" width="960" height="800" loading="lazy" decoding="async" alt="Assisted Reverb interface"></a></div>
+            </section>
+            <section class="pp-block tut-after">
+                <h2 class="pp-h">Next</h2>
+                <p>Each plugin can also learn a reference song instead of its Target: set <b>Learn Reference</b> while the song plays into inputs 3/4, or pick a WAV file with <b>Reference From</b> set to File. On a drum bus, set Source to Drums or turn <b>Auto Source</b> on and let Learn decide.</p>
+                <p class="tut-more">Also worth a try: <a class="tut-plugin" href="/plugins/assisted-deesser/">Assisted De-Esser</a> <span class="beta-badge">BETA</span>, <a class="tut-plugin" href="/plugins/assisted-limiter/">Assisted Limiter</a> <span class="beta-badge">BETA</span>, <a class="tut-plugin" href="/plugins/assisted-saturation/">Assisted Saturation</a> <span class="beta-badge">BETA</span>, <a class="tut-plugin" href="/plugins/assisted-width/">Assisted Width</a> <span class="beta-badge">BETA</span>.</p>
+            </section>
+            <section class="pp-block tut-studio">
+                <h2 class="pp-h">The same chain in orOS Studio</h2>
+                <p>Every plugin of this tutorial also runs in <a href="https://useoros.online/studio/" target="_blank" rel="noopener">orOS Studio</a>, in your browser, with the same sound: add them to a track in the same order. Nothing to install.</p>
+            </section>
+            <p class="tut-beta">Beta: written from the plugins' own settings and checked against them on every build of the site, not yet walked through on video. If a step does not match what you see, <a href="https://github.com/koulaxizis/null-jsfx/issues" target="_blank" rel="noopener">tell us on GitHub</a>.</p>
+            <section class="pp-block">
+                <h2 class="pp-h">More tutorials</h2>
+                <ul class="tut-list"><li><a href="/tutorials/one-slider/"><span>One Slider</span>A finished vocal with six sliders</a></li><li><a href="/tutorials/essentials/"><span>Essentials</span>Mix a vocal from the raw take</a></li><li><a href="/tutorials/advanced/"><span>Advanced</span>Finish a master and check it</a></li><li><a href="/tutorials/instruments/"><span>Instruments</span>A groove in five minutes, no samples</a></li><li><a href="/tutorials/midi/"><span>MIDI</span>Turn one held note into a moving part</a></li></ul>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+</body>
+</html>

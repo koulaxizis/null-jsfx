@@ -440,18 +440,25 @@ test("Drum Machine: the User pattern goes through @serialize", function () {
   var FX = fx("drum_machine"), sr = 48000;
   var a = new HOST.Effect(FX, R, { srate: sr });
   var st = a.getState();
-  assert.strictEqual(st.length, 187, "version, then 170 values, then the song's 16");
-  assert.strictEqual(st[0], 2, "version 2");
+  assert.strictEqual(st.length, 517, "version, then 170 values, the song's 16, then 330 step conditions, ratchets and speeds");
+  assert.strictEqual(st[0], 3, "version 3 (after 4.6)");
+  assert.ok(st.slice(187).every(function (v) { return v === 0; }), "every step Always, 1 hit, every track x1");
   assert.deepStrictEqual(st.slice(1, 17), [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], "the basic beat's kick");
   assert.deepStrictEqual(st.slice(171, 173).concat(st.slice(179, 181)), [2, 6, 3, 1], "the song: House for 3 bars, Breakbeat for 1");
   st[1 + 3] = 2;                 // an accent on kick step 4
   st[1 + 160] = 12;              // kick length 12
   st[171 + 2] = 4;               // a third section: Techno
+  st[187 + 3] = 7;               // kick step 4: Fill
+  st[347 + 3] = 2;               // and three hits
+  st[507 + 4] = 3;               // closed hat at x2
   var b = new HOST.Effect(FX, R, { srate: sr });
   b.setState(st);
   assert.strictEqual(b.inst.mem.r(3), 2);
   assert.strictEqual(b.inst.mem.r(160), 12);
   assert.strictEqual(b.inst.mem.r(9622), 4);
+  assert.strictEqual(b.inst.mem.r(30003), 7);
+  assert.strictEqual(b.inst.mem.r(30163), 2);
+  assert.strictEqual(b.inst.mem.r(30324), 3);
   // @init again (transport start) keeps it, as in REAPER
   b.init();
   assert.deepStrictEqual(b.getState(), st);
@@ -460,7 +467,12 @@ test("Drum Machine: the User pattern goes through @serialize", function () {
   c.setState([1].concat(st.slice(1, 171)));
   assert.strictEqual(c.inst.mem.r(3), 2);
   assert.strictEqual(c.inst.mem.r(9622), 0);
-  assert.strictEqual(c.getState()[0], 2, "saved again as version 2");
+  assert.strictEqual(c.getState()[0], 3, "saved again as version 3");
+  // a version 2 state (before the step conditions) clears them, even over earlier ones
+  b.setState(st.slice(0, 187).map(function (v, i) { return i === 0 ? 2 : v; }));
+  assert.strictEqual(b.inst.mem.r(3), 2);
+  assert.strictEqual(b.inst.mem.r(30003), 0);
+  assert.strictEqual(b.inst.mem.r(30324), 0);
 });
 
 test("Drum Machine interface: a step edit is state to save, a name click a voice to hear", function () {

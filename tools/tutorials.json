@@ -1,0 +1,303 @@
+{
+  "_about": "The tutorials of the site, one per plugin category: tutorials/index.html and tutorials/<slug>/index.html, written by tools/build_site.py through tools/tutorial_pages.py. This file is the source: the texts are hand-written; every plugin, preset, slider name and value is checked against the plugin files and tools/presets/ on each build, so a renamed slider or preset stops the build instead of leaving a wrong step on the site. A step: plugin (file stem), title, text, optional preset (its exact name), optional settings {slider name without unit: value} applied after the preset, optional listen (what to hear). The texts may hold simple HTML (<b>, <code>, <a>).",
+  "tutorials": [
+    {
+      "slug": "one-slider",
+      "category": "One Slider",
+      "title": "A finished vocal with six sliders",
+      "lead": "From a raw vocal take to a voice that sits in front of the mix, with one control per step and no settings to learn.",
+      "time": "10 minutes",
+      "needs": ["REAPER, or orOS Studio in a browser", "A vocal recording on its own track", "The rest of the song playing, so you judge the voice in the mix"],
+      "intro": "Every One Slider plugin does nothing at 0 and more as you turn it up. Add them to the vocal track in this order: each step cleans or shapes the sound the next one works on. Turn each one up until it sounds right, then back a little.",
+      "steps": [
+        {
+          "plugin": "smoother",
+          "title": "Take the edge off",
+          "text": "Smoother watches four bands from 2 to 8 kHz and turns one down only while it pokes out of the voice. Start from the preset, then move the slider while the loudest phrase plays.",
+          "preset": "Vocal Smooth",
+          "listen": "Hard consonants and shouted vowels lose their sting; quiet words stay as bright as before."
+        },
+        {
+          "plugin": "warmer",
+          "title": "Give it body",
+          "text": "Warmer drives the lows and low mids into a gentle tape and tube curve and eases the top a little. A thin home recording gains weight; a full voice needs very little.",
+          "settings": {"Amount": 25},
+          "listen": "More chest in the voice, with no mud: if the words blur, turn it down."
+        },
+        {
+          "plugin": "closer",
+          "title": "Bring it to the front",
+          "text": "Closer is a compressor, a presence lift around 3.5 kHz and a little make-up gain in one control. It evens out the loud and soft words so the voice stays in front.",
+          "preset": "Pop Vocal Front",
+          "listen": "Every word is heard over the music, without the voice jumping out on the loud lines."
+        },
+        {
+          "plugin": "air",
+          "title": "Open the top",
+          "text": "Air is a soft high shelf from 16 down to 10 kHz. It adds sheen above the harsh range that Smoother already looked after.",
+          "settings": {"Amount": 30},
+          "listen": "Breath and detail open up. If the esses come back, lower Air before you raise Smoother."
+        },
+        {
+          "plugin": "wetter",
+          "title": "Put it in a room",
+          "text": "Wetter adds a room and makes it larger as you turn it up. A vocal needs only a little: the words must stay dry enough to understand.",
+          "settings": {"Amount": 20},
+          "listen": "The voice sounds like it was sung in a room. Turn the music off for a moment: the tail should be short and quiet."
+        },
+        {
+          "plugin": "louder",
+          "title": "Set the level",
+          "text": "Louder pushes the voice into a look-ahead limiter that holds every peak under −0.3 dBFS. Use a small amount here; the master gets its own limiter later.",
+          "settings": {"Amount": 15},
+          "listen": "Bypass the whole chain and compare at the same loudness: lower the track fader until both sound equally loud."
+        }
+      ],
+      "after": "Bypass one plugin at a time to hear what it brings, and remove any that makes no difference. The same chain works for a podcast voice: load <b>Podcast Voice</b> in Closer and leave Wetter at 0.",
+      "related": ["tilt", "mono_maker", "snappy", "pumper"]
+    },
+    {
+      "slug": "essentials",
+      "category": "Essentials",
+      "title": "Mix a vocal from the raw take",
+      "lead": "The classic vocal chain of a mixing engineer, step by step: level, EQ, de-essing, compression, echo and space, and a safe master.",
+      "time": "20 minutes",
+      "needs": ["REAPER, or orOS Studio in a browser", "A vocal recording on its own track", "The rest of the song playing"],
+      "intro": "Each step starts from a factory preset (the preset menu at the top of the plugin's window) and changes only what the song needs. Keep the order: the EQ cleans what the de-esser and the compressor hear, and the echo and the room go after them so they are not squashed.",
+      "steps": [
+        {
+          "plugin": "channel_utility",
+          "title": "Set a healthy level",
+          "text": "Play the loudest part of the song and move <b>Input Gain</b> until the vocal peaks around −10 dBFS on the track's meter. Every plugin after it then works in the range its presets expect.",
+          "listen": "Nothing changes in the sound, only the level. If the vocal is far too hot, set Input Pad to −6 or −12 first."
+        },
+        {
+          "plugin": "parametric_eq",
+          "title": "Clean and shape",
+          "text": "The preset cuts everything under 80 Hz, takes 2 dB of boxiness out at 350 Hz and lifts the presence and the top a little. Sweep the Low Mid Freq while you listen for the boxy note of your room.",
+          "preset": "Vocal Clarity",
+          "listen": "No rumble, no cardboard: a clearer voice at the same loudness."
+        },
+        {
+          "plugin": "deesser",
+          "title": "Tame the esses",
+          "text": "Pick <b>Female Vocal</b> (7 kHz) or <b>Male Vocal</b>. Turn <b>Listen</b> on for a moment and move <b>Target</b> until you hear mostly the s and t sounds, then turn Listen off.",
+          "preset": "Female Vocal",
+          "listen": "The esses stop whistling, the rest of the voice stays bright. Too much makes the singer lisp: raise Reduction toward 0."
+        },
+        {
+          "plugin": "dynamics",
+          "title": "Even out the performance",
+          "text": "The preset compresses 3:1 above −20 dB with a fast attack and adds 4 dB of make-up. Lower <b>Threshold</b> for more control, raise it for a looser, more natural take.",
+          "preset": "Vocal Leveler",
+          "listen": "Quiet words come up, loud ones come down, and the voice holds its place over the music."
+        },
+        {
+          "plugin": "delay",
+          "title": "Add an echo that stays out of the way",
+          "text": "A quarter-note echo locked to the tempo, darkened and thinned in the feedback, and ducked while the singer sings: the repeats bloom in the gaps between phrases.",
+          "preset": "Ducked Vocal Throw",
+          "settings": {"Mix": 25},
+          "listen": "The echo comes in at the ends of lines."
+        },
+        {
+          "plugin": "reverb",
+          "title": "Give it a space",
+          "text": "A bright plate with 40 ms of pre-delay, so the voice starts dry and the tail follows. Lower <b>Mix</b> until you notice the reverb only when you bypass it.",
+          "preset": "Vocal Plate",
+          "settings": {"Mix": 18},
+          "listen": "Depth behind the voice, without a wash over the words."
+        },
+        {
+          "plugin": "limiter",
+          "title": "Protect the master",
+          "text": "Put Limiter on REAPER's master track, last in its chain. The preset holds the true peaks under −1 dBTP, as streaming services ask. For a louder master, lower <b>Threshold</b> a dB at a time.",
+          "preset": "True Peak Master",
+          "listen": "Switch <b>Listen</b> to Delta: you should hear only short clicks of the loudest hits. If you hear the music, the limiter works too hard."
+        }
+      ],
+      "after": "When several tracks need the same room, move Reverb to an FX track: load its <b>Send Return Full Wet</b> preset there, remove it from the vocal and send each track to the FX track with a send (the Route button of the track). Delay works the same way.",
+      "related": ["filter", "studio_eq", "glue_comp", "tape", "saturation"]
+    },
+    {
+      "slug": "advanced",
+      "category": "Advanced",
+      "title": "Finish a master and check it",
+      "lead": "Glue the mix, smooth what rings, set the loudness, then compare it with a song you love and check it in mono before you render.",
+      "time": "25 minutes",
+      "needs": ["REAPER (the reference step needs its routing), or orOS Studio for the first steps", "A finished mix playing through REAPER's master track", "A commercial song in the same style, as a reference"],
+      "intro": "All of it goes on the master track, in this order. The first two steps change the sound, the third sets the loudness, and the last three only measure and compare: they leave your mix untouched.",
+      "steps": [
+        {
+          "plugin": "console_buss",
+          "title": "Glue the mix",
+          "text": "A console summing stage: a little saturation and a hint of crosstalk between the sides, as when a mix runs through an analog desk.",
+          "preset": "Subtle Glue",
+          "listen": "The tracks blend into one mix. If it gets crunchy, lower Drive."
+        },
+        {
+          "plugin": "resonance_suppressor",
+          "title": "Smooth what rings",
+          "text": "It finds narrow peaks that stand over the rest of the spectrum and turns them down only while they ring. The preset is gentle: 2 dB at most, mixed at 70%.",
+          "preset": "Master Gentle Soft",
+          "listen": "Turn <b>Delta</b> on for a moment: you hear only what it takes out, and it should sound thin and quiet. Turn it off again."
+        },
+        {
+          "plugin": "limiter",
+          "title": "Set the loudness",
+          "text": "Lower <b>Threshold</b> until the Loudness Meter of the next step reads about −14 LUFS integrated over the loudest minute. The ceiling stays at −1 dBTP.",
+          "preset": "True Peak Master",
+          "listen": "Louder, with the drums still punching. If the snare loses its crack, give back a dB of Threshold."
+        },
+        {
+          "plugin": "loudness_meter",
+          "title": "Measure it",
+          "text": "The preset aims at −14 LUFS, the level most streaming services play at, and starts again each time you press Play. Play the whole song once from the start for the integrated value.",
+          "preset": "Streaming Master",
+          "listen": "Read Integrated, True Peak (under −1 dBTP) and LRA: a very low LRA means the master has lost its dynamics."
+        },
+        {
+          "plugin": "stereo_scope",
+          "title": "Check the stereo",
+          "text": "The correlation in three bands shows which part of the mix cancels in mono. The low band should stay near +1: the kick and the bass belong in the middle.",
+          "preset": "Band Phase Check",
+          "listen": "Set <b>Monitor</b> to Mono for a moment: nothing important should disappear. Then back to Stereo."
+        },
+        {
+          "plugin": "reference",
+          "title": "Compare with a reference",
+          "text": "Put the reference song on its own track. In its Route window, set the parent send to channels 3/4, and give the master track 4 channels. Reference then switches between your mix (1/2) and the song (3/4), level-matched, so you hear tone and balance instead of volume.",
+          "preset": "Reference Matched",
+          "listen": "Flip <b>Listen</b> between Track and Reference: is your low end heavier, your top darker, your voice lower? Set Listen to Track and mute the reference before you render."
+        }
+      ],
+      "after": "To fix what the comparison shows, Tilt or Studio EQ before Console Buss move the whole balance. Spectrum Analyzer next to Reference shows the difference as a curve.",
+      "related": ["spectrum_analyzer", "ott", "multichannel_loudness", "null_test", "vu_meter"]
+    },
+    {
+      "slug": "assisted",
+      "category": "Assisted",
+      "title": "Let a vocal chain set itself",
+      "lead": "Four plugins that listen to the track and set themselves by fixed rules: press Learn, play 15 seconds, pick the sound you want.",
+      "time": "10 minutes",
+      "needs": ["REAPER, or orOS Studio in a browser", "A vocal recording on its own track"],
+      "intro": "An Assisted plugin listens while it learns and then works like a normal effect; what it learned is saved with the project. Learn them one at a time, from the top: each learns the sound that the one before it already corrected. No AI is involved: fixed rules decide every setting, and you can always move the trims yourself.",
+      "steps": [
+        {
+          "plugin": "assisted_eq",
+          "title": "An EQ that corrects the voice",
+          "text": "Set <b>Source</b> to Vocal and <b>Target</b> to Natural, then set <b>Learn</b> to On and play the busiest 15 seconds of the vocal. Learn goes back to Off by itself when it is done.",
+          "settings": {"Source": "Vocal", "Target": "Natural", "Amount": 100},
+          "listen": "Mud, honk and dull presence move toward a healthy vocal balance. Try Target Warm or Bright, and the three Trims for your own taste."
+        },
+        {
+          "plugin": "assisted_comp",
+          "title": "A compressor that fits the performance",
+          "text": "Learn on the same 15 seconds. It measures the loud parts, the crest and the space between phrases and sets threshold, ratio and timing from them.",
+          "settings": {"Source": "Vocal", "Target": "Natural", "Amount": 100},
+          "listen": "An even, natural vocal. More control: <b>Squash Trim</b> +2 dB. Faster, more modern: <b>Speed Trim</b> +1. For a podcast, Target Podcast also brings the voice to −16 LUFS."
+        },
+        {
+          "plugin": "assisted_delay",
+          "title": "An echo timed to the song",
+          "text": "Learn, then choose the amount. The rules pick the time from the tempo and the space between phrases, and duck the repeats under the voice.",
+          "settings": {"Source": "Vocal", "Target": "Natural", "Amount": 60},
+          "listen": "Echoes fill the gaps between phrases. Fewer repeats: <b>Repeats Trim</b> −1."
+        },
+        {
+          "plugin": "assisted_reverb",
+          "title": "A room that suits the voice",
+          "text": "Learn last. The length and the level follow the tempo and how dense the singing is; Warm gives a darker, smoother tail.",
+          "settings": {"Source": "Vocal", "Target": "Warm", "Amount": 100},
+          "listen": "Space behind the voice. Shorter tail: <b>Length Trim</b> −1. Less: <b>Level Trim</b> −3 dB."
+        }
+      ],
+      "after": "Each plugin can also learn a reference song instead of its Target: set <b>Learn Reference</b> while the song plays into inputs 3/4, or pick a WAV file with <b>Reference From</b> set to File. On a drum bus, set Source to Drums or turn <b>Auto Source</b> on and let Learn decide.",
+      "related": ["assisted_deesser", "assisted_limiter", "assisted_saturation", "assisted_width"]
+    },
+    {
+      "slug": "instruments",
+      "category": "Instruments",
+      "title": "A groove in five minutes, no samples",
+      "lead": "Drums, bass and electric piano from three NULL instruments, all made of synthesis: nothing to download, and it follows your project's tempo.",
+      "time": "15 minutes",
+      "needs": ["REAPER, or orOS Studio in a browser", "A project tempo: 122 BPM suits this house groove", "A MIDI keyboard helps, but drawn notes are enough"],
+      "intro": "In REAPER, add each instrument on a new track with Insert, Virtual instrument on new track, and type NULL and its name. Notes go in a MIDI item: Insert, New MIDI item, then double-click it to draw notes in the MIDI editor.",
+      "steps": [
+        {
+          "plugin": "drum_machine",
+          "title": "Drums that play on their own",
+          "text": "The preset picks the House pattern with a little swing. Press Play: the sequencer follows the tempo with no MIDI item at all. Try other patterns, from Boom Bap to the Greek dances, with <b>Pattern</b>.",
+          "preset": "House Groove",
+          "listen": "Four on the floor with claps and open hats. Too loud for the rest: lower <b>Volume</b>, not the hats one by one."
+        },
+        {
+          "plugin": "bass",
+          "title": "A bass line from one held note",
+          "text": "The preset turns on the phrase player: hold a note from C2 up and it plays an offbeat house line on it, in time. Draw one long note per bar: A2, F2, C2 and G2, and loop the four bars.",
+          "preset": "Offbeat House",
+          "listen": "The bass bounces between the kicks. Darker: lower <b>Cutoff</b>. More bite: raise <b>Env Amount</b>."
+        },
+        {
+          "plugin": "keys",
+          "title": "Chords on an electric piano",
+          "text": "A tine electric piano with a stereo tremolo. Draw a chord per bar over the bass: A minor, F major, C major, G major. Hold each chord a little shorter than the bar so the groove breathes.",
+          "preset": "Stereo Tine",
+          "listen": "The piano moves gently left and right. Faster movement: raise <b>Tremolo Rate</b>; warmer: lower <b>Tone</b>."
+        },
+        {
+          "plugin": "pumper",
+          "title": "Make the chords breathe with the kick",
+          "text": "Add Pumper after Keys, on the same track. It dips the level on every beat and lets it swell back, like a sidechain from the kick, locked to the tempo.",
+          "settings": {"Amount": 40},
+          "listen": "The chords pulse with the kick drum and leave room for it."
+        }
+      ],
+      "after": "Write the chords once with the Chords plugin instead of drawing every note: see the MIDI tutorial. For a Greek feel, set the Drum Machine Pattern to Tsifteteli or Kalamatianos.",
+      "related": ["synth", "organ", "percussion", "sampler", "string_ensemble"]
+    },
+    {
+      "slug": "midi",
+      "category": "MIDI",
+      "title": "Turn one held note into a moving part",
+      "lead": "Chords, an arpeggio and a human feel, all from a single long note: MIDI tools change the notes before they reach the instrument.",
+      "time": "10 minutes",
+      "needs": ["REAPER, or orOS Studio in a browser", "One track, with a MIDI item that holds one note for four bars"],
+      "intro": "MIDI plugins go before the instrument, on the same track: here Chords, then Arpeggiator, then Humanize, then Synth last. In the MIDI item, draw one long C4 over four bars.",
+      "steps": [
+        {
+          "plugin": "chords",
+          "title": "From one note to a progression",
+          "text": "In Progression mode, C plays the first chord of the progression; with <b>Auto Advance</b> the next chord comes every four beats while the note is held.",
+          "settings": {"Mode": "Progression", "Key": "C", "Progression": "I-V-vi-IV", "Auto Advance": "Every 4 Beats"},
+          "listen": "C, G, A minor and F, one per bar, from a single note. Another key: change <b>Key</b>, not the note."
+        },
+        {
+          "plugin": "arpeggiator",
+          "title": "Break the chords into a pattern",
+          "text": "The arpeggiator plays the held chord one note at a time, up and down in eighths, locked to the tempo.",
+          "preset": "Up & Down 8ths",
+          "settings": {"Octaves": 2},
+          "listen": "A running line that follows the chords. Shorter, plucked notes: lower <b>Gate</b>."
+        },
+        {
+          "plugin": "humanize",
+          "title": "Make it feel played",
+          "text": "Small random moves of timing and velocity, the same on every playback for the same seed.",
+          "preset": "Subtle Feel",
+          "settings": {"Groove": "Swing 16ths", "Groove Amount": 20},
+          "listen": "The line stops sounding like a machine. Too loose: lower <b>Timing</b>."
+        },
+        {
+          "plugin": "synth",
+          "title": "Give it a sound",
+          "text": "Synth goes last and plays whatever the MIDI tools made. The preset is a short pluck with its own delay and reverb.",
+          "preset": "Pluck",
+          "listen": "A bright, tempo-locked pluck line. Swap the preset for Warm Pad and set the Arpeggiator Pattern to Chord for held chords instead."
+        }
+      ],
+      "after": "Strum turns the chords into a guitar-like strum instead of an arpeggio, Riff writes a melody in the key, and Scale keeps a played melody in key. The same chain drives Keys, Bass or any other instrument.",
+      "related": ["strum", "riff", "scale", "note_echo", "euclid"]
+    }
+  ]
+}

@@ -67,7 +67,11 @@ protected:
         p->channels = file.channels;
         p->rate = file.sampleRate;
         if (p->channels > 0 && p->data.size() >= size_t(4 * p->channels))
-            nullsmp::makeOverview(p->data.data(), p->channels, double(p->data.size() / size_t(p->channels)), p->ov);
+        {
+            const double nfr = double(p->data.size() / size_t(p->channels));
+            nullsmp::makeOverview(p->data.data(), p->channels, nfr, p->ov);
+            nullsmp::makeEnergy(p->data.data(), p->channels, nfr, p->eng, p->h); // Slice Mode Transient
+        }
         fFiles.post(p);
     }
 
@@ -81,7 +85,7 @@ protected:
         // a new file: the JSFX's @slider after slider1 changed
         if (Pending* p = fFiles.take())
         {
-            fDsp.setSample(p->data, p->channels, p->rate); // the old data goes back in p, freed off the audio thread
+            fDsp.setSample(p->data, p->channels, p->rate, p->eng, p->h); // the old data goes back in p, freed off the audio thread
             if (fDsp.fileOk())
                 std::memcpy(overview, p->ov, sizeof(overview));
             else
@@ -99,8 +103,13 @@ protected:
             if (ev.size >= 1 && ev.size <= 3 && d[0] >= 0x80 && d[0] < 0xF0)
                 fEvents[n++] = { ev.frame, d[0], uint8_t(ev.size > 1 ? d[1] : 0), uint8_t(ev.size > 2 ? d[2] : 0) };
         }
-        fDsp.beginBlock(fEvents, n, taps.request.exchange(0) != 0);
+        // the host tempo, for Slice Mode Beat (the DSP takes 120 when there is none)
+        const TimePosition& tp = getTimePosition();
+        const double tempo = tp.bbt.valid && tp.bbt.beatsPerMinute > 0.0 ? tp.bbt.beatsPerMinute : 0.0;
+        fDsp.beginBlock(fEvents, n, taps.request.exchange(0) != 0, tempo);
+        taps.extra.store(float(tempo), std::memory_order_relaxed);
         fDsp.process(outputs[0], outputs[1], frames);
+        publishSlices();
 
         // where each voice plays, as a part of the file (-1: silent)
         const double nfr = fDsp.frames();
@@ -135,6 +144,17 @@ private:
         seconds.store(float(fDsp.frames() / fDsp.fileRate()), std::memory_order_relaxed);
     }
 
+    // the slices the display draws
+    void publishSlices()
+    {
+        const double nfr = fDsp.frames();
+        const int n = std::min(64, int(fDsp.slices()));
+        for (int k = 0; k <= n; ++k)
+            sliceAt[k].store(nfr > 0 ? float(fDsp.sliceStart(k) / nfr) : 0.0f, std::memory_order_relaxed);
+        sliceMode.store(int(fDsp.sliceMode()), std::memory_order_relaxed);
+        sliceCount.store(n, std::memory_order_relaxed);
+    }
+
     void update()
     {
         double v[nullsmp::kNumParams];
@@ -160,6 +180,8 @@ private:
         int channels = 0;
         double rate = 0.0;
         float ov[nullsmp::kOverview] = {};
+        std::vector<double> eng; // the windows' energy (Slice Mode Transient), h frames each
+        double h = 256.0;
     };
     nulljsfx::Mailbox<Pending> fFiles;
 

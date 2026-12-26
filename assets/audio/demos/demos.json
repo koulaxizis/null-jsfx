@@ -489,6 +489,12 @@
   "kind": "music",
   "dry": "dry.mp3"
  },
+ "pattern_morph": {
+  "preset": "Halfway",
+  "kind": "midi",
+  "dry": null,
+  "via": "drum_machine"
+ },
  "percussion": {
   "preset": "Salsa Night",
   "kind": "instrument",
@@ -611,6 +617,11 @@
   "kind": "midi",
   "dry": "dry-keys-line.mp3",
   "via": "keys"
+ },
+ "scratch": {
+  "preset": "Baby Scratch",
+  "kind": "music",
+  "dry": "dry.mp3"
  },
  "shaper": {
   "preset": "Warm Tube",
@@ -792,6 +803,11 @@
   "preset": "Synth Voice Low",
   "kind": "music",
   "dry": "dry.mp3"
+ },
+ "voice_keys": {
+  "preset": "Sung Word",
+  "kind": "instrument",
+  "dry": null
  },
  "volume_shaper": {
   "preset": "Hard Dance Pump",

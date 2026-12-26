@@ -6,7 +6,7 @@
 
 mod selfupdate;
 
-use null_hub_core::{hosts, hub_update, paths, Catalog, Format, Hub, Request, Settings, State, Targets};
+use null_hub_core::{hosts, hub_update, paths, Catalog, Format, Hub, Request, Settings, SoundSet, State, Targets};
 use serde::Serialize;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -186,6 +186,22 @@ async fn hub_verify(handle: AppHandle) -> Result<Vec<(String, Format)>, String> 
     .map_err(|e| e.to_string())?
 }
 
+/// The kits and instruments of the release's sounds, to pick which ones to install.
+#[tauri::command]
+async fn hub_sound_sets(handle: AppHandle) -> Result<Vec<SoundSet>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let app = handle.state::<App>();
+        let _busy = app.work.lock().unwrap();
+        let catalog = app.catalog.lock().unwrap().clone().ok_or("No catalog yet: connect to the internet and refresh.")?;
+        let hub = app.hub.lock().unwrap();
+        hub.sound_sets(&catalog, &mut |p| {
+            let _ = handle.emit("hub-progress", &p);
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Downloads and installs the newer Hub, then quits so it can start. Returns the downloaded
 /// file instead when it has to be opened by hand.
 #[tauri::command]
@@ -298,6 +314,7 @@ fn main() {
             hub_apply,
             hub_hosts,
             hub_verify,
+            hub_sound_sets,
             hub_self_update,
             hub_export,
             hub_save_settings,

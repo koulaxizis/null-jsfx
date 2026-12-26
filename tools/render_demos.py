@@ -99,6 +99,9 @@ DEMO = {
 MOVES = {
     "tape_stop": [(3.0, 0, 1), (6.5, 0, 0)],  # stop, then start again
     "spectral_freeze": [(3.0, 0, 1), (7.0, 0, 0)],  # freeze, then let go
+    # the hand on the record, four strokes back and forth (Position 100 % to 85 %), let go, then a backspin
+    "scratch": [(3.0, 0, 1)] + [(3.0 + k * 0.05, 1, 100 - 15 * abs((k % 12) - 6) / 6) for k in range(48)]
+               + [(5.5, 0, 0), (7.5, 4, 1)],
 }
 # effects that get a NULL JSFX loop instead of the music: drums for the tools that work on hits
 # and the gaps between them, the band loop (wider) for the stereo tools
@@ -118,7 +121,8 @@ VIA = {
     "midi_utility": ("keys", "line"), "midi_lfo": ("synth", "chords"), "riff": ("keys", "chords"),
     "beat_gen": ("drum_machine", None), "euclid": ("drum_machine", None),
     "drum_trigger": ("drum_machine", None), "pitch_to_midi": ("synth", "violin"),
-    "changes": ("keys", "changes"),  # its keys pick chords and lead notes: no dry to compare with
+    "changes": ("keys", "changes"),
+    "pattern_morph": ("drum_machine", None),  # its built-in drum patterns  # its keys pick chords and lead notes: no dry to compare with
 }
 
 
@@ -366,6 +370,8 @@ def main():
             print(f"{stem:22s} {name:24s} phrase {kind:10s} gain {db(g):+5.1f} dB")
             continue
         if cat == "MIDI":
+            if stem not in VIA:
+                sys.exit(f"render_demos: {stem} is a MIDI effect: give it an instrument in VIA (or put it in SKIP)")
             via, kind = VIA[stem]
             via_preset = preset(via)
             if stem == "drum_trigger":  # audio in, MIDI out: the drum loop played again by the drum machine

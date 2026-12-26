@@ -46,9 +46,10 @@ out_pin:Right
   // one Park-Miller generator. At most 64 grains sound; a grain with no free place is skipped.
   // A new key with every voice busy takes the oldest.
   //
-  // Memory: 4000.. the MIDI of the block, 6000.. the voices (16 values each), 7000.. the
-  // grains (16 values each), 9000.. the waveform the interface draws, 65536.. the sample
-  // (interleaved).
+  // Memory: 0.. the MIDI of the block (up to 512 events, 4 values each, so it ends at 2047;
+  // until 2026-12-23 it started at 4000 and events 500..511 of a block wrote over the voices),
+  // 6000.. the voices (16 values each), 7000.. the grains (16 values each), 9000.. the waveform
+  // the interface draws, 65536.. the sample (interleaved).
   ext_noinit = 1;
 
   // the built-in sound at the current rate: eight harmonics of C4, each swelling at its own
@@ -213,7 +214,7 @@ out_pin:Right
     ext_tail_size = -1;
     NV = 8;
     NG = 64;
-    MQ = 4000;
+    MQ = 0;
     VOX = 6000;
     GRN = 7000;
     SBUF = 65536;

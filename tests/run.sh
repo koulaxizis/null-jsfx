@@ -24,12 +24,21 @@
 #  10. tests/sampler_path_test - Sampler's dropped file: a full path in the saved state plays
 #                           as Sample File does, round-trips, and the GFX JSFX matches (when no
 #                           plugins are given, or sampler is)
+#      tests/sampler_slices_test - Sampler's Slice Mode (Equal, Transient, Beat) on a drum loop:
+#                           the slices found, the GFX JSFX, the native DSP, and Equal as before
+#                           (when no plugins are given, or sampler is)
+#      tests/glitch_notes_test - Glitch FX's held notes F#3..G#3 (Filter Sweep, Crush, Half Speed):
+#                           what each does, the GFX JSFX and the native DSP (when no plugins are
+#                           given, or glitch_fx is)
 #  11. tests/feedback_finder_test - Feedback Finder on synthetic ring-outs: the rings it lists,
 #                           Latch, Clear, Listen, the GFX JSFX and the native DSP (when no plugins
 #                           are given, or feedback_finder is)
 #  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
 #                           and velocities, the GFX JSFX and the native DSP, an older project
 #                           (when no plugins are given, or riff is)
+#      tests/follow_test - Follow (Key, Changes) in Riff and Arpeggiator: the pattern moved within
+#                           the scale, the follow notes passed on or not, the GFX JSFX and the
+#                           native DSP (when no plugins are given, or riff or arpeggiator is)
 #  12b. tests/looper_test - Looper's recording, overdub, playback, bars, MIDI Control and transport,
 #                           the GFX JSFX and the native DSP (when no plugins are given, or looper is)
 #  13. tests/gfx_memory_test - (2026-12-20) every GFX JSFX given with its @gfx code run every block, as
@@ -146,6 +155,34 @@ if [ ! -x "$build/sampler_path_test" ] || [ "$here/sampler_path_test.cpp" -nt "$
   g++ -O2 -std=c++17 -I "$build/ysfx/include" "$here/sampler_path_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/sampler_path_test"
 fi
 
+ss_new=0
+for f in "$here/sampler_slices_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/sampler/SamplerDSP.hpp" "$root/native/plugins/sampler/SamplerRead.hpp"; do
+  [ ! -x "$build/sampler_slices_test" ] || [ "$f" -nt "$build/sampler_slices_test" ] && ss_new=1
+done
+if [ $ss_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/sampler" \
+    "$here/sampler_slices_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/sampler_slices_test"
+fi
+
+gn_new=0
+for f in "$here/glitch_notes_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/glitch_fx/GlitchFxDSP.hpp" "$root/native/plugins/glitch_fx/GlitchFxSliders.hpp"; do
+  [ ! -x "$build/glitch_notes_test" ] || [ "$f" -nt "$build/glitch_notes_test" ] && gn_new=1
+done
+if [ $gn_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/glitch_fx" \
+    "$here/glitch_notes_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/glitch_notes_test"
+fi
+
+fo_new=0
+for f in "$here/follow_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/riff/RiffDSP.hpp" "$root/native/plugins/arpeggiator/ArpeggiatorDSP.hpp"; do
+  [ ! -x "$build/follow_test" ] || [ "$f" -nt "$build/follow_test" ] && fo_new=1
+done
+if [ $fo_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/riff" \
+    -I "$root/native/plugins/arpeggiator" "$here/follow_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl \
+    -o "$build/follow_test"
+fi
+
 # the Feedback Finder test compiles the native DSP it compares against
 ff_src=("$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/feedback_finder/FeedbackFinderDSP.hpp)
 ff_new=0
@@ -240,6 +277,18 @@ if want suites; then
   if [ $sp -eq 1 ]; then
     rm -rf "$build/sampler_path"
     "$build/sampler_path_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_path" 2>/dev/null | grep -v '^ok ' || status=1
+    rm -rf "$build/sampler_slices"
+    "$build/sampler_slices_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_slices" 2>/dev/null | grep -v '^ok ' || status=1
+  fi
+  gn=$chains
+  for f in "$@"; do case "$f" in */glitch_fx.jsfx|*/glitch_fx_gfx.jsfx) gn=1 ;; esac; done
+  if [ $gn -eq 1 ]; then
+    "$build/glitch_notes_test" "$root/DATA/Effects/null_jsfx" 2>/dev/null | grep -v '^ok ' || status=1
+  fi
+  fo=$chains
+  for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx|*/arpeggiator.jsfx|*/arpeggiator_gfx.jsfx) fo=1 ;; esac; done
+  if [ $fo -eq 1 ]; then
+    "$build/follow_test" "$root/DATA/Effects/null_jsfx" 2>/dev/null | grep -v '^ok ' || status=1
   fi
   mc=$chains
   for f in "$@"; do case "$f" in */assisted_monitor_correction.jsfx|*/assisted_monitor_correction_gfx.jsfx) mc=1 ;; esac; done

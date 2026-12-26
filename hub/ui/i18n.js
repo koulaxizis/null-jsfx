@@ -123,12 +123,24 @@ const EL = {
   "Ready-made REAPER FX chains of NULL JSFX plugins. A chain is added when all its plugins are installed.":
     "Έτοιμες αλυσίδες FX του REAPER με NULL JSFX plugins. Μια αλυσίδα μπαίνει όταν εγκατασταθούν όλα τα plugins της.",
   "Factory presets": "Εργοστασιακά presets",
-  "The factory presets in REAPER's preset menu of each JSFX and GFX version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
-    "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX και GFX, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
+  "The factory presets in REAPER's preset menu of each JSFX, GFX, VST3 and CLAP version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
+    "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX, GFX, VST3 και CLAP, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
   "Sounds for Drum Kit and Sample Keys": "Ήχοι για Drum Kit και Sample Keys",
   "Sounds for Drum Kit and Sample Keys?": "Ήχοι για Drum Kit και Sample Keys;",
-  "Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras.":
-    "Το Drum Kit και το Sample Keys παίζουν ηχογραφημένα kits και όργανα, περίπου 300 MB, που κατεβαίνουν μία φορά. Χωρίς αυτά μένουν βουβά, ώσπου να ανοίξεις τους ήχους στα Επιπλέον.",
+  "Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras, where you can also pick only the kits and instruments you want.":
+    "Το Drum Kit και το Sample Keys παίζουν ηχογραφημένα kits και όργανα, περίπου 300 MB, που κατεβαίνουν μία φορά. Χωρίς αυτά μένουν βουβά, ώσπου να ανοίξεις τους ήχους στα Επιπλέον, όπου μπορείς επίσης να διαλέξεις μόνο τα kits και τα όργανα που θέλεις.",
+  "Choose kits and instruments": "Επιλογή kits και οργάνων",
+  "Kits and instruments (beta)": "Kits και όργανα (beta)",
+  "Pick the sounds to have on this computer. Only those are downloaded; the ones you untick are removed. Your own User kits and instruments stay.":
+    "Διάλεξε τους ήχους που θέλεις σε αυτόν τον υπολογιστή. Κατεβαίνουν μόνο αυτοί· όσοι ξετσεκάρεις αφαιρούνται. Τα δικά σου User kits και όργανα μένουν.",
+  "All": "Όλα",
+  "None": "Κανένα",
+  "{n} of {all}, {mb} MB": "{n} από {all}, {mb} MB",
+  "Reading the list of sounds": "Ανάγνωση της λίστας ήχων",
+  "Sounds: {what}": "Ήχοι: {what}",
+  "kit or instrument": "kit ή όργανο",
+  "kits and instruments": "kits και όργανα",
+  "Pick at least one kit or instrument": "Διάλεξε τουλάχιστον ένα kit ή όργανο",
   "Install with sounds": "Εγκατάσταση με ήχους",
   "Without sounds": "Χωρίς ήχους",
   "The recorded kits of Drum Kit and the instruments of Sample Keys (free: CC0, CC-BY and MIT; about 300 MB), in REAPER's Data folder, where the JSFX and the VST3/CLAP find them. An update brings only the files that changed. Turning this off keeps your own User kits and instruments.":

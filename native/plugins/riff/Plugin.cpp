@@ -129,6 +129,9 @@ private:
         p.chord = iv(15) != 0;
         p.edit = iv(17) != 0;
         p.rot = int(std::floor(double(value(18)) + 0.5)); // floor(slider19 + 0.5)
+        p.fol = int(std::floor(double(value(19)) + 0.5));
+        p.fsplit = iv(20);
+        p.fch = iv(21) - 1;
         fDsp.setParams(p);
     }
 

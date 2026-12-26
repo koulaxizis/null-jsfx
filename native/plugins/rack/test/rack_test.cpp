@@ -1784,6 +1784,108 @@ static void testCompare()
     (void)dry;
 }
 
+// ---- macro names (2026-12-25, P11) ----------------------------------------------------------
+
+static uint32_t gSweepMask = 0; // the macros testMacroNames sweeps together
+
+static double rmsOf(const Stereo& s)
+{
+    double sum = 0.0;
+    for (size_t i = 0; i < s.l.size(); ++i)
+        sum += double(s.l[i]) * s.l[i] + double(s.r[i]) * s.r[i];
+    return std::sqrt(sum / double(2 * s.l.size() + 1));
+}
+
+// Preset.macroNames: the split, every named macro moves the sound on its own, and all of them at
+// once from 0 to 100% stay finite and in range
+static void testMacroNames()
+{
+    std::printf("macro names\n");
+    rack::Preset t {};
+    t.macroNames = "Warmth||Space";
+    CHECK(rack::presetMacroName(t, 0) == "Warmth" && rack::presetMacroName(t, 1).empty() &&
+              rack::presetMacroName(t, 2) == "Space" && rack::presetMacroName(t, 3).empty() &&
+              rack::presetMacroName(t, 7).empty(), "presetMacroName splits \"Warmth||Space\" wrong");
+    t.macroNames = nullptr;
+    CHECK(rack::presetMacroName(t, 0).empty(), "presetMacroName without names");
+    auto mods = allModules(false);
+    uint32_t named = 0;
+    for (uint32_t p = 0; p < rack::kNumPresets; ++p)
+    {
+        const rack::Preset& pr = rack::kPresets[p];
+        if (!pr.macroNames)
+            continue;
+        std::unique_ptr<RackEngine> e(new RackEngine(mods.data(), uint32_t(mods.size())));
+        bool have = true;
+        for (uint32_t s = 0; s < pr.numSlots; ++s)
+            have = have && e->find(pr.slots[s].id);
+        if (!have)
+            continue; // testPresets says which modules this build lacks
+        ++named;
+        const double sr = 48000.0;
+        e->setSampleRate(sr);
+        const Stereo in = testSignal(sr, 1.5);
+        uint32_t mask = 0;
+        std::string line;
+        for (uint32_t m = 0; m < 8; ++m)
+        {
+            const std::string n = rack::presetMacroName(pr, m);
+            if (n.empty())
+                continue;
+            mask |= 1u << m;
+            line += (line.empty() ? "" : ", ") + n;
+            bool routed = false;
+            for (uint32_t r = 0; r < pr.numRoutes; ++r)
+                routed = routed || rack::sourceFromSymbol(pr.routes[r].source) == int(rack::kSrcMacro1 + m);
+            CHECK(routed, "%s: macro %u (%s) has no route", pr.name, m + 1, n.c_str());
+            // the macro on its own, at 0 and at 100%: the sound moves
+            Stereo out[2];
+            for (int k = 0; k < 2; ++k)
+            {
+                CHECK(e->loadPreset(pr), "%s: does not load", pr.name);
+                e->setParam(rack::kMacro1 + m, k ? 100.0f : 0.0f);
+                render(*e, in, out[k], 512);
+            }
+            Stereo diff;
+            diff.l.resize(out[0].l.size());
+            diff.r.resize(out[0].r.size());
+            for (size_t i = 0; i < diff.l.size(); ++i)
+            {
+                diff.l[i] = out[1].l[i] - out[0].l[i];
+                diff.r[i] = out[1].r[i] - out[0].r[i];
+            }
+            CHECK(rmsOf(diff) > 1e-3 * std::max(rmsOf(out[0]), 1e-3), "%s: macro %u (%s) from 0 to 100%% changes nothing",
+                  pr.name, m + 1, n.c_str());
+        }
+        // all named macros together, 0 to 100% over the render
+        CHECK(e->loadPreset(pr), "%s: does not load", pr.name);
+        gSweepMask = mask;
+        Stereo out;
+        RackEngine::Time tm;
+        tm.tempo = 120.0;
+        tm.playing = true;
+        tm.valid = true;
+        render(*e, in, out, 512, tm, [](RackEngine& en, size_t pos, size_t n) {
+            for (uint32_t m = 0; m < 8; ++m)
+                if (gSweepMask & (1u << m))
+                    en.setParam(rack::kMacro1 + m, 100.0f * float(pos) / float(n));
+        });
+        double peak = 0.0;
+        bool finite = true;
+        for (size_t i = 0; i < out.l.size(); ++i)
+        {
+            finite = finite && std::isfinite(out.l[i]) && std::isfinite(out.r[i]);
+            peak = std::max(peak, double(std::max(std::fabs(out.l[i]), std::fabs(out.r[i]))));
+        }
+        CHECK(finite && peak < 4.0 && rmsOf(out) > 1e-3, "%s: all macros swept: finite %d, peak %.2f, rms %.2g", pr.name,
+              int(finite), peak, rmsOf(out));
+        std::printf("  %-26s %s  (all swept: peak %.2f)\n", pr.name, line.c_str(), peak);
+    }
+#ifdef RACK_FULL_BUILD
+    CHECK(named >= 21, "only %u presets name their macros", named);
+#endif
+}
+
 int main()
 {
     std::printf("Rack engine test, %u modules in this build\n", nullrack::kNumModules);
@@ -1826,6 +1928,7 @@ int main()
     std::printf("compare\n");
     testCompare();
     testPresets();
+    testMacroNames();
     std::printf("%s (%d failure%s)\n", gFailures ? "FAIL" : "PASS", gFailures, gFailures == 1 ? "" : "s");
     return gFailures ? 1 : 0;
 }
