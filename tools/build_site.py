@@ -71,6 +71,7 @@ import chain_pages
 import style_kit_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
+import tested_page  # noqa: E402  (tested/, the tested hosts)
 import site_el  # noqa: E402  (the Greek pages, Bible B28)
 import tutorial_pages  # noqa: E402  (tutorials/, the tutorials per category)
 import whatsnew_feed  # noqa: E402  (the What's new RSS feeds, whatsnew/en.xml and el.xml)
@@ -109,8 +110,33 @@ def tags(p):
 
 
 def demos():
+    """{plugin: {"preset", "kind", "dry", "via"}} of the audio demos made by tools/render_demos.py."""
     index = DEMOS / "demos.json"
     return json.loads(index.read_text(encoding="utf-8")) if index.exists() else {}
+
+
+def demo_note(p, L=None):
+    """What the plugin's demo plays, as HTML for its page and its guide, in the language of L (site_el.STRINGS)."""
+    L = L or site_el.STRINGS["en"]
+    d, e = p["demo"], html.escape
+    preset = e(d["preset"])
+    if d["kind"] == "music":
+        return L["demo_note"].format(preset=preset)
+    notes = L["demo_notes"]
+    if d["kind"] == "loop":
+        loop = d["dry"][4:-4]
+        return notes["loop"].format(loop=e(L["demo_loops"].get(loop, loop)), preset=preset)
+    if d["kind"] == "instrument":
+        return notes["instrument"].format(preset=preset)
+    via = "NULL " + e(VIA_NAMES.get(d["via"], d["via"].replace("_", " ").title()))
+    if not d["dry"]:
+        return notes["midi_own"].format(via=via, preset=preset)
+    if not d["dry"].startswith(f"dry-{d['via']}-"):  # audio in, notes out
+        return notes["midi_source"].format(via=via, preset=preset)
+    return notes["midi"].format(via=via, preset=preset)
+
+
+VIA_NAMES = {"keys": "Keys", "drum_machine": "Drum Machine", "synth": "Synth"}
 
 
 def number(v):
@@ -247,6 +273,25 @@ DEMO_BUTTONS = ("""<button type="button" class="demo-play" aria-label="Listen: w
                 """<svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button>"""
                 """<button type="button" class="demo-ab" title="Switch between the plugin and the dry sound">"""
                 """<span class="on">ON</span><span class="off">BYPASS</span></button>""")
+# a demo with nothing to compare (an instrument, a MIDI effect that makes its own notes): play only
+DEMO_PLAY = ("""<button type="button" class="demo-play" aria-label="Listen" title="Listen">"""
+             """<svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg>"""
+             """<svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button>""")
+
+
+def demo_attrs(p):
+    """The demo element's data: the plugin, and its dry file where it is not the music's dry.mp3."""
+    dry = p["demo"]["dry"]
+    return f'data-demo="{p["stem"]}"' + ("" if dry == "dry.mp3" else f' data-dry="{dry or ""}"')
+
+
+def demo_buttons(p, L=None):
+    """The demo's buttons in the language of L: Play and ON/BYPASS, or Play only where there is no dry file."""
+    if L is None or L is site_el.STRINGS["en"]:
+        return DEMO_BUTTONS if p["demo"]["dry"] else DEMO_PLAY
+    if p["demo"]["dry"]:
+        return demo_buttons_for(L)
+    return DEMO_PLAY.replace('"Listen"', f'"{L["demo_listen"]}"')
 
 
 LIVE_BUTTONS = ("""<button type="button" class="live-play" aria-label="Play live: the loop through the plugin" title="Play live">"""
@@ -268,7 +313,7 @@ def card(p):
         badges = f"""
                         <div class="plugin-formats">{spans}</div>"""
     demo = f"""
-                    <div class="demo demo-card" data-demo="{p['stem']}">{DEMO_BUTTONS}</div>""" if p["demo"] else ""
+                    <div class="demo demo-card" {demo_attrs(p)}>{demo_buttons(p)}</div>""" if p["demo"] else ""
     return f"""                <article class="plugin-card" data-name="{e(keywords)}" data-tags="{e('|'.join(p['tags']))}" onclick="openGuide('{p['key']}')">{demo}
                     <div class="plugin-icon">
                         {icon}
@@ -421,7 +466,9 @@ def guides_block(plugins):
     shot: {js(p['shot'])}""" if p["shot"] else "") + (f""",
     video: {js(p['video'])}""" if p["video"] else "") + (""",
     studio: true""" if p["studio"] else "") + (f""",
-    demo: {js(p['stem'])}""" if p["demo"] else "") + (f""",
+    demo: {js(p['stem'])},
+    demoDry: {js(p['demo']['dry'] or '')},
+    demoNote: {js(demo_note(p))}""" if p["demo"] else "") + (f""",
     beta: {js(BETA_NOTE)}""" if p["beta"] else "") + f""",
     page: {js(p['page'])}
   }},
@@ -555,10 +602,9 @@ def page(p, plugins, lang="en"):
                       for (n, r, _), d in zip(p["sliders"], t["slider_desc"] if lang != "en" else [d for _, _, d in p["sliders"]]))
     uses = "".join(f"<li>{e(u)}</li>" for u in t["uses"])
     formats = "".join(f'<li><span class="format-tag">{f}</span>{e(L["format_names"][f])}</li>' for f in p["formats"])
-    demo_buttons = DEMO_BUTTONS if lang == "en" else demo_buttons_for(L)
     live_buttons = LIVE_BUTTONS if lang == "en" else live_buttons_for(L)
     before_after = f"""
-                    <div class="demo demo-big" data-demo="{p['stem']}">{demo_buttons}<span class="demo-note">{L['demo_note'].format(preset=e(p['demo']))}</span></div>""" if p["demo"] else ""
+                    <div class="demo demo-big" {demo_attrs(p)}>{demo_buttons(p, L)}<span class="demo-note">{demo_note(p, L)}</span></div>""" if p["demo"] else ""
     live = ""
     if p["live"]:
         options = "".join(f'<option value="{k}">{e(name)}</option>' for k, (name, _) in enumerate(p["live"]["p"]))
@@ -742,7 +788,7 @@ def sitemap(plugins):
         [(f"{SITE}kits/{k['id']}/", "0.6", "monthly") for k in style_kit_pages.load(site_chains(plugins))] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
         [(SITE + "tutorials/", "0.7", "monthly")] + [(f"{SITE}tutorials/{s}/", "0.7", "monthly") for s in tutorial_pages.slugs().values()] + \
-        [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "accessibility/", "0.5", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
+        [(SITE + "tested/", "0.6", "monthly"), (SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "accessibility/", "0.5", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
         <loc>{u}</loc>
         <lastmod>{today}</lastmod>
@@ -807,10 +853,10 @@ def main(check):
         new = re.sub(r"\bof \d+ NULL modules", f"of {len(product_pages.rack_modules())} NULL modules", new)
         texts[path] = new
     files += [(path, path.read_text(encoding="utf-8"), new) for path, new in texts.items()]
-    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, 404.html,
+    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, /tested/, 404.html,
     # the sitemap and the What's new feeds
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
-            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + \
+            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + tested_page.files(plugins, VERSION, CATEGORIES, BETA_BADGE) + \
             [(EL / p["page"] / "index.html", page(p, plugins, "el")) for p in plugins] + \
             [(EL / "index.html", site_el.home(plugins, CATEGORIES, VERSION, n_chains))] + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))] + whatsnew_feed.files():
