@@ -6,7 +6,7 @@ Everything in NULL JSFX that only Christos can do: listening checks of the beta 
 
 **How to answer.** Reply in the project chat with the item number and what you found, e.g. «H17 ok» or «H12: the trails stutter». Claude closes the Bible item and takes off the beta label where the item was the last thing keeping it (rule 32). Do them in any order; skip what you cannot do.
 
-**28 items, about 127 minutes in all.** Covers 66 open items of Bible VIII.C and 17 beta plugins.
+**30 items, about 142 minutes in all.** Covers 69 open items of Bible VIII.C and 17 beta plugins.
 
 ## Answers only
 
@@ -200,6 +200,17 @@ _about 5 min · after the next release · Bible C80 · beta: NULL Changes_
 
 Reply: «H28 ok, or what sounded wrong»
 
+### H29 · Drum Machine: step conditions, ratchets, track speeds
+
+_about 5 min · after the next release · Bible C55_
+
+1. Insert NULL Drum Machine GFX; switch the grid to STEP, RATCHET and COND and set a few steps with the mouse; set one track's speed box to x1.5 and one to x2.
+2. Set Fill and Not Fill steps, then press A1 from a pad: the fills play.
+3. Listen to the x1.5 and x2 tracks against the click; save, close and reopen the project.
+4. A short check of the same in the VST3 or CLAP.
+
+Reply: «H29 ok, or what felt wrong»
+
 ## In REAPER, by ear
 
 Headphones or monitors; a MIDI keyboard helps.
@@ -243,6 +254,16 @@ _about 5 min · after the next release · beta: NULL Brushes, NULL Foley, NULL L
 2. Loop Mix: play it with its built-in loops, then put four of your own loops in REAPER's `Data/null_jsfx_loops` and pick them.
 
 Reply: «H20 ok, or which preset sounds wrong»
+
+### H30 · Style Kits Laiko and Epirus by ear
+
+_about 10 min · after the next release · Bible C76_
+
+1. Open a kit's page on nulljsfx.tech: set the project to its tempo and meter, load its chains on their tracks and the bus preset on the master.
+2. Play what the page asks: is the balance between the tracks right? Do the tsifteteli and tsamiko parts feel right together?
+3. The Riff lines: Seed 9 (Hijaz bouzouki) and Seed 21 (pentatonic klarino); and the bus.
+
+Reply: «H30 ok, or what to change»
 
 ## Phone with REAPER
 
@@ -347,6 +368,7 @@ Listed so the page covers every open item. Portable REAPER on your PC, your own 
 - **C50** REAPER's preset-load crash, checked again with each new REAPER
 - **C71** Kit and instrument changes in an offline render, with the next release
 - **C72** Dependabot's first pull requests (from 2026-12-28)
+- **C81** The VST3 preset files in REAPER's preset list, with the next release
 
 ## Already closed in the Bible
 

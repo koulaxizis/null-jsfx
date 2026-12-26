@@ -19,6 +19,7 @@
  * level against the input's. Every setting runs at 44.1 and 96 kHz.
  * With --changes 1, the sliders also change while it plays: each setting is followed by the next
  * one at 1 s and the one after it at 2 s (at a block start, between blocks in both renders).
+ * --notes a,b,... gives an instrument those notes in turn instead of the drum map's 16.
  * --changed-only 1 (2026-12-23): at a change the CLAP gets only the parameters whose value moved,
  * as a host sends them (by default it gets every parameter, which re-runs the plugin's update for
  * the higher indices too and hides an update that reads a value before it sets it).
@@ -182,15 +183,17 @@ static double maxDiff(const Channels& a, const Channels& b, size_t* where, size_
     return m;
 }
 
-// the notes an instrument gets: (sample, note, velocity)
+// the notes an instrument gets: (sample, note, velocity); --notes a,b,... plays those in turn
+// instead (Drum Machine's A1 fill and A#1 ending keys, after 4.7)
 struct TestNote { uint32_t at; uint8_t note, vel; };
+static std::vector<uint8_t> g_notes; // --notes
 static std::vector<TestNote> testNotes(double sr, uint32_t frames)
 {
     static const uint8_t notes[] = { 36, 42, 38, 46, 39, 37, 41, 47, 56, 49, 35, 44, 40, 45, 48, 51 };
     std::vector<TestNote> out;
     const uint32_t every = uint32_t(sr / 8);
     for (uint32_t k = 0; k * every < frames; ++k)
-        out.push_back({ k * every, notes[k % 16], uint8_t(40 + (k * 37) % 88) });
+        out.push_back({ k * every, g_notes.empty() ? notes[k % 16] : g_notes[k % g_notes.size()], uint8_t(40 + (k * 37) % 88) });
     return out;
 }
 
@@ -920,6 +923,16 @@ int main(int argc, char** argv)
         }
         else if (!std::strcmp(argv[i], "--play"))
             g_play = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--notes")) {
+            for (const char* c = argv[i + 1]; *c;) {
+                char* end = nullptr;
+                const long n = std::strtol(c, &end, 10);
+                if (end == c)
+                    break;
+                g_notes.push_back(uint8_t(std::max(0L, std::min(127L, n))));
+                c = *end == ',' ? end + 1 : end;
+            }
+        }
         else if (!std::strcmp(argv[i], "--steady"))
             g_steadyNone = std::atoi(argv[i + 1]) < 0;
         else if (!std::strcmp(argv[i], "--clap-pos"))

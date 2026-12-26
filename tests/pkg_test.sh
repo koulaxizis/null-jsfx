@@ -99,6 +99,8 @@ install "$h" default
 expect "all: JSFX" "$(count "$h/$R/Effects/null_jsfx" '*.jsfx')" "$plugins"
 expect "all: GFX" "$(count "$h/$R/Effects/null_jsfx/gfx" '*_gfx.jsfx')" "$plugins"
 expect "all: preset files" "$(count "$h/$R/presets" 'js-null_jsfx_*.ini')" "$((plugins * 2))"
+expect "all: VST3 preset files" "$(count "$h/$R/presets" 'vst3-null_jsfx_*.ini')" "$natives"
+expect "all: CLAP preset files" "$(count "$h/$R/presets" 'clap-tech_nulljsfx_*.ini')" "$natives"
 expect "all: VST3 (with Rack)" "$(count "$h/$V" '*.vst3')" "$((natives + 1))"
 expect "all: CLAP (with Rack)" "$(count "$h/$C" '*.clap')" "$((natives + 1))"
 expect "all: AU (with Rack)" "$(count "$h/$A" 'null_jsfx_*.component')" "$aus"

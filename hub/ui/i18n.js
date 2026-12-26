@@ -123,8 +123,8 @@ const EL = {
   "Ready-made REAPER FX chains of NULL JSFX plugins. A chain is added when all its plugins are installed.":
     "Έτοιμες αλυσίδες FX του REAPER με NULL JSFX plugins. Μια αλυσίδα μπαίνει όταν εγκατασταθούν όλα τα plugins της.",
   "Factory presets": "Εργοστασιακά presets",
-  "The factory presets in REAPER's preset menu of each JSFX and GFX version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
-    "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX και GFX, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
+  "The factory presets in REAPER's preset menu of each JSFX, GFX, VST3 and CLAP version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
+    "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX, GFX, VST3 και CLAP, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
   "Sounds for Drum Kit and Sample Keys": "Ήχοι για Drum Kit και Sample Keys",
   "Sounds for Drum Kit and Sample Keys?": "Ήχοι για Drum Kit και Sample Keys;",
   "Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras.":

@@ -348,6 +348,23 @@
    "reply": "H28 ok, or what sounded wrong"
   },
   {
+   "id": "H29",
+   "group": "reaper",
+   "refs": [
+    "C55"
+   ],
+   "after": true,
+   "title": "Drum Machine: step conditions, ratchets, track speeds",
+   "minutes": 5,
+   "steps": [
+    "Insert NULL Drum Machine GFX; switch the grid to STEP, RATCHET and COND and set a few steps with the mouse; set one track's speed box to x1.5 and one to x2.",
+    "Set Fill and Not Fill steps, then press A1 from a pad: the fills play.",
+    "Listen to the x1.5 and x2 tracks against the click; save, close and reopen the project.",
+    "A short check of the same in the VST3 or CLAP."
+   ],
+   "reply": "H29 ok, or what felt wrong"
+  },
+  {
    "id": "H17",
    "group": "listen",
    "refs": [
@@ -418,6 +435,22 @@
     "Loop Mix: play it with its built-in loops, then put four of your own loops in REAPER's `Data/null_jsfx_loops` and pick them."
    ],
    "reply": "H20 ok, or which preset sounds wrong"
+  },
+  {
+   "id": "H30",
+   "group": "listen",
+   "refs": [
+    "C76"
+   ],
+   "after": true,
+   "title": "Style Kits Laiko and Epirus by ear",
+   "minutes": 10,
+   "steps": [
+    "Open a kit's page on nulljsfx.tech: set the project to its tempo and meter, load its chains on their tracks and the bus preset on the master.",
+    "Play what the page asks: is the balance between the tracks right? Do the tsifteteli and tsamiko parts feel right together?",
+    "The Riff lines: Seed 9 (Hijaz bouzouki) and Seed 21 (pentatonic klarino); and the bus."
+   ],
+   "reply": "H30 ok, or what to change"
   },
   {
    "id": "H21",
@@ -695,6 +728,14 @@
     "C72"
    ],
    "title": "Dependabot's first pull requests (from 2026-12-28)"
+  },
+  {
+   "id": "C81",
+   "group": "claude",
+   "refs": [
+    "C81"
+   ],
+   "title": "The VST3 preset files in REAPER's preset list, with the next release"
   },
   {
    "id": "closed",
