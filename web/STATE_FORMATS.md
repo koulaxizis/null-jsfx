@@ -133,6 +133,7 @@ map does not have, or one listed in `migrations`, goes through section 5.
 | Room Tone | `roomtoneprofile` | (4.3) the learnt profile: base64 of version 1, three zero bytes, sample rate, frames learnt and 4 × 1025 sums, float32 little-endian; `""` = nothing learnt (`native/plugins/room_tone/RoomToneState.hpp`) |
 | Drum Machine | `pattern`, `song`, `steps` | the user pattern and the song, as integers separated by spaces; `steps` (after 4.7): 160 step conditions (0 Always, 1 1:2, 2 2:2, 3 1:4, 4 2:4, 5 3:4, 6 4:4, 7 Fill, 8 Not Fill, 9 First, 10 Not First), 160 ratchets (the hits after the first, 0..3) and 10 track speeds (0 x1, 1 x1/2, 2 x1.5, 3 x2); missing = all 0 (`native/plugins/drum_machine/Plugin.cpp`) |
 | Riff | `pattern` | (4.5) the edited pattern: `1 <has>` and 160 integers, 32 each of plays, degree, velocity draw (thousandths), accent and tie; `""` = no edits (`native/plugins/riff/RiffDSP.hpp`, `encodeEdits`) |
+| Pattern Morph | `patterns` | patterns A and B: `1` and 576 integers, 32 steps of 9 each (count, then up to 8 notes as note + 128 × velocity + 16384 × channel) (`native/plugins/pattern_morph/PatternMorphSliders.hpp`) |
 | Spectral Edit | `edits` | (4.3) the edits, each `a b lo hi g;` (start and end in seconds of the source, or of the project with Time Base = Project; low and high in Hz; gain in dB), numbers as `%.17g`, at most 256 (`native/plugins/spectral_edit/SpectralEditPlugin.hpp`) |
 
 Paths are the paths on the computer that saved the project. An importer looks for the file
@@ -255,6 +256,7 @@ var state = NULLState.fromDpf("noise_reduction", keys);                     // t
 | Room Tone | 1312, 1, rate, frames learnt, 4 × 1025 sums (with frames) | `roomtoneprofile` (base64, `""` = none) |
 | Drum Machine | version, 170 pattern values, then (version 2) 16 song values, then (version 3, after 4.7) 330 values: 160 conditions, 160 ratchets, 10 speeds | `pattern`, `song`, `steps` (integers separated by spaces) |
 | Spectral Edit | 1313, 1, count, then per edit whole and fraction of `a` and `b`, `lo`, `hi`, `g` | `edits` (`a b lo hi g;` per edit) |
+| Pattern Morph | 1, then A and B, 32 steps of 9 each (count, up to 8 notes) | `patterns` (`1` and the 576 values as integers) |
 | Sampler | 7351, 1, length, one value per UTF-8 byte of a dropped file's path | `sample` (the path); no dropped path gives `null`, since the Sample File slider has no native counterpart |
 
 - `null` means nothing to carry: an unknown plugin, nothing learnt (`fromDpf` of an empty profile),

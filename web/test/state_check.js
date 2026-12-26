@@ -122,6 +122,22 @@ var CASES = {
     },
     args: ["--sets", "0,0,1,75,16,1,1,80,0,30,25,50,0,1,0,0,0,1,0;3,1,7,100,32,4,2,100,0,0,0,80,60,1,1,0,3,1,-7;0,9,11,60,8,0,1,50,0,0,0,50,0,0,1,1,0,1,3"]
   },
+  pattern_morph: {
+    // patterns made in the web runtime's own state: notes on several channels, full steps,
+    // velocities up to 127, played with Morph sweeping
+    state: function () {
+      var e = new HOST.Effect(fx("pattern_morph"), R, { srate: 48000, blockSize: 256 });
+      var a = e.getState();
+      for (var i = 0; i < 64; i++) {
+        var n = i % 9 === 4 ? 8 : (i * 5) % 4, at = 1 + 9 * i;
+        a[at] = n;
+        for (var j = 0; j < 8; j++)
+          a[at + 1 + j] = j < n ? (36 + (i * 7 + j * 3) % 48) + 128 * (1 + (i * 37 + j) % 127) + 16384 * ((i + j) % 16) : 0;
+      }
+      return a;
+    },
+    args: ["--sets", "0,1,0,16,2,50,0,1;50,7,0,32,2,40,0,1;100,1,0,24,4,90,1,1"]
+  },
   spectral_edit: {
     state: function () {
       return [1313, 1, 3, 1, 0.5, 1, 0.75, 200, 2000, -18, 2, 0.25, 2, 0.875, 4000, 12000, 6, 0, 0.125, 3, 0, 50, 400, -60];

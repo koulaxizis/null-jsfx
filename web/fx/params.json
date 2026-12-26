@@ -1707,6 +1707,16 @@
    {"slider":12,"name":"High Dynamic","label":"High Dynamic (%)","symbol":"high_dynamic","param":11,"unit":"%","min":0,"max":100,"def":0,"step":1},
    {"slider":13,"name":"Dynamic Threshold","label":"Dynamic Threshold (dB)","symbol":"dynamic_threshold","param":12,"unit":"dB","min":-60,"max":0,"def":-24,"step":0.1}
   ]},
+  "pattern_morph": {"name":"Pattern Morph","category":"MIDI","kind":"midi","jsfx":{"desc":"NULL Pattern Morph","path":"null_jsfx/pattern_morph.jsfx","gfx":"null_jsfx/gfx/pattern_morph_gfx.jsfx","serialize":true},"clap":{"id":"tech.nulljsfx.pattern_morph","reaper":"CLAP: Pattern Morph (NULL JSFX)"},"vst3":{"file":"null_jsfx_pattern_morph.vst3","reaper":"VST3: Pattern Morph (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/pattern-morph","states":["patterns"],"xy":{"x":1,"y":4}, "sliders": [
+   {"slider":1,"name":"Morph","label":"Morph (%)","symbol":"morph","param":0,"unit":"%","min":0,"max":100,"def":0,"step":1},
+   {"slider":2,"name":"Seed","label":"Seed","symbol":"seed","param":1,"unit":"","min":1,"max":999,"def":1,"step":1},
+   {"slider":3,"name":"Capture","label":"Capture","symbol":"capture","param":2,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","A","B","Built-in"]},
+   {"slider":4,"name":"Length","label":"Length (steps)","symbol":"length","param":3,"unit":"steps","min":1,"max":32,"def":16,"step":1},
+   {"slider":5,"name":"Rate","label":"Rate","symbol":"rate","param":4,"unit":"","min":0,"max":5,"def":2,"step":1,"enums":["1/4","1/8","1/16","1/32","1/8T","1/16T"]},
+   {"slider":6,"name":"Gate","label":"Gate (%)","symbol":"gate","param":5,"unit":"%","min":5,"max":95,"def":50,"step":1},
+   {"slider":7,"name":"Thru","label":"Thru","symbol":"thru","param":6,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":8,"name":"Run","label":"Run","symbol":"run","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Transport","Always"]}
+  ]},
   "percussion": {"name":"Percussion","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Percussion","path":"null_jsfx/percussion.jsfx","gfx":"null_jsfx/gfx/percussion_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.percussion","reaper":"CLAPi: Percussion (NULL JSFX)"},"vst3":{"file":"null_jsfx_percussion.vst3","reaper":"VST3i: Percussion (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/percussion","states":[],"xy":{"x":6,"y":7}, "sliders": [
    {"slider":1,"name":"Groove","label":"Groove","symbol":"groove","param":0,"unit":"","min":0,"max":8,"def":1,"step":1,"enums":["Off","Salsa","Bossa","Samba","Cumbia","Afro Bell","Afrobeat","Reggaeton","Pop"]},
    {"slider":2,"name":"Groove Play","label":"Groove Play","symbol":"groove_play","param":1,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Transport","Keys"]},
@@ -2033,6 +2043,17 @@
    {"slider":4,"name":"Transpose","label":"Transpose (st)","symbol":"transpose","param":3,"unit":"st","min":-12,"max":12,"def":0,"step":1},
    {"slider":5,"name":"Octave","label":"Octave","symbol":"octave","param":4,"unit":"","min":-3,"max":3,"def":0,"step":1},
    {"slider":6,"name":"Dromos","label":"Dromos","symbol":"dromos","param":5,"unit":"","min":0,"max":11,"def":0,"step":1,"enums":["Off","Usak","Hijaz","Hijazkiar","Sabah","Rast","Nikriz","Pireotikos","Kiourdi","Niavent","Houzam","Segiah"]}
+  ]},
+  "scratch": {"name":"Scratch","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Scratch","path":"null_jsfx/scratch.jsfx","gfx":"null_jsfx/gfx/scratch_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.scratch","reaper":"CLAP: Scratch (NULL JSFX)"},"vst3":{"file":"null_jsfx_scratch.vst3","reaper":"VST3: Scratch (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/scratch","states":[],"xy":{"x":2,"y":3}, "sliders": [
+   {"slider":1,"name":"Hold","label":"Hold","symbol":"hold","param":0,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":2,"name":"Position","label":"Position (%)","symbol":"position","param":1,"unit":"%","min":0,"max":100,"def":100,"step":0.1},
+   {"slider":3,"name":"Length","label":"Length (s)","symbol":"length","param":2,"unit":"s","min":0.25,"max":4,"def":1,"step":0.01},
+   {"slider":4,"name":"Inertia","label":"Inertia (ms)","symbol":"inertia","param":3,"unit":"ms","min":1,"max":500,"def":40,"step":1,"shape":"log"},
+   {"slider":5,"name":"Action","label":"Action","symbol":"action","param":4,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Idle","Backspin","Brake"]},
+   {"slider":6,"name":"Spin Speed","label":"Spin Speed (x)","symbol":"spin_speed","param":5,"unit":"x","min":1,"max":8,"def":3,"step":0.1},
+   {"slider":7,"name":"Spin Time","label":"Spin Time (ms)","symbol":"spin_time","param":6,"unit":"ms","min":50,"max":4000,"def":600,"step":10},
+   {"slider":8,"name":"Return","label":"Return (ms)","symbol":"return","param":7,"unit":"ms","min":10,"max":4000,"def":300,"step":10},
+   {"slider":9,"name":"MIDI","label":"MIDI","symbol":"midi","param":8,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","CC 1","CC 11","CC 74"]}
   ]},
   "shaper": {"name":"Shaper","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Shaper","path":"null_jsfx/shaper.jsfx","gfx":"null_jsfx/gfx/shaper_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.shaper","reaper":"CLAP: Shaper (NULL JSFX)"},"vst3":{"file":"null_jsfx_shaper.vst3","reaper":"VST3: Shaper (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/shaper","states":[],"xy":{"x":2,"y":3}, "sliders": [
    {"slider":1,"name":"Shape","label":"Shape","symbol":"shape","param":0,"unit":"","min":0,"max":7,"def":1,"step":1,"enums":["Custom","Soft","Hard","Tube","Fold","Sine","Steps","Asym"]},
@@ -2573,6 +2594,20 @@
    {"slider":8,"name":"Output","label":"Output (dB)","symbol":"output","param":7,"unit":"dB","min":-12,"max":24,"def":0,"step":0.1},
    {"slider":9,"name":"Stereo Width","label":"Stereo Width (%)","symbol":"width","param":8,"unit":"%","min":0,"max":100,"def":60,"step":1},
    {"slider":10,"name":"Mode","label":"Mode","symbol":"mode","param":9,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Channel","Talkbox"]}
+  ]},
+  "voice_keys": {"name":"Voice Keys","category":"Instruments","kind":"instrument","jsfx":{"desc":"NULL Voice Keys","path":"null_jsfx/voice_keys.jsfx","gfx":"null_jsfx/gfx/voice_keys_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.voice_keys","reaper":"CLAPi: Voice Keys (NULL JSFX)"},"vst3":{"file":"null_jsfx_voice_keys.vst3","reaper":"VST3i: Voice Keys (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/voice-keys","states":["sample"],"xy":{"x":3,"y":4}, "sliders": [
+   {"slider":1,"name":"Sample File","label":"Sample File","file":"/null_jsfx_samples","symbol":null,"param":null,"unit":"","min":0,"max":0,"def":0,"step":1},
+   {"slider":2,"name":"Character","label":"Character","symbol":"character","param":0,"unit":"","min":0,"max":7,"def":0,"step":1,"enums":["Natural","Robot","Whisper","Chipmunk","Giant","Choir","Radio","Vocoder"]},
+   {"slider":3,"name":"Speed","label":"Speed (%)","symbol":"speed","param":1,"unit":"%","min":25,"max":200,"def":100,"step":1},
+   {"slider":4,"name":"Formant","label":"Formant (st)","symbol":"formant","param":2,"unit":"st","min":-12,"max":12,"def":0,"step":0.1},
+   {"slider":5,"name":"Start","label":"Start (%)","symbol":"start","param":3,"unit":"%","min":0,"max":100,"def":0,"step":0.1},
+   {"slider":6,"name":"Loop","label":"Loop","symbol":"loop","param":4,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":7,"name":"Attack","label":"Attack (ms)","symbol":"attack","param":5,"unit":"ms","min":0,"max":2000,"def":5,"step":1},
+   {"slider":8,"name":"Release","label":"Release (ms)","symbol":"release","param":6,"unit":"ms","min":10,"max":5000,"def":200,"step":1,"shape":"log"},
+   {"slider":9,"name":"Transpose","label":"Transpose (st)","symbol":"transpose","param":7,"unit":"st","min":-24,"max":24,"def":0,"step":1},
+   {"slider":10,"name":"Velocity","label":"Velocity (%)","symbol":"velocity","param":8,"unit":"%","min":0,"max":100,"def":70,"step":1},
+   {"slider":11,"name":"Bend Range","label":"Bend Range (st)","symbol":"bend_range","param":9,"unit":"st","min":0,"max":24,"def":2,"step":1},
+   {"slider":12,"name":"Volume","label":"Volume (dB)","symbol":"volume","param":10,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]},
   "volume_shaper": {"name":"Volume Shaper","category":"Essentials","kind":"effect","jsfx":{"desc":"NULL Volume Shaper","path":"null_jsfx/volume_shaper.jsfx","gfx":"null_jsfx/gfx/volume_shaper_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.volume_shaper","reaper":"CLAP: Volume Shaper (NULL JSFX)"},"vst3":{"file":"null_jsfx_volume_shaper.vst3","reaper":"VST3: Volume Shaper (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/volume_shaper","states":[],"xy":{"x":3,"y":4}, "sliders": [
    {"slider":1,"name":"Shape","label":"Shape","symbol":"shape","param":0,"unit":"","min":0,"max":9,"def":0,"step":1,"enums":["Pump","Pump Hard","Saw Down","Saw Up","Gate 1/16","Trance 1/8","Sine","Triangle","Half-time Pump","Stutter"]},
