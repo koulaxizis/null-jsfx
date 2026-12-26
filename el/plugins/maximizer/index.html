@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maximizer: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Maximizer: Maximizer loudness με look-ahead. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/maximizer/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/maximizer/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/maximizer/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/maximizer/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Maximizer: Maximizer loudness με look-ahead">
+    <meta property="og:description" content="Maximizer: Maximizer loudness με look-ahead. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/maximizer/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/maximizer_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Maximizer: Maximizer loudness με look-ahead">
+    <meta name="twitter:description" content="Maximizer: Maximizer loudness με look-ahead. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/maximizer_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Maximizer", "description": "Maximizer loudness \u03bc\u03b5 look-ahead", "url": "https://nulljsfx.tech/el/plugins/maximizer/", "image": "https://nulljsfx.tech/assets/hardware/maximizer_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Maximizer", "item": "https://nulljsfx.tech/el/plugins/maximizer/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Maximizer</span>
+            <a class="page-lang" href="/plugins/maximizer/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/maximizer.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/maximizer.webp" width="1280" height="720" aria-label="Maximizer: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/maximizer_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>MAXIMIZER</h1>
+                <p>Maximizer loudness με look-ahead</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/maximizer.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Maximizer: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/maximizer.mp4" type="video/mp4"><source src="/assets/video/maximizer.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="maximizer"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Transparent Master</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="maximizer" data-presets="{&quot;d&quot;:{&quot;1&quot;:0,&quot;2&quot;:-0.3,&quot;3&quot;:50,&quot;4&quot;:2,&quot;5&quot;:0,&quot;6&quot;:1,&quot;7&quot;:0,&quot;8&quot;:0,&quot;9&quot;:0,&quot;10&quot;:0,&quot;11&quot;:150,&quot;12&quot;:4000,&quot;13&quot;:0,&quot;15&quot;:-14},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Transparent Master&quot;,{&quot;1&quot;:3,&quot;2&quot;:-1,&quot;3&quot;:100,&quot;4&quot;:5}],[&quot;Loud Master&quot;,{&quot;1&quot;:6,&quot;2&quot;:-1,&quot;3&quot;:60,&quot;4&quot;:5}],[&quot;Punchy Dance Master&quot;,{&quot;1&quot;:7,&quot;2&quot;:-0.5,&quot;3&quot;:30,&quot;5&quot;:-6.3}],[&quot;Acoustic Gentle&quot;,{&quot;1&quot;:2,&quot;2&quot;:-1,&quot;3&quot;:200,&quot;4&quot;:5}],[&quot;Bus Peak Control&quot;,{&quot;2&quot;:-1,&quot;3&quot;:80,&quot;4&quot;:3}],[&quot;Stem Level Up&quot;,{&quot;1&quot;:4,&quot;6&quot;:0}],[&quot;CD Master 16 Bit&quot;,{&quot;1&quot;:4,&quot;3&quot;:80,&quot;4&quot;:5,&quot;7&quot;:1,&quot;8&quot;:1}],[&quot;Bounce 24 Bit&quot;,{&quot;1&quot;:3,&quot;2&quot;:-1,&quot;3&quot;:80,&quot;4&quot;:5,&quot;7&quot;:2}],[&quot;Punchy Loud Master&quot;,{&quot;1&quot;:7,&quot;2&quot;:-1,&quot;3&quot;:60,&quot;4&quot;:5,&quot;5&quot;:-6.3,&quot;9&quot;:1}],[&quot;Warm Master&quot;,{&quot;1&quot;:4,&quot;2&quot;:-1,&quot;3&quot;:100,&quot;4&quot;:5,&quot;9&quot;:2}],[&quot;Multiband Master&quot;,{&quot;1&quot;:5,&quot;2&quot;:-1,&quot;3&quot;:80,&quot;4&quot;:5,&quot;10&quot;:1}],[&quot;Bass Heavy Multiband&quot;,{&quot;1&quot;:6,&quot;2&quot;:-1,&quot;3&quot;:100,&quot;4&quot;:5,&quot;10&quot;:1,&quot;11&quot;:120,&quot;12&quot;:5000}],[&quot;Punchy Multiband Club&quot;,{&quot;1&quot;:8,&quot;2&quot;:-0.5,&quot;3&quot;:40,&quot;4&quot;:3,&quot;5&quot;:-7.1,&quot;9&quot;:1,&quot;10&quot;:1}],[&quot;Streaming Target&quot;,{&quot;2&quot;:-1,&quot;3&quot;:80,&quot;4&quot;:5,&quot;13&quot;:1}],[&quot;Club Target&quot;,{&quot;3&quot;:40,&quot;4&quot;:3,&quot;15&quot;:-9}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Transparent Master</option><option value="2">Loud Master</option><option value="3">Punchy Dance Master</option><option value="4">Acoustic Gentle</option><option value="5">Bus Peak Control</option><option value="6">Stem Level Up</option><option value="7">CD Master 16 Bit</option><option value="8">Bounce 24 Bit</option><option value="9">Punchy Loud Master</option><option value="10">Warm Master</option><option value="11">Multiband Master</option><option value="12">Bass Heavy Multiband</option><option value="13">Punchy Multiband Club</option><option value="14">Streaming Target</option><option value="15">Club Target</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Input Gain</span><span class="slider-desc">−12 έως +12 dB — Gain που οδηγεί το σήμα στον limiter.</span></li><li><span class="slider-name">Ceiling</span><span class="slider-desc">−3 έως −0.1 dB — Η μέγιστη στάθμη κορυφής στην έξοδο του limiter.</span></li><li><span class="slider-name">Release</span><span class="slider-desc">10 έως 200 ms — Πόσο γρήγορα επανέρχεται το gain μετά από μια κορυφή.</span></li><li><span class="slider-name">Lookahead</span><span class="slider-desc">0 έως 5 ms — Πόσο μπροστά ανιχνεύονται οι κορυφές.</span></li><li><span class="slider-name">Output Gain</span><span class="slider-desc">−12 έως 0 dB — Trim μετά τον περιορισμό (μόνο κόψιμο, −12 έως 0 dB), ώστε η έξοδος να μην ξεπερνά ποτέ το Ceiling· χρησιμοποίησε το Input Gain για να το κάνεις πιο δυνατό.</span></li><li><span class="slider-name">Stereo Link</span><span class="slider-desc">OFF / ON — Το ON χρησιμοποιεί ένα gain και για τα δύο κανάλια ώστε η εικόνα να μένει σταθερή· το OFF περιορίζει κάθε κανάλι ανεξάρτητα.</span></li><li><span class="slider-name">Dither</span><span class="slider-desc">OFF / 16-BIT / 24-BIT — Τελευταίο στην αλυσίδα: OFF, ή dither TPDF και στρογγύλεμα σε 16-bit (CD) ή 24-bit· χρησιμοποίησέ το μόνο όταν η έξοδος πηγαίνει κατευθείαν σε αρχείο αυτού του βάθους bit.</span></li><li><span class="slider-name">Noise Shaping</span><span class="slider-desc">OFF / ON — Το ON στέλνει πίσω το σφάλμα στρογγυλέματος (πρώτης τάξης), μετακινώντας τον θόρυβο του dither ψηλά στο φάσμα, όπου το αυτί είναι λιγότερο ευαίσθητο. Δουλεύει μόνο με το Dither ανοιχτό.</span></li><li><span class="slider-name">Character</span><span class="slider-desc">CLEAN / PUNCHY / WARM — Διαμορφώνει το σήμα πριν από τον limiter: το CLEAN το αφήνει ήσυχο, το PUNCHY κάνει soft clip μόνο τις κορυφές πάνω από το Ceiling ώστε ο limiter να αντλεί λιγότερο στα transients, το WARM κορένει απαλά για πιο πυκνό, πιο στρογγυλό ήχο.</span></li><li><span class="slider-name">Multiband</span><span class="slider-desc">OFF / ON — Το ON χωρίζει το σήμα σε τρεις μπάντες που περιορίζονται η καθεμιά μόνη της (κατά ένα τέταρτο συνδεδεμένες), ώστε ένα δυνατό μπάσο να μη σπρώχνει πια κάτω τα μεσαία και τα ψηλά· ο limiter με look-ahead κρατά μετά το άθροισμα στο Ceiling.</span></li><li><span class="slider-name">Low Crossover</span><span class="slider-desc">50 έως 500 Hz — Το σημείο διαχωρισμού ανάμεσα στη χαμηλή και τη μεσαία μπάντα στη λειτουργία Multiband.</span></li><li><span class="slider-name">High Crossover</span><span class="slider-desc">1000 έως 12000 Hz — Το σημείο διαχωρισμού ανάμεσα στη μεσαία και την ψηλή μπάντα στη λειτουργία Multiband.</span></li><li><span class="slider-name">True Peak</span><span class="slider-desc">OFF / ON — True Peak: ο limiter αντιδρά στις κορυφές ανάμεσα στα δείγματα (4x, ITU-R BS.1770), ώστε η έξοδος να μένει κάτω από το Ceiling σε dBTP (για παράδειγμα -1 dBTP για Spotify και Apple Music)· προσθέτει 6 δείγματα latency.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">OUTPUT / DELTA — Ακρόαση: το Output παίζει το αποτέλεσμα· το Delta παίζει μόνο ό,τι αφαιρεί ο limiter (χωρίς dither).</span></li><li><span class="slider-name">Target</span><span class="slider-desc">−24 έως −6 LUFS — Target: το integrated loudness (LUFS) που στοχεύει το Learn, για παράδειγμα -14 για streaming ή -9 για ένα δυνατό master για club.</span></li><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — Learn: παίξε το πιο δυνατό μέρος του τραγουδιού· το plugin μετρά 4 s τη φορά και κινεί το Input Gain προς το Target (έως 6 βήματα), και μετά γυρίζει μόνο του στο Off. Δεν υπάρχει στο Rack.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Τελικό στάδιο loudness στο mastering</li><li>Ανεβάζει stems και bounces σε μια στάθμη-στόχο</li><li>Έλεγχος κορυφών σε buses</li><li>Masters 16-bit με dither για CD</li><li>Παράδοση σε στόχο loudness, για παράδειγμα -14 LUFS και -1.5 dBTP για βίντεο ή streaming: Ceiling -1.5, True Peak ON, Target -14, και μετά Learn όσο παίζει το πιο δυνατό σημείο</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Input Gain → ανιχνευτής κορυφών με κράτημα + καθυστέρηση look-ahead → μείωση gain ως το Ceiling → όριο στο Ceiling → trim Output Gain (≤ 0 dB) → προαιρετικό dither TPDF και στρογγύλεμα σε 16 ή 24 bits, με προαιρετικό noise shaping πρώτης τάξης → Έξοδος. Το latency ισούται με το Lookahead (0–5 ms), δηλωμένο στο REAPER για αντιστάθμιση καθυστέρησης.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Transparent Master · Loud Master · Punchy Dance Master · Acoustic Gentle · Bus Peak Control · Stem Level Up · CD Master 16 Bit · Bounce 24 Bit · Punchy Loud Master · Warm Master · Multiband Master · Bass Heavy Multiband · Punchy Multiband Club · Streaming Target · Club Target</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Broadcast -23 LUFS · Loud Master · Master -14 LUFS · Master -16 LUFS · Master -18 LUFS · Master -9 LUFS · Master Acoustic -14 LUFS · Master CD -10 LUFS · Master EDM -9 LUFS · Master Entechno -14 LUFS · Master Hip-Hop -10 LUFS · Master Laiko -11 LUFS · Master Lo-Fi -14 LUFS · Master Orchestral -18 LUFS · Master Pop -11 LUFS · Master RnB -12 LUFS · Master Rock -10 LUFS · Mastering Chain</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/auto-leveler/"><b>Auto-Leveler</b><small>Αυτόματος έλεγχος στάθμης</small></a><a class="related-card" href="/el/plugins/channel-utility/"><b>Channel Utility</b><small>Gain, φάση και δρομολόγηση</small></a><a class="related-card" href="/el/plugins/clipper/"><b>Clipper</b><small>Hard και soft clipper με oversampling</small></a><a class="related-card" href="/el/plugins/de-clip/"><b>De-Clip</b><small>Ξαναχτίζει κομμένες κορυφές</small></a><a class="related-card" href="/el/plugins/draw-eq/"><b>Draw EQ</b><small>EQ που το σχεδιάζεις με δέκα σημεία</small></a><a class="related-card" href="/el/plugins/glue-comp/"><b>Glue Comp</b><small>Στερεοφωνικός compressor για bus</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assisted De-Esser: δωρεάν plugin ήχου για REAPER | NULL JSFX</title>
+    <meta name="description" content="Assisted De-Esser: De-esser που βρίσκει τα σίγμα και ρυθμίζεται μόνος του. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/assisted-deesser/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/assisted-deesser/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/assisted-deesser/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/assisted-deesser/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Assisted De-Esser: De-esser που βρίσκει τα σίγμα και ρυθμίζεται μόνος του">
+    <meta property="og:description" content="Assisted De-Esser: De-esser που βρίσκει τα σίγμα και ρυθμίζεται μόνος του. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/assisted-deesser/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/assisted_deesser_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Assisted De-Esser: De-esser που βρίσκει τα σίγμα και ρυθμίζεται μόνος του">
+    <meta name="twitter:description" content="Assisted De-Esser: De-esser που βρίσκει τα σίγμα και ρυθμίζεται μόνος του. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/assisted_deesser_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Assisted De-Esser", "description": "De-esser \u03c0\u03bf\u03c5 \u03b2\u03c1\u03af\u03c3\u03ba\u03b5\u03b9 \u03c4\u03b1 \u03c3\u03af\u03b3\u03bc\u03b1 \u03ba\u03b1\u03b9 \u03c1\u03c5\u03b8\u03bc\u03af\u03b6\u03b5\u03c4\u03b1\u03b9 \u03bc\u03cc\u03bd\u03bf\u03c2 \u03c4\u03bf\u03c5", "url": "https://nulljsfx.tech/el/plugins/assisted-deesser/", "image": "https://nulljsfx.tech/assets/hardware/assisted_deesser_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Assisted", "item": "https://nulljsfx.tech/el/#assisted"}, {"@type": "ListItem", "position": 3, "name": "Assisted De-Esser", "item": "https://nulljsfx.tech/el/plugins/assisted-deesser/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#assisted">Εφέ</a> <span>/</span> <span>Assisted De-Esser</span>
+            <a class="page-lang" href="/plugins/assisted-deesser/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/assisted_deesser.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/assisted_deesser.webp" width="1280" height="720" aria-label="Assisted De-Esser: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/assisted_deesser_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Assisted</span>
+                <h1>ASSISTED DE-ESSER <span class="beta-badge">BETA</span></h1>
+                <p>De-esser που βρίσκει τα σίγμα και ρυθμίζεται μόνος του</p>
+                <p class="beta-note">Beta: οι κανόνες του έχουν δοκιμαστεί μέχρι τώρα σε σήματα δοκιμής και μπορεί να ρυθμιστούν ακόμη από τα σχόλιά σου, οπότε ένα project που αποθηκεύεις τώρα μπορεί να ακούγεται λίγο διαφορετικά μετά από μια ενημέρωση.</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/assisted_deesser.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Assisted De-Esser: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/assisted_deesser.mp4" type="video/mp4"><source src="/assets/video/assisted_deesser.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="live demo-big" data-live="assisted_deesser" data-presets="{&quot;d&quot;:{&quot;2&quot;:0,&quot;3&quot;:0,&quot;4&quot;:100,&quot;18&quot;:0,&quot;19&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Vocal Natural&quot;,{}],[&quot;Vocal Gentle&quot;,{&quot;3&quot;:2,&quot;4&quot;:70}],[&quot;Vocal Smooth&quot;,{&quot;3&quot;:1}],[&quot;Vocal Upfront&quot;,{&quot;3&quot;:3}],[&quot;Radio Voice&quot;,{&quot;3&quot;:4}],[&quot;Podcast Voice&quot;,{&quot;3&quot;:5}],[&quot;Lo-Fi Voice&quot;,{&quot;3&quot;:6}],[&quot;Male Vocal&quot;,{&quot;19&quot;:1}],[&quot;Female Vocal&quot;,{&quot;19&quot;:2}],[&quot;Female Vocal Airy&quot;,{&quot;18&quot;:1,&quot;19&quot;:2}],[&quot;Rap Vocal&quot;,{&quot;18&quot;:3,&quot;19&quot;:3}],[&quot;Backing Vocals&quot;,{&quot;3&quot;:1,&quot;19&quot;:4}],[&quot;Speech&quot;,{&quot;3&quot;:5,&quot;19&quot;:5}],[&quot;Audiobook ACX&quot;,{&quot;18&quot;:5,&quot;19&quot;:5}],[&quot;Broadcast Voice&quot;,{&quot;18&quot;:6,&quot;19&quot;:5}],[&quot;Vintage Vocal&quot;,{&quot;18&quot;:2}],[&quot;Dark Vocal&quot;,{&quot;18&quot;:4}],[&quot;Acoustic Guitar Squeak&quot;,{&quot;2&quot;:3,&quot;19&quot;:6}],[&quot;Strings Bow Noise&quot;,{&quot;2&quot;:3,&quot;3&quot;:1,&quot;19&quot;:11}],[&quot;Overheads Tame&quot;,{&quot;2&quot;:1,&quot;19&quot;:15}],[&quot;Hi-Hat Tame&quot;,{&quot;2&quot;:1,&quot;3&quot;:1,&quot;19&quot;:17}],[&quot;Full Kit Smooth&quot;,{&quot;2&quot;:1,&quot;4&quot;:70,&quot;19&quot;:16}],[&quot;Bass String Noise&quot;,{&quot;2&quot;:2,&quot;19&quot;:18}],[&quot;Mix Smooth&quot;,{&quot;2&quot;:4,&quot;4&quot;:60}],[&quot;Mix Streaming&quot;,{&quot;2&quot;:4,&quot;4&quot;:70,&quot;18&quot;:7}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Vocal Natural</option><option value="2">Vocal Gentle</option><option value="3">Vocal Smooth</option><option value="4">Vocal Upfront</option><option value="5">Radio Voice</option><option value="6">Podcast Voice</option><option value="7">Lo-Fi Voice</option><option value="8">Male Vocal</option><option value="9">Female Vocal</option><option value="10">Female Vocal Airy</option><option value="11">Rap Vocal</option><option value="12">Backing Vocals</option><option value="13">Speech</option><option value="14">Audiobook ACX</option><option value="15">Broadcast Voice</option><option value="16">Vintage Vocal</option><option value="17">Dark Vocal</option><option value="18">Acoustic Guitar Squeak</option><option value="19">Strings Bow Noise</option><option value="20">Overheads Tame</option><option value="21">Hi-Hat Tame</option><option value="22">Full Kit Smooth</option><option value="23">Bass String Noise</option><option value="24">Mix Smooth</option><option value="25">Mix Streaming</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Learn</span><span class="slider-desc">Off / On — Πάτα On και παίξε το κανάλι: ακούει 15 s σήματος (ή μέχρι να το γυρίσεις στο Off, μετά από τουλάχιστον 0.5 s), μετά κρατά ό,τι άκουσε και γυρίζει στο Off.</span></li><li><span class="slider-name">Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — Τι παίζει: Vocal, Drums, Bass, Instrument ή Mix. Το καθένα έχει δική του συχνότητα, ratio και πλάτος.</span></li><li><span class="slider-name">Target</span><span class="slider-desc">Natural / Warm / Bright / Punchy / Radio / Podcast / Lo-Fi — Ο ήχος που θέλεις: Natural, Warm, Bright, Punchy, Radio, Podcast ή Lo-Fi. Το καθένα ορίζει πόσο βαθιά κάθεται το κατώφλι ανάμεσα στα φωνήεντα και στα σίγμα, και τη μεγαλύτερη μείωση.</span></li><li><span class="slider-name">Amount</span><span class="slider-desc">0 έως 150% — Πόση μείωση, 0-150% του εύρους που διαλέγουν οι κανόνες.</span></li><li><span class="slider-name">Freq Trim</span><span class="slider-desc">−12 έως +12 st — Μετακινεί τη συχνότητα του de-essing πάνω (+) ή κάτω (-), σε ημιτόνια.</span></li><li><span class="slider-name">Sensitivity Trim</span><span class="slider-desc">−12 έως +12 dB — Περισσότερο (+) ή λιγότερο (-) de-essing: κατεβάζει ή ανεβάζει το κατώφλι, σε dB.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">Off / On — On: ακούς μόνο ό,τι αφαιρείται, για να ελέγξεις τη συχνότητα.</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−12 έως +12 dB — Στάθμη μετά τον de-esser.</span></li><li><span class="slider-name">Learned</span><span class="slider-desc">No / Yes — Κρυφό: αν έχει τρέξει το Learn. Αποθηκεύεται με το project.</span></li><li><span class="slider-name">Learned Freq</span><span class="slider-desc">0 έως 16000 Hz — Κρυφό: η συχνότητα σιγμάτων που έμαθε (0 = αυτή της πηγής).</span></li><li><span class="slider-name">Learned Ess</span><span class="slider-desc">−80 έως 0 dB — Κρυφό: η στάθμη των σιγμάτων σε αυτή τη μπάντα που έμαθε (90ό εκατοστημόριο).</span></li><li><span class="slider-name">Learned Vowel</span><span class="slider-desc">−80 έως 0 dB — Κρυφό: η στάθμη των φωνηέντων σε αυτή τη μπάντα που έμαθε (διάμεσος).</span></li><li><span class="slider-name">Auto Source</span><span class="slider-desc">Off / On — On: μετά το Learn, το Source παίρνει ό,τι δείχνει το σήμα (Vocal, Drums, Bass, Instrument ή Mix), με σταθερούς κανόνες για την έμφωνη ύπαρξη, τον τόνο, τα transients και τα μερίδια χαμηλών και ψηλών. Off: το Source μένει όπως το όρισες.</span></li><li><span class="slider-name">Learned Source</span><span class="slider-desc">Vocal / Drums / Bass / Instrument / Mix — Κρυφό: η πηγή που πρότεινε το τελευταίο Learn.</span></li><li><span class="slider-name">Learned Voiced</span><span class="slider-desc">−1 έως +100% — Κρυφό: το ποσοστό των παραθύρων που άκουσε με καθαρό τόνο, σε %.</span></li><li><span class="slider-name">Learned Pitch</span><span class="slider-desc">0 έως 1000 Hz — Κρυφό: ο διάμεσος τόνος που άκουσε το Learn (0 = κανένας).</span></li><li><span class="slider-name">Learned Pitch Low</span><span class="slider-desc">0 έως 1000 Hz — Κρυφό: ο χαμηλός τόνος που άκουσε το Learn (το 10ο εκατοστημόριό του, 0 = κανένας).</span></li><li><span class="slider-name">Extra Target</span><span class="slider-desc">Off / Airy / Vintage / Modern / Dark / Audiobook / Broadcast / Streaming — Ένας ακόμη στόχος που παίρνει τη θέση του Target όταν δεν είναι Off: Airy, Vintage, Modern, Dark, Audiobook, Broadcast ή Streaming.</span></li><li><span class="slider-name">Source Detail</span><span class="slider-desc">General / Male Vocal / Female Vocal / Rap / Backing Vocal / Speech / Acoustic Guitar / Electric Guitar / Piano/Keys / Synth Pad / Synth Lead / Strings / Brass/Wind / Kick / Snare / Overheads / Full Kit / Percussion / Electric Bass / Synth/808 Bass / Upright Bass — Τι ακριβώς παίζει (φωνές, κιθάρες, πλήκτρα, synths, έγχορδα, χάλκινα, kick, ταμπούρο, overheads, σετ, κρουστά, μπάσα)· όταν δεν είναι General, παίρνει τη θέση του Source με τους δικούς του αριθμούς.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Δαμάζει τα σίγμα μιας φωνής χωρίς να ψάχνεις τη συχνότητα</li><li>Πιο μαλακά Σ και Τ σε podcasts, audiobooks και ομιλία</li><li>Ηρεμεί τα σκληρά κύμβαλα στα overheads</li><li>Ένας ήπιος de-esser σε ένα bus ή σε μια μίξη</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Learn: τα παράθυρα 50 ms πάνω από -60 dBFS, χωρίς όσα είναι πάνω από 20 dB κάτω από τα δυνατά σημεία, χωρίζονται από μια κοινή ανάλυση (τόνος YIN, έμφωνη ύπαρξη, μερίδιο ψηλών) σε παράθυρα σιγμάτων (χωρίς καθαρό τόνο και φωτεινά) και σε έμφωνα. Επτά μπάντες τρίτου οκτάβας από 3.15 έως 12.5 kHz: η μπάντα όπου τα παράθυρα σιγμάτων είναι πιο δυνατά, εκλεπτυσμένη ανάμεσα στις γειτονικές, είναι η συχνότητα (2-16 kHz)· το 90ό εκατοστημόριο των παραθύρων σιγμάτων εκεί είναι η στάθμη των σίγμα, ο διάμεσος των έμφωνων παραθύρων η στάθμη των φωνηέντων. Κανόνες (tools/assisted_targets.json): κατώφλι ανάμεσα στη στάθμη φωνηέντων και σιγμάτων στο μερίδιο του στόχου, μείον το Sensitivity Trim· εύρος ανά στόχο επί το Amount· ratio και πλάτος ανά πηγή. De-esser: ένα band-pass στη συχνότητα τροφοδοτεί ανιχνευτή ισχύος (attack 0.5 ms, release 60 ms)· η μείωση gain κόβει μόνο αυτή τη μπάντα (split-band) → Έξοδος. Χωρίς AI: σταθεροί κανόνες, το ίδιο αποτέλεσμα κάθε φορά. Μηδενικό latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Vocal Natural · Vocal Gentle · Vocal Smooth · Vocal Upfront · Radio Voice · Podcast Voice · Lo-Fi Voice · Male Vocal · Female Vocal · Female Vocal Airy · Rap Vocal · Backing Vocals · Speech · Audiobook ACX · Broadcast Voice · Vintage Vocal · Dark Vocal · Acoustic Guitar Squeak · Strings Bow Noise · Overheads Tame · Hi-Hat Tame · Full Kit Smooth · Bass String Noise · Mix Smooth · Mix Streaming</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor που ρυθμίζεται μόνος του από το κανάλι</small></a><a class="related-card" href="/el/plugins/assisted-delay/"><b>Assisted Delay</b><small>Delay που ρυθμίζεται μόνο του από το κανάλι</small></a><a class="related-card" href="/el/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ που ρυθμίζεται μόνο του από το κανάλι</small></a><a class="related-card" href="/el/plugins/assisted-gate/"><b>Assisted Gate</b><small>Gate που μαθαίνει τον θόρυβο βάθους και τα χτυπήματα</small></a><a class="related-card" href="/el/plugins/assisted-reverb/"><b>Assisted Reverb</b><small>Reverb που ρυθμίζεται μόνο του από το κανάλι</small></a><a class="related-card" href="/el/plugins/assisted-saturation/"><b>Assisted Saturation</b><small>Saturation που ρυθμίζεται μόνο του, με σταθερή στάθμη</small></a></div>
+            <p class="page-more"><a href="/el/#assisted">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

@@ -26,6 +26,10 @@ public:
     std::atomic<bool> fileOk { false };
     std::atomic<int> channels { 1 };
     std::atomic<float> fileRate { 44100.0f }, seconds { 1.5f };
+    // the slices (Slices on): how many, the mode (0 Equal, 1 Transient, 2 Beat) and where each
+    // starts as a part of the sound, forward
+    std::atomic<int> sliceCount { 0 }, sliceMode { 0 };
+    std::atomic<float> sliceAt[65] = {};
 };
 
 END_NAMESPACE_DISTRHO

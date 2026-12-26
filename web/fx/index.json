@@ -1496,8 +1496,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 102984
+   "sliders": 21,
+   "bytes": 110966
   },
   {
    "id": "granular_delay",
@@ -1806,6 +1806,20 @@
    "outs": 2,
    "sliders": 7,
    "bytes": 59173
+  },
+  {
+   "id": "scratch",
+   "name": "Scratch",
+   "category": "Advanced",
+   "tags": "scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance gui",
+   "gfx": [
+    480,
+    380
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 9,
+   "bytes": 67648
   },
   {
    "id": "shimmer_reverb",
@@ -2311,7 +2325,7 @@
    "ins": 0,
    "outs": 8,
    "sliders": 64,
-   "bytes": 306742
+   "bytes": 321554
   },
   {
    "id": "fm",
@@ -2353,7 +2367,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 14,
-   "bytes": 88743
+   "bytes": 88740
   },
   {
    "id": "keys",
@@ -2492,8 +2506,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 25,
-   "bytes": 142151
+   "sliders": 28,
+   "bytes": 156384
   },
   {
    "id": "string_ensemble",
@@ -2538,6 +2552,20 @@
    "bytes": 118609
   },
   {
+   "id": "voice_keys",
+   "name": "Voice Keys",
+   "category": "Instruments",
+   "tags": "instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac gui",
+   "gfx": [
+    560,
+    410
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 12,
+   "bytes": 108243
+  },
+  {
    "id": "wind",
    "name": "Wind",
    "category": "Instruments",
@@ -2564,8 +2592,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 24,
-   "bytes": 125275
+   "sliders": 30,
+   "bytes": 141123
   },
   {
    "id": "beat_gen",
@@ -2708,6 +2736,20 @@
    "bytes": 63060
   },
   {
+   "id": "pattern_morph",
+   "name": "Pattern Morph",
+   "category": "MIDI",
+   "tags": "midi pattern morph sequencer step capture variation blend seed drum groove beat tempo sync gui",
+   "gfx": [
+    480,
+    390
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 8,
+   "bytes": 77190
+  },
+  {
    "id": "pitch_to_midi",
    "name": "Pitch to MIDI",
    "category": "MIDI",
@@ -2732,8 +2774,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 134157
+   "sliders": 22,
+   "bytes": 141500
   },
   {
    "id": "scale",

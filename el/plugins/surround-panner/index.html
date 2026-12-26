@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surround Panner: δωρεάν plugin ήχου για REAPER | NULL JSFX</title>
+    <meta name="description" content="Surround Panner: Mono ή στέρεο σε 5.1, 7.1, 7.1.4. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/surround-panner/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/surround-panner/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/surround-panner/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/surround-panner/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Surround Panner: Mono ή στέρεο σε 5.1, 7.1, 7.1.4">
+    <meta property="og:description" content="Surround Panner: Mono ή στέρεο σε 5.1, 7.1, 7.1.4. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/surround-panner/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/surround_panner_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Surround Panner: Mono ή στέρεο σε 5.1, 7.1, 7.1.4">
+    <meta name="twitter:description" content="Surround Panner: Mono ή στέρεο σε 5.1, 7.1, 7.1.4. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/surround_panner_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Surround Panner", "description": "Mono \u03ae \u03c3\u03c4\u03ad\u03c1\u03b5\u03bf \u03c3\u03b5 5.1, 7.1, 7.1.4", "url": "https://nulljsfx.tech/el/plugins/surround-panner/", "image": "https://nulljsfx.tech/assets/hardware/surround_panner_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/el/#advanced"}, {"@type": "ListItem", "position": 3, "name": "Surround Panner", "item": "https://nulljsfx.tech/el/plugins/surround-panner/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#advanced">Εφέ</a> <span>/</span> <span>Surround Panner</span>
+            <a class="page-lang" href="/plugins/surround-panner/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/surround_panner.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/surround_panner.webp" width="1280" height="720" aria-label="Surround Panner: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/surround_panner_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>SURROUND PANNER</h1>
+                <p>Mono ή στέρεο σε 5.1, 7.1, 7.1.4</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/surround_panner.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Surround Panner: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/surround_panner.mp4" type="video/mp4"><source src="/assets/video/surround_panner.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Format</span><span class="slider-desc">5.1 / 7.1 / 7.1.4 — Το bed στο οποίο κάνει pan: 5.1, 7.1 ή 7.1.4, στα pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr (τα pins που δεν χρησιμοποιεί μια μορφή μένουν σιωπηλά).</span></li><li><span class="slider-name">Input</span><span class="slider-desc">Mono / Stereo — Το Mono κάνει pan μία πηγή και την απλώνει· το Stereo βάζει την αριστερή και τη δεξιά είσοδο εκατέρωθεν του Azimuth.</span></li><li><span class="slider-name">Azimuth</span><span class="slider-desc">−180 έως +180 deg — Πού βρίσκεται ο ήχος γύρω στον χώρο, από -180 ως 180 μοίρες, το 0 μπροστά, τα αρνητικά αριστερά.</span></li><li><span class="slider-name">Elevation</span><span class="slider-desc">0 έως 90 deg — Πόσο ψηλά βρίσκεται ο ήχος στο 7.1.4, από 0 (ύψος αυτιών) ως 90 μοίρες (από πάνω).</span></li><li><span class="slider-name">Spread</span><span class="slider-desc">0 έως 180 deg — Mono: πόσο φαρδιά απλώνεται η πηγή (0 έως 180 μοίρες). Stereo: η γωνία ανάμεσα σε αριστερό και δεξί (το 60 είναι το μπροστινό ζεύγος).</span></li><li><span class="slider-name">Center</span><span class="slider-desc">0 έως 100% — Πόσο από έναν μπροστινό ήχο παίζει από το κεντρικό ηχείο· κάτω από το 100 % περνά σε ένα φανταστικό κέντρο ανάμεσα στα L και R.</span></li><li><span class="slider-name">LFE</span><span class="slider-desc">−60 έως 0 dB — Στέλνει το άθροισμα mono μέσα από ένα low-pass 120 Hz στο LFE, από -60 dB (Off) έως 0 dB.</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−24 έως +12 dB — Gain σε κάθε pin (-24 έως +12 dB).</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Τοποθετεί ένα στερεοφωνικό stem μουσικής ή ένα mono εφέ σε μίξη 5.1 ή 7.1</li><li>Βάζει pads, ατμόσφαιρες και περάσματα πάνω από τον ακροατή σε 7.1.4</li><li>Κρατά τον διάλογο στο κέντρο, ή τον κάνει phantom</li><li>Τροφοδοτεί το LFE από ένα μπάσο ή ένα εφέ</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">VBAP ανά ζεύγος με κανονικοποίηση ισχύος στον δακτύλιο ύψους αυτιών (ηχεία κατά ITU-R BS.775 / BS.2051: L/R στις 30 μοίρες, τα surround του 5.1 στις 110, τα πλευρικά του 7.1 στις 90 και τα πίσω στις 150, τα πάνω στις 45 και 135 μοίρες, ύψος 45). Το Elevation κάνει crossfade της ισχύος από το ύψος αυτιών στα πάνω ηχεία. Μια πηγή mono με Spread είναι επτά σημεία με τις ισχύς τους σε μέσο όρο, ώστε η στάθμη της να μένει ίδια. Η αποστολή LFE είναι ένα low-pass Linkwitz-Riley 4ης τάξης στα 120 Hz. Τα gains γλιστρούν σε περίπου 20 ms. Χωρίς latency. Δώδεκα pins εξόδου: στο REAPER βάλε το κανάλι σε 12 κανάλια και δρομολόγησε τα pins στο bed σου. Ο player αυτού του site παίζει μόνο τα pins 1 και 2.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Stereo to 5.1 Front · Stereo to 7.1 Front · Stereo Wide to Sides · Stereo Phantom Center · Mono Dialogue Center · Mono Ambience Surround · Mono Rear Left · Mono Overhead · Mono Front Height · Stereo Pad Above · Bass with LFE · Effects with LFE</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/amp-simulator/"><b>Amp Simulator</b><small>Ενισχυτής κιθάρας και μπάσου, χωρίς καμπίνα</small></a><a class="related-card" href="/el/plugins/band-spin/"><b>Band Spin</b><small>Τέσσερις μπάντες, τέσσερις ρότορες</small></a><a class="related-card" href="/el/plugins/bloom-delay/"><b>Bloom Delay</b><small>Delay που ανθίζει σε reverb</small></a><a class="related-card" href="/el/plugins/phase-distortion/"><b>Phase Distortion</b><small>Κάμψη φάσης από το ίδιο το σήμα</small></a><a class="related-card" href="/el/plugins/pitch-correction/"><b>Pitch Correction</b><small>Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune</small></a><a class="related-card" href="/el/plugins/shimmer-reverb/"><b>Shimmer Reverb</b><small>Ambient reverb με αλλαγή τόνου</small></a></div>
+            <p class="page-more"><a href="/el/#advanced">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

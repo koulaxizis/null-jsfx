@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limiter: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Limiter: Limiter, clipper και brickwall. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/limiter/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/limiter/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/limiter/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/limiter/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Limiter: Limiter, clipper και brickwall">
+    <meta property="og:description" content="Limiter: Limiter, clipper και brickwall. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/limiter/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/limiter_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Limiter: Limiter, clipper και brickwall">
+    <meta name="twitter:description" content="Limiter: Limiter, clipper και brickwall. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/limiter_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Limiter", "description": "Limiter, clipper \u03ba\u03b1\u03b9 brickwall", "url": "https://nulljsfx.tech/el/plugins/limiter/", "image": "https://nulljsfx.tech/assets/hardware/limiter_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Limiter", "item": "https://nulljsfx.tech/el/plugins/limiter/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Limiter</span>
+            <a class="page-lang" href="/plugins/limiter/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/limiter.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/limiter.webp" width="1280" height="720" aria-label="Limiter: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/limiter_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>LIMITER</h1>
+                <p>Limiter, clipper και brickwall</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/limiter.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Limiter: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/limiter.mp4" type="video/mp4"><source src="/assets/video/limiter.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="limiter"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Master Safety</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="limiter" data-presets="{&quot;d&quot;:{&quot;1&quot;:0,&quot;2&quot;:0,&quot;3&quot;:-0.1,&quot;4&quot;:200,&quot;5&quot;:2,&quot;6&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Master Safety&quot;,{&quot;3&quot;:-1}],[&quot;Gentle Mix Bus&quot;,{&quot;2&quot;:-2,&quot;3&quot;:-0.3,&quot;4&quot;:300,&quot;5&quot;:3}],[&quot;Mastering Loud&quot;,{&quot;2&quot;:-6,&quot;3&quot;:-1,&quot;4&quot;:150,&quot;5&quot;:5}],[&quot;Track Peak Catcher&quot;,{&quot;3&quot;:-3,&quot;4&quot;:60,&quot;5&quot;:1}],[&quot;Drum Bus Clipper&quot;,{&quot;1&quot;:1,&quot;2&quot;:-3,&quot;3&quot;:-0.3}],[&quot;Snare Soft Clip&quot;,{&quot;1&quot;:1,&quot;2&quot;:-5,&quot;3&quot;:-1}],[&quot;Streaming Brickwall&quot;,{&quot;1&quot;:2,&quot;2&quot;:-3,&quot;3&quot;:-1,&quot;4&quot;:250,&quot;5&quot;:5}],[&quot;Broadcast Brickwall&quot;,{&quot;1&quot;:2,&quot;2&quot;:-4,&quot;3&quot;:-2,&quot;4&quot;:400,&quot;5&quot;:5}],[&quot;Podcast Ceiling&quot;,{&quot;2&quot;:-3,&quot;3&quot;:-1,&quot;4&quot;:250,&quot;5&quot;:3,&quot;6&quot;:1}],[&quot;True Peak Master&quot;,{&quot;2&quot;:-4,&quot;3&quot;:-1,&quot;5&quot;:5,&quot;6&quot;:1}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Master Safety</option><option value="2">Gentle Mix Bus</option><option value="3">Mastering Loud</option><option value="4">Track Peak Catcher</option><option value="5">Drum Bus Clipper</option><option value="6">Snare Soft Clip</option><option value="7">Streaming Brickwall</option><option value="8">Broadcast Brickwall</option><option value="9">Podcast Ceiling</option><option value="10">True Peak Master</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Mode</span><span class="slider-desc">Limiter / Clipper / Brickwall — Limiter = περιορισμός με look-ahead· Clipper = soft clipping χωρίς καθυστέρηση· Brickwall = look-ahead με ακαριαία πτώση gain.</span></li><li><span class="slider-name">Threshold</span><span class="slider-desc">−30 έως 0 dB — Έλεγχος drive: ένα σήμα στο Threshold βγαίνει στο Ceiling, οπότε οι χαμηλότερες τιμές σπρώχνουν πιο δυνατά.</span></li><li><span class="slider-name">Ceiling</span><span class="slider-desc">−6 έως −0.1 dB — Η μέγιστη στάθμη εξόδου.</span></li><li><span class="slider-name">Release</span><span class="slider-desc">0 έως 1000 ms — Πόσο γρήγορα επανέρχεται το gain μετά από μια κορυφή.</span></li><li><span class="slider-name">Lookahead</span><span class="slider-desc">0 έως 10 ms — Πόσο μπροστά ανιχνεύονται οι κορυφές (αγνοείται στη λειτουργία Clipper).</span></li><li><span class="slider-name">True Peak</span><span class="slider-desc">Off / On — True Peak: ο limiter αντιδρά στις κορυφές ανάμεσα στα δείγματα (4x, ITU-R BS.1770), ώστε η έξοδος να μένει κάτω από το Ceiling σε dBTP όπως ζητούν οι υπηρεσίες streaming· προσθέτει 6 δείγματα latency. Μόνο στα Limiter και Brickwall.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">Output / Delta — Ακρόαση: το Output παίζει το αποτέλεσμα· το Delta παίζει μόνο ό,τι αφαιρεί ο limiter ή ο clipper.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Προστασία κορυφών στο master bus</li><li>Διάφανη αύξηση loudness στο mastering</li><li>Soft clipping για ντραμς και υλικό με πολλά transients</li><li>Πιάνει τις αδέσποτες κορυφές σε μεμονωμένα κανάλια</li><li>Παράδοση σε στόχο loudness (LUFS): χρησιμοποίησε το NULL Maximizer, που με τα Target και Learn ρυθμίζει το gain για σένα</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Είσοδος → drive (Ceiling − Threshold) → Limiter/Brickwall: ανιχνευτής κορυφών με κράτημα + καθυστερημένο σήμα + gain, με ένα όριο ασφαλείας στο Ceiling· Clipper: ομαλό knee από το 70% του Ceiling → Έξοδος. Στερεοφωνική σύνδεση· το latency ισούται με το Lookahead (0 στη λειτουργία Clipper) και δηλώνεται για αντιστάθμιση καθυστέρησης.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Master Safety · Gentle Mix Bus · Mastering Loud · Track Peak Catcher · Drum Bus Clipper · Snare Soft Clip · Streaming Brickwall · Broadcast Brickwall · Podcast Ceiling · True Peak Master</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Audiobook ACX · Beat Smasher · Dialogue Cleanup · DJ Macro FX · Epirus Kit Bus · Kick Fertilizer · Laiko Kit Bus · Mix Bus Finisher · Narration Voice · Podcast Ready</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/auto-leveler/"><b>Auto-Leveler</b><small>Αυτόματος έλεγχος στάθμης</small></a><a class="related-card" href="/el/plugins/channel-utility/"><b>Channel Utility</b><small>Gain, φάση και δρομολόγηση</small></a><a class="related-card" href="/el/plugins/clipper/"><b>Clipper</b><small>Hard και soft clipper με oversampling</small></a><a class="related-card" href="/el/plugins/de-clip/"><b>De-Clip</b><small>Ξαναχτίζει κομμένες κορυφές</small></a><a class="related-card" href="/el/plugins/draw-eq/"><b>Draw EQ</b><small>EQ που το σχεδιάζεις με δέκα σημεία</small></a><a class="related-card" href="/el/plugins/glue-comp/"><b>Glue Comp</b><small>Στερεοφωνικός compressor για bus</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

@@ -19,11 +19,16 @@
  * level against the input's. Every setting runs at 44.1 and 96 kHz.
  * With --changes 1, the sliders also change while it plays: each setting is followed by the next
  * one at 1 s and the one after it at 2 s (at a block start, between blocks in both renders).
+ * --notes a,b,... gives an instrument those notes in turn instead of the drum map's 16.
  * --changed-only 1 (2026-12-23): at a change the CLAP gets only the parameters whose value moved,
  * as a host sends them (by default it gets every parameter, which re-runs the plugin's update for
  * the higher indices too and hides an update that reads a value before it sets it).
  * --offline 1 (2026-12-24) tells the CLAP it renders offline (clap.render) before anything else.
  * --cc 1 gives an instrument CC 11 and CC 1 (mod wheel) changes and a CC 121 besides its notes.
+ * --burst 1 (2026-12-23) fills the instrument's block a third of the way in to 512 MIDI messages
+ * with CC 85 (which no instrument reads), all at one sample: as many as DPF hands a plugin in one
+ * block (kMaxMidiEvents) and a 512-event JSFX queue takes, so a queue that runs into the memory
+ * after it shows (Granular, before 2026-12-23).
  * --sets "a,b,...;c,d,..." adds settings of every slider, in order, after the generated ones (a
  * plugin whose sound depends on a sequence, such as Room Tone's Learn On then Off, with --changes).
  * Exit code 0 when every max diff <= tolerance.
@@ -182,15 +187,17 @@ static double maxDiff(const Channels& a, const Channels& b, size_t* where, size_
     return m;
 }
 
-// the notes an instrument gets: (sample, note, velocity)
+// the notes an instrument gets: (sample, note, velocity); --notes a,b,... plays those in turn
+// instead (Drum Machine's A1 fill and A#1 ending keys, after 4.7)
 struct TestNote { uint32_t at; uint8_t note, vel; };
+static std::vector<uint8_t> g_notes; // --notes
 static std::vector<TestNote> testNotes(double sr, uint32_t frames)
 {
     static const uint8_t notes[] = { 36, 42, 38, 46, 39, 37, 41, 47, 56, 49, 35, 44, 40, 45, 48, 51 };
     std::vector<TestNote> out;
     const uint32_t every = uint32_t(sr / 8);
     for (uint32_t k = 0; k * every < frames; ++k)
-        out.push_back({ k * every, notes[k % 16], uint8_t(40 + (k * 37) % 88) });
+        out.push_back({ k * every, g_notes.empty() ? notes[k % 16] : g_notes[k % g_notes.size()], uint8_t(40 + (k * 37) % 88) });
     return out;
 }
 
@@ -328,6 +335,7 @@ static double tsigMapAt(double q, int& num, int& den)
 }
 static bool g_changedOnly = false; // --changed-only 1: a change sends only the moved parameters
 static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
+static bool g_burst = false;  // --burst 1: one block of an instrument filled to 512 messages
 
 // the MIDI a plugin gets, in time order: a MIDI effect the stream above, an instrument its notes
 // and that stream (at the same sample, the note first)
@@ -353,6 +361,16 @@ static std::vector<MidiMsg> testInput(double sr, uint32_t frames)
             out.push_back({ frames * 2 / 3, 0xB0, 121, 0, 3 });
         }
         std::stable_sort(out.begin(), out.end(), [](const MidiMsg& a, const MidiMsg& b) { return a.at < b.at; });
+        if (g_burst) {
+            // --burst: the block a third of the way in, filled to 512 messages at one sample
+            const uint32_t b0 = frames / 3 / kBlock * kBlock;
+            size_t inBlock = 0;
+            for (const MidiMsg& m : out)
+                inBlock += m.at >= b0 && m.at < b0 + kBlock;
+            for (size_t k = inBlock; k < 512; ++k)
+                out.push_back({ b0 + 7, 0xB0, 85, 0, 3 });
+            std::stable_sort(out.begin(), out.end(), [](const MidiMsg& a, const MidiMsg& b) { return a.at < b.at; });
+        }
     }
     return out;
 }
@@ -920,6 +938,16 @@ int main(int argc, char** argv)
         }
         else if (!std::strcmp(argv[i], "--play"))
             g_play = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--notes")) {
+            for (const char* c = argv[i + 1]; *c;) {
+                char* end = nullptr;
+                const long n = std::strtol(c, &end, 10);
+                if (end == c)
+                    break;
+                g_notes.push_back(uint8_t(std::max(0L, std::min(127L, n))));
+                c = *end == ',' ? end + 1 : end;
+            }
+        }
         else if (!std::strcmp(argv[i], "--steady"))
             g_steadyNone = std::atoi(argv[i + 1]) < 0;
         else if (!std::strcmp(argv[i], "--clap-pos"))
@@ -971,6 +999,8 @@ int main(int argc, char** argv)
             g_changedOnly = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--cc"))
             g_cc = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--burst"))
+            g_burst = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--changes"))
             withChanges = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--offline"))

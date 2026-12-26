@@ -22,12 +22,19 @@ lists it in kKeep, which the native interface skips.
 
 With --ini <dir> it also writes the same presets as REAPER user preset files, <dir>/js-*.ini,
 which REAPER reads from the presets folder of its resource path without importing anything.
-The release packages and the installers carry those (not checked in).
+With --native-ini <dir> it writes them for the VST3 and CLAP versions (4.7): <dir>/vst3-*.ini and
+<dir>/clap-*.ini, the files REAPER itself writes when a preset of the plugin is saved in its own
+preset list, so the factory presets show there and not only in the plugin's preset bar. Each
+holds the DPF state of the preset's parameters (web/STATE_FORMATS.md section 3) in REAPER's
+wrapping of that form (native_vst3_data, native_clap_data). The single plugins have no DPF
+programs (R10), so this is the only way REAPER lists them. The release packages and the
+installers carry those files (not checked in).
 
 Usage: build_presets.py              write them
        build_presets.py --check      exit 1 if any of them is out of date (used by CI)
        build_presets.py --validate   only check tools/presets/*.json, write nothing
        build_presets.py --ini <dir>  write the REAPER user preset files (js-*.ini) into <dir>
+       build_presets.py --native-ini <dir>  the same for the VST3 and CLAP (vst3-*.ini, clap-*.ini)
        build_presets.py --only a,b   write (or --check) only these plugins
 """
 import base64
@@ -226,18 +233,158 @@ def ini_name(effect):
     return "js-" + re.sub(r"[/\\.]", "_", effect) + ".ini"
 
 
-def ini(presets, files):
-    """REAPER user presets: per preset the JS state as text (64 slider values, '-' for unused or
-    kept, the name, quoted when it has a space), stored as hex with a checksum byte (sum of the
-    bytes) and its length without that byte."""
-    lines = ["[General]", f"NbPresets={len(presets)}", ""]
-    for i, (name, vals) in enumerate(presets):
-        cells = ["-" if j in files else fmt(v) for j, v in enumerate(vals)]
-        quoted = f'"{name}"' if " " in name else name
-        data = (" ".join(cells + ["-"] * (64 - len(vals))) + " " + quoted).encode()
+def ini_file(entries):
+    """A REAPER user preset file from [(name, data bytes)]: each preset's data as hex with a
+    checksum byte (the sum of the bytes) and its length without that byte."""
+    lines = ["[General]", f"NbPresets={len(entries)}", ""]
+    for i, (name, data) in enumerate(entries):
         lines += [f"[Preset{i}]", f"Data={(data + bytes([sum(data) % 256])).hex().upper()}",
                   f"Len={len(data)}", f"Name={name}", ""]
     return "\n".join(lines) + "\n"
+
+
+def quoted(name):
+    return f'"{name}"' if " " in name else name
+
+
+def ini(presets, files):
+    """REAPER user presets of a JSFX: per preset the JS state as text (64 slider values, '-' for
+    unused or kept, the name, quoted when it has a space)."""
+    entries = []
+    for name, vals in presets:
+        cells = ["-" if j in files else fmt(v) for j, v in enumerate(vals)]
+        entries.append((name, (" ".join(cells + ["-"] * (64 - len(vals))) + " " + quoted(name)).encode()))
+    return ini_file(entries)
+
+
+# --- the VST3 and CLAP versions in REAPER's preset list (4.7) ---------------------------------
+# Read from presets REAPER 7.86/win64 saved itself (vst3-null_jsfx_tilt.ini, clap-tech_nulljsfx_tilt.ini,
+# 2026-12-23) and checked byte for byte against them (tests/native_presets_test.py).
+
+def native_info(stem):
+    """What REAPER's preset files of a native plugin need from its DistrhoPluginInfo.h: the unique
+    and maker ids (the VST3 class id), the CLAP id, the audio ports and the interface's size. A
+    macro defined twice (#ifdef NULL_AU_STEREO ... #else) counts by its last definition, which is
+    the VST3/CLAP one."""
+    text = (NATIVE / stem / "DistrhoPluginInfo.h").read_text(encoding="utf-8")
+
+    def define(name):
+        found = re.findall(rf"^#define\s+{name}\s+(\S+)", text, re.M)
+        if not found:
+            sys.exit(f"build_presets: {stem}: no {name} in DistrhoPluginInfo.h")
+        return found[-1].strip('"')
+    return {"unique": define("DISTRHO_PLUGIN_UNIQUE_ID"), "brand": define("DISTRHO_PLUGIN_BRAND_ID"),
+            "clap": define("DISTRHO_PLUGIN_CLAP_ID"), "inputs": int(define("DISTRHO_PLUGIN_NUM_INPUTS")),
+            "outputs": int(define("DISTRHO_PLUGIN_NUM_OUTPUTS")),
+            "width": int(define("DISTRHO_UI_DEFAULT_WIDTH")), "height": int(define("DISTRHO_UI_DEFAULT_HEIGHT"))}
+
+
+def fourcc(s):
+    return (ord(s[0]) << 24) | (ord(s[1]) << 16) | (ord(s[2]) << 8) | ord(s[3])
+
+
+def vst3_class_id(info):
+    """DPF's VST3 class id as its 16 bytes in memory: 'DPF ', 'clas', the unique id and the maker
+    id, each a 32-bit number (DistrhoPluginVST3.cpp, dpf_tuid_class)."""
+    return struct.pack("<4I", fourcc("DPF "), fourcc("clas"), fourcc(info["unique"]), fourcc(info["brand"]))
+
+
+def reaper_vst3_id(info):
+    """REAPER's number for a VST3 (in front of the class id in a project, and the first 4 bytes of
+    its state): the 31-bit FNV-1a hash of the class id's bytes."""
+    h = 0x811C9DC5
+    for c in vst3_class_id(info):
+        h = ((h ^ c) * 0x01000193) & 0xFFFFFFFF
+    return h & 0x7FFFFFFF
+
+
+def dpf_value(v, integer):
+    """A value as DPF's stateSave writes it: an integer parameter rounded, any other the float
+    with %.12g."""
+    if integer:
+        return str(int(round(v)))
+    return "%.12g" % struct.unpack("<f", struct.pack("<f", float(v)))[0]
+
+
+def dpf_state(params, values, skip):
+    """The DPF state of a preset: the parameters section only (symbol, value), without the
+    parameters in `skip` (what presets leave alone), so a loaded preset keeps those and every DPF
+    state (a file, a learnt profile, a pattern) as it is."""
+    out = b"__dpf_parameters_begin__\0"
+    for k, (p, v) in enumerate(zip(params, values)):
+        if k not in skip:
+            out += p["symbol"].encode() + b"\0" + dpf_value(v, p.get("int")).encode() + b"\0"
+    return out + b"__dpf_parameters_end__\0\xfe\0"
+
+
+def pin_masks(n):
+    """REAPER's default pins: pin i on channel i, a 64-bit mask each."""
+    return struct.pack("<I", n) + b"".join(struct.pack("<Q", 1 << i) for i in range(n))
+
+
+def native_vst3_data(info, state, name):
+    """A VST3 preset as REAPER keeps it: its id, the magic EE 5E ED FE, the input and output pins,
+    the size of what follows and 01 00 00 00 FF FF 00 00, the component state (its size, a 1, the
+    DPF state), the controller state (size 0, a 0; ours has none), then a 0, the name, a 0 and
+    four 0 bytes."""
+    payload = struct.pack("<II", len(state), 1) + state + struct.pack("<II", 0, 0)
+    return (struct.pack("<I", reaper_vst3_id(info)) + b"\xee\x5e\xed\xfe" + pin_masks(info["inputs"])
+            + pin_masks(info["outputs"]) + struct.pack("<I", len(payload)) + b"\x01\x00\x00\x00\xff\xff\x00\x00"
+            + payload + b"\0" + name.encode() + b"\0" + b"\0" * 4)
+
+
+def native_clap_data(info, state, name):
+    """A CLAP preset as REAPER keeps it: the lines of its project form, each ended by a 0 byte:
+    CFG 4 with the interface's size and the name, <STATE, the state in base64 (lines of 128), >."""
+    b64 = base64.b64encode(state).decode()
+    lines = [f"CFG 4 {info['width']} {info['height']} {quoted(name)}", "<STATE"]
+    lines += [b64[i:i + 128] for i in range(0, len(b64), 128)] + [">"]
+    return b"".join(line.encode() + b"\0" for line in lines)
+
+
+def native_ini_names(info, stem):
+    """REAPER's user preset files of the VST3 (from the bundle's name) and the CLAP (from its id:
+    dots become underscores, a hyphen stays; TrackFX_GetUserPresetFilename, REAPER 7.86)."""
+    return f"vst3-null_jsfx_{stem}.ini", "clap-" + info["clap"].replace(".", "_") + ".ini"
+
+
+_symbols = None
+
+
+def native_inis(stem):
+    """{file name: text} of the VST3 and CLAP preset files of a plugin, or {} without a native
+    version. The parameters come from native/param_symbols.json (what the built plugins store)."""
+    global _symbols
+    if not (NATIVE / stem / "Plugin.cpp").exists():
+        return {}
+    if _symbols is None:
+        _symbols = json.loads((ROOT / "native/param_symbols.json").read_text(encoding="utf-8"))["plugins"]
+    if stem not in _symbols:
+        sys.exit(f"build_presets: {stem}: not in native/param_symbols.json")
+    params = _symbols[stem]["params"]
+    presets, files, keep = load(stem), file_sliders(stem), kept_sliders(stem)
+    pos = [i for i in range(len(presets[0][1])) if i not in files]  # slider index -> parameter
+    if len(pos) != len(params):
+        sys.exit(f"build_presets: {stem}: {len(pos)} sliders but {len(params)} parameters in param_symbols.json")
+    skip = {pos.index(i) for i in keep - files}
+    info = native_info(stem)
+    vst3, clap = [], []
+    for name, vals in presets:
+        state = dpf_state(params, [vals[i] for i in pos], skip)
+        vst3.append((name, native_vst3_data(info, state, name)))
+        clap.append((name, native_clap_data(info, state, name)))
+    v, c = native_ini_names(info, stem)
+    return {v: ini_file(vst3), c: ini_file(clap)}
+
+
+def write_native_ini(out):
+    out.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for path in sorted(PLUGINS.glob("*.jsfx")):
+        for name, text in native_inis(path.stem).items():
+            (out / name).write_bytes(text.encode())
+            n += 1
+    print(f"build_presets: wrote {n} native preset files to {out}")
 
 
 def write_ini(out):
@@ -418,6 +565,9 @@ def render(only=None):
 def main():
     if "--ini" in sys.argv:
         write_ini(Path(sys.argv[sys.argv.index("--ini") + 1]))
+        return
+    if "--native-ini" in sys.argv:
+        write_native_ini(Path(sys.argv[sys.argv.index("--native-ini") + 1]))
         return
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
     files = render(only)
