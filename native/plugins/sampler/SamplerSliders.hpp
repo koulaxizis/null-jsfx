@@ -21,6 +21,9 @@ static const char* const kOffOnOptions[] = { "Off", "On" };
 static const char* const kOffOnShort[] = { "OFF", "ON" };
 static const char* const kSlicesOptions[] = { "Off", "4", "8", "16", "32", "64" };
 static const char* const kSlicesShort[] = { "OFF", "4", "8", "16", "32", "64" };
+static const char* const kSliceModeOptions[] = { "Equal", "Transient", "Beat" };
+static const char* const kSliceModeShort[] = { "EQUAL", "TRANSIENT", "BEAT" };
+static const char* const kGridOptions[] = { "1/4", "1/8", "1/16", "1/32" };
 
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Mode", "mode", 0.0f, 1.0f, 1.0f, "", 1.0f, kModeOptions },
@@ -47,6 +50,9 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Slice Key", "slice_key", 0.0f, 127.0f, 36.0f, "", 1.0f },
     { "Tuning", "tuning", 0.0f, float(nulltuning::kTables - 1), 0.0f, "", 1.0f, nulltuning::kTuningOptions },
     { "Tuning Root", "tuning_root", 0.0f, 11.0f, 0.0f, "", 1.0f, nulltuning::kRootOptions },
+    { "Slice Mode", "slice_mode", 0.0f, 2.0f, 0.0f, "", 1.0f, kSliceModeOptions },
+    { "Sensitivity", "sensitivity", 0.0f, 100.0f, 50.0f, "%", 1.0f },
+    { "Slice Grid", "slice_grid", 0.0f, 3.0f, 2.0f, "", 1.0f, kGridOptions },
 };
 static constexpr uint32_t kNumParams = sizeof(kSliders) / sizeof(kSliders[0]);
 

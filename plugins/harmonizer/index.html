@@ -6,6 +6,9 @@
     <title>Harmonizer: free plugin for REAPER, VST3, CLAP | NULL JSFX</title>
     <meta name="description" content="Harmonizer: Two-Voice Pitch Harmonizer. Free, open source audio plugin for REAPER (JSFX) and any DAW (VST3, CLAP, LV2) on Windows, macOS and Linux.">
     <link rel="canonical" href="https://nulljsfx.tech/plugins/harmonizer/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/harmonizer/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/harmonizer/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/harmonizer/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Harmonizer: Two-Voice Pitch Harmonizer">
     <meta property="og:description" content="Harmonizer: Two-Voice Pitch Harmonizer. Free, open source audio plugin for REAPER (JSFX) and any DAW (VST3, CLAP, LV2) on Windows, macOS and Linux.">
@@ -25,6 +28,7 @@
         <nav class="page-crumbs" aria-label="Breadcrumb">
             <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
             <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Harmonizer</span>
+            <a class="page-lang" href="/el/plugins/harmonizer/" hreflang="el" lang="el" title="Αυτή η σελίδα στα ελληνικά">Ελληνικά</a>
         </nav>
         <article class="page-plugin">
             <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/harmonizer.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/harmonizer.webp" width="1280" height="720" aria-label="Harmonizer: 3D render of the plugin as a hardware unit, turning"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/harmonizer_orbit.mp4" type="video/mp4"></video></div><figcaption>3D render · software plugin</figcaption></figure>
@@ -36,7 +40,7 @@
             <video class="guide-shot guide-video" poster="/assets/video/harmonizer.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Harmonizer presentation video"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/harmonizer.mp4" type="video/mp4"><source src="/assets/video/harmonizer.mp4" type="video/mp4"></video>
             <div class="page-actions">
                 <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
-                <small>Part of NULL JSFX 4.7: 198 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+                <small>Part of NULL JSFX 4.7: 201 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
             </div>
             <div class="guide-body">
                 <section class="guide-section">
@@ -66,6 +70,11 @@
                     <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
                 </section>
                 <section class="guide-section">
+                    <h2>Performance</h2>
+                    <ul class="guide-formats guide-cpu"><li><span class="format-tag">1.2 %</span>JSFX</li><li><span class="format-tag">0.42 %</span>VST3 / CLAP</li><li><span class="format-tag">1.1 %</span>Web (orOS Studio)</li></ul>
+                    <p class="page-props">No latency. CPU is the share of one core at Default settings, 48 kHz, blocks of 512, on music, measured on Intel Xeon Processor @ 2.10GHz (2026-12-25). The JSFX runs in ysfx, the EEL2 engine of REAPER's JSFX, outside REAPER, and the web version in Node.js. Your computer gives other numbers; compare plugins with each other. <a href="https://github.com/koulaxizis/null-jsfx/tree/main/tools/cpu_bench">How it is measured</a>.</p>
+                </section>
+                <section class="guide-section">
                     <h2>Factory presets</h2>
                     <p class="page-list">Minor Harmony · Power Fifths · Octave Doubler · Sub Octave Thickener · Wide Vocal Double · Low Harmony Pair · Harmony Only Print · Thirds Above (C Major) · Thirds Below (A Minor) · Natural Duet (G Major) · MIDI Choir · Formant Octave Up · Four Part Choir (C) · MIDI Quartet · Octave Stack · D Hijaz Thirds</p>
                 </section>
@@ -83,7 +92,7 @@
         <section class="page-related">
             <h2 class="section-title">Goes well with</h2>
             <div class="related-grid"><a class="related-card" href="/plugins/bloom-delay/"><b>Bloom Delay</b><small>Delay That Blooms Into Reverb</small></a><a class="related-card" href="/plugins/formant-filter/"><b>Formant Filter</b><small>Vowel Formant Filter</small></a><a class="related-card" href="/plugins/half-speed/"><b>Half Speed</b><small>Real-Time Halftime &amp; Slow-Down</small></a><a class="related-card" href="/plugins/looper/"><b>Looper</b><small>Record, Overdub and Play Loops</small></a><a class="related-card" href="/plugins/pitch-correction/"><b>Pitch Correction</b><small>Auto-Tune Style Vocal Pitch Correction</small></a><a class="related-card" href="/plugins/resonator/"><b>Resonator</b><small>Tuned String Resonator</small></a></div>
-            <p class="page-more"><a href="/">All 198 NULL JSFX plugins</a></p>
+            <p class="page-more"><a href="/">All 201 NULL JSFX plugins</a></p>
         </section>
     </main>
     <footer class="site-footer">
@@ -92,6 +101,8 @@
             <div class="footer-links">
                 <a href="/support/">Support NULL JSFX</a>
                 <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
                 <span class="sep">&bull;</span>
                 <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
@@ -99,6 +110,8 @@
                 <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
                 <span class="sep">&bull;</span>
                 <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/">Accessibility</a>
                 <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
                 <span class="sep">&bull;</span>

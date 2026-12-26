@@ -6,6 +6,9 @@
     <title>Reverb: free audio plugin for REAPER, VST3, CLAP | NULL JSFX</title>
     <meta name="description" content="Reverb: Compact Stereo Algorithmic Reverb. Free, open source audio plugin for REAPER (JSFX) and any DAW (VST3, CLAP, LV2) on Windows, macOS and Linux.">
     <link rel="canonical" href="https://nulljsfx.tech/plugins/reverb/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/reverb/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/reverb/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/reverb/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Reverb: Compact Stereo Algorithmic Reverb">
     <meta property="og:description" content="Reverb: Compact Stereo Algorithmic Reverb. Free, open source audio plugin for REAPER (JSFX) and any DAW (VST3, CLAP, LV2) on Windows, macOS and Linux.">
@@ -25,6 +28,7 @@
         <nav class="page-crumbs" aria-label="Breadcrumb">
             <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
             <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Reverb</span>
+            <a class="page-lang" href="/el/plugins/reverb/" hreflang="el" lang="el" title="Αυτή η σελίδα στα ελληνικά">Ελληνικά</a>
         </nav>
         <article class="page-plugin">
             <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/reverb.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/reverb.webp" width="1280" height="720" aria-label="Reverb: 3D render of the plugin as a hardware unit, turning"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/reverb_orbit.mp4" type="video/mp4"></video></div><figcaption>3D render · software plugin</figcaption></figure>
@@ -36,7 +40,7 @@
             <video class="guide-shot guide-video" poster="/assets/video/reverb.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Reverb presentation video"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/reverb.mp4" type="video/mp4"><source src="/assets/video/reverb.mp4" type="video/mp4"></video>
             <div class="page-actions">
                 <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
-                <small>Part of NULL JSFX 4.7: 198 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+                <small>Part of NULL JSFX 4.7: 201 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
             </div>
             <div class="guide-body">
                 <section class="guide-section">
@@ -51,7 +55,7 @@
                 </section>
                 <section class="guide-section">
                     <h2>Controls</h2>
-                    <ul class="guide-sliders"><li><span class="slider-name">Room Size</span><span class="slider-desc">10 to 100% — Scales all delay lengths (25–100% of full size); larger values give longer, sparser reflections and a longer tail.</span></li><li><span class="slider-name">Decay</span><span class="slider-desc">0 to 100% — Comb feedback; higher values give a longer tail (roughly 0.4 s to 4 s at default size).</span></li><li><span class="slider-name">Damping</span><span class="slider-desc">0 to 100% — High-frequency absorption in the tail: 0% is bright, higher values make the tail progressively darker (low-pass from 16 kHz down to 1.2 kHz).</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 to 100% — Blend between dry signal and reverb.</span></li><li><span class="slider-name">Bypass</span><span class="slider-desc">0 to 1 — Passes the input unprocessed when set to 1.</span></li><li><span class="slider-name">Pre-Delay</span><span class="slider-desc">0 to 250 ms — Delays the signal feeding the reverb (0–250 ms) so the tail starts after the dry sound; the dry signal is not delayed.</span></li><li><span class="slider-name">Low Cut</span><span class="slider-desc">20 to 1000 Hz — 12 dB/oct high-pass on the reverb only, to keep the tail out of the low end; off at 20 Hz.</span></li><li><span class="slider-name">High Cut</span><span class="slider-desc">1000 to 20000 Hz — 12 dB/oct low-pass on the reverb only, for a darker, less splashy tail; off at 20 kHz.</span></li><li><span class="slider-name">Width</span><span class="slider-desc">0 to 200% — Stereo width of the reverb (mid/side): 0% is mono, 100% unchanged, 200% extra wide.</span></li><li><span class="slider-name">Modulation</span><span class="slider-desc">0 to 100% — Slow, gentle movement of the internal delay lengths that smears metallic ringing and gives the tail a chorused shimmer; 0% is off.</span></li><li><span class="slider-name">Freeze</span><span class="slider-desc">Off / On — Holds the current tail forever: the loop stops losing level and no new input enters, for pads and drones.</span></li><li><span class="slider-name">Character</span><span class="slider-desc">Classic / Plate / Hall — Classic is the original room algorithm; Plate adds dense input diffusion and a brighter tail; Hall adds the diffusion with longer, wider delays for a bigger, smoother space.</span></li><li><span class="slider-name">Ducking</span><span class="slider-desc">0 to 100% — Dips the reverb while the dry signal is loud, so the tail fills the gaps between phrases and hits</span></li><li><span class="slider-name">Gate Threshold</span><span class="slider-desc">−80 to 0 dB — Gated reverb: above -80 dB the tail stays open while the input is above this level, then is cut (-80 = off)</span></li><li><span class="slider-name">Gate Hold</span><span class="slider-desc">10 to 1000 ms — How long the gate stays open after the input falls under the threshold</span></li></ul>
+                    <ul class="guide-sliders"><li><span class="slider-name">Room Size</span><span class="slider-desc">10 to 100% — Scales all delay lengths (25–100% of full size); larger values give longer, sparser reflections and a longer tail.</span></li><li><span class="slider-name">Decay</span><span class="slider-desc">0 to 100% — Comb feedback; higher values give a longer tail (roughly 0.4 s to 4 s at default size).</span></li><li><span class="slider-name">Damping</span><span class="slider-desc">0 to 100% — High-frequency absorption in the tail: 0% is bright, higher values make the tail progressively darker (low-pass from 16 kHz down to 1.2 kHz).</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 to 100% — Blend between dry signal and reverb.</span></li><li><span class="slider-name">Bypass</span><span class="slider-desc">Off / On — Passes the input unprocessed when On.</span></li><li><span class="slider-name">Pre-Delay</span><span class="slider-desc">0 to 250 ms — Delays the signal feeding the reverb (0–250 ms) so the tail starts after the dry sound; the dry signal is not delayed.</span></li><li><span class="slider-name">Low Cut</span><span class="slider-desc">20 to 1000 Hz — 12 dB/oct high-pass on the reverb only, to keep the tail out of the low end; off at 20 Hz.</span></li><li><span class="slider-name">High Cut</span><span class="slider-desc">1000 to 20000 Hz — 12 dB/oct low-pass on the reverb only, for a darker, less splashy tail; off at 20 kHz.</span></li><li><span class="slider-name">Width</span><span class="slider-desc">0 to 200% — Stereo width of the reverb (mid/side): 0% is mono, 100% unchanged, 200% extra wide.</span></li><li><span class="slider-name">Modulation</span><span class="slider-desc">0 to 100% — Slow, gentle movement of the internal delay lengths that smears metallic ringing and gives the tail a chorused shimmer; 0% is off.</span></li><li><span class="slider-name">Freeze</span><span class="slider-desc">Off / On — Holds the current tail forever: the loop stops losing level and no new input enters, for pads and drones.</span></li><li><span class="slider-name">Character</span><span class="slider-desc">Classic / Plate / Hall — Classic is the original room algorithm; Plate adds dense input diffusion and a brighter tail; Hall adds the diffusion with longer, wider delays for a bigger, smoother space.</span></li><li><span class="slider-name">Ducking</span><span class="slider-desc">0 to 100% — Dips the reverb while the dry signal is loud, so the tail fills the gaps between phrases and hits</span></li><li><span class="slider-name">Gate Threshold</span><span class="slider-desc">−80 to 0 dB — Gated reverb: above -80 dB the tail stays open while the input is above this level, then is cut (-80 = off)</span></li><li><span class="slider-name">Gate Hold</span><span class="slider-desc">10 to 1000 ms — How long the gate stays open after the input falls under the threshold</span></li></ul>
                 </section>
                 <section class="guide-section">
                     <h2>Best uses</h2>
@@ -66,12 +70,17 @@
                     <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
                 </section>
                 <section class="guide-section">
+                    <h2>Performance</h2>
+                    <ul class="guide-formats guide-cpu"><li><span class="format-tag">0.62 %</span>JSFX</li><li><span class="format-tag">0.13 %</span>VST3 / CLAP</li><li><span class="format-tag">1.7 %</span>Web (orOS Studio)</li></ul>
+                    <p class="page-props">No latency. CPU is the share of one core at Default settings, 48 kHz, blocks of 512, on music, measured on Intel Xeon Processor @ 2.10GHz (2026-12-25). The JSFX runs in ysfx, the EEL2 engine of REAPER's JSFX, outside REAPER, and the web version in Node.js. Your computer gives other numbers; compare plugins with each other. <a href="https://github.com/koulaxizis/null-jsfx/tree/main/tools/cpu_bench">How it is measured</a>.</p>
+                </section>
+                <section class="guide-section">
                     <h2>Factory presets</h2>
                     <p class="page-list">Small Vocal Room · Tight Ambience · Drum Room · Bright Vocal Space · Snare Splash · Large Hall · Dark Pad Wash · Send Return Full Wet · Small Room · Vocal Plate · Drum Chamber · Big Hall · Modulated Space · Wide Ambience · Frozen Pad</p>
                 </section>
                 <section class="guide-section">
                     <h2>In the FX chains and Rack presets</h2>
-                    <p class="page-list">Abbey Chamber · Arp Pluck · Brass Band · Chord Jam · Cosmic Space · Dirty Lead Guitar · Dirty Reverb · DJ Macro FX · Epirus Kit Klarino · Epirus Kit Laouto · Epirus Kit Violin · Feedback Drone · Fragment Gate · Frozen Hall · Guitar Amp · Harmony Stack · Laiko Kit Rhythm · Lo-Fi Keys · Mud-Free Space · Mutant Space · Noise Layer · Octave Bloom · Open Guitar · Organ Rotary · Pocket Ambient Beat · Pocket Epirus Beat · Pocket Epirus Keys · Pocket Lo-Fi Keys · Pop Vocal · Psychedelic Echo · Retro Bus · Reverse Reverb · Side Space · Six-Fader Vocal · Snare Crack · Stutter Build · Transient Verb · VHS Tape · Vocal Chain · Vocal Plate Send · Vocal Throw Lanes · Wall of Sound</p>
+                    <p class="page-list">Abbey Chamber · Arp Pluck · Brass Band · Chord Jam · Cosmic Space · Dirty Lead Guitar · Dirty Reverb · DJ Macro FX · Epirus Kit Klarino · Epirus Kit Laouto · Epirus Kit Violin · Feedback Drone · Fragment Gate · Frozen Hall · Guitar Amp · Harmony Stack · Laiko Kit Rhythm · Lo-Fi Keys · Mud-Free Space · Mutant Space · Noise Layer · Octave Bloom · Open Guitar · Organ Rotary · Pocket Ambient Beat · Pocket Epirus Beat · Pocket Epirus Keys · Pocket Lo-Fi Keys · Pop Vocal · Psychedelic Echo · Retro Bus · Retro Vinyl · Reverse Reverb · Side Space · Six-Fader Vocal · Snare Crack · Stutter Build · Transient Verb · VHS Tape · Vocal Chain · Vocal Plate Send · Vocal Throw Lanes · Vox Craft · Wall of Sound</p>
                     <p class="page-more"><a href="/#fx-chains">See every FX chain</a></p>
                 </section>
                 <section class="guide-section">
@@ -83,7 +92,7 @@
         <section class="page-related">
             <h2 class="section-title">Goes well with</h2>
             <div class="related-grid"><a class="related-card" href="/plugins/delay/"><b>Delay</b><small>Stereo &amp; Ping-Pong Echo</small></a><a class="related-card" href="/plugins/multi-tap-delay/"><b>Multi-Tap Delay</b><small>Rhythmic Multi-Tap Echo</small></a><a class="related-card" href="/plugins/crossfeed/"><b>Crossfeed</b><small>Headphone Crossfeed and Speaker Simulation</small></a><a class="related-card" href="/plugins/passive-eq/"><b>Passive EQ</b><small>Passive-Style Program EQ</small></a><a class="related-card" href="/plugins/phase-align/"><b>Phase Align</b><small>Time, Polarity and Phase Alignment</small></a><a class="related-card" href="/plugins/room-tone/"><b>Room Tone</b><small>Noise Fill for Dialogue Gaps</small></a></div>
-            <p class="page-more"><a href="/">All 198 NULL JSFX plugins</a></p>
+            <p class="page-more"><a href="/">All 201 NULL JSFX plugins</a></p>
         </section>
     </main>
     <footer class="site-footer">
@@ -92,6 +101,8 @@
             <div class="footer-links">
                 <a href="/support/">Support NULL JSFX</a>
                 <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
                 <span class="sep">&bull;</span>
                 <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
@@ -99,6 +110,8 @@
                 <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
                 <span class="sep">&bull;</span>
                 <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/">Accessibility</a>
                 <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
                 <span class="sep">&bull;</span>

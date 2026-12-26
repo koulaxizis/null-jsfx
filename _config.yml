@@ -2,6 +2,7 @@
 # plays them from the "media" pre-release (.github/workflows/media.yml; Bible II.8, B24), so the
 # site keeps room under GitHub Pages' 1 GB. An exclude list replaces Jekyll's own, so its default
 # entries come first and everything else is published as before.
+# HANDS.md (Christos's own checklist, tools/build_hands.py) is for the repository, not the site.
 exclude:
   - ".sass-cache"
   - ".jekyll-cache"
@@ -14,3 +15,4 @@ exclude:
   - "vendor/gems/"
   - "vendor/ruby/"
   - "assets/hardware/*.mp4"
+  - "HANDS.md"

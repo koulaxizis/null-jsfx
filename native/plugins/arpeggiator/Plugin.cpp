@@ -106,6 +106,12 @@ private:
         p.seed = std::round(value(7));
         for (int k = 0; k < nullarp::kLaneSteps; ++k)
             p.lane[k] = std::round(value(uint32_t(8 + k)));
+        p.fol = int(std::floor(double(value(24)) + 0.5));
+        p.fsplit = int(std::lround(value(25)));
+        p.fch = int(std::lround(value(26))) - 1;
+        p.key = int(std::lround(value(27)));
+        // ascl: Dromos 1..11 are rows 12..22, else Scale - 1 (-1 = Chromatic)
+        p.scl = value(29) >= 0.5f ? 11 + int(std::floor(double(value(29)) + 0.5)) : int(std::floor(double(value(28)) + 0.5)) - 1;
         fDsp.setParams(p);
     }
 

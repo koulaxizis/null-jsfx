@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility of NULL JSFX</title>
+<meta name="description" content="NULL JSFX with a screen reader and with the keyboard: OSARA in REAPER, slider names that read well, Tab and arrow keys in the plugin windows, and the known limits.">
+<link rel="canonical" href="https://nulljsfx.tech/accessibility/">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Accessibility of NULL JSFX">
+<meta property="og:description" content="NULL JSFX with a screen reader and with the keyboard: OSARA in REAPER, slider names that read well, Tab and arrow keys in the plugin windows, and the known limits.">
+<meta property="og:url" content="https://nulljsfx.tech/accessibility/">
+<meta property="og:site_name" content="NULL JSFX">
+<meta name="theme-color" content="#1b1a18">
+<style>
+:root {
+	--bg: #1b1a18;
+	--surface: #232220;
+	--border: #333333;
+	--text: #e0e0e0;
+	--muted: #a3a3a3;
+	--heading: #f2f2f2;
+	--accent: #c4c4c4;
+	--link: #d6d6d6;
+	--on-accent: #1b1a18;
+	--font: 'Segoe UI', system-ui, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+	background: var(--bg);
+	color: var(--text);
+	font: 16px/1.65 var(--font);
+	max-width: 960px;
+	margin: 0 auto;
+	padding: 0 24px;
+}
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+header { padding: 64px 0 36px; }
+.header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.wordmark { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 700; letter-spacing: -0.02em; color: var(--heading); text-decoration: none; }
+.wordmark .dot { color: var(--accent); }
+h1 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 650; color: var(--heading); margin-top: 18px; letter-spacing: -0.01em; }
+.intro { color: var(--muted); margin-top: 10px; font-size: 1.05rem; max-width: 38em; }
+.lang-toggle {
+	flex-shrink: 0; margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+	color: var(--link); font: 600 0.8rem/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase;
+	padding: 9px 14px; cursor: pointer; min-height: 36px;
+}
+.lang-toggle:hover { border-color: var(--accent); }
+section { padding: 28px 0; border-top: 1px solid var(--border); }
+h2 { font-size: 1.3rem; font-weight: 600; color: var(--heading); margin-bottom: 6px; }
+h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 22px 0 10px; font-weight: 600; }
+section > p { max-width: 42em; }
+.note { color: var(--muted); font-size: 0.92rem; margin-top: 14px; }
+.products { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.product-link {
+	display: flex; flex-direction: column; gap: 4px; height: 100%; text-decoration: none; color: var(--text);
+	background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; transition: border-color .15s ease;
+}
+.product-link:hover { border-color: var(--accent); }
+.product-link img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 6px; background: #ece8e1; display: block; margin-bottom: 8px; }
+.product-name { font-weight: 600; color: var(--heading); }
+.product-price { color: var(--muted); font-size: 0.92rem; }
+.actions { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+	display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 6px; text-decoration: none;
+	font-size: 0.92rem; font-weight: 500; border: 1px solid var(--border); color: var(--text);
+}
+.btn:hover { border-color: var(--accent); color: var(--link); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.1); color: var(--on-accent); }
+.services { list-style: none; margin-top: 12px; max-width: 34em; }
+.services li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.services .price { color: var(--muted); white-space: nowrap; }
+.free { margin-top: 4px; padding: 18px 20px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface); }
+footer { margin-top: 24px; padding: 24px 0 48px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
+footer a { color: var(--link); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+footer p + p { margin-top: 6px; }
+@media (max-width: 640px) {
+	body { padding: 0 16px; }
+	header { padding: 40px 0 28px; }
+	.products { gap: 8px; }
+	.product-link { padding: 7px; font-size: 0.85rem; }
+	.product-link img { margin-bottom: 4px; }
+	.product-price { font-size: 0.8rem; }
+}
+@media (max-width: 600px) {
+	/* phones: 44 px tap targets, 14 px text at least (monthly site check, 2026-11-22) */
+	.lang-toggle, .btn { min-height: 44px; }
+	.product-link, .product-price, .lang-toggle, .btn, .note, footer, p a { font-size: 14px; }
+	footer a { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[data-theme="light"] {
+	--bg: #ffffff;
+	--surface: #f5f5f5;
+	--border: #dddddd;
+	--text: #1b1a18;
+	--muted: #5c5c5c;
+	--heading: #111111;
+	--accent: #555555;
+	--link: #333333;
+	--on-accent: #ffffff;
+}
+.wordmark img { height: 50px; width: auto; display: block; }
+
+.policy h2 { margin-top: 4px; }
+.policy p, .policy li { max-width: 44em; }
+.policy p + p, .policy p + ul, .policy ul + p { margin-top: 10px; }
+.policy ul { padding-left: 1.3em; }
+.policy li + li { margin-top: 6px; }
+.policy code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.short { list-style: none; padding-left: 0 !important; }
+kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); white-space: nowrap; }
+.keys { border-collapse: collapse; margin-top: 12px; max-width: 44em; width: 100%; }
+.keys th, .keys td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.keys th { color: var(--muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.beta { display: inline-block; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--muted); vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<header>
+	<div class="header-row">
+		<div>
+			<a class="wordmark" href="/"><img src="/assets/img/logo.svg" alt="NULL JSFX" width="200" height="50"></a>
+			<h1>Accessibility</h1>
+			<p class="intro">NULL JSFX for blind and low-vision producers: every plugin works with a screen reader in REAPER, and its own window works with the keyboard.</p>
+		</div>
+	</div>
+</header>
+
+<main class="policy">
+	<section id="short" aria-labelledby="shortTitle">
+		<h2 id="shortTitle">In short</h2>
+		<ul>
+			<li>With a screen reader, use the plain JSFX (<code>NULL Tilt</code>, not <code>NULL Tilt GFX</code>) in REAPER with OSARA. Every setting is a named slider, and the parameter list reads its name, its value and its unit.</li>
+			<li>Without a mouse, the windows of the GFX JSFX and of the VST3 and CLAP plugins follow the keyboard: <kbd>Tab</kbd> moves between the controls, the arrow keys change them. <span class="beta">beta</span></li>
+			<li>Every version sounds the same, so you can mix in the plain JSFX and share the project with someone who uses the GFX or the VST3.</li>
+		</ul>
+	</section>
+
+	<section id="screen-reader" aria-labelledby="srTitle">
+		<h2 id="srTitle">With a screen reader in REAPER</h2>
+		<p><a href="https://osara.reaperaccessibility.com/" rel="noopener">OSARA</a> makes REAPER work with screen readers, such as NVDA on Windows and VoiceOver on macOS. The plain JSFX use REAPER&#x27;s own sliders, which OSARA reads well.</p>
+		<ul>
+			<li>Add a plugin as for any effect: in the FX browser, type <code>NULL</code> and the plugin&#x27;s name, and pick the one without <code>GFX</code>.</li>
+			<li>Press <kbd>P</kbd> (OSARA: View FX parameters for current track) to open the parameter list, pick the plugin, then move through its sliders. Each one is read as its name and its value, for example &ldquo;Low Cut, 120 Hz&rdquo; or &ldquo;Mode, Ping-Pong&rdquo;.</li>
+			<li>Choices read as words (&ldquo;Off&rdquo;, &ldquo;On&rdquo;, &ldquo;Stereo&rdquo;), not as numbers, and numbers carry their unit (dB, Hz, ms, %, semitones).</li>
+			<li>The factory presets are in REAPER&#x27;s preset list of the plugin, like the presets of any effect.</li>
+			<li>Assisted plugins have hidden sliders named <code>Learned ...</code> after the visible ones. They hold what Learn measured; leave them as they are.</li>
+		</ul>
+		<p>Every change to the suite is checked for this automatically: each slider has a label with a word in it, a unit in brackets is never empty, a choice names every one of its values, an on/off switch reads Off and On, and no two sliders of a plugin share a name. A change that breaks one of these does not get in.</p>
+	</section>
+
+	<section id="keyboard" aria-labelledby="kbTitle">
+		<h2 id="kbTitle">With the keyboard <span class="beta">beta</span></h2>
+		<p>The windows of the GFX JSFX and of the VST3 and CLAP plugins draw their own knobs. They take the keyboard as well as the mouse. A silver outline shows the control you are on, and the line at the bottom of the window names it.</p>
+		<table class="keys">
+			<thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead>
+			<tbody>
+				<tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next or previous control: the preset selector, the tabs, then the knobs and selectors in reading order.</td></tr>
+				<tr><td><kbd>&rarr;</kbd> <kbd>&uarr;</kbd>, <kbd>&larr;</kbd> <kbd>&darr;</kbd></td><td>Raise or lower the value by 1% of its range (a selector, the tabs and the presets: the next or previous one).</td></tr>
+				<tr><td><kbd>Shift</kbd> + arrow</td><td>The finest step of the value.</td></tr>
+				<tr><td><kbd>Page Up</kbd>, <kbd>Page Down</kbd></td><td>Ten steps at once.</td></tr>
+				<tr><td><kbd>Home</kbd>, <kbd>End</kbd></td><td>The lowest or the highest value, or the first or last choice.</td></tr>
+				<tr><td><kbd>Backspace</kbd>, <kbd>Delete</kbd></td><td>Back to the default value.</td></tr>
+				<tr><td><kbd>Esc</kbd></td><td>Leave the controls (and close the preset list).</td></tr>
+			</tbody>
+		</table>
+		<p>In REAPER, the keys reach the plugin window only when <strong>Send all keyboard input to plug-in</strong> is on for that plugin, in the menu of its FX window. While it is on, REAPER&#x27;s own shortcuts wait until the plugin window loses focus. Every key change is one step of the window&#x27;s undo, like a mouse edit.</p>
+	</section>
+
+	<section id="low-vision" aria-labelledby="lvTitle">
+		<h2 id="lvTitle">Low vision</h2>
+		<ul>
+			<li>Every plugin window can be made larger: drag its corner, and the whole window scales, text included.</li>
+			<li>The windows use light text on a dark background, with one silver accent for values and focus.</li>
+			<li>This website follows the light or dark setting of your system.</li>
+		</ul>
+	</section>
+
+	<section id="limits" aria-labelledby="limitsTitle">
+		<h2 id="limitsTitle">What does not work yet</h2>
+		<ul>
+			<li>A screen reader cannot read the drawn windows (GFX, VST3, CLAP): neither REAPER&#x27;s JSFX graphics nor the plugin framework we use give it access. Use the plain JSFX or the host&#x27;s parameter list instead; both list the same settings.</li>
+			<li>In other hosts the VST3 and CLAP plugins show the same parameters, but some choices have shorter names there (for example &ldquo;INT&rdquo; for &ldquo;Internal&rdquo;).</li>
+			<li>Pattern and note editors (Riff, the Drum Machine steps) and the drawing in Draw EQ and Spectral Edit need the mouse. Their settings are sliders, so the parameter list still reaches them.</li>
+			<li>The web versions in orOS Studio do not take the keyboard yet.</li>
+		</ul>
+		<p>If something is hard to use, write to <a href="mailto:koulaxizis@glarolykoi.net">koulaxizis@glarolykoi.net</a> or open an <a href="https://github.com/koulaxizis/null-jsfx/issues" rel="noopener">issue on GitHub</a>. Reports from people who use a screen reader every day help most.</p>
+		<p>Last updated: 25 December 2026.</p>
+	</section>
+</main>
+
+<footer>
+	<p><strong>NULL JSFX</strong> · <a href="/">All plugins</a> · <a href="/support/">Support</a> · <a href="https://github.com/koulaxizis/null-jsfx" rel="noopener">GitHub</a> · <a href="mailto:koulaxizis@glarolykoi.net">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="https://koulaxizis.gr/privacy/#controller" rel="noopener">Legal details</a></p>
+	<p><span>More free projects:</span> <a href="https://useoros.online/" rel="noopener" title="orOS">orOS</a> · <a href="https://noxpress.tech/" rel="noopener" title="Noxpress">Noxpress</a> · <a href="https://waymarked.site/" rel="noopener" title="Waymark">Waymark</a> · <a href="https://soffitta.site/" rel="noopener" title="Small free tools for Windows, Linux and macOS">Soffitta</a></p>
+	<p><span>Code: MIT. The music in the videos and audio demos:</span> <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" rel="noopener">CC BY-NC-SA 4.0</a>, <span>made in orOS Studio with NULL JSFX.</span></p>
+	<p>Designed with ♡ by Christos Koulaxizis.</p>
+</footer>
+
+<script src="/assets/js/theme.js"></script>
+</body>
+</html>

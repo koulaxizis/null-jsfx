@@ -23,6 +23,8 @@ slider16:0<0,1,1{OFF,ON}>Auto Pattern
 slider17:2<1,8,1>Pattern Bars
 slider18:50<0,100,1>Pattern Density (%)
 slider19:1<1,999,1>Pattern Seed
+slider20:800<50,4000,10>Sweep Time (ms)
+slider21:6<1,16,1>Crush Bits
 
 in_pin:Left
 in_pin:Right
@@ -47,6 +49,13 @@ out_pin:Right
   // (several at once combine, the switches and Rate are ignored), every note-on in that range
   // starts a new event (a fresh slice, the tape stop from full speed), and the velocity of
   // the latest note scales the Mix (a 5 ms fade); with no note held the dry signal passes.
+  // Three more held notes (beta): F#3 (66) Filter Sweep closes a resonant low-pass from 18 kHz
+  // to 200 Hz over Sweep Time from its note-on and holds it there, G3 (67) Crush cuts the bits
+  // to Crush Bits and holds every value for a quarter of the 44.1 kHz rate (11 kHz), G#3 (68)
+  // Half Speed plays at half speed (an octave down, like a slowed tape: on the stuttered slice,
+  // or on the live signal falling behind it for up to about 7 s, then catching up). They act
+  // on what the other notes make (or on the live signal), only under Trigger MIDI, and do not
+  // start a new event.
   // Every MIDI message passes through.
   // Auto Pattern (4.8, beta; Trigger Auto, while the transport plays): the events fall on the
   // sixteenths of the bar instead of every 1/Rate. A pattern of Pattern Bars bars says for each
@@ -115,9 +124,9 @@ out_pin:Right
     freembuf(buf_r + buf_size);
     // MIDI: when each effect note was pressed (0 = not held) and its velocity, this block's events
     held = buf_r + buf_size;
-    hvel = held + 8;
-    evq = hvel + 8;
-    memset(held, 0, 16);
+    hvel = held + 16;
+    evq = hvel + 16;
+    memset(held, 0, 32);
     // Auto Pattern: the steps of the pattern in use
     pat_t = evq + 1024;
     memset(pat_t, 0, 1024);
@@ -137,6 +146,11 @@ out_pin:Right
     g1ph = 0; g2ph = 0.5;
     g1st = g2st = 0;
     seed = 12345;
+    // the held notes F#3..G#3: the sweep's samples since its note-on and its filter, the crush's
+    // held values
+    fs_t = 0; fs_1l = fs_2l = fs_1r = fs_2r = 0;
+    cr_c = 0; cr_l = cr_r = 0;
+    fs_k = log(200 / 18000);
   );
   // the slider code (@slider), also run by null_tr()
   function update()
@@ -150,6 +164,9 @@ out_pin:Right
     mix = slider14 / 100;
     trig_midi = slider15 >= 0.5;
     pitch_m = 2 ^ (slider6 / 12);
+    fs_len = max(1, srate * slider20 / 1000);
+    cr_q = 2 ^ (slider21 - 1);
+    cr_n = max(1, floor(srate / 11025));
     // Auto Pattern: the effects switched on (bit k = note 60 + k; none = Stutter)
     pat_on = slider16 >= 0.5;
     pat_bars = max(1, floor(slider17 + 0.5));
@@ -304,26 +321,29 @@ out_pin:Right
   pat_ps = max(1, floor(pat_bl * 4 + 0.5));
 
 @sample
-  // MIDI notes due now: C3..F3 held / released, all notes off
+  // MIDI notes due now: C3..G#3 held / released, all notes off
   while (mq_i < mq_n && evq[mq_i * 4] <= si) (
     m_st = evq[mq_i * 4 + 1] & 0xF0;
     m_d = evq[mq_i * 4 + 2];
     m_n = m_d - 60;
-    m_st == 0x90 && evq[mq_i * 4 + 3] > 0 && m_n >= 0 && m_n < 6 ? (
+    m_st == 0x90 && evq[mq_i * 4 + 3] > 0 && m_n >= 0 && m_n < 9 ? (
       stamp += 1;
       held[m_n] = stamp;
       hvel[m_n] = evq[mq_i * 4 + 3];
-      m_new = 1;
-    ) : (m_st == 0x80 || m_st == 0x90) && m_n >= 0 && m_n < 6 ? (
+      // C3..F3 start a new event; the sweep starts again from the top, Half Speed from now
+      m_n < 6 ? m_new = 1 : m_n == 6 ? fs_t = 0 : m_n == 8 ? read = 0;
+    ) : (m_st == 0x80 || m_st == 0x90) && m_n >= 0 && m_n < 9 ? (
       held[m_n] = 0;
+      m_n == 8 ? read = 0;
     ) : m_st == 0xB0 && (m_d == 120 || m_d == 123) ? (
-      memset(held, 0, 8);
+      memset(held, 0, 16);
+      read = 0;
     );
     // the latest held note's velocity sets the amount
     m_tgt = 0;
     m_b = 0;
     m_i = 0;
-    loop(6,
+    loop(9,
       held[m_i] > m_b ? ( m_b = held[m_i]; m_tgt = hvel[m_i] / 127; );
       m_i += 1;
     );
@@ -355,15 +375,18 @@ out_pin:Right
   pat ? (
     sw_st = pat_mask & 1; sw_gate = (pat_mask & 2) > 0; sw_pitch = (pat_mask & 4) > 0;
     sw_rev = (pat_mask & 8) > 0; sw_tape = (pat_mask & 16) > 0; sw_gran = (pat_mask & 32) > 0;
+    sw_fs = sw_cr = sw_hs = 0;
     m_amt += ((pat_mask > 0) - m_amt) * m_k;
     m_new = pat_new;
     pat_new = 0;
   ) : trig_midi ? (
     sw_st = held[0] > 0; sw_gate = held[1] > 0; sw_pitch = held[2] > 0;
     sw_rev = held[3] > 0; sw_tape = held[4] > 0; sw_gran = held[5] > 0;
+    sw_fs = held[6] > 0; sw_cr = held[7] > 0; sw_hs = held[8] > 0;
     m_amt += (m_tgt - m_amt) * m_k;
   ) : (
     sw_st = slider3; sw_gate = slider5; sw_gran = slider13;
+    sw_fs = sw_cr = sw_hs = 0;
   );
 
   buf_l[wpos] = spl0;
@@ -396,6 +419,7 @@ out_pin:Right
   );
 
   speed = trig_midi || pat ? (sw_pitch ? pitch_m : 1) : pitch;
+  sw_hs ? speed *= 0.5;
   tape ? speed *= max(0, 1 - ev_cnt / tape_len);
 
   sw_st ? (
@@ -434,8 +458,14 @@ out_pin:Right
   ) : (
     // no stutter: the effects act on the live signal (pitch via a short varispeed read)
     read += 1 - speed;
-    read < 0 ? read += 0.05 * srate;
-    read >= 0.05 * srate ? read -= 0.05 * srate;
+    sw_hs ? (
+      // Half Speed: falls behind the live signal, back to it before the buffer runs out
+      read < 0 ? read = 0;
+      read >= buf_size - 64 ? read = 0;
+    ) : (
+      read < 0 ? read += 0.05 * srate;
+      read >= 0.05 * srate ? read -= 0.05 * srate;
+    );
     wet_l = rd(buf_l, wpos - 1 - read);
     wet_r = rd(buf_r, wpos - 1 - read);
   );
@@ -446,6 +476,49 @@ out_pin:Right
       wet_l *= 1 - gate_depth;
       wet_r *= 1 - gate_depth;
     );
+  );
+
+  sw_cr ? (
+    // Crush: fewer bits, each value held cr_n samples
+    cr_c == 0 ? (
+      gq = wet_l * cr_q; gq += 0.5; cr_l = floor(gq) / cr_q;
+      gq = wet_r * cr_q; gq += 0.5; cr_r = floor(gq) / cr_q;
+    );
+    cr_c += 1;
+    cr_c >= cr_n ? cr_c = 0;
+    wet_l = cr_l;
+    wet_r = cr_r;
+  ) : cr_c = 0;
+  sw_fs ? (
+    // Filter Sweep: a resonant low-pass (TPT state-variable, k = 0.7), 18 kHz to 200 Hz
+    gq = fs_t / fs_len;
+    gq = min(1, gq);
+    gq *= fs_k;
+    fs_f = 18000 * exp(gq);
+    fs_f = min(fs_f, 0.45 * srate);
+    fs_g = $pi * fs_f;
+    fs_g /= srate;
+    fs_g = tan(fs_g);
+    gq = fs_g + 0.7;
+    gq *= fs_g;
+    fs_a1 = 1 / (1 + gq);
+    fs_a2 = fs_g * fs_a1;
+    fs_a3 = fs_g * fs_a2;
+    gq = wet_l - fs_2l;
+    fs_v1 = fs_a1 * fs_1l + fs_a2 * gq;
+    fs_v2 = fs_2l + fs_a2 * fs_1l + fs_a3 * gq;
+    fs_1l = 2 * fs_v1 - fs_1l;
+    fs_2l = 2 * fs_v2 - fs_2l;
+    wet_l = fs_v2;
+    gq = wet_r - fs_2r;
+    fs_v1 = fs_a1 * fs_1r + fs_a2 * gq;
+    fs_v2 = fs_2r + fs_a2 * fs_1r + fs_a3 * gq;
+    fs_1r = 2 * fs_v1 - fs_1r;
+    fs_2r = 2 * fs_v2 - fs_2r;
+    wet_r = fs_v2;
+    fs_t += 1;
+  ) : (
+    fs_1l = fs_2l = fs_1r = fs_2r = 0;
   );
 
   wpos += 1;

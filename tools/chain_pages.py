@@ -520,6 +520,8 @@ FOOTER = """    <footer class="site-footer">
             <div class="footer-links">
                 <a href="/support/">Support NULL JSFX</a>
                 <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
                 <span class="sep">&bull;</span>
                 <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
@@ -527,6 +529,8 @@ FOOTER = """    <footer class="site-footer">
                 <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
                 <span class="sep">&bull;</span>
                 <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/">Accessibility</a>
                 <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
                 <span class="sep">&bull;</span>

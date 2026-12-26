@@ -12,6 +12,7 @@ local RA, RB = 0, 11
 
 -- the plugin's file
 local path = M.FX .. js .. ".jsfx"
+if not M.need(path, "no such plugin") or not M.need(ROOT .. "results\\fxnames.txt", "no fxnames.txt (probe.lua did not run)") then return end
 local head, pins_in, pins_out, midiin, noinit, cat, desc = {}, 0, 0, false, false, "", ""
 for line in io.lines(path) do
   if line:match("^desc:") then desc = line:match("^desc:%s*(.-)%s*$") end

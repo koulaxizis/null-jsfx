@@ -23,6 +23,9 @@ slider16:0<0,1,1{Scale,Held Chord}>Pitch Source
 slider17:0<0,11,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>Dromos
 slider18:0<0,1,1{Off,On}>Edit
 slider19:0<-31,31,1>Rotate (steps)
+slider20:0<0,2,1{Off,Key,Changes}>Follow
+slider21:60<0,127,1>Split Key
+slider22:2<1,16,1>Follow Channel
 
 in_pin:Left
 in_pin:Right
@@ -60,6 +63,13 @@ out_pin:Right
   // (negative: earlier), wrapping around the Steps of a cycle: step p of a cycle plays what step
   // p - Rotate of the pattern holds. Ties stay with their notes, so a tied note can run over the
   // end of the cycle into the next one.
+  // Follow (beta, 0 = Off) moves the whole riff within the scale (or dromos) by a follow note,
+  // so it never plays a note outside it: the follow note's degree in the scale (the scale note at
+  // or below it, the octave left out) is added to every step's degree. Key: the keys below Split
+  // Key, on any channel, are follow notes; they do not start the riff and are not passed on.
+  // Changes: the notes on Follow Channel are follow notes (NULL Changes sends its bass there,
+  // channel 2 by default); they are passed on and do not start the riff. The last follow note
+  // stays until the next one. Pitch Source Held Chord plays the held keys without it.
   ext_noinit = 1;
   STK = 0;      // the keys held, in the order pressed: input channel * 128 + note
   STV = 128;    // their velocities
@@ -93,6 +103,7 @@ out_pin:Right
   nst = 0;
   last_k = -1000000000;
   NEVER = 2 ^ 60;   // a time that never comes
+  fnote = -1;       // the last follow note (Follow), -1 = none yet
 
   function rf_scl(s, n, a, b, c, d, e, f, g)
   (
@@ -246,6 +257,16 @@ out_pin:Right
     n - pc + rf_semi(s, d + g);
   );
 
+  // Follow: the degrees the riff moves up, the follow note's degree in the scale (0 with none)
+  function rf_fsh() local(s, pc, d)
+  (
+    s = scale;
+    pc = (fnote - key + 120) % 12;
+    d = SCL[s * 8] - 1;
+    while (d > 0 && SCL[s * 8 + 1 + d] > pc) ( d -= 1; );
+    fol > 0 && fnote >= 0 ? d : 0;
+  );
+
   // the share of a velocity draw that is taken off: Velocity Range's, or all of an edited one
   function rf_vf() ( edit && e_has ? 1 : vrng; );
 
@@ -303,7 +324,7 @@ out_pin:Right
         !leg ? rf_off(t);
         PON[i] ? (
           s = STK[stn - 1];
-          n = src ? rf_chord(PDG[i]) : rf_note(s & 127, PDG[i]);
+          n = src ? rf_chord(PDG[i]) : rf_note(s & 127, PDG[i] + rf_fsh());
           n >= 0 && n <= 127 ? (
             leg && cur_note == n && cur_ch == floor(s / 128) ? (
               // Legato: the same pitch is held
@@ -368,7 +389,11 @@ out_pin:Right
     st = a & 0xF0;
     ch = a & 0x0F;
     s = ch * 128 + b;
-    st == 0x90 && c > 0 ? (
+    st == 0x90 && c > 0 && ((fol == 1 && b < fsplit) || (fol == 2 && ch == fch)) ? (
+      // a follow note (Follow): the riff moves from its next step; Changes passes it on
+      fnote = b;
+      fol == 2 ? midisend(t - bpos, a, b, c);
+    ) : st == 0x90 && c > 0 ? (
       rf_del(s);
       stn < KMAX ? ( STK[stn] = s; STV[stn] = c; stn += 1; );
       !run ? (
@@ -379,6 +404,7 @@ out_pin:Right
     ) : st == 0x80 || st == 0x90 ? (
       rf_del(s);
       stn == 0 && run ? ( rf_off(t); run = 0; cur_step = -1; );
+      fol == 2 && ch == fch ? midisend(t - bpos, a, b, c);
     ) : st == 0xA0 ? (
       // poly pressure of the leading key goes to the note sounding
       stn > 0 && cur_note >= 0 ? (
@@ -452,6 +478,9 @@ out_pin:Right
   src = slider16;
   edit = slider18;
   rot = floor(slider19 + 0.5);
+  fol = floor(slider20 + 0.5);
+  fsplit = slider21;
+  fch = slider22 - 1;
   rf_gen();
 
 @block
