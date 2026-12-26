@@ -16,9 +16,10 @@ the formats (JSFX, JSFX GFX, VST3, CLAP, LV2 on Linux, AU on macOS), the plugins
 
 The plugin list (names, groups, which have GFX and VST3/CLAP) comes from the .jsfx headers and
 the packages themselves, and every FX chain lists the plugins it uses, so the installers add a
-chain only when its plugins are installed too. The JSFX presets come as REAPER user preset files
-(presets/js-*.ini in the JSFX package, from tools/build_presets.py --ini); both installers add
-them to the user's own preset files instead of replacing them. The sounds of Drum Kit and Sample Keys
+chain only when its plugins are installed too. The presets come as REAPER user preset files
+(presets/js-*.ini in the JSFX package, from tools/build_presets.py --ini, and since 4.7 presets/vst3-*.ini
+and clap-*.ini for the VST3 and CLAP, from --native-ini); every installer adds them, with their
+format, to the user's own preset files instead of replacing them. The sounds of Drum Kit and Sample Keys
 (NULL-JSFX-Sounds.zip, about 300 MB) are not packed in: every installer downloads the zip of its own
 release while installing (checked against --sounds-sha256 when given), or takes the one next to the
 installer, into REAPER's Data folder. Nothing here is checked in: CI runs it per release.
@@ -68,7 +69,7 @@ REAPER_FORMATS = ("jsfx", "gfx", "vst3", "clap")
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "tools"))
-from build_presets import ini_name  # noqa: E402
+from build_presets import ini_name, native_info, native_ini_names  # noqa: E402
 
 
 def plugins(jsfx, native):
@@ -156,13 +157,16 @@ def windows(args, plugs, chain_list):
         c = f"fx\\{group_key(group, 1)}\\{stem}"
         files.append(f"Source: {src(jsfx / 'null_jsfx' / (stem + '.jsfx'))}; DestDir: {q(E)}; "
                      f"Components: fmt\\jsfx and {c}; Flags: ignoreversion")
-        files += preset_file(jsfx, f"null_jsfx/{stem}.jsfx", f"fmt\\jsfx and {c}")
+        files += preset_file(jsfx, ini_name(f"null_jsfx/{stem}.jsfx"), f"fmt\\jsfx and {c}")
         if gfx:
             files.append(f"Source: {src(jsfx / 'null_jsfx/gfx' / (stem + '_gfx.jsfx'))}; DestDir: {q(G)}; "
                          f"Components: fmt\\gfx and {c}; Flags: ignoreversion")
-            files += preset_file(jsfx, f"null_jsfx/gfx/{stem}_gfx.jsfx", f"fmt\\gfx and {c}")
+            files += preset_file(jsfx, ini_name(f"null_jsfx/gfx/{stem}_gfx.jsfx"), f"fmt\\gfx and {c}")
         if nat:
             files += native_files(native, f"null_jsfx_{stem}", f"({c})")
+            # REAPER's preset files of the VST3 and the CLAP (4.7), merged like the JSFX ones
+            for fmt, ini in zip(("vst3", "clap"), native_ini_names(native_info(stem), stem)):
+                files += preset_file(jsfx, ini, f"fmt\\{fmt} and {c}")
         for script in PLUGIN_SCRIPTS.get(stem, ()):
             when = " or ".join(f"fmt\\{f}" for f in REAPER_FORMATS)
             files.append(f"Source: {src(jsfx / 'Scripts/null_jsfx' / script)}; DestDir: {q(R + 'Scripts' + BS + 'null_jsfx')}; "
@@ -199,10 +203,10 @@ def windows(args, plugs, chain_list):
     print(f"build_installer: {out / 'components.iss'}: {len(plugs)} plugins, {len(chain_list)} FX chains")
 
 
-def preset_file(jsfx, effect, when):
-    """The plugin's REAPER user preset file goes to {app}\\presets; the installer's code then adds
-    its presets to the one in REAPER's presets folder (see MergePresets in null_jsfx.iss)."""
-    path = jsfx / "presets" / ini_name(effect)
+def preset_file(jsfx, ini, when):
+    """The plugin's REAPER user preset file (ini, its name) goes to {app}\\presets; the installer's
+    code then adds its presets to the one in REAPER's presets folder (see MergePresets in null_jsfx.iss)."""
+    path = jsfx / "presets" / ini
     if not path.is_file():
         sys.exit(f"build_installer: missing {path}")
     return [f"Source: {q(path)}; DestDir: \"{{app}}\\presets\"; Components: {when}; Flags: ignoreversion"]
@@ -331,15 +335,18 @@ def pkg_parts(args, plugs, chain_list, base):
                     part.stage(ACTIONS_STARTUP, "actions/startup.lua")
                 if fmt == "jsfx":
                     part.put(jsfx / "null_jsfx" / f"{stem}.jsfx", f"{REAPER_REL}/Effects/null_jsfx/{stem}.jsfx")
-                    effect = f"null_jsfx/{stem}.jsfx"
+                    ini = jsfx / "presets" / ini_name(f"null_jsfx/{stem}.jsfx")
                 elif fmt == "gfx":
                     part.put(jsfx / "null_jsfx/gfx" / f"{stem}_gfx.jsfx", f"{REAPER_REL}/Effects/null_jsfx/gfx/{stem}_gfx.jsfx")
-                    effect = f"null_jsfx/gfx/{stem}_gfx.jsfx"
+                    ini = jsfx / "presets" / ini_name(f"null_jsfx/gfx/{stem}_gfx.jsfx")
                 else:
                     name = f"null_jsfx_{stem}.{NATIVE_EXT[fmt]}"
                     part.put(native / fmt.upper() / "NULL JSFX" / name, native_dest(fmt, name))
-                    continue
-                ini = jsfx / "presets" / ini_name(effect)
+                    if fmt not in ("vst3", "clap"):
+                        continue
+                    # REAPER's preset file of the VST3 or the CLAP (4.7)
+                    vst3_ini, clap_ini = native_ini_names(native_info(stem), stem)
+                    ini = jsfx / "presets" / (vst3_ini if fmt == "vst3" else clap_ini)
                 if not ini.is_file():
                     sys.exit(f"build_installer: missing {ini}")
                 part.stage(ini, f"presets/{ini.name}")
