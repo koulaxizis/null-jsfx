@@ -2137,6 +2137,48 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/tutorials/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/tutorials/one-slider/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/tutorials/essentials/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/tutorials/advanced/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/tutorials/assisted/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/tutorials/instruments/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/tutorials/midi/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/support/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
