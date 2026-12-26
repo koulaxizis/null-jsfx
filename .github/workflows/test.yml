@@ -105,6 +105,8 @@ jobs:
       - run: python3 tests/release_prep_test.py
       # the orOS notices: paths, beta lookup, Greek texts, 4 KB, quiet skip (oros-notify.yml)
       - run: python3 tests/oros_notify_test.py
+      # the weekly REAPER round's PowerShell: no function named like a program, pause and exit codes (pwsh on the runner)
+      - run: python3 tests/reaper_weekly_test.py
       # the catalog signature (Bible B20): RFC 8032 vectors, an ssh-keygen key, the Hub's vector
       - run: python3 tests/catalog_sign_test.py
       # released parameters keep their DPF symbol, position, range and options unless

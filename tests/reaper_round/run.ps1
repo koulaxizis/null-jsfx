@@ -1,6 +1,7 @@
 # Runs one harness Lua case in the portable REAPER of stable-round (through its own __startup.lua), then ends only that process.
-# run.ps1 <name> <script.lua> [args] [-devrate 44100] [-keep] [-max 120]
-param($name, $script, $arg = "", $devrate = 0, $bs = 0, [switch]$keep, $max = 120)
+# run.ps1 <name> <script.lua> [args] [-devrate 44100] [-keep] [-max 120] [-start 180]
+# -start: seconds REAPER may take to start (a fresh portable REAPER first scans every VST3 and CLAP; 60 s was too short)
+param($name, $script, $arg = "", $devrate = 0, $bs = 0, [switch]$keep, $max = 120, $start = 180)
 $h = $PSScriptRoot; $d = Split-Path $h; $pd = "$d\portable"; $lg = "$d\results\logs\$name.txt"; $own = "$pd\started.txt"
 New-Item -ItemType Directory -Force "$d\results\logs" | Out-Null
 if (Test-Path $lg) { Remove-Item $lg }
@@ -21,7 +22,7 @@ public static List<string> L(uint pid) { var r = new List<string>(); EnumWindows
 "@
 $t0 = Get-Date
 $p = Start-Process -FilePath "$pd\reaper.exe" -ArgumentList '-cfgfile',"`"$pd\reaper.ini`"",'-newinst','-nosplash','-new' -PassThru
-for ($k = 0; $k -lt 120 -and -not (Test-Path $own); $k++) { Start-Sleep -Milliseconds 500 }
+for ($k = 0; $k -lt $start * 2 -and -not (Test-Path $own); $k++) { Start-Sleep -Milliseconds 500 }
 if (-not (Test-Path $own)) { [W]::L($p.Id); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }; "ABORT $name : did not start on the portable settings"; exit 1 }
 "$name started: $(Get-Content $own)"
 for ($i = 0; $i -lt $max * 2; $i++) { Start-Sleep -Milliseconds 500; if ((Test-Path $lg) -and (Select-String -Path $lg -Pattern '^DONE' -Quiet)) { break }; if ($p.HasExited) { break } }

@@ -8,6 +8,10 @@ function M.say(...) local t = { ... } for i = 1, #t do t[i] = tostring(t[i]) end
 -- wait between TrackFX_AddByName and TrackFX_SetPreset: without it REAPER 7.86 crashed (heap corruption)
 -- on preset loads into a running JSFX; with 0.5 s, 0 crashes in 10 runs (Bible II.1, C50)
 M.PRESET_WAIT = 0.5
+-- a file the case needs: when it is missing, the case ends with FAILED and DONE in its log (a Lua error at the top level
+-- of a case would leave a ReaScript error dialog open on the screen)
+function M.need(path, what) local f = io.open(path, "r"); if f then f:close(); return true end
+  M.say("FAILED " .. (what or "missing") .. ": " .. path); M.say("DONE"); return false end
 function M.wait(s) local t = r.time_precise() + s; while r.time_precise() < t do coroutine.yield() end end
 function M.go(fn)
   local co = coroutine.create(fn)
