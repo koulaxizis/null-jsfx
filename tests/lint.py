@@ -138,6 +138,58 @@ def check_rate_change(text, path):
     return errors
 
 
+def check_accessibility(header):
+    """What a screen reader says for every slider (Bible R30, 2026-12-25). OSARA
+    (REAPER's screen reader extension) lists every slider of a JSFX, hidden ones too, by its label and
+    its value text, and the GFX JSFX, the VST3/CLAP and the Rack take the same labels. So, for every
+    slider: the label holds a word; a unit in brackets is not empty; an enum names every value of its
+    range ({A,B,C} for 0..2) with no empty name; an on/off slider (0..1, step 1) names its two values
+    ({Off,On}), so it is not read as 0 and 1; and no two sliders of a plugin share a label."""
+    errors = []
+    seen = {}
+    for l in header:
+        m = re.match(r"slider(\d+):(.*)$", l)
+        if not m:
+            continue
+        num, rest = m.group(1), m.group(2)
+        f = re.match(r"/[^:]*:[^:]*:(.*)$", rest)  # a file slider: /folder:default:Label
+        if f:
+            label, rng = f.group(1), None
+        else:
+            r = re.match(r"[^<]*<([^>]*)>(.*)$", rest)
+            if not r:
+                continue
+            rng, label = r.group(1), r.group(2)
+        label = label.strip().lstrip("-").strip()
+        where = f"slider{num} {label!r}"
+        if not re.search(r"[A-Za-z]", re.sub(r"\([^()]*\)\s*$", "", label)):
+            errors.append(f"accessibility: {where} has no word for a screen reader to say")
+        if re.search(r"\(\s*\)\s*$", label):
+            errors.append(f"accessibility: {where} has an empty unit")
+        key = label.lower()
+        if key in seen:
+            errors.append(f"accessibility: slider{num} has the same label as slider{seen[key]} ({label!r})")
+        seen.setdefault(key, num)
+        if rng is None:
+            continue
+        enum = re.search(r"\{(.*)\}", rng)
+        nums = re.split(r"[,{]", rng.split("{")[0])
+        try:
+            lo, hi, step = (float(re.sub(r":.*", "", x)) for x in nums[0:3])
+        except (ValueError, IndexError):
+            continue
+        if enum:
+            opts = enum.group(1).split(",")
+            count = int(round((hi - lo) / step)) + 1 if step > 0 else 0
+            if count != len(opts):
+                errors.append(f"accessibility: {where} names {len(opts)} values, its range has {count}")
+            if any(not o.strip() for o in opts):
+                errors.append(f"accessibility: {where} has an option with no name")
+        elif (lo, hi, step) == (0, 1, 1):
+            errors.append(f"accessibility: {where} is an on/off switch without names: give it {{Off,On}}")
+    return errors
+
+
 def check(path):
     errors = []
     text = path.read_text(encoding="utf-8")
@@ -241,6 +293,7 @@ def check(path):
             continue
         errors.append(f"'{name}' is read but never assigned (EEL2 treats it as 0)")
     errors += check_display_memory(text)
+    errors += check_accessibility(header)
     errors += check_rate_change(text, path)
     for name in sorted(called - functions - BUILTINS):
         if name in ("function", "local", "instance", "static", "global", "loop", "while"):

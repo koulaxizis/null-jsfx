@@ -8,7 +8,7 @@ slider1:50<10,100,1>Room Size (%)
 slider2:50<0,100,1>Decay (%)
 slider3:30<0,100,1>Damping (%)
 slider4:30<0,100,1>Mix (%)
-slider5:0<0,1,1>Bypass
+slider5:0<0,1,1{Off,On}>Bypass
 slider6:0<0,250,1>Pre-Delay (ms)
 slider7:20<20,1000,1:log>Low Cut (Hz)
 slider8:20000<1000,20000,1:log>High Cut (Hz)

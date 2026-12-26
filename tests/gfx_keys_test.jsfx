@@ -1,0 +1,91 @@
+desc:NULL GFX keyboard test
+//NULL JSFX test • not a plugin
+// Checks the keyboard of null_gfx.jsfx-inc (ng_key_in, ng_kf, ng_kval, ng_kopt, 2026-12-25)
+// without a window: Tab and Shift+Tab move the focus through the tab bar and the controls in
+// the order they are drawn and wrap, Esc and a click clear it, the step keys, Page, Home, End
+// and Backspace on a knob, a log knob, a selector, the tab bar and the One Slider slider, the
+// hint line of the focused control, and a key with no focus is left to the plugin (ng_key).
+// tests/run.sh renders it with tests/jsfx_test: the output is half the input when every
+// check passes and NaN (a failure) when one does not; fail_step names the first.
+
+slider1:0<0,100,0.1>a
+slider2:1000<20,20000,1>f
+slider3:0<0,2,1{x,y,z}>s
+
+import ../DATA/Effects/null_jsfx/gfx/null_gfx.jsfx-inc
+
+@init
+  function chk(c) ( step += 1; !c && ok ? ( ok = 0; fail_step = step; ); );
+  // one frame of a knob layout: the tab bar, a knob, a log knob and a selector, the mouse far away
+  function frame(key, shift, click)
+  (
+    ng_key = key; ng_kshift = shift; ng_click = click; ng_lmb = 0;
+    mouse_x = mouse_y = -10000; mouse_wheel = 0;
+    ng_key_in();
+    ng_s = 1; ng_ox = ng_oy = 0; ng_dw = 480; ng_cy = 100;
+    ng_hint_i = 0; ng_hint_m = 0; ng_hint_ok = 1;
+    ng_rowy = 136 - 86; ng_ctl_id = 100;
+    page = ng_tabs("A|B", page);
+    ng_row(3);
+    ng_knob_ctl(1, "A", "", 0, 100, 5, 0.1, 0);
+    ng_knob_ctl_log(2, "F", "", 20, 20000, 1000, 1);
+    ng_select_ctl(3, "S", "x|y|z", 0);
+    rest = ng_key;
+  );
+  // one frame of a One Slider window: the slider alone (no presets)
+  function frame1(key, v)
+  (
+    ng_key = key; ng_kshift = 0; ng_click = 0; ng_lmb = 0;
+    mouse_x = mouse_y = -10000; mouse_wheel = 0;
+    ng_key_in();
+    ng_one_slider_control("AMOUNT", "", "", "", "", v, -100, 100, 0, 1);
+  );
+  runs += 1;
+  runs == 1 ? (
+    ok = 1; step = 0; page = 0;
+    slider1 = 0; slider2 = 1000; slider3 = 0;
+    frame(0, 0, 0); chk(ng_focus == 0 && ng_kc == 4);
+    frame('rght', 0, 0); chk(rest == 'rght' && slider1 == 0 && page == 0);  // no focus: the key stays
+    frame(9, 0, 0); chk(ng_focus == 1);                                       // the tab bar
+    frame('rght', 0, 0); chk(page == 1 && rest == 0);
+    frame('rght', 0, 0); chk(page == 1);
+    frame('home', 0, 0); chk(page == 0);
+    frame(9, 0, 0); chk(ng_focus == 2 && ng_hint_i == 1);                    // the knob
+    frame('rght', 0, 0); chk(abs(slider1 - 1) < 0.0000001);                  // 1% of the range
+    frame('rght', 8, 0); chk(abs(slider1 - 1.1) < 0.0000001);                // Shift: one step
+    frame('pgup', 0, 0); chk(abs(slider1 - 11.1) < 0.0000001);
+    frame('down', 0, 0); chk(abs(slider1 - 10.1) < 0.0000001);
+    frame('end', 0, 0); chk(slider1 == 100);
+    frame('up', 0, 0); chk(slider1 == 100);
+    frame('home', 0, 0); chk(slider1 == 0);
+    frame(8, 0, 0); chk(slider1 == 5);                                        // Backspace: the default
+    frame(0, 0, 0); slider1 = 7; frame('del', 0, 0); chk(slider1 == 5);
+    frame(9, 0, 0); chk(ng_focus == 3 && ng_hint_i == 2);                    // the log knob
+    frame('rght', 0, 0); chk(abs(slider2 - 1072) <= 1);                      // 1% of the log scale
+    frame('home', 0, 0); chk(slider2 == 20);
+    frame('end', 0, 0); chk(slider2 == 20000);
+    frame(8, 0, 0); chk(abs(slider2 - 1000) <= 1);
+    frame(9, 0, 0); chk(ng_focus == 4 && ng_hint_i == 3);                    // the selector
+    frame('rght', 0, 0); chk(slider3 == 1);
+    frame('end', 0, 0); chk(slider3 == 2);
+    frame('rght', 0, 0); chk(slider3 == 2);                                  // no wrap
+    frame('left', 0, 0); chk(slider3 == 1);
+    frame('home', 0, 0); chk(slider3 == 0);
+    frame(9, 0, 0); chk(ng_focus == 1);                                       // wraps to the first
+    frame(9, 8, 0); chk(ng_focus == 4);                                       // Shift+Tab wraps back
+    frame(9, 8, 0); chk(ng_focus == 3);
+    frame(27, 0, 0); chk(ng_focus == 0 && rest == 0);                         // Esc clears it
+    frame(9, 0, 0); frame(0, 0, 1); chk(ng_focus == 0);                       // and so does a click
+    frame(26, 0, 0); chk(rest == 26);                                         // Ctrl+Z goes to the plugin
+    // the One Slider slider: 1% of the range is 2 here
+    ng_focus = 0; ng_kc = 0;
+    frame1(0, 0); frame1(9, 0); chk(ng_focus == 1);
+    chk(frame1('rght', 0) == 2);
+    chk(frame1('pgdn', 0) == -20);
+    chk(frame1('end', 0) == 100);
+    chk(frame1(8, 40) == 0);
+  );
+
+@sample
+  spl0 = ok ? spl0 * 0.5 : 0 / 0;
+  spl1 = ok ? spl1 * 0.5 : 0 / 0;

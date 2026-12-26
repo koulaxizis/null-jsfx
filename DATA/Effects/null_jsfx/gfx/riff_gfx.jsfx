@@ -583,7 +583,7 @@ out_pin:Right
       re_tie_to(hh, hh);
       update();
     );
-    gfx_getchar() == 26 ? re_undo();
+    ng_key == 26 ? re_undo();
   );
 
   // Rotate one step more (d = 1) or less (-1), back to 0 after a whole cycle

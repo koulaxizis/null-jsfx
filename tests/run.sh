@@ -5,6 +5,8 @@
 #                           (NULL_TEST_RATES="8000,22050" sets other rates)
 #   3. tests/chain_test   - renders every FX chain in DATA/FXChains (only when no plugins are given)
 #   4. tests/gfx_hist_test.jsfx - A/B and undo/redo of the GFX library (only when no plugins are given)
+#      tests/gfx_keys_test.jsfx - (2026-12-25) the keyboard of the GFX library: focus, Tab order and
+#                           the keys on each kind of control (only when no plugins are given)
 #   5. tests/assisted_test - the Learn rules of the Assisted plugins, and their native DSP against
 #                           the JSFX (only when no plugins are given)
 #      tests/assisted_corpus_test - (4.3) the shared Learn analysis on our own instruments and drum
@@ -252,6 +254,7 @@ if want render; then
   "$build/jsfx_test" "$@" || status=1
   if [ $chains -eq 1 ]; then
     "$build/jsfx_test" "$here/gfx_hist_test.jsfx" || status=1
+    "$build/jsfx_test" "$here/gfx_keys_test.jsfx" || status=1
   fi
 fi
 if want suites && [ $chains -eq 1 ]; then
