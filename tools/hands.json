@@ -553,6 +553,95 @@
    "reply": "H26 ok, or no mic"
   },
   {
+   "id": "H31",
+   "group": "gig",
+   "refs": [
+    "C92"
+   ],
+   "plugins": [
+    "assisted_feedback_suppressor"
+   ],
+   "title": "Assisted Feedback Suppressor at a ring-out",
+   "minutes": 10,
+   "steps": [
+    "At a soundcheck with a speech mic and the PA or wedges: the FX chain Conference Mic on the mic in REAPER.",
+    "Learn On, raise the gain slowly with talk: every ring gets a notch (HOLD, then RAISE); Learn Off. How many dB more before feedback than without it?",
+    "During talk and Q&A with Live On: does it catch a new ring without touching the voice?"
+   ],
+   "reply": "H31 ok and the dB you gained, or what it missed or notched wrongly"
+  },
+  {
+   "id": "H32",
+   "group": "reaper",
+   "refs": [
+    "C58",
+    "C56",
+    "C57"
+   ],
+   "after": true,
+   "title": "Sampler slices, Glitch FX notes and Follow",
+   "minutes": 10,
+   "steps": [
+    "Sampler: Slice Mode Transient and Beat on a drum loop, play the slices from a keyboard.",
+    "Glitch FX: the notes F#3 to G#3 (Filter Sweep, Crush, Half Speed) and the Punch Bar template.",
+    "Riff and Arpeggiator with Follow On after NULL Changes: they follow its chords.",
+    "The same quickly with the VST3 or CLAP."
+   ],
+   "reply": "H32 ok, or what went wrong"
+  },
+  {
+   "id": "H33",
+   "group": "reaper",
+   "refs": [
+    "C61",
+    "C62",
+    "C63"
+   ],
+   "plugins": [
+    "scratch",
+    "voice_keys",
+    "pattern_morph"
+   ],
+   "title": "Scratch, Voice Keys and Pattern Morph",
+   "minutes": 10,
+   "steps": [
+    "Scratch on a loop: the presets and a scratch by hand; does the feel work?",
+    "Voice Keys from a MIDI keyboard: the built-in word and a word file of your own.",
+    "Pattern Morph before an instrument: morph between two patterns while it plays.",
+    "The same quickly with the VST3 or CLAP."
+   ],
+   "reply": "H33 ok, or what felt wrong"
+  },
+  {
+   "id": "H34",
+   "group": "reaper",
+   "refs": [
+    "C79"
+   ],
+   "after": true,
+   "title": "Single kits and instruments from the Hub",
+   "minutes": 3,
+   "steps": [
+    "After the next release: in the Hub, Sounds, install one kit and one instrument alone.",
+    "They appear in REAPER and play."
+   ],
+   "reply": "H34 ok, or what failed"
+  },
+  {
+   "id": "H35",
+   "group": "reaper",
+   "refs": [
+    "C86"
+   ],
+   "title": "OSARA and the keyboard",
+   "minutes": 10,
+   "steps": [
+    "With NVDA and OSARA in REAPER: open a NULL plugin's GFX and a VST3.",
+    "Move through the controls with the keyboard: does each one speak its name and value, and change with the arrow keys?"
+   ],
+   "reply": "H35 ok, or which controls were silent"
+  },
+  {
    "id": "C10",
    "group": "nohw",
    "refs": [
