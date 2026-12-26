@@ -74,6 +74,9 @@ jobs:
             exit 1
           fi
           [ -n "$TAG" ] || TAG=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          # only a release Christos approved and published goes to the F-Droid repository
+          draft="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+          [ "$draft" = false ] || { echo "::error::release $TAG is not published: nothing sent to F-Droid"; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "go=1" >> "$GITHUB_OUTPUT"
 

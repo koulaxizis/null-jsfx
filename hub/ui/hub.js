@@ -357,9 +357,60 @@ function installWithSounds(list, req, done) {
   if (!offer) return run(req, done);
   const base = { extras: [], extras_remove: [], ...req };
   ask(tr("Sounds for Drum Kit and Sample Keys?"),
-    tr("Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras."),
+    tr("Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras, where you can also pick only the kits and instruments you want."),
     tr("Install with sounds"), () => run({ ...base, extras: [...base.extras, "sounds"] }, done), true,
     { text: tr("Without sounds"), action: () => run(base, done) });
+}
+
+// --- picking the sounds ------------------------------------------------------------------------
+
+/** the kits and instruments of the release (hub_sound_sets), while the picker is open */
+let soundSets = null;
+const soundMb = (n) => (n / 1048576).toFixed(1);
+/** the kits and instruments ticked now */
+function soundPicked() { return [...$("sp-list").querySelectorAll("input:checked")].map((i) => i.value); }
+function soundTotal() {
+  const ids = soundPicked();
+  const bytes = soundSets.filter((x) => ids.includes(x.id)).reduce((a, x) => a + x.size, 0);
+  $("sp-total").textContent = tr("{n} of {all}, {mb} MB", { n: ids.length, all: soundSets.length, mb: soundMb(bytes) });
+  $("sp-ok").disabled = !ids.length;
+}
+async function pickSounds() {
+  if (busy) return;
+  busy = true;
+  render();
+  showProgress(tr("Reading the list of sounds"), -1);
+  try {
+    soundSets = await invoke("hub_sound_sets");
+  } catch (e) {
+    soundSets = null;
+    toast(String(e), true);
+  } finally {
+    busy = false;
+    $("progress").hidden = true;
+    render();
+  }
+  if (!soundSets) return;
+  // ticked: the earlier pick; with the sounds on and no pick, what is here; with them off, all
+  const on = extraSt("sounds").installed;
+  const picked = V.state.sound_sets;
+  const ticked = (x) => (picked ? picked.includes(x.id) : on ? x.installed : true);
+  $("sp-list").innerHTML = [...new Set(soundSets.map((x) => x.plugin))]
+    .map((g) => `<fieldset><legend>${esc(g)}</legend>${soundSets.filter((x) => x.plugin === g).map((x) =>
+      `<label><input type="checkbox" value="${esc(x.id)}"${ticked(x) ? " checked" : ""}><span>${esc(x.name)}</span><span class="muted">${soundMb(x.size)} MB</span></label>`).join("")}</fieldset>`)
+    .join("");
+  soundTotal();
+  $("sound-pick").hidden = false;
+  $("sp-ok").focus();
+}
+function closeSounds() { $("sound-pick").hidden = true; soundSets = null; }
+function applySounds() {
+  const ids = soundPicked();
+  if (!ids.length) return;
+  closeSounds();
+  // every set ticked is "all": the sounds a later release adds come too
+  run({ install: [], remove: [], extras: ["sounds"], extras_remove: [], sound_sets: ids },
+    tr("Sounds: {what}", { what: plural(ids.length, "kit or instrument", "kits and instruments") }));
 }
 
 function confirmRemove(list) {
@@ -472,12 +523,16 @@ function renderExtras() {
     .map((x) => {
       const s = extraSt(x.id);
       const status = s.outdated ? `${tr("update")}: ${s.version ? `${esc(s.version)} → ` : ""}${esc(V.catalog.version)}` : s.installed ? `${tr("on")}${s.version ? ` · ${esc(s.version)}` : ""}` : tr("off");
+      // the sounds with only some kits and instruments picked say how many
+      const some = x.id === "sounds" && s.installed && V.state.sound_sets ? ` · ${plural(V.state.sound_sets.length, "kit or instrument", "kits and instruments")}` : "";
       const buttons = s.installed
         ? `${s.outdated ? `<button data-extra="${esc(x.id)}" data-do="add">${tr("Update")}</button>` : ""}<button class="ghost" data-extra="${esc(x.id)}" data-do="remove">${tr("Turn off")}</button>`
         : `<button data-extra="${esc(x.id)}" data-do="add">${tr("Turn on")}</button>`;
-      const steps = x.id === "remote" && s.installed ? `<button class="ghost" data-steps>${tr("Setup steps in REAPER")}</button>` : "";
+      const steps = x.id === "remote" && s.installed ? `<button class="ghost" data-steps>${tr("Setup steps in REAPER")}</button>`
+        // a catalog that lists the kits and instruments (4.8 on) lets the user pick them
+        : x.id === "sounds" && V.catalog.sounds?.sets?.length ? `<button class="ghost" data-sounds>${tr("Choose kits and instruments")}</button>` : "";
       return `<div class="extra" data-id="${esc(x.id)}">
-        <div class="extra-head"><span class="extra-name">${esc(tr(x.name))}</span><span class="st ${s.outdated ? "old" : ""}">${status}</span></div>
+        <div class="extra-head"><span class="extra-name">${esc(tr(x.name))}</span><span class="st ${s.outdated ? "old" : ""}">${status}${some}</span></div>
         <p>${esc(tr(x.desc))}</p>
         <div class="extra-actions">${buttons}${steps}</div>
       </div>`;
@@ -706,6 +761,10 @@ document.addEventListener("click", (e) => {
     if (!busy) togglePick(pick.dataset.pick);
     return;
   }
+  if (e.target.closest("button[data-sounds]")) {
+    pickSounds();
+    return;
+  }
   if (e.target.closest("button[data-steps]")) {
     const sep = V.os === "Windows" ? "\\" : "/";
     T.opener.revealItemInDir(`${V.dataDir}${sep}Remote-INSTALL.txt`);
@@ -739,6 +798,7 @@ document.addEventListener("error", (e) => {
 }, true);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("confirm").hidden) return closeConfirm();
+  if (e.key === "Escape" && !$("sound-pick").hidden) return closeSounds();
   if (e.key === "Escape" && !$("detail").hidden) $("detail").hidden = true, (detailId = null), stopDemo();
   if (e.key === "Enter" && e.target.classList?.contains("card")) openDetail(e.target.dataset.id);
 });
@@ -769,6 +829,12 @@ $("d-remove").onclick = () => confirmRemove([plugins().find((x) => x.id === deta
 $("c-cancel").onclick = () => { const go = cancelAction; closeConfirm(); if (go) go(); };
 $("confirm").addEventListener("click", (e) => { if (e.target.id === "confirm") closeConfirm(); });
 $("c-ok").onclick = () => { const go = confirmAction; closeConfirm(); if (go) go(); };
+$("sp-cancel").onclick = closeSounds;
+$("sp-ok").onclick = applySounds;
+$("sp-all").onclick = () => { $("sp-list").querySelectorAll("input").forEach((i) => (i.checked = true)); soundTotal(); };
+$("sp-none").onclick = () => { $("sp-list").querySelectorAll("input").forEach((i) => (i.checked = false)); soundTotal(); };
+$("sp-list").addEventListener("change", soundTotal);
+$("sound-pick").addEventListener("click", (e) => { if (e.target.id === "sound-pick") closeSounds(); });
 $("remove-all").onclick = confirmRemoveAll;
 $("verify").onclick = verify;
 $("export").onclick = exportList;

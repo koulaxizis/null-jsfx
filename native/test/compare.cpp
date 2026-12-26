@@ -19,6 +19,10 @@
  * level against the input's. Every setting runs at 44.1 and 96 kHz.
  * With --changes 1, the sliders also change while it plays: each setting is followed by the next
  * one at 1 s and the one after it at 2 s (at a block start, between blocks in both renders).
+ * --notes a,b,... gives an instrument those notes in turn instead of the drum map's 16.
+ * --changed-only 1 (2026-12-23): at a change the CLAP gets only the parameters whose value moved,
+ * as a host sends them (by default it gets every parameter, which re-runs the plugin's update for
+ * the higher indices too and hides an update that reads a value before it sets it).
  * --offline 1 (2026-12-24) tells the CLAP it renders offline (clap.render) before anything else.
  * --cc 1 gives an instrument CC 11 and CC 1 (mod wheel) changes and a CC 121 besides its notes.
  * --burst 1 (2026-12-23) fills the instrument's block a third of the way in to 512 MIDI messages
@@ -183,15 +187,17 @@ static double maxDiff(const Channels& a, const Channels& b, size_t* where, size_
     return m;
 }
 
-// the notes an instrument gets: (sample, note, velocity)
+// the notes an instrument gets: (sample, note, velocity); --notes a,b,... plays those in turn
+// instead (Drum Machine's A1 fill and A#1 ending keys, after 4.7)
 struct TestNote { uint32_t at; uint8_t note, vel; };
+static std::vector<uint8_t> g_notes; // --notes
 static std::vector<TestNote> testNotes(double sr, uint32_t frames)
 {
     static const uint8_t notes[] = { 36, 42, 38, 46, 39, 37, 41, 47, 56, 49, 35, 44, 40, 45, 48, 51 };
     std::vector<TestNote> out;
     const uint32_t every = uint32_t(sr / 8);
     for (uint32_t k = 0; k * every < frames; ++k)
-        out.push_back({ k * every, notes[k % 16], uint8_t(40 + (k * 37) % 88) });
+        out.push_back({ k * every, g_notes.empty() ? notes[k % 16] : g_notes[k % g_notes.size()], uint8_t(40 + (k * 37) % 88) });
     return out;
 }
 
@@ -327,6 +333,7 @@ static double tsigMapAt(double q, int& num, int& den)
     num = den = 4;
     return q;
 }
+static bool g_changedOnly = false; // --changed-only 1: a change sends only the moved parameters
 static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
 static bool g_burst = false;  // --burst 1: one block of an instrument filled to 512 messages
 
@@ -623,22 +630,25 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
     }
 
     EventList ev;
+    auto pushOne = [&](uint32_t k, double value) {
+        clap_param_info_t info {};
+        params->get_info(plugin, k, &info);
+        clap_event_param_value_t pv {};
+        pv.header.size = sizeof(pv);
+        pv.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+        pv.header.type = CLAP_EVENT_PARAM_VALUE;
+        pv.param_id = info.id;
+        pv.cookie = info.cookie;
+        pv.note_id = -1; pv.port_index = -1; pv.channel = -1; pv.key = -1;
+        pv.value = value;
+        ev.events.push_back(pv);
+    };
     auto pushValues = [&](const std::vector<double>& v) {
-        for (uint32_t k = 0; k < v.size(); ++k) {
-            clap_param_info_t info {};
-            params->get_info(plugin, k, &info);
-            clap_event_param_value_t pv {};
-            pv.header.size = sizeof(pv);
-            pv.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
-            pv.header.type = CLAP_EVENT_PARAM_VALUE;
-            pv.param_id = info.id;
-            pv.cookie = info.cookie;
-            pv.note_id = -1; pv.port_index = -1; pv.channel = -1; pv.key = -1;
-            pv.value = v[k];
-            ev.events.push_back(pv);
-        }
+        for (uint32_t k = 0; k < v.size(); ++k)
+            pushOne(k, v[k]);
     };
     pushValues(values);
+    std::vector<double> last = values;
     clap_input_events_t inEv { &ev, EventList::size, EventList::get };
     clap_output_events_t outEv { &ev, EventList::push };
 
@@ -693,7 +703,17 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
         const uint32_t n = std::min(kBlock, frames - pos);
         ev.events.clear();
         for (; nextChange < changes.size() && changes[nextChange].at <= pos; ++nextChange)
-            pushValues(changes[nextChange].values); // at time 0 of this block
+        {
+            // at time 0 of this block; --changed-only: only the values that moved since the last
+            const std::vector<double>& v = changes[nextChange].values;
+            if (!g_changedOnly)
+                pushValues(v);
+            else
+                for (uint32_t k = 0; k < v.size(); ++k)
+                    if (v[k] != last[k])
+                        pushOne(k, v[k]);
+            last = v;
+        }
         midi.events.clear();
         for (; nextFx < fxMidi.size() && fxMidi[nextFx].at < pos + n; ++nextFx) {
             clap_event_midi_t me {};
@@ -918,6 +938,16 @@ int main(int argc, char** argv)
         }
         else if (!std::strcmp(argv[i], "--play"))
             g_play = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--notes")) {
+            for (const char* c = argv[i + 1]; *c;) {
+                char* end = nullptr;
+                const long n = std::strtol(c, &end, 10);
+                if (end == c)
+                    break;
+                g_notes.push_back(uint8_t(std::max(0L, std::min(127L, n))));
+                c = *end == ',' ? end + 1 : end;
+            }
+        }
         else if (!std::strcmp(argv[i], "--steady"))
             g_steadyNone = std::atoi(argv[i + 1]) < 0;
         else if (!std::strcmp(argv[i], "--clap-pos"))
@@ -965,6 +995,8 @@ int main(int argc, char** argv)
                 p = *end == ',' ? end + 1 : end;
             }
         }
+        else if (!std::strcmp(argv[i], "--changed-only"))
+            g_changedOnly = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--cc"))
             g_cc = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--burst"))

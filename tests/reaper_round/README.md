@@ -18,7 +18,11 @@ never inside the user's own REAPER, and is not part of CI.
 
 ## Steps
 
-1. `run.ps1 probe probe.lua` lists the NULL JSFX FX names REAPER sees (`results\fxnames.txt`).
+1. `run.ps1 probe probe.lua` lists the NULL JSFX FX names REAPER sees (`results\fxnames.txt`). A fresh portable REAPER
+   first scans every VST3 and CLAP, so `run.ps1` waits up to `-start` seconds (180) for it to start; the weekly round
+   gives the probe 300 s and 3 tries and copies its plugin scan into the template. `sweep_all.ps1` refuses to start
+   without `fxnames.txt`, and a case whose files are missing ends with FAILED in its log (`lib.lua` `M.need`) instead
+   of a ReaScript error dialog.
 2. `python -I make_src.py <ROUND>\results\src` and `make_vocal.py` write the inputs.
 3. Part A: `sweep_all.ps1 list-priority.txt`, then `list-rest.txt`: per plugin `sweep.lua` (defaults and the first two
    factory presets; one track per form; renders s1 clean, s2 again, s3 after Play 0-6 s, s4 after a seek while playing),
@@ -35,7 +39,8 @@ Record the mtimes of `%APPDATA%\REAPER` before and after: the user's REAPER must
 A preset is loaded `M.PRESET_WAIT` (0.5 s, `lib.lua`) after the JSFX was added: REAPER 7.86 corrupts its heap on a
 preset load into a JSFX it is still starting (crash thread, 2026-12-22: 0 crashes in 10 runs with the wait).
 
-Round 1 (2026-12-22, main b1d0de5) and round 2 (2026-12-22, main 0ee19a8, 191 of 191 pass): Bible Part X and Part
+Round 1 (2026-12-22, main b1d0de5), round 2 (2026-12-22, main 0ee19a8, 191 of 191 pass) and round 3 (2026-12-23,
+main b6742ca, 191 of 191 pass, every row as round 2, no crash): Bible Part X and Part
 VIII; results stay on the PC.
 
 ## Weekly round (2026-12-24)
@@ -68,8 +73,12 @@ The same round every week on Christos's PC, unattended (Bible Part 0, light rout
    (changed effects), play (changed instruments and MIDI effects) or look at (changed windows, `changed.png`).
 
 Pauses: `weekly/pause.txt` lists date ranges when nothing runs (the first: 2026-12-28 to 2027-01-03, Christos's
-request); `weekly.ps1` then writes only a SKIPPED report, and the Monday routine stays silent.
+request). `bootstrap.ps1` reads it from main (and a `pause.txt` in the weekly folder, if there is one) before it
+downloads anything, `weekly.ps1` reads the pack's copy and the local one again; either writes only a SKIPPED report,
+and the Monday routine stays silent. The task's Last Result is 0 for PASS and SKIPPED, 1 for FAIL and INCOMPLETE.
+`tests/reaper_weekly_test.py` (CI) runs both scripts with pwsh on Linux: no function named like a program it calls
+(`function Gh { & gh ... }` called itself), the pauses, the exit codes.
 
 Verdicts in `status.json`: PASS, FAIL (a plugin failed, a planned plugin could not be run, or `%APPDATA%\REAPER`
-changed), INCOMPLETE (the run stopped: `error`), SKIPPED (Christos's REAPER stayed open). Cloud differences and changed
+changed), INCOMPLETE (the run stopped: `error`), SKIPPED (a pause, or Christos's REAPER stayed open). Cloud differences and changed
 screenshots are reported, not failed (Bible VIII C66). The weekly folder is under `Dev`, never in Documents.

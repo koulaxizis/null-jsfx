@@ -2376,11 +2376,13 @@ const guides = {
       { name: 'Grain Size', range: '10 to 500 ms', desc: 'Length of the Hann-windowed grain looped instead of the full slice' },
       { name: 'Granular', range: 'OFF / ON', desc: 'Loops a short windowed grain instead of the whole slice, or with Stutter off turns the live signal into overlapping grains' },
       { name: 'Mix', range: '0 to 100%', desc: 'Dry/wet blend' },
-      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular) with the velocity setting how much is mixed in' },
+      { name: 'Trigger', range: 'Auto / MIDI', desc: 'What plays the effects: Auto rolls them at Rate with the switches and chances, MIDI plays them while notes C3 to F3 are held (Stutter, Gate, Pitch Shift, Reverse, Tape Stop, Granular), and in beta F#3 to G#3 (Filter Sweep, Crush, Half Speed), with the velocity setting how much is mixed in' },
       { name: 'Auto Pattern', range: 'OFF / ON', desc: 'Plays the effects on the sixteenths of the bar while the transport plays (Trigger Auto): a pattern says on which sixteenths an event starts and which of the switched-on effects it plays, with the dry signal in between; stopped, Rate rolls the dice as before (4.8, beta)' },
       { name: 'Pattern Bars', range: '1 to 8', desc: 'How many bars one pattern lasts before a new one comes' },
       { name: 'Pattern Density', range: '0 to 100%', desc: 'How many of the sixteenths start an event' },
-      { name: 'Pattern Seed', range: '1 to 999', desc: 'Picks the patterns: the same seed gives the same patterns at the same bars on every play and render' }
+      { name: 'Pattern Seed', range: '1 to 999', desc: 'Picks the patterns: the same seed gives the same patterns at the same bars on every play and render' },
+      { name: 'Sweep Time', range: '50 to 4000 ms', desc: 'Beta: how long the F#3 Filter Sweep takes to close its resonant low-pass from 18 kHz to 200 Hz (MIDI Trigger only)' },
+      { name: 'Crush Bits', range: '1 to 16', desc: 'Beta: the bit depth of the G3 Crush, which also holds each value for a quarter of the 44.1 kHz rate (MIDI Trigger only)' }
     ],
     uses: ['Beat-repeat and stutter fills on drums', 'Random reverse and tape-stop transitions', 'Granular buzz and freeze textures on vocals', 'Chopped, gated rhythmic effects on pads', 'Live performance glitching via automation', 'Tempo-locked glitch fills that change every few bars (Auto Pattern)'],
     properties: 'Signal chain: Input → 4 s Ring Buffer → Event Clock (Rate) → Slice Loop (Stutter / Granular grain, Reverse, Pitch, Tape Stop) or, with Stutter off, live processing (reversed chunks, two overlapping Hann grains, varispeed pitch / tape stop) → Gate → Mix → Output. Every effect works on its own; slice length follows host tempo; loop seams get 3 ms fades; zero latency. Auto Pattern (4.8, beta): events on the transport\'s sixteenths from a seeded pattern, new every Pattern Bars bars, counted from the start of the current time signature section.',
@@ -2891,6 +2893,30 @@ const guides = {
     studio: true,
     demo: 'rotary_speaker',
     page: 'plugins/rotary-speaker/'
+  },
+  'scratch': {
+    title: 'SCRATCH',
+    subtitle: 'Scratch, Backspin and Brake Any Track',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Hold', range: 'Off / On', desc: 'Puts a hand on the record: playback follows Position instead of running live.' },
+      { name: 'Position', range: '0 to 100%', desc: 'Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that moment).' },
+      { name: 'Length', range: '0.25 to 4 s', desc: 'How much of the recent past the Position range covers.' },
+      { name: 'Inertia', range: '1 to 500 ms', desc: 'How heavy the platter is: how slowly the record follows the hand.' },
+      { name: 'Action', range: 'Idle / Backspin / Brake', desc: 'Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops and starts again); returns to Idle by itself.' },
+      { name: 'Spin Speed', range: '1 to 8 x', desc: 'How fast the record spins backwards at the start of a Backspin.' },
+      { name: 'Spin Time', range: '50 to 4000 ms', desc: 'How long the backspin or the brake takes.' },
+      { name: 'Return', range: '10 to 4000 ms', desc: 'How long the motor takes to bring the record back to normal speed.' },
+      { name: 'MIDI', range: 'Off / CC 1 / CC 11 / CC 74', desc: 'With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record; Off: MIDI is not used (it always passes through).' }
+    ],
+    uses: ['Scratches on a drum loop or a vocal, by hand or by automation', 'Backspin transitions at the end of a section', 'Turntable brakes and power-off stops', 'Live scratching from a controller\'s mod wheel or a key'],
+    properties: 'Input → the last 16 s kept → with the hand on, the playhead is pulled to Position by a critically damped spring (Inertia), read with linear interpolation, its level following the platter\'s speed; Backspin and Brake slow the platter to a stop over Spin Time, then the motor brings it back to 1x over Return → 10 ms crossfade back to the live input. Audio passes untouched while idle; zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/scratch.png',
+    video: 'assets/video/scratch.mp4',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/scratch/'
   },
   'shimmer-reverb': {
     title: 'SHIMMER REVERB',
@@ -4067,8 +4093,8 @@ const guides = {
       { name: 'Outputs', range: 'Main / Groups', desc: 'Main mixes the whole kit on outputs 1/2; Groups puts the kick on 1/2, snare, clap and rim on 3/4, the hats and cymbal on 5/6, the toms and cowbell on 7/8 for separate processing.' },
       { name: 'Song', range: 'Off / On', desc: 'Song plays the song instead of the Pattern: up to 8 sections in turn, each a pattern for 1 to 16 bars, set under the step grid in the GFX version and saved with the project.' }
     ],
-    uses: ['Program a beat for a sketch or a full track without any samples', 'Classic 808 and 909 style grooves that follow the song\'s tempo', 'Generate fresh patterns from a seed and keep the ones you like', 'Play the kit from MIDI pads or a drum track (General MIDI notes)', 'Send kick, snare, hats and percussion to their own tracks with Groups', 'Rhythms of the world (beta): Greek laiko and folk dances, aksak 9/8, rachenitsa 7/8, maqsum, tango, bachata and more', 'Fills and endings from MIDI keys A1 and A#1 (beta), on any pattern or song'],
-    properties: 'An instrument: MIDI in, stereo out (or four stereo pairs with Outputs Groups), no samples. Ten synthesized voices after the classic drum machines: a sine kick with click and pitch sweep, a two-tone snare with noise, a three-burst clap, rim/clave, closed and open hats and a cymbal from six detuned squares (the closed hat chokes the open one), two toms with pitch sweep and a two-square cowbell. A 16-step sequencer locked to the host\'s beat while it plays: steps are hit, accent, flam, roll or chance (half the time), each track has its own length (1 to 16 steps), with swing up to 75%. Probability and Generate draw from an exact Park-Miller sequence from Seed, so a pattern always comes back the same. General MIDI drum notes (36 kick, 38 snare, 39 clap, 37 rim, 42 closed hat, 46 open hat, toms, 56 cowbell, 49 cymbal) play the voices at any time, with velocity. Drive is a soft clipper and Grit a sample-and-hold with bit reduction on the whole kit. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP. Song mode chains up to 8 sections (a pattern for 1 to 16 bars each), counted from the start of the project. Fills and endings (beta): MIDI A1 (33) plays a fill on the last beat of the bar or pattern cycle (snare, high tom, low tom), A#1 (34) an ending (a snare roll, then kick and cymbal on the next one, then silence until the transport starts again), in any pattern or song.',
+    uses: ['Program a beat for a sketch or a full track without any samples', 'Classic 808 and 909 style grooves that follow the song\'s tempo', 'Generate fresh patterns from a seed and keep the ones you like', 'Play the kit from MIDI pads or a drum track (General MIDI notes)', 'Send kick, snare, hats and percussion to their own tracks with Groups', 'Rhythms of the world (beta): Greek laiko and folk dances, aksak 9/8, rachenitsa 7/8, maqsum, tango, bachata and more', 'Fills and endings from MIDI keys A1 and A#1 (beta), on any pattern or song', 'Step conditions, ratchets and polymeters (beta): steps that play every second or fourth time, only in a fill or only on the first pass, repeat 2 to 4 times, tracks at half, 1.5x or double speed'],
+    properties: 'An instrument: MIDI in, stereo out (or four stereo pairs with Outputs Groups), no samples. Ten synthesized voices after the classic drum machines: a sine kick with click and pitch sweep, a two-tone snare with noise, a three-burst clap, rim/clave, closed and open hats and a cymbal from six detuned squares (the closed hat chokes the open one), two toms with pitch sweep and a two-square cowbell. A 16-step sequencer locked to the host\'s beat while it plays: steps are hit, accent, flam, roll or chance (half the time), each track has its own length (1 to 16 steps), with swing up to 75%. Probability and Generate draw from an exact Park-Miller sequence from Seed, so a pattern always comes back the same. General MIDI drum notes (36 kick, 38 snare, 39 clap, 37 rim, 42 closed hat, 46 open hat, toms, 56 cowbell, 49 cymbal) play the voices at any time, with velocity. Drive is a soft clipper and Grit a sample-and-hold with bit reduction on the whole kit. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP. Song mode chains up to 8 sections (a pattern for 1 to 16 bars each), counted from the start of the project. Fills and endings (beta): MIDI A1 (33) plays a fill on the last beat of the bar or pattern cycle (snare, high tom, low tom), A#1 (34) an ending (a snare roll, then kick and cymbal on the next one, then silence until the transport starts again), in any pattern or song. Step conditions, ratchets and track speeds (beta), drawn in the GFX version and the VST3/CLAP for the User pattern and saved with the project: each step can play Always, in one of every 2 or 4 passes of its track (1:2, 2:2, 1:4 to 4:4), only in a fill or never in one (with such steps A1 plays the pattern\'s own fill for a whole bar instead of the built-in one), or only on the first pass since Play or never on it; it can repeat 2 to 4 times within its step, each hit 20% softer; and each track can run at half, 1.5 times or twice the speed, over its own length.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/drum_machine.png',
     video: 'assets/video/drum_machine.mp4',
@@ -4513,10 +4539,13 @@ const guides = {
       { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level (0% plays every note the same).' },
       { name: 'Bend Range', range: '0 to 24 st', desc: 'Pitch-bend range (0 to 24 semitones).' },
       { name: 'Volume', range: '−24 to +12 dB', desc: 'The output level (-24 to +12 dB).' },
-      { name: 'Slices', range: 'Off / 4 / 8 / 16 / 32 / 64', desc: 'Cuts the sample into 4 to 64 equal slices, one per key, for chopping beats and phrases (Off: the whole sample, as before).' },
+      { name: 'Slices', range: 'Off / 4 / 8 / 16 / 32 / 64', desc: 'Cuts the sample into slices, one per key, for chopping beats and phrases: 4 to 64 equal slices, or at most that many with Slice Mode Transient or Beat (Off: the whole sample, as before).' },
       { name: 'Slice Key', range: '0 to 127', desc: 'The key that plays the first slice; each key above it plays the next one.' },
       { name: 'Tuning', range: 'Equal / Dromos Soft 2nd / Makam Rast / Makam Ussak / Makam Huseyni / Makam Hicaz / Maqam Rast / Maqam Bayati / Maqam Sikah / Dastgah Shur / Dastgah Segah / User 1 / User 2 / User 3 / User 4 / User 5 / User 6 / User 7 / User 8 / Maqam Huzam', desc: 'Beta (4.5): retunes the twelve keys by a table of cents: Equal (as before), Dromos Soft 2nd (the second a little high, as Usak and Hijaz are often played), the Turkish makam tunings Rast, Ussak, Huseyni and Hicaz (53-comma values), the Arabic maqam tunings Rast, Bayati and Sikah (quarter tones), or the Persian dastgah tunings Shur and Segah (a koron about 60 cents low). Every octave moves the same way.' },
-      { name: 'Tuning Root', range: 'C / C# / D / D# / E / F / F# / G / G# / A / A# / B', desc: 'Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.' }
+      { name: 'Tuning Root', range: 'C / C# / D / D# / E / F / F# / G / G# / A / A# / B', desc: 'Beta (4.5): the key the tuning table starts on (C to B), so the same tuning can be played from any tonic. It does nothing with Equal.' },
+      { name: 'Slice Mode', range: 'Equal / Transient / Beat', desc: 'Beta: where the slices fall. Equal cuts equal parts (as before); Transient cuts at the hits of the sample, the loudest ones when there are more than Slices; Beat cuts on the grid of the project tempo (Slice Grid), counted from the sample\'s start.' },
+      { name: 'Sensitivity', range: '0 to 100%', desc: 'Beta: how soft a hit Transient still cuts at (0 to 100%): 100% finds the softest, 0% only the hardest. Only with Slice Mode Transient.' },
+      { name: 'Slice Grid', range: '1/4 / 1/8 / 1/16 / 1/32', desc: 'Beta: the note value of one slice with Slice Mode Beat (1/4 to 1/32 at the project tempo, 120 BPM without one), for loops that start on the beat.' }
     ],
     uses: ['Play your own one-shots (hits, stabs, vocal chops) from a keyboard or pads', 'Turn a single recorded note into a playable chromatic instrument', 'Looped pads and drones from any sustained sample', 'Reverse swells and filtered textures from found sounds', 'Quick sketching with the built-in electric-piano sound'],
     properties: 'An instrument: MIDI in, stereo out, 16 voices (a 17th note takes the oldest released voice, else the oldest, with a 2 ms fade). Reads WAV and FLAC (mono, stereo; more channels play the first two) up to 4,194,304 sample values, at the file\'s own rate with 4-point Hermite interpolation. Linear attack and exponential decay/release, a TPT state-variable low-pass per voice with its own decaying envelope, loop with a declick of the jump, 3 ms fade at the sample\'s end, sustain pedal (CC 64), all notes off (CC 123), all sound off (CC 120), pitch bend. Without a file a deterministic built-in sound is generated, so it always makes sound.',
@@ -4650,6 +4679,32 @@ const guides = {
     video: 'assets/video/violin.mp4',
     page: 'plugins/violin/'
   },
+  'voice-keys': {
+    title: 'VOICE KEYS',
+    subtitle: 'Play a Word as a Melody, in 8 Characters',
+    category: 'Instruments',
+    sliders: [
+      { name: 'Sample File', range: 'WAV file in REAPER/Data/null_jsfx_samples', desc: 'The WAV or FLAC file with the word (Data/null_jsfx_samples); none plays a built-in sung "ah-ee-oh".' },
+      { name: 'Character', range: 'Natural / Robot / Whisper / Chipmunk / Giant / Choir / Radio / Vocoder', desc: 'The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder.' },
+      { name: 'Speed', range: '25 to 200%', desc: 'How fast each note moves through the word (100 % is its own speed).' },
+      { name: 'Formant', range: '−12 to +12 st', desc: 'Moves the vowel colour up or down without changing the pitch.' },
+      { name: 'Start', range: '0 to 100%', desc: 'Where in the word each note starts.' },
+      { name: 'Loop', range: 'Off / On', desc: 'Off plays the word once per note; On starts it again from Start until the key is let go.' },
+      { name: 'Attack', range: '0 to 2000 ms', desc: 'How slowly a note fades in.' },
+      { name: 'Release', range: '10 to 5000 ms', desc: 'How long a note rings after the key.' },
+      { name: 'Transpose', range: '−24 to +24 st', desc: 'Moves every note up or down in semitones.' },
+      { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level.' },
+      { name: 'Bend Range', range: '0 to 24 st', desc: 'How far the pitch bend wheel moves the pitch.' },
+      { name: 'Volume', range: '−24 to +12 dB', desc: 'Output level.' }
+    ],
+    uses: ['A sung or spoken word played as a melody or chords', 'Robot, whisper and vocoder hooks from one recording', 'Choir pads and stabs from a single voice', 'Chipmunk and giant voices for sound design'],
+    properties: 'MIDI → 8 voices → the word (mono) cut into grains of two of its periods (measured once by autocorrelation), Hann window, laid at the key\'s period (pitch-synchronous overlap-add) while the place in the word moves at Speed; Formant and Character set the grains\' reading rate; Whisper takes random grains at random times, Vocoder drives 8 bands with a saw at the key\'s pitch → voice envelope (Attack, Release) → Robot comb, Choir chorus or Radio band and soft clip → Volume. Every MIDI message passes on.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/voice_keys.png',
+    video: 'assets/video/voice_keys.mp4',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/voice-keys/'
+  },
   'wind': {
     title: 'WIND',
     subtitle: 'Flute, Clarinet, Sax and Brass by Physics',
@@ -4715,7 +4770,13 @@ const guides = {
       { name: 'Step 13', range: '0 to 100%', desc: 'Step 13 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.' },
       { name: 'Step 14', range: '0 to 100%', desc: 'Step 14 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.' },
       { name: 'Step 15', range: '0 to 100%', desc: 'Step 15 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.' },
-      { name: 'Step 16', range: '0 to 100%', desc: 'Step 16 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.' }
+      { name: 'Step 16', range: '0 to 100%', desc: 'Step 16 of the velocity lane (0 to 100% of the played velocity, 0% = a rest); drag over the bars in the display to draw the lane.' },
+      { name: 'Follow', range: 'Off / Key / Changes', desc: 'Beta: moves the notes the arp plays by a follow note, within Scale or Dromos from Key, so a chord in the scale stays in it (Chromatic: by semitones). Key: the keys below Split Key move it (and are not arpeggiated); Changes: the notes on Follow Channel move it, so it follows the bass of NULL Changes; the last follow note stays until the next. Off plays as before.' },
+      { name: 'Split Key', range: '0 to 127', desc: 'Beta: with Follow Key, the keys below this one (C3 = 60 by default) are follow notes; play the chord above it.' },
+      { name: 'Follow Channel', range: '1 to 16', desc: 'Beta: with Follow Changes, the notes on this MIDI channel are follow notes and pass on to the next plugin. 2 is NULL Changes\' Bass Channel.' },
+      { name: 'Key', range: 'C / C# / D / D# / E / F / F# / G / G# / A / A# / B', desc: 'Beta: the tonic of Scale and Dromos for Follow; a follow note on it leaves the arp where it is.' },
+      { name: 'Scale', range: 'Chromatic / Major / Minor / Harmonic Minor / Melodic Minor / Dorian / Phrygian / Lydian / Mixolydian / Locrian / Major Pentatonic / Minor Pentatonic / Blues', desc: 'Beta: the scale Follow moves the notes in, a degree at a time; Chromatic moves them by the semitones from Key to the follow note. Only acts with Follow.' },
+      { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta: one of eleven Greek dromoi (tempered) in place of Scale for Follow; Off uses Scale.' }
     ],
     uses: ['Turn held chords into synced synth arpeggios for trance, synthwave and pop', 'Accent and rest patterns from the 16-step velocity lane', 'Latch a chord and play over it with both hands free', 'Repeatable random melodies from a seed', 'Rhythmic chord stabs with the Chord pattern and a short gate'],
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). Steps fall on a grid locked to the host\'s beat position while it plays (a held chord starts on the next step); while it is stopped the arpeggio runs at the tempo from the first key. The sequence is the held notes by pitch (or as played) over the octaves; each step plays one note, or every note for Chord, for Gate % of the step, with the played velocity times the step\'s lane value. Every note sent is ended: releasing the last key (without Latch), all notes off (CC 120/123) and the transport stopping end the arpeggio\'s notes at once; a pitch played twice in a row starts again cleanly. Controllers, pitch bend and other messages pass through. The Random pattern uses an exact Park-Miller sequence from Seed. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.',
@@ -4779,6 +4840,45 @@ const guides = {
     shot: 'assets/img/gfx/beat_gen.png',
     video: 'assets/video/beat_gen.mp4',
     page: 'plugins/beat-gen/'
+  },
+  'changes': {
+    title: 'CHANGES',
+    subtitle: 'Chord Progressions and Leads That Always Fit (MIDI)',
+    category: 'MIDI',
+    sliders: [
+      { name: 'Key', range: 'C / C# / D / D# / E / F / F# / G / G# / A / A# / B', desc: 'The key of the progression and of every lead zone.' },
+      { name: 'Mood', range: 'Major / Minor', desc: 'Major or minor harmony for the generated progression (the fixed progressions carry their own).' },
+      { name: 'Progression', range: 'Generate / Pop / Neo-Soul / ii-V-I / Turnaround / Minor / Andalusian / Epic / Hijaz / Usak', desc: 'Generate makes a progression from Seed, Length, Complexity and Modal; the others are fixed progressions: Pop I-V-vi-IV, Neo-Soul IV-iii-ii-I, ii-V-I, the I-vi-ii-V turnaround, Minor i-iv-V-i, Andalusian, Epic, Hijaz and Usak.' },
+      { name: 'Seed', range: '1 to 999', desc: 'Picks a different generated progression; the same seed always gives the same chords.' },
+      { name: 'Length', range: '2 to 8', desc: 'How many chords the generated progression has (2 to 8).' },
+      { name: 'Complexity', range: '1 to 5', desc: 'How far the generated progression strays: 1 plain diatonic, 2 adds ii-V approaches, 3 secondary dominants, 4 borrowed chords, 5 tritone substitutions.' },
+      { name: 'Modal', range: 'Functional / Open / Planing', desc: 'Functional ends the progression on a chord that leads home; Open lets it end anywhere; Planing keeps the first chord\'s quality on every root.' },
+      { name: 'Extensions', range: 'Triad / 7th / 9th / Rich', desc: 'How rich every chord is: a triad, a 7th, a 9th, or a rich voicing with 11ths and 13ths.' },
+      { name: 'Voicing', range: 'Close / Drop 2 / Shell / Rootless / Spread', desc: 'How the chord notes are spread: Close, Drop 2, Shell (root, 3rd and 7th), Rootless (for playing with a bass player) or Spread over two octaves.' },
+      { name: 'Chord Octave', range: '1 to 5', desc: 'The octave the chords sound in (C1 to C5).' },
+      { name: 'Strum', range: '0 to 200 ms', desc: 'Plays the notes of each chord one after another, this far apart (0 to 200 ms).' },
+      { name: 'Strum Direction', range: 'Up / Down', desc: 'The order of the strum: upward or downward.' },
+      { name: 'Bass', range: 'Off / Root / Low', desc: 'Adds the chord\'s root in the bass on the Bass Channel: Off, Root (an octave below the chord) or Low (two octaves below).' },
+      { name: 'Inside', range: 'Chord Tones / Guide Tones / Penta / Blues / Mode / Upper Triad / Bebop / Next Chord / Tension / Diminished / Whole Tone / Dromos', desc: 'The rule of the first lead zone, the one nearest the chord: its 12 keys play the notes this rule allows over the current chord.' },
+      { name: 'Colour', range: 'Chord Tones / Guide Tones / Penta / Blues / Mode / Upper Triad / Bebop / Next Chord / Tension / Diminished / Whole Tone / Dromos', desc: 'The rule of the second lead zone, a step further out.' },
+      { name: 'Outside', range: 'Chord Tones / Guide Tones / Penta / Blues / Mode / Upper Triad / Bebop / Next Chord / Tension / Diminished / Whole Tone / Dromos', desc: 'The rule of the third lead zone, the most outside colour: tensions, diminished or whole-tone lines.' },
+      { name: 'Dromos', range: 'Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'The Greek dromos the Dromos rule plays (tempered to the nearest semitone), from the progression\'s key.' },
+      { name: 'Lead Octave', range: '2 to 6', desc: 'The octave the lead zones start in.' },
+      { name: 'Landing', range: 'Off / On', desc: 'On: the first lead note after a chord change moves to the nearest chord tone, so a line lands on the new harmony.' },
+      { name: 'Follow', range: 'Off / On', desc: 'On: lead keys held across a chord change move to the new chord\'s notes on their own.' },
+      { name: 'Bright', range: 'Off / Key Position / Mod Wheel', desc: 'Sends CC 74 on the Lead Channel with every lead note: Key Position makes higher keys of a zone brighter, Mod Wheel passes the mod wheel on as CC 74.' },
+      { name: 'Chord Keys', range: '0 to 6', desc: 'The octave whose white keys play the progression\'s steps (C to B, the next C plays step 8); C#, D# and F# of it play bass pads.' },
+      { name: 'Lead Keys', range: '0 to 7', desc: 'The first of the three octaves of lead zones.' },
+      { name: 'Chord Channel', range: '1 to 16', desc: 'The MIDI channel the chords are sent on.' },
+      { name: 'Bass Channel', range: '1 to 16', desc: 'The MIDI channel the bass notes are sent on.' },
+      { name: 'Lead Channel', range: '1 to 16', desc: 'The MIDI channel the lead notes are sent on.' }
+    ],
+    uses: ['Play a whole chord progression from one octave of keys and solo over it with three octaves that never play a wrong note', 'Generate fresh progressions from a seed, from plain diatonic to secondary dominants, borrowed chords and tritone subs', 'Send chords, bass and lead on their own channels to three instruments', 'Practise improvising: guide tones, pentatonic, blues, bebop and modal lines over every chord', 'Laiko and rebetiko lines over the chords with the Greek dromoi'],
+    properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before one or more instruments). The progression is computed when a control changes; a key of the chord octave plays its step, and the lead zones then follow the step that sounds. Every note-on sent is remembered with the key that made it, so the key\'s release always ends exactly those notes, whatever changed meanwhile; strum notes still waiting are dropped; all notes off (CC 120/123) releases every key of its channel. Keys outside the chord octave and the lead zones pass through on their own channel; other MIDI passes unchanged. Sample-accurate and the same in the JSFX, the GFX version, the VST3/CLAP and the web runtime.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/changes.png',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/changes/'
   },
   'chords': {
     title: 'CHORDS',
@@ -4963,6 +5063,28 @@ const guides = {
     video: 'assets/video/note_echo.mp4',
     page: 'plugins/note-echo/'
   },
+  'pattern-morph': {
+    title: 'PATTERN MORPH',
+    subtitle: 'Morph Step by Step Between Two Patterns',
+    category: 'MIDI',
+    sliders: [
+      { name: 'Morph', range: '0 to 100%', desc: 'How much of pattern B plays: at 0 % every step plays A, at 100 % every step plays B.' },
+      { name: 'Seed', range: '1 to 999', desc: 'Deals out the order in which the steps change from A to B.' },
+      { name: 'Capture', range: 'Off / A / B / Built-in', desc: 'A or B records the next Length steps of incoming notes into that pattern, then goes back to Off; Built-in puts the two built-in drum patterns back.' },
+      { name: 'Length', range: '1 to 32 steps', desc: 'Length of the patterns in steps.' },
+      { name: 'Rate', range: '1/4 / 1/8 / 1/16 / 1/32 / 1/8T / 1/16T', desc: 'Length of one step at the host\'s tempo.' },
+      { name: 'Gate', range: '5 to 95%', desc: 'How long each note lasts, as a share of a step.' },
+      { name: 'Thru', range: 'Off / On', desc: 'Off holds back the incoming notes (they only fill a capture); On lets them through as well.' },
+      { name: 'Run', range: 'Transport / Always', desc: 'Transport plays while the host plays, locked to its beat; Always also runs while it is stopped.' }
+    ],
+    uses: ['Gradual variations between a verse and a chorus groove', 'Automating Morph for builds and fills', 'Blending a Beat Gen or Riff pattern into another', 'New grooves from two played parts and a seed'],
+    properties: 'Host beat (or a free beat at the host\'s tempo) → step = beat / Rate → every step has a rank from Seed (an exact Park-Miller sequence) and plays pattern B when Morph passes its rank, else A (up to 8 notes per step, with their velocity and channel) → note-offs after Gate. Capture records incoming note-ons to their nearest step from the pattern\'s first step. The patterns are saved with the project. Audio passes through.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/pattern_morph.png',
+    video: 'assets/video/pattern_morph.mp4',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/pattern-morph/'
+  },
   'pitch-to-midi': {
     title: 'PITCH TO MIDI',
     subtitle: 'Audio to MIDI for Monophonic Lines',
@@ -5008,7 +5130,10 @@ const guides = {
       { name: 'Pitch Source', range: 'Scale / Held Chord', desc: 'Scale: the riff\'s pitches come from Key and Scale; Held Chord: from the keys you hold, so the riff follows your chords' },
       { name: 'Dromos', range: 'Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah', desc: 'Beta (4.5): plays the riff in one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players\' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.' },
       { name: 'Edit', range: 'Off / On', desc: 'Beta (4.5): On plays your edited pattern instead of the seed\'s. Edit the riff right in the piano roll: click to add a note, drag it up or down the scale, drag it sideways to tie it over the next steps, right-click to make a rest, Shift-click for an accent, Alt-drag for its velocity, Ctrl+Z to undo. The first edit (or FREEZE) copies the pattern shown and turns Edit On; RESET EDITS goes back to the seed. The edits are saved with the project, and Key, Scale, Rate, Steps and the key you hold still move them live. Off plays the seed\'s pattern again and keeps the edits for later.' },
-      { name: 'Rotate', range: '−31 to +31 steps', desc: 'Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed\'s pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play.' }
+      { name: 'Rotate', range: '−31 to +31 steps', desc: 'Beta (4.5): shifts the whole pattern that many steps later (or earlier, below 0), wrapping around the Steps of a cycle, so the same riff lands on other beats for a new groove. Works on the seed\'s pattern and on an edited one; 0 is Off. The arrows beside the piano roll move it a step at a time, and it can be automated while you play.' },
+      { name: 'Follow', range: 'Off / Key / Changes', desc: 'Beta: moves the whole riff within the scale (or dromos) by a follow note, so it never leaves the scale, like a pocket box\'s transpose. Key: the keys below Split Key move it (and do not start it); Changes: the notes on Follow Channel move it, so it follows the bass of NULL Changes; the last follow note stays until the next. Off plays as before.' },
+      { name: 'Split Key', range: '0 to 127', desc: 'Beta: with Follow Key, the keys below this one (C3 = 60 by default) are follow notes: the tonic leaves the riff where it is, another scale note moves it up that many degrees.' },
+      { name: 'Follow Channel', range: '1 to 16', desc: 'Beta: with Follow Changes, the notes on this MIDI channel are follow notes and pass on to the next plugin. 2 is NULL Changes\' Bass Channel.' }
     ],
     uses: ['Hold one key and get basslines, leads or hooks that are always in key', 'Roll through seeds to find a riff, then lock its rhythm and change only the notes', 'Tempo-synced arpeggio-like runs and triplet rolls from a single held key', 'Transpose a riff live: the key you hold is its root, the last key pressed leads', 'Feed any synth or sampler with endless, repeatable melodic ideas', 'Generate a riff, then fix a note, add a rest or tie two notes right in the piano roll, without a MIDI editor (beta)', 'Shift the riff a step or two with Rotate and hear the same notes as a new groove (beta)'],
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before an instrument). The pattern comes from two separate Park-Miller random streams seeded by Seed: one for the rhythm (which steps play, their velocity and accents), one for the pitches (root jumps, steps and skips, motif repeats), so it is fully deterministic and Rhythm Lock can keep one while the other changes. While the host plays, the steps sit on its beat grid (the step is the beat position divided by the rate, modulo Steps); stopped, the riff starts with the key and runs at the host\'s tempo. One note sounds at a time and every note-on gets its note-off; releasing every key, all notes off (CC 120/123) or the transport stopping ends the riff. Pitch bend, controllers and sustain pass through; poly pressure of the leading key goes to the note sounding. Edit (beta, 4.5) keeps an edited pattern (notes, rests, ties, accents, velocities) in the project\'s saved state, which the plain JSFX plays too; Rotate (beta, 4.5) shifts the pattern by whole steps around the cycle. Sample-accurate and the same in the JSFX, the GFX version and the VST3/CLAP.',

@@ -440,18 +440,25 @@ test("Drum Machine: the User pattern goes through @serialize", function () {
   var FX = fx("drum_machine"), sr = 48000;
   var a = new HOST.Effect(FX, R, { srate: sr });
   var st = a.getState();
-  assert.strictEqual(st.length, 187, "version, then 170 values, then the song's 16");
-  assert.strictEqual(st[0], 2, "version 2");
+  assert.strictEqual(st.length, 517, "version, then 170 values, the song's 16, then 330 step conditions, ratchets and speeds");
+  assert.strictEqual(st[0], 3, "version 3 (after 4.6)");
+  assert.ok(st.slice(187).every(function (v) { return v === 0; }), "every step Always, 1 hit, every track x1");
   assert.deepStrictEqual(st.slice(1, 17), [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], "the basic beat's kick");
   assert.deepStrictEqual(st.slice(171, 173).concat(st.slice(179, 181)), [2, 6, 3, 1], "the song: House for 3 bars, Breakbeat for 1");
   st[1 + 3] = 2;                 // an accent on kick step 4
   st[1 + 160] = 12;              // kick length 12
   st[171 + 2] = 4;               // a third section: Techno
+  st[187 + 3] = 7;               // kick step 4: Fill
+  st[347 + 3] = 2;               // and three hits
+  st[507 + 4] = 3;               // closed hat at x2
   var b = new HOST.Effect(FX, R, { srate: sr });
   b.setState(st);
   assert.strictEqual(b.inst.mem.r(3), 2);
   assert.strictEqual(b.inst.mem.r(160), 12);
   assert.strictEqual(b.inst.mem.r(9622), 4);
+  assert.strictEqual(b.inst.mem.r(30003), 7);
+  assert.strictEqual(b.inst.mem.r(30163), 2);
+  assert.strictEqual(b.inst.mem.r(30324), 3);
   // @init again (transport start) keeps it, as in REAPER
   b.init();
   assert.deepStrictEqual(b.getState(), st);
@@ -460,7 +467,12 @@ test("Drum Machine: the User pattern goes through @serialize", function () {
   c.setState([1].concat(st.slice(1, 171)));
   assert.strictEqual(c.inst.mem.r(3), 2);
   assert.strictEqual(c.inst.mem.r(9622), 0);
-  assert.strictEqual(c.getState()[0], 2, "saved again as version 2");
+  assert.strictEqual(c.getState()[0], 3, "saved again as version 3");
+  // a version 2 state (before the step conditions) clears them, even over earlier ones
+  b.setState(st.slice(0, 187).map(function (v, i) { return i === 0 ? 2 : v; }));
+  assert.strictEqual(b.inst.mem.r(3), 2);
+  assert.strictEqual(b.inst.mem.r(30003), 0);
+  assert.strictEqual(b.inst.mem.r(30324), 0);
 });
 
 test("Drum Machine interface: a step edit is state to save, a name click a voice to hear", function () {
@@ -516,4 +528,38 @@ test("Drum Machine in 9/8 and 7/8 plays at the speed it has in 4/4", function ()
     for (var i = 0; i < n; i++)
       if (y[0][i] !== ref[0][i] || y[1][i] !== ref[1][i]) assert.fail(s[0] + "/" + s[1] + " differs from 4/4 at sample " + i);
   });
+});
+
+// Changes (after 4.6): the audio's progression state reaches a page (orOS Studio's pads, the
+// GFX view) through FX.view, copied at every peek, as a pads interface would read it
+test("Changes: a chord key moves the current step, and VIEW tells a pads page", function () {
+  globalThis.NULLRT = R; globalThis.NULLFXHost = HOST;
+  var FX = fx("changes"), sr = 48000;
+  assert.deepStrictEqual(FX.view, [["view", 128], ["cnt", 2048]]);
+  // Progression Pop (I V7 vi IV), Extensions Triad, Bass Off
+  var e = new HOST.Effect(FX, R, { srate: sr, blockSize: 64, sliders: { 3: 1, 8: 0, 13: 0 } });
+  function block(midi) {
+    var outs = [new Float64Array(64), new Float64Array(64)];
+    e.process([outs[0], outs[1]], outs, 64, 2, midi || []);
+    return e.midiOut;
+  }
+  block();
+  var base = e.inst.getVar("view");
+  assert.strictEqual(e.inst.mem.r(base), 4, "four steps");
+  // E2 (MIDI 40) is the third white key of the chord octave: step 3, A minor in C
+  assert.deepStrictEqual(block([[0, 0x90, 40, 100]]), [[0, 0x90, 57, 100], [0, 0x90, 60, 100], [0, 0x90, 64, 100]]);
+  assert.strictEqual(e.inst.mem.r(base + 1), 2, "the current step");
+  assert.strictEqual(e.inst.mem.r(base + 3), 7, "step 2's root is G (V7)");
+  assert.strictEqual(e.inst.mem.r(base + 4), 9, "step 3's root is A");
+  // the first lead key of the Inside zone (Penta over A minor) plays A3 (a root from F# up
+  // starts the zone an octave lower), on Lead Channel 3
+  assert.strictEqual(e.inst.mem.r(base + 24), 57);
+  assert.deepStrictEqual(block([[0, 0x90, 60, 90]]), [[0, 0x92, 57, 90]]);
+  // a page view copies the memory from a peek
+  var cv = fakeCanvas();
+  var view = new GFX.View(FX, cv, { srate: sr, sliders: { 3: 1, 8: 0, 13: 0 } });
+  var data = e.inst.mem.read(base, 128);
+  view.setLive({ live: new Float64Array(FX.live.length), view: [{ base: base, data: data }] });
+  assert.strictEqual(view.fx.inst.mem.r(base + 1), 2);
+  view.destroy();
 });

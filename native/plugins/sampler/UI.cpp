@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  *
  * As sampler_gfx.jsfx: the sample's waveform with Start, the loop and the voices that play (a
- * click plays the root key), tabs SAMPLE and SHAPE. The FILE cell: its arrows step through the
+ * click plays the root key, with Slices their borders), tabs SAMPLE, SHAPE and SLICES. The FILE cell: its arrows step through the
  * .wav/.flac files of the null_jsfx_samples folder(s) and the built-in sound, its middle opens
  * a file browser for any WAV or FLAC file. The choice is the "sample" state (a path), which
  * the host saves with the project.
@@ -47,10 +47,13 @@ static const NullKnobsUI::Control kControls[] = {
     { 9, NullKnobsUI::kKnob, "RESONANCE", 1, 1, false },
     { 10, NullKnobsUI::kKnob, "FILTER ENV", 1, 1, true },
     { 11, NullKnobsUI::kKnob, "FILTER DECAY", 1, 1, false, true },
-    { 20, NullKnobsUI::kSelect, "SLICES", 1, 1, false },
-    { 21, NullKnobsUI::kKnob, "SLICE KEY", 1, 1, false },
     { 22, NullKnobsUI::kSelect, "TUNING", 1, 0, false },
     { 23, NullKnobsUI::kSelect, "ROOT", 1, 0, false },
+    { 20, NullKnobsUI::kSelect, "SLICES", 0, 2, false },
+    { 21, NullKnobsUI::kKnob, "SLICE KEY", 0, 2, false },
+    { 24, NullKnobsUI::kSelect, "SLICE MODE", 0, 2, false },
+    { 25, NullKnobsUI::kKnob, "SENSITIVITY", 0, 2, false },
+    { 26, NullKnobsUI::kSelect, "GRID", 0, 2, false },
 };
 
 // the sliders with the selectors' upper-case names
@@ -64,6 +67,7 @@ static const SliderInfo* uiSliders()
     s[16].options = nullsmp::kOffOnShort;
     s[20].options = nullsmp::kSlicesShort;
     s[22].options = nulltuning::kTuningShort;
+    s[24].options = nullsmp::kSliceModeShort;
     return s;
 }
 
@@ -87,7 +91,7 @@ class UISampler : public NullKnobsUI
 {
 public:
     UISampler()
-        : NullKnobsUI({ "SAMPLER", "INSTRUMENTS", 640, 160, "SAMPLE|SHAPE", 2, uiSliders(), nullsmp::kNumParams,
+        : NullKnobsUI({ "SAMPLER", "INSTRUMENTS", 640, 160, "SAMPLE|SHAPE|SLICES", 3, uiSliders(), nullsmp::kNumParams,
                         kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
 
 protected:
@@ -116,10 +120,14 @@ protected:
         label(28.0f, 71.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kMuted, buf, true);
         char nb[8];
         const int slices = int(std::lround(value(20))) >= 1 ? 1 << (int(std::lround(value(20))) + 1) : 0;
+        // the slices the DSP plays (Slice Mode): how many, where each starts
+        const int smode = slices > 0 && p ? p->sliceMode.load(std::memory_order_relaxed) : 0;
+        const int nsl = slices > 0 && p ? std::min(64, p->sliceCount.load(std::memory_order_relaxed)) : 0;
         if (slices > 0)
         {
             noteName(int(std::lround(value(21))), nb, sizeof(nb));
-            std::snprintf(buf, sizeof(buf), "%s, %d SLICES FROM %s", value(0) >= 0.5f ? "CHROMATIC" : "ONE-SHOT", slices, nb);
+            std::snprintf(buf, sizeof(buf), "%s, %d %sSLICES FROM %s", value(0) >= 0.5f ? "CHROMATIC" : "ONE-SHOT", nsl,
+                          smode == 1 ? "TRANSIENT " : smode == 2 ? "BEAT " : "", nb);
         }
         else
         {
@@ -179,8 +187,20 @@ protected:
             line(kX0 + kW * b, kY0, kX0 + kW * b, kY0 + kH, theme::kText, 0.5f);
         }
         // the slices' borders
-        for (int j = 1; j < slices; ++j)
-            line(kX0 + kW * float(j) / float(slices), kY0, kX0 + kW * float(j) / float(slices), kY0 + kH, theme::kText, 0.35f);
+        for (int j = 1; j < nsl; ++j)
+        {
+            float f = p->sliceAt[j].load(std::memory_order_relaxed);
+            if (rev)
+                f = 1.0f - f;
+            line(kX0 + kW * f, kY0, kX0 + kW * f, kY0 + kH, theme::kText, 0.35f);
+        }
+        // Beat: what lies after the last slice plays on no key
+        if (smode == 2 && nsl > 0)
+        {
+            const float f = std::fmin(1.0f, p->sliceAt[nsl].load(std::memory_order_relaxed));
+            if (f < 1.0f)
+                box(kX0 + kW * (rev ? 0.0f : f), kY0, std::max(1.0f, kW * (1.0f - f)), kH, theme::kBackground, 0.6f);
+        }
         // the voices that play
         int nv = 0;
         if (nulljsfx::Taps* tp = taps())

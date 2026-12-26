@@ -13,7 +13,7 @@ START_NAMESPACE_DISTRHO
 // the four inputs and the four outputs are each one first-order Ambisonics bus; the patched VST3
 // wrapper gives a group with this symbol the ACN speaker arrangement
 // (native/third_party/dpf/ambisonic-bus.patch)
-static constexpr uint32_t kGroupAmbiX = 1;
+static constexpr uint32_t kGroupAmbiX = 0;
 
 class PluginAmbiRotator : public NullMultiPlugin
 {

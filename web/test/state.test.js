@@ -59,18 +59,34 @@ test("Room Tone: the profile as RoomToneState.hpp lays it out, and back", functi
 test("Drum Machine: pattern and song as drum_machine/Plugin.cpp writes them, and back", function () {
   var e = new HOST.Effect(fx("drum_machine"), R, { srate: 48000, blockSize: 256 });
   var a = e.getState();
-  assert.strictEqual(a.length, 187);
+  assert.strictEqual(a.length, 517);
+  a[187 + 5] = 10; a[347 + 9] = 3; a[507 + 2] = 1; // Not First, four hits, x1/2 (after 4.6)
   var d = S.toDpf("drum_machine", a);
   assert.strictEqual(d.pattern.split(" ").length, 170);
   assert.strictEqual(d.song.split(" ").length, 16);
+  assert.strictEqual(d.steps.split(" ").length, 330);
   assert.deepStrictEqual(S.fromDpf("drum_machine", d), a);
+  // version 2 (no steps): the steps key is left out, and a state without one reads as version 2
+  var v2 = S.toDpf("drum_machine", [2].concat(a.slice(1, 187)));
+  assert.ok(!("steps" in v2));
+  assert.deepStrictEqual(S.fromDpf("drum_machine", v2), [2].concat(a.slice(1, 187)));
+  // steps out of range are held as the native decodeSteps holds them
+  var bs = S.fromDpf("drum_machine", { pattern: d.pattern, song: d.song, steps: Array(331).join("99 ").trim() });
+  assert.strictEqual(bs[187], 10); assert.strictEqual(bs[347], 3); assert.strictEqual(bs[516], 3);
   // version 1 (no song): the song key is left out, and a state without one reads as version 1
   var v1 = S.toDpf("drum_machine", [1].concat(a.slice(1, 171)));
   assert.ok(!("song" in v1));
   assert.deepStrictEqual(S.fromDpf("drum_machine", v1), [1].concat(a.slice(1, 171)));
   // values out of range are held as the native decode holds them
   var bad = S.fromDpf("drum_machine", { pattern: Array(171).join("9 ").trim(), song: Array(17).join("99 ").trim() });
-  assert.strictEqual(bad[1], 5); assert.strictEqual(bad[161], 9); assert.strictEqual(bad[171], 19); assert.strictEqual(bad[186], 16);
+  var top = fx("drum_machine").sliders[0].max;
+  assert.strictEqual(bad[1], 5); assert.strictEqual(bad[161], 9); assert.strictEqual(bad[171], top); assert.strictEqual(bad[186], 16);
+  // every Pattern option is a song section, up to the slider's last (Waltz); one past it is held there
+  var w = a.slice(); w[171] = 22; w[172] = top; w[173] = top + 1;
+  var dw = S.toDpf("drum_machine", w);
+  assert.deepStrictEqual(dw.song.split(" ").slice(0, 3), ["22", String(top), String(top)]);
+  w[173] = top;
+  assert.deepStrictEqual(S.fromDpf("drum_machine", dw), w);
   assert.strictEqual(S.fromDpf("drum_machine", { pattern: "1 2 3" }), null);
 });
 
