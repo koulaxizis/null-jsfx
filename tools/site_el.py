@@ -55,6 +55,8 @@ STRINGS = {
             <div class="footer-links">
                 <a href="/support/">Support NULL JSFX</a>
                 <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
                 <span class="sep">&bull;</span>
                 <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
@@ -123,6 +125,8 @@ STRINGS = {
         "footer": """            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
             <div class="footer-links">
                 <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
                 <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
                 <span class="sep">&bull;</span>

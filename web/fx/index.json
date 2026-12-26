@@ -1496,8 +1496,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 98471
+   "sliders": 21,
+   "bytes": 106443
   },
   {
    "id": "granular_delay",
@@ -2506,8 +2506,8 @@
    ],
    "ins": 0,
    "outs": 2,
-   "sliders": 25,
-   "bytes": 137394
+   "sliders": 28,
+   "bytes": 151594
   },
   {
    "id": "string_ensemble",
@@ -2592,8 +2592,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 24,
-   "bytes": 121006
+   "sliders": 30,
+   "bytes": 136834
   },
   {
    "id": "beat_gen",
@@ -2774,8 +2774,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 129626
+   "sliders": 22,
+   "bytes": 136990
   },
   {
    "id": "scale",

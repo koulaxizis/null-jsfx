@@ -11,6 +11,7 @@ tools/site_chains.json.
 Every plugin also gets its own page, plugins/<key>/index.html, and its Greek page
 el/plugins/<key>/index.html (Greek texts in tools/site_content_el.json, words and the Greek home
 page el/index.html in tools/site_el.py, Bible B28); sitemap.xml lists them.
+The tutorials per category, tutorials/, come from tools/tutorials.json through tools/tutorial_pages.py.
 The site's "page not found", 404.html, comes from tools/not_found_page.py, and the "What's new"
 RSS feeds (whatsnew/en.xml, whatsnew/el.xml) from tools/whatsnew_feed.py.
 
@@ -70,6 +71,7 @@ import style_kit_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
 import site_el  # noqa: E402  (the Greek pages, Bible B28)
+import tutorial_pages  # noqa: E402  (tutorials/, the tutorials per category)
 import whatsnew_feed  # noqa: E402  (the What's new RSS feeds, whatsnew/en.xml and el.xml)
 
 CATEGORIES = [
@@ -277,6 +279,12 @@ def card(p):
 """
 
 
+def tutorial_link(category):
+    """The link from a category's header on the home page to its tutorial (tools/tutorials.json), or ""."""
+    slug = tutorial_pages.slugs().get(category)
+    return f' <a class="category-tutorial" href="tutorials/{slug}/">Tutorial: {category} step by step</a>' if slug else ""
+
+
 def cards_block(plugins, cats):
     out = []
     for title, slug, desc in (c for c in CATEGORIES if c[0] in cats):
@@ -285,7 +293,7 @@ def cards_block(plugins, cats):
             continue  # a category whose plugins all wait for launch (R18) stays off the site too
         out.append(f"""            <div class="plugin-category" id="{slug}">
                 <h3 class="category-title">{title} <span class="category-count">{len(group)}</span></h3>
-                <p class="category-desc">{desc}</p>
+                <p class="category-desc">{desc}{tutorial_link(title)}</p>
                 <div class="plugin-grid">
 """)
         out += [card(p) for p in group]
@@ -699,6 +707,7 @@ def sitemap(plugins):
         [(f"{SITE}kits/", "0.6", "monthly")] + \
         [(f"{SITE}kits/{k['id']}/", "0.6", "monthly") for k in style_kit_pages.load(site_chains(plugins))] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
+        [(SITE + "tutorials/", "0.7", "monthly")] + [(f"{SITE}tutorials/{s}/", "0.7", "monthly") for s in tutorial_pages.slugs().values()] + \
         [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
         <loc>{u}</loc>
@@ -764,10 +773,10 @@ def main(check):
         new = re.sub(r"\bof \d+ NULL modules", f"of {len(product_pages.rack_modules())} NULL modules", new)
         texts[path] = new
     files += [(path, path.read_text(encoding="utf-8"), new) for path, new in texts.items()]
-    # whole files: the plugin, chain and product (/rack/, /hub/, /remotes/) pages, 404.html, the sitemap
-    # and the What's new feeds
+    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, 404.html,
+    # the sitemap and the What's new feeds
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
-            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + \
+            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + \
             [(EL / p["page"] / "index.html", page(p, plugins, "el")) for p in plugins] + \
             [(EL / "index.html", site_el.home(plugins, CATEGORIES, VERSION, n_chains))] + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))] + whatsnew_feed.files():
@@ -775,6 +784,7 @@ def main(check):
     gone = [d for d in PAGES.glob("*") if d.is_dir() and d.name not in {p["page"].split("/")[1] for p in plugins}]
     gone += [d for d in (EL / "plugins").glob("*") if d.is_dir() and d.name not in {p["key"] for p in plugins}]
     gone += [d for d in chain_pages.PAGES.glob("*") if d.is_dir() and d.name not in {c["slug"] for c in site_chains(plugins)}]
+    gone += [d for d in tutorial_pages.PAGES.glob("*") if d.is_dir() and d.name not in set(tutorial_pages.slugs().values())]
     gone += [d for d in style_kit_pages.PAGES.glob("*")
              if d.is_dir() and d.name not in {k["id"] for k in style_kit_pages.load(site_chains(plugins))}]
     # the <title> and the meta descriptions must name the live count (a title once said 195 while the site said 196)

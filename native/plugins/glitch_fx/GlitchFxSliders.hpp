@@ -16,7 +16,7 @@ namespace nullglitch {
 static const char* const kOnOff[] = { "OFF", "ON" };
 static const char* const kTriggerOptions[] = { "AUTO", "MIDI" };
 
-// slider1..slider19 of glitch_fx.jsfx, in order
+// slider1..slider21 of glitch_fx.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Rate", "rate", 0.1f, 20.0f, 4.0f, "Hz", 0.1f },
     { "Stutter Length", "length", 1.0f, 64.0f, 8.0f, "", 1.0f },
@@ -37,6 +37,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Pattern Bars", "pattern_bars", 1.0f, 8.0f, 2.0f, "", 1.0f },
     { "Pattern Density", "pattern_density", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Pattern Seed", "pattern_seed", 1.0f, 999.0f, 1.0f, "", 1.0f },
+    { "Sweep Time", "sweep_time", 50.0f, 4000.0f, 800.0f, "ms", 10.0f },
+    { "Crush Bits", "crush_bits", 1.0f, 16.0f, 6.0f, "", 1.0f },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
@@ -67,6 +69,8 @@ inline Params paramsFrom(V value)
     p.patBars = std::round(value(16));
     p.patDensity = std::round(value(17));
     p.patSeed = std::round(value(18));
+    p.sweepMs = std::round(value(19));
+    p.crushBits = std::round(value(20));
     return p;
 }
 
