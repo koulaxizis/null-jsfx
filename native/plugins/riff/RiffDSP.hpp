@@ -55,6 +55,9 @@ struct Params {
     bool chord = false;         // Pitch Source: Held Chord
     bool edit = false;          // Edit (4.5): the edited pattern plays, once there is one
     int rot = 0;                // Rotate (4.5): the pattern plays that many steps later (negative: earlier)
+    int fol = 0;                // Follow (beta): 0 Off, 1 Key, 2 Changes
+    int fsplit = 60;            // Split Key: the keys below it are follow notes (Key)
+    int fch = 1;                // Follow Channel - 1: its notes are follow notes (Changes)
 };
 
 // the edited pattern (Edit, 4.5; riff.jsfx's EON..ETI and its @serialize): whole numbers, 32 steps
@@ -261,6 +264,17 @@ static int noteFor(int n, int g, const Params& p)
     return n - pc + semi(s, d + g);
 }
 
+// Follow (rf_fsh): the degrees the riff moves up, the follow note's degree in the scale (0 with none)
+static int followShift(int fnote, const Params& p)
+{
+    const int s = p.scale;
+    const int pc = (fnote - p.key + 120) % 12;
+    int d = kScales[s][0] - 1;
+    while (d > 0 && kScales[s][1 + d] > pc)
+        --d;
+    return p.fol > 0 && fnote >= 0 ? d : 0;
+}
+
 // ---- the MIDI processing ----------------------------------------------------------------------
 
 class RiffProcessor
@@ -288,6 +302,7 @@ public:
         fOutN = 0;
         fCyc = 0;
         fMutations = 0;
+        fFnote = -1;
     }
 
     // @slider
@@ -441,7 +456,7 @@ private:
             if (fPat.on[i])
             {
                 const int s = fStk[fStn - 1];
-                const int n = fP.chord ? chordNote(fPat.deg[i]) : noteFor(s & 127, fPat.deg[i], fP);
+                const int n = fP.chord ? chordNote(fPat.deg[i]) : noteFor(s & 127, fPat.deg[i] + followShift(fFnote, fP), fP);
                 if (n >= 0 && n <= 127)
                 {
                     if (fP.leg && fCurNote == n && fCurCh == s / 128)
@@ -505,7 +520,14 @@ private:
     void in(double t, int a, int b, int c)
     {
         const int st = a & 0xF0, ch = a & 0x0F, s = ch * 128 + b;
-        if (st == 0x90 && c > 0)
+        if (st == 0x90 && c > 0 && ((fP.fol == 1 && b < fP.fsplit) || (fP.fol == 2 && ch == fP.fch)))
+        {
+            // a follow note (Follow): the riff moves from its next step; Changes passes it on
+            fFnote = b;
+            if (fP.fol == 2)
+                send(t, a, b, c);
+        }
+        else if (st == 0x90 && c > 0)
         {
             del(s);
             if (fStn < kKeysMax)
@@ -533,6 +555,8 @@ private:
                 fRun = false;
                 fCurStep = -1;
             }
+            if (fP.fol == 2 && ch == fP.fch)
+                send(t, a, b, c);
         }
         else if (st == 0xA0)
         {
@@ -576,6 +600,7 @@ private:
     double fNk = 0.0, fNst = 0.0, fLastK = -1000000000.0;
     double fSpb = 0.0, fSb = 0.25, fSl = 0.0, fB0 = 0.0;
     int fCyc = 0, fMutations = 0;
+    int fFnote = -1; // the last follow note (Follow), -1 = none yet
     Out fOut[kOutMax];
     int fOutN = 0;
 };

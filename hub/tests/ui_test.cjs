@@ -327,10 +327,41 @@ function check(cond, what) {
   await page.click('#c-ok');
   const sk = await nextApply(17);
   check(sk.install.some(([id]) => id === 'sample_keys') && JSON.stringify(sk.extras) === '["sounds"]', 'with sounds: the plugin and the sounds extra');
+
+  // the kits and instruments: picked under Extras, only those ticked are asked for
+  await page.click('#nav button[data-view="extras"]');
+  await page.click('.extra[data-id="sounds"] button[data-sounds]');
+  await page.waitForSelector('#sound-pick:not([hidden])');
+  const sets = catalog.sounds.sets.filter((x) => x.id !== 'null_jsfx_kits/kit-16');
+  check((await page.locator('#sp-list input').count()) === sets.length && (await page.locator('#sp-list input:checked').count()) === sets.length, `the ${sets.length} kits and instruments, all ticked while all are here`);
+  check((await page.locator('#sp-list legend').allTextContents()).join() === 'Drum Kit,Sample Keys', 'grouped by plugin');
+  check((await page.textContent('#sp-total')) === `${sets.length} of ${sets.length}, ${(sets.length * 4).toFixed(1)} MB`, 'the count and size of the pick');
+  await page.click('#sp-none');
+  check(await page.isDisabled('#sp-ok'), 'nothing ticked: nothing to apply');
+  await page.check('#sp-list input[value="null_jsfx_kits/swirly"]');
+  await page.check('#sp-list input[value="null_jsfx_keys/strings"]');
+  check((await page.textContent('#sp-total')) === `2 of ${sets.length}, 8.0 MB`, 'the total follows the ticks');
+  await page.keyboard.press('Escape');
+  check(await page.isHidden('#sound-pick') && (await applies()).length === 17, 'Escape closes the picker and changes nothing');
+  await page.click('.extra[data-id="sounds"] button[data-sounds]');
+  await page.waitForSelector('#sound-pick:not([hidden])');
+  await page.click('#sp-none');
+  await page.check('#sp-list input[value="null_jsfx_kits/swirly"]');
+  await page.check('#sp-list input[value="null_jsfx_keys/strings"]');
+  await page.click('#sp-ok');
+  const pickReq = await nextApply(18);
+  check(JSON.stringify(pickReq.extras) === '["sounds"]' && JSON.stringify(pickReq.sound_sets) === '["null_jsfx_kits/swirly","null_jsfx_keys/strings"]', 'Apply asks for the sounds with only the two ticked');
+  await page.waitForFunction(() => document.querySelector('.extra[data-id="sounds"] .st').textContent.includes('2 kits and instruments'));
+  check(true, 'the sounds say how many are picked');
+  await page.click('.extra[data-id="sounds"] button[data-sounds]');
+  await page.waitForSelector('#sound-pick:not([hidden])');
+  check((await page.locator('#sp-list input:checked').count()) === 2, 'the picker opens with the earlier pick');
+  await page.click('#sp-cancel');
+  await page.click('#nav button[data-view="all"]');
   await page.click('.card[data-id="delay"] button[data-act="remove"]');
   check((await page.textContent('#c-cancel')) === 'Cancel', 'other questions keep their Cancel');
   await page.click('#c-cancel');
-  check((await applies()).length === 17, 'Cancel still does nothing');
+  check((await applies()).length === 18, 'Cancel still does nothing');
 
   // Greek: every part of the page, with nothing left untranslated
   check((await calls()).some(([c, a]) => c === 'hub_save_settings' && a.settings.language === 'en'), 'the first start saves the computer\'s language (English here)');

@@ -8,29 +8,29 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[24];
+    float values[30];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 6.0f, 0.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Up & Down 8ths", { 3.0f, 2.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Two Octave Run", { 6.0f, 0.0f, 2.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Trance Pulse", { 6.0f, 0.0f, 2.0f, 30.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 50.0f, 70.0f, 50.0f, 100.0f, 50.0f, 70.0f, 50.0f, 100.0f, 50.0f, 70.0f, 50.0f, 100.0f, 50.0f, 70.0f, 50.0f } },
-    { "Swing Shuffle", { 6.0f, 0.0f, 1.0f, 60.0f, 60.0f, 0.0f, 16.0f, 1.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f } },
-    { "Triplet Cascade", { 8.0f, 1.0f, 3.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Random Sparkle", { 6.0f, 5.0f, 2.0f, 30.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 60.0f, 80.0f, 45.0f, 90.0f, 55.0f, 75.0f, 40.0f, 100.0f, 60.0f, 80.0f, 45.0f, 90.0f, 55.0f, 75.0f, 40.0f } },
-    { "Chord Stabs", { 3.0f, 6.0f, 1.0f, 25.0f, 0.0f, 0.0f, 8.0f, 1.0f, 100.0f, 0.0f, 80.0f, 0.0f, 100.0f, 0.0f, 80.0f, 60.0f, 100.0f, 0.0f, 80.0f, 0.0f, 100.0f, 0.0f, 80.0f, 60.0f } },
-    { "Latched Pad Arp", { 3.0f, 2.0f, 2.0f, 90.0f, 0.0f, 1.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "As Played", { 6.0f, 4.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Dotted Eighths", { 4.0f, 0.0f, 2.0f, 60.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Accent on the Beat", { 6.0f, 0.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 45.0f, 45.0f, 45.0f, 100.0f, 45.0f, 45.0f, 45.0f, 100.0f, 45.0f, 45.0f, 45.0f, 100.0f, 45.0f, 45.0f, 45.0f } },
-    { "Legato Lead", { 3.0f, 3.0f, 1.0f, 100.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Fast 32nds", { 9.0f, 0.0f, 2.0f, 40.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
-    { "Offbeat Skips", { 6.0f, 0.0f, 1.0f, 40.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 0.0f, 70.0f, 0.0f, 100.0f, 0.0f, 70.0f, 90.0f, 100.0f, 0.0f, 70.0f, 0.0f, 100.0f, 60.0f, 0.0f, 80.0f } },
-    { "Quarter Chords", { 0.0f, 6.0f, 1.0f, 80.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f } },
+    { "Default", { 6.0f, 0.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Up & Down 8ths", { 3.0f, 2.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Two Octave Run", { 6.0f, 0.0f, 2.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Trance Pulse", { 6.0f, 0.0f, 2.0f, 30.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 50.0f, 70.0f, 50.0f, 100.0f, 50.0f, 70.0f, 50.0f, 100.0f, 50.0f, 70.0f, 50.0f, 100.0f, 50.0f, 70.0f, 50.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Swing Shuffle", { 6.0f, 0.0f, 1.0f, 60.0f, 60.0f, 0.0f, 16.0f, 1.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 100.0f, 70.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Triplet Cascade", { 8.0f, 1.0f, 3.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Random Sparkle", { 6.0f, 5.0f, 2.0f, 30.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 60.0f, 80.0f, 45.0f, 90.0f, 55.0f, 75.0f, 40.0f, 100.0f, 60.0f, 80.0f, 45.0f, 90.0f, 55.0f, 75.0f, 40.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Chord Stabs", { 3.0f, 6.0f, 1.0f, 25.0f, 0.0f, 0.0f, 8.0f, 1.0f, 100.0f, 0.0f, 80.0f, 0.0f, 100.0f, 0.0f, 80.0f, 60.0f, 100.0f, 0.0f, 80.0f, 0.0f, 100.0f, 0.0f, 80.0f, 60.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Latched Pad Arp", { 3.0f, 2.0f, 2.0f, 90.0f, 0.0f, 1.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "As Played", { 6.0f, 4.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Dotted Eighths", { 4.0f, 0.0f, 2.0f, 60.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Accent on the Beat", { 6.0f, 0.0f, 1.0f, 50.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 45.0f, 45.0f, 45.0f, 100.0f, 45.0f, 45.0f, 45.0f, 100.0f, 45.0f, 45.0f, 45.0f, 100.0f, 45.0f, 45.0f, 45.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Legato Lead", { 3.0f, 3.0f, 1.0f, 100.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Fast 32nds", { 9.0f, 0.0f, 2.0f, 40.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Offbeat Skips", { 6.0f, 0.0f, 1.0f, 40.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 0.0f, 70.0f, 0.0f, 100.0f, 0.0f, 70.0f, 90.0f, 100.0f, 0.0f, 70.0f, 0.0f, 100.0f, 60.0f, 0.0f, 80.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
+    { "Quarter Chords", { 0.0f, 6.0f, 1.0f, 80.0f, 0.0f, 0.0f, 16.0f, 1.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 0.0f, 60.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 24;
+static constexpr uint32_t kNumValues = 30;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -59,6 +59,12 @@ static const char* const kHints[] = {
     "Step 14 of the velocity lane (0 to 100% of the played velocity, 0% = a rest)",
     "Step 15 of the velocity lane (0 to 100% of the played velocity, 0% = a rest)",
     "Step 16 of the velocity lane (0 to 100% of the played velocity, 0% = a rest)",
+    "Beta: moves the notes the arp plays by a follow note, within Scale or Dromos from Key, so a chord in the",
+    "Beta: with Follow Key, the keys below this one (C3 = 60 by default) are follow notes; play the chord above it",
+    "Beta: with Follow Changes, the notes on this MIDI channel are follow notes and pass on to the next plugin",
+    "Beta: the tonic of Scale and Dromos for Follow; a follow note on it leaves the arp where it is",
+    "Beta: the scale Follow moves the notes in, a degree at a time",
+    "Beta: one of eleven Greek dromoi (tempered) in place of Scale for Follow; Off uses Scale",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -93,6 +99,11 @@ static const DiceParam kDice[] = {
     { 21, 0.0f, 100.0f, 1.0f, false },
     { 22, 0.0f, 100.0f, 1.0f, false },
     { 23, 0.0f, 100.0f, 1.0f, false },
+    { 24, 0.0f, 2.0f, 1.0f, false },
+    { 25, 0.0f, 127.0f, 1.0f, false },
+    { 27, 0.0f, 11.0f, 1.0f, false },
+    { 28, 0.0f, 12.0f, 1.0f, false },
+    { 29, 0.0f, 11.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strum: δωρεάν εργαλείο MIDI για REAPER και VST3 | NULL JSFX</title>
+    <meta name="description" content="Strum: Χτυπήματα κιθάρας από συγχορδίες που κρατάς. Δωρεάν εργαλείο MIDI για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/strum/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/strum/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/strum/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/strum/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Strum: Χτυπήματα κιθάρας από συγχορδίες που κρατάς">
+    <meta property="og:description" content="Strum: Χτυπήματα κιθάρας από συγχορδίες που κρατάς. Δωρεάν εργαλείο MIDI για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/strum/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/strum_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Strum: Χτυπήματα κιθάρας από συγχορδίες που κρατάς">
+    <meta name="twitter:description" content="Strum: Χτυπήματα κιθάρας από συγχορδίες που κρατάς. Δωρεάν εργαλείο MIDI για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/strum_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Strum", "description": "\u03a7\u03c4\u03c5\u03c0\u03ae\u03bc\u03b1\u03c4\u03b1 \u03ba\u03b9\u03b8\u03ac\u03c1\u03b1\u03c2 \u03b1\u03c0\u03cc \u03c3\u03c5\u03b3\u03c7\u03bf\u03c1\u03b4\u03af\u03b5\u03c2 \u03c0\u03bf\u03c5 \u03ba\u03c1\u03b1\u03c4\u03ac\u03c2", "url": "https://nulljsfx.tech/el/plugins/strum/", "image": "https://nulljsfx.tech/assets/hardware/strum_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio MIDI tool", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "MIDI", "item": "https://nulljsfx.tech/el/#midi"}, {"@type": "ListItem", "position": 3, "name": "Strum", "item": "https://nulljsfx.tech/el/plugins/strum/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#midi">MIDI</a> <span>/</span> <span>Strum</span>
+            <a class="page-lang" href="/plugins/strum/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/strum.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/strum.webp" width="1280" height="720" aria-label="Strum: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/strum_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">MIDI</span>
+                <h1>STRUM</h1>
+                <p>Χτυπήματα κιθάρας από συγχορδίες που κρατάς</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/strum.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Strum: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/strum.mp4" type="video/mp4"><source src="/assets/video/strum.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Direction</span><span class="slider-desc">Down / Up / Alternate / Random — Προς τα πού χτυπιέται η συγχορδία: Down (πρώτα η χαμηλότερη νότα), Up (πρώτα η ψηλότερη), Alternate ή Random</span></li><li><span class="slider-name">Speed</span><span class="slider-desc">0 έως 100 ms — Ο χρόνος από τη μία χορδή στην επόμενη</span></li><li><span class="slider-name">Rhythm</span><span class="slider-desc">Once / 1/4 / 1/8 / 1/16 / Down-Up 1/8 / Folk / Offbeat — Το Once χτυπά όταν παίζεται η συγχορδία· τα άλλα ξαναχτυπούν στο tempo όσο κρατιούνται τα πλήκτρα: 1/4, 1/8, 1/16, όγδοα Down-Up, Folk (D - D U - U D U) και Offbeat</span></li><li><span class="slider-name">Gate</span><span class="slider-desc">10 έως 100% — Πόσο κρατά κάθε χτύπημα ως μέρος του βήματός του, στους ρυθμούς</span></li><li><span class="slider-name">Velocity Spread</span><span class="slider-desc">0 έως 100% — Πόσο πιο απαλή είναι η τελευταία χορδή από την πρώτη</span></li><li><span class="slider-name">Upstroke Velocity</span><span class="slider-desc">10 έως 100% — Η velocity των ανοδικών χτυπημάτων, ως μέρος της velocity των πλήκτρων</span></li><li><span class="slider-name">Humanize</span><span class="slider-desc">0 έως 20 ms — Μετακινεί κάθε χορδή λίγο αργότερα, έως τόσα ms</span></li><li><span class="slider-name">Collect</span><span class="slider-desc">0 έως 100 ms — Τα πλήκτρα που πατιούνται μέσα σε αυτόν τον χρόνο από το πρώτο κάνουν μία συγχορδία</span></li><li><span class="slider-name">World Rhythm</span><span class="slider-desc">Off / Chasapiko / Chasaposerviko / Zeibekiko / Tsifteteli / Kalamatianos / Syrtos / Karsilamas / Tsamiko / Ballos / Kamilierikos / Antikrystos / Aptaliko / Syrtos Chaniotikos / Pentozali / Maleviziotis / Sousta / Siganos / Ikariotikos / Pogonisios / Fisouni / Tik / Serra / Omal / Zonaradikos / Baintouska / Karagouna / Duyek / Curcuna / Aksak / Sofyan / Maqsum / Baladi / Saidi / Malfuf / Wahda / Ayyub / Rachenitsa / Kopanitsa / Lesnoto / Cocek / Tango / Merengue / Bachata / Cha-cha-cha / Baiao / Guaguanco / Maracatu / Buleria / Solea / Polka / Waltz / Reel / Keherwa / Dadra / Rupak / Jhaptaal / Teentaal / Zagorisios / Beratis / Leventikos / Mandilatos — Beta (4.5): τα χτυπήματα ενός ρυθμού του κόσμου (η ίδια λίστα με το World Phrase του Bass) στη θέση του Rhythm, σε δέκατα έκτα από το πρώτο πλήκτρο: τονισμένα και απλά καθοδικά χτυπήματα και ανοδικά, το καθένα να κρατά Gate του χρόνου ως το επόμενο χτύπημα. Το Off παίζει όπως πριν.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Συγχορδίες σαν κιθάρα από πληκτρολόγιο προς το Pluck, το Keys ή κάθε όργανο</li><li>Ρυθμικά μέρη με χτυπήματα στο tempo από συγχορδίες που κρατάς</li><li>Αρπίσματα άρπας και αργές συγχορδίες σε arpeggio</li><li>Ταιριάζει με το Chords: ένα δάχτυλο μέσα, μια χτυπητή συγχορδία έξω</li><li>Πενιές λαούτου, μπουζουκιού και κιθάρας για τους ρυθμούς του κόσμου με το World Rhythm</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">MIDI μέσα → τα κρατημένα πλήκτρα (μαζεμένα στο Collect) ταξινομούνται κατά τόνο και παίζονται χορδή-χορδή, σε απόσταση Speed, πρώτα η χαμηλότερη προς τα κάτω και πρώτα η ψηλότερη προς τα πάνω· η velocity πέφτει κατά Velocity Spread στις χορδές, τα ανοδικά χτυπήματα στο Upstroke Velocity, το Humanize με ένα ακριβές βήμα Park-Miller. Once: ένα χτύπημα ανά συγχορδία, οι νότες κρατιούνται με τα πλήκτρα τους· ρυθμοί: χτυπήματα στο tempo, το καθένα Gate του βήματός του. Το note-off ενός πλήκτρου τερματίζει τη νότα του και πετά τις χορδές του που περιμένουν. Το υπόλοιπο MIDI περνά στο δικό του δείγμα. Ο ήχος περνά ανέγγιχτος.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Fast Downstroke · Slow Harp Roll · Ballad Upstroke · Strum Alternate · Quarter Strum · Eighth Chug · Sixteenth Shimmer · Down-Up Pop · Folk Campfire · Reggae Skank · Loose Player</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Epirus Kit Laouto · Laiko Kit Rhythm · Strummed Guitar</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/pitch-to-midi/"><b>Pitch to MIDI</b><small>Από ήχο σε MIDI για μονοφωνικές γραμμές</small></a><a class="related-card" href="/el/plugins/amp-simulator/"><b>Amp Simulator</b><small>Ενισχυτής κιθάρας και μπάσου, χωρίς καμπίνα</small></a><a class="related-card" href="/el/plugins/arpeggiator/"><b>Arpeggiator</b><small>Arpeggiator συγχρονισμένος στο tempo, με λωρίδα velocity (MIDI)</small></a><a class="related-card" href="/el/plugins/auto-pan/"><b>Auto Pan</b><small>Στερεοφωνικό pan με LFO</small></a><a class="related-card" href="/el/plugins/band-spin/"><b>Band Spin</b><small>Τέσσερις μπάντες, τέσσερις ρότορες</small></a><a class="related-card" href="/el/plugins/bloom-delay/"><b>Bloom Delay</b><small>Delay που ανθίζει σε reverb</small></a></div>
+            <p class="page-more"><a href="/el/#midi">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

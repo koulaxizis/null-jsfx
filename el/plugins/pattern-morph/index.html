@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pattern Morph: δωρεάν εργαλείο MIDI για REAPER | NULL JSFX</title>
+    <meta name="description" content="Pattern Morph: Σταδιακή μετάβαση βήμα-βήμα ανάμεσα σε δύο patterns. Δωρεάν εργαλείο MIDI για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/pattern-morph/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/pattern-morph/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/pattern-morph/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/pattern-morph/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Pattern Morph: Σταδιακή μετάβαση βήμα-βήμα ανάμεσα σε δύο patterns">
+    <meta property="og:description" content="Pattern Morph: Σταδιακή μετάβαση βήμα-βήμα ανάμεσα σε δύο patterns. Δωρεάν εργαλείο MIDI για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/pattern-morph/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/pattern_morph_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pattern Morph: Σταδιακή μετάβαση βήμα-βήμα ανάμεσα σε δύο patterns">
+    <meta name="twitter:description" content="Pattern Morph: Σταδιακή μετάβαση βήμα-βήμα ανάμεσα σε δύο patterns. Δωρεάν εργαλείο MIDI για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/pattern_morph_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Pattern Morph", "description": "\u03a3\u03c4\u03b1\u03b4\u03b9\u03b1\u03ba\u03ae \u03bc\u03b5\u03c4\u03ac\u03b2\u03b1\u03c3\u03b7 \u03b2\u03ae\u03bc\u03b1-\u03b2\u03ae\u03bc\u03b1 \u03b1\u03bd\u03ac\u03bc\u03b5\u03c3\u03b1 \u03c3\u03b5 \u03b4\u03cd\u03bf patterns", "url": "https://nulljsfx.tech/el/plugins/pattern-morph/", "image": "https://nulljsfx.tech/assets/hardware/pattern_morph_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio MIDI tool", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "MIDI", "item": "https://nulljsfx.tech/el/#midi"}, {"@type": "ListItem", "position": 3, "name": "Pattern Morph", "item": "https://nulljsfx.tech/el/plugins/pattern-morph/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#midi">MIDI</a> <span>/</span> <span>Pattern Morph</span>
+            <a class="page-lang" href="/plugins/pattern-morph/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/pattern_morph.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/pattern_morph.webp" width="1280" height="720" aria-label="Pattern Morph: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/pattern_morph_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">MIDI</span>
+                <h1>PATTERN MORPH <span class="beta-badge">BETA</span></h1>
+                <p>Σταδιακή μετάβαση βήμα-βήμα ανάμεσα σε δύο patterns</p>
+                <p class="beta-note">Beta: οι κανόνες του έχουν δοκιμαστεί μέχρι τώρα σε σήματα δοκιμής και μπορεί να ρυθμιστούν ακόμη από τα σχόλιά σου, οπότε ένα project που αποθηκεύεις τώρα μπορεί να ακούγεται λίγο διαφορετικά μετά από μια ενημέρωση.</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/pattern_morph.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Pattern Morph: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/pattern_morph.mp4" type="video/mp4"><source src="/assets/video/pattern_morph.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Morph</span><span class="slider-desc">0 έως 100% — Πόσο από το pattern B παίζει: στο 0 % κάθε βήμα παίζει το A, στο 100 % κάθε βήμα παίζει το B.</span></li><li><span class="slider-name">Seed</span><span class="slider-desc">1 έως 999 — Μοιράζει τη σειρά με την οποία τα βήματα αλλάζουν από το A στο B.</span></li><li><span class="slider-name">Capture</span><span class="slider-desc">Off / A / B / Built-in — Το A ή το B ηχογραφεί τα επόμενα Length βήματα εισερχόμενων νοτών σε εκείνο το pattern και μετά γυρίζει στο Off· το Built-in επαναφέρει τα δύο ενσωματωμένα drum patterns.</span></li><li><span class="slider-name">Length</span><span class="slider-desc">1 έως 32 steps — Μήκος των patterns σε βήματα.</span></li><li><span class="slider-name">Rate</span><span class="slider-desc">1/4 / 1/8 / 1/16 / 1/32 / 1/8T / 1/16T — Μήκος ενός βήματος στο tempo του host.</span></li><li><span class="slider-name">Gate</span><span class="slider-desc">5 έως 95% — Πόσο διαρκεί κάθε νότα, ως ποσοστό ενός βήματος.</span></li><li><span class="slider-name">Thru</span><span class="slider-desc">Off / On — Off: κρατά πίσω τις εισερχόμενες νότες (γεμίζουν μόνο μια ηχογράφηση)· On: τις αφήνει και να περάσουν.</span></li><li><span class="slider-name">Run</span><span class="slider-desc">Transport / Always — Transport: παίζει όσο παίζει ο host, κλειδωμένο στο beat του· Always: τρέχει και όταν είναι σταματημένος.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Σταδιακές παραλλαγές ανάμεσα σε groove κουπλέ και ρεφρέν</li><li>Automation του Morph για κορυφώσεις και fills</li><li>Ανάμειξη ενός pattern του Beat Gen ή του Riff σε ένα άλλο</li><li>Νέα grooves από δύο παιγμένα μέρη και ένα seed</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Beat του host (ή ελεύθερο beat στο tempo του host) → βήμα = beat / Rate → κάθε βήμα έχει μια σειρά από το Seed (ακριβής ακολουθία Park-Miller) και παίζει το pattern B όταν το Morph ξεπεράσει τη σειρά του, αλλιώς το A (έως 8 νότες ανά βήμα, με την ένταση και το κανάλι τους) → note-offs μετά το Gate. Η ηχογράφηση γράφει τα εισερχόμενα note-ons στο πλησιέστερο βήμα από το πρώτο βήμα του pattern. Τα patterns αποθηκεύονται με το project. Ο ήχος περνά.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Halfway · A Hint of B · Mostly B · All B · Other Order · Short Loop · Long Bar · Eighths · Triplet Feel · Staccato · Layer Over Input · Free Running</p>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/beat-gen/"><b>Beat Gen</b><small>Γενετικά μοτίβα ντραμς ως MIDI</small></a><a class="related-card" href="/el/plugins/comb-filter/"><b>Comb Filter</b><small>Comb με delay και συντονισμό</small></a><a class="related-card" href="/el/plugins/drum-trigger/"><b>Drum Trigger</b><small>Trigger ντραμς από ήχο σε MIDI</small></a><a class="related-card" href="/el/plugins/euclid/"><b>Euclid</b><small>Γεννήτρια ευκλείδειων ρυθμών</small></a><a class="related-card" href="/el/plugins/flanger/"><b>Flanger</b><small>Flanger με σάρωση «τζετ»</small></a><a class="related-card" href="/el/plugins/humanize/"><b>Humanize</b><small>Τυχαίος χρονισμός, velocity και groove για MIDI</small></a></div>
+            <p class="page-more"><a href="/el/#midi">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

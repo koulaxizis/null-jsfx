@@ -72,6 +72,7 @@ jobs:
       # code with the GFX versions, so they are enough here
       - run: NULL_TEST_RATES=8000,22050,1234.57,12345.68 tests/run.sh DATA/Effects/null_jsfx/*.jsfx
       - run: python3 tools/build_site.py --check
+      - run: python3 tests/tutorials_test.py
       # the WebP copies of the home page's large pictures match their sources (tools/site_images.py)
       - run: python3 tools/site_images.py --check
       # the Rack's "How it works" figure and the kit styles match their generator (tools/site_visuals/rack_explainer.mjs)
@@ -81,7 +82,14 @@ jobs:
       - run: python3 tools/build_chains.py --check
       # the Pocket Kits for orOS Studio (web/kits/pocket_kits.json) match their chains
       - run: python3 tools/build_kits.py --check
+      # HANDS.md, the checklist of what needs Christos's hands (tools/hands.json): a warning, not a
+      # failure, so that a PR adding or closing a Bible VIII.C item or a beta label elsewhere never turns
+      # main red; the page lists such items under "Not sorted yet" until tools/hands.json sorts them
+      - run: python3 tools/build_hands.py --check
+        continue-on-error: true
       - run: python3 tools/build_presets.py --check
+      # the VST3 and CLAP presets for REAPER's own preset list are the bytes REAPER writes (4.7)
+      - run: python3 tests/native_presets_test.py
       - run: python3 tools/build_assisted.py --check
       # the tuning tables of the 14 pitched instruments (B39): JSFX blocks and NullTuning.hpp
       - run: python3 tools/build_tuning.py --check
@@ -103,6 +111,12 @@ jobs:
       - run: python3 tests/release_prep_test.py
       # the orOS notices: paths, beta lookup, Greek texts, 4 KB, quiet skip (oros-notify.yml)
       - run: python3 tests/oros_notify_test.py
+      # the orOS Studio sync: which release, the dispatch request, quiet skip, token hidden (oros-sync.yml)
+      - run: python3 tests/oros_sync_test.py
+      # the weekly REAPER round's PowerShell: no function named like a program, pause and exit codes (pwsh on the runner)
+      - run: python3 tests/reaper_weekly_test.py
+      # the catalog signature (Bible B20): RFC 8032 vectors, an ssh-keygen key, the Hub's vector
+      - run: python3 tests/catalog_sign_test.py
       # released parameters keep their DPF symbol, position, range and options unless
       # tools/param_migrations.json says what an old value becomes (R27); the baseline is
       # native/param_symbols.json in the newest release tag that has it, else on origin/main
