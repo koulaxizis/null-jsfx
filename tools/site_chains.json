@@ -136,5 +136,16 @@
   "Bass From Mix": "A bass layer pulled out of a full mix or theme: everything above 250 Hz cut, made mono and held steady by glue compression.",
   "Sub From Mix": "A sub layer pulled out of a full mix or theme: below 120 Hz, mono, a ladder filter, a little fuzz for harmonics and glue compression.",
   "Dystopic Voices": "A voice turned uneasy: wide chorus voices, a narrow band and slow stutters with a gate and the odd reversed piece.",
-  "Bad Signal": "A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker."
+  "Bad Signal": "A transmission breaking up: a crusher that breaks up more on the loud words, through a small radio speaker.",
+  "Laiko Kit Drums": "Drum Machine plays tsifteteli on the Vintage kit with a light swing and accents, through tape color and glue. Part of the Laiko Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Laiko Kit Darbuka": "Percussion plays the tsifteteli on darbuka in front, the frame drums behind, with a fill every four bars and a little variation. Part of the Laiko Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Laiko Kit Bass": "Bass plays the tsifteteli bass phrase on a warm saw with sub, held steady by a compressor: hold the root from C2 up. Part of the Laiko Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Laiko Kit Bouzouki": "Riff plays a seeded line in the Hijaz dromos on D, in sixteenths, on the bouzouki, with a spring reverb and a short echo: hold D. Part of the Laiko Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Laiko Kit Rhythm": "Chords builds each note's chord in Hijaz on D and Strum strums it in the tsifteteli rhythm on a steel guitar in a small room. Part of the Laiko Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Laiko Kit Bus": "The mix bus of the kit: a low cut and a little air, warm console drive, glue and a true-peak limiter, also as a Rack preset. Part of the Laiko Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Epirus Kit Defi": "Percussion plays the tsamiko in 3/4 on the defi with the daouli under it, in a small room, with a fill every four bars. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Epirus Kit Klarino": "Riff plays a legato line in A minor pentatonic, the scale of Epirus, on the klarino with grace notes from below and wide glides: hold A. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Epirus Kit Violin": "Violin with the Epirus bowing: wide vibrato, glides by velocity and ornaments from the keys, in the same small room as the klarino. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Epirus Kit Laouto": "Chords builds open minor chords in A and Strum strums them in the tsamiko rhythm on the laouto. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page.",
+  "Epirus Kit Bus": "The mix bus of the kit: a low cut, a little less boom, 15 ips tape, glue and a true-peak limiter, also as a Rack preset. Part of the Epirus Style Kit (beta): load the kit's chains on their own tracks, see its page."
 }
