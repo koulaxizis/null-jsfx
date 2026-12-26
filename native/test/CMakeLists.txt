@@ -398,7 +398,7 @@ add_test(NAME changes_gfx_spectral_edit COMMAND compare "${_jsfx_dir}/spectral_e
 # runs compare with --jsfx-state and --clap-state. Needs Node.js; skipped without it.
 find_program(NULL_NODE node)
 if(NULL_NODE)
-  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler riff)
+  foreach(_p noise_reduction room_tone drum_machine spectral_edit sampler riff pattern_morph)
     if(TARGET null_jsfx_${_p}-clap)
       if(APPLE)
         set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap/Contents/MacOS/null_jsfx_${_p}")
@@ -409,6 +409,19 @@ if(NULL_NODE)
         ${_p} $<TARGET_FILE:compare> "${_jsfx_dir}/${_p}.jsfx" "${_sm_bin}")
     endif()
   endforeach()
+  # (after 4.7) Drum Machine's step conditions, ratchets and track speeds, with the settings
+  # changing while it plays, and the GFX JSFX with the same state (tolerance 0)
+  if(TARGET null_jsfx_drum_machine-clap)
+    if(APPLE)
+      set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap/Contents/MacOS/null_jsfx_drum_machine")
+    else()
+      set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap")
+    endif()
+    add_test(NAME statemap_changes_drum_machine COMMAND "${NULL_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../web/test/state_check.js"
+      drum_machine $<TARGET_FILE:compare> "${_jsfx_dir}/drum_machine.jsfx" "${_sm_bin}" --changes 1)
+  endif()
+  add_test(NAME statemap_gfx_drum_machine COMMAND "${NULL_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../web/test/state_check.js"
+    drum_machine $<TARGET_FILE:compare> "${_jsfx_dir}/drum_machine.jsfx" "${_jsfx_dir}/gfx/drum_machine_gfx.jsfx" --tol 0)
   # 2026-12-23: the Sampler's loop is off with Slices on (the JSFX's update() sets sl_n before
   # lp_on). With the sample of the state above and Loop On (10-60 %), Slices moves mid-play
   # (--changes) on its own, as a host sends it (--changed-only): Off -> 4 -> Off. Before the fix
@@ -491,6 +504,32 @@ if(Python3_Interpreter_FOUND)
       "${_jsfx_dir}/gfx/loop_mix_gfx.jsfx" --tol 0 ${_lm_files} --play 1 --changes 1)
     set_tests_properties(loopfiles_gfx_loop_mix PROPERTIES FIXTURES_REQUIRED loop_files)
   endif()
+endif()
+
+# Voice Keys plays a word from a file (tests/make_voice_wavs.py): the JSFX gets slider1 (--data-root,
+# --file), the CLAP the same file as its "sample" state; the GFX version the same file as well
+if(Python3_Interpreter_FOUND AND EXISTS "${_jsfx_dir}/voice_keys.jsfx")
+  set(_vk_dir "${CMAKE_CURRENT_BINARY_DIR}/voice_files")
+  add_test(NAME voice_files_make COMMAND Python3::Interpreter
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../tests/make_voice_wavs.py" "${_vk_dir}")
+  set_tests_properties(voice_files_make PROPERTIES FIXTURES_SETUP voice_files)
+  set(_k 0)
+  foreach(_f a_word_44k_stereo16.wav b_word_48k_mono_f32.wav)
+    if(TARGET null_jsfx_voice_keys-clap)
+      if(APPLE)
+        set(_vk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_voice_keys.clap/Contents/MacOS/null_jsfx_voice_keys")
+      else()
+        set(_vk_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_voice_keys.clap")
+      endif()
+      add_test(NAME wordfile_${_k}_voice_keys COMMAND compare "${_jsfx_dir}/voice_keys.jsfx" "${_vk_bin}"
+        --data-root "${_vk_dir}" --file 1=${_k} --clap-state "sample=${_vk_dir}/null_jsfx_samples/${_f}")
+      set_tests_properties(wordfile_${_k}_voice_keys PROPERTIES FIXTURES_REQUIRED voice_files)
+    endif()
+    add_test(NAME wordfile_${_k}_gfx_voice_keys COMMAND compare "${_jsfx_dir}/voice_keys.jsfx"
+      "${_jsfx_dir}/gfx/voice_keys_gfx.jsfx" --tol 0 --data-root "${_vk_dir}" --file 1=${_k} --changes 1)
+    set_tests_properties(wordfile_${_k}_gfx_voice_keys PROPERTIES FIXTURES_REQUIRED voice_files)
+    math(EXPR _k "${_k} + 1")
+  endforeach()
 endif()
 
 # 4.3: Sample Keys plays a converted SFZ instrument (a set of format 2) with Source on Set File.

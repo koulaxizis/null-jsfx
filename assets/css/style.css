@@ -3902,3 +3902,92 @@ a.download-option:hover {
 @media (prefers-reduced-motion: reduce) {
     .rx-figure [data-part], .rx-step { transition: none; }
 }
+
+/* Style Kits (tools/style_kit_pages.py): the strip in the FX Chains tab and the kit pages */
+.kit-strip {
+    max-width: 900px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.kit-strip-title {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.kit-strip-title a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.kit-strip .category-desc {
+    margin: 0 auto 14px;
+}
+
+.chain-hero h1 small {
+    display: block;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.kit-facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+}
+
+.kit-facts li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 110px;
+    padding: 8px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.kit-facts li span {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.kit-plugins {
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.kit-plugins a,
+.kit-variations a,
+.kit-page .chain-section p a {
+    color: var(--text);
+}
+
+.kit-variations {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.kit-note {
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 8px;
+}
+
+.kit-note a {
+    color: var(--text);
+}

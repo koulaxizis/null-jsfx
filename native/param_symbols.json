@@ -1120,7 +1120,7 @@
   },
   "drum_machine": {
    "clap": "tech.nulljsfx.drum_machine", "name": "Drum Machine",
-   "states": ["pattern", "song"],
+   "states": ["pattern", "song", "steps"],
    "params": [
     {"symbol": "pattern", "name": "Pattern", "min": 0, "max": 50, "def": 2, "int": true, "enums": ["Off", "User", "House", "Techno", "Boom Bap", "Electro", "Breakbeat", "Trap", "Disco", "Synth Pop", "Dembow", "Bossa", "Rock", "Funk", "UK Garage", "Jungle", "Afrobeat", "Reggae", "Footwork", "Industrial", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Pentozali", "Ikariotikos", "Tik", "Zonaradikos", "Karagouna", "Duyek", "Aksak", "Maqsum", "Baladi", "Saidi", "Malfuf", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Polka", "Waltz"]},
     {"symbol": "swing", "name": "Swing", "min": 50, "max": 75, "def": 50, "int": true},
@@ -2175,6 +2175,20 @@
     {"symbol": "dynamic_threshold", "name": "Dynamic Threshold", "min": -60, "max": 0, "def": -24}
    ]
   },
+  "pattern_morph": {
+   "clap": "tech.nulljsfx.pattern_morph", "name": "Pattern Morph",
+   "states": ["patterns"],
+   "params": [
+    {"symbol": "morph", "name": "Morph", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "seed", "name": "Seed", "min": 1, "max": 999, "def": 1, "int": true},
+    {"symbol": "capture", "name": "Capture", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Off", "A", "B", "Built-in"]},
+    {"symbol": "length", "name": "Length", "min": 1, "max": 32, "def": 16, "int": true},
+    {"symbol": "rate", "name": "Rate", "min": 0, "max": 5, "def": 2, "int": true, "enums": ["1/4", "1/8", "1/16", "1/32", "1/8T", "1/16T"]},
+    {"symbol": "gate", "name": "Gate", "min": 5, "max": 95, "def": 50, "int": true},
+    {"symbol": "thru", "name": "Thru", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "run", "name": "Run", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Transport", "Always"]}
+   ]
+  },
   "percussion": {
    "clap": "tech.nulljsfx.percussion", "name": "Percussion",
    "states": [],
@@ -2962,6 +2976,21 @@
     {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos", "Kiourdi", "Niavent", "Houzam", "Segiah"]}
    ]
   },
+  "scratch": {
+   "clap": "tech.nulljsfx.scratch", "name": "Scratch",
+   "states": [],
+   "params": [
+    {"symbol": "hold", "name": "Hold", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "position", "name": "Position", "min": 0, "max": 100, "def": 100},
+    {"symbol": "length", "name": "Length", "min": 0.25, "max": 4, "def": 1},
+    {"symbol": "inertia", "name": "Inertia", "min": 1, "max": 500, "def": 40, "int": true},
+    {"symbol": "action", "name": "Action", "min": 0, "max": 2, "def": 0, "int": true, "enums": ["Idle", "Backspin", "Brake"]},
+    {"symbol": "spin_speed", "name": "Spin Speed", "min": 1, "max": 8, "def": 3},
+    {"symbol": "spin_time", "name": "Spin Time", "min": 50, "max": 4000, "def": 600, "int": true},
+    {"symbol": "return", "name": "Return", "min": 10, "max": 4000, "def": 300, "int": true},
+    {"symbol": "midi", "name": "MIDI", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["Off", "CC 1", "CC 11", "CC 74"]}
+   ]
+  },
   "shaper": {
    "clap": "tech.nulljsfx.shaper", "name": "Shaper",
    "states": [],
@@ -3671,6 +3700,23 @@
     {"symbol": "output", "name": "Output", "min": -12, "max": 24, "def": 0},
     {"symbol": "width", "name": "Stereo Width", "min": 0, "max": 100, "def": 60, "int": true},
     {"symbol": "mode", "name": "Mode", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["CHANNEL", "TALKBOX"]}
+   ]
+  },
+  "voice_keys": {
+   "clap": "tech.nulljsfx.voice_keys", "name": "Voice Keys",
+   "states": ["sample"],
+   "params": [
+    {"symbol": "character", "name": "Character", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Natural", "Robot", "Whisper", "Chipmunk", "Giant", "Choir", "Radio", "Vocoder"]},
+    {"symbol": "speed", "name": "Speed", "min": 25, "max": 200, "def": 100, "int": true},
+    {"symbol": "formant", "name": "Formant", "min": -12, "max": 12, "def": 0},
+    {"symbol": "start", "name": "Start", "min": 0, "max": 100, "def": 0},
+    {"symbol": "loop", "name": "Loop", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["Off", "On"]},
+    {"symbol": "attack", "name": "Attack", "min": 0, "max": 2000, "def": 5, "int": true},
+    {"symbol": "release", "name": "Release", "min": 10, "max": 5000, "def": 200, "int": true},
+    {"symbol": "transpose", "name": "Transpose", "min": -24, "max": 24, "def": 0, "int": true},
+    {"symbol": "velocity", "name": "Velocity", "min": 0, "max": 100, "def": 70, "int": true},
+    {"symbol": "bend_range", "name": "Bend Range", "min": 0, "max": 24, "def": 2, "int": true},
+    {"symbol": "volume", "name": "Volume", "min": -24, "max": 12, "def": 0}
    ]
   },
   "volume_shaper": {
