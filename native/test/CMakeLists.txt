@@ -409,6 +409,19 @@ if(NULL_NODE)
         ${_p} $<TARGET_FILE:compare> "${_jsfx_dir}/${_p}.jsfx" "${_sm_bin}")
     endif()
   endforeach()
+  # (after 4.7) Drum Machine's step conditions, ratchets and track speeds, with the settings
+  # changing while it plays, and the GFX JSFX with the same state (tolerance 0)
+  if(TARGET null_jsfx_drum_machine-clap)
+    if(APPLE)
+      set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap/Contents/MacOS/null_jsfx_drum_machine")
+    else()
+      set(_sm_bin "${CMAKE_BINARY_DIR}/bin/null_jsfx_drum_machine.clap")
+    endif()
+    add_test(NAME statemap_changes_drum_machine COMMAND "${NULL_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../web/test/state_check.js"
+      drum_machine $<TARGET_FILE:compare> "${_jsfx_dir}/drum_machine.jsfx" "${_sm_bin}" --changes 1)
+  endif()
+  add_test(NAME statemap_gfx_drum_machine COMMAND "${NULL_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../web/test/state_check.js"
+    drum_machine $<TARGET_FILE:compare> "${_jsfx_dir}/drum_machine.jsfx" "${_jsfx_dir}/gfx/drum_machine_gfx.jsfx" --tol 0)
   # 2026-12-23: the Sampler's loop is off with Slices on (the JSFX's update() sets sl_n before
   # lp_on). With the sample of the state above and Loop On (10-60 %), Slices moves mid-play
   # (--changes) on its own, as a host sends it (--changed-only): Off -> 4 -> Off. Before the fix

@@ -21,9 +21,9 @@ name: VST3 and CLAP
 on:
   push:
     branches: [main]
-    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
+    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "tools/build_presets.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
   pull_request:
-    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
+    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "tools/build_presets.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -180,6 +180,9 @@ jobs:
           if [ -d native/dist/LV2 ]; then cp -R native/dist/LV2 "$out/"; fi
           if [ -d native/dist/AU ]; then cp -R native/dist/AU "$out/"; fi
           cp native/INSTALL.txt "$out/"
+          # the factory presets as REAPER user preset files (vst3-*.ini, clap-*.ini, 4.7), for REAPER's
+          # own preset list (INSTALL.txt says where they go)
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/build_presets.py --native-ini "$out/presets"
           # the licences: ours, the parts by others (DPF, pugl, NanoVG, CLAP) and the font (2026-11-23)
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           cp native/common/fonts/OFL.txt "$out/NotoSans-OFL.txt"
@@ -232,6 +235,9 @@ jobs:
           # which REAPER only reads when imported by hand
           find "$out/null_jsfx" -name '*.rpl' -delete
           python3 tools/build_presets.py --ini "$out/presets"
+          # and those of the VST3 and CLAP versions (vst3-*.ini, clap-*.ini, 4.7), which the
+          # installers and the Hub add with those formats: REAPER lists them in its own preset list
+          python3 tools/build_presets.py --native-ini "$out/presets"
           cp -R DATA/FXChains "$out/FXChains"
           # REAPER actions that go with plugins (Spectral Edit's "Follow items", the vocal-tuning actions), for Scripts/
           cp -R DATA/Scripts "$out/Scripts"
@@ -376,6 +382,10 @@ jobs:
           if (Test-Path $clap) { throw "CLAP was not selected" }
           $ini = (Get-ChildItem "$reaper\presets\js-null_jsfx_*.ini").Count
           if ($ini -ne 2 * $want) { throw "expected $(2 * $want) preset files ($want JSFX + $want GFX), got $ini" }
+          # the VST3's presets for REAPER's own preset list (4.7): with the VST3, none for the CLAP left out
+          $ini3 = (Get-ChildItem "$reaper\presets\vst3-null_jsfx_*.ini").Count
+          $iniC = (Get-ChildItem "$reaper\presets\clap-*.ini" -ErrorAction SilentlyContinue).Count
+          if ($ini3 -ne $want -or $iniC -ne 0) { throw "expected $want VST3 preset files and no CLAP ones, got $ini3 and $iniC" }
           $names = (Select-String -Path $mine -Pattern '^Name=(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
           $nb = (Select-String -Path $mine -Pattern '^NbPresets=(\d+)$').Matches[0].Groups[1].Value
           "Tilt presets: $($names -join ', ') (NbPresets=$nb)"
