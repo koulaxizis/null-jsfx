@@ -4,6 +4,7 @@
 -- 15 s), closes the window and goes on. A window that does not open is logged as "NO WINDOW". Run by shots.ps1.
 local r = reaper; local M = dofile(ROOT .. "harness\\lib.lua"); local say = M.say
 local OUT = ROOT .. "results\\shots\\"
+if not M.need(ROOT .. "results\\fxnames.txt", "no fxnames.txt (probe.lua did not run)") or not M.need(ROOT .. "results\\shots-list.txt") then return end
 r.RecursiveCreateDirectory(OUT, 0)
 
 -- native names as REAPER lists them (probe.lua's results\fxnames.txt)

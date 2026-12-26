@@ -324,6 +324,8 @@ protected:
               cur >= 0 ? presetName(cur) : "CUSTOM", true);
         drawArrow(x0 + 7.0f, y0 + 8.0f, -1.0f);
         drawArrow(x0 + kPresetW - 7.0f, y0 + 8.0f, 1.0f);
+        if (fFocus == 1)
+            drawRing(x0 - 2.0f, y0 - 2.0f, kPresetW + 4.0f, 20.0f);
     }
 
     // the open list, under the selector; call it after everything else
@@ -363,6 +365,7 @@ protected:
     }
 
     bool presetOpen() const { return fPresetOpen; }
+    void presetClose() { fPresetOpen = false; }
 
     // a press on the selector or while the list is open; true when it took the event
     bool presetMouse(const MouseEvent& ev)
@@ -822,6 +825,128 @@ protected:
         stroke();
     }
 
+    // ---- keyboard (2026-12-25), the twin of ng_keys / ng_kf / ng_kval in null_gfx.jsfx-inc ----
+    // Tab and Shift+Tab move a focus ring through the preset selector, the tab bar and the
+    // controls in Tab order; Esc clears it, and so does a click. On the focused control
+    // Left/Down and Right/Up step it (1% of the range, at least one step; Shift one step; a
+    // log knob 1% of its log scale, Shift 0.1%), Page Down/Up ten steps, Home/End the ends,
+    // Backspace/Delete the default; a selector, the tab bar and the preset selector step by
+    // one option. Keys the UI does not use go back to the host (onKeyboard returns false).
+
+    int fFocus = 0; // the focused item in Tab order, from 1; 0 for none
+
+    // -1, 1 for a step key (Left/Down, Right/Up), -10, 10 for Page Down/Up, else 0
+    static int keyDir(uint key)
+    {
+        switch (key)
+        {
+        case kKeyLeft: case kKeyDown: return -1;
+        case kKeyRight: case kKeyUp: return 1;
+        case kKeyPageDown: return -10;
+        case kKeyPageUp: return 10;
+        default: return 0;
+        }
+    }
+
+    // the plain step of a slider: 1% of its range, on its step grid, at least one step
+    static float keyStep(float lo, float hi, float step)
+    {
+        return step > 0.0f ? std::max(step, std::floor((hi - lo) / 100.0f / step + 0.5f) * step) : (hi - lo) / 100.0f;
+    }
+
+    // the keys on a focused value in [lo, hi]; took = whether the key was one of them
+    static float keyValue(uint key, bool shift, float v, float lo, float hi, float def, float fine, float coarse,
+                          bool& took)
+    {
+        took = true;
+        if (const int d = keyDir(key))
+            return clampf(v + float(d) * (shift ? fine : coarse), lo, hi);
+        if (key == kKeyHome)
+            return lo;
+        if (key == kKeyEnd)
+            return hi;
+        if (key == kKeyBackspace || key == kKeyDelete)
+            return def;
+        took = false;
+        return v;
+    }
+
+    // the keys on a focused list of n options: the new index; took as above
+    static int keyOption(uint key, int cur, int n, bool& took)
+    {
+        took = true;
+        if (const int d = keyDir(key))
+            return std::max(0, std::min(n - 1, cur + (d > 0 ? 1 : -1)));
+        if (key == kKeyHome)
+            return 0;
+        if (key == kKeyEnd)
+            return n - 1;
+        took = false;
+        return cur;
+    }
+
+    // the focus ring, as ng_ring
+    void drawRing(float x, float y, float w, float h)
+    {
+        beginPath();
+        roundedRect(x + 0.5f, y + 0.5f, w - 1.0f, h - 1.0f, 4.0f);
+        strokeColor(col(theme::kAccent));
+        strokeWidth(1.0f);
+        stroke();
+    }
+
+    // Tab, Shift+Tab and Esc over n focusable items; true when it took the key
+    bool focusKey(const KeyboardEvent& ev, int n)
+    {
+        if (fFocus > n)
+            fFocus = n;
+        if (ev.key == kKeyTab && n > 0)
+        {
+            fFocus = (ev.mod & kModifierShift) ? (fFocus <= 1 ? n : fFocus - 1) : (fFocus >= n ? 1 : fFocus + 1);
+            repaint();
+            return true;
+        }
+        if (ev.key == kKeyEscape && (fFocus != 0 || presetOpen()))
+        {
+            fFocus = 0;
+            presetClose();
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
+    // a left click clears the focus (as ng_keys)
+    void focusClick(const MouseEvent& ev)
+    {
+        if (ev.press && ev.button == 1 && fFocus != 0)
+        {
+            fFocus = 0;
+            repaint();
+        }
+    }
+
+    // the preset selector is item 1 when there are presets
+    int presetItems() const { return numPresets() > 0 ? 1 : 0; }
+
+    // a key on the focused preset selector: Left/Right the previous/next preset, Home/End the
+    // first/last; true when it took the key
+    bool presetKey(uint key)
+    {
+        const int n = int(numPresets()), cur = presetMatch(), d = keyDir(key);
+        if (d < 0)
+            presetLoad(cur < 0 ? n - 1 : (cur + n - 1) % n);
+        else if (d > 0)
+            presetLoad((cur + 1) % n);
+        else if (key == kKeyHome)
+            presetLoad(0);
+        else if (key == kKeyEnd)
+            presetLoad(n - 1);
+        else
+            return false;
+        return true;
+    }
+
     // ---- plots (same mapping as ng_plot / ng_freq_x / ng_lin_y) -------------------------------
 
     float fPX = 0, fPY = 0, fPW = 0, fPH = 0;
@@ -1142,6 +1267,27 @@ protected:
         label(332.0f, kSliderY, ALIGN_RIGHT, 7.5f, 1.0f, theme::kMuted, fInfo.right, true);
         drawSlider(kSliderX, kSliderY, kSliderW, (fValue - fInfo.min) / (fInfo.max - fInfo.min), fInfo.bipolar,
                    fDragging || fHover);
+        if (fFocus == presetItems() + 1)
+            drawRing(16.0f, 174.0f, 328.0f, 50.0f);
+    }
+
+    // the keys (as ng_one_slider_control): the preset selector, then the slider
+    bool onKeyboard(const KeyboardEvent& ev) override
+    {
+        if (!ev.press)
+            return false;
+        if (focusKey(ev, presetItems() + 1))
+            return true;
+        if (fFocus == 0)
+            return false;
+        if (fFocus <= presetItems())
+            return presetKey(ev.key);
+        bool took;
+        const float v = keyValue(ev.key, (ev.mod & kModifierShift) != 0, fValue, fInfo.min, fInfo.max, fInfo.def,
+                                 1.0f, keyStep(fInfo.min, fInfo.max, 1.0f), took);
+        if (took)
+            setGesture(std::round(v));
+        return took;
     }
 
     // ---- interaction: drag sideways (Ctrl/Shift fine), double-click resets, wheel steps -----
@@ -1174,6 +1320,7 @@ protected:
 
     bool onMouse(const MouseEvent& ev) override
     {
+        focusClick(ev);
         if (presetMouse(ev))
             return true;
         if (ev.button != 1)
@@ -1474,6 +1621,8 @@ protected:
             const SliderInfo& in = fL.sliders[c.param];
             const float v = fValues[c.param];
             const bool lit = int(i) == fHover || int(i) == fDrag;
+            if (int(i) == focusedControl())
+                drawRing(cx - cellW(i) * 0.5f + 3.0f, ry + 1.0f, cellW(i) - 6.0f, 84.0f);
             fLayoutLabel = c.label;
             label(cx, ry + 10.0f, ALIGN_CENTER, 7.5f, 1.5f, theme::kMuted, c.label, true);
             if (c.kind == kKnob)
@@ -1523,7 +1672,7 @@ protected:
     void drawHint()
     {
 #if NULL_UI_HINTS
-        const int i = fDrag >= 0 ? fDrag : fHintCtl;
+        const int i = fDrag >= 0 ? fDrag : fHintCtl >= 0 ? fHintCtl : focusedControl();
         if (i < 0 || presetOpen() || !visible(fL.controls[i]))
             return;
         const uint32_t param = fL.controls[i].param;
@@ -1561,6 +1710,7 @@ protected:
     {
         const float tw = tabW();
         const char* p = fL.tabs;
+        const bool foc = fFocus == presetItems() + 1;
         for (int i = 0; i < fNumTabs; ++i)
         {
             const char* q = std::strchr(p, '|');
@@ -1577,11 +1727,83 @@ protected:
             strokeWidth(1.0f);
             stroke();
             label(tx + tw * 0.5f, ty + 10.0f, ALIGN_CENTER, 7.5f, 1.5f, i == fPage ? theme::kText : theme::kMuted, name, true);
+            if (foc && i == fPage)
+                drawRing(tx - 2.0f, ty - 2.0f, tw + 4.0f, 24.0f);
             p = q ? q + 1 : p + len;
         }
     }
 
     // ---- interaction --------------------------------------------------------------------------
+
+    // Tab order (as the GFX JSFX draws them): the preset selector, the tab bar, then the
+    // visible controls in their order; the index of the focused control, or -1
+    int tabItems() const { return fL.tabs ? 1 : 0; }
+    int numVisible() const
+    {
+        int n = 0;
+        for (uint32_t i = 0; i < fL.numControls; ++i)
+            n += visible(fL.controls[i]) ? 1 : 0;
+        return n;
+    }
+    int focusedControl() const
+    {
+        int k = fFocus - presetItems() - tabItems();
+        if (k < 1)
+            return -1;
+        for (uint32_t i = 0; i < fL.numControls; ++i)
+            if (visible(fL.controls[i]) && --k == 0)
+                return int(i);
+        return -1;
+    }
+
+    bool onKeyboard(const KeyboardEvent& ev) override
+    {
+        if (!ev.press)
+            return false;
+        if (focusKey(ev, presetItems() + tabItems() + numVisible()))
+            return true;
+        if (fFocus == 0)
+            return false;
+        if (fFocus <= presetItems())
+            return presetKey(ev.key);
+        bool took;
+        if (fFocus <= presetItems() + tabItems())
+        {
+            const int t = keyOption(ev.key, fPage, fNumTabs, took);
+            if (took)
+                setPage(t);
+            return took;
+        }
+        const int i = focusedControl();
+        if (i < 0)
+            return false;
+        const Control& c = fL.controls[i];
+        const SliderInfo& in = fL.sliders[c.param];
+        const float v = fValues[c.param];
+        const bool shift = (ev.mod & kModifierShift) != 0;
+        if (c.kind == kSelect)
+        {
+            const int n = int(in.max - in.min + 0.5f) + 1;
+            const int k = keyOption(ev.key, std::max(0, std::min(n - 1, int(std::lround(v - in.min)))), n, took);
+            if (took)
+                setGesture(c.param, in.min + float(k));
+            return took;
+        }
+        if (c.log)
+        {
+            // on the log scale (ng_knob_ctl_log): 1% a step, Shift 0.1%
+            const float t = keyValue(ev.key, shift, knobNorm(c, in, v), 0.0f, 1.0f, knobNorm(c, in, in.def),
+                                     0.001f, 0.01f, took);
+            if (took)
+                setGesture(c.param, snap(in, knobValue(c, in, t)));
+            return took;
+        }
+        const float nv = keyValue(ev.key, shift, v, in.min, in.max, in.def, in.step > 0.0f ? in.step : (in.max - in.min) / 1000.0f,
+                                  keyStep(in.min, in.max, in.step), took);
+        if (took)
+            setGesture(c.param, snap(in, nv));
+        return took;
+    }
 
     int controlAt(float x, float y) const
     {
@@ -1639,6 +1861,7 @@ protected:
 
     bool onMouse(const MouseEvent& ev) override
     {
+        focusClick(ev);
         if (presetMouse(ev))
             return true;
         if (ev.button != 1)

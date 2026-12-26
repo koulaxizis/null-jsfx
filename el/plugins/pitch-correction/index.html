@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Correction: δωρεάν plugin ήχου για REAPER | NULL JSFX</title>
+    <meta name="description" content="Pitch Correction: Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/pitch-correction/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/pitch-correction/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/pitch-correction/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/pitch-correction/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Pitch Correction: Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune">
+    <meta property="og:description" content="Pitch Correction: Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/pitch-correction/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/pitch_correction_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pitch Correction: Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune">
+    <meta name="twitter:description" content="Pitch Correction: Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/pitch_correction_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Pitch Correction", "description": "\u0394\u03b9\u03cc\u03c1\u03b8\u03c9\u03c3\u03b7 \u03c4\u03bf\u03bd\u03b9\u03ba\u03bf\u03cd \u03cd\u03c8\u03bf\u03c5\u03c2 \u03c6\u03c9\u03bd\u03ae\u03c2 \u03c3\u03b5 \u03c3\u03c4\u03c5\u03bb Auto-Tune", "url": "https://nulljsfx.tech/el/plugins/pitch-correction/", "image": "https://nulljsfx.tech/assets/hardware/pitch_correction_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/el/#advanced"}, {"@type": "ListItem", "position": 3, "name": "Pitch Correction", "item": "https://nulljsfx.tech/el/plugins/pitch-correction/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#advanced">Εφέ</a> <span>/</span> <span>Pitch Correction</span>
+            <a class="page-lang" href="/plugins/pitch-correction/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/pitch_correction.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/pitch_correction.webp" width="1280" height="720" aria-label="Pitch Correction: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/pitch_correction_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>PITCH CORRECTION</h1>
+                <p>Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/pitch_correction.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Pitch Correction: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/pitch_correction.mp4" type="video/mp4"><source src="/assets/video/pitch_correction.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="pitch_correction"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Natural Vocal Polish</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="pitch_correction" data-presets="{&quot;d&quot;:{&quot;1&quot;:0,&quot;2&quot;:0,&quot;3&quot;:20,&quot;4&quot;:20,&quot;5&quot;:0,&quot;6&quot;:50,&quot;7&quot;:100,&quot;8&quot;:0,&quot;9&quot;:5,&quot;10&quot;:0,&quot;11&quot;:0,&quot;12&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Natural Vocal Polish&quot;,{&quot;3&quot;:60,&quot;4&quot;:50}],[&quot;Slow Ballad Touch&quot;,{&quot;3&quot;:120,&quot;4&quot;:60}],[&quot;Pop Vocal C Major&quot;,{&quot;2&quot;:1,&quot;3&quot;:35,&quot;4&quot;:35}],[&quot;Hard Tune Effect&quot;,{&quot;3&quot;:0,&quot;4&quot;:0,&quot;6&quot;:60}],[&quot;Hard Tune A Minor&quot;,{&quot;1&quot;:9,&quot;2&quot;:2,&quot;3&quot;:0,&quot;4&quot;:0,&quot;6&quot;:60}],[&quot;Pentatonic Snap A&quot;,{&quot;1&quot;:9,&quot;2&quot;:5,&quot;3&quot;:5,&quot;4&quot;:10}],[&quot;Blues Lead E&quot;,{&quot;1&quot;:4,&quot;2&quot;:6,&quot;3&quot;:30,&quot;4&quot;:40}],[&quot;Octave Up Layer&quot;,{&quot;3&quot;:40,&quot;4&quot;:40,&quot;5&quot;:12,&quot;7&quot;:50}],[&quot;Robot Retune&quot;,{&quot;2&quot;:4,&quot;3&quot;:0,&quot;4&quot;:0,&quot;6&quot;:70}],[&quot;Natural Vibrato&quot;,{&quot;2&quot;:1,&quot;3&quot;:50,&quot;4&quot;:0,&quot;9&quot;:5.5,&quot;10&quot;:30}],[&quot;MIDI Hard Tune&quot;,{&quot;3&quot;:0,&quot;4&quot;:0,&quot;6&quot;:60,&quot;8&quot;:1}],[&quot;MIDI Melody Guide&quot;,{&quot;3&quot;:40,&quot;4&quot;:30,&quot;8&quot;:1,&quot;10&quot;:20}],[&quot;D Usak Tune&quot;,{&quot;1&quot;:2,&quot;3&quot;:40,&quot;4&quot;:40,&quot;11&quot;:1}],[&quot;MIDI Notes Only&quot;,{&quot;8&quot;:1,&quot;12&quot;:1}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Natural Vocal Polish</option><option value="2">Slow Ballad Touch</option><option value="3">Pop Vocal C Major</option><option value="4">Hard Tune Effect</option><option value="5">Hard Tune A Minor</option><option value="6">Pentatonic Snap A</option><option value="7">Blues Lead E</option><option value="8">Octave Up Layer</option><option value="9">Robot Retune</option><option value="10">Natural Vibrato</option><option value="11">MIDI Hard Tune</option><option value="12">MIDI Melody Guide</option><option value="13">D Usak Tune</option><option value="14">MIDI Notes Only</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Key</span><span class="slider-desc">C / C# / D / D# / E / F / F# / G / G# / A / A# / B — Η τονικότητα (θεμέλιο) της κλίμακας στην οποία κουρδίζεται η φωνή</span></li><li><span class="slider-name">Scale</span><span class="slider-desc">Chromatic / Major / Minor / Harmonic Minor / Pentatonic Major / Pentatonic Minor / Blues / Dorian / Mixolydian — Η κλίμακα των επιτρεπτών νοτών: Chromatic, Major, Minor, Harmonic Minor, Pentatonic Major/Minor, Blues, Dorian ή Mixolydian</span></li><li><span class="slider-name">Retune Speed</span><span class="slider-desc">0 έως 400 ms — Πόσο γρήγορα γλιστρά ο τόνος στη νότα-στόχο: 0 ms = σκληρό κούρδισμα «ρομπότ» σε σκαλοπάτια· πιο ψηλά = πιο ήπιο, πιο φυσικό</span></li><li><span class="slider-name">Humanize</span><span class="slider-desc">0 έως 100% — Πόση από τη γρήγορη κίνηση τόνου του τραγουδιστή (vibrato) κρατιέται γύρω από τη διορθωμένη νότα</span></li><li><span class="slider-name">Transpose</span><span class="slider-desc">−12 έως +12 semitones — Επιπλέον μετατόπιση τόνου σε ημιτόνια, μετά τη διόρθωση (τα formants μένουν στη θέση τους)</span></li><li><span class="slider-name">Sensitivity</span><span class="slider-desc">0 έως 100% — Κατώφλι ανίχνευσης τόνου: πιο ψηλά μετρά περισσότερο σήμα ως τονικό (φωνές με αέρα), πιο χαμηλά αγνοεί τα θορυβώδη μέρη</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 έως 100% — Μείξη dry/wet (το στεγνό σήμα καθυστερεί για να μένει στον χρόνο)</span></li><li><span class="slider-name">Target</span><span class="slider-desc">Scale / MIDI — Πού κουρδίζεται η φωνή: στην πλησιέστερη νότα των Key και Scale, ή στην πιο πρόσφατη κρατημένη νότα MIDI (με επιστροφή στην κλίμακα όταν δεν κρατιέται νότα)</span></li><li><span class="slider-name">Vibrato Rate</span><span class="slider-desc">0 έως 10 Hz — Η ταχύτητα του vibrato που προστίθεται</span></li><li><span class="slider-name">Vibrato Depth</span><span class="slider-desc">0 έως 100 cents — Το εύρος του vibrato που προστίθεται, που μπαίνει σταδιακά σε κάθε νέα νότα (0 = κλειστό)</span></li><li><span class="slider-name">Dromos</span><span class="slider-desc">Off / Usak / Hijaz / Hijazkiar / Sabah / Rast / Nikriz / Pireotikos / Kiourdi / Niavent / Houzam / Segiah — Beta (4.5): κουρδίζει τη φωνή σε έναν από έντεκα ελληνικούς δρόμους (Ουσάκ, Χιτζάζ, Χιτζαζκάρ, Σαμπάχ, Ραστ, Νικρίζ, Πειραιώτικος, Κιουρδί, Νιαβέντ, και από την 4.7 Χουζάμ και Σεγκιάχ στη συγκερασμένη μορφή των μπουζουξήδων), συγκερασμένους στο πλησιέστερο ημιτόνιο, αντί για το Scale. Το Off χρησιμοποιεί το Scale όπως πριν.</span></li><li><span class="slider-name">No Note</span><span class="slider-desc">Scale / Dry — Beta (4.5): τι κάνει το Target MIDI όπου δεν κρατιέται νότα MIDI: το Scale κουρδίζει στα Key και Scale όπως πριν· το Dry αφήνει εκεί τη φωνή να περάσει ανέγγιχτη (με σύντομο crossfade), ώστε να κουρδίζονται μόνο οι νότες που σχεδίασες. Η ενέργεια του REAPER «Tune with MIDI targets» το ρυθμίζει.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Διάφανο κούρδισμα σε κύρια και δεύτερα φωνητικά</li><li>Εφέ ρομποτικής φωνής hard-tune «T-Pain» (Retune 0 ms)</li><li>Φέρνει μια φωνή ή ένα μονοφωνικό όργανο σε μια τονικότητα και κλίμακα</li><li>Μεταφορά τραγουδισμένης γραμμής που κρατά τα formants</li><li>Κούρδισμα φωνής νότα νότα στο REAPER (beta): η ενέργεια «Tune with MIDI targets» στήνει ένα κουρδισμένο αντίγραφο της φωνής και ένα κανάλι MIDI με νότες-στόχους, και το «Tune audition» παίζει κάθε νότα καθώς τη μετακινείς</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Αλυσίδα σήματος: Είσοδος → high-pass 50 Hz σε mono + low-pass 4ης τάξης 1.2 kHz, με αποδεκατισμό σε ~11 kHz → ανιχνευτής τόνου YIN (70 Hz έως 1 kHz, νέα εκτίμηση κάθε ~6 ms, Sensitivity = κατώφλι) → πλησιέστερη νότα Key/Scale με υστέρηση → ολίσθηση Retune + Humanize (το vibrato κρατιέται) → shifter TD-PSOLA (σημάδια τόνου ευθυγραμμισμένα στις κορυφές, grains Hann δύο περιόδων, τα formants διατηρούνται· το στέρεο κρατιέται) → μείξη Dry/Wet → Έξοδος. Μόνο για μονοφωνικές πηγές· οι άφωνοι ήχοι περνούν μόνο με τη μεταφορά τόνου· latency περίπου 39 ms, δηλωμένο στον host (PDC).</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Natural Vocal Polish · Slow Ballad Touch · Pop Vocal C Major · Hard Tune Effect · Hard Tune A Minor · Pentatonic Snap A · Blues Lead E · Octave Up Layer · Robot Retune · Natural Vibrato · MIDI Hard Tune · MIDI Melody Guide · D Usak Tune · MIDI Notes Only</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Harmony Stack · Robot Radio Voice</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/vocoder/"><b>Vocoder</b><small>Vocoder καναλιών 16 μπαντών</small></a><a class="related-card" href="/el/plugins/band-spin/"><b>Band Spin</b><small>Τέσσερις μπάντες, τέσσερις ρότορες</small></a><a class="related-card" href="/el/plugins/binaural-panner/"><b>Binaural Panner</b><small>Τρισδιάστατο panning για ακουστικά</small></a><a class="related-card" href="/el/plugins/bloom-delay/"><b>Bloom Delay</b><small>Delay που ανθίζει σε reverb</small></a><a class="related-card" href="/el/plugins/formant-filter/"><b>Formant Filter</b><small>Φίλτρο φωνηέντων (formants)</small></a><a class="related-card" href="/el/plugins/half-speed/"><b>Half Speed</b><small>Halftime και επιβράδυνση σε πραγματικό χρόνο</small></a></div>
+            <p class="page-more"><a href="/el/#advanced">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

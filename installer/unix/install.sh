@@ -496,8 +496,9 @@ put() {  # put SRC DEST: copy a file or bundle and remember it for --uninstall
   installed=$((installed + 1))
 }
 
-# presets SRC DEST: REAPER user preset file (presets/js-*.ini). A new one is copied; an existing
-# one holds presets the user saved, so ours are added after them, skipping names already there.
+# presets SRC DEST: REAPER user preset file (presets/js-*.ini, vst3-*.ini, clap-*.ini). A new one
+# is copied; an existing one holds presets the user saved, so ours are added after them, skipping
+# names already there.
 presets() {
   [ -f "$1" ] || return 0
   if [ ! -s "$2" ]; then
@@ -541,8 +542,18 @@ for stem in $SELECTED; do
     put "$J/gfx/${stem}_gfx.jsfx" "$E/gfx/${stem}_gfx.jsfx"
     presets "$tmp/jsfx/presets/js-null_jsfx_gfx_${stem}_gfx_jsfx.ini" "$P/js-null_jsfx_gfx_${stem}_gfx_jsfx.ini"
   fi
-  if has "$FORMATS" vst3; then put "$V/null_jsfx_$stem.vst3" "$VST3_DIR/NULL JSFX/null_jsfx_$stem.vst3"; fi
-  if has "$FORMATS" clap; then put "$C/null_jsfx_$stem.clap" "$CLAP_DIR/NULL JSFX/null_jsfx_$stem.clap"; fi
+  # the VST3's and CLAP's presets for REAPER's own preset list (4.7): the CLAP file is named after
+  # the CLAP id, tech.nulljsfx.<stem>, where five released ids have a hyphen for the underscore (R3)
+  if has "$FORMATS" vst3 && [ -e "$V/null_jsfx_$stem.vst3" ]; then
+    put "$V/null_jsfx_$stem.vst3" "$VST3_DIR/NULL JSFX/null_jsfx_$stem.vst3"
+    presets "$tmp/jsfx/presets/vst3-null_jsfx_${stem}.ini" "$P/vst3-null_jsfx_${stem}.ini"
+  fi
+  if has "$FORMATS" clap && [ -e "$C/null_jsfx_$stem.clap" ]; then
+    put "$C/null_jsfx_$stem.clap" "$CLAP_DIR/NULL JSFX/null_jsfx_$stem.clap"
+    for ci in "clap-tech_nulljsfx_${stem}.ini" "clap-tech_nulljsfx_$(printf '%s' "$stem" | tr _ -).ini"; do
+      if [ -f "$tmp/jsfx/presets/$ci" ]; then presets "$tmp/jsfx/presets/$ci" "$P/$ci"; break; fi
+    done
+  fi
   if has "$FORMATS" lv2; then put "$L/null_jsfx_$stem.lv2" "$LV2_DIR/NULL JSFX/null_jsfx_$stem.lv2"; fi
   # a plugin that auval rejects has no Audio Unit in the package (native/scripts/au_skip.txt): put skips it
   if has "$FORMATS" au; then put "$A/null_jsfx_$stem.component" "$AU_DIR/null_jsfx_$stem.component"; fi

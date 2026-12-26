@@ -13,8 +13,15 @@ namespace nullarp {
 static const char* const kRateOptions[] = { "1/4", "1/4D", "1/4T", "1/8", "1/8D", "1/8T", "1/16", "1/16D", "1/16T", "1/32" };
 static const char* const kPatternOptions[] = { "Up", "Down", "Up-Down", "Down-Up", "Played", "Random", "Chord" };
 static const char* const kLatchOptions[] = { "Off", "On" };
+static const char* const kFollowOptions[] = { "Off", "Key", "Changes" };
+static const char* const kKeyOptions[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+static const char* const kScaleOptions[] = { "Chromatic", "Major", "Minor", "Harmonic Minor", "Melodic Minor", "Dorian",
+                                             "Phrygian", "Lydian", "Mixolydian", "Locrian", "Major Pentatonic",
+                                             "Minor Pentatonic", "Blues" };
+static const char* const kDromosOptions[] = { "Off", "Usak", "Hijaz", "Hijazkiar", "Sabah", "Rast", "Nikriz", "Pireotikos",
+                                              "Kiourdi", "Niavent", "Houzam", "Segiah" };
 
-// slider1..slider24 of arpeggiator.jsfx, in order
+// slider1..slider30 of arpeggiator.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Rate", "rate", 0.0f, 9.0f, 6.0f, "", 1.0f, kRateOptions },
     { "Pattern", "pattern", 0.0f, 6.0f, 0.0f, "", 1.0f, kPatternOptions },
@@ -40,12 +47,23 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Step 14", "step14", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Step 15", "step15", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Step 16", "step16", 0.0f, 100.0f, 100.0f, "%", 1.0f },
+    { "Follow", "follow", 0.0f, 2.0f, 0.0f, "", 1.0f, kFollowOptions },
+    { "Split Key", "split_key", 0.0f, 127.0f, 60.0f, "", 1.0f },
+    { "Follow Channel", "follow_channel", 1.0f, 16.0f, 2.0f, "", 1.0f },
+    { "Key", "key", 0.0f, 11.0f, 0.0f, "", 1.0f, kKeyOptions },
+    { "Scale", "scale", 0.0f, 12.0f, 0.0f, "", 1.0f, kScaleOptions },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 
 // the selectors' short upper-case names, for the interface (as arpeggiator_gfx.jsfx)
 static const char* const kPatternShort[] = { "UP", "DOWN", "UP-DN", "DN-UP", "PLAYED", "RANDOM", "CHORD" };
 static const char* const kLatchShort[] = { "OFF", "ON" };
+static const char* const kFollowShort[] = { "OFF", "KEY", "CHANGES" };
+static const char* const kScaleShort[] = { "CHROMA", "MAJOR", "MINOR", "HARM", "MELODIC", "DORIAN", "PHRYG", "LYDIAN",
+                                           "MIXO", "LOCRIAN", "MAJ PENT", "MIN PENT", "BLUES" };
+static const char* const kDromosShort[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS",
+                                            "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
 
 static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[0],
@@ -55,6 +73,10 @@ static const DISTRHO::SliderInfo kUiSliders[] = {
     kSliders[6], kSliders[7],
     kSliders[8], kSliders[9], kSliders[10], kSliders[11], kSliders[12], kSliders[13], kSliders[14], kSliders[15],
     kSliders[16], kSliders[17], kSliders[18], kSliders[19], kSliders[20], kSliders[21], kSliders[22], kSliders[23],
+    { "Follow", "follow", 0.0f, 2.0f, 0.0f, "", 1.0f, kFollowShort },
+    kSliders[25], kSliders[26], kSliders[27],
+    { "Scale", "scale", 0.0f, 12.0f, 0.0f, "", 1.0f, kScaleShort },
+    { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosShort },
 };
 
 } // namespace nullarp

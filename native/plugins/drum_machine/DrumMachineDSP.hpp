@@ -27,6 +27,13 @@ static constexpr double kPi = 3.141592653589793; // EEL2 $pi
 static constexpr int kNumSliders = 64;
 static constexpr int kNumOutputs = 8;
 static constexpr int kMaxNotes = 128;
+// after 4.7: the User pattern's step conditions (kTracks x kSteps, 0 Always, 1 1:2, 2 2:2, 3 1:4,
+// 4 2:4, 5 3:4, 6 4:4, 7 Fill, 8 Not Fill, 9 First, 10 Not First), its ratchets (the hits after
+// the first, 0..3) and its track speeds (0 x1, 1 x1/2, 2 x1.5, 3 x2): the JSFX's STC, STR, SPD
+static constexpr int kStepCond = 0;
+static constexpr int kStepRatchet = kTracks * kSteps;
+static constexpr int kStepSpeed = 2 * kTracks * kSteps;
+static constexpr int kStepsSize = 2 * kTracks * kSteps + kTracks; // 330
 
 // state-variable filter (TPT), as svf_set / svf in the JSFX
 struct Svf {
@@ -156,7 +163,9 @@ public:
         kOn = sOn = cOn = rOn = hOn = oOn = bOn = yOn = false;
         lt.on = ht.on = false;
         std::fill(fPend, fPend + kTracks, 0.0);
-        fLastS = -1000;
+        std::fill(fRn, fRn + kTracks, 0.0);
+        std::fill(fFs, fFs + kTracks, false);
+        fLastS = fLastH = fLast3 = -1000;
         fSeed = 22222;
         grPh = 0; grHl = grHr = 0;
         std::fill(grH, grH + kNumOutputs, 0.0);
@@ -305,6 +314,10 @@ public:
     // the song (kSongSize values)
     double* song() { return fSong; }
 
+    // the User pattern's conditions, ratchets and speeds (kStepsSize values, after 4.7)
+    double* steps() { return fSteps; }
+    const double* steps() const { return fSteps; }
+
     // @block: the note-ons of the block (offsets within it, velocity 0..1), the transport
     void beginBlock(const Note* notes, uint32_t count, bool playing, double tempo, double beatPos, double origin = 0)
     {
@@ -328,12 +341,22 @@ public:
         fSeqOn = playing && (fPat > 0 || fSongN > 0);
         if (!fSeqOn)
         {
-            fLastS = -1000;
+            fLastS = fLastH = fLast3 = -1000;
             songK = 0;
             fillMode = 0;
             fCyc = -1000000;
             fReqF = fReqE = false;
+            std::fill(fFs, fFs + kTracks, false);
+            std::fill(fRn, fRn + kTracks, 0.0);
         }
+        // the User pattern: Fill or Not Fill steps (its own fill), tracks at x1.5 or x2 (after 4.7)
+        fUf = fXs = false;
+        for (int k = 0; k < kTracks * kSteps; ++k)
+            if (fSteps[kStepCond + k] >= 7 && fSteps[kStepCond + k] <= 8 && fUser[k] > 0)
+                fUf = true;
+        for (int t = 0; t < kTracks; ++t)
+            if (fSteps[kStepSpeed + t] >= 2)
+                fXs = true;
         fPb = fGenOn && fPat > 0 ? fGen : fPat <= 1 ? fUser : fFactory[int(fPat) - 2];
         fInc = tempo / (60 * fSr);
         // the pattern starts again at every change of time signature (Π14); the song counts its bars
@@ -396,12 +419,14 @@ public:
 
             // delayed hits (flam, roll)
             for (int t = 0; t < kTracks; ++t)
+            {
                 if (fPend[t] > 0)
                 {
                     fPend[t] -= 1;
                     if (fPend[t] < 0.5)
                         trig(t, fPVel[t]);
                 }
+            }
 
             // sixteenths, the odd ones moved later by Swing
             if (fSeqOn)
@@ -409,6 +434,15 @@ public:
                 const double bb = fB0 + fSi * fInc;
                 if (bb >= 0)
                 {
+                    // the ratchets' further hits (after 4.7), each when the position reaches it
+                    for (int t = 0; t < kTracks; ++t)
+                        if (fRn[t] > 0 && bb + 0.000001 >= fRs[t] + fRk[t] * fRl[t])
+                        {
+                            trig(t, fRv[t]);
+                            fRv[t] *= 0.8;
+                            fRk[t] += 1;
+                            fRn[t] -= 1;
+                        }
                     const double p8 = std::floor(bb * 2 + 0.000001);
                     const double s = p8 * 2 + (bb * 2 - p8 + 0.000001 >= fSw ? 1 : 0);
                     if (s != fLastS)
@@ -417,6 +451,28 @@ public:
                         if (fLastS > -1000 || bb - (odd ? p8 + fSw : p8) / 2 < 0.001)
                             playStep(s);
                         fLastS = s;
+                    }
+                    // tracks at x2 step at every half sixteenth (Swing keeps its share), at x1.5 on
+                    // the sixteenth triplets (after 4.7)
+                    if (fXs)
+                    {
+                        const bool odd = (int64_t(s) & 1) != 0;
+                        const double m = (odd ? 1 + fSw : fSw) / 2;
+                        const double h = s * 2 + (bb * 2 - p8 + 0.000001 >= m ? 1 : 0);
+                        if (h != fLastH)
+                        {
+                            const bool hodd = (int64_t(h) & 1) != 0;
+                            if (fLastH > -1000 || bb - (hodd ? p8 + m : odd ? p8 + fSw : p8) / 2 < 0.001)
+                                playFast(h, 3, (hodd ? p8 + m : odd ? p8 + fSw : p8) / 2, (odd ? 1 - fSw : fSw) / 4);
+                            fLastH = h;
+                        }
+                        const double h3 = std::floor(bb * 6 + 0.000001);
+                        if (h3 != fLast3)
+                        {
+                            if (fLast3 > -1000 || bb * 6 - h3 < 0.006)
+                                playFast(h3, 2, h3 / 6, 1.0 / 6);
+                            fLast3 = h3;
+                        }
                     }
                 }
             }
@@ -592,7 +648,10 @@ public:
     // song's section that plays
     double step = -1;
     int songK = 0;
-    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence (4.7)
+    int fillMode = 0; // 0 the pattern, 1 a fill, 2 an ending, 3 its last stroke, 4 silence, 5 the User pattern's own fill (after 4.7)
+    // the step of the tracks at x2 and at x1.5 (-1000 when none plays)
+    double halfStep() const { return fLastH; }
+    double tripletStep() const { return fLast3; }
     uint32_t hits[kTracks] = {};
 
 private:
@@ -614,7 +673,125 @@ private:
         tm.nc = dcy(0.004);
     }
 
-    // one sequencer step on every track: its value in the track's own length
+    // the speed of track t (after 4.7): only the User pattern has its own
+    int trkSpd(int t) const { return fPb == fUser ? int(fSteps[kStepSpeed + t]) : 0; }
+
+    // a track that gives way while a fill, an ending or its last stroke plays (the fill keeps
+    // the kick's own pattern)
+    bool trkHeld(int t) const
+    {
+        return ((fillMode == 1 || fillMode == 2) && wJ >= 0 || fillMode == 3 || fillMode == 4) && !(fillMode == 1 && t == 0);
+    }
+
+    // the fill zone, the ending, the last stroke on the one, then silence
+    double fillV(int t, double v) const
+    {
+        const double j = wJ, z = wZ;
+        if (fillMode == 1 && j >= 0)
+            return t == 0 ? v : t == 1 ? (j < z - 2 ? 1 : 0) : t == 7 ? (j == z - 2 ? 1 : 0) : t == 6 ? (j == z - 1 ? 2 : 0) : 0;
+        if (fillMode == 2 && j >= 0)
+            return t == 1 ? (j < z - 1 ? 4 : 2) : t == 6 ? (j == z - 1 ? 2 : 0) : 0;
+        if (fillMode == 3)
+            return wS0 == 0 && (t == 0 || t == 9) ? 2 : 0;
+        if (fillMode == 4)
+            return 0;
+        return v;
+    }
+
+    // a hit of value v on track t; a ratchet adds r more, evenly in the step that starts at st and
+    // lasts ln (quarter notes), each 20 % softer than the one before (trg_v)
+    void trgV(int t, double v, double r, double st, double ln)
+    {
+        if (v <= 0)
+            return;
+        const double vel = v == 2 ? 1 : 1 - 0.5 * fAcc;
+        if (v == 3) { trig(t, vel * 0.5); fPend[t] = fFlamN; fPVel[t] = vel; }
+        else if (v == 4) { trig(t, vel); fPend[t] = fRollN; fPVel[t] = vel * 0.8; }
+        else
+        {
+            trig(t, vel);
+            if (r > 0)
+            {
+                fRn[t] = r;
+                fRk[t] = 1;
+                fRs[t] = st;
+                fRl[t] = ln / (r + 1);
+                fRv[t] = vel * 0.8;
+            }
+        }
+    }
+
+    // track t at its own step ts (its value in the track's own length), a step from st for ln
+    void playTrk(int t, double ts, double st, double ln)
+    {
+        const bool fact = fPb != fUser && fPb != fGen;
+        double len = std::max(1.0, fPb[kTracks * kSteps + t]);
+        if (!fact)
+            len = std::min(16.0, len);
+        const double n = std::floor(ts / len);
+        const double i = ts - n * len;
+        double v = i < kSteps ? fPb[t * kSteps + int(i)] : wPo[t * kSteps + int(i) - kSteps];
+        // the track's first cycle since Play (for First and Not First)
+        if (!fFs[t]) { fFs[t] = true; fFl[t] = n; }
+        // conditions and ratchets (User pattern only)
+        double r = 0;
+        if (fPb == fUser && v > 0)
+        {
+            const int k = t * kSteps + int(i);
+            const double c = fSteps[kStepCond + k];
+            if (c > 0)
+            {
+                if (c <= 6)
+                {
+                    const double q = c <= 2 ? 2 : 4;
+                    if (n - std::floor(n / q) * q != (c <= 2 ? c - 1 : c - 3))
+                        v = 0;
+                }
+                else if (c == 7) { if (fillMode != 5) v = 0; }
+                else if (c == 8) { if (fillMode == 5) v = 0; }
+                else if (c == 9) { if (n != fFl[t]) v = 0; }
+                else if (n == fFl[t]) v = 0;
+            }
+            r = std::max(0.0, std::min(3.0, fSteps[kStepRatchet + k]));
+        }
+        // Probability: an unaccented step plays when the draw is below it
+        if (v > 0 && fProb < 1 && v != 2 && v != 5)
+        {
+            if (prX == 0)
+            {
+                prX = fSeedV;
+                for (int k = 0; k < 3; ++k)
+                    prX = pm(prX);
+            }
+            prX = pm(prX);
+            if (prX / 2147483647 >= fProb)
+                v = 0;
+        }
+        // Chance: a hit when the draw is below half of Probability
+        if (v == 5)
+        {
+            if (prX == 0)
+            {
+                prX = fSeedV;
+                for (int k = 0; k < 3; ++k)
+                    prX = pm(prX);
+            }
+            prX = pm(prX);
+            v = prX / 2147483647 < 0.5 * fProb ? 1 : 0;
+        }
+        if (trkHeld(t)) { v = fillV(t, v); r = 0; }
+        trgV(t, v, r, st, ln);
+    }
+
+    // the tracks of speed sp (2 x1.5, 3 x2) at their own step k
+    void playFast(double k, int sp, double st, double ln)
+    {
+        for (int t = 0; t < kTracks; ++t)
+            if (trkSpd(t) == sp && !trkHeld(t))
+                playTrk(t, k, st, ln);
+    }
+
+    // one sequencer step (a sixteenth) on every track
     void playStep(double s)
     {
         // Song: the section of this bar and its pattern
@@ -634,10 +811,11 @@ private:
         }
         // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
         const bool fact = fPb != fUser && fPb != fGen;
-        const double* po = fact ? fPb + kPatternSize : nullptr;
-        // fills and endings (4.7): the cycle is a bar in the song, else the pattern's
-        // longest track; its last beat (4 steps, half of a cycle under 8) is the fill zone (w_l,
-        // w_z, w_md, w_c in the JSFX)
+        wPo = fact ? fPb + kPatternSize : nullptr;
+        // fills and endings (4.7; track speeds and the own fill after 4.7): the cycle is a bar in the song, else the pattern's
+        // longest track (in sixteenths, at the track's speed); its last beat (4 steps, half of a
+        // cycle under 8) is the fill zone (w_l, w_z, w_md, w_c in the JSFX); a User pattern with
+        // Fill or Not Fill steps plays its own fill instead (5), for the whole next cycle
         double cl = 16;
         if (fSongN == 0)
         {
@@ -647,67 +825,39 @@ private:
                 double len = std::max(1.0, fPb[kTracks * kSteps + t]);
                 if (!fact)
                     len = std::min(16.0, len);
+                const int sp = trkSpd(t);
+                if (sp > 0)
+                    len = std::max(1.0, std::ceil((sp == 1 ? len * 2 : sp == 2 ? len / 1.5 : len / 2) - 0.000001));
                 cl = std::max(cl, len);
             }
         }
-        const double z = cl >= 8 ? 4 : std::floor(cl / 2);
+        wZ = cl >= 8 ? 4 : std::floor(cl / 2);
         const double c = std::floor(s / cl);
-        const double j = s - c * cl - (cl - z);
+        wS0 = s - c * cl;
+        wJ = wS0 - (cl - wZ);
+        const bool own = fUf && fPb == fUser;
         if (c != fCyc)
         {
             fCyc = c;
-            fillMode = fillMode >= 2 ? std::min(4, fillMode + 1) : 0;
+            fillMode = fillMode >= 2 && fillMode < 5 ? std::min(4, fillMode + 1) : 0;
+            if (fillMode == 0 && fReqF && own) { fillMode = 5; fReqF = false; }
         }
-        if (fillMode < 2 && fReqE && j <= 0) { fillMode = 2; fReqE = false; }
-        if (fillMode == 0 && fReqF && j <= 0) { fillMode = 1; fReqF = false; }
+        if ((fillMode < 2 || fillMode == 5) && fReqE && wJ <= 0) { fillMode = 2; fReqE = false; }
+        if (fillMode == 0 && fReqF && !own && wJ <= 0) { fillMode = 1; fReqF = false; }
+        // where the step starts and how long it lasts (Swing makes the even ones longer)
+        const bool odd = (int64_t(s) & 1) != 0;
+        const double st = (std::floor(s / 2) + (odd ? fSw : 0)) / 2;
+        const double ln = (odd ? 1 - fSw : fSw) / 2;
         for (int t = 0; t < kTracks; ++t)
         {
-            double len = std::max(1.0, fPb[kTracks * kSteps + t]);
-            if (!fact)
-                len = std::min(16.0, len);
-            const double i = s - std::floor(s / len) * len;
-            double v = i < kSteps ? fPb[t * kSteps + int(i)] : po[t * kSteps + int(i) - kSteps];
-            // Probability: an unaccented step plays when the draw is below it
-            if (v > 0 && fProb < 1 && v != 2 && v != 5)
-            {
-                if (prX == 0)
-                {
-                    prX = fSeedV;
-                    for (int k = 0; k < 3; ++k)
-                        prX = pm(prX);
-                }
-                prX = pm(prX);
-                if (prX / 2147483647 >= fProb)
-                    v = 0;
-            }
-            // Chance: a hit when the draw is below half of Probability
-            if (v == 5)
-            {
-                if (prX == 0)
-                {
-                    prX = fSeedV;
-                    for (int k = 0; k < 3; ++k)
-                        prX = pm(prX);
-                }
-                prX = pm(prX);
-                v = prX / 2147483647 < 0.5 * fProb ? 1 : 0;
-            }
-            // the fill zone, the ending, the last stroke on the one, then silence
-            if (fillMode == 1 && j >= 0)
-                v = t == 0 ? v : t == 1 ? (j < z - 2 ? 1 : 0) : t == 7 ? (j == z - 2 ? 1 : 0) : t == 6 ? (j == z - 1 ? 2 : 0) : 0;
-            else if (fillMode == 2 && j >= 0)
-                v = t == 1 ? (j < z - 1 ? 4 : 2) : t == 6 ? (j == z - 1 ? 2 : 0) : 0;
-            else if (fillMode == 3)
-                v = s - c * cl == 0 && (t == 0 || t == 9) ? 2 : 0;
-            else if (fillMode == 4)
-                v = 0;
-            if (v > 0)
-            {
-                const double vel = v == 2 ? 1 : 1 - 0.5 * fAcc;
-                if (v == 3) { trig(t, vel * 0.5); fPend[t] = fFlamN; fPVel[t] = vel; }
-                else if (v == 4) { trig(t, vel); fPend[t] = fRollN; fPVel[t] = vel * 0.8; }
-                else trig(t, vel);
-            }
+            const int sp = trkSpd(t);
+            if (sp == 0)
+                playTrk(t, s, st, ln);
+            // another speed: the fill plays on its sixteenths, else the track on its own steps
+            else if (trkHeld(t))
+                trgV(t, fillV(t, 0), 0, 0, 0);
+            else if (sp == 1 && !odd)
+                playTrk(t, s / 2, st, 0.5);
         }
     }
 
@@ -718,6 +868,7 @@ private:
 
     double fGen[kPatternSize] = {}; // the generated pattern
     double fSong[kSongSize];
+    double fSteps[kStepsSize] = {}; // conditions, ratchets, speeds (after 4.7)
     bool fSongOn = false;
     int fSongN = 0;
     double fSongLen = 0;
@@ -735,6 +886,17 @@ private:
     const double* fPb = fUser;
     double fInc = 0, fB0 = 0, fFlamN = 1, fRollN = 1, fLastS = -1000;
     double fPend[kTracks] = {}, fPVel[kTracks] = {};
+    // ratchets: hits left, the next one, where the step starts, the gap, the velocity (RN, RK, RS,
+    // RL, RV, in quarter notes); the first
+    // cycle of each track since Play (FS, FL); the x2 and x1.5 steps (last_h, last_3); the fill
+    // state of the step (w_j, w_z, w_s0, w_po); Fill steps, fast tracks (dm_uf, dm_xs)
+    double fRn[kTracks] = {}, fRk[kTracks] = {}, fRs[kTracks] = {}, fRl[kTracks] = {}, fRv[kTracks] = {};
+    bool fFs[kTracks] = {};
+    double fFl[kTracks] = {};
+    double fLastH = -1000, fLast3 = -1000;
+    double wJ = 0, wZ = 0, wS0 = 0;
+    const double* wPo = nullptr;
+    bool fUf = false, fXs = false;
     double fCyc = -1000000; // the cycle of the last step (fills and endings)
     bool fReqF = false, fReqE = false;
     double fSeed = 22222;
