@@ -365,8 +365,103 @@ out_pin:Perc Right
     VPR[t] = sqrt(2) * sin((p / 100 + 1) * $pi / 4);
   );
 
-  // one sequencer step on every track: its value in the track's own length
-  function play_step(s) local(t, len, i, v, vel, b, po, c, j)
+  // the speed of track t (after 4.7): only the User pattern has its own (SPD: 0 x1, 1 x1/2,
+  // 2 x1.5, 3 x2), every other pattern plays each track at x1
+  function trk_spd(t) ( pb == 0 ? SPD[t] : 0; );
+
+  // a track that gives way while a fill, an ending or its last stroke plays (the fill keeps the
+  // kick's own pattern)
+  function trk_held(t) ( ((w_md == 1 || w_md == 2) && w_j >= 0 || w_md == 3 || w_md == 4) && !(w_md == 1 && t == 0); );
+
+  // in the zone, a fill keeps the kick and runs snare, snare, high tom, low tom (accent); an
+  // ending rolls the snare up to an accent with the low tom; then the last stroke on the one
+  // (kick and cymbal, accents) and silence
+  function fill_v(t, v)
+  (
+    w_md == 1 && w_j >= 0 ? (
+      t == 0 ? v : t == 1 ? (w_j < w_z - 2 ? 1 : 0) : t == 7 ? (w_j == w_z - 2 ? 1 : 0) : t == 6 ? (w_j == w_z - 1 ? 2 : 0) : 0;
+    ) : w_md == 2 && w_j >= 0 ? (
+      t == 1 ? (w_j < w_z - 1 ? 4 : 2) : t == 6 ? (w_j == w_z - 1 ? 2 : 0) : 0;
+    ) : w_md == 3 ? (
+      w_s0 == 0 && (t == 0 || t == 9) ? 2 : 0;
+    ) : w_md == 4 ? 0 : v;
+  );
+
+  // a hit of value v on track t; a ratchet (after 4.7) adds r more, evenly in the step that
+  // starts at st and lasts ln (quarter notes, as b_0), each 20 % softer than the one before
+  function trg_v(t, v, r, st, ln) local(vel)
+  (
+    v > 0 ? (
+      vel = v == 2 ? 1 : 1 - 0.5 * acc;
+      v == 3 ? ( trig(t, vel * 0.5); PEND[t] = flam_n; PVEL[t] = vel; ) :
+      v == 4 ? ( trig(t, vel); PEND[t] = roll_n; PVEL[t] = vel * 0.8; ) : (
+        trig(t, vel);
+        r > 0 ? ( RN[t] = r; RK[t] = 1; RS[t] = st; RL[t] = ln / (r + 1); RV[t] = vel * 0.8; );
+      );
+    );
+  );
+
+  // track t at its own step ts (its value in the track's own length), a step from st for ln
+  function play_trk(t, ts, st, ln) local(len, i, n, v, c, q, r)
+  (
+    len = max(1, pb[160 + t]);
+    pb < FACT ? len = min(16, len);
+    n = floor(ts / len);
+    i = ts - n * len;
+    v = i < 16 ? pb[t * 16 + i] : w_po[t * 16 + i - 16];
+    // the track's first cycle since Play (for First and Not First)
+    !FS[t] ? ( FS[t] = 1; FL[t] = n; );
+    // Conditions and ratchets (after 4.7, User pattern only): the step plays in the cycles its
+    // condition names, counted in the track's own length from the start of the project (1:2 the
+    // first of every two, 2:4 the second of every four...), in a fill (Fill, Not Fill) or in the
+    // first cycle since Play (First, Not First)
+    r = 0;
+    pb == 0 && v > 0 ? (
+      c = STC[t * 16 + i];
+      c > 0 ? (
+        c <= 6 ? (
+          q = c <= 2 ? 2 : 4;
+          n - floor(n / q) * q != (c <= 2 ? c - 1 : c - 3) ? v = 0;
+        ) : c == 7 ? (
+          w_md != 5 ? v = 0;
+        ) : c == 8 ? (
+          w_md == 5 ? v = 0;
+        ) : c == 9 ? (
+          n != FL[t] ? v = 0;
+        ) : (
+          n == FL[t] ? v = 0;
+        );
+      );
+      r = max(0, min(3, STR[t * 16 + i]));
+    );
+    // Probability: an unaccented step plays when the draw is below it
+    v > 0 && prob < 1 && v != 2 && v != 5 ? (
+      pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
+      pr_x = pm(pr_x);
+      pr_x / 2147483647 >= prob ? v = 0;
+    );
+    // Chance: a hit when the draw is below half of Probability
+    v == 5 ? (
+      pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
+      pr_x = pm(pr_x);
+      v = pr_x / 2147483647 < 0.5 * prob ? 1 : 0;
+    );
+    trk_held(t) ? ( v = fill_v(t, v); r = 0; );
+    trg_v(t, v, r, st, ln);
+  );
+
+  // the tracks of speed sp (2 x1.5, 3 x2) at their own step k, from st for ln
+  function play_fast(k, sp, st, ln) local(t)
+  (
+    t = 0;
+    loop(NT,
+      trk_spd(t) == sp && !trk_held(t) ? play_trk(t, k, st, ln);
+      t += 1;
+    );
+  );
+
+  // one sequencer step (a sixteenth) on every track
+  function play_step(s) local(t, len, b, c, sp, st, ln)
   (
     // Song: the section of this bar and its pattern
     song_n > 0 ? (
@@ -377,58 +472,48 @@ out_pin:Perc Right
       pb = SONG[song_k] <= 1 ? 0 : FACT + (SONG[song_k] - 2) * 170;
     );
     // a factory pattern's steps 17.. are in its overflow; the User and generated ones have 16
-    po = pb >= FACT ? OVF + (pb - FACT) / 170 * 160 : 0;
-    // fills and endings (4.7): the cycle is a bar in the song, else the pattern's longest
-    // track; its last beat (4 steps, half of a cycle under 8) is the fill zone. At a new cycle the
-    // mode goes on from an ending (2: ending, 3: last stroke, 4: nothing until the transport
-    // starts again), else back to the pattern (0); a fill (1) or an ending asked for plays in this
-    // cycle while the zone is still ahead, else in the next one
+    w_po = pb >= FACT ? OVF + (pb - FACT) / 170 * 160 : 0;
+    // fills and endings (4.7; track speeds and the own fill after 4.7): the cycle is a bar in the song, else the pattern's longest
+    // track (in sixteenths, at the track's speed); its last beat (4 steps, half of a cycle under
+    // 8) is the fill zone. At a new cycle the mode goes on from an ending (2: ending, 3: last
+    // stroke, 4: nothing until the transport starts again), else back to the pattern (0); a fill
+    // (1) or an ending asked for plays in this cycle while the zone is still ahead, else in the
+    // next one. A User pattern with Fill or Not Fill steps plays its own fill instead (5), for the
+    // whole next cycle
     w_l = 16;
     song_n == 0 ? (
       w_l = 1;
       t = 0;
-      loop(NT, len = max(1, pb[160 + t]); pb < FACT ? len = min(16, len); w_l = max(w_l, len); t += 1;);
+      loop(NT,
+        len = max(1, pb[160 + t]);
+        pb < FACT ? len = min(16, len);
+        sp = trk_spd(t);
+        sp > 0 ? len = max(1, ceil((sp == 1 ? len * 2 : sp == 2 ? len / 1.5 : len / 2) - 0.000001));
+        w_l = max(w_l, len);
+        t += 1;
+      );
     );
     w_z = w_l >= 8 ? 4 : floor(w_l / 2);
     c = floor(s / w_l);
-    j = s - c * w_l - (w_l - w_z);
-    c != w_c ? ( w_c = c; w_md = w_md >= 2 ? min(4, w_md + 1) : 0; );
-    w_md < 2 && e_req && j <= 0 ? ( w_md = 2; e_req = 0; );
-    w_md == 0 && f_req && j <= 0 ? ( w_md = 1; f_req = 0; );
+    w_s0 = s - c * w_l;
+    w_j = w_s0 - (w_l - w_z);
+    c != w_c ? (
+      w_c = c;
+      w_md = w_md >= 2 && w_md < 5 ? min(4, w_md + 1) : 0;
+      w_md == 0 && f_req && dm_uf && pb == 0 ? ( w_md = 5; f_req = 0; );
+    );
+    (w_md < 2 || w_md == 5) && e_req && w_j <= 0 ? ( w_md = 2; e_req = 0; );
+    w_md == 0 && f_req && !(dm_uf && pb == 0) && w_j <= 0 ? ( w_md = 1; f_req = 0; );
+    // where the step starts and how long it lasts (Swing makes the even ones longer)
+    st = (floor(s / 2) + (s & 1 ? sw : 0)) / 2;
+    ln = (s & 1 ? 1 - sw : sw) / 2;
     t = 0;
     loop(NT,
-      len = max(1, pb[160 + t]);
-      pb < FACT ? len = min(16, len);
-      i = s - floor(s / len) * len;
-      v = i < 16 ? pb[t * 16 + i] : po[t * 16 + i - 16];
-      // Probability: an unaccented step plays when the draw is below it
-      v > 0 && prob < 1 && v != 2 && v != 5 ? (
-        pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
-        pr_x = pm(pr_x);
-        pr_x / 2147483647 >= prob ? v = 0;
-      );
-      // Chance: a hit when the draw is below half of Probability
-      v == 5 ? (
-        pr_x == 0 ? ( pr_x = seed_v; loop(3, pr_x = pm(pr_x)); );
-        pr_x = pm(pr_x);
-        v = pr_x / 2147483647 < 0.5 * prob ? 1 : 0;
-      );
-      // in the zone, a fill keeps the kick and runs snare, snare, high tom, low tom (accent); an
-      // ending rolls the snare up to an accent with the low tom; then the last stroke on the one
-      // (kick and cymbal, accents) and silence
-      w_md == 1 && j >= 0 ? (
-        v = t == 0 ? v : t == 1 ? (j < w_z - 2 ? 1 : 0) : t == 7 ? (j == w_z - 2 ? 1 : 0) : t == 6 ? (j == w_z - 1 ? 2 : 0) : 0;
-      ) : w_md == 2 && j >= 0 ? (
-        v = t == 1 ? (j < w_z - 1 ? 4 : 2) : t == 6 ? (j == w_z - 1 ? 2 : 0) : 0;
-      ) : w_md == 3 ? (
-        v = s - c * w_l == 0 && (t == 0 || t == 9) ? 2 : 0;
-      ) : w_md == 4 ? v = 0;
-      v > 0 ? (
-        vel = v == 2 ? 1 : 1 - 0.5 * acc;
-        v == 3 ? ( trig(t, vel * 0.5); PEND[t] = flam_n; PVEL[t] = vel; ) :
-        v == 4 ? ( trig(t, vel); PEND[t] = roll_n; PVEL[t] = vel * 0.8; ) :
-        trig(t, vel);
-      );
+      sp = trk_spd(t);
+      sp == 0 ? play_trk(t, s, st, ln) :
+      // another speed: the fill plays on its sixteenths, else the track on its own steps
+      trk_held(t) ? trg_v(t, fill_v(t, 0), 0, 0, 0) :
+      sp == 1 && !(s & 1) ? play_trk(t, s / 2, st, 0.5);
       t += 1;
     );
   );
@@ -495,21 +580,33 @@ out_pin:Perc Right
     // accented low tom. The ending rolls the snare into an accent with the low tom, plays a last
     // stroke on the next one (kick and cymbal) and then nothing until the transport starts again.
     // Without A1 or A#1 it plays as before.
+    // Step conditions, ratchets and track speeds (after 4.7, beta), set in the GFX version for the
+    // User pattern and saved with the project: a step can play only in some cycles of its track
+    // (1:2, 2:2, 1:4, 2:4, 3:4, 4:4), only in a fill or never in one (A1 then plays the pattern's
+    // own fill for a whole cycle instead of the built-in one), only in the first cycle since Play
+    // or never in it; it can repeat 2 to 4 times within its step, each hit 20 % softer; and a
+    // track can run at half, 1.5 times or twice the speed. All at Always, 1 hit and x1, it plays
+    // as before.
     //
     // Memory: 0..169 the User pattern (10 tracks x 16 steps, then 10 lengths), 10000.. the
     // factory patterns (170 each), 4000.. the MIDI notes of the block, 5000.. per-voice values,
     // 9000.. the generated pattern, 9200.. the kits, 9600.. the group outputs, 9610.. their Grit,
     // 9620.. the song: 8 sections' patterns (0 End, 1 User, 2.. factory), then their bars;
-    // 20000.. the factory patterns' steps 17..32 (160 each).
-    // Step values: 0 off, 1 hit, 2 accent, 3 flam, 4 roll, 5 chance.
+    // 20000.. the factory patterns' steps 17..32 (160 each); 30000.. the User pattern's step
+    // conditions (160), 30160.. its ratchets (160), 30320.. its track speeds (10), after 4.7.
+    // Step values: 0 off, 1 hit, 2 accent, 3 flam, 4 roll, 5 chance. Conditions: 0 Always, 1 1:2,
+    // 2 2:2, 3 1:4, 4 2:4, 5 3:4, 6 4:4, 7 Fill, 8 Not Fill, 9 First, 10 Not First. Ratchets: the
+    // hits after the first (0..3). Speeds: 0 x1, 1 x1/2, 2 x1.5, 3 x2.
     ext_tail_size = -1;
     NT = 10;
     FACT = 10000;
     MQ = 4000;
     VL = 5000; VPL = 5010; VPR = 5020; PEND = 5030; PVEL = 5040; HIT = 5050;
+    RN = 5060; RK = 5070; RS = 5080; RV = 5090; FS = 5100; FL = 5110; RL = 5120;
     GEN = 9000; KITM = 9200; GO = 9600; GH = 9610; SONG = 9620; SBAR = 9628;
     OVF = 20000;
-    ser_ver = 2;
+    STC = 30000; STR = 30160; SPD = 30320;
+    ser_ver = 3;
 
     // the User pattern starts as a basic beat, once (REAPER runs @init again at every playback
     // start; the pattern a project saved arrives in @serialize after the first @init)
@@ -798,7 +895,9 @@ out_pin:Perc Right
     k_on = s_on = c_on = r_on = h_on = o_on = b_on = y_on = 0;
     lt.on = ht.on = 0;
     memset(PEND, 0, NT);
-    last_s = -1000;
+    memset(RN, 0, NT);
+    memset(FS, 0, NT);
+    last_s = last_h = last_3 = -1000;
     seed = 22222;
     gr_ph = 0; gr_hl = gr_hr = 0;
     memset(GH, 0, 8);
@@ -1038,15 +1137,17 @@ out_pin:Perc Right
       SONG[song_k] >= 2 ? (
         memcpy(0, FACT + (SONG[song_k] - 2) * 170, 170);
         dm_user_len();
+        memset(STC, 0, 330);
         SONG[song_k] = 1;
       );
     ) : gen_on && pat > 0 ? (
       memcpy(0, GEN, 170);
+      memset(STC, 0, 330);
       ng_slider_set(59, 0);
       ng_slider_set(1, 1);
       update();
     ) : pat != 1 ? (
-      pat >= 2 ? ( memcpy(0, FACT + (pat - 2) * 170, 170); dm_user_len(); );
+      pat >= 2 ? ( memcpy(0, FACT + (pat - 2) * 170, 170); dm_user_len(); memset(STC, 0, 330); );
       ng_slider_set(1, 1);
       update();
     );
@@ -1065,6 +1166,19 @@ out_pin:Perc Right
     u[160 + t] = max(1, min(16, len));
     sliderchange(slider1);
   );
+  // after 4.7: a step's ratchet (0..3 more hits) or condition (0..10), a track's speed (shown
+  // in the order x1/2, x1, x1.5, x2; stored as 1, 0, 2, 3)
+  function dm_set(b, k, v)
+  (
+    dm_to_user();
+    b[k] = v;
+    sliderchange(slider1);
+  );
+  function dm_spd_ord(c) ( c == 1 ? 0 : c == 0 ? 1 : c; );
+  function dm_spd_code(o) ( o == 0 ? 1 : o == 1 ? 0 : o; );
+  function dm_spd_name(c) ( c == 1 ? "1/2" : c == 2 ? "1.5" : c == 3 ? "2" : "1"; );
+  function dm_cond_name(c) ( c == 1 ? "1:2" : c == 2 ? "2:2" : c == 3 ? "1:4" : c == 4 ? "2:4" : c == 5 ? "3:4" : c == 6 ? "4:4" : c == 7 ? "FILL" : c == 8 ? "!FILL" : c == 9 ? "1ST" : c == 10 ? "!1ST" : ""; );
+  function dm_mode_name(m) ( m == 1 ? "RATCHET" : m == 2 ? "COND" : "STEP"; );
 
   // ---- factory presets: generated by tools/build_presets.py, do not edit ----
   ng_pre_n = 28;
@@ -1262,12 +1376,15 @@ out_pin:Perc Right
   // ---- end of factory presets ----
 
 @serialize
-  // version 1 holds the User pattern; version 2 adds the song (sections, then bars)
-  ser_ver = 2;
+  // version 1 holds the User pattern; version 2 adds the song (sections, then bars); version 3
+  // (after 4.7) the User pattern's step conditions, ratchets and track speeds (an older project
+  // has none: Always, 1 hit, x1)
+  ser_ver = 3;
   file_var(0, ser_ver);
   file_mem(0, 0, 170);
   ser_ver >= 2 ? file_mem(0, SONG, 16);
-  ser_ver = 2;
+  ser_ver >= 3 ? file_mem(0, STC, 330) : memset(STC, 0, 330);
+  ser_ver = 3;
 
 @slider
   // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
@@ -1411,7 +1528,13 @@ out_pin:Perc Right
   // the sequencer runs while the host plays; the pattern is the User one (memory 0) or a factory
   // one, or in the song the section's (play_step picks it)
   seq_on = (play_state & 1) && (pat > 0 || song_n > 0);
-  !seq_on ? ( last_s = -1000; song_k = 0; w_md = 0; w_c = -1000000; f_req = 0; e_req = 0; );
+  !seq_on ? ( last_s = last_h = last_3 = -1000; song_k = 0; w_md = 0; w_c = -1000000; f_req = 0; e_req = 0; memset(FS, 0, NT); memset(RN, 0, NT); );
+  // the User pattern: Fill or Not Fill steps (its own fill), tracks at x1.5 or x2 (after 4.7)
+  dm_uf = dm_xs = 0;
+  sg_i = 0;
+  loop(160, STC[sg_i] >= 7 && STC[sg_i] <= 8 && sg_i[0] > 0 ? dm_uf = 1; sg_i += 1;);
+  sg_i = 0;
+  loop(NT, SPD[sg_i] >= 2 ? dm_xs = 1; sg_i += 1;);
   pb = gen_on && pat > 0 ? GEN : pat <= 1 ? 0 : FACT + (pat - 2) * 170;
   b_inc = tempo / (60 * srate);
   // the pattern starts again at every change of time signature (B39, Π14; qn_org 0 without one);
@@ -1444,12 +1567,37 @@ out_pin:Perc Right
   seq_on ? (
     bb = b_0 + si * b_inc;
     bb >= 0 ? (
+      // the ratchets' further hits (after 4.7), each when the position reaches it
+      t = 0;
+      loop(NT,
+        RN[t] > 0 && bb + 0.000001 >= RS[t] + RK[t] * RL[t] ? (
+          trig(t, RV[t]);
+          RV[t] *= 0.8; RK[t] += 1; RN[t] -= 1;
+        );
+        t += 1;
+      );
       p8 = floor(bb * 2 + 0.000001);
       s = p8 * 2 + (bb * 2 - p8 + 0.000001 >= sw ? 1 : 0);
       s != last_s ? (
         // at transport start, only when it starts on the step's beginning
         last_s > -1000 || bb - (s & 1 ? p8 + sw : p8) / 2 < 0.001 ? play_step(s);
         last_s = s;
+      );
+      // tracks at x2 step at every half sixteenth (Swing keeps its share), at x1.5 on the
+      // sixteenth triplets (after 4.7)
+      dm_xs ? (
+        sq_m = (s & 1 ? 1 + sw : sw) / 2;
+        sq_h = s * 2 + (bb * 2 - p8 + 0.000001 >= sq_m ? 1 : 0);
+        sq_h != last_h ? (
+          last_h > -1000 || bb - (sq_h & 1 ? p8 + sq_m : s & 1 ? p8 + sw : p8) / 2 < 0.001 ?
+            play_fast(sq_h, 3, (sq_h & 1 ? p8 + sq_m : s & 1 ? p8 + sw : p8) / 2, (s & 1 ? 1 - sw : sw) / 4);
+          last_h = sq_h;
+        );
+        sq_3 = floor(bb * 6 + 0.000001);
+        sq_3 != last_3 ? (
+          last_3 > -1000 || bb * 6 - sq_3 < 0.006 ? play_fast(sq_3, 2, sq_3 / 6, 1 / 6);
+          last_3 = sq_3;
+        );
       );
     );
   );
@@ -1604,12 +1752,23 @@ out_pin:Perc Right
     ng_txt(#dm_n, dm_cell_x(i) + 12.5, 71, 1, 0);
     i += 1;
   );
-  ng_col(NG_MUTED, 0.6);
-  ng_txt("STEPS", 591, 71, 1, 1);
-  // a fill or an ending that plays (4.7)
+  // the edit mode (after 4.7): STEP the step's value, RATCHET its hits, COND its condition (a
+  // click on the left half steps back, on the right half forward, the wheel too)
+  hover = mouse_x >= X(562) && mouse_x < X(620) && mouse_y >= Y(64) && mouse_y < Y(78);
+  ng_col(NG_BG, 1);
+  gfx_rect(X(562), Y(64), 58 * ng_s, 14 * ng_s);
+  ng_col(hover ? 0x45433f : NG_BORDER, 1);
+  gfx_rect(X(562), Y(64), 58 * ng_s, 14 * ng_s, 0);
+  ng_font(1, 6.5, 1);
+  ng_col(dm_mode > 0 ? NG_TEXT : NG_MUTED, 1);
+  ng_txt(dm_mode_name(dm_mode), 591, 71, 1, 0.5);
+  hover && ng_click ? dm_mode = (dm_mode + (mouse_x < X(591) ? 2 : 1)) % 3;
+  hover && mouse_wheel != 0 ? dm_mode = (dm_mode + (mouse_wheel > 0 ? 1 : 2)) % 3;
+  ng_font(1, 7, 1);
+  // a fill or an ending that plays (after 4.7)
   w_md > 0 && dm_step >= 0 ? (
     ng_col(NG_TEXT, 0.9);
-    ng_txt(w_md == 1 ? "FILL" : w_md == 2 ? "ENDING" : "ENDED", 28, 71, 0, 1);
+    ng_txt(w_md == 1 || w_md == 5 ? "FILL" : w_md == 2 ? "ENDING" : "ENDED", 28, 71, 0, 1);
   ) : song_n > 0 ? (
     sprintf(#dm_n, "SONG %d", song_k + 1);
     ng_txt(#dm_n, 28, 71, 0, 1);
@@ -1635,42 +1794,81 @@ out_pin:Perc Right
       xx = dm_cell_x(i);
       v = floor(dm_gb[t * 16 + i] + 0.5);
       on = i < len;
-      ng_col(v > 0 ? NG_ACCENT : NG_BG, (v > 0 ? (v == 1 ? 0.55 : v == 2 ? 1 : v == 5 ? 0.3 : 0.8) : 1) * (on ? 1 : 0.35));
+      // the User pattern's condition and ratchet of the step (after 4.7)
+      dm_c = dm_gb == 0 ? STC[t * 16 + i] : 0;
+      dm_r = dm_gb == 0 ? STR[t * 16 + i] : 0;
+      ng_col(v > 0 ? NG_ACCENT : NG_BG, (v > 0 ? (v == 1 ? 0.55 : v == 2 ? 1 : v == 5 ? 0.3 : 0.8) * (dm_mode > 0 ? 0.45 : 1) : 1) * (on ? 1 : 0.35));
       gfx_rect(X(xx), Y(yy), 25 * ng_s, 15 * ng_s);
-      ng_col(NG_BG, on ? 1 : 0.6);
-      v == 3 ? gfx_rect(X(xx + 9), Y(yy + 3), max(1, 2 * ng_s), 9 * ng_s);
-      v == 4 ? ( gfx_rect(X(xx + 8), Y(yy + 6), 2 * ng_s, 3 * ng_s); gfx_rect(X(xx + 12), Y(yy + 6), 2 * ng_s, 3 * ng_s); gfx_rect(X(xx + 16), Y(yy + 6), 2 * ng_s, 3 * ng_s); );
-      v == 2 ? gfx_rect(X(xx + 11), Y(yy + 6), 3 * ng_s, 3 * ng_s);
-      v == 5 ? gfx_rect(X(xx + 10), Y(yy + 5), 5 * ng_s, 5 * ng_s, 0);
+      dm_mode == 0 ? (
+        ng_col(NG_BG, on ? 1 : 0.6);
+        v == 3 ? gfx_rect(X(xx + 9), Y(yy + 3), max(1, 2 * ng_s), 9 * ng_s);
+        v == 4 ? ( gfx_rect(X(xx + 8), Y(yy + 6), 2 * ng_s, 3 * ng_s); gfx_rect(X(xx + 12), Y(yy + 6), 2 * ng_s, 3 * ng_s); gfx_rect(X(xx + 16), Y(yy + 6), 2 * ng_s, 3 * ng_s); );
+        v == 2 ? gfx_rect(X(xx + 11), Y(yy + 6), 3 * ng_s, 3 * ng_s);
+        v == 5 ? gfx_rect(X(xx + 10), Y(yy + 5), 5 * ng_s, 5 * ng_s, 0);
+        // a corner mark: the step has a condition or a ratchet
+        dm_c > 0 || dm_r > 0 ? ( ng_col(v > 0 ? NG_BG : NG_MUTED, on ? 1 : 0.6); gfx_rect(X(xx + 21), Y(yy + 1), 3 * ng_s, 3 * ng_s); );
+      ) : dm_mode == 1 ? (
+        // the ratchet: one bar per hit
+        ng_col(dm_r > 0 ? NG_TEXT : NG_MUTED, (dm_r > 0 ? 1 : 0.5) * (on ? 1 : 0.5));
+        k = 0;
+        loop(dm_r + 1, gfx_rect(X(xx + 12.5 - 2.5 * dm_r + 5 * k - 1), Y(yy + 4), 2 * ng_s, 7 * ng_s); k += 1;);
+      ) : (
+        // the condition
+        dm_c > 0 ? (
+          ng_font(1, 6, 1);
+          ng_col(NG_TEXT, on ? 1 : 0.5);
+          ng_txt(dm_cond_name(dm_c), xx + 12.5, yy + 7.5, 1, 0.5);
+        );
+      );
       hover = mouse_x >= X(xx) && mouse_x < X(xx + 25) && mouse_y >= Y(yy) && mouse_y < Y(yy + 15);
       ng_col(hover ? 0x45433f : NG_BORDER, 1);
       gfx_rect(X(xx), Y(yy), 25 * ng_s, 15 * ng_s, 0);
-      // the playhead, at the track's own position
-      dm_step >= 0 && on && i == dm_step - floor(dm_step / len) * len ? (
+      // the playhead, at the track's own position (and speed, after 4.7)
+      dm_sp = dm_gb == 0 ? SPD[t] : 0;
+      dm_ts = dm_sp == 1 ? floor(dm_step / 2) : dm_sp == 3 ? last_h : dm_sp == 2 ? last_3 : dm_step;
+      dm_step >= 0 && dm_ts >= 0 && on && i == dm_ts - floor(dm_ts / len) * len ? (
         ng_col(NG_TEXT, 1);
         gfx_rect(X(xx), Y(yy), 25 * ng_s, 15 * ng_s, 0);
         gfx_rect(X(xx) + 1, Y(yy) + 1, 25 * ng_s - 2, 15 * ng_s - 2, 0);
       );
-      hover && ng_click ? dm_edit(t, i, v >= 5 ? 0 : v + 1);
-      hover && dm_rclick ? dm_edit(t, i, 0);
+      dm_mode == 0 ? (
+        hover && ng_click ? dm_edit(t, i, v >= 5 ? 0 : v + 1);
+        hover && dm_rclick ? dm_edit(t, i, 0);
+      ) : dm_mode == 1 ? (
+        hover && ng_click ? dm_set(STR, t * 16 + i, dm_r >= 3 ? 0 : dm_r + 1);
+        hover && dm_rclick ? dm_set(STR, t * 16 + i, 0);
+      ) : (
+        hover && ng_click ? dm_set(STC, t * 16 + i, dm_c >= 10 ? 0 : dm_c + 1);
+        hover && dm_rclick ? dm_set(STC, t * 16 + i, 0);
+      );
       i += 1;
     );
 
     // length of the track: click the left half for one step less, the right half for one more
-    hover = mouse_x >= X(566) && mouse_x < X(616) && mouse_y >= Y(yy) && mouse_y < Y(yy + 15);
+    hover = mouse_x >= X(562) && mouse_x < X(590) && mouse_y >= Y(yy) && mouse_y < Y(yy + 15);
     ng_col(NG_BG, 1);
-    gfx_rect(X(566), Y(yy), 50 * ng_s, 15 * ng_s);
+    gfx_rect(X(562), Y(yy), 28 * ng_s, 15 * ng_s);
     ng_col(hover ? 0x45433f : NG_BORDER, 1);
-    gfx_rect(X(566), Y(yy), 50 * ng_s, 15 * ng_s, 0);
+    gfx_rect(X(562), Y(yy), 28 * ng_s, 15 * ng_s, 0);
     ng_font(3, 7.5, 0);
     ng_col(len != 16 ? NG_TEXT : NG_MUTED, 1);
     sprintf(#dm_n, "%d", len);
-    ng_txt(#dm_n, 591, yy + 7.5, 1, 0);
-    ng_col(NG_MUTED, 1);
-    ng_arrow(572, yy + 7.5, -1);
-    ng_arrow(610, yy + 7.5, 1);
-    hover && ng_click ? dm_len(t, mouse_x < X(591) ? len - 1 : len + 1);
+    ng_txt(#dm_n, 576, yy + 7.5, 1, 0);
+    hover && ng_click ? dm_len(t, mouse_x < X(576) ? len - 1 : len + 1);
     hover && mouse_wheel != 0 ? dm_len(t, mouse_wheel > 0 ? len + 1 : len - 1);
+    // speed of the track (after 4.7, User pattern): x1/2, x1, x1.5, x2 the same way
+    dm_sp = dm_gb == 0 ? SPD[t] : 0;
+    dm_o = dm_spd_ord(dm_sp);
+    hover = mouse_x >= X(592) && mouse_x < X(620) && mouse_y >= Y(yy) && mouse_y < Y(yy + 15);
+    ng_col(NG_BG, 1);
+    gfx_rect(X(592), Y(yy), 28 * ng_s, 15 * ng_s);
+    ng_col(hover ? 0x45433f : NG_BORDER, 1);
+    gfx_rect(X(592), Y(yy), 28 * ng_s, 15 * ng_s, 0);
+    ng_col(dm_sp != 0 ? NG_TEXT : NG_MUTED, 1);
+    sprintf(#dm_n, "x%s", dm_spd_name(dm_sp));
+    ng_txt(#dm_n, 606, yy + 7.5, 1, 0);
+    hover && ng_click ? dm_set(SPD, t, dm_spd_code(max(0, min(3, dm_o + (mouse_x < X(606) ? -1 : 1)))));
+    hover && mouse_wheel != 0 ? dm_set(SPD, t, dm_spd_code(max(0, min(3, dm_o + (mouse_wheel > 0 ? 1 : -1)))));
     t += 1;
   );
 

@@ -141,6 +141,72 @@ fn install_update_remove() {
         sounds_round(ranges);
     }
     scripts_round();
+    native_presets_round();
+}
+
+/// The VST3's and CLAP's factory presets (4.7) come from the JSFX package with those formats, after
+/// the user's own, under the names REAPER gives them (a CLAP id with a hyphen keeps it), and go with
+/// the plugin; a package without them (an older release) installs the plugin without presets.
+fn native_presets_round() {
+    let os = null_hub_core::paths::os_name();
+    let files: Files = Default::default();
+    let catalog = format!(
+        r#"{{"schema":1,"version":"4.7","repo":"x/y","packages":{{"jsfx":"NULL-JSFX-JSFX.zip","native":{{"{os}":"NULL-JSFX-VST3-CLAP-{os}.zip"}}}},
+        "hub":{{"version":"4.7"}},"previous":[],
+        "plugins":[
+          {{"id":"tilt","name":"Tilt","group":"one-slider","formats":["jsfx","gfx","vst3","clap"]}},
+          {{"id":"warped_delay","name":"Warped Delay","group":"essentials","formats":["jsfx","gfx","vst3","clap"]}}]}}"#
+    );
+    let ini = "[General]\nNbPresets=1\n\n[Preset0]\nData=AA\nLen=1\nName=Factory\n\n";
+    let j = make_zip(
+        "NULL-JSFX-JSFX",
+        &[
+            ("null_jsfx/tilt.jsfx", &jsfx("Tilt", "4.7")),
+            ("null_jsfx/warped_delay.jsfx", &jsfx("Warped Delay", "4.7")),
+            ("presets/vst3-null_jsfx_tilt.ini", ini),
+            ("presets/clap-tech_nulljsfx_warped-delay.ini", ini),
+        ],
+        false,
+    );
+    let n = make_zip(
+        &format!("NULL-JSFX-VST3-CLAP-{os}"),
+        &[
+            ("VST3/NULL JSFX/null_jsfx_tilt.vst3/Contents/Resources/info", "4.7"),
+            ("CLAP/NULL JSFX/null_jsfx_tilt.clap", "4.7"),
+            ("CLAP/NULL JSFX/null_jsfx_warped_delay.clap", "4.7"),
+        ],
+        true,
+    );
+    {
+        let mut f = files.lock().unwrap();
+        f.insert("/latest/download/NULL-JSFX-Catalog.json".into(), catalog.into_bytes());
+        f.insert("/download/4.7/NULL-JSFX-JSFX.zip".into(), j);
+        f.insert(format!("/download/4.7/NULL-JSFX-VST3-CLAP-{os}.zip"), n);
+    }
+    std::env::set_var("NULL_JSFX_HUB_RELEASES", serve(files.clone(), true));
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut h = hub(root);
+    let cat: Catalog = h.fetch_catalog().unwrap();
+    let r = root.join("REAPER/presets");
+    fs::create_dir_all(&r).unwrap();
+    fs::write(r.join("vst3-null_jsfx_tilt.ini"), "[General]\nNbPresets=1\n\n[Preset0]\nData=BB\nLen=1\nName=Mine\n").unwrap();
+    let names = |f: &str| fs::read_to_string(r.join(f)).map(|t| t.lines().filter_map(|l| l.strip_prefix("Name=").map(str::to_string)).collect::<Vec<_>>());
+
+    let req = Request {
+        install: vec![("tilt".into(), Format::Vst3), ("warped_delay".into(), Format::Clap), ("tilt".into(), Format::Clap)],
+        extras: vec!["presets".into()],
+        ..Default::default()
+    };
+    let s = h.apply(&cat, &req, &mut |_| {}).unwrap();
+    assert!(s.plugins["tilt"][&Format::Clap].installed, "a CLAP without presets in the package still installs");
+    assert_eq!(names("vst3-null_jsfx_tilt.ini").unwrap(), ["Mine", "Factory"]);
+    assert_eq!(names("clap-tech_nulljsfx_warped-delay.ini").unwrap(), ["Factory"]);
+    assert!(!r.join("clap-tech_nulljsfx_tilt.ini").exists());
+    let remove = Request { remove: vec![("tilt".into(), Format::Vst3), ("warped_delay".into(), Format::Clap)], ..Default::default() };
+    h.apply(&cat, &remove, &mut |_| {}).unwrap();
+    assert_eq!(names("vst3-null_jsfx_tilt.ini").unwrap(), ["Mine"], "ours go, the user's stay");
+    assert!(!r.join("clap-tech_nulljsfx_warped-delay.ini").exists(), "a file with only ours goes");
 }
 
 /// Spectral Edit's REAPER action (Scripts/null_jsfx/, 4.3) comes with any form REAPER loads and
@@ -211,7 +277,7 @@ fn scripts_round() {
 /// A release with the Sounds package (Drum Kit's kits, Sample Keys' instruments) for `id`.
 fn publish_sounds(files: &Files, v: &str, id: Option<&str>, sounds: &[(&str, &str)]) {
     let os = null_hub_core::paths::os_name();
-    let extra = id.map(|id| format!(r#","sounds":{{"file":"NULL-JSFX-Sounds.zip","id":"{id}","name":"Sounds","desc":"kits"}}"#)).unwrap_or_default();
+    let extra = id.map(|id| format!(r#","sounds":{{"file":"NULL-JSFX-Sounds.zip","id":"{id}","name":"Sounds","desc":"kits","sets":[{{"id":"null_jsfx_kits/deep-boom","name":"Deep Boom","plugin":"Drum Kit"}},{{"id":"null_jsfx_kits/swirly","name":"Swirly","plugin":"Drum Kit"}},{{"id":"null_jsfx_kits/kit-16","name":"Kit 16","plugin":"Drum Kit"}}]}}"#)).unwrap_or_default();
     let catalog = format!(
         r#"{{"schema":1,"version":"{v}","repo":"x/y","packages":{{"jsfx":"J.zip","native":{{"{os}":"N.zip"}}}},"hub":{{"version":"1.0"}},
         "plugins":[{{"id":"drum_kit","name":"Drum Kit","group":"instruments","formats":["jsfx"]}}]{extra}}}"#
@@ -280,6 +346,61 @@ fn sounds_round(ranges: bool) {
     assert!(keys.join("piano.flac").is_file() && !keys.join("organ.flac").exists());
     assert!(!keys.join("user-02.flac").exists(), "a user- file in the package is never written");
     assert!(!s.extras["sounds"].outdated);
+    assert_eq!(s.sound_sets, None, "every set");
+
+    // the sets to pick from: in the catalog's order, a set it does not name last, none it names
+    // that the package lacks (Kit 16), with their sizes, all here
+    let sets = h.sound_sets(&cat, &mut |_| {}).unwrap();
+    let ids: Vec<(&str, &str, &str, u64, bool)> = sets.iter().map(|x| (x.id.as_str(), x.name.as_str(), x.plugin.as_str(), x.size, x.installed)).collect();
+    assert_eq!(ids, [("null_jsfx_kits/swirly", "Swirly", "Drum Kit", 14, true), ("null_jsfx_keys/piano", "piano", "Sample Keys", 5, true)]);
+
+    // only the kit: the piano and the instruments' credits go, the kit stays without a fetch
+    let kit_only = Request { extras: vec!["sounds".into()], sound_sets: Some(vec!["null_jsfx_kits/swirly".into()]), ..Default::default() };
+    let mut unpacked = 0;
+    let s = h.apply(&cat, &kit_only, &mut |p| unpacked += (p.stage == "unpack") as u32).unwrap();
+    assert_eq!(unpacked, 0);
+    assert!(kits.join("swirly.flac").is_file() && kits.join("CREDITS.md").is_file() && !keys.exists());
+    assert_eq!(fs::read_to_string(kits.join("user-01.flac")).unwrap(), "mine");
+    assert_eq!(s.sound_sets.as_deref(), Some(&["null_jsfx_kits/swirly".to_string()][..]));
+    assert!(s.extras["sounds"].installed && !s.extras["sounds"].outdated);
+    let sets = h.sound_sets(&cat, &mut |_| {}).unwrap();
+    assert_eq!(sets.iter().map(|x| x.installed).collect::<Vec<_>>(), [true, false]);
+
+    // a pick that is empty, unknown or without the extra is refused, nothing changes
+    for bad in [
+        Request { extras: vec!["sounds".into()], sound_sets: Some(vec![]), ..Default::default() },
+        Request { extras: vec!["sounds".into()], sound_sets: Some(vec!["../x".into()]), ..Default::default() },
+        Request { sound_sets: Some(vec!["null_jsfx_kits/swirly".into()]), ..Default::default() },
+    ] {
+        assert!(h.apply(&cat, &bad, &mut |_| {}).is_err());
+    }
+    assert!(kits.join("swirly.flac").is_file());
+
+    // new sounds with a new kit: the update keeps the pick (the kit changed, the new one stays out)
+    publish_sounds(&files, "4.6", Some("cccc"), &[
+        ("Data/null_jsfx_kits/swirly.flac", "kit three"),
+        ("Data/null_jsfx_kits/swirly.txt", "map one"),
+        ("Data/null_jsfx_kits/deep-boom.flac", "boom"),
+        ("Data/null_jsfx_kits/deep-boom.txt", "map boom"),
+        ("Data/null_jsfx_kits/CREDITS.md", "credits"),
+        ("Data/null_jsfx_keys/piano.flac", "piano"),
+        ("Data/null_jsfx_keys/CREDITS.md", "credits"),
+    ]);
+    let cat = h.fetch_catalog().unwrap();
+    assert!(h.scan(&cat).extras["sounds"].outdated);
+    let mut unpacked = 0;
+    let s = h.apply(&cat, &on, &mut |p| unpacked += (p.stage == "unpack") as u32).unwrap();
+    assert_eq!(unpacked, 1, "only the picked kit's changed file");
+    assert_eq!(fs::read_to_string(kits.join("swirly.flac")).unwrap(), "kit three");
+    assert!(!kits.join("deep-boom.flac").exists() && !keys.exists());
+    assert!(!s.extras["sounds"].outdated && s.sound_sets.is_some());
+
+    // every set picked is "all": the record forgets the pick, so later sets come too
+    let every = h.sound_sets(&cat, &mut |_| {}).unwrap().into_iter().map(|x| x.id).collect::<Vec<_>>();
+    assert_eq!(every, ["null_jsfx_kits/deep-boom", "null_jsfx_kits/swirly", "null_jsfx_keys/piano"]);
+    let s = h.apply(&cat, &Request { extras: vec!["sounds".into()], sound_sets: Some(every), ..Default::default() }, &mut |_| {}).unwrap();
+    assert_eq!(s.sound_sets, None);
+    assert!(kits.join("deep-boom.txt").is_file() && keys.join("piano.flac").is_file() && keys.join("CREDITS.md").is_file());
 
     // off: ours go, the user's kit stays, the emptied folder goes, Data stays
     let s = h.apply(&cat, &Request { extras_remove: vec!["sounds".into()], ..Default::default() }, &mut |_| {}).unwrap();

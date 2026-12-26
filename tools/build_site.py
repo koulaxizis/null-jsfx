@@ -62,6 +62,7 @@ sys.dont_write_bytecode = True  # no __pycache__ in tools/
 sys.path.insert(0, str(ROOT / "tools"))
 from build_chains import CHAINS, RACK_PRESETS, rack_only  # noqa: E402
 import chain_pages
+import style_kit_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
 import whatsnew_feed  # noqa: E402  (the What's new RSS feeds, whatsnew/en.xml and el.xml)
@@ -366,7 +367,7 @@ def tabs_block(plugins):
             </div>
 {"".join(panels)}            <div class="tab-panel" id="tab-chains" role="tabpanel" aria-labelledby="tab-btn-chains" hidden>
                 <p class="category-desc chains-desc">Ready-made REAPER FX chains of NULL JSFX plugins, in the JSFX download (<code>FXChains</code> folder, see <code>INSTALL.txt</code>). Load one with FX &#8594; Add FX chain; every plugin stays fully editable. Chains marked pin routing split the sound into bands or into mid and side; modulation ones move a control with an LFO, the input level or another control. Open a chain for its signal flow, how it opens in REAPER, its settings and, for many, a live listen; click a plugin for its guide.</p>
-                <div class="chain-grid">
+{style_kit_pages.strip(style_kit_pages.load(site_chains(plugins)))}                <div class="chain-grid">
 {chains}                </div>
             </div>
 """
@@ -642,18 +643,31 @@ def page(p, plugins):
 
 def site_chains(plugins):
     """The chains that get a page: every chain of chain_pages.load() whose plugins are all on the site."""
+    if _SITE_CHAINS:
+        return _SITE_CHAINS[0]
     nxt = ROOT / "tools/site_content_next.json"
     waiting = set(json.loads(nxt.read_text(encoding="utf-8"))) if nxt.exists() else set()
-    return [c for c in chain_pages.load() if not any(s["stem"] in waiting for s in c["steps"])]
+    _SITE_CHAINS.append([c for c in chain_pages.load() if not any(s["stem"] in waiting for s in c["steps"])])
+    return _SITE_CHAINS[0]
+
+
+_SITE_CHAINS = []  # site_chains() once per run: chain_pages.load() reads every chain file
 
 
 def chain_page_files(plugins):
     """[(path, html)] of the FX chain pages."""
     chains = site_chains(plugins)
     ctx = {"SITE": SITE, "VERSION": VERSION, "LIVE_BUTTONS": LIVE_BUTTONS, "LOOP_NAMES": LOOP_NAMES,
-           "n_plugins": len(plugins), "live_stems": {p["stem"] for p in plugins if p["live"]}}
+           "n_plugins": len(plugins), "live_stems": {p["stem"] for p in plugins if p["live"]},
+           "kits": style_kit_pages.kit_of(chains)}
     on_site = {p["stem"]: p for p in plugins}
     return [(chain_pages.PAGES / c["slug"] / "index.html", chain_pages.page(c, chains, on_site, ctx)) for c in chains]
+
+
+def kit_page_files(plugins):
+    """[(path, html)] of the Style Kit pages (tools/style_kit_pages.py)."""
+    ctx = {"SITE": SITE, "VERSION": VERSION, "n_plugins": len(plugins)}
+    return style_kit_pages.files(site_chains(plugins), {p["stem"]: p for p in plugins}, ctx)
 
 
 def sitemap(plugins):
@@ -661,6 +675,8 @@ def sitemap(plugins):
     today = f"20{y}-{m}-{d}"  # the release date: changes with each release, not each run
     urls = [(SITE, "1.0", "weekly")] + [(SITE + p["page"], "0.8", "monthly") for p in plugins] + \
         [(f"{SITE}chains/{c['slug']}/", "0.6", "monthly") for c in site_chains(plugins)] + \
+        [(f"{SITE}kits/", "0.6", "monthly")] + \
+        [(f"{SITE}kits/{k['id']}/", "0.6", "monthly") for k in style_kit_pages.load(site_chains(plugins))] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
         [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
@@ -730,11 +746,13 @@ def main(check):
     # whole files: the plugin, chain and product (/rack/, /hub/, /remotes/) pages, 404.html, the sitemap
     # and the What's new feeds
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
-            chain_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + \
+            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))] + whatsnew_feed.files():
         files.append((path, path.read_text(encoding="utf-8") if path.exists() else None, new))
     gone = [d for d in PAGES.glob("*") if d.is_dir() and d.name not in {p["page"].split("/")[1] for p in plugins}]
     gone += [d for d in chain_pages.PAGES.glob("*") if d.is_dir() and d.name not in {c["slug"] for c in site_chains(plugins)}]
+    gone += [d for d in style_kit_pages.PAGES.glob("*")
+             if d.is_dir() and d.name not in {k["id"] for k in style_kit_pages.load(site_chains(plugins))}]
     # the <title> and the meta descriptions must name the live count (a title once said 195 while the site said 196)
     head = texts.get(INDEX, INDEX.read_text(encoding="utf-8")).split("</head>")[0]
     wrong = sorted({n for n in re.findall(r"\b(\d+) (?:free |audio |professional )*plugins\b", head) if int(n) != len(plugins)})
