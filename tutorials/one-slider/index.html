@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A finished vocal with six sliders: One Slider tutorial | NULL JSFX</title>
+    <meta name="description" content="From a raw vocal take to a voice that sits in front of the mix, with one control per step and no settings to learn.">
+    <link rel="canonical" href="https://nulljsfx.tech/tutorials/one-slider/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="A finished vocal with six sliders: One Slider tutorial | NULL JSFX">
+    <meta property="og:description" content="From a raw vocal take to a voice that sits in front of the mix, with one control per step and no settings to learn.">
+    <meta property="og:url" content="https://nulljsfx.tech/tutorials/one-slider/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/smoother_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="A finished vocal with six sliders: One Slider tutorial | NULL JSFX">
+    <meta name="twitter:description" content="From a raw vocal take to a voice that sits in front of the mix, with one control per step and no settings to learn.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/smoother_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "A finished vocal with six sliders", "description": "From a raw vocal take to a voice that sits in front of the mix, with one control per step and no settings to learn.", "url": "https://nulljsfx.tech/tutorials/one-slider/", "totalTime": "PT10M", "tool": [{"@type": "HowToTool", "name": "NULL Smoother"}, {"@type": "HowToTool", "name": "NULL Warmer"}, {"@type": "HowToTool", "name": "NULL Closer"}, {"@type": "HowToTool", "name": "NULL Air"}, {"@type": "HowToTool", "name": "NULL Wetter"}, {"@type": "HowToTool", "name": "NULL Louder"}], "step": [{"@type": "HowToStep", "position": 1, "name": "Take the edge off", "url": "https://nulljsfx.tech/tutorials/one-slider/#step-1", "text": "Smoother watches four bands from 2 to 8 kHz and turns one down only while it pokes out of the voice. Start from the preset, then move the slider while the loudest phrase plays."}, {"@type": "HowToStep", "position": 2, "name": "Give it body", "url": "https://nulljsfx.tech/tutorials/one-slider/#step-2", "text": "Warmer drives the lows and low mids into a gentle tape and tube curve and eases the top a little. A thin home recording gains weight; a full voice needs very little."}, {"@type": "HowToStep", "position": 3, "name": "Bring it to the front", "url": "https://nulljsfx.tech/tutorials/one-slider/#step-3", "text": "Closer is a compressor, a presence lift around 3.5 kHz and a little make-up gain in one control. It evens out the loud and soft words so the voice stays in front."}, {"@type": "HowToStep", "position": 4, "name": "Open the top", "url": "https://nulljsfx.tech/tutorials/one-slider/#step-4", "text": "Air is a soft high shelf from 16 down to 10 kHz. It adds sheen above the harsh range that Smoother already looked after."}, {"@type": "HowToStep", "position": 5, "name": "Put it in a room", "url": "https://nulljsfx.tech/tutorials/one-slider/#step-5", "text": "Wetter adds a room and makes it larger as you turn it up. A vocal needs only a little: the words must stay dry enough to understand."}, {"@type": "HowToStep", "position": 6, "name": "Set the level", "url": "https://nulljsfx.tech/tutorials/one-slider/#step-6", "text": "Louder pushes the voice into a look-ahead limiter that holds every peak under \u22120.3 dBFS. Use a small amount here; the master gets its own limiter later."}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://nulljsfx.tech/tutorials/"}, {"@type": "ListItem", "position": 3, "name": "One Slider", "item": "https://nulljsfx.tech/tutorials/one-slider/"}]}</script>
+</head>
+<body class="plugin-page product-page tutorial-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/tutorials/">Tutorials</a> <span>/</span> <span>One Slider</span>
+        </nav>
+        <article class="page-product">
+            <header class="pp-hero tut-hero">
+                <span class="pp-kicker">Tutorial &middot; One Slider &middot; 10 minutes &middot; beta</span>
+                <h1>A finished vocal with six sliders</h1>
+                <p class="pp-lead">From a raw vocal take to a voice that sits in front of the mix, with one control per step and no settings to learn.</p>
+            </header>
+            <section class="pp-block tut-intro">
+                <h2 class="pp-h">You need</h2>
+                <ul class="pp-points"><li>REAPER, or orOS Studio in a browser</li><li>A vocal recording on its own track</li><li>The rest of the song playing, so you judge the voice in the mix</li></ul>
+                <p>Every One Slider plugin does nothing at 0 and more as you turn it up. Add them to the vocal track in this order: each step cleans or shapes the sound the next one works on. Turn each one up until it sounds right, then back a little.</p>
+                <h2 class="pp-h">The chain</h2>
+                <p class="tut-chain"><a href="#step-1">Smoother</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-2">Warmer</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-3">Closer</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-4">Air</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-5">Wetter</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-6">Louder</a></p>
+            </section>
+            <section class="tut-step" id="step-1">
+                <div class="tut-text">
+                    <span class="tut-num">Step 01</span>
+                    <h2>Take the edge off</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/smoother/">Smoother</a> <small>(NULL Smoother in REAPER's FX browser)</small></p>
+                    <p>Smoother watches four bands from 2 to 8 kHz and turns one down only while it pokes out of the voice. Start from the preset, then move the slider while the loudest phrase plays.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Vocal Smooth</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Hard consonants and shouted vowels lose their sting; quiet words stay as bright as before.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/smoother/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/smoother.png" width="720" height="480" loading="lazy" decoding="async" alt="Smoother interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-2">
+                <div class="tut-text">
+                    <span class="tut-num">Step 02</span>
+                    <h2>Give it body</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/warmer/">Warmer</a> <small>(NULL Warmer in REAPER's FX browser)</small></p>
+                    <p>Warmer drives the lows and low mids into a gentle tape and tube curve and eases the top a little. A thin home recording gains weight; a full voice needs very little.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Amount</th><td>25</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> More chest in the voice, with no mud: if the words blur, turn it down.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/warmer/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/warmer.png" width="720" height="480" loading="lazy" decoding="async" alt="Warmer interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-3">
+                <div class="tut-text">
+                    <span class="tut-num">Step 03</span>
+                    <h2>Bring it to the front</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/closer/">Closer</a> <small>(NULL Closer in REAPER's FX browser)</small></p>
+                    <p>Closer is a compressor, a presence lift around 3.5 kHz and a little make-up gain in one control. It evens out the loud and soft words so the voice stays in front.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Pop Vocal Front</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Every word is heard over the music, without the voice jumping out on the loud lines.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/closer/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/closer.png" width="720" height="480" loading="lazy" decoding="async" alt="Closer interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-4">
+                <div class="tut-text">
+                    <span class="tut-num">Step 04</span>
+                    <h2>Open the top</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/air/">Air</a> <small>(NULL Air in REAPER's FX browser)</small></p>
+                    <p>Air is a soft high shelf from 16 down to 10 kHz. It adds sheen above the harsh range that Smoother already looked after.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Amount</th><td>30</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Breath and detail open up. If the esses come back, lower Air before you raise Smoother.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/air/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/air.png" width="720" height="480" loading="lazy" decoding="async" alt="Air interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-5">
+                <div class="tut-text">
+                    <span class="tut-num">Step 05</span>
+                    <h2>Put it in a room</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/wetter/">Wetter</a> <small>(NULL Wetter in REAPER's FX browser)</small></p>
+                    <p>Wetter adds a room and makes it larger as you turn it up. A vocal needs only a little: the words must stay dry enough to understand.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Amount</th><td>20</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> The voice sounds like it was sung in a room. Turn the music off for a moment: the tail should be short and quiet.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/wetter/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/wetter.png" width="720" height="480" loading="lazy" decoding="async" alt="Wetter interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-6">
+                <div class="tut-text">
+                    <span class="tut-num">Step 06</span>
+                    <h2>Set the level</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/louder/">Louder</a> <small>(NULL Louder in REAPER's FX browser)</small></p>
+                    <p>Louder pushes the voice into a look-ahead limiter that holds every peak under −0.3 dBFS. Use a small amount here; the master gets its own limiter later.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Amount</th><td>15</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Bypass the whole chain and compare at the same loudness: lower the track fader until both sound equally loud.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/louder/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/louder.png" width="720" height="480" loading="lazy" decoding="async" alt="Louder interface"></a></div>
+            </section>
+            <section class="pp-block tut-after">
+                <h2 class="pp-h">Next</h2>
+                <p>Bypass one plugin at a time to hear what it brings, and remove any that makes no difference. The same chain works for a podcast voice: load <b>Podcast Voice</b> in Closer and leave Wetter at 0.</p>
+                <p class="tut-more">Also worth a try: <a class="tut-plugin" href="/plugins/tilt/">Tilt</a>, <a class="tut-plugin" href="/plugins/mono-maker/">Mono Maker</a>, <a class="tut-plugin" href="/plugins/snappy/">Snappy</a>, <a class="tut-plugin" href="/plugins/pumper/">Pumper</a>.</p>
+            </section>
+            <section class="pp-block tut-studio">
+                <h2 class="pp-h">The same chain in orOS Studio</h2>
+                <p>Every plugin of this tutorial also runs in <a href="https://useoros.online/studio/" target="_blank" rel="noopener">orOS Studio</a>, in your browser, with the same sound: add them to a track in the same order. Nothing to install.</p>
+            </section>
+            <p class="tut-beta">Beta: written from the plugins' own settings and checked against them on every build of the site, not yet walked through on video. If a step does not match what you see, <a href="https://github.com/koulaxizis/null-jsfx/issues" target="_blank" rel="noopener">tell us on GitHub</a>.</p>
+            <section class="pp-block">
+                <h2 class="pp-h">More tutorials</h2>
+                <ul class="tut-list"><li><a href="/tutorials/essentials/"><span>Essentials</span>Mix a vocal from the raw take</a></li><li><a href="/tutorials/advanced/"><span>Advanced</span>Finish a master and check it</a></li><li><a href="/tutorials/assisted/"><span>Assisted</span>Let a vocal chain set itself</a></li><li><a href="/tutorials/instruments/"><span>Instruments</span>A groove in five minutes, no samples</a></li><li><a href="/tutorials/midi/"><span>MIDI</span>Turn one held note into a moving part</a></li></ul>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+</body>
+</html>

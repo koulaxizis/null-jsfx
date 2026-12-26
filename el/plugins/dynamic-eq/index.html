@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic EQ: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Dynamic EQ: Δυναμικό EQ τεσσάρων μπαντών. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/dynamic-eq/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/dynamic-eq/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/dynamic-eq/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/dynamic-eq/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Dynamic EQ: Δυναμικό EQ τεσσάρων μπαντών">
+    <meta property="og:description" content="Dynamic EQ: Δυναμικό EQ τεσσάρων μπαντών. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/dynamic-eq/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/dynamic_eq_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Dynamic EQ: Δυναμικό EQ τεσσάρων μπαντών">
+    <meta name="twitter:description" content="Dynamic EQ: Δυναμικό EQ τεσσάρων μπαντών. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/dynamic_eq_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Dynamic EQ", "description": "\u0394\u03c5\u03bd\u03b1\u03bc\u03b9\u03ba\u03cc EQ \u03c4\u03b5\u03c3\u03c3\u03ac\u03c1\u03c9\u03bd \u03bc\u03c0\u03b1\u03bd\u03c4\u03ce\u03bd", "url": "https://nulljsfx.tech/el/plugins/dynamic-eq/", "image": "https://nulljsfx.tech/assets/hardware/dynamic_eq_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Dynamic EQ", "item": "https://nulljsfx.tech/el/plugins/dynamic-eq/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Dynamic EQ</span>
+            <a class="page-lang" href="/plugins/dynamic-eq/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/dynamic_eq.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/dynamic_eq.webp" width="1280" height="720" aria-label="Dynamic EQ: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/dynamic_eq_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>DYNAMIC EQ</h1>
+                <p>Δυναμικό EQ τεσσάρων μπαντών</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/dynamic_eq.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Dynamic EQ: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/dynamic_eq.mp4" type="video/mp4"><source src="/assets/video/dynamic_eq.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="live demo-big" data-live="dynamic_eq" data-presets="{&quot;d&quot;:{&quot;1&quot;:200,&quot;2&quot;:0,&quot;3&quot;:1,&quot;4&quot;:-12,&quot;5&quot;:1000,&quot;6&quot;:0,&quot;7&quot;:1,&quot;8&quot;:-12,&quot;9&quot;:2000,&quot;10&quot;:0,&quot;11&quot;:1,&quot;12&quot;:-12,&quot;13&quot;:6000,&quot;14&quot;:0,&quot;15&quot;:1,&quot;16&quot;:-12,&quot;17&quot;:1,&quot;18&quot;:100,&quot;20&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Vocal Mud And Harsh&quot;,{&quot;1&quot;:250,&quot;2&quot;:-4,&quot;3&quot;:1.5,&quot;4&quot;:-24,&quot;9&quot;:3000,&quot;10&quot;:-4,&quot;11&quot;:2,&quot;12&quot;:-24,&quot;17&quot;:2,&quot;18&quot;:120}],[&quot;Sibilance Tamer&quot;,{&quot;13&quot;:7000,&quot;14&quot;:-6,&quot;15&quot;:2,&quot;16&quot;:-30,&quot;17&quot;:0.5,&quot;18&quot;:60}],[&quot;Bass Boom Control&quot;,{&quot;1&quot;:80,&quot;2&quot;:-6,&quot;3&quot;:1.2,&quot;4&quot;:-18,&quot;17&quot;:5,&quot;18&quot;:150}],[&quot;Acoustic Body Control&quot;,{&quot;1&quot;:180,&quot;2&quot;:-5,&quot;3&quot;:1.5,&quot;4&quot;:-22,&quot;9&quot;:2500,&quot;10&quot;:-2,&quot;11&quot;:1.5,&quot;12&quot;:-26,&quot;17&quot;:3,&quot;18&quot;:120}],[&quot;Piano Resonance Tamer&quot;,{&quot;5&quot;:800,&quot;6&quot;:-3,&quot;7&quot;:3,&quot;8&quot;:-24,&quot;10&quot;:-3,&quot;11&quot;:3,&quot;12&quot;:-24,&quot;17&quot;:2,&quot;18&quot;:150}],[&quot;Mix Bus Harshness&quot;,{&quot;9&quot;:2500,&quot;10&quot;:-3,&quot;12&quot;:-20,&quot;13&quot;:7000,&quot;14&quot;:-2,&quot;16&quot;:-24}],[&quot;Drum Bus Punch Lift&quot;,{&quot;1&quot;:60,&quot;2&quot;:3,&quot;4&quot;:-24,&quot;9&quot;:3000,&quot;10&quot;:2,&quot;12&quot;:-24,&quot;17&quot;:3,&quot;18&quot;:80}],[&quot;Kick Bass Clash&quot;,{&quot;1&quot;:100,&quot;2&quot;:-4,&quot;3&quot;:1.5,&quot;4&quot;:-24,&quot;17&quot;:3,&quot;18&quot;:90}],[&quot;Guitar Harsh Peaks&quot;,{&quot;9&quot;:3500,&quot;10&quot;:-5,&quot;11&quot;:2,&quot;12&quot;:-26,&quot;18&quot;:80}],[&quot;Side Harshness Master&quot;,{&quot;9&quot;:3000,&quot;10&quot;:-3,&quot;11&quot;:1.2,&quot;12&quot;:-24,&quot;13&quot;:8000,&quot;14&quot;:-3,&quot;16&quot;:-28,&quot;20&quot;:2}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Vocal Mud And Harsh</option><option value="2">Sibilance Tamer</option><option value="3">Bass Boom Control</option><option value="4">Acoustic Body Control</option><option value="5">Piano Resonance Tamer</option><option value="6">Mix Bus Harshness</option><option value="7">Drum Bus Punch Lift</option><option value="8">Kick Bass Clash</option><option value="9">Guitar Harsh Peaks</option><option value="10">Side Harshness Master</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">B1 Freq</span><span class="slider-desc">20 έως 1000 Hz — Η κεντρική συχνότητα της μπάντας 1.</span></li><li><span class="slider-name">B1 Gain</span><span class="slider-desc">−12 έως +12 dB — Η ενίσχυση ή το κόψιμο που φτάνει η μπάντα 1 όταν η στάθμη της είναι 12 dB πάνω από το κατώφλι.</span></li><li><span class="slider-name">B1 Q</span><span class="slider-desc">0.5 έως 4 — Το εύρος της μπάντας 1.</span></li><li><span class="slider-name">B1 Threshold</span><span class="slider-desc">−36 έως 0 dB — Η στάθμη στην οποία αρχίζει να δρα η μπάντα 1.</span></li><li><span class="slider-name">B2 Freq</span><span class="slider-desc">200 έως 4000 Hz — Η κεντρική συχνότητα της μπάντας 2.</span></li><li><span class="slider-name">B2 Gain</span><span class="slider-desc">−12 έως +12 dB — Η ενίσχυση ή το κόψιμο που φτάνει η μπάντα 2 όταν η στάθμη της είναι 12 dB πάνω από το κατώφλι.</span></li><li><span class="slider-name">B2 Q</span><span class="slider-desc">0.5 έως 4 — Το εύρος της μπάντας 2.</span></li><li><span class="slider-name">B2 Threshold</span><span class="slider-desc">−36 έως 0 dB — Η στάθμη στην οποία αρχίζει να δρα η μπάντα 2.</span></li><li><span class="slider-name">B3 Freq</span><span class="slider-desc">500 έως 8000 Hz — Η κεντρική συχνότητα της μπάντας 3.</span></li><li><span class="slider-name">B3 Gain</span><span class="slider-desc">−12 έως +12 dB — Η ενίσχυση ή το κόψιμο που φτάνει η μπάντα 3 όταν η στάθμη της είναι 12 dB πάνω από το κατώφλι.</span></li><li><span class="slider-name">B3 Q</span><span class="slider-desc">0.5 έως 4 — Το εύρος της μπάντας 3.</span></li><li><span class="slider-name">B3 Threshold</span><span class="slider-desc">−36 έως 0 dB — Η στάθμη στην οποία αρχίζει να δρα η μπάντα 3.</span></li><li><span class="slider-name">B4 Freq</span><span class="slider-desc">2000 έως 15000 Hz — Η κεντρική συχνότητα της μπάντας 4.</span></li><li><span class="slider-name">B4 Gain</span><span class="slider-desc">−12 έως +12 dB — Η ενίσχυση ή το κόψιμο που φτάνει η μπάντα 4 όταν η στάθμη της είναι 12 dB πάνω από το κατώφλι.</span></li><li><span class="slider-name">B4 Q</span><span class="slider-desc">0.5 έως 4 — Το εύρος της μπάντας 4.</span></li><li><span class="slider-name">B4 Threshold</span><span class="slider-desc">−36 έως 0 dB — Η στάθμη στην οποία αρχίζει να δρα η μπάντα 4.</span></li><li><span class="slider-name">Attack</span><span class="slider-desc">0.1 έως 10 ms — Πόσο γρήγορα αντιδρά ο ανιχνευτής κάθε μπάντας όταν ανεβαίνει η στάθμη.</span></li><li><span class="slider-name">Release</span><span class="slider-desc">1 έως 500 ms — Πόσο γρήγορα επανέρχεται ο ανιχνευτής κάθε μπάντας.</span></li><li><span class="slider-name">Makeup</span><span class="slider-desc">0 έως 24 dB — Gain εξόδου μετά και τις τέσσερις μπάντες.</span></li><li><span class="slider-name">Channels</span><span class="slider-desc">Stereo / Mid / Side — Κανάλια: το Stereo δουλεύει σε όλο το σήμα· το Mid ή το Side επεξεργάζεται μόνο αυτό το μισό του ζεύγους mid/side και αφήνει το άλλο ανέγγιχτο.</span></li><li><span class="slider-name">Listen</span><span class="slider-desc">Output / Delta — Ακρόαση: το Output παίζει το αποτέλεσμα· το Delta παίζει μόνο ό,τι αλλάζουν οι μπάντες (η είσοδος μείον το αποτέλεσμα, πριν από το Makeup).</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Δαμάζει τους συντονισμούς μόνο όταν κουδουνίζουν</li><li>Ελέγχει τις μπουμπουνητές χαμηλές νότες σε μπάσο ή φωνητικά</li><li>Μειώνει τη σκληρότητα μόνο στα δυνατά σημεία</li><li>Σηκώνει μια μπάντα μόνο όταν παίζεται</li><li>Έλεγχος ανά συχνότητα σε μίξεις</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Είσοδος → τέσσερις μπάντες bell σε σειρά (η καθεμιά: ανιχνευτής band-pass → περιβάλλουσα → gain κλιμακωμένο από τη στάθμη πάνω από το Threshold) → Makeup → Έξοδος. Κάτω από το Threshold μια μπάντα είναι ουδέτερη· η ανίχνευση έχει στερεοφωνική σύνδεση ανά μπάντα και δεν υπάρχει latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Vocal Mud And Harsh · Sibilance Tamer · Bass Boom Control · Acoustic Body Control · Piano Resonance Tamer · Mix Bus Harshness · Drum Bus Punch Lift · Kick Bass Clash · Guitar Harsh Peaks · Side Harshness Master</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Bass Edge · Harshness Tamer · Low End Focus · Master -14 LUFS · Master -16 LUFS · Master -18 LUFS · Master -9 LUFS · Master Acoustic -14 LUFS · Master CD -10 LUFS · Master EDM -9 LUFS · Master Entechno -14 LUFS · Master Hip-Hop -10 LUFS · Master Laiko -11 LUFS · Master Lo-Fi -14 LUFS · Master Orchestral -18 LUFS · Master Pop -11 LUFS · Master RnB -12 LUFS · Master Rock -10 LUFS · Vocal Leveler</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/de-hum/"><b>De-Hum</b><small>Αφαίρεση βόμβου δικτύου με notch</small></a><a class="related-card" href="/el/plugins/de-plosive/"><b>De-Plosive</b><small>Αφαίρεση πλοσιβών και «σκασιμάτων» στα φωνητικά</small></a><a class="related-card" href="/el/plugins/de-clip/"><b>De-Clip</b><small>Ξαναχτίζει κομμένες κορυφές</small></a><a class="related-card" href="/el/plugins/deesser/"><b>DeEsser</b><small>Έλεγχος σιγμάτων σε χωριστή μπάντα</small></a><a class="related-card" href="/el/plugins/dynamics/"><b>Dynamics</b><small>Compressor και expander</small></a><a class="related-card" href="/el/plugins/passive-eq/"><b>Passive EQ</b><small>Program EQ σε στυλ passive</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

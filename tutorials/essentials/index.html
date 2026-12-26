@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mix a vocal from the raw take: Essentials tutorial | NULL JSFX</title>
+    <meta name="description" content="The classic vocal chain of a mixing engineer, step by step: level, EQ, de-essing, compression, echo and space, and a safe master.">
+    <link rel="canonical" href="https://nulljsfx.tech/tutorials/essentials/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Mix a vocal from the raw take: Essentials tutorial | NULL JSFX">
+    <meta property="og:description" content="The classic vocal chain of a mixing engineer, step by step: level, EQ, de-essing, compression, echo and space, and a safe master.">
+    <meta property="og:url" content="https://nulljsfx.tech/tutorials/essentials/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/channel_utility_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mix a vocal from the raw take: Essentials tutorial | NULL JSFX">
+    <meta name="twitter:description" content="The classic vocal chain of a mixing engineer, step by step: level, EQ, de-essing, compression, echo and space, and a safe master.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/channel_utility_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Mix a vocal from the raw take", "description": "The classic vocal chain of a mixing engineer, step by step: level, EQ, de-essing, compression, echo and space, and a safe master.", "url": "https://nulljsfx.tech/tutorials/essentials/", "totalTime": "PT20M", "tool": [{"@type": "HowToTool", "name": "NULL Channel Utility"}, {"@type": "HowToTool", "name": "NULL Parametric EQ"}, {"@type": "HowToTool", "name": "NULL DeEsser"}, {"@type": "HowToTool", "name": "NULL Dynamics"}, {"@type": "HowToTool", "name": "NULL Delay"}, {"@type": "HowToTool", "name": "NULL Reverb"}, {"@type": "HowToTool", "name": "NULL Limiter"}], "step": [{"@type": "HowToStep", "position": 1, "name": "Set a healthy level", "url": "https://nulljsfx.tech/tutorials/essentials/#step-1", "text": "Play the loudest part of the song and move Input Gain until the vocal peaks around \u221210 dBFS on the track's meter. Every plugin after it then works in the range its presets expect."}, {"@type": "HowToStep", "position": 2, "name": "Clean and shape", "url": "https://nulljsfx.tech/tutorials/essentials/#step-2", "text": "The preset cuts everything under 80 Hz, takes 2 dB of boxiness out at 350 Hz and lifts the presence and the top a little. Sweep the Low Mid Freq while you listen for the boxy note of your room."}, {"@type": "HowToStep", "position": 3, "name": "Tame the esses", "url": "https://nulljsfx.tech/tutorials/essentials/#step-3", "text": "Pick Female Vocal (7 kHz) or Male Vocal. Turn Listen on for a moment and move Target until you hear mostly the s and t sounds, then turn Listen off."}, {"@type": "HowToStep", "position": 4, "name": "Even out the performance", "url": "https://nulljsfx.tech/tutorials/essentials/#step-4", "text": "The preset compresses 3:1 above \u221220 dB with a fast attack and adds 4 dB of make-up. Lower Threshold for more control, raise it for a looser, more natural take."}, {"@type": "HowToStep", "position": 5, "name": "Add an echo that stays out of the way", "url": "https://nulljsfx.tech/tutorials/essentials/#step-5", "text": "A quarter-note echo locked to the tempo, darkened and thinned in the feedback, and ducked while the singer sings: the repeats bloom in the gaps between phrases."}, {"@type": "HowToStep", "position": 6, "name": "Give it a space", "url": "https://nulljsfx.tech/tutorials/essentials/#step-6", "text": "A bright plate with 40 ms of pre-delay, so the voice starts dry and the tail follows. Lower Mix until you notice the reverb only when you bypass it."}, {"@type": "HowToStep", "position": 7, "name": "Protect the master", "url": "https://nulljsfx.tech/tutorials/essentials/#step-7", "text": "Put Limiter on REAPER's master track, last in its chain. The preset holds the true peaks under \u22121 dBTP, as streaming services ask. For a louder master, lower Threshold a dB at a time."}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://nulljsfx.tech/tutorials/"}, {"@type": "ListItem", "position": 3, "name": "Essentials", "item": "https://nulljsfx.tech/tutorials/essentials/"}]}</script>
+</head>
+<body class="plugin-page product-page tutorial-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/tutorials/">Tutorials</a> <span>/</span> <span>Essentials</span>
+        </nav>
+        <article class="page-product">
+            <header class="pp-hero tut-hero">
+                <span class="pp-kicker">Tutorial &middot; Essentials &middot; 20 minutes &middot; beta</span>
+                <h1>Mix a vocal from the raw take</h1>
+                <p class="pp-lead">The classic vocal chain of a mixing engineer, step by step: level, EQ, de-essing, compression, echo and space, and a safe master.</p>
+            </header>
+            <section class="pp-block tut-intro">
+                <h2 class="pp-h">You need</h2>
+                <ul class="pp-points"><li>REAPER, or orOS Studio in a browser</li><li>A vocal recording on its own track</li><li>The rest of the song playing</li></ul>
+                <p>Each step starts from a factory preset (the preset menu at the top of the plugin's window) and changes only what the song needs. Keep the order: the EQ cleans what the de-esser and the compressor hear, and the echo and the room go after them so they are not squashed.</p>
+                <h2 class="pp-h">The chain</h2>
+                <p class="tut-chain"><a href="#step-1">Channel Utility</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-2">Parametric EQ</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-3">DeEsser</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-4">Dynamics</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-5">Delay</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-6">Reverb</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-7">Limiter</a></p>
+            </section>
+            <section class="tut-step" id="step-1">
+                <div class="tut-text">
+                    <span class="tut-num">Step 01</span>
+                    <h2>Set a healthy level</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/channel-utility/">Channel Utility</a> <small>(NULL Channel Utility in REAPER's FX browser)</small></p>
+                    <p>Play the loudest part of the song and move <b>Input Gain</b> until the vocal peaks around −10 dBFS on the track's meter. Every plugin after it then works in the range its presets expect.</p>
+                    <p class="tut-listen"><span class="tut-listen-label">Listen</span> Nothing changes in the sound, only the level. If the vocal is far too hot, set Input Pad to −6 or −12 first.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/channel-utility/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/channel_utility.png" width="960" height="816" loading="lazy" decoding="async" alt="Channel Utility interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-2">
+                <div class="tut-text">
+                    <span class="tut-num">Step 02</span>
+                    <h2>Clean and shape</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/parametric-eq/">Parametric EQ</a> <small>(NULL Parametric EQ in REAPER's FX browser)</small></p>
+                    <p>The preset cuts everything under 80 Hz, takes 2 dB of boxiness out at 350 Hz and lifts the presence and the top a little. Sweep the Low Mid Freq while you listen for the boxy note of your room.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Vocal Clarity</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> No rumble, no cardboard: a clearer voice at the same loudness.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/parametric-eq/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/parametric_eq.png" width="960" height="684" loading="lazy" decoding="async" alt="Parametric EQ interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-3">
+                <div class="tut-text">
+                    <span class="tut-num">Step 03</span>
+                    <h2>Tame the esses</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/deesser/">DeEsser</a> <small>(NULL DeEsser in REAPER's FX browser)</small></p>
+                    <p>Pick <b>Female Vocal</b> (7 kHz) or <b>Male Vocal</b>. Turn <b>Listen</b> on for a moment and move <b>Target</b> until you hear mostly the s and t sounds, then turn Listen off.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Female Vocal</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> The esses stop whistling, the rest of the voice stays bright. Too much makes the singer lisp: raise Reduction toward 0.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/deesser/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/deesser.png" width="960" height="760" loading="lazy" decoding="async" alt="DeEsser interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-4">
+                <div class="tut-text">
+                    <span class="tut-num">Step 04</span>
+                    <h2>Even out the performance</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/dynamics/">Dynamics</a> <small>(NULL Dynamics in REAPER's FX browser)</small></p>
+                    <p>The preset compresses 3:1 above −20 dB with a fast attack and adds 4 dB of make-up. Lower <b>Threshold</b> for more control, raise it for a looser, more natural take.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Vocal Leveler</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Quiet words come up, loud ones come down, and the voice holds its place over the music.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/dynamics/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/dynamics.png" width="960" height="816" loading="lazy" decoding="async" alt="Dynamics interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-5">
+                <div class="tut-text">
+                    <span class="tut-num">Step 05</span>
+                    <h2>Add an echo that stays out of the way</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/delay/">Delay</a> <small>(NULL Delay in REAPER's FX browser)</small></p>
+                    <p>A quarter-note echo locked to the tempo, darkened and thinned in the feedback, and ducked while the singer sings: the repeats bloom in the gaps between phrases.</p>
+                    <table class="tut-settings"><caption>Load the preset, then set</caption><tr><th>Preset</th><td>Ducked Vocal Throw</td></tr><tr><th>Mix</th><td>25%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> The echo comes in at the ends of lines.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/delay/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/delay.png" width="960" height="816" loading="lazy" decoding="async" alt="Delay interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-6">
+                <div class="tut-text">
+                    <span class="tut-num">Step 06</span>
+                    <h2>Give it a space</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/reverb/">Reverb</a> <small>(NULL Reverb in REAPER's FX browser)</small></p>
+                    <p>A bright plate with 40 ms of pre-delay, so the voice starts dry and the tail follows. Lower <b>Mix</b> until you notice the reverb only when you bypass it.</p>
+                    <table class="tut-settings"><caption>Load the preset, then set</caption><tr><th>Preset</th><td>Vocal Plate</td></tr><tr><th>Mix</th><td>18%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Depth behind the voice, without a wash over the words.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/reverb/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/reverb.png" width="960" height="932" loading="lazy" decoding="async" alt="Reverb interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-7">
+                <div class="tut-text">
+                    <span class="tut-num">Step 07</span>
+                    <h2>Protect the master</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/limiter/">Limiter</a> <small>(NULL Limiter in REAPER's FX browser)</small></p>
+                    <p>Put Limiter on REAPER's master track, last in its chain. The preset holds the true peaks under −1 dBTP, as streaming services ask. For a louder master, lower <b>Threshold</b> a dB at a time.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>True Peak Master</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Switch <b>Listen</b> to Delta: you should hear only short clicks of the loudest hits. If you hear the music, the limiter works too hard.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/limiter/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/limiter.png" width="960" height="760" loading="lazy" decoding="async" alt="Limiter interface"></a></div>
+            </section>
+            <section class="pp-block tut-after">
+                <h2 class="pp-h">Next</h2>
+                <p>When several tracks need the same room, move Reverb to an FX track: load its <b>Send Return Full Wet</b> preset there, remove it from the vocal and send each track to the FX track with a send (the Route button of the track). Delay works the same way.</p>
+                <p class="tut-more">Also worth a try: <a class="tut-plugin" href="/plugins/filter/">Filter</a>, <a class="tut-plugin" href="/plugins/studio-eq/">Studio EQ</a>, <a class="tut-plugin" href="/plugins/glue-comp/">Glue Comp</a>, <a class="tut-plugin" href="/plugins/tape/">Tape</a>, <a class="tut-plugin" href="/plugins/saturation/">Saturation</a>.</p>
+            </section>
+            <section class="pp-block tut-studio">
+                <h2 class="pp-h">The same chain in orOS Studio</h2>
+                <p>Every plugin of this tutorial also runs in <a href="https://useoros.online/studio/" target="_blank" rel="noopener">orOS Studio</a>, in your browser, with the same sound: add them to a track in the same order. Nothing to install.</p>
+            </section>
+            <p class="tut-beta">Beta: written from the plugins' own settings and checked against them on every build of the site, not yet walked through on video. If a step does not match what you see, <a href="https://github.com/koulaxizis/null-jsfx/issues" target="_blank" rel="noopener">tell us on GitHub</a>.</p>
+            <section class="pp-block">
+                <h2 class="pp-h">More tutorials</h2>
+                <ul class="tut-list"><li><a href="/tutorials/one-slider/"><span>One Slider</span>A finished vocal with six sliders</a></li><li><a href="/tutorials/advanced/"><span>Advanced</span>Finish a master and check it</a></li><li><a href="/tutorials/assisted/"><span>Assisted</span>Let a vocal chain set itself</a></li><li><a href="/tutorials/instruments/"><span>Instruments</span>A groove in five minutes, no samples</a></li><li><a href="/tutorials/midi/"><span>MIDI</span>Turn one held note into a moving part</a></li></ul>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+</body>
+</html>

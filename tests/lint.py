@@ -282,7 +282,8 @@ def check_compliance():
         errors.append("privacy/index.html is missing")
     if not (ROOT / "THIRD_PARTY_NOTICES.md").exists():
         errors.append("THIRD_PARTY_NOTICES.md is missing")
-    for name in ("index.html", "support/index.html", "privacy/index.html", "tools/build_site.py", "tools/chain_pages.py"):
+    # the plugin pages' footers (English and Greek) live in tools/site_el.py since B28 (2026-12-25)
+    for name in ("index.html", "support/index.html", "privacy/index.html", "tools/site_el.py", "tools/chain_pages.py"):
         path = ROOT / name
         if path.exists() and "/privacy/" not in path.read_text(encoding="utf-8") and 'href="privacy/"' not in path.read_text(encoding="utf-8"):
             errors.append(f"{name}: the footer does not link the privacy page")

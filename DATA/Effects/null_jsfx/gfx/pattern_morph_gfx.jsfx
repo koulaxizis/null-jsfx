@@ -1,0 +1,572 @@
+desc:NULL Pattern Morph GFX
+author: Christos Koulaxizis
+tags: midi pattern morph sequencer step capture variation blend seed drum groove beat tempo sync gui
+//category: MIDI
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,100,1>-Morph (%)
+slider2:1<1,999,1>-Seed
+slider3:0<0,3,1{Off,A,B,Built-in}>-Capture
+slider4:16<1,32,1>-Length (steps)
+slider5:2<0,5,1{1/4,1/8,1/16,1/32,1/8T,1/16T}>-Rate
+slider6:50<5,95,1>-Gate (%)
+slider7:0<0,1,1{Off,On}>-Thru
+slider8:0<0,1,1{Transport,Always}>-Run
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+@init
+  // NULL Pattern Morph (../pattern_morph.jsfx) with its own interface: same MIDI code, plus @gfx.
+  // Two step patterns, A and B, and Morph between them: at 0 % every step plays A, at 100 %
+  // every step plays B, and in between each step plays B once Morph passes that step's rank, a
+  // number in 0..1 that Seed deals out (an exact Park-Miller sequence), so the steps change one by
+  // one in an order of their own. A step holds up to 8 notes (note, velocity, channel), one step
+  // per Rate at the host's tempo, Length steps. Transport: it plays while the host plays, locked
+  // to its beat. Always: it also runs while the host is stopped, at the host's tempo. A note
+  // lasts Gate of a step.
+  // Capture A (or B) records the next Length steps of incoming notes into that pattern: it waits
+  // for the pattern's first step, then takes every note-on to its nearest step, and sets itself
+  // back to Off when the pattern is full (a Beat Gen, Riff or a played part before it gives the
+  // pattern). Built-in puts the two built-in drum patterns back. While it captures, the incoming
+  // notes pass through and the patterns are silent. Thru Off holds back the other incoming
+  // notes (every other message passes, and the note-off of a note that passed), On lets them
+  // through as well. An all notes
+  // off (CC 120/123) also ends the step's notes, and so does stopping. The audio passes through.
+  ext_noinit = 1;
+  gfx_ext_retina = 1;
+  Q = 0;                       // incoming messages of the block: offset, status, data 1, data 2
+  QMAX = 256;
+  PA = 1100;                   // pattern A: 32 steps of 9 (count, then up to 8 notes)
+  PB = 1500;                   // pattern B
+  PC = 1900;                   // the pattern being captured
+  RK = 2300;                   // the rank of every step (Seed)
+  SND = 2400;                  // the notes sounding: note + 128 x channel
+  PASS = 2500;                 // the incoming notes passed on (note + 128 x channel), for their note-offs
+  qn = qi = 0;
+  last_s = -1000;
+  fb = 0;                      // beat position while running free
+  off_left = 0;                // samples until the note-offs (0 = no notes sounding)
+  n_snd = 0;
+  cur_step = -1;
+  cur_b = 0;                   // the pattern the current step came from (0 A, 1 B)
+  was_run = 0;
+  cap_st = 0;                  // 0 off, 1 waiting for the first step, 2 recording
+  cap_last = 0;
+  seed_r = -1;
+
+  // a note as a number (exact in the 32-bit floats of a saved project)
+  function pk(n, v, c) ( n + 128 * v + 16384 * c; );
+
+  // the built-in patterns (General MIDI drums, channel 10): A a straight beat, B a broken one
+  function pm_set(p, i, n, v) local(a)
+  (
+    a = p + i * 9;
+    a[0] < 8 ? (
+      a[a[0] + 1] = pk(n, v, 9);
+      a[0] += 1;
+    );
+  );
+  function pm_builtin() local(i)
+  (
+    memset(PA, 0, 288);
+    memset(PB, 0, 288);
+    i = 0;
+    loop(2,
+      pm_set(PA, i + 0, 36, 110); pm_set(PA, i + 8, 36, 100); pm_set(PA, i + 10, 36, 90);
+      pm_set(PA, i + 4, 38, 105); pm_set(PA, i + 12, 38, 105);
+      pm_set(PB, i + 0, 36, 115); pm_set(PB, i + 3, 36, 90); pm_set(PB, i + 7, 36, 95); pm_set(PB, i + 10, 36, 100);
+      pm_set(PB, i + 4, 38, 110); pm_set(PB, i + 12, 38, 110); pm_set(PB, i + 15, 38, 55);
+      pm_set(PB, i + 14, 46, 85);
+      i += 16;
+    );
+    i = 0;
+    loop(32,
+      !(i & 1) ? pm_set(PA, i, 42, (i & 3) ? 70 : 90);
+      i % 16 != 14 ? pm_set(PB, i, 42, (i & 1) ? 60 : 85);
+      i += 1;
+    );
+  );
+
+  // the ranks: Seed's Park-Miller sequence, one number per step
+  function pm_ranks() local(x, i)
+  (
+    x = seed_r;
+    i = 0;
+    loop(32,
+      x *= 16807;
+      x -= floor(x / 2147483647) * 2147483647;
+      RK[i] = x / 2147483647;
+      i += 1;
+    );
+  );
+
+  // the notes of the current step end
+  function pm_off(ofs) local(i)
+  (
+    off_left > 0 ? (
+      i = 0;
+      loop(n_snd,
+        midisend(ofs, 0x80 | floor(SND[i] / 128), SND[i] & 127, 0);
+        i += 1;
+      );
+      off_left = 0;
+      n_snd = 0;
+    );
+  );
+
+  // step s of the running position: A or B as Morph and its rank say, every note of it
+  function pm_step(ofs, s) local(i, p, a, j, x, n, c)
+  (
+    i = s - floor(s / steps) * steps;
+    cur_step = i;
+    cur_b = RK[i] < morph ? 1 : 0;
+    pm_off(ofs);
+    cap_st == 0 ? (
+      p = cur_b ? PB : PA;
+      a = p + i * 9;
+      j = 0;
+      loop(a[0],
+        x = a[j + 1];
+        c = floor(x / 16384);
+        x -= c * 16384;
+        n = x & 127;
+        midisend(ofs, 0x90 | c, n, floor(x / 128));
+        SND[n_snd] = n + 128 * c;
+        n_snd += 1;
+        j += 1;
+      );
+      n_snd > 0 ? off_left = len;
+    );
+  );
+
+  // a note-on into the step k of the pattern being captured (once per note and channel)
+  function pm_rec(k, st, n, v) local(a, j, x, dup)
+  (
+    a = PC + k * 9;
+    x = pk(n, v, st & 15);
+    dup = 0;
+    j = 0;
+    loop(a[0], (a[j + 1] & 127) == n && floor(a[j + 1] / 16384) == (st & 15) ? dup = 1; j += 1;);
+    !dup && a[0] < 8 ? (
+      a[a[0] + 1] = x;
+      a[0] += 1;
+    );
+  );
+
+  // the slider code (@slider), also run when the interface changes a slider
+  function update()
+  (
+    morph = slider1 / 100;
+    slider2 != seed_r ? (
+      seed_r = slider2;
+      pm_ranks();
+    );
+    steps = slider4;
+    sb = slider5 == 0 ? 1 : slider5 == 1 ? 0.5 : slider5 == 2 ? 0.25 : slider5 == 3 ? 0.125 : slider5 == 4 ? 1 / 3 : 1 / 6;
+    gate = slider6 / 100;
+    thru = slider7;
+    always = slider8;
+    // Capture: a new choice starts it (A, B) or puts the built-in patterns back; Off stops it
+    slider3 != cap_last ? (
+      slider3 == 3 ? (
+        pm_builtin();
+        cap_st = 0;
+        slider3 = 0;
+        sliderchange(slider3);
+      ) : slider3 >= 1 ? (
+        cap_tg = slider3;
+        cap_st = 1;
+      ) : (
+        cap_st = 0;
+      );
+      cap_last = slider3;
+    );
+  );
+
+  // the first @init of a new instance: the built-in patterns (a saved project's patterns
+  // arrive in @serialize after it)
+  !pm_ready ? (
+    pm_builtin();
+    pm_ready = 1;
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 13;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8);
+  ng_hist_init();
+  ng_dice_add(1, 0, 100, 1, 0); ng_dice_add(2, 1, 999, 1, 0); ng_dice_add(3, 0, 3, 1, 0); ng_dice_add(4, 1, 32, 1, 0); ng_dice_add(5, 0, 5, 1, 0); ng_dice_add(6, 5, 95, 1, 0); ng_dice_add(7, 0, 1, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 1 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 2 ? ( ng_slider_set(1, 20); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 3 ? ( ng_slider_set(1, 80); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 4 ? ( ng_slider_set(1, 100); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 5 ? ( ng_slider_set(1, 50); ng_slider_set(2, 77); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 6 ? ( ng_slider_set(1, 40); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 8); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 7 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 32); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 8 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 1); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 9 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 12); ng_slider_set(5, 5); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 10 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 10); ng_slider_set(7, 0); ng_slider_set(8, 0); );
+    p == 11 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 1); ng_slider_set(8, 0); );
+    p == 12 ? ( ng_slider_set(1, 50); ng_slider_set(2, 1); ng_slider_set(3, 0); ng_slider_set(4, 16); ng_slider_set(5, 2); ng_slider_set(6, 50); ng_slider_set(7, 0); ng_slider_set(8, 1); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 20) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 80) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 100) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 77) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 40) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 8) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 32) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 12) && ng_pre_eq(slider5, 5) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 10) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 50) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 16) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 50) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 1) ? m = 12;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Halfway";
+    p == 2 ? s = "A Hint of B";
+    p == 3 ? s = "Mostly B";
+    p == 4 ? s = "All B";
+    p == 5 ? s = "Other Order";
+    p == 6 ? s = "Short Loop";
+    p == 7 ? s = "Long Bar";
+    p == 8 ? s = "Eighths";
+    p == 9 ? s = "Triplet Feel";
+    p == 10 ? s = "Staccato";
+    p == 11 ? s = "Layer Over Input";
+    p == 12 ? s = "Free Running";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "How much of pattern B plays: at 0 % every step plays A, at 100 % every step plays B";
+    i == 2 ? s = "Deals out the order in which the steps change from A to B";
+    i == 3 ? s = "A or B records the next Length steps of incoming notes into that pattern, then goes back to Off";
+    i == 4 ? s = "Length of the patterns in steps";
+    i == 5 ? s = "Length of one step at the host's tempo";
+    i == 6 ? s = "How long each note lasts, as a share of a step";
+    i == 7 ? s = "Off holds back the incoming notes (they only fill a capture); On lets them through as well";
+    i == 8 ? s = "Transport plays while the host plays, locked to its beat; Always also runs while it is stopped";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@serialize
+  ser_ver = 1;
+  file_var(0, ser_ver);
+  file_mem(0, PA, 288);
+  file_mem(0, PB, 288);
+  ser_ver = 1;
+
+@slider
+  update();
+
+@block
+  // BEGIN transport (tools/build_transport.py, do not edit)
+  // qn_pos: the position in quarter notes, as every beat below means. REAPER counts tempo in
+  // quarter notes but beat_position in the signature's beats (eighths in 9/8), summed over the
+  // signature changes with each section in its own unit, so the changes of denominator are learnt
+  // while playing through them: tsm_n change points (beat, quarter note, denominator) at tsm_t.
+  // With none, qn_pos is beat_position * 4 / ts_denom, the same in every x/4 (Bible II.1).
+  tsm_t = 8388480;
+  tsm_d = ts_denom > 0 ? ts_denom : 0;
+  tsm_on = play_state & 1;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_d != tsm_pd && beat_position >= tsm_pb &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 ? (
+    // x old beats, then the rest in new beats, add up to the beats moved and to the quarter notes
+    // the tempo moved; the change falls on a whole beat
+    tsm_a = 4 / tsm_pd;
+    tsm_c = 4 / tsm_d;
+    tsm_x = ((play_position - tsm_pp) * tsm_pt / 60 - (beat_position - tsm_pb) * tsm_c) / (tsm_a - tsm_c);
+    tsm_bc = floor(tsm_pb + tsm_x + 0.5);
+    tsm_x > -0.25 && tsm_x < beat_position - tsm_pb + 0.25 && abs(tsm_pb + tsm_x - tsm_bc) < 0.05 &&
+    tsm_bc >= tsm_pb - 0.05 && tsm_bc <= beat_position + 0.05 ? (
+      tsm_qc = tsm_pq + (tsm_bc - tsm_pb) * tsm_a;
+      tsm_i = 0;
+      while (tsm_i < tsm_n && tsm_t[3 * tsm_i] < tsm_bc - 0.5) (tsm_i += 1);
+      tsm_i >= tsm_n || abs(tsm_t[3 * tsm_i] - tsm_bc) > 0.5 ? (
+        tsm_n >= 32 ? (tsm_n = 31; tsm_i = min(tsm_i, tsm_n));
+        tsm_j = tsm_n;
+        while (tsm_j > tsm_i) (
+          tsm_t[3 * tsm_j] = tsm_t[3 * tsm_j - 3];
+          tsm_t[3 * tsm_j + 1] = tsm_t[3 * tsm_j - 2];
+          tsm_t[3 * tsm_j + 2] = tsm_t[3 * tsm_j - 1];
+          tsm_j -= 1;
+        );
+        tsm_n += 1;
+      );
+      tsm_t[3 * tsm_i] = tsm_bc;
+      tsm_t[3 * tsm_i + 1] = tsm_qc;
+      tsm_t[3 * tsm_i + 2] = tsm_d;
+    );
+  );
+  qn_pos = ts_denom > 0 ? beat_position * 4 / ts_denom : beat_position;
+  tsm_n > 0 && tsm_d > 0 ? (
+    tsm_i = tsm_n - 1;
+    while (tsm_i >= 0 && tsm_t[3 * tsm_i] > beat_position + 0.000001) (tsm_i -= 1);
+    tsm_i >= 0 ? (
+      tsm_t[3 * tsm_i + 2] == tsm_d ? (
+        qn_pos = tsm_t[3 * tsm_i + 1] + (beat_position - tsm_t[3 * tsm_i]) * 4 / ts_denom;
+      ) : beat_position - tsm_t[3 * tsm_i] > 1 ? (
+        // another denominator well inside the section: the signatures were edited, forget it
+        tsm_n = tsm_i;
+      );
+    );
+  );
+  // qn_org: the quarter note where the current meter section began (Bible B39, Π14): the bar
+  // line at which the signature (numerator or denominator) last changed, learnt while playing
+  // through it, at most 16 of them at tso_t (quarter note, num * 1000 + den). REAPER reports the
+  // new signature from the first block that starts after the change, so the bar line is found on
+  // the old meter's bar grid, counted from the section before. With none it is 0, and a plugin
+  // that counts its cycles from qn_pos - qn_org plays exactly as before.
+  tso_t = 8388576;
+  tsm_m = ts_num > 0 ? ts_num : 0;
+  tsm_on && tsm_run && tsm_d > 0 && tsm_pd > 0 && tsm_m > 0 && tsm_pm > 0 && (tsm_m != tsm_pm || tsm_d != tsm_pd) &&
+  play_position > tsm_pp && play_position - tsm_pp < 1 && qn_pos >= tsm_pq ? (
+    tso_l = tsm_pm * 4 / tsm_pd;
+    tso_q = tsm_po + ceil((tsm_pq - tsm_po) / tso_l - 0.000001) * tso_l;
+    tso_q <= qn_pos + 0.000001 ? (
+      tso_i = 0;
+      while (tso_i < tso_n && tso_t[2 * tso_i] < tso_q - 0.001) (tso_i += 1);
+      tso_i >= tso_n || abs(tso_t[2 * tso_i] - tso_q) > 0.001 ? (
+        tso_n >= 16 ? (tso_n = 15; tso_i = min(tso_i, tso_n));
+        tso_j = tso_n;
+        while (tso_j > tso_i) (
+          tso_t[2 * tso_j] = tso_t[2 * tso_j - 2];
+          tso_t[2 * tso_j + 1] = tso_t[2 * tso_j - 1];
+          tso_j -= 1;
+        );
+        tso_n += 1;
+      );
+      tso_t[2 * tso_i] = tso_q;
+      tso_t[2 * tso_i + 1] = tsm_m * 1000 + tsm_d;
+    );
+  );
+  qn_org = 0;
+  tso_n > 0 && tsm_m > 0 && tsm_d > 0 ? (
+    tso_i = tso_n - 1;
+    while (tso_i >= 0 && tso_t[2 * tso_i] > qn_pos + 0.000001) (tso_i -= 1);
+    tso_i >= 0 ? (
+      tso_t[2 * tso_i + 1] == tsm_m * 1000 + tsm_d ? qn_org = tso_t[2 * tso_i] :
+      qn_pos - tso_t[2 * tso_i] > 4 * tsm_m * 4 / tsm_d ? (
+        // another signature well inside the section: the signatures were edited, forget it
+        tso_n = tso_i;
+      );
+    );
+  );
+  tsm_po = qn_org;
+  tsm_pm = tsm_m;
+  tsm_run = tsm_on;
+  tsm_pb = beat_position;
+  tsm_pp = play_position;
+  tsm_pt = tempo > 0 ? tempo : 120;
+  tsm_pq = qn_pos;
+  tsm_pd = tsm_d;
+  // END transport
+  qn = qi = 0;
+  while (midirecv(ofs, m1, m2, m3)) (
+    qn < QMAX ? (
+      Q[qn * 4] = min(max(ofs, 0), samplesblock - 1);
+      Q[qn * 4 + 1] = m1;
+      Q[qn * 4 + 2] = m2;
+      Q[qn * 4 + 3] = m3;
+      qn += 1;
+    );
+  );
+  playing = play_state & 1;
+  run = playing || always;
+  b_inc = tempo / (60 * srate);
+  b_0 = playing ? qn_pos : fb;
+  fb = b_0 + samplesblock * b_inc;
+  len = max(1, floor(gate * sb * 60 / tempo * srate));
+  si = 0;
+
+@sample
+  // a stop ends the notes, the position starts again and a capture waits for the first step
+  !run && was_run ? (
+    pm_off(si);
+    last_s = -1000;
+    cur_step = -1;
+    cap_st == 2 ? cap_st = 1;
+  );
+  was_run = run;
+  run ? (
+    bb = b_0 + si * b_inc;
+    u = bb / sb;
+    // the capture: it starts on the pattern's first step (to the nearest step) and ends after
+    // Length steps, when the pattern it filled replaces A or B
+    cq = floor(u + 0.5 + 0.000001);
+    cap_st == 1 && bb >= 0 && cq - floor(cq / steps) * steps == 0 ? (
+      cap_st = 2;
+      cap_q0 = cq;
+      memset(PC, 0, 288);
+    );
+    cap_st == 2 && cq >= cap_q0 + steps ? (
+      memcpy(cap_tg == 2 ? PB : PA, PC, 288);
+      cap_st = 0;
+      slider3 = cap_last = 0;
+      sliderchange(slider3);
+    );
+  );
+  // the MIDI that came in at this sample
+  while (qi < qn && Q[qi * 4] <= si) (
+    m1 = Q[qi * 4 + 1];
+    m2 = Q[qi * 4 + 2];
+    m3 = Q[qi * 4 + 3];
+    (m1 & 0xF0) == 0xB0 && (m2 == 120 || m2 == 123) ? pm_off(si);
+    m_k = PASS + (m2 & 127) + 128 * (m1 & 15);
+    (m1 & 0xF0) == 0x90 && m3 > 0 ? (
+      run && cap_st == 2 && cq - cap_q0 >= 0 && cq - cap_q0 < steps ? pm_rec(cq - cap_q0, m1, m2, m3);
+      thru || cap_st > 0 ? (
+        midisend(si, m1, m2, m3);
+        m_k[0] = 1;
+      );
+    ) : (m1 & 0xF0) == 0x80 || (m1 & 0xF0) == 0x90 ? (
+      // a note-off goes on when its note-on did (or with Thru)
+      thru || m_k[0] ? midisend(si, m1, m2, m3);
+      m_k[0] = 0;
+    ) : (
+      midisend(si, m1, m2, m3);
+    );
+    qi += 1;
+  );
+  // the notes of the step end after Gate
+  off_left > 0 ? (
+    off_left -= 1;
+    off_left == 0 ? (
+      off_left = 1;
+      pm_off(si);
+    );
+  );
+  // a step plays when the position enters it (at the start, only on the step's beginning)
+  run ? (
+    bb >= 0 ? (
+      s = floor(u + 0.000001);
+      s != last_s ? (
+        last_s > -1000 || u - s < 0.004 ? pm_step(si, s);
+        last_s = s;
+      );
+    );
+  );
+  si += 1;
+  // the audio passes through
+  spl0 = spl0;
+  spl1 = spl1;
+
+@gfx 480 390
+  ng_knobs_begin("PATTERN MORPH", "MIDI", 480, 130, 2, 0);
+
+  // display: the two patterns, a column per step; the pattern each step plays at this Morph is
+  // lit (accent), the other is dim, the step that plays is outlined. While capturing, the row
+  // being captured shows what came in so far
+  pm_na = pm_nb = 0;
+  pm_i = 0;
+  loop(steps, pm_na += PA[pm_i * 9]; pm_nb += PB[pm_i * 9]; pm_i += 1;);
+  sprintf(#pm_h, "A %d NOTES, B %d NOTES, %d%% B", pm_na, pm_nb, slider1);
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 0.6);
+  ng_txt(#pm_h, 28, 71, 0, 1);
+  cap_st == 1 ? sprintf(#pm_m, "CAPTURE %s: WAITING FOR STEP 1", cap_tg == 2 ? "B" : "A") :
+  cap_st == 2 ? sprintf(#pm_m, "CAPTURE %s: STEP %d OF %d", cap_tg == 2 ? "B" : "A", min(steps, max(1, cq - cap_q0 + 1)), steps) :
+  run && cur_step >= 0 ? sprintf(#pm_m, "STEP %d OF %d", cur_step + 1, steps) :
+  strcpy(#pm_m, always ? "WAITING FOR THE TEMPO" : "STOPPED");
+  ng_txt(#pm_m, 452, 71, 2, 1);
+
+  pm_x0 = 44; pm_w = 408; pm_cw = pm_w / steps;
+  ng_font(1, 8, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("A", 32, 103, 1, 0);
+  ng_txt("B", 32, 147, 1, 0);
+  pm_r = 0;
+  loop(2,
+    pm_y = pm_r ? 128 : 84;
+    pm_p = cap_st == 2 && cap_tg == pm_r + 1 ? PC : pm_r ? PB : PA;
+    pm_i = 0;
+    loop(steps,
+      pm_c = pm_p[pm_i * 9];
+      pm_on = (RK[pm_i] < morph ? 1 : 0) == pm_r;
+      pm_xx = X(pm_x0 + pm_i * pm_cw + 1);
+      pm_ww = max(1, (pm_cw - 2) * ng_s);
+      ng_col(NG_BG, 1);
+      gfx_rect(pm_xx, Y(pm_y), pm_ww, 38 * ng_s);
+      pm_c > 0 ? (
+        pm_hh = min(38, 6 + 8 * pm_c);
+        ng_col(pm_on && cap_st == 0 ? NG_ACCENT : NG_MUTED, pm_on && cap_st == 0 ? 0.85 : 0.3);
+        gfx_rect(pm_xx, Y(pm_y + 38 - pm_hh), pm_ww, pm_hh * ng_s);
+      );
+      pm_on && cap_st == 0 ? (
+        ng_col(NG_ACCENT, 0.9);
+        gfx_rect(pm_xx, Y(pm_y + 38) - 2 * ng_s, pm_ww, 2 * ng_s);
+      );
+      pm_i == cur_step && run && cap_st == 0 && pm_on ? (
+        ng_col(NG_TEXT, 1);
+        gfx_rect(pm_xx, Y(pm_y), pm_ww, 38 * ng_s, 0);
+      );
+      pm_i += 1;
+    );
+    pm_r += 1;
+  );
+  ng_col(NG_BORDER, 1);
+  pm_i = 0;
+  loop(floor((steps - 1) / 4),
+    pm_i += 4;
+    gfx_line(X(pm_x0 + pm_i * pm_cw), Y(84), X(pm_x0 + pm_i * pm_cw), Y(166));
+  );
+
+  ng_row(4);
+  sprintf(#pm_v1, "%d%%", slider1);
+  ng_knob_ctl(1, "MORPH", #pm_v1, 0, 100, 0, 1, 0) ? update();
+  sprintf(#pm_v2, "%d", slider2);
+  ng_knob_ctl(2, "SEED", #pm_v2, 1, 999, 1, 1, 0) ? update();
+  ng_select_ctl(3, "CAPTURE", "OFF|A|B|BUILT-IN", 0) ? update();
+  sprintf(#pm_v4, "%d", slider4);
+  ng_knob_ctl(4, "LENGTH", #pm_v4, 1, 32, 16, 1, 0) ? update();
+
+  ng_row(4);
+  ng_select_ctl(5, "RATE", "1/4|1/8|1/16|1/32|1/8T|1/16T", 0) ? update();
+  sprintf(#pm_v6, "%d%%", slider6);
+  ng_knob_ctl(6, "GATE", #pm_v6, 5, 95, 50, 1, 0) ? update();
+  ng_select_ctl(7, "THRU", "OFF|ON", 0) ? update();
+  ng_select_ctl(8, "RUN", "TRANSPORT|ALWAYS", 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

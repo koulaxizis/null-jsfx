@@ -448,6 +448,9 @@ def page(c, chains, on_site, ctx):
                         {'' if c['reaper_only'] else f'<li>In any other DAW: load the <a href="/#rack">NULL JSFX Rack</a> (VST3 or CLAP) and pick its preset <b>{e(c["name"])}</b>.</li>'}
                     </ol>
                 </section>"""
+    kit = ctx.get("kits", {}).get(c["name"])
+    kit_note = f"""            <p class="kit-note">Part of the <a href="/kits/{kit[0]}/">{e(kit[1])} Style Kit</a> <span class="beta-badge">BETA</span>: a set of tracks with this chain on one of them.</p>
+""" if kit else ""
     near = related(c, chains)
     rel = "".join(f'<a class="related-card" href="/chains/{d["slug"]}/"><b>{e(d["name"])}</b><small>{e(d["text"])}</small></a>' for d in near)
     rel_html = f"""
@@ -493,7 +496,7 @@ def page(c, chains, on_site, ctx):
                 <p>{e(c['text'])}</p>
                 <div class="plugin-formats">{tags}</div>
             </header>
-            <section class="chain-section chain-flow">
+{kit_note}            <section class="chain-section chain-flow">
                 <h2>Signal flow</h2>
                 <div class="chain-diagram-wrap">{diagram(c, names)}</div>
             </section>{window}{listen}{settings}{mod}{how}
@@ -516,6 +519,8 @@ FOOTER = """    <footer class="site-footer">
             Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
             <div class="footer-links">
                 <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
                 <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
                 <span class="sep">&bull;</span>

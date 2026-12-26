@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Envelope Follower: δωρεάν plugin ήχου για REAPER | NULL JSFX</title>
+    <meta name="description" content="Envelope Follower: Auto-wah και φίλτρο περιβάλλουσας. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/envelope-follower/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/envelope-follower/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/envelope-follower/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/envelope-follower/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Envelope Follower: Auto-wah και φίλτρο περιβάλλουσας">
+    <meta property="og:description" content="Envelope Follower: Auto-wah και φίλτρο περιβάλλουσας. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/envelope-follower/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/envelope_follower_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Envelope Follower: Auto-wah και φίλτρο περιβάλλουσας">
+    <meta name="twitter:description" content="Envelope Follower: Auto-wah και φίλτρο περιβάλλουσας. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/envelope_follower_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Envelope Follower", "description": "Auto-wah \u03ba\u03b1\u03b9 \u03c6\u03af\u03bb\u03c4\u03c1\u03bf \u03c0\u03b5\u03c1\u03b9\u03b2\u03ac\u03bb\u03bb\u03bf\u03c5\u03c3\u03b1\u03c2", "url": "https://nulljsfx.tech/el/plugins/envelope-follower/", "image": "https://nulljsfx.tech/assets/hardware/envelope_follower_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Envelope Follower", "item": "https://nulljsfx.tech/el/plugins/envelope-follower/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Envelope Follower</span>
+            <a class="page-lang" href="/plugins/envelope-follower/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/envelope_follower.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/envelope_follower.webp" width="1280" height="720" aria-label="Envelope Follower: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/envelope_follower_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>ENVELOPE FOLLOWER</h1>
+                <p>Auto-wah και φίλτρο περιβάλλουσας</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/envelope_follower.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Envelope Follower: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/envelope_follower.mp4" type="video/mp4"><source src="/assets/video/envelope_follower.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="envelope_follower"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Funk Guitar Wah</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="envelope_follower" data-presets="{&quot;d&quot;:{&quot;1&quot;:0,&quot;2&quot;:5,&quot;3&quot;:150,&quot;4&quot;:0,&quot;5&quot;:200,&quot;6&quot;:3000,&quot;7&quot;:3,&quot;8&quot;:0,&quot;9&quot;:100},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Funk Guitar Wah&quot;,{&quot;1&quot;:1,&quot;2&quot;:3,&quot;3&quot;:120,&quot;4&quot;:6,&quot;5&quot;:300,&quot;6&quot;:2500,&quot;7&quot;:4}],[&quot;Reverse Guitar Wah&quot;,{&quot;1&quot;:1,&quot;3&quot;:200,&quot;4&quot;:6,&quot;5&quot;:400,&quot;7&quot;:4,&quot;8&quot;:1}],[&quot;Bass Auto-Wah&quot;,{&quot;4&quot;:6,&quot;5&quot;:150,&quot;6&quot;:1500}],[&quot;Touch Synth Filter&quot;,{&quot;2&quot;:1,&quot;3&quot;:300,&quot;6&quot;:8000,&quot;7&quot;:2}],[&quot;Drum Filter Breathe&quot;,{&quot;2&quot;:1,&quot;3&quot;:80,&quot;5&quot;:500,&quot;6&quot;:12000,&quot;7&quot;:1.5}],[&quot;Soft Volume Swells&quot;,{&quot;1&quot;:3,&quot;2&quot;:80,&quot;3&quot;:400,&quot;4&quot;:12}],[&quot;Synth Pluck Opener&quot;,{&quot;2&quot;:0.5,&quot;3&quot;:200,&quot;4&quot;:3,&quot;5&quot;:300,&quot;6&quot;:6000}],[&quot;High Pass Pumper&quot;,{&quot;1&quot;:2,&quot;2&quot;:2,&quot;3&quot;:250,&quot;5&quot;:30,&quot;6&quot;:600,&quot;7&quot;:1,&quot;8&quot;:1}],[&quot;Vocal Talk Filter&quot;,{&quot;1&quot;:1,&quot;2&quot;:2,&quot;3&quot;:100,&quot;4&quot;:4,&quot;5&quot;:500,&quot;6&quot;:3500,&quot;9&quot;:35}],[&quot;Clav Quack&quot;,{&quot;1&quot;:1,&quot;2&quot;:1,&quot;3&quot;:90,&quot;4&quot;:8,&quot;5&quot;:400,&quot;6&quot;:4000,&quot;7&quot;:6,&quot;9&quot;:50}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Funk Guitar Wah</option><option value="2">Reverse Guitar Wah</option><option value="3">Bass Auto-Wah</option><option value="4">Touch Synth Filter</option><option value="5">Drum Filter Breathe</option><option value="6">Soft Volume Swells</option><option value="7">Synth Pluck Opener</option><option value="8">High Pass Pumper</option><option value="9">Vocal Talk Filter</option><option value="10">Clav Quack</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Target</span><span class="slider-desc">Lowpass / Bandpass / Highpass / Volume — Τι ελέγχει η περιβάλλουσα: τη συχνότητα αποκοπής ενός low-pass, band-pass ή high-pass φίλτρου, ή την ένταση.</span></li><li><span class="slider-name">Attack</span><span class="slider-desc">0.1 έως 100 ms — Πόσο γρήγορα ακολουθεί η περιβάλλουσα τη στάθμη που ανεβαίνει.</span></li><li><span class="slider-name">Release</span><span class="slider-desc">10 έως 2000 ms — Πόσο γρήγορα πέφτει πάλι η περιβάλλουσα.</span></li><li><span class="slider-name">Sensitivity</span><span class="slider-desc">−24 έως +24 dB — Gain εισόδου στον ανιχνευτή· οι ψηλότερες τιμές φτάνουν στο τέλος της σάρωσης με πιο απαλό παίξιμο.</span></li><li><span class="slider-name">Low Freq</span><span class="slider-desc">20 έως 2000 Hz — Η αποκοπή στο ήσυχο άκρο της σάρωσης.</span></li><li><span class="slider-name">High Freq</span><span class="slider-desc">500 έως 15000 Hz — Η αποκοπή στο δυνατό άκρο της σάρωσης.</span></li><li><span class="slider-name">Resonance</span><span class="slider-desc">0.5 έως 10 — Q του φίλτρου· οι ψηλότερες τιμές δίνουν ένα πιο φωνητικό wah με έντονη κορυφή.</span></li><li><span class="slider-name">Direction</span><span class="slider-desc">Up / Down — Up = το πιο δυνατό παίξιμο ανοίγει το φίλτρο· Down = το πιο δυνατό παίξιμο το κλείνει.</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 έως 100% — Μείξη ανάμεσα στο στεγνό και στο επεξεργασμένο σήμα.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Funk auto-wah σε κιθάρα και μπάσο</li><li>Φιλτράρισμα synth που ακολουθεί το άγγιγμα</li><li>Δυναμικά εφέ φίλτρου στα ντραμς</li><li>Φουσκώματα και ducking έντασης από την περιβάλλουσα</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Είσοδος → περιβάλλουσα με στερεοφωνική σύνδεση (−48 έως 0 dB αντιστοιχισμένα σε 0–1) → εκθετική σάρωση αποκοπής από το Low Freq στο High Freq → φίλτρο state-variable TPT (ή VCA στη λειτουργία Volume) → μείξη Dry/Wet → Έξοδος. Μηδενικό latency.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Funk Guitar Wah · Reverse Guitar Wah · Bass Auto-Wah · Touch Synth Filter · Drum Filter Breathe · Soft Volume Swells · Synth Pluck Opener · High Pass Pumper · Vocal Talk Filter · Clav Quack</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Funk Rig</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/octaver/"><b>Octaver</b><small>Αναλογικός διαιρέτης οκτάβας</small></a><a class="related-card" href="/el/plugins/wah/"><b>Wah</b><small>Πετάλι wah, auto-wah και wah με LFO</small></a><a class="related-card" href="/el/plugins/amp-simulator/"><b>Amp Simulator</b><small>Ενισχυτής κιθάρας και μπάσου, χωρίς καμπίνα</small></a><a class="related-card" href="/el/plugins/auto-pan/"><b>Auto Pan</b><small>Στερεοφωνικό pan με LFO</small></a><a class="related-card" href="/el/plugins/cabinet-simulator/"><b>Cabinet Simulator</b><small>Προσομοίωση καμπίνας ηχείου</small></a><a class="related-card" href="/el/plugins/chorus/"><b>Chorus</b><small>Κλασικό chorus με delay</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

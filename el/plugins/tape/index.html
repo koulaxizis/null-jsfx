@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tape: δωρεάν plugin ήχου για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Tape: Αναλογικό μαγνητόφωνο. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/tape/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/tape/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/tape/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/tape/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Tape: Αναλογικό μαγνητόφωνο">
+    <meta property="og:description" content="Tape: Αναλογικό μαγνητόφωνο. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/tape/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/tape_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tape: Αναλογικό μαγνητόφωνο">
+    <meta name="twitter:description" content="Tape: Αναλογικό μαγνητόφωνο. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/tape_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Tape", "description": "\u0391\u03bd\u03b1\u03bb\u03bf\u03b3\u03b9\u03ba\u03cc \u03bc\u03b1\u03b3\u03bd\u03b7\u03c4\u03cc\u03c6\u03c9\u03bd\u03bf", "url": "https://nulljsfx.tech/el/plugins/tape/", "image": "https://nulljsfx.tech/assets/hardware/tape_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Tape", "item": "https://nulljsfx.tech/el/plugins/tape/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Tape</span>
+            <a class="page-lang" href="/plugins/tape/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/tape.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/tape.webp" width="1280" height="720" aria-label="Tape: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/tape_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>TAPE</h1>
+                <p>Αναλογικό μαγνητόφωνο</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/tape.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Tape: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/tape.mp4" type="video/mp4"><source src="/assets/video/tape.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="tape"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Clean Mastering Tape</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="tape" data-presets="{&quot;d&quot;:{&quot;1&quot;:3,&quot;2&quot;:1,&quot;3&quot;:3,&quot;4&quot;:10,&quot;5&quot;:10,&quot;6&quot;:10,&quot;7&quot;:0,&quot;8&quot;:100,&quot;9&quot;:0,&quot;10&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Clean Mastering Tape&quot;,{&quot;1&quot;:2,&quot;2&quot;:2,&quot;3&quot;:1.5,&quot;4&quot;:0,&quot;5&quot;:2,&quot;6&quot;:0}],[&quot;Warm Mix Bus&quot;,{&quot;1&quot;:6,&quot;4&quot;:5,&quot;5&quot;:5,&quot;6&quot;:5}],[&quot;Vocal Tape Sheen&quot;,{&quot;1&quot;:4,&quot;2&quot;:2,&quot;3&quot;:0,&quot;4&quot;:3,&quot;5&quot;:3,&quot;6&quot;:0}],[&quot;Drum Tape Squash&quot;,{&quot;1&quot;:14,&quot;3&quot;:4,&quot;4&quot;:0,&quot;5&quot;:5,&quot;6&quot;:0,&quot;7&quot;:-1}],[&quot;Bass Thickener&quot;,{&quot;1&quot;:8,&quot;2&quot;:0,&quot;3&quot;:6,&quot;4&quot;:0,&quot;5&quot;:3,&quot;6&quot;:0,&quot;7&quot;:-1.5}],[&quot;Cassette Lo-Fi&quot;,{&quot;1&quot;:9,&quot;2&quot;:0,&quot;3&quot;:4,&quot;4&quot;:45,&quot;5&quot;:35,&quot;6&quot;:40}],[&quot;Worn Tape Warble&quot;,{&quot;1&quot;:6,&quot;2&quot;:0,&quot;4&quot;:80,&quot;5&quot;:20,&quot;6&quot;:25}],[&quot;Parallel Tape Color&quot;,{&quot;1&quot;:18,&quot;4&quot;:0,&quot;5&quot;:0,&quot;6&quot;:0,&quot;8&quot;:40}],[&quot;Cassette Type II&quot;,{&quot;1&quot;:7,&quot;2&quot;:0,&quot;4&quot;:20,&quot;5&quot;:25,&quot;6&quot;:30,&quot;9&quot;:2}],[&quot;Chrome With NR&quot;,{&quot;1&quot;:6,&quot;2&quot;:0,&quot;3&quot;:2.5,&quot;4&quot;:12,&quot;5&quot;:15,&quot;6&quot;:35,&quot;9&quot;:2,&quot;10&quot;:1}],[&quot;Ferric Demo Tape&quot;,{&quot;1&quot;:10,&quot;2&quot;:0,&quot;3&quot;:4,&quot;4&quot;:35,&quot;5&quot;:30,&quot;6&quot;:35,&quot;9&quot;:1}],[&quot;Metal Cassette Master&quot;,{&quot;1&quot;:5,&quot;3&quot;:2,&quot;4&quot;:4,&quot;5&quot;:6,&quot;6&quot;:15,&quot;9&quot;:3,&quot;10&quot;:1}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Clean Mastering Tape</option><option value="2">Warm Mix Bus</option><option value="3">Vocal Tape Sheen</option><option value="4">Drum Tape Squash</option><option value="5">Bass Thickener</option><option value="6">Cassette Lo-Fi</option><option value="7">Worn Tape Warble</option><option value="8">Parallel Tape Color</option><option value="9">Cassette Type II</option><option value="10">Chrome With NR</option><option value="11">Ferric Demo Tape</option><option value="12">Metal Cassette Master</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Drive</span><span class="slider-desc">0 έως 24 dB — Στάθμη εισόδου στον κορεσμό της ταινίας (με ταίριασμα στάθμης στα -12 dBFS, ώστε να προσθέτει χρώμα και όχι ένταση)</span></li><li><span class="slider-name">Speed</span><span class="slider-desc">7.5 ips / 15 ips / 30 ips — Ταχύτητα ταινίας: ορίζει τη συχνότητα του head bump (45 / 70 / 110 Hz), την απώλεια ψηλών και τη γωνία της έμφασης</span></li><li><span class="slider-name">Head Bump</span><span class="slider-desc">0 έως 9 dB — Το ύψος του χαμηλού head bump</span></li><li><span class="slider-name">Wow</span><span class="slider-desc">0 έως 100% — Αργή ολίσθηση τόνου του μηχανισμού (διαμόρφωση καθυστέρησης έως 2 ms)</span></li><li><span class="slider-name">Flutter</span><span class="slider-desc">0 έως 100% — Γρήγορο τρέμουλο τόνου του μηχανισμού (διαμόρφωση καθυστέρησης έως 0.1 ms)</span></li><li><span class="slider-name">Hiss</span><span class="slider-desc">0 έως 100% — Στάθμη του σφυρίγματος της ταινίας, διαμορφωμένου από την ταχύτητα ταινίας</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−12 έως +12 dB — Στάθμη εξόδου</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 έως 100% — Μείξη στεγνού/υγρού (το στεγνό σήμα καθυστερεί για να μένει ευθυγραμμισμένο με το υγρό)</span></li><li><span class="slider-name">Tape Type</span><span class="slider-desc">Classic / Type I / Type II / Type IV — Τύπος ταινίας: Classic (ανοιχτό μπομπινόφωνο), Type I (σιδήρου, ζεστή, περισσότερο σφύριγμα), Type II (χρωμίου, περισσότερο headroom στα ψηλά, πιο φωτεινή και πιο ήσυχο σφύριγμα) ή Type IV (μετάλλου, η πιο καθαρή και εκτεταμένη)</span></li><li><span class="slider-name">Noise Reduction</span><span class="slider-desc">Off / On — Μείωση θορύβου τύπου κασέτας: ένας compander που ενισχύει τα ήσυχα ψηλά έως 10 dB πριν από την ταινία και τα κόβει μετά, χαμηλώνοντας το σφύριγμα με μια μικρή «ανάσα» στα δυνατά ψηλά</span></li><li><span class="slider-name">Oversampling</span><span class="slider-desc">Off / 2x / 4x — Τρέχει τον κορεσμό στο 2x ή 4x του sample rate (halfband φίλτρα γραμμικής φάσης, 31 ή 37 δείγματα επιπλέον latency) ώστε οι αρμονικές του να μη διπλώνουν πίσω ως aliasing· το Off δεν προσθέτει τίποτα.</span></li><li><span class="slider-name">Azimuth</span><span class="slider-desc">0 έως 100% — Πόσο γέρνει η κεφαλή του δεξιού καναλιού ως προς την αριστερή (μια μικροσκοπική κινούμενη καθυστέρηση: τα ψηλά θολώνουν και κινούνται στη στερεοφωνική εικόνα)· 0% = ευθυγραμμισμένες</span></li><li><span class="slider-name">Dropouts</span><span class="slider-desc">0 έως 100% — Πόσο συχνά και πόσο βαθιά πέφτουν η στάθμη και τα ψηλά, όπως σε μια φθαρμένη κασέτα (0% = ποτέ)</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Δέσιμο και ζεστασιά στο bus της μίξης</li><li>Πιο στρογγυλά χαμηλά και πιο μαλακά transients σε ντραμς και μπάσο</li><li>Lo-fi ταλάντευση σαν κασέτα με ανεβασμένα Wow και Flutter</li><li>Διακριτικό αναλογικό χρώμα σε φωνητικά και ακουστικά κανάλια</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Αλυσίδα σήματος: Είσοδος → καθυστέρηση διαμορφωμένη από Wow/Flutter (κέντρο 3 ms, κυβική παρεμβολή) → Pre-Emphasis → Drive → ασύμμετρος κορεσμός με μνήμη (σαν υστέρηση) → De-Emphasis → Low Cut + Head Bump → σφύριγμα → απώλεια ψηλών → Mix → Έξοδος. Το σφύριγμα είναι μια ακριβής γεννήτρια Park-Miller. Το στεγνό σήμα καθυστερεί κατά τα ίδια 3 ms, και το latency των 3 ms δηλώνεται στον host για αντιστάθμιση καθυστέρησης. Το Oversampling (2x / 4x) τρέχει τη βαθμίδα κορεσμού στο ψηλότερο rate και προσθέτει 31 / 37 δείγματα. Το Azimuth καθυστερεί το δεξί κανάλι έως 0.25 ms, κινούμενο με το wow· τα Dropouts είναι σύντομες βυθίσεις σε στάθμη και ψηλά (20-80 ms) που τραβιούνται τυχαία από μια ακριβή γεννήτρια Park-Miller, ώστε ένα render να είναι ίδιο κάθε φορά.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Clean Mastering Tape · Warm Mix Bus · Vocal Tape Sheen · Drum Tape Squash · Bass Thickener · Cassette Lo-Fi · Worn Tape Warble · Parallel Tape Color · Cassette Type II · Chrome With NR · Ferric Demo Tape · Metal Cassette Master</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Broken Media · Cassette · Epirus Kit Bus · Lo-Fi Keys · Master Glue · Pocket Epirus Beat · Retro Bus · Retro Tape Deck · Tape Wobble · VHS Tape</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/clipper/"><b>Clipper</b><small>Hard και soft clipper με oversampling</small></a><a class="related-card" href="/el/plugins/passive-eq/"><b>Passive EQ</b><small>Program EQ σε στυλ passive</small></a><a class="related-card" href="/el/plugins/shaper/"><b>Shaper</b><small>Waveshaper με καμπύλη που τη σχεδιάζεις</small></a><a class="related-card" href="/el/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ που ρυθμίζεται μόνο του από το κανάλι</small></a><a class="related-card" href="/el/plugins/assisted-saturation/"><b>Assisted Saturation</b><small>Saturation που ρυθμίζεται μόνο του, με σταθερή στάθμη</small></a><a class="related-card" href="/el/plugins/band-splitter/"><b>Band Splitter</b><small>Πολυζωνικό crossover για δρομολόγηση</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>
