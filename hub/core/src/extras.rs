@@ -1,5 +1,5 @@
-//! The extras: FX chains, factory presets, the tablet remote and the Noto Sans font, which come
-//! from the JSFX package, and the sounds of Drum Kit and Sample Keys, which come from the Sounds
+//! The extras: FX chains, factory presets (those of the VST3 and CLAP too, 4.7), the tablet
+//! remote and the Noto Sans font, which come from the JSFX package, and the sounds of Drum Kit and Sample Keys, which come from the Sounds
 //! package (4.3 on). They go where the installers put them (installer/). The Rack is a plugin
 //! in the catalog (VST3/CLAP only), so the plugin code handles it.
 
@@ -89,11 +89,21 @@ pub fn chain_files(t: &Targets, catalog: &Catalog, installed: &BTreeSet<(String,
     out
 }
 
-/// REAPER's user preset file of a plugin's JSFX or GFX version: (place, path in the package).
+/// The released CLAP ids with a hyphen for the underscore of the plugin's id
+/// (`tech.nulljsfx.warped-delay`); released ids never change (Bible R3), and every other plugin's
+/// CLAP id is `tech.nulljsfx.<id>`. A test checks this against native/param_symbols.json.
+pub const HYPHEN_CLAP_IDS: [&str; 5] = ["granular_delay", "shimmer_reverb", "spring_reverb", "vinyl_age", "warped_delay"];
+
+/// REAPER's user preset file of a plugin's JSFX, GFX, VST3 or CLAP version (VST3 and CLAP since
+/// 4.7, the names REAPER itself gives them: tools/build_presets.py native_ini_names): (place, path
+/// in the JSFX package). An older package has no VST3 or CLAP ones; the merge then skips them.
 pub fn preset_file(t: &Targets, id: &str, f: Format) -> Option<File> {
     let name = match f {
         Format::Jsfx => format!("js-null_jsfx_{id}_jsfx.ini"),
         Format::Gfx => format!("js-null_jsfx_gfx_{id}_gfx_jsfx.ini"),
+        Format::Vst3 => format!("vst3-null_jsfx_{id}.ini"),
+        Format::Clap if HYPHEN_CLAP_IDS.contains(&id) => format!("clap-tech_nulljsfx_{}.ini", id.replace('_', "-")),
+        Format::Clap => format!("clap-tech_nulljsfx_{id}.ini"),
         _ => return None,
     };
     Some((t.reaper.join("presets").join(&name), format!("presets/{name}")))
@@ -287,6 +297,29 @@ pub fn unmerge_presets(theirs: &str, ours: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The VST3 and CLAP preset files are named as REAPER names them, for every native plugin's
+    /// CLAP id (native/param_symbols.json, which the built plugins write).
+    #[test]
+    fn native_preset_names_follow_the_clap_ids() {
+        let symbols: serde_json::Value =
+            serde_json::from_str(include_str!("../../../native/param_symbols.json")).expect("param_symbols.json");
+        let t = Targets { reaper: PathBuf::from("R"), ..Targets::default() };
+        let mut hyphens = Vec::new();
+        for (id, p) in symbols["plugins"].as_object().unwrap() {
+            let clap = p["clap"].as_str().unwrap();
+            if clap != format!("tech.nulljsfx.{id}") {
+                assert_eq!(clap, format!("tech.nulljsfx.{}", id.replace('_', "-")), "{id}");
+                hyphens.push(id.as_str());
+            }
+            let (dest, src) = preset_file(&t, id, Format::Clap).unwrap();
+            assert_eq!(src, format!("presets/clap-{}.ini", clap.replace('.', "_")));
+            assert_eq!(dest, PathBuf::from("R").join("presets").join(format!("clap-{}.ini", clap.replace('.', "_"))));
+            assert_eq!(preset_file(&t, id, Format::Vst3).unwrap().1, format!("presets/vst3-null_jsfx_{id}.ini"));
+        }
+        assert_eq!(hyphens, HYPHEN_CLAP_IDS);
+        assert!(preset_file(&t, "tilt", Format::Lv2).is_none());
+    }
 
     #[test]
     fn sound_sets_from_paths() {

@@ -50,7 +50,7 @@ EXTRAS = [
     {"id": "chains", "name": "FX chains", "formats": ["jsfx", "gfx"],
      "desc": "Ready-made REAPER FX chains of NULL JSFX plugins. A chain is added when all its plugins are installed."},
     {"id": "presets", "name": "Factory presets", "formats": ["jsfx", "gfx"],
-     "desc": "The factory presets in REAPER's preset menu of each JSFX and GFX version, added after your own presets. Turning this off takes out only the factory presets you did not change."},
+     "desc": "The factory presets in REAPER's preset menu of each JSFX, GFX, VST3 and CLAP version, added after your own presets. Turning this off takes out only the factory presets you did not change."},
     {"id": "remote", "name": "Tablet remote", "formats": ["jsfx", "gfx"],
      "desc": "Control REAPER's mixer and the NULL JSFX plugins from a tablet or the Remote for DAWs app. Its bridge starts with REAPER; a few steps in REAPER after."},
     {"id": "fonts", "name": "Noto Sans font", "formats": ["gfx"],
@@ -295,14 +295,15 @@ def catalog(version, notes, date):
 
 def digests(text):
     """{asset name: sha256 hex} from `gh api .../releases/tags/T --jq '.assets[] | {name, digest}'`.
-    The catalog itself is left out (it is built after them), and so is an asset without a digest."""
+    The catalog and its signature are left out (they are made after them, Bible B20), and so is
+    an asset without a digest."""
     out = {}
     for line in text.splitlines():
         if not line.strip():
             continue
         a = json.loads(line)
         d = a.get("digest") or ""
-        if a["name"] != "NULL-JSFX-Catalog.json" and re.fullmatch(r"sha256:[0-9a-f]{64}", d):
+        if a["name"] not in ("NULL-JSFX-Catalog.json", "NULL-JSFX-Catalog.json.sig") and re.fullmatch(r"sha256:[0-9a-f]{64}", d):
             out[a["name"]] = d[len("sha256:"):]
     return dict(sorted(out.items()))
 

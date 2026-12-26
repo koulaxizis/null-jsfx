@@ -21,9 +21,9 @@ name: VST3 and CLAP
 on:
   push:
     branches: [main]
-    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
+    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "tools/build_presets.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
   pull_request:
-    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
+    paths: ["native/**", "DATA/**", "remote/**", "tests/run.sh", "tests/ysfx_preprocessor.patch", "tests/installer_test.sh", "tests/pkg_test.sh", "installer/**", "tools/build_installer.py", "tools/build_presets.py", "sounds.lock", "tools/fetch_sounds.sh", ".github/workflows/native.yml"]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -180,6 +180,9 @@ jobs:
           if [ -d native/dist/LV2 ]; then cp -R native/dist/LV2 "$out/"; fi
           if [ -d native/dist/AU ]; then cp -R native/dist/AU "$out/"; fi
           cp native/INSTALL.txt "$out/"
+          # the factory presets as REAPER user preset files (vst3-*.ini, clap-*.ini, 4.7), for REAPER's
+          # own preset list (INSTALL.txt says where they go)
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/build_presets.py --native-ini "$out/presets"
           # the licences: ours, the parts by others (DPF, pugl, NanoVG, CLAP) and the font (2026-11-23)
           cp LICENSE.md THIRD_PARTY_NOTICES.md "$out/"
           cp native/common/fonts/OFL.txt "$out/NotoSans-OFL.txt"
@@ -232,6 +235,9 @@ jobs:
           # which REAPER only reads when imported by hand
           find "$out/null_jsfx" -name '*.rpl' -delete
           python3 tools/build_presets.py --ini "$out/presets"
+          # and those of the VST3 and CLAP versions (vst3-*.ini, clap-*.ini, 4.7), which the
+          # installers and the Hub add with those formats: REAPER lists them in its own preset list
+          python3 tools/build_presets.py --native-ini "$out/presets"
           cp -R DATA/FXChains "$out/FXChains"
           # REAPER actions that go with plugins (Spectral Edit's "Follow items", the vocal-tuning actions), for Scripts/
           cp -R DATA/Scripts "$out/Scripts"
@@ -376,6 +382,10 @@ jobs:
           if (Test-Path $clap) { throw "CLAP was not selected" }
           $ini = (Get-ChildItem "$reaper\presets\js-null_jsfx_*.ini").Count
           if ($ini -ne 2 * $want) { throw "expected $(2 * $want) preset files ($want JSFX + $want GFX), got $ini" }
+          # the VST3's presets for REAPER's own preset list (4.7): with the VST3, none for the CLAP left out
+          $ini3 = (Get-ChildItem "$reaper\presets\vst3-null_jsfx_*.ini").Count
+          $iniC = (Get-ChildItem "$reaper\presets\clap-*.ini" -ErrorAction SilentlyContinue).Count
+          if ($ini3 -ne $want -or $iniC -ne 0) { throw "expected $want VST3 preset files and no CLAP ones, got $ini3 and $iniC" }
           $names = (Select-String -Path $mine -Pattern '^Name=(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
           $nb = (Select-String -Path $mine -Pattern '^NbPresets=(\d+)$').Matches[0].Groups[1].Value
           "Tilt presets: $($names -join ', ') (NbPresets=$nb)"
@@ -487,14 +497,33 @@ jobs:
           compression-level: 0
           retention-days: 3
 
+  # The Windows installers signed through the SignPath Foundation (signpath.yml, Bible P6):
+  # dormant until the repository variable SIGNPATH_ORGANIZATION_ID is set.
+  sign-windows:
+    needs: installer-windows
+    if: ${{ !cancelled() && inputs.release_tag != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && needs.installer-windows.result == 'success' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/signpath.yml
+    with:
+      artifacts: '["release-NULL-JSFX-Installer-Windows", "release-NULL-JSFX-Installer-Windows-ARM64"]'
+    secrets:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+
   # The only job that may write: it attaches what the build jobs made to the release. The
   # build jobs run the repository's code with a read-only token (pull requests too).
   attach:
     # validate too: a release draft never gets packages that a validator rejects (Bible B6)
-    needs: [build, jsfx, installer-windows, installer-unix, validate]
-    if: ${{ !cancelled() && inputs.release_tag != '' }}
+    needs: [build, jsfx, installer-windows, installer-unix, validate, sign-windows]
+    # a signing that was set up and failed attaches nothing (never unsigned by surprise)
+    if: ${{ !cancelled() && inputs.release_tag != '' && needs.sign-windows.result != 'failure' }}
     permissions:
       contents: write
+      # the build provenance of every file (Bible B19): a Sigstore certificate for this run,
+      # kept by GitHub as an attestation of the repository
+      id-token: write
+      attestations: write
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -503,6 +532,18 @@ jobs:
           pattern: release-*
           merge-multiple: true
           path: assets
+      - name: The signed Windows installers over the unsigned ones
+        if: needs.sign-windows.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: signed-*
+          merge-multiple: true
+          path: assets
+      # anyone can check a download with `gh attestation verify <file> -R koulaxizis/null-jsfx`
+      - name: Build provenance of every file
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: assets/*
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -123,8 +123,8 @@ const EL = {
   "Ready-made REAPER FX chains of NULL JSFX plugins. A chain is added when all its plugins are installed.":
     "Έτοιμες αλυσίδες FX του REAPER με NULL JSFX plugins. Μια αλυσίδα μπαίνει όταν εγκατασταθούν όλα τα plugins της.",
   "Factory presets": "Εργοστασιακά presets",
-  "The factory presets in REAPER's preset menu of each JSFX and GFX version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
-    "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX και GFX, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
+  "The factory presets in REAPER's preset menu of each JSFX, GFX, VST3 and CLAP version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
+    "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX, GFX, VST3 και CLAP, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",
   "Sounds for Drum Kit and Sample Keys": "Ήχοι για Drum Kit και Sample Keys",
   "Sounds for Drum Kit and Sample Keys?": "Ήχοι για Drum Kit και Sample Keys;",
   "Drum Kit and Sample Keys play recorded kits and instruments, about 300 MB, downloaded once. Without them they stay silent until you turn on the sounds under Extras, where you can also pick only the kits and instruments you want.":
@@ -190,6 +190,12 @@ const EL = {
   "Some files are in use by another program, so they could not change yet. The Hub finishes this by itself the next time it starts. Close REAPER (for the Noto Sans font, sign out of Windows and back in), then open the Hub again.":
     "Κάποια αρχεία χρησιμοποιούνται από άλλο πρόγραμμα και δεν άλλαξαν ακόμη. Το Hub θα το ολοκληρώσει μόνο του την επόμενη φορά που θα ξεκινήσει. Κλείσε το REAPER (για τη γραμματοσειρά Noto Sans, αποσυνδέσου από τα Windows και συνδέσου ξανά) και άνοιξε πάλι το Hub.",
   "Continue": "Συνέχεια",
+  "The latest release has no signature on its catalog, so the Hub does not use it. Try again later.":
+    "Η τελευταία έκδοση δεν έχει υπογραφή στον κατάλογό της, γι' αυτό το Hub δεν τον χρησιμοποιεί. Δοκίμασε ξανά αργότερα.",
+  "The signature of the latest release's catalog cannot be read, so the Hub does not use it.":
+    "Η υπογραφή του καταλόγου της τελευταίας έκδοσης δεν διαβάζεται, γι' αυτό το Hub δεν τον χρησιμοποιεί.",
+  "The catalog of the latest release is not signed by NULL JSFX, so the Hub does not use it. If a release came out just now, try again in a few minutes.":
+    "Ο κατάλογος της τελευταίας έκδοσης δεν είναι υπογεγραμμένος από το NULL JSFX, γι' αυτό το Hub δεν τον χρησιμοποιεί. Αν μόλις βγήκε νέα έκδοση, δοκίμασε ξανά σε λίγα λεπτά.",
 
   // removing
   "Remove": "Αφαίρεση",

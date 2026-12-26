@@ -141,6 +141,72 @@ fn install_update_remove() {
         sounds_round(ranges);
     }
     scripts_round();
+    native_presets_round();
+}
+
+/// The VST3's and CLAP's factory presets (4.7) come from the JSFX package with those formats, after
+/// the user's own, under the names REAPER gives them (a CLAP id with a hyphen keeps it), and go with
+/// the plugin; a package without them (an older release) installs the plugin without presets.
+fn native_presets_round() {
+    let os = null_hub_core::paths::os_name();
+    let files: Files = Default::default();
+    let catalog = format!(
+        r#"{{"schema":1,"version":"4.7","repo":"x/y","packages":{{"jsfx":"NULL-JSFX-JSFX.zip","native":{{"{os}":"NULL-JSFX-VST3-CLAP-{os}.zip"}}}},
+        "hub":{{"version":"4.7"}},"previous":[],
+        "plugins":[
+          {{"id":"tilt","name":"Tilt","group":"one-slider","formats":["jsfx","gfx","vst3","clap"]}},
+          {{"id":"warped_delay","name":"Warped Delay","group":"essentials","formats":["jsfx","gfx","vst3","clap"]}}]}}"#
+    );
+    let ini = "[General]\nNbPresets=1\n\n[Preset0]\nData=AA\nLen=1\nName=Factory\n\n";
+    let j = make_zip(
+        "NULL-JSFX-JSFX",
+        &[
+            ("null_jsfx/tilt.jsfx", &jsfx("Tilt", "4.7")),
+            ("null_jsfx/warped_delay.jsfx", &jsfx("Warped Delay", "4.7")),
+            ("presets/vst3-null_jsfx_tilt.ini", ini),
+            ("presets/clap-tech_nulljsfx_warped-delay.ini", ini),
+        ],
+        false,
+    );
+    let n = make_zip(
+        &format!("NULL-JSFX-VST3-CLAP-{os}"),
+        &[
+            ("VST3/NULL JSFX/null_jsfx_tilt.vst3/Contents/Resources/info", "4.7"),
+            ("CLAP/NULL JSFX/null_jsfx_tilt.clap", "4.7"),
+            ("CLAP/NULL JSFX/null_jsfx_warped_delay.clap", "4.7"),
+        ],
+        true,
+    );
+    {
+        let mut f = files.lock().unwrap();
+        f.insert("/latest/download/NULL-JSFX-Catalog.json".into(), catalog.into_bytes());
+        f.insert("/download/4.7/NULL-JSFX-JSFX.zip".into(), j);
+        f.insert(format!("/download/4.7/NULL-JSFX-VST3-CLAP-{os}.zip"), n);
+    }
+    std::env::set_var("NULL_JSFX_HUB_RELEASES", serve(files.clone(), true));
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let mut h = hub(root);
+    let cat: Catalog = h.fetch_catalog().unwrap();
+    let r = root.join("REAPER/presets");
+    fs::create_dir_all(&r).unwrap();
+    fs::write(r.join("vst3-null_jsfx_tilt.ini"), "[General]\nNbPresets=1\n\n[Preset0]\nData=BB\nLen=1\nName=Mine\n").unwrap();
+    let names = |f: &str| fs::read_to_string(r.join(f)).map(|t| t.lines().filter_map(|l| l.strip_prefix("Name=").map(str::to_string)).collect::<Vec<_>>());
+
+    let req = Request {
+        install: vec![("tilt".into(), Format::Vst3), ("warped_delay".into(), Format::Clap), ("tilt".into(), Format::Clap)],
+        extras: vec!["presets".into()],
+        ..Default::default()
+    };
+    let s = h.apply(&cat, &req, &mut |_| {}).unwrap();
+    assert!(s.plugins["tilt"][&Format::Clap].installed, "a CLAP without presets in the package still installs");
+    assert_eq!(names("vst3-null_jsfx_tilt.ini").unwrap(), ["Mine", "Factory"]);
+    assert_eq!(names("clap-tech_nulljsfx_warped-delay.ini").unwrap(), ["Factory"]);
+    assert!(!r.join("clap-tech_nulljsfx_tilt.ini").exists());
+    let remove = Request { remove: vec![("tilt".into(), Format::Vst3), ("warped_delay".into(), Format::Clap)], ..Default::default() };
+    h.apply(&cat, &remove, &mut |_| {}).unwrap();
+    assert_eq!(names("vst3-null_jsfx_tilt.ini").unwrap(), ["Mine"], "ours go, the user's stay");
+    assert!(!r.join("clap-tech_nulljsfx_warped-delay.ini").exists(), "a file with only ours goes");
 }
 
 /// Spectral Edit's REAPER action (Scripts/null_jsfx/, 4.3) comes with any form REAPER loads and
