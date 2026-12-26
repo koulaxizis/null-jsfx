@@ -10,7 +10,7 @@ START_NAMESPACE_DISTRHO
 
 // the four outputs are one first-order Ambisonics bus; the patched VST3 wrapper gives a group
 // with this symbol the ACN speaker arrangement (native/third_party/dpf/ambisonic-bus.patch)
-static constexpr uint32_t kGroupAmbiX = 1;
+static constexpr uint32_t kGroupAmbiX = 0;
 
 class PluginAmbiMic : public AmbiMicBase
 {
