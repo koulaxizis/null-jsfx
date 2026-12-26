@@ -3477,7 +3477,7 @@
       "Comb feedback; higher values give a longer tail (roughly 0.4 s to 4 s at default size).",
       "High-frequency absorption in the tail: 0% is bright, higher values make the tail progressively darker (low-pass from 16 kHz down to 1.2 kHz).",
       "Blend between dry signal and reverb.",
-      "Passes the input unprocessed when set to 1.",
+      "Passes the input unprocessed when On.",
       "Delays the signal feeding the reverb (0–250 ms) so the tail starts after the dry sound; the dry signal is not delayed.",
       "12 dB/oct high-pass on the reverb only, to keep the tail out of the low end; off at 20 Hz.",
       "12 dB/oct low-pass on the reverb only, for a darker, less splashy tail; off at 20 kHz.",

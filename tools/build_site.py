@@ -57,6 +57,7 @@ LIVE_SKIP = {
 }
 LOOP_NAMES = (("band", "Band"), ("drums", "Drums"), ("keys", "Keys and bass"))
 PRESETS = ROOT / "tools/presets"
+CPU_BENCH = ROOT / "tools/cpu_bench.json"  # CPU per plugin and form, measured by tools/cpu_bench/run.py
 SITEMAP = ROOT / "sitemap.xml"
 SITE = "https://nulljsfx.tech/"
 # the videos stream from the "media" release (.github/workflows/media.yml); the site's copy is the fallback
@@ -70,6 +71,7 @@ import chain_pages
 import style_kit_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
+import tested_page  # noqa: E402  (tested/, the tested hosts)
 import site_el  # noqa: E402  (the Greek pages, Bible B28)
 import tutorial_pages  # noqa: E402  (tutorials/, the tutorials per category)
 import whatsnew_feed  # noqa: E402  (the What's new RSS feeds, whatsnew/en.xml and el.xml)
@@ -208,6 +210,7 @@ def load():
     content = json.loads(CONTENT.read_text(encoding="utf-8"))
     plugins, errors = [], []
     demo_index = demos()
+    bench = json.loads(CPU_BENCH.read_text(encoding="utf-8")) if CPU_BENCH.exists() else {"plugins": {}}
     studio = {fx["id"] for fx in json.loads(STUDIO_FX.read_text(encoding="utf-8"))["effects"]}
     files = sorted(PLUGINS.glob("*.jsfx"))
     unlisted = [p.name for p in files if p.stem not in content]
@@ -241,6 +244,7 @@ def load():
             if (PRESETS / f"{stem}.json").exists() else [],
             "page": f"plugins/{stem.replace('_', '-')}/",
             "beta": bool(c.get("beta")),
+            "cpu": bench["plugins"].get(stem) and {**bench["plugins"][stem], "_meta": bench},
             **{k: c[k] for k in ("card_desc", "keywords", "uses", "properties", "icon")},
         })
     for stem in sorted(set(content) - {p.stem for p in files}):
@@ -501,6 +505,37 @@ def fit(limit, *texts):
     return next((t for t in texts if len(t) <= limit), texts[-1])
 
 
+def cpu_text(v):
+    """A CPU share as people read it: two significant figures, at least 0.01 %."""
+    if v < 0.01:
+        return "under 0.01 %"
+    return f"{v:.2g} %" if v < 10 else f"{v:.0f} %"
+
+
+def performance(p):
+    """The plugin page's Performance section: CPU per form and the latency, from tools/cpu_bench.json."""
+    b = p["cpu"]
+    if not b or "jsfx" not in b:
+        return ""
+    e = html.escape
+    meta = b["_meta"]
+    rows = [(label, b[key], b.get(key + "_latency", 0)) for key, label in
+            (("jsfx", "JSFX"), ("native", "VST3 / CLAP"), ("web", "Web (orOS Studio)")) if key in b]
+    lat = {n for _, _, n in rows}
+    items = "".join(f'<li><span class="format-tag">{cpu_text(v)}</span>{e(label)}</li>' for label, v, _ in rows)
+    if lat == {0}:
+        latency = "No latency."
+    else:
+        n = max(lat)
+        latency = f"Latency: {n} samples ({1000 * n / meta['rate']:.1f} ms at {meta['rate'] // 1000} kHz), reported to the host, which compensates it."
+    return f"""
+                <section class="guide-section">
+                    <h2>Performance</h2>
+                    <ul class="guide-formats guide-cpu">{items}</ul>
+                    <p class="page-props">{e(latency)} CPU is the share of one core at Default settings, {meta['rate'] // 1000} kHz, blocks of {meta['block']}, on music, measured on {e(meta['cpu'])} ({e(meta['measured'])}). The JSFX runs in ysfx, the EEL2 engine of REAPER's JSFX, outside REAPER, and the web version in Node.js. Your computer gives other numbers; compare plugins with each other. <a href="https://github.com/koulaxizis/null-jsfx/tree/main/tools/cpu_bench">How it is measured</a>.</p>
+                </section>"""
+
+
 def page(p, plugins, lang="en"):
     """The plugin's own page: everything in its guide, its demo, presets, chains and neighbours.
     lang "el" makes its Greek page el/plugins/<key>/ (Bible B28), with the Greek texts of p["el"]."""
@@ -675,7 +710,7 @@ def page(p, plugins, lang="en"):
                 <section class="guide-section">
                     <h2>{L['formats']}</h2>
                     <ul class="guide-formats">{formats}</ul>
-                </section>{presets}{chains_html}{studio}
+                </section>{performance(p) if lang == "en" else ""}{presets}{chains_html}{studio}
             </div>
         </article>
         <section class="page-related">
@@ -753,7 +788,7 @@ def sitemap(plugins):
         [(f"{SITE}kits/{k['id']}/", "0.6", "monthly") for k in style_kit_pages.load(site_chains(plugins))] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
         [(SITE + "tutorials/", "0.7", "monthly")] + [(f"{SITE}tutorials/{s}/", "0.7", "monthly") for s in tutorial_pages.slugs().values()] + \
-        [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
+        [(SITE + "tested/", "0.6", "monthly"), (SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "accessibility/", "0.5", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
         <loc>{u}</loc>
         <lastmod>{today}</lastmod>
@@ -818,10 +853,10 @@ def main(check):
         new = re.sub(r"\bof \d+ NULL modules", f"of {len(product_pages.rack_modules())} NULL modules", new)
         texts[path] = new
     files += [(path, path.read_text(encoding="utf-8"), new) for path, new in texts.items()]
-    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, 404.html,
+    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, /tested/, 404.html,
     # the sitemap and the What's new feeds
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
-            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + \
+            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + tested_page.files(plugins, VERSION, CATEGORIES, BETA_BADGE) + \
             [(EL / p["page"] / "index.html", page(p, plugins, "el")) for p in plugins] + \
             [(EL / "index.html", site_el.home(plugins, CATEGORIES, VERSION, n_chains))] + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))] + whatsnew_feed.files():

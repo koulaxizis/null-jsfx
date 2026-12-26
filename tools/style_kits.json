@@ -56,6 +56,123 @@
         {"stem": "violin", "preset": "Kompania Violin", "text": "A brighter kompania violin."},
         {"stem": "drum_machine", "preset": "Pocket Epirus", "text": "A drum machine tsamiko under the defi, for a modern arrangement."}
       ]
+    },
+    {
+      "id": "nisiotiko",
+      "name": "Nisiotiko",
+      "native": "Νησιώτικο",
+      "tempo": 115,
+      "signature": "2/4",
+      "rhythm": "Ballos",
+      "tonality": "D major",
+      "text": "The music of the Aegean islands as four tracks: the ballos on the percussion, the island violin, a santouri line in D major and the laouto strumming in the same rhythm, on a clean mix bus. Turn it into an ikariotikos, a syrtos or a sousta with the variations below.",
+      "tracks": [
+        {"role": "Percussion", "chain": "Nisiotiko Kit Percussion", "play": "Nothing: it plays with REAPER's transport (A1 asks for a fill, A#1 for the ending)."},
+        {"role": "Violin", "chain": "Nisiotiko Kit Violin", "play": "Play the melody; hold one of the keys C1 to F#1 to choose an ornament for the notes you play."},
+        {"role": "Santouri", "chain": "Nisiotiko Kit Santouri", "play": "Hold D (any octave): Riff plays its line from it. Change Seed for another line, or delete Riff and play the santouri yourself."},
+        {"role": "Laouto", "chain": "Nisiotiko Kit Laouto", "play": "Hold one key per chord (D, G, A in D major): Chords builds the chord and Strum plays it in the ballos rhythm."}
+      ],
+      "bus": "Nisiotiko Kit Bus",
+      "variations": [
+        {"stem": "percussion", "set": {"World Groove": "Ikariotikos"}, "text": "An ikariotikos in 2/4 at 100 to 140 BPM."},
+        {"stem": "percussion", "preset": "Syrtos", "text": "A syrtos of the islands in 4/4 (3+3+2) at 80 to 110 BPM."},
+        {"stem": "percussion", "set": {"World Groove": "Sousta"}, "text": "A sousta of Crete and the Dodecanese in 2/4 at 110 to 130 BPM."},
+        {"stem": "strum", "set": {"World Rhythm": "Syrtos"}, "text": "The laouto in the syrtos rhythm, to go with it (Ikariotikos and Sousta are in the same list)."},
+        {"stem": "violin", "preset": "Kompania Violin", "text": "A violin with more vibrato and grace notes from below."},
+        {"stem": "riff", "set": {"Dromos": "Usak"}, "text": "The santouri line in Usak or Rast, two dromoi often heard on the islands; set Chords' Dromos the same."},
+        {"stem": "pluck", "preset": "Epirus Laouto", "text": "A darker laouto."}
+      ]
+    },
+    {
+      "id": "lofi",
+      "name": "Lo-Fi",
+      "tempo": 82,
+      "signature": "4/4",
+      "rhythm": "Boom bap",
+      "tonality": "F major",
+      "text": "Lo-fi hip hop as four tracks: a dusty boom bap, ninth chords on a mellow electric piano, a soft bass and a sparse kalimba line, on a worn tape and vinyl bus.",
+      "tracks": [
+        {"role": "Drums", "chain": "Lo-Fi Kit Drums", "play": "Nothing: it plays with REAPER's transport."},
+        {"role": "Keys", "chain": "Lo-Fi Kit Keys", "play": "Play one key per chord in F major (F, D, G and C sound well together): Chords builds the ninth chord."},
+        {"role": "Bass", "chain": "Lo-Fi Kit Bass", "play": "Play the chords' roots, an octave or two down."},
+        {"role": "Melody", "chain": "Lo-Fi Kit Melody", "play": "Hold F (any octave): Riff plays a sparse pentatonic line from it. Change Seed for another."}
+      ],
+      "bus": "Lo-Fi Kit Bus",
+      "variations": [
+        {"stem": "chords", "preset": "Pocket Lo-Fi", "text": "A ii-V-I that changes on its own every bar while you hold a key."},
+        {"stem": "drum_machine", "preset": "Boom Bap Dusty", "text": "A grittier boom bap on the suite's own synthesised kit."},
+        {"stem": "keys", "preset": "Soft Reed", "text": "A reed electric piano instead of the tine."},
+        {"stem": "riff", "set": {"Rate": "1/16", "Density": 30}, "text": "A busier, quieter melody."}
+      ]
+    },
+    {
+      "id": "house",
+      "name": "House",
+      "tempo": 124,
+      "signature": "4/4",
+      "rhythm": "Four on the floor",
+      "tonality": "A major (vi-IV-I-V)",
+      "text": "House as four tracks: four-on-the-floor drums, an offbeat bass, organ chords and disco strings that pump on the beat, on a punchy mix bus.",
+      "tracks": [
+        {"role": "Drums", "chain": "House Kit Drums", "play": "Nothing: it plays with REAPER's transport."},
+        {"role": "Bass", "chain": "House Kit Bass", "play": "Hold the chord's root from C2 up (F#, D, A and E follow the chords); the offbeat phrase follows the transport."},
+        {"role": "Chords", "chain": "House Kit Chords", "play": "Hold C: Chords plays vi-IV-I-V in A (F#m7, D7, A7, E7) and moves on every bar."},
+        {"role": "Strings", "chain": "House Kit Strings", "play": "Play long notes or chords; Pumper ducks them on every beat."}
+      ],
+      "bus": "House Kit Bus",
+      "variations": [
+        {"stem": "drum_machine", "preset": "Garage Shuffle", "text": "A UK garage shuffle instead of straight house."},
+        {"stem": "drum_machine", "preset": "Minimal Techno", "text": "A minimal techno beat at 125 to 130 BPM."},
+        {"stem": "bass", "preset": "Disco Octaves", "text": "Disco octaves instead of the offbeat bass."},
+        {"stem": "chords", "preset": "Seventh Chords", "text": "Seventh chords on each key you play, instead of the progression."},
+        {"stem": "organ", "preset": "Gospel", "text": "A fuller gospel organ for the chords."}
+      ]
+    },
+    {
+      "id": "synthwave",
+      "name": "Synthwave",
+      "tempo": 96,
+      "signature": "4/4",
+      "rhythm": "Synth pop",
+      "tonality": "A minor",
+      "text": "Synthwave as five tracks: a big synth pop beat in a plate, a driving eighth-note bass, a wide string machine pad, a sixteenth arpeggio and a saw lead, on a tape bus.",
+      "tracks": [
+        {"role": "Drums", "chain": "Synthwave Kit Drums", "play": "Nothing: it plays with REAPER's transport."},
+        {"role": "Bass", "chain": "Synthwave Kit Bass", "play": "Hold the chord's root from C2 up (A, F, C and G follow the pad); the eighths follow the transport."},
+        {"role": "Pad", "chain": "Synthwave Kit Pad", "play": "Hold C: Chords plays i-VI-III-VII in A minor (Am, F, C, G) and moves on every bar."},
+        {"role": "Arp", "chain": "Synthwave Kit Arp", "play": "Hold a chord (A minor, F, C, G): the arpeggiator runs it in sixteenths."},
+        {"role": "Lead", "chain": "Synthwave Kit Lead", "play": "Play the melody: one voice, each note slides from the last."}
+      ],
+      "bus": "Synthwave Kit Bus",
+      "variations": [
+        {"stem": "drum_machine", "preset": "Pop Studio", "text": "The same beat on the tighter Pop Studio kit."},
+        {"stem": "synth", "preset": "Sync Lead", "text": "A sync lead instead of the saw."},
+        {"stem": "synth", "preset": "String Machine", "text": "The pad on Synth's own string machine."},
+        {"stem": "arpeggiator", "preset": "Dotted Eighths", "text": "A dotted-eighth arpeggio."},
+        {"stem": "bass", "preset": "Reese", "text": "A darker detuned reese bass."}
+      ]
+    },
+    {
+      "id": "numetal",
+      "name": "NuMetal",
+      "tempo": 100,
+      "signature": "4/4",
+      "rhythm": "Rock",
+      "tonality": "D Phrygian",
+      "text": "NuMetal as four tracks: driven drums, a low power-chord chug in D Phrygian through a high-gain amp, a bass that locks to it on the same riff, and a rap vocal chain, on a tight mix bus.",
+      "tracks": [
+        {"role": "Drums", "chain": "NuMetal Kit Drums", "play": "Nothing: it plays with REAPER's transport."},
+        {"role": "Guitar", "chain": "NuMetal Kit Guitar", "play": "Hold D (D3 or lower): Riff plays its chug, Chords makes each note a power chord. Change Seed on this track and the bass together for another riff."},
+        {"role": "Bass", "chain": "NuMetal Kit Bass", "play": "Hold D like the guitar: its Riff has the same seed and settings, so it plays the same notes an octave down."},
+        {"role": "Vocal", "chain": "Rap Vocal Upfront", "play": "Rap or sing: the suite's upfront rap vocal chain."}
+      ],
+      "bus": "NuMetal Kit Bus",
+      "variations": [
+        {"stem": "amp_simulator", "preset": "Modern Chug", "text": "Another high-gain chug voicing."},
+        {"stem": "amp_simulator", "preset": "Tight Metal Rhythm", "text": "A tighter metal rhythm tone."},
+        {"stem": "drum_machine", "preset": "Industrial Steel", "text": "An industrial beat for a heavier, colder track."},
+        {"stem": "riff", "set": {"Scale": "Minor", "Seed": 12}, "text": "A minor riff instead of Phrygian; set the bass's Riff the same."}
+      ]
     }
   ]
 }
