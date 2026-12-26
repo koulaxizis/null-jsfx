@@ -1427,7 +1427,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 8,
-   "bytes": 74349
+   "bytes": 75261
   },
   {
    "id": "downmix_check",

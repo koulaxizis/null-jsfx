@@ -656,6 +656,11 @@ main {
     text-align: center;
 }
 
+/* the plugin page's Performance section: a CPU share in the tag (tools/cpu_bench.json) */
+.guide-cpu .format-tag {
+    min-width: 92px;
+}
+
 .coming-soon .plugin-info h3 {
     color: var(--muted);
 }
