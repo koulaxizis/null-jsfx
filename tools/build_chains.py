@@ -362,6 +362,82 @@ CHAINS = [
         ("chorus", {"Rate": 0.4, "Depth": 5, "Mix": 30}),
         ("shimmer_reverb", {"Size": 85, "Decay": 9, "Shimmer": 40, "Mix": 40}),
     ]),
+    # the Style Kits (roadmap P10, beta): a genre as a set of tracks, one chain per track plus a mix
+    # bus chain (also a Rack preset), all from plugins and settings the suite already has, no new
+    # DSP. tools/style_kits.json ties each kit's chains, tempo, meter and variations together and
+    # tools/style_kit_pages.py makes its page on the site (kits/<id>/). Laiko and Epirus first.
+    ("Laiko Kit Drums", [
+        ("drum_machine", {"Pattern": "Tsifteteli", "Kit": "Vintage", "Swing": 54, "Accent": 60, "Rim Tone": 40,
+                          "Cymbal Level": -6, "Volume": 3}),
+        ("saturation", {"Drive": 15, "Mix": 35, "Mode": "Tape"}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "2", "Attack": "10 ms", "Release": "Auto"}),
+    ]),
+    ("Laiko Kit Darbuka", [
+        ("percussion", {"World Groove": "Tsifteteli", "Darbuka Level": 2, "Davul Level": -8, "Bendir Level": -6,
+                        "Defi Level": -4, "Accent": 60, "Humanize": 10, "Room": 18, "Fill Every": "4",
+                        "Variation": 25}),
+    ]),
+    ("Laiko Kit Bass", [
+        ("bass", {"Oscillator": "Saw", "Sub Level": 40, "Punch": 35, "Drive": 15, "Cutoff": 700, "Resonance": 10,
+                  "Env Amount": 25, "Filter Decay": 180, "Decay": 300, "Sustain": 60, "Release": 60,
+                  "World Phrase": "Tsifteteli"}),
+        ("dynamics", {"Mode": "Compressor", "Threshold": -18, "Ratio": 3, "Attack": 15, "Release": 120,
+                      "Makeup": 2}),
+    ]),
+    ("Laiko Kit Bouzouki", [
+        ("riff", {"Key": "D", "Dromos": "Hijaz", "Seed": 9, "Density": 70, "Rate": "1/16", "Octave Range": 2,
+                  "Note Length": 70, "Accent": 40}),
+        ("pluck", {"Model": "Bouzouki", "Pick Position": 10, "Brightness": 70, "Body": 40, "Width": 50,
+                   "Volume": -4}),
+        ("spring_reverb", {"Decay": 1.6, "Mix": 16}),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/8", "Feedback": 20, "Mix": 10, "Low Cut": 300,
+                   "High Cut": 6000}),
+    ]),
+    ("Laiko Kit Rhythm", [
+        ("chords", {"Key": "D", "Dromos": "Hijaz"}),
+        ("strum", {"World Rhythm": "Tsifteteli", "Speed": 15, "Humanize": 4}),
+        ("pluck", {"Model": "Steel Guitar", "Brightness": 45, "Body": 60, "Width": 60, "Volume": -8}),
+        ("reverb", {"Room Size": 35, "Decay": 30, "Damping": 45, "Mix": 12}),
+    ]),
+    ("Laiko Kit Bus", [
+        ("parametric_eq", {"Low Freq": 30, "Low Type": "High Pass", "Low Q": 0.7,
+                           "High Freq": 12000, "High Gain": 1.5, "High Type": "High Shelf"}),
+        ("console_buss", {"Character": "Warm", "Drive": 25}),
+        ("glue_comp", {"Threshold": -12, "Ratio": "2", "Attack": "10 ms", "Release": "Auto"}),
+        ("limiter", {"Threshold": -3, "Ceiling": -1, "True Peak": "On"}),
+    ]),
+    ("Epirus Kit Defi", [
+        ("percussion", {"World Groove": "Tsamiko", "Defi Level": 3, "Davul Level": -3, "Darbuka Level": -40,
+                        "Bendir Level": -6, "Humanize": 15, "Room": 25, "Room Size": 55, "Fill Every": "4",
+                        "Variation": 20}),
+    ]),
+    ("Epirus Kit Klarino", [
+        ("riff", {"Key": "A", "Scale": "Minor Pentatonic", "Seed": 21, "Density": 80, "Rate": "1/8",
+                  "Octave Range": 2, "Note Length": 95, "Legato": "On", "Velocity Range": 20}),
+        ("wind", {"Model": "Clarinet", "Breath": 95, "Noise": 35, "Vibrato": 45, "Vibrato Rate": 5.6,
+                  "Vibrato Delay": 150, "Attack": 15, "Release": 140, "Glide": 100, "Bend Range": 12,
+                  "Glide Source": "Velocity", "Ornament": "Grace Below", "Ornament Keys": "On",
+                  "Ornament Step": "Tone", "Ornament Speed": 50}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 45, "Mix": 16}),
+    ]),
+    ("Epirus Kit Violin", [
+        ("violin", {"Vibrato": 45, "Vibrato Rate": 6, "Vibrato Delay": 150, "Glide": 60, "Glide Source": "Velocity",
+                    "Bend Range": 12, "Ornament Keys": "On", "Ornament Speed": 50, "Attack": 40, "Release": 120}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 45, "Mix": 16}),
+    ]),
+    ("Epirus Kit Laouto", [
+        ("chords", {"Key": "A", "Scale": "Minor", "Voicing": "Open"}),
+        ("strum", {"World Rhythm": "Tsamiko", "Speed": 18, "Humanize": 4}),
+        ("pluck", {"Model": "Laouto", "Pick Position": 15, "Brightness": 40, "Body": 65, "Width": 40, "Volume": -4}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 45, "Mix": 12}),
+    ]),
+    ("Epirus Kit Bus", [
+        ("parametric_eq", {"Low Freq": 35, "Low Type": "High Pass", "Low Q": 0.7,
+                           "Low Mid Freq": 400, "Low Mid Gain": -1, "Low Mid Q": 0.8}),
+        ("tape", {"Drive": 4, "Speed": "15 ips", "Wow": 10, "Flutter": 8, "Hiss": 4}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "2", "Attack": "30 ms", "Release": "Auto"}),
+        ("limiter", {"Threshold": -2, "Ceiling": -1, "True Peak": "On"}),
+    ]),
     # 4.8: four of Christos's own REAPER chains of 2019-2020, rebuilt from NULL plugins
     ("Bass From Mix", [
         ("filter", {"Cutoff": 250, "Resonance": 0.7, "Mode": "Low Pass", "Slope": "24 dB"}),
@@ -393,7 +469,9 @@ REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp 
                "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam",
                "Laiko Groove", "Brass Band", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones",
                *(f"Pocket {g} {t}" for g in ("Lo-Fi", "Trap", "House", "Laiko", "Epirus", "Ambient")
-                 for t in ("Beat", "Keys"))}
+                 for t in ("Beat", "Keys")),
+               *(f"{k} Kit {t}" for k, ts in (("Laiko", ("Drums", "Darbuka", "Bass", "Bouzouki", "Rhythm")),
+                                              ("Epirus", ("Defi", "Klarino", "Violin", "Laouto"))) for t in ts)}
 
 
 # The Rack's own presets: what a REAPER chain cannot do. A slot is (module, {slider: value}) plus
@@ -420,7 +498,7 @@ REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp 
 # modules that REAPER would need a web of links for): Rack presets only, no .RfxChain
 MIDI_SOURCES = {"note", "velocity", "gate", "modwheel", "pressure", "bend", "cc"}
 RACK_ONLY = {"Beat Smasher", "Parallel Punch", "Bass Edge", "DJ Macro FX", "Octave Bloom",
-             "Dirty Reverb", "Glitch Band"}
+             "Dirty Reverb", "Glitch Band", "Punch Bar"}
 
 
 def slot(stem, values=None, band="Full", channel="Stereo", mix=100, on=True, lane="A", split=0):
@@ -736,6 +814,20 @@ RACK_PRESETS = [
         slot("filter", {"Cutoff": 20000, "Resonance": 0.7, "Mode": "Low Pass"}, band="Mid"),
     ], [("macro1", 1, "Mix", 0.8), ("macro1", 2, "Mix", 0.5), ("macro1", 4, "Depth", 0.6),
         ("macro1", 5, "Cutoff", -0.3), ("macro2", 3, "Trigger", 1.0)], {"xover_low": 150, "xover_high": 16000}),
+    # Punch Bar (beta, Pocket research P8): one macro per punch-in effect, all dry at macro 0, so a
+    # phone pad or a controller row of eight plays the effects live like a pocket box's FX buttons
+    ("Punch Bar", "Macro", [
+        slot("glitch_fx", {"Stutter": "ON", "Stutter Length": 16, "Mix": 0}),
+        slot("tape_stop", {"Trigger": "Idle", "Stop Time": 500}),
+        slot("half_speed", {"Mix": 0}),
+        slot("bitcrusher", {"Bits": 6, "Sample Rate": 8000, "Mix": 0}),
+        slot("dj_filter", {"Filter": 0}),
+        slot("reverser", {"Buffer Length": 1, "Mix": 0}),
+        slot("trance_gate", {"Gate Depth": 0}),
+        slot("spectral_freeze", {"Freeze": "Off", "Mix": 100}),
+    ], [("macro1", 1, "Mix", 1.0), ("macro2", 2, "Trigger", 1.0), ("macro3", 3, "Mix", 1.0),
+        ("macro4", 4, "Mix", 1.0), ("macro5", 5, "Filter", -0.4), ("macro6", 6, "Mix", 1.0),
+        ("macro7", 7, "Gate Depth", 1.0), ("macro8", 8, "Freeze", 1.0)], {}),
     ("Distorted Throw", "Routing", [
         slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/4", "Feedback": 45, "Mix": 40,
                        "Mode": "Ping-Pong", "Low Cut": 200, "High Cut": 8000, "Drive": 30}),

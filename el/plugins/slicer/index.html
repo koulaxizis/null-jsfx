@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slicer: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Slicer: Κόφτης και remixer λουπών στο tempo. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/slicer/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/slicer/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/slicer/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/slicer/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Slicer: Κόφτης και remixer λουπών στο tempo">
+    <meta property="og:description" content="Slicer: Κόφτης και remixer λουπών στο tempo. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/slicer/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/slicer_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Slicer: Κόφτης και remixer λουπών στο tempo">
+    <meta name="twitter:description" content="Slicer: Κόφτης και remixer λουπών στο tempo. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/slicer_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Slicer", "description": "\u039a\u03cc\u03c6\u03c4\u03b7\u03c2 \u03ba\u03b1\u03b9 remixer \u03bb\u03bf\u03c5\u03c0\u03ce\u03bd \u03c3\u03c4\u03bf tempo", "url": "https://nulljsfx.tech/el/plugins/slicer/", "image": "https://nulljsfx.tech/assets/hardware/slicer_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/el/#advanced"}, {"@type": "ListItem", "position": 3, "name": "Slicer", "item": "https://nulljsfx.tech/el/plugins/slicer/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#advanced">Εφέ</a> <span>/</span> <span>Slicer</span>
+            <a class="page-lang" href="/plugins/slicer/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/slicer.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/slicer.webp" width="1280" height="720" aria-label="Slicer: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/slicer_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>SLICER</h1>
+                <p>Κόφτης και remixer λουπών στο tempo</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/slicer.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Slicer: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/slicer.mp4" type="video/mp4"><source src="/assets/video/slicer.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="slicer"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Light Shuffle</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="slicer" data-presets="{&quot;d&quot;:{&quot;1&quot;:1,&quot;2&quot;:50,&quot;3&quot;:1,&quot;4&quot;:1,&quot;5&quot;:0,&quot;6&quot;:25,&quot;7&quot;:100,&quot;8&quot;:100,&quot;9&quot;:0,&quot;10&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Light Shuffle&quot;,{&quot;2&quot;:25,&quot;6&quot;:10}],[&quot;Breakbeat Chop&quot;,{&quot;2&quot;:70,&quot;3&quot;:3,&quot;5&quot;:10,&quot;6&quot;:30}],[&quot;Reverse Pairs&quot;,{&quot;1&quot;:2,&quot;6&quot;:0}],[&quot;Stutter Fills&quot;,{&quot;1&quot;:3,&quot;2&quot;:40,&quot;4&quot;:2,&quot;6&quot;:20}],[&quot;Chaos (Seed 7)&quot;,{&quot;1&quot;:5,&quot;2&quot;:100,&quot;3&quot;:7,&quot;5&quot;:30,&quot;6&quot;:40}],[&quot;Choppy Gate&quot;,{&quot;1&quot;:0,&quot;6&quot;:15,&quot;7&quot;:50}],[&quot;Drum Bus Variation&quot;,{&quot;2&quot;:35,&quot;3&quot;:11,&quot;6&quot;:15,&quot;8&quot;:60}],[&quot;Backspin Ending&quot;,{&quot;1&quot;:4,&quot;2&quot;:60,&quot;3&quot;:5,&quot;6&quot;:10}],[&quot;Vocal Chop 16ths&quot;,{&quot;1&quot;:3,&quot;2&quot;:30,&quot;6&quot;:35,&quot;7&quot;:80}],[&quot;Glitch Reverse&quot;,{&quot;1&quot;:5,&quot;2&quot;:60,&quot;3&quot;:42,&quot;4&quot;:2,&quot;5&quot;:50,&quot;6&quot;:30}],[&quot;Generative Reroll Bars&quot;,{&quot;1&quot;:5,&quot;2&quot;:60,&quot;3&quot;:9,&quot;9&quot;:1}],[&quot;Generative Speed Chops&quot;,{&quot;3&quot;:21,&quot;9&quot;:2,&quot;10&quot;:35}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Light Shuffle</option><option value="2">Breakbeat Chop</option><option value="3">Reverse Pairs</option><option value="4">Stutter Fills</option><option value="5">Chaos (Seed 7)</option><option value="6">Choppy Gate</option><option value="7">Drum Bus Variation</option><option value="8">Backspin Ending</option><option value="9">Vocal Chop 16ths</option><option value="10">Glitch Reverse</option><option value="11">Generative Reroll Bars</option><option value="12">Generative Speed Chops</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Pattern</span><span class="slider-desc">Straight / Shuffle / Reverse Pairs / Stutter / Backspin / Random — Πώς ανακατεύονται τα κομμάτια του προηγούμενου μέτρου: το Straight κρατά τη σειρά, το Shuffle ανταλλάσσει τα κομμάτια που διαλέχτηκαν μεταξύ τους, το Reverse Pairs παίζει ζεύγη που διαλέχτηκαν ανάποδα ως ένα κομμάτι, το Stutter επαναλαμβάνει το προηγούμενο κομμάτι, το Backspin γυρίζει τον ήχο πίσω σαν πικάπ, το Random παίζει οποιοδήποτε κομμάτι.</span></li><li><span class="slider-name">Variation</span><span class="slider-desc">0 έως 100% — Η πιθανότητα να διαλέξει το Pattern κάθε κομμάτι (0% = το μέτρο παίζει με τη σειρά, 100% = αλλάζει κάθε κομμάτι).</span></li><li><span class="slider-name">Seed</span><span class="slider-desc">1 έως 999 — Ο αριθμός που ορίζει κάθε τυχαία επιλογή (1 έως 999): το ίδιο Seed δίνει πάντα το ίδιο μοτίβο, και μένει ίδιο σε κάθε μέτρο.</span></li><li><span class="slider-name">Slices</span><span class="slider-desc">8 / 16 / 32 — Σε πόσα ίσα κομμάτια κόβεται το μέτρο: 8 (όγδοα), 16 (δέκατα έκτα) ή 32.</span></li><li><span class="slider-name">Reverse Chance</span><span class="slider-desc">0 έως 100% — Η πιθανότητα ένα κομμάτι να παίξει ανάποδα.</span></li><li><span class="slider-name">Repeat Chance</span><span class="slider-desc">0 έως 100% — Η πιθανότητα ένα κομμάτι να ξαναχτυπηθεί, παίζοντας το πρώτο μισό του δύο φορές.</span></li><li><span class="slider-name">Gate</span><span class="slider-desc">0 έως 100% — Το μήκος κάθε κομματιού (100% = ολόκληρο)· οι χαμηλότερες τιμές κόβουν κάθε κομμάτι νωρίς με fade, για κομματιαστή αίσθηση σαν gate.</span></li><li><span class="slider-name">Mix</span><span class="slider-desc">0 έως 100% — Μείξη κομματιασμένου και στεγνού σήματος.</span></li><li><span class="slider-name">Reroll</span><span class="slider-desc">Off / Every Bar / Every 2 Bars / Every 4 Bars — Τραβά νέα σειρά κομματιών κάθε μέτρο, 2 μέτρα ή 4 μέτρα από το Seed και τον αριθμό του μέτρου, ώστε το μοτίβο να αλλάζει συνέχεια αλλά να παίζει ίδιο στην ίδια θέση του τραγουδιού</span></li><li><span class="slider-name">Speed Chance</span><span class="slider-desc">0 έως 100% — Η πιθανότητα ένα κομμάτι να παίξει σε μισή ή διπλή ταχύτητα</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Ζωντανές ανακατατάξεις λουπών ντραμς σε στυλ breakbeat</li><li>Γεμίσματα stutter και repeat στο τέλος μιας φράσης</li><li>Ανάποδες παραλλαγές και backspins σε φωνητικά και γραμμές synth</li><li>Κοφτοί ρυθμοί με gate από pads και συγχορδίες</li><li>Τυχαία remixes που επαναλαμβάνονται: άλλαξε το Seed μέχρι κάποιο να «γκρουβάρει»</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Αλυσίδα σήματος: Είσοδος → δύο buffers μέτρου (4 beats στο tempo του host, ο ένας ηχογραφεί όσο ο άλλος παίζει) → το προηγούμενο μέτρο κομμένο σε 8/16/32 κομμάτια → σειρά κομματιών και ανά κομμάτι ανάποδα, επανάληψη (πρώτο μισό δύο φορές) και backspin από τα Pattern, Variation και τις πιθανότητες, όλα από μια γεννήτρια Park-Miller με seed από το Seed → το Gate κονταίνει κάθε κομμάτι → fades 2.5 ms σε κάθε κόψιμο (τα κομμάτια που συνεχίζουν τον ήχο χωρίς ραφή δεν παίρνουν fade) → Mix με το στεγνό σήμα → Έξοδος. Η έξοδος τρέχει ένα μέτρο πίσω (μουσική καθυστέρηση, δεν δηλώνεται ως latency)· μέχρι να ηχογραφηθεί το πρώτο μέτρο η είσοδος περνά. Όσο παίζει το transport το μέτρο είναι κλειδωμένο στη θέση του τραγουδιού· σταματημένο, τρέχει ελεύθερα στο tempo του host (40 έως 300 bpm, 4/4).</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Light Shuffle · Breakbeat Chop · Reverse Pairs · Stutter Fills · Chaos (Seed 7) · Choppy Gate · Drum Bus Variation · Backspin Ending · Vocal Chop 16ths · Glitch Reverse · Generative Reroll Bars · Generative Speed Chops</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/glitch-fx/"><b>Glitch FX</b><small>Μηχανή stutter και glitch</small></a><a class="related-card" href="/el/plugins/half-speed/"><b>Half Speed</b><small>Halftime και επιβράδυνση σε πραγματικό χρόνο</small></a><a class="related-card" href="/el/plugins/loop-mix/"><b>Loop Mix</b><small>Remixer κομματιών από τέσσερις λούπες</small></a><a class="related-card" href="/el/plugins/scratch/"><b>Scratch</b><small>Scratch, backspin και φρενάρισμα σε οποιοδήποτε κανάλι</small></a><a class="related-card" href="/el/plugins/step-fx/"><b>Step FX</b><small>Sequencer εφέ 16 βημάτων</small></a><a class="related-card" href="/el/plugins/comb-filter/"><b>Comb Filter</b><small>Comb με delay και συντονισμό</small></a></div>
+            <p class="page-more"><a href="/el/#advanced">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

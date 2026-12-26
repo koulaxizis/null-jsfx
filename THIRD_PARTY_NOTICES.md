@@ -13,7 +13,7 @@ their own licences. Their notices are reproduced here as those licences ask.
 | Anatomy drawing kit, Ryan (wheresryan22/anatomy) | the site's Rack "How it works" figure and its styles (tools/site_visuals/anatomy/, assets/css/iso.css) | MIT |
 | Noto Sans, The Noto Project Authors | plugin and GFX font (the plugins embed a subset of it, Latin and Greek without hinting) | SIL Open Font License 1.1 (fonts/OFL.txt, NotoSans-OFL.txt) |
 | AndroidX WebKit, The Android Open Source Project | Remote for DAWs and Remote for Mixers | Apache License 2.0 |
-| Tauri and the Rust crates listed in hub/Cargo.lock | NULL JSFX Hub | MIT or Apache License 2.0 (each crate's own) |
+| Tauri and the Rust crates listed in hub/Cargo.lock | NULL JSFX Hub | MIT or Apache License 2.0, BSD-3-Clause for the ed25519 crates of the catalog signature (each crate's own) |
 | WebKitGTK, GTK, GStreamer with its base and good plugins, and the other Ubuntu 22.04 libraries the Linux AppImage carries | NULL JSFX Hub AppImage (Linux) | each library's own, mostly GNU LGPL 2.1 or later; its copyright file is inside the AppImage under usr/share/doc, and its source is the Ubuntu 22.04 package of the same name |
 
 The Apache License 2.0 is at https://www.apache.org/licenses/LICENSE-2.0.

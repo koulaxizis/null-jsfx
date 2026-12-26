@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Downmix Check: δωρεάν plugin ήχου για REAPER | NULL JSFX</title>
+    <meta name="description" content="Downmix Check: Άκου ένα bed ως 5.1, στέρεο ή mono. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/downmix-check/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/downmix-check/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/downmix-check/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/downmix-check/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Downmix Check: Άκου ένα bed ως 5.1, στέρεο ή mono">
+    <meta property="og:description" content="Downmix Check: Άκου ένα bed ως 5.1, στέρεο ή mono. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/downmix-check/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/downmix_check_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Downmix Check: Άκου ένα bed ως 5.1, στέρεο ή mono">
+    <meta name="twitter:description" content="Downmix Check: Άκου ένα bed ως 5.1, στέρεο ή mono. Δωρεάν plugin ήχου για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/downmix_check_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Downmix Check", "description": "\u0386\u03ba\u03bf\u03c5 \u03ad\u03bd\u03b1 bed \u03c9\u03c2 5.1, \u03c3\u03c4\u03ad\u03c1\u03b5\u03bf \u03ae mono", "url": "https://nulljsfx.tech/el/plugins/downmix-check/", "image": "https://nulljsfx.tech/assets/hardware/downmix_check_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/el/#advanced"}, {"@type": "ListItem", "position": 3, "name": "Downmix Check", "item": "https://nulljsfx.tech/el/plugins/downmix-check/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#advanced">Εφέ</a> <span>/</span> <span>Downmix Check</span>
+            <a class="page-lang" href="/plugins/downmix-check/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/downmix_check.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/downmix_check.webp" width="1280" height="720" aria-label="Downmix Check: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/downmix_check_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>DOWNMIX CHECK</h1>
+                <p>Άκου ένα bed ως 5.1, στέρεο ή mono</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/downmix_check.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Downmix Check: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/downmix_check.mp4" type="video/mp4"><source src="/assets/video/downmix_check.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Bed</span><span class="slider-desc">5.1 / 7.1 / 7.1.4 — Το bed που μπαίνει: 5.1, 7.1 ή 7.1.4· τα pins που δεν χρησιμοποιεί αγνοούνται.</span></li><li><span class="slider-name">Monitor</span><span class="slider-desc">Bed / 5.1 / Stereo Lo/Ro / Mono — Τι ακούς: το Bed όπως είναι, διπλωμένο σε 5.1, σε στέρεο Lo/Ro ή σε mono (το Stereo και το Mono παίζουν στα L και R).</span></li><li><span class="slider-name">Center Mix</span><span class="slider-desc">−6 έως 0 dB — Το κέντρο στο στερεοφωνικό δίπλωμα (-6 έως 0 dB, -3 dB κατά ITU-R BS.775).</span></li><li><span class="slider-name">Surround Mix</span><span class="slider-desc">−6 έως 0 dB — Τα surround στο στερεοφωνικό δίπλωμα (-6 έως 0 dB, -3 dB κατά ITU-R BS.775).</span></li><li><span class="slider-name">Height Mix</span><span class="slider-desc">−6 έως 0 dB — Τα πάνω ηχεία διπλωμένα στα ηχεία ύψους αυτιών από κάτω τους (-6 έως 0 dB).</span></li><li><span class="slider-name">LFE Mix</span><span class="slider-desc">−60 έως +10 dB — Το LFE στο στερεοφωνικό δίπλωμα, από -60 dB (Off, όπως το πετά το BS.775) έως +10 dB.</span></li><li><span class="slider-name">Solo</span><span class="slider-desc">Off / L / R / C / LFE / Ls / Rs / Lrs / Rrs / Ltf / Rtf / Ltr / Rtr — Παίζει ένα κανάλι του bed μόνο του, μέσα από το ίδιο δίπλωμα.</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−24 έως +12 dB — Gain σε ό,τι ακούς (-24 έως +12 dB).</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Έλεγξε ότι μια surround μίξη λειτουργεί ακόμη σε στέρεο και mono συστήματα</li><li>Πιάσε το clipping της στερεοφωνικής αναδίπλωσης πριν από μια παράδοση</li><li>Σόλο ένα κανάλι ενός bed για να βρεις ένα πρόβλημα</li><li>Άκου μια μίξη 7.1.4 σε χώρο 5.1</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">7.1.4 σε 7.1: κάθε πάνω ηχείο στο ηχείο ύψους αυτιών από κάτω του. 7.1 σε 5.1: πλευρικά και πίσω αθροισμένα στα -3 dB. 5.1 σε Lo/Ro: Lo = L + C x Center Mix + Ls x Surround Mix (+ LFE x LFE Mix), το Ro αντίστοιχα. Mono: (Lo + Ro) / 2. Η οθόνη δείχνει κάθε κανάλι του bed, κάθε έξοδο και την ψηλότερη κορυφή του διπλώματος, ώστε να βλέπεις πότε το στερεοφωνικό δίπλωμα θα έκανε clipping. Μόνο gains: χωρίς φίλτρα, χωρίς latency. Στο REAPER βάλε το κανάλι σε 12 κανάλια και δρομολόγησε τα pins στο bed σου. Ο player αυτού του site παίζει μόνο τα pins 1 και 2.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Stereo Lo/Ro with LFE · Stereo Dialogue Forward · Stereo Soft Surrounds · Mono Check · 7.1.4 to 5.1 · 7.1 to 5.1 · 5.1 to Stereo · Bed Pass · Solo Center · Solo LFE · Heights in Stereo</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/ambi-decoder/"><b>Ambi Decoder</b><small>Ambisonics πρώτης τάξης σε στέρεο, quad, 5.1, 7.1, 7.1.4</small></a><a class="related-card" href="/el/plugins/ambi-encoder/"><b>Ambi Encoder</b><small>Mono ή στέρεο σε Ambisonics πρώτης τάξης</small></a><a class="related-card" href="/el/plugins/band-spin/"><b>Band Spin</b><small>Τέσσερις μπάντες, τέσσερις ρότορες</small></a><a class="related-card" href="/el/plugins/binaural-panner/"><b>Binaural Panner</b><small>Τρισδιάστατο panning για ακουστικά</small></a><a class="related-card" href="/el/plugins/pitch-correction/"><b>Pitch Correction</b><small>Διόρθωση τονικού ύψους φωνής σε στυλ Auto-Tune</small></a><a class="related-card" href="/el/plugins/reference/"><b>Reference</b><small>Σύγκρινε A/B τη μίξη σου με μια αναφορά</small></a></div>
+            <p class="page-more"><a href="/el/#advanced">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>
