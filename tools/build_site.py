@@ -71,6 +71,7 @@ import chain_pages
 import style_kit_pages
 import product_pages  # noqa: E402  (the product pages, rack/ and hub/)
 import not_found_page  # noqa: E402  (404.html)
+import tested_page  # noqa: E402  (tested/, the tested hosts)
 import site_el  # noqa: E402  (the Greek pages, Bible B28)
 import tutorial_pages  # noqa: E402  (tutorials/, the tutorials per category)
 import whatsnew_feed  # noqa: E402  (the What's new RSS feeds, whatsnew/en.xml and el.xml)
@@ -742,7 +743,7 @@ def sitemap(plugins):
         [(f"{SITE}kits/{k['id']}/", "0.6", "monthly") for k in style_kit_pages.load(site_chains(plugins))] + \
         [(SITE + "rack/", "0.9", "monthly"), (SITE + "hub/", "0.9", "monthly"), (SITE + "remotes/", "0.8", "monthly")] + \
         [(SITE + "tutorials/", "0.7", "monthly")] + [(f"{SITE}tutorials/{s}/", "0.7", "monthly") for s in tutorial_pages.slugs().values()] + \
-        [(SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "accessibility/", "0.5", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
+        [(SITE + "tested/", "0.6", "monthly"), (SITE + "support/", "0.5", "monthly"), (SITE + "privacy/", "0.3", "yearly"), (SITE + "accessibility/", "0.5", "yearly"), (SITE + "media-kit/", "0.4", "yearly")]
     body = "".join(f"""    <url>
         <loc>{u}</loc>
         <lastmod>{today}</lastmod>
@@ -807,10 +808,10 @@ def main(check):
         new = re.sub(r"\bof \d+ NULL modules", f"of {len(product_pages.rack_modules())} NULL modules", new)
         texts[path] = new
     files += [(path, path.read_text(encoding="utf-8"), new) for path, new in texts.items()]
-    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, 404.html,
+    # whole files: the plugin, chain, product (/rack/, /hub/, /remotes/) and tutorial pages, /tested/, 404.html,
     # the sitemap and the What's new feeds
     for path, new in [(PAGES / p["page"].split("/")[1] / "index.html", page(p, plugins)) for p in plugins] + \
-            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + \
+            chain_page_files(plugins) + kit_page_files(plugins) + product_pages.files(plugins, site_chains(plugins), VERSION) + tutorial_pages.files(plugins) + tested_page.files(plugins, VERSION, CATEGORIES, BETA_BADGE) + \
             [(EL / p["page"] / "index.html", page(p, plugins, "el")) for p in plugins] + \
             [(EL / "index.html", site_el.home(plugins, CATEGORIES, VERSION, n_chains))] + \
             [(ROOT / "404.html", not_found_page.page(plugins, site_chains(plugins))), (SITEMAP, sitemap(plugins))] + whatsnew_feed.files():
