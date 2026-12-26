@@ -581,9 +581,9 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 **Totals:**
 - 200 plugins: 27 One Slider, 61 Essentials, 63 Advanced, 10 Assisted, 23 Instruments, 16 MIDI.
 - 126 Rack modules.
-- 149 FX chains in `NULL JSFX` and 149 in `NULL JSFX GFX`.
+- 174 FX chains in `NULL JSFX` and 174 in `NULL JSFX GFX`.
 - 2,490 factory presets, Default included.
-- 154 Rack presets, Init included.
+- 159 Rack presets, Init included.
 
 **Exceptions:**
 - **CLAP ids that differ from the file name** (released, frozen by R3): `tech.nulljsfx.granular-delay`, `tech.nulljsfx.shimmer-reverb`, `tech.nulljsfx.spring-reverb`, `tech.nulljsfx.vinyl-age`, `tech.nulljsfx.warped-delay`.

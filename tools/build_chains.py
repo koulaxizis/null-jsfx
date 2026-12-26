@@ -41,8 +41,8 @@ def preset(stem, name):
     chain can start from a preset without repeating it (the Pocket Kits)."""
     import json
     for pname, values in json.loads((ROOT / "tools/presets" / f"{stem}.json").read_text(encoding="utf-8")):
-        if pname == name:
-            return dict(values)
+        if pname == name:  # a preset may name a slider with its unit ("Volume (dB)"); a chain names it without
+            return {re.sub(r"\s*\([^)]*\)\s*$", "", k): v for k, v in values.items()}
     sys.exit(f"build_chains: {stem} has no preset {name!r}")
 
 
@@ -438,6 +438,143 @@ CHAINS = [
         ("glue_comp", {"Threshold": -14, "Ratio": "2", "Attack": "30 ms", "Release": "Auto"}),
         ("limiter", {"Threshold": -2, "Ceiling": -1, "True Peak": "On"}),
     ]),
+    # Style Kits wave 2 (P10): Nisiotiko, Lo-Fi, House, Synthwave, NuMetal
+    ("Nisiotiko Kit Percussion", [
+        ("percussion", {"World Groove": "Ballos", "Accent": 60, "Humanize": 10, "Room": 15, "Fill Every": "4",
+                        "Variation": 20}),
+    ]),
+    ("Nisiotiko Kit Violin", [
+        ("violin", {**preset("violin", "Folk Fiddle"), "Vibrato": 25, "Ornament Keys": "On", "Ornament Speed": 45}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 40, "Mix": 15}),
+    ]),
+    ("Nisiotiko Kit Santouri", [
+        ("riff", {"Key": "D", "Scale": "Major", "Seed": 33, "Density": 65, "Rate": "1/16", "Octave Range": 2,
+                  "Note Length": 60, "Accent": 35}),
+        ("pluck", {"Model": "Dulcimer", "Brightness": 60, "Decay": 120, "Width": 70, "Volume": -4}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 40, "Mix": 15}),
+    ]),
+    ("Nisiotiko Kit Laouto", [
+        ("chords", {"Key": "D", "Scale": "Major"}),
+        ("strum", {"World Rhythm": "Ballos", "Speed": 15, "Humanize": 4}),
+        ("pluck", {"Model": "Laouto", "Pick Position": 15, "Brightness": 45, "Body": 60, "Width": 40, "Volume": -4}),
+        ("reverb", {"Room Size": 40, "Decay": 35, "Damping": 40, "Mix": 10}),
+    ]),
+    ("Nisiotiko Kit Bus", [
+        ("parametric_eq", {"Low Freq": 35, "Low Type": "High Pass", "Low Q": 0.7,
+                           "High Freq": 10000, "High Gain": 1, "High Type": "High Shelf"}),
+        ("console_buss", {"Character": "Clean", "Drive": 15}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "2", "Attack": "10 ms", "Release": "Auto"}),
+        ("limiter", {"Threshold": -2, "Ceiling": -1, "True Peak": "On"}),
+    ]),
+    ("Lo-Fi Kit Drums", [
+        ("drum_machine", preset("drum_machine", "Pocket Lo-Fi")),
+        ("lofi_comp", {"Squash": 45, "Sample Rate": 26000, "Bits": 12, "Wow": 20}),
+        ("filter", {"Cutoff": 8000, "Resonance": 0.7, "Mode": "Low Pass"}),
+    ]),
+    ("Lo-Fi Kit Keys", [
+        ("chords", {"Key": "F", "Chord Type": "9th", "Voicing": "Open", "Strum": 30, "Velocity Curve": -20}),
+        ("keys", {**preset("keys", "Mellow Tine"), "Tremolo Depth": 20}),
+        ("lofi_comp", {"Squash": 30, "Sample Rate": 22050, "Bits": 12, "Wow": 30}),
+        ("reverb", {"Room Size": 45, "Decay": 40, "Mix": 16}),
+    ]),
+    ("Lo-Fi Kit Bass", [
+        ("bass", {**preset("bass", "Soft Square"), "Cutoff": 400}),
+        ("glue_comp", {"Threshold": -16, "Ratio": "4", "Attack": "30 ms", "Release": "0.3 s"}),
+    ]),
+    ("Lo-Fi Kit Melody", [
+        ("riff", {"Key": "F", "Scale": "Major Pentatonic", "Seed": 42, "Density": 45, "Rate": "1/8",
+                  "Octave Range": 2, "Note Length": 70, "Variation": 60}),
+        ("keys", preset("keys", "Kalimba")),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/4D", "Feedback": 30, "Mix": 18, "Low Cut": 400,
+                   "High Cut": 5000}),
+    ]),
+    ("Lo-Fi Kit Bus", [
+        ("vinyl_age", {"Wow": 15, "Flutter": 10, "Crackle": 15, "Noise Level": 6, "Bit Depth": 16,
+                       "Sample Rate": 44100, "Lowpass Freq": 12000, "Mix": 40}),
+        ("tape", {"Drive": 4, "Speed": "7.5 ips", "Wow": 10, "Flutter": 8, "Hiss": 6}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "2", "Attack": "30 ms", "Release": "Auto"}),
+        ("limiter", {"Threshold": -3, "Ceiling": -1, "True Peak": "On"}),
+    ]),
+    ("House Kit Drums", [
+        ("drum_machine", {**preset("drum_machine", "House Groove"), "Kit": "Punch Box"}),
+        ("glue_comp", {"Threshold": -12, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s"}),
+    ]),
+    ("House Kit Bass", [
+        ("bass", preset("bass", "Offbeat House")),
+    ]),
+    ("House Kit Chords", [
+        ("chords", preset("chords", "Pocket House")),
+        ("organ", preset("organ", "Pop Percussion")),
+        ("pumper", {"Amount": 45}),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/8D", "Feedback": 25, "Mix": 15, "Low Cut": 400}),
+    ]),
+    ("House Kit Strings", [
+        ("string_ensemble", preset("string_ensemble", "Disco Strings")),
+        ("pumper", {"Amount": 35}),
+        ("reverb", {"Room Size": 60, "Decay": 50, "Mix": 18}),
+    ]),
+    ("House Kit Bus", [
+        ("parametric_eq", {"Low Freq": 25, "Low Type": "High Pass", "Low Q": 0.7,
+                           "High Freq": 12000, "High Gain": 1.5, "High Type": "High Shelf"}),
+        ("glue_comp", {"Threshold": -12, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s"}),
+        ("limiter", {"Threshold": -4, "Ceiling": -1, "True Peak": "On"}),
+    ]),
+    ("Synthwave Kit Drums", [
+        ("drum_machine", {"Pattern": "Synth Pop", "Kit": "Big Room", "Snare Decay": 70, "Volume": -4}),
+        ("reverb", {"Room Size": 70, "Decay": 45, "Character": "Plate", "Mix": 18}),
+    ]),
+    ("Synthwave Kit Bass", [
+        ("bass", {**preset("bass", "Eighths Driver"), "Drive": 20}),
+    ]),
+    ("Synthwave Kit Pad", [
+        ("chords", {"Mode": "Progression", "Key": "A", "Scale": "Minor", "Progression": "i-VI-III-VII",
+                    "Voicing": "Open", "Auto Advance": "Every 4 Beats"}),
+        ("string_ensemble", preset("string_ensemble", "Synthwave Pad")),
+        ("chorus", {"Rate": 0.5, "Depth": 4, "Mix": 30}),
+    ]),
+    ("Synthwave Kit Arp", [
+        ("arpeggiator", {**preset("arpeggiator", "Trance Pulse"), "Rate": "1/16"}),
+        ("synth", preset("synth", "Pluck")),
+    ]),
+    ("Synthwave Kit Lead", [
+        ("synth", preset("synth", "Saw Lead")),
+        ("delay", {"Tempo Sync": "ON", "Subdivision": "1/8D", "Feedback": 35, "Mix": 18, "Low Cut": 300}),
+    ]),
+    ("Synthwave Kit Bus", [
+        ("tape", {"Drive": 5, "Speed": "15 ips", "Wow": 15, "Flutter": 10, "Hiss": 5}),
+        ("stereo_width", {"Width": 115}),
+        ("glue_comp", {"Threshold": -12, "Ratio": "2", "Attack": "10 ms", "Release": "Auto"}),
+        ("limiter", {"Threshold": -3, "Ceiling": -1, "True Peak": "On"}),
+    ]),
+    ("NuMetal Kit Drums", [
+        ("drum_machine", {"Pattern": "Rock", "Kit": "Big Room", "Drive": 30, "Accent": 65, "Kick Tone": 65,
+                          "Volume": -4}),
+        ("transient_shaper", {"Attack": 4, "Sustain": -2, "Mix": 100}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s"}),
+    ]),
+    ("NuMetal Kit Guitar", [
+        ("riff", {"Key": "D", "Scale": "Phrygian", "Seed": 5, "Steps": 8, "Rate": "1/16", "Density": 75,
+                  "Octave Range": 1, "Note Length": 80, "Accent": 60}),
+        ("chords", {"Key": "D", "Scale": "Phrygian", "Chord Type": "Power", "Octave": -1}),
+        ("pluck", {"Model": "Muted Guitar", "Brightness": 70, "Volume": -6}),
+        ("amp_simulator", {"Model": "Modern High Gain", "Gain": 8, "Bass": 6, "Mid": 4, "Treble": 6,
+                           "Presence": 6, "Output": -2, "Noise Gate": -60}),
+        ("cabinet_simulator", {"Cabinet": "4x12 Closed Back", "Mic Position": 35, "Low Cut": 70}),
+    ]),
+    ("NuMetal Kit Bass", [
+        ("riff", {"Key": "D", "Scale": "Phrygian", "Seed": 5, "Steps": 8, "Rate": "1/16", "Density": 75,
+                  "Octave Range": 1, "Note Length": 80, "Accent": 60}),
+        ("bass", {"Oscillator": "Saw", "Octave": -1, "Sub Level": 40, "Drive": 50, "Cutoff": 1200,
+                  "Env Amount": 20, "Sustain": 80, "Release": 40, "Glide": 0}),
+        ("dynamics", {"Mode": "Compressor", "Threshold": -18, "Ratio": 4, "Attack": 10, "Release": 100,
+                      "Makeup": 2}),
+    ]),
+    ("NuMetal Kit Bus", [
+        ("parametric_eq", {"Low Freq": 30, "Low Type": "High Pass", "Low Q": 0.7,
+                           "Low Mid Freq": 400, "Low Mid Gain": -2, "Low Mid Q": 1}),
+        ("glue_comp", {"Threshold": -14, "Ratio": "4", "Attack": "10 ms", "Release": "0.3 s"}),
+        ("limiter", {"Threshold": -4, "Ceiling": -1, "True Peak": "On"}),
+    ]),
     # 4.8: four of Christos's own REAPER chains of 2019-2020, rebuilt from NULL plugins
     ("Bass From Mix", [
         ("filter", {"Cutoff": 250, "Resonance": 0.7, "Mode": "Low Pass", "Slope": "24 dB"}),
@@ -471,7 +608,12 @@ REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp 
                *(f"Pocket {g} {t}" for g in ("Lo-Fi", "Trap", "House", "Laiko", "Epirus", "Ambient")
                  for t in ("Beat", "Keys")),
                *(f"{k} Kit {t}" for k, ts in (("Laiko", ("Drums", "Darbuka", "Bass", "Bouzouki", "Rhythm")),
-                                              ("Epirus", ("Defi", "Klarino", "Violin", "Laouto"))) for t in ts)}
+                                              ("Epirus", ("Defi", "Klarino", "Violin", "Laouto")),
+                                              ("Nisiotiko", ("Percussion", "Violin", "Santouri", "Laouto")),
+                                              ("Lo-Fi", ("Drums", "Keys", "Bass", "Melody")),
+                                              ("House", ("Drums", "Bass", "Chords", "Strings")),
+                                              ("Synthwave", ("Drums", "Bass", "Pad", "Arp", "Lead")),
+                                              ("NuMetal", ("Drums", "Guitar", "Bass"))) for t in ts)}
 
 
 # The Rack's own presets: what a REAPER chain cannot do. A slot is (module, {slider: value}) plus
