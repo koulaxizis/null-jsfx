@@ -25,6 +25,10 @@
  * the higher indices too and hides an update that reads a value before it sets it).
  * --offline 1 (2026-12-24) tells the CLAP it renders offline (clap.render) before anything else.
  * --cc 1 gives an instrument CC 11 and CC 1 (mod wheel) changes and a CC 121 besides its notes.
+ * --burst 1 (2026-12-23) fills the instrument's block a third of the way in to 512 MIDI messages
+ * with CC 85 (which no instrument reads), all at one sample: as many as DPF hands a plugin in one
+ * block (kMaxMidiEvents) and a 512-event JSFX queue takes, so a queue that runs into the memory
+ * after it shows (Granular, before 2026-12-23).
  * --sets "a,b,...;c,d,..." adds settings of every slider, in order, after the generated ones (a
  * plugin whose sound depends on a sequence, such as Room Tone's Learn On then Off, with --changes).
  * Exit code 0 when every max diff <= tolerance.
@@ -331,6 +335,7 @@ static double tsigMapAt(double q, int& num, int& den)
 }
 static bool g_changedOnly = false; // --changed-only 1: a change sends only the moved parameters
 static bool g_cc = false;     // --cc 1: an instrument also gets expression, mod wheel and reset
+static bool g_burst = false;  // --burst 1: one block of an instrument filled to 512 messages
 
 // the MIDI a plugin gets, in time order: a MIDI effect the stream above, an instrument its notes
 // and that stream (at the same sample, the note first)
@@ -356,6 +361,16 @@ static std::vector<MidiMsg> testInput(double sr, uint32_t frames)
             out.push_back({ frames * 2 / 3, 0xB0, 121, 0, 3 });
         }
         std::stable_sort(out.begin(), out.end(), [](const MidiMsg& a, const MidiMsg& b) { return a.at < b.at; });
+        if (g_burst) {
+            // --burst: the block a third of the way in, filled to 512 messages at one sample
+            const uint32_t b0 = frames / 3 / kBlock * kBlock;
+            size_t inBlock = 0;
+            for (const MidiMsg& m : out)
+                inBlock += m.at >= b0 && m.at < b0 + kBlock;
+            for (size_t k = inBlock; k < 512; ++k)
+                out.push_back({ b0 + 7, 0xB0, 85, 0, 3 });
+            std::stable_sort(out.begin(), out.end(), [](const MidiMsg& a, const MidiMsg& b) { return a.at < b.at; });
+        }
     }
     return out;
 }
@@ -984,6 +999,8 @@ int main(int argc, char** argv)
             g_changedOnly = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--cc"))
             g_cc = std::atoi(argv[i + 1]) != 0;
+        else if (!std::strcmp(argv[i], "--burst"))
+            g_burst = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--changes"))
             withChanges = std::atoi(argv[i + 1]) != 0;
         else if (!std::strcmp(argv[i], "--offline"))
