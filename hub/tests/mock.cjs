@@ -19,8 +19,9 @@ function mock(catalog) {
     let installed = 0, outdated = 0;
     for (const m of Object.values(state)) for (const s of Object.values(m)) { installed += s.installed; outdated += s.outdated; }
     for (const s of Object.values(extras)) outdated += s.outdated;
-    return JSON.parse(JSON.stringify({ catalog, state: { plugins: state, extras, installed, outdated }, settings, os: 'Linux', hubVersion: '2.1.0', hubUpdate: ['2.2', 'https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Hub-Linux.AppImage'], dataDir: '/home/me/.local/share/null-jsfx', media: !window.__noMedia }));
+    return JSON.parse(JSON.stringify({ catalog, state: { plugins: state, extras, installed, outdated, sound_sets: soundSets }, settings, os: 'Linux', hubVersion: '2.1.0', hubUpdate: ['2.2', 'https://github.com/koulaxizis/null-jsfx/releases/latest/download/NULL-JSFX-Hub-Linux.AppImage'], dataDir: '/home/me/.local/share/null-jsfx', media: !window.__noMedia }));
   };
+  let soundSets = null; // the kits and instruments picked (null: all)
   const listeners = {};
   window.__calls = [];
   window.__TAURI__ = {
@@ -33,6 +34,9 @@ function mock(catalog) {
         if (cmd === 'hub_hosts') return window.__hosts || [];
         if (cmd === 'hub_export') return '/home/me/Downloads/NULL-JSFX-Selection.json';
         if (cmd === 'hub_verify') return window.__broken || [];
+        // the kits and instruments the package holds (not Kit 16), 4 MB each, here when picked
+        if (cmd === 'hub_sound_sets') return (catalog.sounds?.sets || []).filter((x) => x.id !== 'null_jsfx_kits/kit-16')
+          .map((x) => ({ ...x, size: 4194304, installed: extras.sounds.installed && (!soundSets || soundSets.includes(x.id)) }));
         if (cmd === 'hub_self_update') return '/home/me/.local/share/null-jsfx/hub-update/2.2/NULL-JSFX-Hub-Linux.AppImage';
         if (cmd === 'hub_save_settings') { Object.assign(settings, args.settings); return view(); }
         if (cmd === 'hub_apply') {
@@ -45,6 +49,9 @@ function mock(catalog) {
           for (const [id, f] of args.request.remove) state[id][f] = { installed: false, version: null, outdated: false };
           for (const id of args.request.extras || []) extras[id] = { installed: true, version: catalog.version, outdated: false };
           for (const id of args.request.extras_remove || []) extras[id] = { installed: false, version: null, outdated: false };
+          const all = (catalog.sounds?.sets || []).filter((x) => x.id !== 'null_jsfx_kits/kit-16');
+          if (args.request.sound_sets) soundSets = all.every((x) => args.request.sound_sets.includes(x.id)) ? null : args.request.sound_sets;
+          if ((args.request.extras_remove || []).includes('sounds')) soundSets = null;
           return view();
         }
         throw new Error('unknown command ' + cmd);

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foley: δωρεάν όργανο για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Foley: Ηχητικά εφέ ζωντανά: αέρας, βροχή, φωτιά και άλλα. Δωρεάν όργανο για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/foley/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/foley/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/foley/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/foley/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Foley: Ηχητικά εφέ ζωντανά: αέρας, βροχή, φωτιά και άλλα">
+    <meta property="og:description" content="Foley: Ηχητικά εφέ ζωντανά: αέρας, βροχή, φωτιά και άλλα. Δωρεάν όργανο για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/foley/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/foley_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Foley: Ηχητικά εφέ ζωντανά: αέρας, βροχή, φωτιά και άλλα">
+    <meta name="twitter:description" content="Foley: Ηχητικά εφέ ζωντανά: αέρας, βροχή, φωτιά και άλλα. Δωρεάν όργανο για το REAPER και κάθε DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/foley_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Foley", "description": "\u0397\u03c7\u03b7\u03c4\u03b9\u03ba\u03ac \u03b5\u03c6\u03ad \u03b6\u03c9\u03bd\u03c4\u03b1\u03bd\u03ac: \u03b1\u03ad\u03c1\u03b1\u03c2, \u03b2\u03c1\u03bf\u03c7\u03ae, \u03c6\u03c9\u03c4\u03b9\u03ac \u03ba\u03b1\u03b9 \u03ac\u03bb\u03bb\u03b1", "url": "https://nulljsfx.tech/el/plugins/foley/", "image": "https://nulljsfx.tech/assets/hardware/foley_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio instrument", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Instruments", "item": "https://nulljsfx.tech/el/#instruments"}, {"@type": "ListItem", "position": 3, "name": "Foley", "item": "https://nulljsfx.tech/el/plugins/foley/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#instruments">Όργανα</a> <span>/</span> <span>Foley</span>
+            <a class="page-lang" href="/plugins/foley/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/foley.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/foley.webp" width="1280" height="720" aria-label="Foley: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/foley_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Instruments</span>
+                <h1>FOLEY <span class="beta-badge">BETA</span></h1>
+                <p>Ηχητικά εφέ ζωντανά: αέρας, βροχή, φωτιά και άλλα</p>
+                <p class="beta-note">Beta: οι κανόνες του έχουν δοκιμαστεί μέχρι τώρα σε σήματα δοκιμής και μπορεί να ρυθμιστούν ακόμη από τα σχόλιά σου, οπότε ένα project που αποθηκεύεις τώρα μπορεί να ακούγεται λίγο διαφορετικά μετά από μια ενημέρωση.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/foley.png" alt="Foley: το περιβάλλον του" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Sound</span><span class="slider-desc">Wind / Rain / Fire / Stream / Whoosh / Typewriter — Ο ήχος: Wind (ριπές πάνω σε ένα χαμηλό βουητό), Rain (ένα σφύριγμα με σταγόνες), Fire (ένα βουητό φλόγας με τριξίματα και σκασίματα), Stream (το κελάρυσμα του νερού), Whoosh (μια σάρωση που περνά απέναντι) ή Typewriter (πλήκτρα, το space, το κουδούνι και η επιστροφή του καρότσι).</span></li><li><span class="slider-name">Play</span><span class="slider-desc">Continuous / Notes — Το Continuous παίζει τον ήχο μόνο του (ένα whoosh επαναλαμβάνεται, η γραφομηχανή γράφει)· το Notes παίζει μόνο από MIDI: τα Wind, Rain, Fire και Stream ακούγονται όσο κρατιέται ένα πλήκτρο, κάθε νότα ξεκινά ένα whoosh ή ένα πλήκτρο (κάτω από το C3 το space, από το C6 το κουδούνι και η επιστροφή).</span></li><li><span class="slider-name">Intensity</span><span class="slider-desc">0 έως 100% — Πόσο δυνατός είναι ο ήχος: ταχύτητα ανέμου, πόσο δυνατά βρέχει, πόσο μεγάλη η φωτιά, πόσο γρήγορο το νερό και το γράψιμο (0 έως 100%). Με το Mod Wheel ανοιχτό, το mod wheel το ρυθμίζει ζωντανά.</span></li><li><span class="slider-name">Variation</span><span class="slider-desc">0 έως 100% — Πόσο κινείται ο ήχος μόνος του: οι ριπές, το τρεμόπαιγμα, ο χρονισμός των σταγόνων και των πλήκτρων (0 έως 100%).</span></li><li><span class="slider-name">Whoosh Length</span><span class="slider-desc">100 έως 4000 ms — Πόσο κρατά ένα whoosh (100 ms έως 4 s).</span></li><li><span class="slider-name">Distance</span><span class="slider-desc">0 έως 100% — Απομακρύνει τον ήχο: πιο σκοτεινός, πιο ήσυχος, με περισσότερο χώρο (0 έως 100%).</span></li><li><span class="slider-name">Width</span><span class="slider-desc">0 έως 100% — Πόσο φαρδύς είναι ο ήχος στο στέρεο (0 έως 100%).</span></li><li><span class="slider-name">Tone</span><span class="slider-desc">−100 έως +100% — Γέρνει τον ήχο πιο σκοτεινά ή πιο φωτεινά γύρω από τα 800 Hz (-100 έως +100%).</span></li><li><span class="slider-name">Mod Wheel</span><span class="slider-desc">Off / Intensity — Το Intensity ακολουθεί το mod wheel (CC 1) μέχρι να ξανακουνηθεί το slider Intensity (Off: το mod wheel δεν κάνει τίποτα).</span></li><li><span class="slider-name">Seed</span><span class="slider-desc">1 έως 999 — Ο αριθμός που ορίζει κάθε τυχαία επιλογή (1 έως 999): το ίδιο Seed παίζει πάντα με τον ίδιο τρόπο.</span></li><li><span class="slider-name">Velocity</span><span class="slider-desc">0 έως 100% — Πόσο αλλάζει η velocity του πλήκτρου τη στάθμη μιας νότας (στο 0% κάθε νότα παίζει ίδια).</span></li><li><span class="slider-name">Volume</span><span class="slider-desc">−24 έως +12 dB — Η στάθμη εξόδου (-24 έως +12 dB).</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>«Χαλιά» αέρα, βροχής και φωτιάς για ταινίες, παιχνίδια και podcasts</li><li>Whooshes για μεταβάσεις και τίτλους, σε μια νότα ή μόνα τους</li><li>Μια γραφομηχανή κάτω από μια ιστορία, με το κουδούνι στο τέλος της γραμμής</li><li>Ατμόσφαιρα που αλλάζει με τη σκηνή: «οδήγησε» το mod wheel ή αυτοματοποίησε το Intensity</li><li>Μακρινός καιρός πίσω από ένα παράθυρο με τα Distance και Tone</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Αλυσίδα σήματος: δύο γεννήτριες θορύβου Park-Miller (μία ανά πλευρά) και δεκαέξι φωνές γεγονότων (ένα ημίτονο που σβήνει και θόρυβος, με pan) → ο ήχος: Wind ένα band-pass ανά πλευρά που το κέντρο και η στάθμη του ακολουθούν αργές τυχαίες ριπές, συν ένα χαμηλό βουητό· Rain ένα ψηλό σφύριγμα και σταγόνες που πέφτουν· Fire ένα χαμηλό βουητό που τρεμοπαίζει, συν τριξίματα θορύβου και χαμηλά σκασίματα· Stream ένα band-pass ανά πλευρά που το κέντρο του πηδά γρήγορα, συν ένα «πέπλο» και φυσαλίδες που ανεβαίνουν· Whoosh ένα band-pass που σαρώνει πάνω-κάτω κάτω από ένα ανυψωμένο ημίτονο στο Whoosh Length, με pan απέναντι, δύο τη φορά· Typewriter ένα κλικ, ο γδούπος του μοχλού και ένα κροτάλισμα ανά πλήκτρο, το space, το κουδούνι και η καστάνια της επιστροφής → Width → Tone (κλίση γύρω από τα 800 Hz) → Distance (ένα low-pass, χαμηλότερη στάθμη και ένας χώρος από τέσσερα combs και δύο all-pass ανά πλευρά) → Volume. MIDI: το mod wheel ρυθμίζει το Intensity· με το Play Notes τα πλήκτρα ανοίγουν τους συνεχείς ήχους και ξεκινούν whooshes και πλήκτρα. Κάθε τυχαία επιλογή βγαίνει από το Seed. Συνθετικό, χωρίς δείγματα.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Breeze · Storm Wind · Wind Behind the Window · Light Rain · Downpour · Rain on the Roof · Campfire · Fireplace · Bonfire · Brook · River · Fast Whoosh · Slow Pass By · Whoosh on Notes · Office Typewriter · Fast Typist · Typewriter on Notes · Far Away · Wind on the Mod Wheel</p>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/granular/"><b>Granular</b><small>Σύννεφα κόκκων από τα δείγματά σου</small></a><a class="related-card" href="/el/plugins/spectral-blur/"><b>Spectral Blur</b><small>Φασματικό θόλωμα, μετατόπιση και gate</small></a><a class="related-card" href="/el/plugins/bloom-delay/"><b>Bloom Delay</b><small>Delay που ανθίζει σε reverb</small></a><a class="related-card" href="/el/plugins/brushes/"><b>Brushes</b><small>Ντραμς με μπαγκέτες-βούρτσες, χτυπήματα και στροβιλισμούς</small></a><a class="related-card" href="/el/plugins/choir/"><b>Choir</b><small>Συνθετική χορωδία με φωνήεντα</small></a><a class="related-card" href="/el/plugins/echo-one/"><b>Echo One</b><small>Delay στο tempo με ένα κουμπί</small></a></div>
+            <p class="page-more"><a href="/el/#instruments">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>

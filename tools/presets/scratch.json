@@ -1,0 +1,14 @@
+[
+  ["Baby Scratch", {"Length": 0.5, "Inertia": 20}],
+  ["Heavy Platter", {"Length": 1.5, "Inertia": 150, "Return": 600}],
+  ["Light Touch", {"Length": 0.25, "Inertia": 5, "Return": 100}],
+  ["Long Record", {"Length": 4, "Inertia": 60}],
+  ["Quick Backspin", {"Spin Speed": 4, "Spin Time": 400, "Return": 150}],
+  ["Long Backspin", {"Spin Speed": 6, "Spin Time": 2000, "Return": 500}],
+  ["Rewind", {"Spin Speed": 8, "Spin Time": 3000, "Return": 300}],
+  ["Turntable Brake", {"Spin Time": 800, "Return": 250}],
+  ["Power Off Brake", {"Spin Time": 2500, "Return": 1500}],
+  ["Slow Motor", {"Return": 2000}],
+  ["Mod Wheel Scratch", {"MIDI": "CC 1", "Inertia": 30}],
+  ["CC 74 Scratch", {"MIDI": "CC 74", "Length": 0.5, "Inertia": 15}]
+]

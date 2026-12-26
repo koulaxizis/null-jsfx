@@ -36,6 +36,10 @@ pub struct Record {
     /// `sounds.id`), so a release with the same sounds needs no update
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
+    /// the sounds only: the kits and instruments the user picked (None: every one, also those a
+    /// later release adds)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sets: Option<Vec<String>>,
 }
 
 fn key(id: &str, f: Format) -> String {
@@ -103,6 +107,20 @@ pub struct State {
     pub extras: BTreeMap<String, ItemState>,
     pub installed: usize,
     pub outdated: usize,
+    /// the kits and instruments picked for the sounds extra (None: all of them, or not known)
+    #[serde(default)]
+    pub sound_sets: Option<Vec<String>>,
+}
+
+/// One kit or instrument of the release's Sounds package, as the page lists them to pick from.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct SoundSet {
+    pub id: String,
+    pub name: String,
+    pub plugin: String,
+    /// bytes it takes on the disk
+    pub size: u64,
+    pub installed: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -117,6 +135,10 @@ pub struct Request {
     pub extras: Vec<String>,
     #[serde(default)]
     pub extras_remove: Vec<String>,
+    /// with the extra "sounds": only these kits and instruments (catalog `sounds.sets` ids); the
+    /// others go. None keeps the earlier pick (every set when there is none).
+    #[serde(default)]
+    pub sound_sets: Option<Vec<String>>,
     /// install from this earlier release instead (one of the catalog's `previous`): roll back
     #[serde(default)]
     pub from: Option<String>,
@@ -372,6 +394,7 @@ impl Hub {
             }
             state.extras.insert(id.to_string(), s);
         }
+        state.sound_sets = self.manifest.items.get(&format!("extra/{}", extras::SOUNDS)).and_then(|r| r.sets.clone());
         state
     }
 
@@ -395,6 +418,17 @@ impl Hub {
         let sounds_off = !sounds_add && req.extras_remove.iter().any(|e| e == extras::SOUNDS);
         if sounds_add && catalog.sounds.is_none() {
             return Err(format!("Release {} has no sounds for Drum Kit and Sample Keys", catalog.version));
+        }
+        if let Some(list) = &req.sound_sets {
+            if !sounds_add {
+                return Err("Kits and instruments come with the sounds extra".into());
+            }
+            if list.is_empty() {
+                return Err("Pick at least one kit or instrument".into());
+            }
+            if let Some(bad) = list.iter().find(|id| !catalog::is_sound_set(id)) {
+                return Err(format!("unknown kit or instrument {bad}"));
+            }
         }
         // rolling back: plugins only, from one of the earlier releases with the same packages
         let release = match &req.from {
@@ -578,23 +612,47 @@ impl Hub {
                 }
             }
         }
-        // Some(Some((files, id))): the sounds now in place; Some(None): turned off
-        let mut sounds_record: Option<Option<(Vec<PathBuf>, String)>> = None;
-        let had_sounds = self.manifest.items.get(&format!("extra/{}", extras::SOUNDS)).map(|r| r.paths.clone());
+        // Some(Some((files, id, picked))): the sounds now in place; Some(None): turned off
+        let mut sounds_record: Option<Option<(Vec<PathBuf>, String, Option<Vec<String>>)>> = None;
+        let sounds_had = self.manifest.items.get(&format!("extra/{}", extras::SOUNDS));
+        let had_sounds = sounds_had.map(|r| r.paths.clone());
         let data_dir = t.reaper.join("Data");
         if let Some(pkg) = sounds.as_mut() {
             let s = catalog.sounds.as_ref().unwrap();
+            // the kits and instruments to have: those asked for, else the earlier pick, else all
+            let picked: Option<BTreeSet<String>> = match &req.sound_sets {
+                Some(list) => Some(list.iter().cloned().collect()),
+                None => sounds_had.and_then(|r| r.sets.clone()).map(|v| v.into_iter().collect()),
+            };
             let mut all = Vec::new();
             let mut todo = Vec::new();
+            let mut in_package = BTreeSet::new();
             for (rel, crc, size) in pkg.files("Data") {
                 let Some(dest) = extras::sound_dest(&t, &rel) else { continue };
+                let set = extras::sound_set_of(&rel);
+                if let Some(id) = &set {
+                    in_package.insert(id.clone());
+                }
+                if let Some(p) = &picked {
+                    let wanted = match &set {
+                        Some(id) => p.contains(id),
+                        // a folder's CREDITS.md comes with any set picked from that folder
+                        None => rel.split_once('/').is_some_and(|(dir, _)| p.iter().any(|id| id.starts_with(&format!("{dir}/")))),
+                    };
+                    if !wanted {
+                        continue;
+                    }
+                }
                 if !package::file_matches(&dest, crc, size) {
                     todo.push((rel, dest.clone()));
                 }
                 all.push(dest);
             }
-            if all.is_empty() {
+            if in_package.is_empty() {
                 return Err(format!("{} holds no sounds", s.file));
+            }
+            if all.is_empty() {
+                return Err("None of the kits and instruments picked is in this release".into());
             }
             let verb = if matches!(pkg, Source::Remote(_)) { "Downloading" } else { "Unpacking" };
             for (i, (rel, dest)) in todo.iter().enumerate() {
@@ -603,13 +661,16 @@ impl Hub {
                 n += 1;
                 stage(&mut ops, pkg, &format!("Data/{rel}"), dest.clone(), n)?;
             }
-            // files of the sounds before that this release no longer has
-            for p in had_sounds.unwrap_or_default() {
+            // files of the sounds before that this release no longer has, or that were not picked
+            // (an installer's or the user's copy has no record: every file of ours that is here)
+            for p in had_sounds.unwrap_or_else(|| extras::sound_files_here(&t)) {
                 if !all.contains(&p) {
                     ops.push(Op::Remove { path: p, keep: Some(data_dir.clone()) });
                 }
             }
-            sounds_record = Some(Some((all, s.id.clone())));
+            // a pick of every set the release has is "all": a later release's new sets come too
+            let keep = picked.filter(|p| !in_package.iter().all(|id| p.contains(id))).map(|p| p.into_iter().filter(|id| in_package.contains(id)).collect());
+            sounds_record = Some(Some((all, s.id.clone(), keep)));
         } else if sounds_off {
             // only our files: the user's own kits and instruments (user-01..16) stay
             for p in had_sounds.unwrap_or_else(|| extras::sound_files_here(&t)) {
@@ -668,7 +729,7 @@ impl Hub {
         for (id, paths) in &plan.records {
             match paths {
                 Some(p) => {
-                    self.manifest.items.insert(format!("extra/{id}"), Record { version: catalog.version.clone(), paths: p.clone(), content: None });
+                    self.manifest.items.insert(format!("extra/{id}"), Record { version: catalog.version.clone(), paths: p.clone(), content: None, sets: None });
                 }
                 None => {
                     self.manifest.items.remove(&format!("extra/{id}"));
@@ -676,11 +737,11 @@ impl Hub {
             }
         }
         match sounds_record {
-            Some(Some((paths, id))) => {
+            Some(Some((paths, id, sets))) => {
                 // a file that could not be copied leaves them outdated, so it comes next time
                 let complete = !paths.iter().any(|p| failed_paths.contains(p));
                 let content = complete.then_some(id);
-                self.manifest.items.insert(format!("extra/{}", extras::SOUNDS), Record { version: catalog.version.clone(), paths, content });
+                self.manifest.items.insert(format!("extra/{}", extras::SOUNDS), Record { version: catalog.version.clone(), paths, content, sets });
             }
             Some(None) => {
                 self.manifest.items.remove(&format!("extra/{}", extras::SOUNDS));
@@ -851,7 +912,7 @@ impl Hub {
             }
         } else if req.extras_remove.iter().any(|e| e == extras::PRESETS) {
             for p in &catalog.plugins {
-                for f in [Format::Jsfx, Format::Gfx] {
+                for f in [Format::Jsfx, Format::Gfx, Format::Vst3, Format::Clap] {
                     plan.unmerges.extend(extras::preset_file(t, &p.id, f).filter(|(d, _)| d.is_file()));
                 }
             }
@@ -894,7 +955,7 @@ impl Hub {
         for (id, f) in &req.install {
             let (dest, _) = paths::plugin_paths(&t, id, *f);
             if dest.exists() && !failed.contains(&dest) {
-                self.manifest.items.insert(key(id, *f), Record { version: release.to_string(), paths: vec![dest], content: None });
+                self.manifest.items.insert(key(id, *f), Record { version: release.to_string(), paths: vec![dest], content: None, sets: None });
                 if req.from.is_some() {
                     self.settings.held.insert(key(id, *f));
                 } else {
@@ -918,6 +979,39 @@ impl Hub {
 
     /// A release package: the copy in the cache, or when the request needs only a small part of
     /// it, just those parts over range requests; otherwise the whole zip, kept for next time.
+    /// The kits and instruments of the release's Sounds package with their size and whether each
+    /// is here, to pick from. Reads only the zip's directory where the server allows range
+    /// requests (GitHub does); else the package is downloaded once and kept for the install.
+    pub fn sound_sets(&self, catalog: &Catalog, progress: &mut dyn FnMut(Progress)) -> Result<Vec<SoundSet>, String> {
+        let s = catalog.sounds.as_ref().ok_or_else(|| format!("Release {} has no sounds for Drum Kit and Sample Keys", catalog.version))?;
+        let cache = self.data.join("cache").join(sanitize(&catalog.version));
+        let mut pkg = self.package(catalog, &catalog.version, &s.file, &[], &cache, progress)?;
+        let mut sizes: BTreeMap<String, u64> = BTreeMap::new();
+        for (rel, _, size) in pkg.files("Data") {
+            if let Some(id) = extras::sound_set_of(&rel) {
+                *sizes.entry(id).or_default() += size;
+            }
+        }
+        let t = &self.settings.targets;
+        let set = |id: &str, name: &str, plugin: &str| SoundSet {
+            id: id.to_string(),
+            name: name.to_string(),
+            plugin: plugin.to_string(),
+            size: sizes.get(id).copied().unwrap_or(0),
+            installed: extras::sound_set_here(t, id),
+        };
+        // in the order of the plugins' menus; a set the catalog does not name comes last
+        let mut out: Vec<SoundSet> = s.sets.iter().filter(|x| sizes.contains_key(&x.id)).map(|x| set(&x.id, &x.name, &x.plugin)).collect();
+        for id in sizes.keys() {
+            if !out.iter().any(|x| &x.id == id) {
+                let (dir, stem) = id.split_once('/').unwrap_or_default();
+                let plugin = if dir == extras::SOUND_DIRS[0] { "Drum Kit" } else { "Sample Keys" };
+                out.push(set(id, stem, plugin));
+            }
+        }
+        Ok(out)
+    }
+
     fn package(&self, catalog: &Catalog, release: &str, name: &str, want: &[String], cache: &Path, progress: &mut dyn FnMut(Progress)) -> Result<Source, String> {
         let dest = cache.join(name);
         let url = package::asset_url(release, name);

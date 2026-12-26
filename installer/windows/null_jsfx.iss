@@ -167,7 +167,7 @@ begin
   SupportLink.OnClick := @SupportClick;
 end;
 
-{ Adds the factory presets in Src (a REAPER user preset file, presets\js-*.ini) to Dst in REAPER's
+{ Adds the factory presets in Src (a REAPER user preset file, presets\*.ini) to Dst in REAPER's
   presets folder. A missing Dst is simply copied; an existing one holds presets the user saved, so
   ours go after them, and names that are already there are left alone. }
 procedure MergePresets(Src, Dst: String);
@@ -499,7 +499,8 @@ begin
   { only the preset files of the plugins picked this time }
   if CurStep = ssInstall then
     DelTree(Dir, True, True, True);
-  if (CurStep = ssPostInstall) and FindFirst(Dir + '\js-*.ini', Find) then
+  { the JSFX's (js-*.ini) and, since 4.7, the VST3's and CLAP's (vst3-*.ini, clap-*.ini) }
+  if (CurStep = ssPostInstall) and FindFirst(Dir + '\*.ini', Find) then
   begin
     try
       repeat

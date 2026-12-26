@@ -19,6 +19,12 @@ static const NullKnobsUI::Control kControls[] = {
     { 5, NullKnobsUI::kSelect, "LATCH", 0, -1, false },
     { 6, NullKnobsUI::kKnob, "STEPS", 1, -1, false },
     { 7, NullKnobsUI::kKnob, "SEED", 1, -1, false },
+    { 24, NullKnobsUI::kSelect, "FOLLOW", 1, -1, false },
+    { 25, NullKnobsUI::kKnob, "SPLIT", 1, -1, false },
+    { 26, NullKnobsUI::kKnob, "CHANNEL", 1, -1, false },
+    { 27, NullKnobsUI::kSelect, "KEY", 1, -1, false },
+    { 28, NullKnobsUI::kSelect, "SCALE", 1, -1, false },
+    { 29, NullKnobsUI::kSelect, "DROMOS", 1, -1, false },
 };
 
 class UIArpeggiator : public NullKeyboardUI
@@ -152,8 +158,14 @@ protected:
 
     void formatValue(uint32_t param, float v, char* buf, size_t n) override
     {
+        static const char* const names[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+        const int i = int(std::lround(v));
         if (param == 2 || param == 6 || param == 7)
-            std::snprintf(buf, n, "%d", int(std::lround(v)));
+            std::snprintf(buf, n, "%d", i);
+        else if (param == 25)
+            std::snprintf(buf, n, "%s%d", names[((i % 12) + 12) % 12], i / 12 - 2); // as arpeggiator_gfx.jsfx
+        else if (param == 26)
+            std::snprintf(buf, n, "CH %d", i);
         else
             NullKnobsUI::formatValue(param, v, buf, n);
     }
