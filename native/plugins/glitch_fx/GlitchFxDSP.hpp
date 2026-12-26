@@ -10,7 +10,8 @@
  * grain. Without Stutter the effects act on the live signal. The dice use the same exact
  * Park-Miller generator as the JSFX (prand), so both give the same output.
  * Trigger MIDI: held notes C3..F3 (60..65) play Stutter, Gate, Pitch Shift, Reverse, Tape Stop
- * and Granular, each note-on starts an event, the latest note's velocity scales the Mix.
+ * and Granular, each note-on starts an event, the latest note's velocity scales the Mix; F#3,
+ * G3 and G#3 (66..68, beta) add Filter Sweep, Crush and Half Speed on top, without a new event.
  * Auto Pattern (4.8, beta): while the transport plays (Trigger Auto), a pattern of Pattern Bars
  * bars plays the switched-on effects on the sixteenths, as the JSFX's pat_make() writes it, from
  * its own Park-Miller generator seeded by Pattern Seed and the pattern's block of bars.
@@ -24,6 +25,8 @@
 #include <vector>
 
 namespace nullglitch {
+
+static constexpr double kPiEel = 3.141592653589793; // EEL2 $pi
 
 struct Params {
     double rate = 4.0;      // events per second
@@ -41,6 +44,8 @@ struct Params {
     bool granular = false;
     double mixPct = 50.0;
     bool midi = false; // Trigger MIDI
+    double sweepMs = 800.0; // F#3 Filter Sweep: 18 kHz to 200 Hz in this time
+    double crushBits = 6.0; // G3 Crush
     bool autoPattern = false;
     double patBars = 2.0;
     double patDensity = 50.0;
@@ -124,8 +129,13 @@ public:
         fG1ph = 0.0; fG2ph = 0.5;
         fG1st = fG2st = 0.0;
         fSeed = 12345.0;
-        for (int k = 0; k < 8; ++k)
+        for (int k = 0; k < 16; ++k)
             fHeld[k] = fHVel[k] = 0.0;
+        fFsT = 0.0;
+        fFs1l = fFs2l = fFs1r = fFs2r = 0.0;
+        fCrC = 0.0;
+        fCrL = fCrR = 0.0;
+        fFsK = std::log(200.0 / 18000.0);
         fStamp = 0.0;
         fMNew = false;
         fMTgt = 0.0;
@@ -147,7 +157,7 @@ public:
     int heldMask() const noexcept
     {
         int m = 0;
-        for (int k = 0; k < 6; ++k)
+        for (int k = 0; k < 9; ++k)
             if (fHeld[k] > 0.0)
                 m |= 1 << k;
         return m;
@@ -206,6 +216,7 @@ public:
             }
             // the switches: the sliders, or under Trigger MIDI the held notes, or the pattern's step
             bool swSt, swGate, swPitch = false, swRev = false, swTape = false, swGran;
+            bool swFs = false, swCr = false, swHs = false;
             if (fPat)
             {
                 const int pm = int(fPatMask);
@@ -219,6 +230,7 @@ public:
             {
                 swSt = fHeld[0] > 0.0; swGate = fHeld[1] > 0.0; swPitch = fHeld[2] > 0.0;
                 swRev = fHeld[3] > 0.0; swTape = fHeld[4] > 0.0; swGran = fHeld[5] > 0.0;
+                swFs = fHeld[6] > 0.0; swCr = fHeld[7] > 0.0; swHs = fHeld[8] > 0.0;
                 fMAmt += (fMTgt - fMAmt) * fMK;
             }
             else
@@ -260,6 +272,8 @@ public:
             }
 
             fSpeed = fP.midi || fPat ? (swPitch ? fPitchM : 1.0) : fPitch;
+            if (swHs)
+                fSpeed *= 0.5;
             if (fTape != 0.0)
                 fSpeed *= std::max(0.0, 1.0 - fEvCnt / fTapeLen);
 
@@ -320,10 +334,21 @@ public:
             else
             {
                 fRead += 1.0 - fSpeed;
-                if (fRead < 0.0)
-                    fRead += 0.05 * fSr;
-                if (fRead >= 0.05 * fSr)
-                    fRead -= 0.05 * fSr;
+                if (swHs)
+                {
+                    // Half Speed: falls behind the live signal, back to it before the buffer runs out
+                    if (fRead < 0.0)
+                        fRead = 0.0;
+                    if (fRead >= fSize - 64.0)
+                        fRead = 0.0;
+                }
+                else
+                {
+                    if (fRead < 0.0)
+                        fRead += 0.05 * fSr;
+                    if (fRead >= 0.05 * fSr)
+                        fRead -= 0.05 * fSr;
+                }
                 wl = rd(fL, fW - 1.0 - fRead);
                 wr = rd(fR, fW - 1.0 - fRead);
             }
@@ -336,6 +361,59 @@ public:
                     wr *= 1.0 - fGateDepth;
                 }
             }
+
+            if (swCr)
+            {
+                // Crush: fewer bits, each value held fCrN samples
+                if (fCrC == 0.0)
+                {
+                    double q = wl * fCrQ;
+                    q += 0.5;
+                    fCrL = std::floor(q) / fCrQ;
+                    q = wr * fCrQ;
+                    q += 0.5;
+                    fCrR = std::floor(q) / fCrQ;
+                }
+                fCrC += 1.0;
+                if (fCrC >= fCrN)
+                    fCrC = 0.0;
+                wl = fCrL;
+                wr = fCrR;
+            }
+            else
+                fCrC = 0.0;
+            if (swFs)
+            {
+                // Filter Sweep: a resonant low-pass (TPT state-variable, k = 0.7), 18 kHz to 200 Hz
+                double q = fFsT / fFsLen;
+                q = std::min(1.0, q);
+                q *= fFsK;
+                double f = 18000.0 * std::exp(q);
+                f = std::min(f, 0.45 * fSr);
+                double g = kPiEel * f;
+                g /= fSr;
+                g = std::tan(g);
+                q = g + 0.7;
+                q *= g;
+                const double a1 = 1.0 / (1.0 + q);
+                const double a2 = g * a1;
+                const double a3 = g * a2;
+                q = wl - fFs2l;
+                double v1 = a1 * fFs1l + a2 * q;
+                double v2 = fFs2l + a2 * fFs1l + a3 * q;
+                fFs1l = 2.0 * v1 - fFs1l;
+                fFs2l = 2.0 * v2 - fFs2l;
+                wl = v2;
+                q = wr - fFs2r;
+                v1 = a1 * fFs1r + a2 * q;
+                v2 = fFs2r + a2 * fFs1r + a3 * q;
+                fFs1r = 2.0 * v1 - fFs1r;
+                fFs2r = 2.0 * v2 - fFs2r;
+                wr = v2;
+                fFsT += 1.0;
+            }
+            else
+                fFs1l = fFs2l = fFs1r = fFs2r = 0.0;
 
             fW += 1.0;
             if (fW >= fSize)
@@ -358,6 +436,9 @@ private:
         fGrainLen = std::max(16.0, std::floor(fSr * (fP.grainMs / 1000.0)));
         fMix = fP.mixPct / 100.0;
         fPitchM = std::pow(2.0, fP.pitchSt / 12.0);
+        fFsLen = std::max(1.0, fSr * fP.sweepMs / 1000.0);
+        fCrQ = std::pow(2.0, fP.crushBits - 1.0);
+        fCrN = std::max(1.0, std::floor(fSr / 11025.0));
         // Auto Pattern: the effects switched on (bit k = note 60 + k; none = Stutter)
         fPatBars = std::max(1.0, std::floor(fP.patBars + 0.5));
         fPatEn = (fP.stutter ? 1 : 0) + (fP.gate ? 2 : 0) + (fP.pitch ? 4 : 0) + (fP.reverse ? 8 : 0) +
@@ -406,22 +487,35 @@ private:
     void applyMidi(const MidiMsg& m) noexcept
     {
         const int st = m.status & 0xF0, d = m.data1 & 0x7F, n = d - 60;
-        if (st == 0x90 && m.data2 > 0 && n >= 0 && n < 6)
+        if (st == 0x90 && m.data2 > 0 && n >= 0 && n < 9)
         {
             fStamp += 1.0;
             fHeld[n] = fStamp;
             fHVel[n] = double(m.data2);
-            fMNew = true;
+            // C3..F3 start a new event; the sweep starts again from the top, Half Speed from now
+            if (n < 6)
+                fMNew = true;
+            else if (n == 6)
+                fFsT = 0.0;
+            else if (n == 8)
+                fRead = 0.0;
         }
-        else if ((st == 0x80 || st == 0x90) && n >= 0 && n < 6)
+        else if ((st == 0x80 || st == 0x90) && n >= 0 && n < 9)
+        {
             fHeld[n] = 0.0;
+            if (n == 8)
+                fRead = 0.0;
+        }
         else if (st == 0xB0 && (d == 120 || d == 123))
-            for (int k = 0; k < 8; ++k)
+        {
+            for (int k = 0; k < 16; ++k)
                 fHeld[k] = 0.0;
+            fRead = 0.0;
+        }
         // the latest held note's velocity sets the amount
         fMTgt = 0.0;
         double b = 0.0;
-        for (int k = 0; k < 6; ++k)
+        for (int k = 0; k < 9; ++k)
             if (fHeld[k] > b)
             {
                 b = fHeld[k];
@@ -458,8 +552,10 @@ private:
     std::vector<double> fL, fR;
     double fEvCnt = 0.0, fSliceStart = 0.0, fRead = 0.0, fSpeed = 1.0, fDir = 1.0, fTape = 0.0, fRRead = 0.0;
     double fG1ph = 0.0, fG2ph = 0.5, fG1st = 0.0, fG2st = 0.0, fSeed = 12345.0;
-    double fHeld[8] = {}, fHVel[8] = {}, fStamp = 0.0, fMTgt = 0.0, fMAmt = 0.0, fMK = 0.0, fPitchM = 1.0;
+    double fHeld[16] = {}, fHVel[16] = {}, fStamp = 0.0, fMTgt = 0.0, fMAmt = 0.0, fMK = 0.0, fPitchM = 1.0;
     bool fMNew = false;
+    double fFsT = 0.0, fFsLen = 1.0, fFsK = 0.0, fFs1l = 0.0, fFs2l = 0.0, fFs1r = 0.0, fFs2r = 0.0;
+    double fCrC = 0.0, fCrN = 1.0, fCrQ = 32.0, fCrL = 0.0, fCrR = 0.0;
     static constexpr int kPatMax = 1024;
     double fPatT[kPatMax] = {};
     double fPatCur = -1000000000.0, fPatLast = -1000000000.0, fPatMask = 0.0, fPatN = 1.0, fPatPs = 16.0, fPatPsm = 0.0;

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turn one held note into a moving part: MIDI tutorial | NULL JSFX</title>
+    <meta name="description" content="Chords, an arpeggio and a human feel, all from a single long note: MIDI tools change the notes before they reach the instrument.">
+    <link rel="canonical" href="https://nulljsfx.tech/tutorials/midi/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Turn one held note into a moving part: MIDI tutorial | NULL JSFX">
+    <meta property="og:description" content="Chords, an arpeggio and a human feel, all from a single long note: MIDI tools change the notes before they reach the instrument.">
+    <meta property="og:url" content="https://nulljsfx.tech/tutorials/midi/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/chords_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Turn one held note into a moving part: MIDI tutorial | NULL JSFX">
+    <meta name="twitter:description" content="Chords, an arpeggio and a human feel, all from a single long note: MIDI tools change the notes before they reach the instrument.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/chords_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Turn one held note into a moving part", "description": "Chords, an arpeggio and a human feel, all from a single long note: MIDI tools change the notes before they reach the instrument.", "url": "https://nulljsfx.tech/tutorials/midi/", "totalTime": "PT10M", "tool": [{"@type": "HowToTool", "name": "NULL Chords"}, {"@type": "HowToTool", "name": "NULL Arpeggiator"}, {"@type": "HowToTool", "name": "NULL Humanize"}, {"@type": "HowToTool", "name": "NULL Synth"}], "step": [{"@type": "HowToStep", "position": 1, "name": "From one note to a progression", "url": "https://nulljsfx.tech/tutorials/midi/#step-1", "text": "In Progression mode, C plays the first chord of the progression; with Auto Advance the next chord comes every four beats while the note is held."}, {"@type": "HowToStep", "position": 2, "name": "Break the chords into a pattern", "url": "https://nulljsfx.tech/tutorials/midi/#step-2", "text": "The arpeggiator plays the held chord one note at a time, up and down in eighths, locked to the tempo."}, {"@type": "HowToStep", "position": 3, "name": "Make it feel played", "url": "https://nulljsfx.tech/tutorials/midi/#step-3", "text": "Small random moves of timing and velocity, the same on every playback for the same seed."}, {"@type": "HowToStep", "position": 4, "name": "Give it a sound", "url": "https://nulljsfx.tech/tutorials/midi/#step-4", "text": "Synth goes last and plays whatever the MIDI tools made. The preset is a short pluck with its own delay and reverb."}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://nulljsfx.tech/tutorials/"}, {"@type": "ListItem", "position": 3, "name": "MIDI", "item": "https://nulljsfx.tech/tutorials/midi/"}]}</script>
+</head>
+<body class="plugin-page product-page tutorial-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/tutorials/">Tutorials</a> <span>/</span> <span>MIDI</span>
+        </nav>
+        <article class="page-product">
+            <header class="pp-hero tut-hero">
+                <span class="pp-kicker">Tutorial &middot; MIDI &middot; 10 minutes &middot; beta</span>
+                <h1>Turn one held note into a moving part</h1>
+                <p class="pp-lead">Chords, an arpeggio and a human feel, all from a single long note: MIDI tools change the notes before they reach the instrument.</p>
+            </header>
+            <section class="pp-block tut-intro">
+                <h2 class="pp-h">You need</h2>
+                <ul class="pp-points"><li>REAPER, or orOS Studio in a browser</li><li>One track, with a MIDI item that holds one note for four bars</li></ul>
+                <p>MIDI plugins go before the instrument, on the same track: here Chords, then Arpeggiator, then Humanize, then Synth last. In the MIDI item, draw one long C4 over four bars.</p>
+                <h2 class="pp-h">The chain</h2>
+                <p class="tut-chain"><a href="#step-1">Chords</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-2">Arpeggiator</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-3">Humanize</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-4">Synth</a></p>
+            </section>
+            <section class="tut-step" id="step-1">
+                <div class="tut-text">
+                    <span class="tut-num">Step 01</span>
+                    <h2>From one note to a progression</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/chords/">Chords</a> <small>(NULL Chords in REAPER's FX browser)</small></p>
+                    <p>In Progression mode, C plays the first chord of the progression; with <b>Auto Advance</b> the next chord comes every four beats while the note is held.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Mode</th><td>Progression</td></tr><tr><th>Key</th><td>C</td></tr><tr><th>Progression</th><td>I-V-vi-IV</td></tr><tr><th>Auto Advance</th><td>Every 4 Beats</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> C, G, A minor and F, one per bar, from a single note. Another key: change <b>Key</b>, not the note.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/chords/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/chords.png" width="960" height="856" loading="lazy" decoding="async" alt="Chords interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-2">
+                <div class="tut-text">
+                    <span class="tut-num">Step 02</span>
+                    <h2>Break the chords into a pattern</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/arpeggiator/">Arpeggiator</a> <small>(NULL Arpeggiator in REAPER's FX browser)</small></p>
+                    <p>The arpeggiator plays the held chord one note at a time, up and down in eighths, locked to the tempo.</p>
+                    <table class="tut-settings"><caption>Load the preset, then set</caption><tr><th>Preset</th><td>Up &amp; Down 8ths</td></tr><tr><th>Octaves</th><td>2</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> A running line that follows the chords. Shorter, plucked notes: lower <b>Gate</b>.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/arpeggiator/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/arpeggiator.png" width="960" height="860" loading="lazy" decoding="async" alt="Arpeggiator interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-3">
+                <div class="tut-text">
+                    <span class="tut-num">Step 03</span>
+                    <h2>Make it feel played</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/humanize/">Humanize</a> <small>(NULL Humanize in REAPER's FX browser)</small></p>
+                    <p>Small random moves of timing and velocity, the same on every playback for the same seed.</p>
+                    <table class="tut-settings"><caption>Load the preset, then set</caption><tr><th>Preset</th><td>Subtle Feel</td></tr><tr><th>Groove</th><td>Swing 16ths</td></tr><tr><th>Groove Amount</th><td>20%</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> The line stops sounding like a machine. Too loose: lower <b>Timing</b>.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/humanize/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/humanize.png" width="960" height="648" loading="lazy" decoding="async" alt="Humanize interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-4">
+                <div class="tut-text">
+                    <span class="tut-num">Step 04</span>
+                    <h2>Give it a sound</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/synth/">Synth</a> <small>(NULL Synth in REAPER's FX browser)</small></p>
+                    <p>Synth goes last and plays whatever the MIDI tools made. The preset is a short pluck with its own delay and reverb.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Pluck</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> A bright, tempo-locked pluck line. Swap the preset for Warm Pad and set the Arpeggiator Pattern to Chord for held chords instead.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/synth/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/synth.png" width="1200" height="876" loading="lazy" decoding="async" alt="Synth interface"></a></div>
+            </section>
+            <section class="pp-block tut-after">
+                <h2 class="pp-h">Next</h2>
+                <p>Strum turns the chords into a guitar-like strum instead of an arpeggio, Riff writes a melody in the key, and Scale keeps a played melody in key. The same chain drives Keys, Bass or any other instrument.</p>
+                <p class="tut-more">Also worth a try: <a class="tut-plugin" href="/plugins/strum/">Strum</a>, <a class="tut-plugin" href="/plugins/riff/">Riff</a>, <a class="tut-plugin" href="/plugins/scale/">Scale</a>, <a class="tut-plugin" href="/plugins/note-echo/">Note Echo</a>, <a class="tut-plugin" href="/plugins/euclid/">Euclid</a>.</p>
+            </section>
+            <section class="pp-block tut-studio">
+                <h2 class="pp-h">The same chain in orOS Studio</h2>
+                <p>Every plugin of this tutorial also runs in <a href="https://useoros.online/studio/" target="_blank" rel="noopener">orOS Studio</a>, in your browser, with the same sound: add them to a track in the same order. Nothing to install.</p>
+            </section>
+            <p class="tut-beta">Beta: written from the plugins' own settings and checked against them on every build of the site, not yet walked through on video. If a step does not match what you see, <a href="https://github.com/koulaxizis/null-jsfx/issues" target="_blank" rel="noopener">tell us on GitHub</a>.</p>
+            <section class="pp-block">
+                <h2 class="pp-h">More tutorials</h2>
+                <ul class="tut-list"><li><a href="/tutorials/one-slider/"><span>One Slider</span>A finished vocal with six sliders</a></li><li><a href="/tutorials/essentials/"><span>Essentials</span>Mix a vocal from the raw take</a></li><li><a href="/tutorials/advanced/"><span>Advanced</span>Finish a master and check it</a></li><li><a href="/tutorials/assisted/"><span>Assisted</span>Let a vocal chain set itself</a></li><li><a href="/tutorials/instruments/"><span>Instruments</span>A groove in five minutes, no samples</a></li></ul>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+</body>
+</html>

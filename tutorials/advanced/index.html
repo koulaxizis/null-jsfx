@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finish a master and check it: Advanced tutorial | NULL JSFX</title>
+    <meta name="description" content="Glue the mix, smooth what rings, set the loudness, then compare it with a song you love and check it in mono before you render.">
+    <link rel="canonical" href="https://nulljsfx.tech/tutorials/advanced/">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Finish a master and check it: Advanced tutorial | NULL JSFX">
+    <meta property="og:description" content="Glue the mix, smooth what rings, set the loudness, then compare it with a song you love and check it in mono before you render.">
+    <meta property="og:url" content="https://nulljsfx.tech/tutorials/advanced/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/console_buss_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Finish a master and check it: Advanced tutorial | NULL JSFX">
+    <meta name="twitter:description" content="Glue the mix, smooth what rings, set the loudness, then compare it with a song you love and check it in mono before you render.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/console_buss_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Finish a master and check it", "description": "Glue the mix, smooth what rings, set the loudness, then compare it with a song you love and check it in mono before you render.", "url": "https://nulljsfx.tech/tutorials/advanced/", "totalTime": "PT25M", "tool": [{"@type": "HowToTool", "name": "NULL Console Buss"}, {"@type": "HowToTool", "name": "NULL Resonance Suppressor"}, {"@type": "HowToTool", "name": "NULL Limiter"}, {"@type": "HowToTool", "name": "NULL Loudness Meter"}, {"@type": "HowToTool", "name": "NULL Stereo Scope"}, {"@type": "HowToTool", "name": "NULL Reference"}], "step": [{"@type": "HowToStep", "position": 1, "name": "Glue the mix", "url": "https://nulljsfx.tech/tutorials/advanced/#step-1", "text": "A console summing stage: a little saturation and a hint of crosstalk between the sides, as when a mix runs through an analog desk."}, {"@type": "HowToStep", "position": 2, "name": "Smooth what rings", "url": "https://nulljsfx.tech/tutorials/advanced/#step-2", "text": "It finds narrow peaks that stand over the rest of the spectrum and turns them down only while they ring. The preset is gentle: 2 dB at most, mixed at 70%."}, {"@type": "HowToStep", "position": 3, "name": "Set the loudness", "url": "https://nulljsfx.tech/tutorials/advanced/#step-3", "text": "Lower Threshold until the Loudness Meter of the next step reads about \u221214 LUFS integrated over the loudest minute. The ceiling stays at \u22121 dBTP."}, {"@type": "HowToStep", "position": 4, "name": "Measure it", "url": "https://nulljsfx.tech/tutorials/advanced/#step-4", "text": "The preset aims at \u221214 LUFS, the level most streaming services play at, and starts again each time you press Play. Play the whole song once from the start for the integrated value."}, {"@type": "HowToStep", "position": 5, "name": "Check the stereo", "url": "https://nulljsfx.tech/tutorials/advanced/#step-5", "text": "The correlation in three bands shows which part of the mix cancels in mono. The low band should stay near +1: the kick and the bass belong in the middle."}, {"@type": "HowToStep", "position": 6, "name": "Compare with a reference", "url": "https://nulljsfx.tech/tutorials/advanced/#step-6", "text": "Put the reference song on its own track. In its Route window, set the parent send to channels 3/4, and give the master track 4 channels. Reference then switches between your mix (1/2) and the song (3/4), level-matched, so you hear tone and balance instead of volume."}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Tutorials", "item": "https://nulljsfx.tech/tutorials/"}, {"@type": "ListItem", "position": 3, "name": "Advanced", "item": "https://nulljsfx.tech/tutorials/advanced/"}]}</script>
+</head>
+<body class="plugin-page product-page tutorial-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/tutorials/">Tutorials</a> <span>/</span> <span>Advanced</span>
+        </nav>
+        <article class="page-product">
+            <header class="pp-hero tut-hero">
+                <span class="pp-kicker">Tutorial &middot; Advanced &middot; 25 minutes &middot; beta</span>
+                <h1>Finish a master and check it</h1>
+                <p class="pp-lead">Glue the mix, smooth what rings, set the loudness, then compare it with a song you love and check it in mono before you render.</p>
+            </header>
+            <section class="pp-block tut-intro">
+                <h2 class="pp-h">You need</h2>
+                <ul class="pp-points"><li>REAPER (the reference step needs its routing), or orOS Studio for the first steps</li><li>A finished mix playing through REAPER's master track</li><li>A commercial song in the same style, as a reference</li></ul>
+                <p>All of it goes on the master track, in this order. The first two steps change the sound, the third sets the loudness, and the last three only measure and compare: they leave your mix untouched.</p>
+                <h2 class="pp-h">The chain</h2>
+                <p class="tut-chain"><a href="#step-1">Console Buss</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-2">Resonance Suppressor</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-3">Limiter</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-4">Loudness Meter</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-5">Stereo Scope</a><span class="tut-arrow" aria-hidden="true">&#8594;</span><a href="#step-6">Reference</a></p>
+            </section>
+            <section class="tut-step" id="step-1">
+                <div class="tut-text">
+                    <span class="tut-num">Step 01</span>
+                    <h2>Glue the mix</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/console-buss/">Console Buss</a> <small>(NULL Console Buss in REAPER's FX browser)</small></p>
+                    <p>A console summing stage: a little saturation and a hint of crosstalk between the sides, as when a mix runs through an analog desk.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Subtle Glue</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> The tracks blend into one mix. If it gets crunchy, lower Drive.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/console-buss/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/console_buss.png" width="960" height="588" loading="lazy" decoding="async" alt="Console Buss interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-2">
+                <div class="tut-text">
+                    <span class="tut-num">Step 02</span>
+                    <h2>Smooth what rings</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/resonance-suppressor/">Resonance Suppressor</a> <small>(NULL Resonance Suppressor in REAPER's FX browser)</small></p>
+                    <p>It finds narrow peaks that stand over the rest of the spectrum and turns them down only while they ring. The preset is gentle: 2 dB at most, mixed at 70%.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Master Gentle Soft</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Turn <b>Delta</b> on for a moment: you hear only what it takes out, and it should sound thin and quiet. Turn it off again.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/resonance-suppressor/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/resonance_suppressor.png" width="960" height="840" loading="lazy" decoding="async" alt="Resonance Suppressor interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-3">
+                <div class="tut-text">
+                    <span class="tut-num">Step 03</span>
+                    <h2>Set the loudness</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/limiter/">Limiter</a> <small>(NULL Limiter in REAPER's FX browser)</small></p>
+                    <p>Lower <b>Threshold</b> until the Loudness Meter of the next step reads about −14 LUFS integrated over the loudest minute. The ceiling stays at −1 dBTP.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>True Peak Master</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Louder, with the drums still punching. If the snare loses its crack, give back a dB of Threshold.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/limiter/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/limiter.png" width="960" height="760" loading="lazy" decoding="async" alt="Limiter interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-4">
+                <div class="tut-text">
+                    <span class="tut-num">Step 04</span>
+                    <h2>Measure it</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/loudness-meter/">Loudness Meter</a> <small>(NULL Loudness Meter in REAPER's FX browser)</small></p>
+                    <p>The preset aims at −14 LUFS, the level most streaming services play at, and starts again each time you press Play. Play the whole song once from the start for the integrated value.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Streaming Master</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Read Integrated, True Peak (under −1 dBTP) and LRA: a very low LRA means the master has lost its dynamics.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/loudness-meter/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/loudness_meter.png" width="1200" height="828" loading="lazy" decoding="async" alt="Loudness Meter interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-5">
+                <div class="tut-text">
+                    <span class="tut-num">Step 05</span>
+                    <h2>Check the stereo</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/stereo-scope/">Stereo Scope</a> <small>(NULL Stereo Scope in REAPER's FX browser)</small></p>
+                    <p>The correlation in three bands shows which part of the mix cancels in mono. The low band should stay near +1: the kick and the bass belong in the middle.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Band Phase Check</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Set <b>Monitor</b> to Mono for a moment: nothing important should disappear. Then back to Stereo.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/stereo-scope/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/stereo_scope.png" width="1200" height="948" loading="lazy" decoding="async" alt="Stereo Scope interface"></a></div>
+            </section>
+            <section class="tut-step" id="step-6">
+                <div class="tut-text">
+                    <span class="tut-num">Step 06</span>
+                    <h2>Compare with a reference</h2>
+                    <p class="tut-what">Add <a class="tut-plugin" href="/plugins/reference/">Reference</a> <small>(NULL Reference in REAPER's FX browser)</small></p>
+                    <p>Put the reference song on its own track. In its Route window, set the parent send to channels 3/4, and give the master track 4 channels. Reference then switches between your mix (1/2) and the song (3/4), level-matched, so you hear tone and balance instead of volume.</p>
+                    <table class="tut-settings"><caption>Set</caption><tr><th>Preset</th><td>Reference Matched</td></tr></table><p class="tut-listen"><span class="tut-listen-label">Listen</span> Flip <b>Listen</b> between Track and Reference: is your low end heavier, your top darker, your voice lower? Set Listen to Track and mute the reference before you render.</p>
+                </div>
+                <div class="tut-media"><a class="tut-shot" href="/plugins/reference/" tabindex="-1" aria-hidden="true"><img src="/assets/img/gfx/reference.png" width="960" height="668" loading="lazy" decoding="async" alt="Reference interface"></a></div>
+            </section>
+            <section class="pp-block tut-after">
+                <h2 class="pp-h">Next</h2>
+                <p>To fix what the comparison shows, Tilt or Studio EQ before Console Buss move the whole balance. Spectrum Analyzer next to Reference shows the difference as a curve.</p>
+                <p class="tut-more">Also worth a try: <a class="tut-plugin" href="/plugins/spectrum-analyzer/">Spectrum Analyzer</a>, <a class="tut-plugin" href="/plugins/ott/">OTT</a>, <a class="tut-plugin" href="/plugins/multichannel-loudness/">Multichannel Loudness</a>, <a class="tut-plugin" href="/plugins/null-test/">Null Test</a>, <a class="tut-plugin" href="/plugins/vu-meter/">VU Meter</a>.</p>
+            </section>
+            <section class="pp-block tut-studio">
+                <h2 class="pp-h">The same chain in orOS Studio</h2>
+                <p>Every plugin of this tutorial also runs in <a href="https://useoros.online/studio/" target="_blank" rel="noopener">orOS Studio</a>, in your browser, with the same sound: add them to a track in the same order. Nothing to install.</p>
+            </section>
+            <p class="tut-beta">Beta: written from the plugins' own settings and checked against them on every build of the site, not yet walked through on video. If a step does not match what you see, <a href="https://github.com/koulaxizis/null-jsfx/issues" target="_blank" rel="noopener">tell us on GitHub</a>.</p>
+            <section class="pp-block">
+                <h2 class="pp-h">More tutorials</h2>
+                <ul class="tut-list"><li><a href="/tutorials/one-slider/"><span>One Slider</span>A finished vocal with six sliders</a></li><li><a href="/tutorials/essentials/"><span>Essentials</span>Mix a vocal from the raw take</a></li><li><a href="/tutorials/assisted/"><span>Assisted</span>Let a vocal chain set itself</a></li><li><a href="/tutorials/instruments/"><span>Instruments</span>A groove in five minutes, no samples</a></li><li><a href="/tutorials/midi/"><span>MIDI</span>Turn one held note into a moving part</a></li></ul>
+            </section>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+</body>
+</html>

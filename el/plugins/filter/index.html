@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filter: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Filter: Φίλτρο πολλών τύπων με συντονισμό. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/filter/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/filter/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/filter/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/filter/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Filter: Φίλτρο πολλών τύπων με συντονισμό">
+    <meta property="og:description" content="Filter: Φίλτρο πολλών τύπων με συντονισμό. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/filter/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/filter_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Filter: Φίλτρο πολλών τύπων με συντονισμό">
+    <meta name="twitter:description" content="Filter: Φίλτρο πολλών τύπων με συντονισμό. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/filter_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Filter", "description": "\u03a6\u03af\u03bb\u03c4\u03c1\u03bf \u03c0\u03bf\u03bb\u03bb\u03ce\u03bd \u03c4\u03cd\u03c0\u03c9\u03bd \u03bc\u03b5 \u03c3\u03c5\u03bd\u03c4\u03bf\u03bd\u03b9\u03c3\u03bc\u03cc", "url": "https://nulljsfx.tech/el/plugins/filter/", "image": "https://nulljsfx.tech/assets/hardware/filter_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Filter", "item": "https://nulljsfx.tech/el/plugins/filter/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Filter</span>
+            <a class="page-lang" href="/plugins/filter/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/filter.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/filter.webp" width="1280" height="720" aria-label="Filter: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/filter_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>FILTER</h1>
+                <p>Φίλτρο πολλών τύπων με συντονισμό</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/filter.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Filter: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/filter.mp4" type="video/mp4"><source src="/assets/video/filter.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="demo demo-big" data-demo="filter"><button type="button" class="demo-play" aria-label="Άκουσε: με και χωρίς το plugin" title="Άκουσε"><svg class="i-play" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="demo-ab" title="Εναλλαγή ανάμεσα στο plugin και στον καθαρό ήχο"><span class="on">ON</span><span class="off">BYPASS</span></button><span class="demo-note">Η ίδια μουσική με το preset <b>Rumble Cut</b> και χωρίς το plugin. Άλλαξε όσο παίζει.</span></div>
+                    <div class="live demo-big" data-live="filter" data-presets="{&quot;d&quot;:{&quot;1&quot;:1000,&quot;2&quot;:1,&quot;3&quot;:0,&quot;4&quot;:0,&quot;5&quot;:0,&quot;6&quot;:0,&quot;7&quot;:1,&quot;8&quot;:0,&quot;9&quot;:0,&quot;10&quot;:0,&quot;11&quot;:10,&quot;12&quot;:150,&quot;13&quot;:0,&quot;14&quot;:0,&quot;15&quot;:0,&quot;16&quot;:0,&quot;17&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Rumble Cut&quot;,{&quot;1&quot;:80,&quot;2&quot;:0.7,&quot;4&quot;:1}],[&quot;Vocal Clean Up&quot;,{&quot;1&quot;:120,&quot;2&quot;:0.7,&quot;4&quot;:1}],[&quot;Warm Top Roll-Off&quot;,{&quot;1&quot;:8000,&quot;2&quot;:0.7}],[&quot;Next Room Muffle&quot;,{&quot;1&quot;:400,&quot;2&quot;:0.7}],[&quot;Telephone Voice&quot;,{&quot;1&quot;:1200,&quot;2&quot;:1.2,&quot;3&quot;:12,&quot;4&quot;:2}],[&quot;Resonant Sweep Start&quot;,{&quot;1&quot;:600,&quot;2&quot;:5,&quot;3&quot;:-4}],[&quot;Resonance Notch&quot;,{&quot;2&quot;:8,&quot;4&quot;:3}],[&quot;Wobble Filter&quot;,{&quot;1&quot;:400,&quot;2&quot;:4,&quot;5&quot;:1,&quot;6&quot;:20,&quot;8&quot;:4,&quot;9&quot;:2.5}],[&quot;Envelope Wah&quot;,{&quot;1&quot;:400,&quot;2&quot;:3,&quot;3&quot;:12,&quot;4&quot;:2,&quot;10&quot;:3,&quot;11&quot;:5,&quot;12&quot;:120}],[&quot;Acid 24 dB&quot;,{&quot;1&quot;:600,&quot;2&quot;:7,&quot;3&quot;:-3,&quot;5&quot;:1,&quot;6&quot;:40,&quot;10&quot;:2,&quot;11&quot;:2,&quot;12&quot;:200}],[&quot;Slow Sweep&quot;,{&quot;1&quot;:1500,&quot;2&quot;:2,&quot;7&quot;:0.1,&quot;9&quot;:2}],[&quot;Quarter Note Pulse HP&quot;,{&quot;1&quot;:300,&quot;2&quot;:1.5,&quot;4&quot;:1,&quot;8&quot;:3,&quot;9&quot;:2}],[&quot;Morph Sweep LFO&quot;,{&quot;1&quot;:900,&quot;2&quot;:3,&quot;3&quot;:-2,&quot;7&quot;:0.25,&quot;13&quot;:1,&quot;14&quot;:50,&quot;15&quot;:100}],[&quot;Morph Envelope Wah&quot;,{&quot;1&quot;:1200,&quot;2&quot;:3,&quot;3&quot;:3,&quot;11&quot;:5,&quot;12&quot;:120,&quot;13&quot;:1,&quot;16&quot;:40}],[&quot;Nonlinear Acid&quot;,{&quot;1&quot;:600,&quot;2&quot;:8,&quot;3&quot;:-3,&quot;5&quot;:1,&quot;6&quot;:40,&quot;10&quot;:2,&quot;11&quot;:2,&quot;12&quot;:200,&quot;17&quot;:1}],[&quot;Nonlinear Growl Bass&quot;,{&quot;1&quot;:300,&quot;2&quot;:6,&quot;3&quot;:-3,&quot;6&quot;:70,&quot;17&quot;:1}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Rumble Cut</option><option value="2">Vocal Clean Up</option><option value="3">Warm Top Roll-Off</option><option value="4">Next Room Muffle</option><option value="5">Telephone Voice</option><option value="6">Resonant Sweep Start</option><option value="7">Resonance Notch</option><option value="8">Wobble Filter</option><option value="9">Envelope Wah</option><option value="10">Acid 24 dB</option><option value="11">Slow Sweep</option><option value="12">Quarter Note Pulse HP</option><option value="13">Morph Sweep LFO</option><option value="14">Morph Envelope Wah</option><option value="15">Nonlinear Acid</option><option value="16">Nonlinear Growl Bass</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Cutoff</span><span class="slider-desc">20 έως 20000 Hz — Η συχνότητα αποκοπής (ή η κεντρική συχνότητα) του φίλτρου.</span></li><li><span class="slider-name">Resonance</span><span class="slider-desc">0.1 έως 10 — Q του φίλτρου· οι ψηλότερες τιμές προσθέτουν μια κορυφή συντονισμού στην αποκοπή (στενότερη μπάντα στα Band Pass και Notch).</span></li><li><span class="slider-name">Gain</span><span class="slider-desc">−12 έως +12 dB — Στάθμη εξόδου μετά το φίλτρο.</span></li><li><span class="slider-name">Mode</span><span class="slider-desc">Low Pass / High Pass / Band Pass / Notch — Απόκριση του φίλτρου: Low Pass, High Pass, Band Pass (κορυφή μοναδιαίου gain) ή Notch.</span></li><li><span class="slider-name">Slope</span><span class="slider-desc">12 dB / 24 dB — Κλίση του φίλτρου: 12 dB/oct (ένα στάδιο state-variable) ή 24 dB/oct (ένα δεύτερο στάδιο Butterworth στην ίδια λειτουργία).</span></li><li><span class="slider-name">Drive</span><span class="slider-desc">0 έως 100% — Μαλακός κορεσμός της εισόδου πριν από το φίλτρο, για πιο ζεστό, πιο γρυλιστό ήχο· το 0% είναι κλειστό.</span></li><li><span class="slider-name">LFO Rate</span><span class="slider-desc">0.05 έως 20 Hz — Η ταχύτητα του LFO της αποκοπής σε Hz όταν το LFO Sync είναι κλειστό.</span></li><li><span class="slider-name">LFO Sync</span><span class="slider-desc">Off / 1/1 / 1/2 / 1/4 / 1/8 / 1/16 / 1/4T / 1/8T / 1/4D / 1/8D — Κλειδώνει το LFO στο tempo του host ως αξία νότας (1/1 έως 1/16, τρίηχο ή παρεστιγμένο)· όσο παίζει το transport, το LFO ακολουθεί το beat.</span></li><li><span class="slider-name">LFO Depth</span><span class="slider-desc">0 έως 4 oct — Πόσο σαρώνει το LFO την αποκοπή πάνω-κάτω, σε οκτάβες· το 0 το κλείνει.</span></li><li><span class="slider-name">Envelope Depth</span><span class="slider-desc">−4 έως +4 oct — Πόσο ακολουθεί η αποκοπή τη στάθμη εισόδου, σε οκτάβες (θετικό την ανοίγει, αρνητικό την κλείνει στα δυνατά μέρη) για εφέ auto-wah· το 0 το κλείνει.</span></li><li><span class="slider-name">Env Attack</span><span class="slider-desc">1 έως 200 ms — Πόσο γρήγορα αντιδρά ο ακόλουθος περιβάλλουσας όταν ανεβαίνει η στάθμη εισόδου.</span></li><li><span class="slider-name">Env Release</span><span class="slider-desc">10 έως 2000 ms — Πόσο γρήγορα πέφτει πάλι ο ακόλουθος περιβάλλουσας όταν η είσοδος γίνεται πιο ήσυχη.</span></li><li><span class="slider-name">Morph</span><span class="slider-desc">Off / On — Ανοίγει το Morph (κλειστό από προεπιλογή): μια συνεχής μείξη των τεσσάρων λειτουργιών αντικαθιστά το Mode.</span></li><li><span class="slider-name">Morph Position</span><span class="slider-desc">0 έως 100% — Πού βρίσκεται το Morph: 0% low pass, 33.3% band pass, 66.7% high pass, 100% notch, με ομαλά crossfades ανάμεσα.</span></li><li><span class="slider-name">Morph LFO</span><span class="slider-desc">−100 έως +100% — Πόσο κινεί το LFO τη θέση του Morph (-100 έως 100%· το 100% σαρώνει όλο το εύρος)· χρησιμοποιεί τα LFO Rate και LFO Sync.</span></li><li><span class="slider-name">Morph Envelope</span><span class="slider-desc">−100 έως +100% — Πόσο κινεί η στάθμη εισόδου τη θέση του Morph (-100 έως 100%), με Env Attack και Env Release: μια σάρωση από την περιβάλλουσα από τον έναν τύπο φίλτρου στον επόμενο.</span></li><li><span class="slider-name">Nonlinear</span><span class="slider-desc">Off / On — Μεταφέρει το Drive μέσα στο φίλτρο (κλειστό από προεπιλογή): ο συντονισμός κορένεται, οπότε συμπιέζεται και γρυλίζει αντί να κουδουνίζει πιο δυνατά.</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Κόβει τα ψηλά από σκληρές πηγές</li><li>Λεπταίνει τα χαμηλά με το High Pass</li><li>Σαρώσεις φίλτρου με αυτοματισμό</li><li>Χροιές τηλεφώνου και ραδιοφώνου με το Band Pass</li><li>Κόβει έναν μόνο συντονισμό με το Notch</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Είσοδος → φίλτρο state-variable 2 πόλων (12 dB/oct) (low-pass, high-pass, band-pass και notch από την ίδια δομή) → Gain → Έξοδος. Σταθερό σε γρήγορο αυτοματισμό· μηδενικό latency. Το Morph αναμειγνύει συνεχώς low pass, band pass, high pass και notch (το LFO και η περιβάλλουσα μπορούν να το κινούν)· το Nonlinear κορένει απαλά την κατάσταση band-pass κάθε σταδίου, οδηγούμενο από το Drive.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Rumble Cut · Vocal Clean Up · Warm Top Roll-Off · Next Room Muffle · Telephone Voice · Resonant Sweep Start · Resonance Notch · Wobble Filter · Envelope Wah · Acid 24 dB · Slow Sweep · Quarter Note Pulse HP · Morph Sweep LFO · Morph Envelope Wah · Nonlinear Acid · Nonlinear Growl Bass</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Acid Line · Auto Filter · Bass From Mix · Breakdown Filter · Cassette · Cosmic Space · Dirty Reverb · Dub Echo Bus · Dystopic Voices · Fragment Gate · Frozen Hall · Glitch Band · Hat Shine · Keytracked Resonance · Kick Fertilizer · Lo-Fi · Lo-Fi Fader · Mix Bus Finisher · Motion Pad · Noise Layer · Octave Bloom · Old Radio · Parallel Drum Smash · Pocket Ambient Beat · Pocket House Keys · Pocket Lo-Fi Beat · Robot Radio Voice · Scene Morph Build · Sequenced Filter · Shift Mod · Small Speaker Check · Stepped Autopan · Stepped Filter · Stutter Build · Sub From Mix · Tape Wobble · Velocity Drive · VHS Tape · Vocal Throw Lanes</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/band-splitter/"><b>Band Splitter</b><small>Πολυζωνικό crossover για δρομολόγηση</small></a><a class="related-card" href="/el/plugins/cabinet-simulator/"><b>Cabinet Simulator</b><small>Προσομοίωση καμπίνας ηχείου</small></a><a class="related-card" href="/el/plugins/clipper/"><b>Clipper</b><small>Hard και soft clipper με oversampling</small></a><a class="related-card" href="/el/plugins/de-hum/"><b>De-Hum</b><small>Αφαίρεση βόμβου δικτύου με notch</small></a><a class="related-card" href="/el/plugins/de-plosive/"><b>De-Plosive</b><small>Αφαίρεση πλοσιβών και «σκασιμάτων» στα φωνητικά</small></a><a class="related-card" href="/el/plugins/draw-eq/"><b>Draw EQ</b><small>EQ που το σχεδιάζεις με δέκα σημεία</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>
