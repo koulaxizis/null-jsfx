@@ -44,6 +44,11 @@ Things worth knowing:
   a release with the same sounds is no update. The user's own `user-01`..`user-16` are never
   written or removed. The extra is off until turned on; installing Drum Kit or Sample Keys
   while it is off asks "Install with sounds" or "Without sounds" (`installWithSounds` in `ui/hub.js`).
+  **Kits and instruments** (4.8, beta): with a catalog that lists `sounds.sets`, Extras > Sounds >
+  "Choose kits and instruments" lists each kit and instrument of the zip's directory with its size
+  and fetches only the ticked ones (`Request.sound_sets`, `Hub::sound_sets`); unticked ones are
+  removed. The pick is kept in `hub-installed.json` (`Record.sets`), so updates bring only the
+  picked sets; a pick of every set is stored as "all", so a later release's new sets come too.
 - **Removing.** A plugin's card (×) and its page remove it in every format; "Remove N plugins"
   above the list removes all shown (a group, a search, Installed); Settings > Uninstall removes
   everything, extras included. Each asks first. The format toggles above the list ("Install as")

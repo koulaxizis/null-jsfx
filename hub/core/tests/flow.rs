@@ -277,7 +277,7 @@ fn scripts_round() {
 /// A release with the Sounds package (Drum Kit's kits, Sample Keys' instruments) for `id`.
 fn publish_sounds(files: &Files, v: &str, id: Option<&str>, sounds: &[(&str, &str)]) {
     let os = null_hub_core::paths::os_name();
-    let extra = id.map(|id| format!(r#","sounds":{{"file":"NULL-JSFX-Sounds.zip","id":"{id}","name":"Sounds","desc":"kits"}}"#)).unwrap_or_default();
+    let extra = id.map(|id| format!(r#","sounds":{{"file":"NULL-JSFX-Sounds.zip","id":"{id}","name":"Sounds","desc":"kits","sets":[{{"id":"null_jsfx_kits/deep-boom","name":"Deep Boom","plugin":"Drum Kit"}},{{"id":"null_jsfx_kits/swirly","name":"Swirly","plugin":"Drum Kit"}},{{"id":"null_jsfx_kits/kit-16","name":"Kit 16","plugin":"Drum Kit"}}]}}"#)).unwrap_or_default();
     let catalog = format!(
         r#"{{"schema":1,"version":"{v}","repo":"x/y","packages":{{"jsfx":"J.zip","native":{{"{os}":"N.zip"}}}},"hub":{{"version":"1.0"}},
         "plugins":[{{"id":"drum_kit","name":"Drum Kit","group":"instruments","formats":["jsfx"]}}]{extra}}}"#
@@ -346,6 +346,61 @@ fn sounds_round(ranges: bool) {
     assert!(keys.join("piano.flac").is_file() && !keys.join("organ.flac").exists());
     assert!(!keys.join("user-02.flac").exists(), "a user- file in the package is never written");
     assert!(!s.extras["sounds"].outdated);
+    assert_eq!(s.sound_sets, None, "every set");
+
+    // the sets to pick from: in the catalog's order, a set it does not name last, none it names
+    // that the package lacks (Kit 16), with their sizes, all here
+    let sets = h.sound_sets(&cat, &mut |_| {}).unwrap();
+    let ids: Vec<(&str, &str, &str, u64, bool)> = sets.iter().map(|x| (x.id.as_str(), x.name.as_str(), x.plugin.as_str(), x.size, x.installed)).collect();
+    assert_eq!(ids, [("null_jsfx_kits/swirly", "Swirly", "Drum Kit", 14, true), ("null_jsfx_keys/piano", "piano", "Sample Keys", 5, true)]);
+
+    // only the kit: the piano and the instruments' credits go, the kit stays without a fetch
+    let kit_only = Request { extras: vec!["sounds".into()], sound_sets: Some(vec!["null_jsfx_kits/swirly".into()]), ..Default::default() };
+    let mut unpacked = 0;
+    let s = h.apply(&cat, &kit_only, &mut |p| unpacked += (p.stage == "unpack") as u32).unwrap();
+    assert_eq!(unpacked, 0);
+    assert!(kits.join("swirly.flac").is_file() && kits.join("CREDITS.md").is_file() && !keys.exists());
+    assert_eq!(fs::read_to_string(kits.join("user-01.flac")).unwrap(), "mine");
+    assert_eq!(s.sound_sets.as_deref(), Some(&["null_jsfx_kits/swirly".to_string()][..]));
+    assert!(s.extras["sounds"].installed && !s.extras["sounds"].outdated);
+    let sets = h.sound_sets(&cat, &mut |_| {}).unwrap();
+    assert_eq!(sets.iter().map(|x| x.installed).collect::<Vec<_>>(), [true, false]);
+
+    // a pick that is empty, unknown or without the extra is refused, nothing changes
+    for bad in [
+        Request { extras: vec!["sounds".into()], sound_sets: Some(vec![]), ..Default::default() },
+        Request { extras: vec!["sounds".into()], sound_sets: Some(vec!["../x".into()]), ..Default::default() },
+        Request { sound_sets: Some(vec!["null_jsfx_kits/swirly".into()]), ..Default::default() },
+    ] {
+        assert!(h.apply(&cat, &bad, &mut |_| {}).is_err());
+    }
+    assert!(kits.join("swirly.flac").is_file());
+
+    // new sounds with a new kit: the update keeps the pick (the kit changed, the new one stays out)
+    publish_sounds(&files, "4.6", Some("cccc"), &[
+        ("Data/null_jsfx_kits/swirly.flac", "kit three"),
+        ("Data/null_jsfx_kits/swirly.txt", "map one"),
+        ("Data/null_jsfx_kits/deep-boom.flac", "boom"),
+        ("Data/null_jsfx_kits/deep-boom.txt", "map boom"),
+        ("Data/null_jsfx_kits/CREDITS.md", "credits"),
+        ("Data/null_jsfx_keys/piano.flac", "piano"),
+        ("Data/null_jsfx_keys/CREDITS.md", "credits"),
+    ]);
+    let cat = h.fetch_catalog().unwrap();
+    assert!(h.scan(&cat).extras["sounds"].outdated);
+    let mut unpacked = 0;
+    let s = h.apply(&cat, &on, &mut |p| unpacked += (p.stage == "unpack") as u32).unwrap();
+    assert_eq!(unpacked, 1, "only the picked kit's changed file");
+    assert_eq!(fs::read_to_string(kits.join("swirly.flac")).unwrap(), "kit three");
+    assert!(!kits.join("deep-boom.flac").exists() && !keys.exists());
+    assert!(!s.extras["sounds"].outdated && s.sound_sets.is_some());
+
+    // every set picked is "all": the record forgets the pick, so later sets come too
+    let every = h.sound_sets(&cat, &mut |_| {}).unwrap().into_iter().map(|x| x.id).collect::<Vec<_>>();
+    assert_eq!(every, ["null_jsfx_kits/deep-boom", "null_jsfx_kits/swirly", "null_jsfx_keys/piano"]);
+    let s = h.apply(&cat, &Request { extras: vec!["sounds".into()], sound_sets: Some(every), ..Default::default() }, &mut |_| {}).unwrap();
+    assert_eq!(s.sound_sets, None);
+    assert!(kits.join("deep-boom.txt").is_file() && keys.join("piano.flac").is_file() && keys.join("CREDITS.md").is_file());
 
     // off: ours go, the user's kit stays, the emptied folder goes, Data stays
     let s = h.apply(&cat, &Request { extras_remove: vec!["sounds".into()], ..Default::default() }, &mut |_| {}).unwrap();

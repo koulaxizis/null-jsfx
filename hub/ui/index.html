@@ -183,6 +183,21 @@
     </div>
   </div>
 
+  <div id="sound-pick" class="detail confirm" hidden>
+    <div class="confirm-card sound-card" role="dialog" aria-modal="true" aria-labelledby="sp-title" aria-describedby="sp-text">
+      <h2 id="sp-title" data-t>Kits and instruments (beta)</h2>
+      <p id="sp-text" class="muted" data-t>Pick the sounds to have on this computer. Only those are downloaded; the ones you untick are removed. Your own User kits and instruments stay.</p>
+      <div id="sp-list" class="sound-list"></div>
+      <div class="row">
+        <button id="sp-all" class="ghost" data-t>All</button>
+        <button id="sp-none" class="ghost" data-t>None</button>
+        <span id="sp-total" class="muted sound-total"></span>
+        <button id="sp-cancel" class="ghost" data-t>Cancel</button>
+        <button id="sp-ok" class="primary" data-t>Apply</button>
+      </div>
+    </div>
+  </div>
+
   <div id="progress" class="progress" hidden>
     <div class="progress-text" id="progress-text"></div>
     <div class="bar-track"><div class="bar-fill" id="progress-fill"></div></div>
