@@ -178,6 +178,29 @@ pub struct Sounds {
     pub name: String,
     #[serde(default)]
     pub desc: String,
+    /// each kit and instrument (4.8 on), so the user can pick which to install; a catalog without
+    /// them installs every set, as before
+    #[serde(default)]
+    pub sets: Vec<SoundSetInfo>,
+}
+
+/// One kit of Drum Kit or instrument of Sample Keys in the Sounds package.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct SoundSetInfo {
+    /// its files' folder and name in the package's Data folder: "null_jsfx_kits/swirly" is
+    /// Data/null_jsfx_kits/swirly.flac and .txt
+    pub id: String,
+    /// its name in the plugin's Kit or Instrument menu
+    #[serde(default)]
+    pub name: String,
+    /// the plugin that plays it (Drum Kit, Sample Keys)
+    #[serde(default)]
+    pub plugin: String,
+}
+
+/// A sound set id: one of the sound folders, a slash and a plain lowercase name.
+pub fn is_sound_set(s: &str) -> bool {
+    s.split_once('/').is_some_and(|(dir, name)| crate::extras::SOUND_DIRS.contains(&dir) && is_id(name))
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -314,6 +337,11 @@ impl Catalog {
             }
             if !is_id(&s.id) {
                 return bad("sounds id", &s.id);
+            }
+            for set in &s.sets {
+                if !is_sound_set(&set.id) {
+                    return bad("sound set", &set.id);
+                }
             }
         }
         for c in &self.chains {

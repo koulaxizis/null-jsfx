@@ -40,7 +40,7 @@ public class Shot {
 }
 "@
 $log = "$round\results\logs\shots-ps.txt"; New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
-$p = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$h\run.ps1`"", 'shots', 'shots.lua', '-max', $max -PassThru -WindowStyle Hidden `
+$p = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$h\run.ps1`"", 'shots', 'weekly\shots.lua', '-max', $max -PassThru -WindowStyle Hidden `
   -RedirectStandardOutput "$round\results\logs\shots-run.txt"
 $csv = "$out\shots.csv"; "name,status,title" | Set-Content $csv
 while (-not $p.HasExited) {

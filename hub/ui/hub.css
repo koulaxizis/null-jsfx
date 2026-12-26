@@ -198,6 +198,13 @@ button.primary.danger:hover:not(:disabled) { background: #eb9285; }
 .confirm-card { width: min(440px, calc(100% - 32px)); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px 14px; }
 .confirm-card h2 { font-size: 17px; margin-bottom: 8px; }
 .confirm-card .row { justify-content: flex-end; margin-top: 16px; }
+.sound-card { width: min(620px, calc(100% - 32px)); }
+.sound-list { max-height: min(52vh, 420px); overflow-y: auto; margin-top: 10px; }
+.sound-list fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+.sound-list legend { font-weight: 700; margin-bottom: 4px; }
+.sound-list label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+.sound-list label .muted { margin-left: auto; font-variant-numeric: tabular-nums; }
+.sound-total { margin-right: auto; align-self: center; }
 
 /* the plugin page's demo: one player, switching between the plugin and the dry music */
 .ab { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

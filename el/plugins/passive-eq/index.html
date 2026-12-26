@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passive EQ: δωρεάν plugin για REAPER, VST3, CLAP | NULL JSFX</title>
+    <meta name="description" content="Passive EQ: Program EQ σε στυλ passive. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <link rel="canonical" href="https://nulljsfx.tech/el/plugins/passive-eq/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/passive-eq/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/passive-eq/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/passive-eq/">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="el_GR">
+    <meta property="og:title" content="Passive EQ: Program EQ σε στυλ passive">
+    <meta property="og:description" content="Passive EQ: Program EQ σε στυλ passive. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta property="og:url" content="https://nulljsfx.tech/el/plugins/passive-eq/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/hardware/passive_eq_og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Passive EQ: Program EQ σε στυλ passive">
+    <meta name="twitter:description" content="Passive EQ: Program EQ σε στυλ passive. Δωρεάν plugin ήχου ανοιχτού κώδικα για το REAPER (JSFX) και κάθε DAW (VST3, CLAP, LV2) σε Windows, macOS και Linux.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/hardware/passive_eq_og.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Passive EQ", "description": "Program EQ \u03c3\u03b5 \u03c3\u03c4\u03c5\u03bb passive", "url": "https://nulljsfx.tech/el/plugins/passive-eq/", "image": "https://nulljsfx.tech/assets/hardware/passive_eq_og.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}, "inLanguage": "el"}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/el/"}, {"@type": "ListItem", "position": 2, "name": "Essentials", "item": "https://nulljsfx.tech/el/#essentials"}, {"@type": "ListItem", "position": 3, "name": "Passive EQ", "item": "https://nulljsfx.tech/el/plugins/passive-eq/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Διαδρομή">
+            <a href="/el/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/el/">NULL JSFX</a> <span>/</span> <a href="/el/#essentials">Εφέ</a> <span>/</span> <span>Passive EQ</span>
+            <a class="page-lang" href="/plugins/passive-eq/" hreflang="en" lang="en" title="This page in English">English</a>
+        </nav>
+        <article class="page-plugin">
+            <figure class="hw-hero"><div class="hw-stage" style="background-image:url(/assets/hardware/passive_eq.webp)"><video class="hw-orbit" muted playsinline preload="none" poster="/assets/hardware/passive_eq.webp" width="1280" height="720" aria-label="Passive EQ: τρισδιάστατη απεικόνιση του plugin ως συσκευής, σε περιστροφή"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/passive_eq_orbit.mp4" type="video/mp4"></video></div><figcaption>Τρισδιάστατη απεικόνιση · plugin λογισμικού</figcaption></figure>
+            <header class="guide-header page-header">
+                <span class="guide-category">Essentials</span>
+                <h1>PASSIVE EQ</h1>
+                <p>Program EQ σε στυλ passive</p>
+            </header>
+            <video class="guide-shot guide-video" poster="/assets/video/passive_eq.jpg" controls playsinline preload="none" width="1280" height="720" aria-label="Passive EQ: βίντεο παρουσίασης"><source src="https://github.com/koulaxizis/null-jsfx/releases/download/media/passive_eq.mp4" type="video/mp4"><source src="/assets/video/passive_eq.mp4" type="video/mp4"></video>
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Δωρεάν λήψη</span></a>
+                <small>Μέρος του NULL JSFX 4.7: 200 plugins, δωρεάν και ανοιχτού κώδικα (MIT). Πιο εύκολα με το <a href="/hub/">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Άκουσέ το</h2>
+                    <div class="live demo-big" data-live="passive_eq" data-presets="{&quot;d&quot;:{&quot;1&quot;:2,&quot;2&quot;:0,&quot;3&quot;:0,&quot;4&quot;:3,&quot;5&quot;:0,&quot;6&quot;:5,&quot;7&quot;:1,&quot;8&quot;:0,&quot;9&quot;:0,&quot;10&quot;:0},&quot;p&quot;:[[&quot;Default&quot;,{}],[&quot;Kick Weight&quot;,{&quot;2&quot;:5,&quot;3&quot;:3,&quot;4&quot;:2,&quot;5&quot;:2,&quot;6&quot;:4}],[&quot;Bass Body&quot;,{&quot;1&quot;:3,&quot;2&quot;:3,&quot;3&quot;:1.5,&quot;9&quot;:20}],[&quot;Vocal Air&quot;,{&quot;4&quot;:5,&quot;5&quot;:3.5,&quot;6&quot;:7,&quot;7&quot;:2,&quot;8&quot;:1}],[&quot;Vocal Presence&quot;,{&quot;1&quot;:3,&quot;3&quot;:2,&quot;4&quot;:2,&quot;5&quot;:2.5,&quot;6&quot;:3}],[&quot;Master Sheen&quot;,{&quot;1&quot;:1,&quot;2&quot;:2,&quot;3&quot;:1,&quot;4&quot;:6,&quot;5&quot;:2,&quot;6&quot;:8,&quot;9&quot;:15}],[&quot;Dark Tape&quot;,{&quot;2&quot;:1.5,&quot;7&quot;:0,&quot;8&quot;:4,&quot;9&quot;:40}],[&quot;Snare Crack&quot;,{&quot;1&quot;:3,&quot;3&quot;:3,&quot;4&quot;:1,&quot;5&quot;:4,&quot;6&quot;:2.5}],[&quot;Warm Tube&quot;,{&quot;9&quot;:60,&quot;10&quot;:-1}],[&quot;Drum Bus Thump&quot;,{&quot;2&quot;:3,&quot;3&quot;:1,&quot;5&quot;:2,&quot;9&quot;:25}],[&quot;Guitar Bite&quot;,{&quot;1&quot;:3,&quot;3&quot;:2.5,&quot;4&quot;:0,&quot;5&quot;:3,&quot;6&quot;:4}]]}"><button type="button" class="live-play" aria-label="Παίξε ζωντανά: η λούπα μέσα από το plugin" title="Παίξε ζωντανά"><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20" fill="currentColor"/></svg><svg class="i-stop" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" fill="currentColor"/></svg></button><button type="button" class="live-ab" aria-pressed="false" title="Εναλλαγή ανάμεσα στο plugin και στην καθαρή λούπα"><span class="on">ON</span><span class="off">BYPASS</span></button>
+                        <label class="live-field">Λούπα <select class="live-loop"><option value="band">Μπάντα</option><option value="drums">Ντραμς</option><option value="keys">Πλήκτρα και μπάσο</option></select></label>
+                        <label class="live-field">Preset <select class="live-preset"><option value="0">Default</option><option value="1">Kick Weight</option><option value="2">Bass Body</option><option value="3">Vocal Air</option><option value="4">Vocal Presence</option><option value="5">Master Sheen</option><option value="6">Dark Tape</option><option value="7">Snare Crack</option><option value="8">Warm Tube</option><option value="9">Drum Bus Thump</option><option value="10">Guitar Bite</option></select></label>
+                        <span class="demo-note">Ζωντανά: το ίδιο το plugin τρέχει στον browser σου, πάνω σε μια λούπα από όργανα του NULL JSFX. Άλλαξε preset ή παράκαμψέ το όσο παίζει.</span>
+                        <span class="live-status demo-note" role="status"></span>
+                    </div>
+                </section>
+                <section class="guide-section">
+                    <h2>Ρυθμίσεις</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Low Freq</span><span class="slider-desc">20 Hz / 30 Hz / 60 Hz / 100 Hz — Η χαμηλή συχνότητα και για τους δύο χαμηλούς ελέγχους.</span></li><li><span class="slider-name">Low Boost</span><span class="slider-desc">0 έως 10 — Ενίσχυση low shelf (έως +13.5 dB).</span></li><li><span class="slider-name">Low Atten</span><span class="slider-desc">0 έως 10 — Πιο ήπιο κόψιμο low shelf λίγο ψηλότερα· μαζί με το Low Boost δίνει το κλασικό εξόγκωμα με μια βύθιση από πάνω.</span></li><li><span class="slider-name">High Freq</span><span class="slider-desc">3 kHz / 4 kHz / 5 kHz / 8 kHz / 10 kHz / 12 kHz / 16 kHz — Η συχνότητα της ψηλής κορυφής.</span></li><li><span class="slider-name">High Boost</span><span class="slider-desc">0 έως 10 — Ενίσχυση της ψηλής κορυφής (έως +18 dB).</span></li><li><span class="slider-name">Bandwidth</span><span class="slider-desc">0 έως 10 — Το εύρος της ψηλής κορυφής: το 0 είναι στενό, το 10 φαρδύ.</span></li><li><span class="slider-name">Atten Freq</span><span class="slider-desc">5 kHz / 10 kHz / 20 kHz — Η συχνότητα του κοψίματος high shelf.</span></li><li><span class="slider-name">High Atten</span><span class="slider-desc">0 έως 10 — Κόψιμο high shelf (έως −20 dB).</span></li><li><span class="slider-name">Tube</span><span class="slider-desc">0 έως 100% — Drive της βαθμίδας λυχνίας (ζυγές αρμονικές).</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−12 έως +12 dB — Στάθμη εξόδου.</span></li><li><span class="slider-name">Low Dynamic</span><span class="slider-desc">0 έως 100% — Πόσο υποχωρεί η χαμηλή ενίσχυση όταν η μπάντα της δυναμώνει (0% = στατική, όπως σε ένα κλασικό παθητικό EQ)</span></li><li><span class="slider-name">High Dynamic</span><span class="slider-desc">0 έως 100% — Πόσο υποχωρεί η ψηλή ενίσχυση όταν η μπάντα της δυναμώνει (0% = στατική)</span></li><li><span class="slider-name">Dynamic Threshold</span><span class="slider-desc">−60 έως 0 dB — Η στάθμη της ενισχυμένης μπάντας πάνω από την οποία υποχωρούν οι δυναμικές ενισχύσεις</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Πού ταιριάζει</h2>
+                    <ul class="use-cases"><li>Βάρος σε kick και μπάσο με ενίσχυση και εξασθένηση μαζί</li><li>Αέρας και παρουσία στα φωνητικά</li><li>Ευρεία διαμόρφωση χροιάς στο bus της μίξης ή στο master</li><li>Ζέσταμα με το στάδιο λυχνίας</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Χαρακτηριστικά</h2>
+                    <p class="page-props">Είσοδος → ενίσχυση low shelf στο 1.2 × Low Freq → κόψιμο low shelf στο 2.2 × Low Freq → ψηλή κορυφή στο High Freq (Q από το Bandwidth) → κόψιμο high shelf στο Atten Freq (το καθένα παραλείπεται στο 0) → βαθμίδα λυχνίας (ασύμμετρο tanh, αποκοπή DC 10 Hz, παραλείπεται στο 0%) → Έξοδος. Μηδενικό latency· με κάθε έλεγχο στο 0 ο ήχος μένει ανέγγιχτος. Οι ενισχύσεις Low και High μπορούν να είναι δυναμικές: πάνω από το Dynamic Threshold υποχωρούν (έως Low/High Dynamic), ώστε μια ενίσχυση να ανεβάζει τα ήσυχα περάσματα χωρίς να γίνεται σκληρή στα δυνατά.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Μορφές</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX για το REAPER, με τα sliders του ίδιου του REAPER</li><li><span class="format-tag">GFX</span>JSFX GFX για το REAPER, με δικό του περιβάλλον</li><li><span class="format-tag">VST3</span>VST3 για κάθε DAW</li><li><span class="format-tag">CLAP</span>CLAP για κάθε DAW</li><li><span class="format-tag">LV2</span>LV2 για DAW σε Linux, όπως Ardour, Carla και Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Εργοστασιακά presets</h2>
+                    <p class="page-list">Kick Weight · Bass Body · Vocal Air · Vocal Presence · Master Sheen · Dark Tape · Snare Crack · Warm Tube · Drum Bus Thump · Guitar Bite</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Στις αλυσίδες εφέ και στα presets του Rack</h2>
+                    <p class="page-list">Master -14 LUFS · Master -16 LUFS · Master -18 LUFS · Master Acoustic -14 LUFS · Master Entechno -14 LUFS · Master Hip-Hop -10 LUFS · Master Laiko -11 LUFS · Master Lo-Fi -14 LUFS · Master Orchestral -18 LUFS · Master Pop -11 LUFS · Master RnB -12 LUFS · Master Rock -10 LUFS</p>
+                    <p class="page-more"><a href="/#fx-chains">Όλες οι αλυσίδες εφέ</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Δοκίμασέ το</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Δοκίμασέ το στο orOS Studio</b><small>Πρόσθεσέ το σε ένα κανάλι μέσα στον browser σου, με το δικό του περιβάλλον. Τίποτα για εγκατάσταση.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Ταιριάζει με</h2>
+            <div class="related-grid"><a class="related-card" href="/el/plugins/assisted-saturation/"><b>Assisted Saturation</b><small>Saturation που ρυθμίζεται μόνο του, με σταθερή στάθμη</small></a><a class="related-card" href="/el/plugins/clipper/"><b>Clipper</b><small>Hard και soft clipper με oversampling</small></a><a class="related-card" href="/el/plugins/stereo-width/"><b>Stereo Width</b><small>Εύρος M/S με mono μπάσο</small></a><a class="related-card" href="/el/plugins/assisted-comp/"><b>Assisted Comp</b><small>Compressor που ρυθμίζεται μόνος του από το κανάλι</small></a><a class="related-card" href="/el/plugins/assisted-eq/"><b>Assisted EQ</b><small>EQ που ρυθμίζεται μόνο του από το κανάλι</small></a><a class="related-card" href="/el/plugins/band-splitter/"><b>Band Splitter</b><small>Πολυζωνικό crossover για δρομολόγηση</small></a></div>
+            <p class="page-more"><a href="/el/#essentials">Όλα τα 200 plugins του NULL JSFX</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Σχεδιασμένο με &#9825; από τον <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Χρήστο Κουλαξίζη</a>.
+            <div class="footer-links">
+                <a href="/support/">Στήριξε το NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/" hreflang="en">Tutorials (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=el#null-jsfx" target="_blank" rel="noopener">Συνεργασία</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
+                <span class="sep">&bull;</span>
+                <a href="/el/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                Περισσότερα δωρεάν projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: ένα στατικό λειτουργικό σύστημα μέσα στον browser σου">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: plugins για WordPress και WooCommerce">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: εργαλεία για ηχοληψία, οπτικοακουστικά και συνέδρια (σε δοκιμή)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: μικρά δωρεάν εργαλεία για Windows, Linux και macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Κώδικας: MIT. Η μουσική στα βίντεο και στα δείγματα ήχου: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, φτιαγμένη στο orOS Studio με το NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Αλλαγή θέματος χρωμάτων" title="Εναλλαγή ανάμεσα σε φωτεινό και σκούρο θέμα">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+    <script src="/assets/js/live.js"></script>
+    <script src="/assets/js/orbit.js"></script>
+</body>
+</html>
