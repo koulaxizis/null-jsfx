@@ -4,6 +4,8 @@
 # -until: starts no new plugin after that time (the weekly round's time limit; the rest waits for the next round).
 param($list, [switch]$keep, $cloud = "", $until = "")
 $h = $PSScriptRoot; $d = Split-Path $h; $csv = "$d\results\sweep.csv"; $prog = "$d\results\sweep-progress.txt"
+# sweep.lua needs the FX names that probe.lua writes: without them nothing starts
+if (-not (Test-Path "$d\results\fxnames.txt")) { "ABORT no results\fxnames.txt: run probe.lua first (run.ps1 probe probe.lua)" | Tee-Object -FilePath $prog -Append; exit 1 }
 foreach ($p in Get-Content $list) {
   $p = $p.Trim(); if (-not $p) { continue }
   if ($until -and (Get-Date) -gt [datetime]$until) { "STOPPED at the time limit before $p" | Add-Content $prog; break }

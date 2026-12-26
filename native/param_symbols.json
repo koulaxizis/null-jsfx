@@ -1126,7 +1126,7 @@
   },
   "drum_machine": {
    "clap": "tech.nulljsfx.drum_machine", "name": "Drum Machine",
-   "states": ["pattern", "song"],
+   "states": ["pattern", "song", "steps"],
    "params": [
     {"symbol": "pattern", "name": "Pattern", "min": 0, "max": 50, "def": 2, "int": true, "enums": ["Off", "User", "House", "Techno", "Boom Bap", "Electro", "Breakbeat", "Trap", "Disco", "Synth Pop", "Dembow", "Bossa", "Rock", "Funk", "UK Garage", "Jungle", "Afrobeat", "Reggae", "Footwork", "Industrial", "Chasapiko", "Chasaposerviko", "Zeibekiko", "Tsifteteli", "Kalamatianos", "Syrtos", "Karsilamas", "Tsamiko", "Ballos", "Pentozali", "Ikariotikos", "Tik", "Zonaradikos", "Karagouna", "Duyek", "Aksak", "Maqsum", "Baladi", "Saidi", "Malfuf", "Rachenitsa", "Kopanitsa", "Lesnoto", "Cocek", "Tango", "Merengue", "Bachata", "Cha-cha-cha", "Baiao", "Polka", "Waltz"]},
     {"symbol": "swing", "name": "Swing", "min": 50, "max": 75, "def": 50, "int": true},
