@@ -89,6 +89,10 @@ jobs:
     needs: draft
     permissions:
       contents: write
+      # the build provenance (Bible B19) and the SignPath signing, dormant until set up (P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/native.yml
     with:
       release_tag: ${{ inputs.version }}
@@ -97,6 +101,10 @@ jobs:
     needs: draft
     permissions:
       contents: write
+      # the build provenance (Bible B19) and the SignPath signing, dormant until set up (P6)
+      actions: read
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/hub.yml
     with:
       release_tag: ${{ inputs.version }}
@@ -231,6 +239,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
+          # the secret of this environment: the published catalog is signed (Bible B20)
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
         run: tools/release_catalog.sh "$VERSION"
       - name: Site, F-Droid repository and download counter
         env:
