@@ -498,7 +498,7 @@ REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp 
 # modules that REAPER would need a web of links for): Rack presets only, no .RfxChain
 MIDI_SOURCES = {"note", "velocity", "gate", "modwheel", "pressure", "bend", "cc"}
 RACK_ONLY = {"Beat Smasher", "Parallel Punch", "Bass Edge", "DJ Macro FX", "Octave Bloom",
-             "Dirty Reverb", "Glitch Band"}
+             "Dirty Reverb", "Glitch Band", "Punch Bar"}
 
 
 def slot(stem, values=None, band="Full", channel="Stereo", mix=100, on=True, lane="A", split=0):
@@ -813,6 +813,20 @@ RACK_PRESETS = [
         slot("filter", {"Cutoff": 20000, "Resonance": 0.7, "Mode": "Low Pass"}, band="Mid"),
     ], [("macro1", 1, "Mix", 0.8), ("macro1", 2, "Mix", 0.5), ("macro1", 4, "Depth", 0.6),
         ("macro1", 5, "Cutoff", -0.3), ("macro2", 3, "Trigger", 1.0)], {"xover_low": 150, "xover_high": 16000}),
+    # Punch Bar (beta, Pocket research P8): one macro per punch-in effect, all dry at macro 0, so a
+    # phone pad or a controller row of eight plays the effects live like a pocket box's FX buttons
+    ("Punch Bar", "Macro", [
+        slot("glitch_fx", {"Stutter": "ON", "Stutter Length": 16, "Mix": 0}),
+        slot("tape_stop", {"Trigger": "Idle", "Stop Time": 500}),
+        slot("half_speed", {"Mix": 0}),
+        slot("bitcrusher", {"Bits": 6, "Sample Rate": 8000, "Mix": 0}),
+        slot("dj_filter", {"Filter": 0}),
+        slot("reverser", {"Buffer Length": 1, "Mix": 0}),
+        slot("trance_gate", {"Gate Depth": 0}),
+        slot("spectral_freeze", {"Freeze": "Off", "Mix": 100}),
+    ], [("macro1", 1, "Mix", 1.0), ("macro2", 2, "Trigger", 1.0), ("macro3", 3, "Mix", 1.0),
+        ("macro4", 4, "Mix", 1.0), ("macro5", 5, "Filter", -0.4), ("macro6", 6, "Mix", 1.0),
+        ("macro7", 7, "Gate Depth", 1.0), ("macro8", 8, "Freeze", 1.0)], {}),
     ("Distorted Throw", "Routing", [
         slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/4", "Feedback": 45, "Mix": 40,
                        "Mode": "Ping-Pong", "Low Cut": 200, "High Cut": 8000, "Drive": 30}),
