@@ -525,7 +525,8 @@ def rack_features(slots, routes, globs):
 
 
 def rack_only(name, slots, routes, globs):
-    return name in RACK_ONLY or name in RACK_ONLY_40 or bool(rack_features(slots, routes, globs))
+    return (name in RACK_ONLY or name in RACK_ONLY_40 or name in RACK_ONLY_P11
+            or bool(rack_features(slots, routes, globs)))
 
 
 RACK_PRESETS = [
@@ -1457,6 +1458,101 @@ MASTERING = [
                  width={"Width": 105}),
 ]
 RACK_PRESETS += MASTERING
+
+# ---- 2026-12-25 (roadmap P11): macro presets for the voice and for "retro", in the spirit of
+# UJAM's Voxcraft and Retrocraft: a chain of our own modules behind 3 or 4 named macros. The base
+# values are the chain with every macro at 0; the macros start where the chain sounds finished.
+# Rack presets only (RACK_ONLY_P11): their macros reach many modules at once.
+MACRO_CRAFT = [
+    ("Vox Craft", "Macro", [
+        slot("de_plosive", {"Sensitivity": 50}),
+        slot("deesser", {"Reduction": -4}),
+        slot("dynamics", {"Threshold": -18, "Ratio": 3, "Attack": 10, "Release": 120, "Makeup": 3,
+                          "Style": "Opto"}),
+        slot("saturation", {"Drive": 0, "Tone": 0, "Mix": 100, "Mode": "Tube"}),
+        slot("air", {"Amount": 10}),
+        slot("doubler", {"Amount": 0}),
+        slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/4", "Feedback": 25, "Mix": 0, "Low Cut": 300,
+                       "High Cut": 6000}),
+        slot("reverb", {"Room Size": 55, "Decay": 45, "Mix": 0, "Pre-Delay": 30, "Low Cut": 200,
+                        "Character": "Plate"}),
+    ], [("macro1", 4, "Drive", 0.4), ("macro1", 4, "Tone", -0.1),
+        ("macro2", 5, "Amount", 0.5), ("macro2", 2, "Reduction", -0.25),
+        ("macro3", 8, "Mix", 0.35), ("macro3", 7, "Mix", 0.25),
+        ("macro4", 6, "Amount", 0.7)],
+        {"macro1": 40, "macro2": 50, "macro3": 35, "macro4": 30}),
+    ("Vox Phone", "Macro", [
+        slot("filter", {"Cutoff": 20, "Resonance": 0.9, "Mode": "High Pass"}),
+        slot("filter", {"Cutoff": 20000, "Resonance": 0.9, "Mode": "Low Pass"}),
+        slot("bitcrusher", {"Bits": 16, "Sample Rate": 48000, "Mix": 0}),
+        slot("grit", {"Grit Intensity": 0}),
+        slot("space", {"Type": "Room", "Size": 30, "Mix": 0}),
+    ], [("macro1", 1, "Cutoff", 0.45), ("macro1", 2, "Cutoff", -0.3),
+        ("macro2", 3, "Mix", 0.8), ("macro2", 3, "Bits", -0.4),
+        ("macro3", 4, "Grit Intensity", 0.6),
+        ("macro4", 5, "Mix", 0.4)],
+        {"macro1": 60, "macro2": 30, "macro3": 30, "macro4": 20}),
+    ("Vox Dream", "Macro", [
+        slot("deesser", {"Reduction": -4}),
+        slot("chorus", {"Rate": 0.8, "Depth": 4, "Voices": 3, "Stereo Spread": 80, "Mix": 0}),
+        slot("delay", {"Tempo Sync": "ON", "Subdivision": "1/4D", "Feedback": 30, "Mix": 0, "Mode": "Ping-Pong",
+                       "High Cut": 5000}),
+        slot("shimmer_reverb", {"Size": 80, "Decay": 8, "Shimmer": 50, "Mix": 0}),
+        slot("stereo_width", {"Width": 100}),
+    ], [("macro1", 4, "Mix", 0.5),
+        ("macro2", 3, "Mix", 0.35), ("macro2", 3, "Feedback", 0.2),
+        ("macro3", 2, "Mix", 0.5),
+        ("macro4", 5, "Width", 0.25)],
+        {"macro1": 40, "macro2": 30, "macro3": 30, "macro4": 30}),
+    ("Retro Tape Deck", "Macro", [
+        slot("tape", {"Drive": 0, "Speed": "15 ips", "Head Bump": 0, "Wow": 0, "Flutter": 0, "Hiss": 0,
+                      "Mix": 100}),
+        slot("filter", {"Cutoff": 20000, "Resonance": 0.7, "Mode": "Low Pass"}),
+        slot("chorus_one", {"Chorus Amount": 0}),
+        slot("spring_reverb", {"Decay": 2, "Mix": 0}),
+    ], [("macro1", 1, "Drive", 0.4), ("macro1", 1, "Head Bump", 0.5),
+        ("macro2", 1, "Wow", 0.5), ("macro2", 1, "Flutter", 0.4), ("macro2", 1, "Hiss", 0.3),
+        ("macro3", 2, "Cutoff", -0.35), ("macro3", 3, "Chorus Amount", 0.3),
+        ("macro4", 4, "Mix", 0.4)],
+        {"macro1": 40, "macro2": 30, "macro3": 30, "macro4": 20}),
+    ("Retro Vinyl", "Macro", [
+        slot("vinyl_age", {"Wow": 15, "Flutter": 10, "Crackle": 30, "Noise Level": 10, "Bit Depth": 14,
+                           "Sample Rate": 32000, "Lowpass Freq": 9000, "Mix": 0}),
+        slot("saturation", {"Drive": 0, "Tone": 0, "Mix": 100, "Mode": "Tube"}),
+        slot("filter", {"Cutoff": 20, "Resonance": 0.7, "Mode": "High Pass"}),
+        slot("filter", {"Cutoff": 20000, "Resonance": 0.7, "Mode": "Low Pass"}),
+        slot("reverb", {"Room Size": 35, "Decay": 30, "Mix": 0}),
+    ], [("macro1", 2, "Drive", 0.4),
+        ("macro2", 1, "Mix", 0.9), ("macro2", 1, "Crackle", 0.4), ("macro2", 1, "Scratches", 0.3),
+        ("macro3", 3, "Cutoff", 0.3), ("macro3", 4, "Cutoff", -0.3),
+        ("macro4", 5, "Mix", 0.3)],
+        {"macro1": 40, "macro2": 40, "macro3": 30, "macro4": 20}),
+    ("Retro Sampler", "Macro", [
+        slot("bitcrusher", {"Bits": 16, "Sample Rate": 48000, "Mix": 0}),
+        slot("saturation", {"Drive": 0, "Tone": 0, "Mix": 100, "Mode": "Tape"}),
+        slot("filter", {"Cutoff": 20000, "Resonance": 0.8, "Mode": "Low Pass"}),
+    ], [("macro1", 1, "Mix", 1.0), ("macro1", 1, "Bits", -0.4),
+        ("macro2", 1, "Sample Rate", -0.35),
+        ("macro3", 2, "Drive", 0.4), ("macro3", 2, "Tone", -0.1),
+        ("macro4", 3, "Cutoff", -0.3)],
+        {"macro1": 50, "macro2": 30, "macro3": 40, "macro4": 20}),
+]
+RACK_PRESETS += MACRO_CRAFT
+RACK_ONLY_P11 = {name for name, *_ in MACRO_CRAFT}
+
+# The names of a Rack preset's macros, macro1 first ("" leaves one unnamed): the Rack's interface
+# shows them under the macro knobs while the preset is loaded (Preset.macroNames). Labels only:
+# they change no value, and a REAPER chain of the preset has no macros to name.
+MACRO_NAMES = {
+    "Vox Craft": ["Warmth", "Presence", "Space", "Double"],
+    "Vox Phone": ["Phone", "Crush", "Dirt", "Space"],
+    "Vox Dream": ["Shimmer", "Echo", "Haze", "Width"],
+    "Retro Tape Deck": ["Warmth", "Wear", "Age", "Space"],
+    "Retro Vinyl": ["Warmth", "Wear", "Age", "Space"],
+    "Retro Sampler": ["Crush", "Rate", "Warmth", "Dark"],
+    # the track mastering presets' five macros (track_master)
+    **{name: ["Loudness", "Glue", "Tone", "Width", "Warmth"] for name, *_ in MASTERING},
+}
 RACK_ONLY_40 = {"Vocal Polish", "Drum Crush", "Lo-Fi Fade", "Wide Space", "Master Glue", "Breakdown Filter",
                 "Tape Wobble", "Dub Throw", "Multiband Transient", "Mud-Free Space", "Side Space",
                 "Mid/Side Master", "Melodic Glitch", "Feedback Drone", "Vocal Throw Lanes", "Quad Texture",
@@ -1778,6 +1874,9 @@ def render_rack():
                                          if (RACK / "modules" / f"{fx[0]}.hpp").exists()], [], {}))
     presets += [(name, cat, *rack_slots(name, slots, routes, globs), globs)
                 for name, cat, slots, routes, globs in RACK_PRESETS]
+    unknown = set(MACRO_NAMES) - {name for name, *_ in presets}
+    if unknown:
+        sys.exit(f"build_chains: MACRO_NAMES for presets that do not exist: {sorted(unknown)}")
     out = ["// generated by tools/build_chains.py from its CHAINS and RACK_PRESETS - do not edit",
            "// SPDX-License-Identifier: MIT", "#pragma once", "", '#include "RackParams.hpp"', "",
            "namespace rack {", ""]
@@ -1863,6 +1962,9 @@ def render_rack():
                     out.append(f"    {{ {cstr(sym)}, {cfloat(v)}, nullptr }},")
             out.append("};")
         more = f", {len(scenes)}, {sarr2}, {len(svals)}" if scenes else ""  # 4.0 scenes: left out when none
+        names = macro_names(name, routes)
+        if names:  # P11: after the scenes, which then are written even when there are none
+            more = (more or ", 0, nullptr, 0") + f", {cstr(names)}"
         table.append(f"    {{ {cstr(name)}, {cstr(cat)}, {sarr}, {len(slots)}, {rarr}, {len(routes)}, {garr}, {len(globs)}{more} }},")
         if srows or routes or globs or scenes:
             out.append("")
@@ -1876,6 +1978,23 @@ def render_rack():
     out += ["};", "static constexpr uint32_t kNumLogSliders = sizeof(kLogSliders) / sizeof(kLogSliders[0]);", "",
             "} // namespace rack", ""]
     return "\n".join(out)
+
+
+def macro_names(name, routes):
+    """A preset's MACRO_NAMES as Preset.macroNames ("" when it names none): every name short enough for
+    the knob, without '|', and only on a macro that has a route."""
+    names = MACRO_NAMES.get(name, [])
+    if len(names) > 8:
+        sys.exit(f"build_chains: {name}: more than 8 macro names")
+    used = {src for src, *_ in routes}
+    for m, n in enumerate(names):
+        if not n:
+            continue
+        if "|" in n or len(n) > 10 or not n.isprintable():
+            sys.exit(f"build_chains: {name}: macro name {n!r} (at most 10 characters, no '|')")
+        if f"macro{m + 1}" not in used:
+            sys.exit(f"build_chains: {name}: macro {m + 1} is named {n!r} but has no route")
+    return "|".join(names).rstrip("|")
 
 
 def slider_index(where, stem, key):
