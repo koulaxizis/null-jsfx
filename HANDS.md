@@ -6,7 +6,7 @@ Everything in NULL JSFX that only Christos can do: listening checks of the beta 
 
 **How to answer.** Reply in the project chat with the item number and what you found, e.g. «H17 ok» or «H12: the trails stutter». Claude closes the Bible item and takes off the beta label where the item was the last thing keeping it (rule 32). Do them in any order; skip what you cannot do.
 
-**35 items, about 185 minutes in all.** Covers 78 open items of Bible VIII.C and 21 beta plugins.
+**36 items, about 200 minutes in all.** Covers 79 open items of Bible VIII.C and 25 beta plugins.
 
 ## Answers only
 
@@ -304,6 +304,17 @@ _about 10 min · after the next release · Bible C76_
 3. The Riff lines: Seed 9 (Hijaz bouzouki) and Seed 21 (pentatonic klarino); and the bus.
 
 Reply: «H30 ok, or what to change»
+
+### H36 · The Ambi HOA plugins on a 16-channel track
+
+_about 15 min · Bible C93 · beta: NULL Ambi HOA Encoder, NULL Ambi HOA Binaural, NULL Ambi HOA Rotator, NULL Ambi HOA Decoder_
+
+1. In REAPER load the FX chain HOA Headphones on a track set to 16 channels and listen on headphones at Order 1, 2 and 3: does a source sit where Azimuth and Elevation put it, sharper at Order 3?
+2. Insert the VST3 of Ambi HOA Rotator: does REAPER show a 16-channel bus (3rd-order Ambisonics), not stereo or quad?
+3. Open a project saved with Ambi Rotator (VST3 and CLAP) from before this update: same values and routing?
+4. Only if you have a head tracker that sends MIDI CC: Tracking On in Ambi HOA Binaural; does the scene stay put while the head turns?
+
+Reply: «H36 ok, or what sounded or showed wrong»
 
 ## Phone with REAPER
 

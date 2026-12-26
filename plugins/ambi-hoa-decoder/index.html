@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambi HOA Decoder: free audio plugin for REAPER | NULL JSFX</title>
+    <meta name="description" content="Ambi HOA Decoder: Third-Order Ambisonics to Speakers, Stereo to 9.1.6. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/ambi-hoa-decoder/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/ambi-hoa-decoder/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/ambi-hoa-decoder/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/ambi-hoa-decoder/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Ambi HOA Decoder: Third-Order Ambisonics to Speakers, Stereo to 9.1.6">
+    <meta property="og:description" content="Ambi HOA Decoder: Third-Order Ambisonics to Speakers, Stereo to 9.1.6. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/ambi-hoa-decoder/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ambi HOA Decoder: Third-Order Ambisonics to Speakers, Stereo to 9.1.6">
+    <meta name="twitter:description" content="Ambi HOA Decoder: Third-Order Ambisonics to Speakers, Stereo to 9.1.6. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Ambi HOA Decoder", "description": "Third-Order Ambisonics to Speakers, Stereo to 9.1.6", "url": "https://nulljsfx.tech/plugins/ambi-hoa-decoder/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Ambi HOA Decoder", "item": "https://nulljsfx.tech/plugins/ambi-hoa-decoder/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Ambi HOA Decoder</span>
+            <a class="page-lang" href="/el/plugins/ambi-hoa-decoder/" hreflang="el" lang="el" title="Αυτή η σελίδα στα ελληνικά">Ελληνικά</a>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>AMBI HOA DECODER <span class="beta-badge">BETA</span></h1>
+                <p>Third-Order Ambisonics to Speakers, Stereo to 9.1.6</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/ambi_hoa_decoder.png" alt="Ambi HOA Decoder interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.7: 205 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Order</span><span class="slider-desc">1 to 3 — Ambisonics order of the input: 1 (4 channels), 2 (9) or 3 (16)</span></li><li><span class="slider-name">Layout</span><span class="slider-desc">Stereo / Quad / 5.1 / 7.1 / 7.1.4 / 9.1.6 — The speakers it decodes to: Stereo, Quad, 5.1, 7.1, 7.1.4 on the pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr, or 9.1.6, which adds the middle tops Ltm Rtm and the wides Lw Rw on pins 13 to 16 (the pins a layout does not use stay silent)</span></li><li><span class="slider-name">Decoder</span><span class="slider-desc">Basic / max-rE — Basic gives the full sound field; max-rE gives a sharper image with smaller side lobes</span></li><li><span class="slider-name">Center</span><span class="slider-desc">0 to 100% — In 5.1 and up, how much of the front plays from the centre speaker; below 100 % it moves into a phantom centre between L and R</span></li><li><span class="slider-name">LFE</span><span class="slider-desc">−60 to 0 dB — Sends W through a 120 Hz low-pass to the LFE, from -60 dB (Off) to 0 dB</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−24 to +12 dB — Gain on every pin</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Play a third-order Ambisonics mix or 360 soundtrack on 7.1.4 or 9.1.6</li><li>Render a scene made with Ambi HOA Encoder to a surround bed</li><li>Fold a higher-order scene down to stereo, quad or 5.1</li><li>Decode first-order recordings at Order 1, the same as Ambi Decoder</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">Input: Ambisonics of order 1, 2 or 3 in AmbiX, ACN order (16 pins), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles and, for 9.1.6, the middle tops Ltm Rtm at 90 degrees and the wides Lw Rw at 60 on pins 13 to 16 (the order of the VST3 9.1.6 arrangement), so the first twelve pins are the same as 7.1.4. AllRAD as Ambi Decoder: virtual speakers on a Fibonacci lattice and its mirror image (Ambi Decoder&#x27;s 64 at Order 1, so it sounds the same; 240 at Order 2 and 3) sample the field (Basic or the max-rE weights of the order), and Surround Panner&#x27;s power-normalised VBAP pans each to the real speakers; above 45 degrees the tops share the power more and more evenly. Measured at Order 3 over 1000 directions at ear level and above: the energy within -1.0 to +1.1 dB on 7.1.4 and -0.9 to +1.8 dB on 9.1.6, the direction within 3.3 degrees in azimuth up to 30 degrees up. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Sixteen pins: in REAPER set the track to 16 channels and route the pins to your speakers. Beta: checked by simulated tests only, not yet on a real speaker system.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Stereo · Quad · 5.1 · 7.1 · 7.1.4 With LFE · 9.1.6 · 9.1.6 With LFE · Basic Decoder · Phantom Center · Second Order 7.1.4 · First Order 5.1</p>
+                </section>
+                <section class="guide-section">
+                    <h2>In the FX chains and Rack presets</h2>
+                    <p class="page-list">HOA 7.1.4</p>
+                    <p class="page-more"><a href="/#fx-chains">See every FX chain</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/ambi-decoder/"><b>Ambi Decoder</b><small>First-Order Ambisonics to Stereo, Quad, 5.1, 7.1, 7.1.4</small></a><a class="related-card" href="/plugins/ambi-encoder/"><b>Ambi Encoder</b><small>Mono or Stereo into First-Order Ambisonics</small></a><a class="related-card" href="/plugins/ambi-hoa-encoder/"><b>Ambi HOA Encoder</b><small>Mono or Stereo into Third-Order Ambisonics</small></a><a class="related-card" href="/plugins/band-spin/"><b>Band Spin</b><small>Four Bands, Four Rotors</small></a><a class="related-card" href="/plugins/binaural-panner/"><b>Binaural Panner</b><small>3D Headphone Panner</small></a><a class="related-card" href="/plugins/downmix-check/"><b>Downmix Check</b><small>Hear a Bed as 5.1, Stereo or Mono</small></a></div>
+            <p class="page-more"><a href="/">All 205 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/">Accessibility</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+</body>
+</html>

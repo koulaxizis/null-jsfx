@@ -8,25 +8,28 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[7];
+    float values[15];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Turn Right 90", { 90.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Turn Left 90", { -90.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Turn Around", { 180.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Front Up 30", { 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Front Down 30", { 0.0f, -30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Right Side Up 30", { 0.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mirror Left-Right", { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mirror Front-Back", { 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f } },
-    { "Mirror Up-Down", { 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f } },
-    { "FuMa to AmbiX", { 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f } },
-    { "AmbiX to FuMa", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f } },
+    { "Default", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Turn Right 90", { 90.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Turn Left 90", { -90.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Turn Around", { 180.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Front Up 30", { 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Front Down 30", { 0.0f, -30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Right Side Up 30", { 0.0f, 0.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Mirror Left-Right", { 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Mirror Front-Back", { 0.0f, 0.0f, 0.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Mirror Up-Down", { 0.0f, 0.0f, 0.0f, 3.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "FuMa to AmbiX", { 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "AmbiX to FuMa", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Head Tracker 14-bit", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 0.0f, 0.0f } },
+    { "Head Tracker 7-bit", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 16.0f, 17.0f, 18.0f, 0.0f, 0.0f, 0.0f } },
+    { "Tracker Yaw Roll Flipped", { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 16.0f, 17.0f, 18.0f, 1.0f, 2.0f, 0.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 7;
+static constexpr uint32_t kNumValues = 15;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -38,6 +41,14 @@ static const char* const kHints[] = {
     "Reads the four input pins as AmbiX (W Y Z X, SN3D) or FuMa (W X Y Z, W at -3 dB)",
     "Writes the four output pins as AmbiX or FuMa",
     "Output level",
+    "On turns the sound field against the head's turns sent by a head tracker as MIDI CC",
+    "MIDI channel of the tracker, or Omni for any",
+    "CC number of the head's turn (yaw); in 14-bit this CC + 32 is the low byte",
+    "CC number of the head's tilt up and down (pitch)",
+    "CC number of the head's tilt to the side (roll)",
+    "7-bit CC (steps of 2.8 degrees) or 14-bit pairs",
+    "Flips the angles a tracker sends the other way round",
+    "Set takes the head's pose as straight ahead, then goes back to Off",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -52,7 +63,18 @@ static const DiceParam kDice[] = {
     { 1, -90.0f, 90.0f, 1.0f, false },
     { 2, -180.0f, 180.0f, 1.0f, false },
     { 3, 0.0f, 3.0f, 1.0f, false },
+    { 7, 0.0f, 1.0f, 1.0f, false },
+    { 9, 0.0f, 127.0f, 1.0f, false },
+    { 10, 0.0f, 127.0f, 1.0f, false },
+    { 11, 0.0f, 127.0f, 1.0f, false },
+    { 12, 0.0f, 1.0f, 1.0f, false },
+    { 13, 0.0f, 3.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
+
+// the parameters the presets, A/B and undo leave alone (the switch of a file slider)
+#define NULL_UI_KEEP 1
+static const uint32_t kKeep[] = { 14 };
+static constexpr uint32_t kNumKeep = sizeof(kKeep) / sizeof(kKeep[0]);
 
 } // namespace nullpresets

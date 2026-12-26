@@ -1,0 +1,13 @@
+[
+  ["Stereo", {"Layout": "Stereo"}],
+  ["Quad", {"Layout": "Quad"}],
+  ["5.1", {"Layout": "5.1"}],
+  ["7.1", {"Layout": "7.1"}],
+  ["7.1.4 With LFE", {"LFE": -10}],
+  ["9.1.6", {"Layout": "9.1.6"}],
+  ["9.1.6 With LFE", {"Layout": "9.1.6", "LFE": -10}],
+  ["Basic Decoder", {"Decoder": "Basic"}],
+  ["Phantom Center", {"Center": 0}],
+  ["Second Order 7.1.4", {"Order": 2}],
+  ["First Order 5.1", {"Order": 1, "Layout": "5.1"}]
+]

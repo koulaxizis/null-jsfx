@@ -5,7 +5,7 @@
  */
 
 #include "NullUI.hpp"
-#include "AmbiRotatorSliders.hpp"
+#include "AmbiRotatorPlugin.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -17,16 +17,33 @@ static const NullKnobsUI::Control kControls[] = {
     { 6, NullKnobsUI::kKnob, "OUTPUT", 0, -1, true },
     { 4, NullKnobsUI::kSelect, "INPUT", 1, -1, false },
     { 5, NullKnobsUI::kSelect, "OUTPUT FMT", 1, -1, false },
+    { 7, NullKnobsUI::kSelect, "TRACKING", 1, -1, false },
+    { 8, NullKnobsUI::kSelect, "CHANNEL", 1, -1, false },
+    { 12, NullKnobsUI::kSelect, "RESOLUTION", 1, -1, false },
+    { 9, NullKnobsUI::kKnob, "YAW CC", 2, -1, false },
+    { 10, NullKnobsUI::kKnob, "PITCH CC", 2, -1, false },
+    { 11, NullKnobsUI::kKnob, "ROLL CC", 2, -1, false },
+    { 13, NullKnobsUI::kSelect, "INVERT", 2, -1, false },
+    { 14, NullKnobsUI::kSelect, "CENTRE", 2, -1, false },
 };
 
 class UIAmbiRotator : public NullKnobsUI
 {
 public:
     UIAmbiRotator()
-        : NullKnobsUI({ "AMBI ROTATOR", "ADVANCED", 480, 150, nullptr, 2, nullar::kSliders, nullar::kNumSliders,
-                        kControls, sizeof(kControls) / sizeof(kControls[0]), false }) {}
+        : NullKnobsUI({ "AMBI ROTATOR", "ADVANCED", 480, 150, nullptr, 3, nullar::kSliders, nullar::kNumSliders,
+                        kControls, sizeof(kControls) / sizeof(kControls[0]), true }) {}
 
 protected:
+    AmbiRotatorBase* plugin() const
+    {
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+        return static_cast<AmbiRotatorBase*>(static_cast<Plugin*>(getPluginInstancePointer()));
+#else
+        return nullptr;
+#endif
+    }
+
     // as in ambi_rotator_gfx.jsfx: the turned scene from above, from the side and from behind:
     // where its front (the dot) and its top (the thin line) now point
     void drawDisplay() override
@@ -80,6 +97,14 @@ protected:
         }
         label(fVX + fVW - 6.0f, fVY + 4.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kText,
               fin ? (fout ? "FUMA > FUMA" : "FUMA > AMBIX") : (fout ? "AMBIX > FUMA" : "AMBIX > AMBIX"), true);
+        if (value(7) >= 0.5f)
+        {
+            AmbiRotatorBase* p = plugin();
+            char buf[48];
+            std::snprintf(buf, sizeof(buf), "HEAD %.0f / %.0f / %.0f", p ? double(p->yaw.load(std::memory_order_relaxed)) : 0.0,
+                          p ? double(p->pitch.load(std::memory_order_relaxed)) : 0.0, p ? double(p->roll.load(std::memory_order_relaxed)) : 0.0);
+            label(fVX + 6.0f, fVY + fVH - 14.0f, ALIGN_LEFT, 7.0f, 1.0f, theme::kAccent, buf, true);
+        }
         if (mirror >= 1)
             label(fVX + fVW - 6.0f, fVY + fVH - 14.0f, ALIGN_RIGHT, 7.0f, 1.0f, theme::kMuted,
                   mirror == 1 ? "MIRROR L-R" : mirror == 2 ? "MIRROR F-B" : "MIRROR U-D", true);
@@ -91,6 +116,8 @@ protected:
             std::snprintf(buf, n, "%d deg", int(std::lround(v)));
         else if (param == 6)
             std::snprintf(buf, n, "%.1f dB", double(v));
+        else if (param >= 9 && param <= 11)
+            std::snprintf(buf, n, "CC %d", int(std::lround(v)));
         else
             NullKnobsUI::formatValue(param, v, buf, n);
     }

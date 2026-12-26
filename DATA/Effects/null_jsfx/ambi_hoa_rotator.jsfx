@@ -1,0 +1,332 @@
+desc:NULL Ambi HOA Rotator
+author: Christos Koulaxizis
+tags: ambisonics ambix hoa higher order third order rotator rotate yaw pitch roll head tracking mirror n3d format converter 360 vr immersive spatial
+//category: Advanced
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+slider1:3<1,3,1>Order
+slider2:0<-180,180,1>Yaw (deg)
+slider3:0<-90,90,1>Pitch (deg)
+slider4:0<-180,180,1>Roll (deg)
+slider5:0<0,3,1{Off,Left-Right,Front-Back,Up-Down}>Mirror
+slider6:0<0,1,1{AmbiX,N3D}>Input Format
+slider7:0<0,1,1{AmbiX,N3D}>Output Format
+slider8:0<-24,12,0.1>Output (dB)
+slider9:0<0,1,1{Off,On}>Tracking
+slider10:0<0,16,1{Omni,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}>Tracking Channel
+slider11:16<0,127,1>Yaw CC
+slider12:17<0,127,1>Pitch CC
+slider13:18<0,127,1>Roll CC
+slider14:1<0,1,1{7-bit,14-bit}>Resolution
+slider15:0<0,3,1{None,Yaw,Yaw + Roll,All}>Invert
+slider16:0<0,1,1{Off,Set}>Centre
+
+in_pin:W
+in_pin:Y
+in_pin:Z
+in_pin:X
+in_pin:V
+in_pin:T
+in_pin:R
+in_pin:S
+in_pin:U
+in_pin:Q
+in_pin:O
+in_pin:M
+in_pin:K
+in_pin:L
+in_pin:N
+in_pin:P
+out_pin:W
+out_pin:Y
+out_pin:Z
+out_pin:X
+out_pin:V
+out_pin:T
+out_pin:R
+out_pin:S
+out_pin:U
+out_pin:Q
+out_pin:O
+out_pin:M
+out_pin:K
+out_pin:L
+out_pin:N
+out_pin:P
+
+@init
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
+  // Turns, tilts and mirrors an Ambisonics sound field of order 1, 2 or 3 (AmbiX: ACN order,
+  // SN3D, 16 pins), with head tracking over MIDI. The channels above Order are silent.
+  //   - the scene is mirrored first (Left-Right flips y, Front-Back x, Up-Down z), then Roll,
+  //     Pitch and Yaw turn it as in NULL Ambi Rotator (a source at azimuth a ends at a + Yaw),
+  //     then it turns against the head of a tracker: a source at the direction v ends at A v,
+  //     A = H^T R D (D the mirror, R Ambi Rotator's yaw after pitch after roll, H the head's
+  //     rotation as in NULL Ambi HOA Binaural)
+  //   - the matrix of each degree l is the exact projection on a spherical 7-design of 24 points
+  //     u_i (the one of Ambi HOA Binaural): M_l = (2l + 1) / 24 x the sum over i of
+  //     Y_l(u_i) Y_l(A^T u_i)^T, Y the SN3D harmonics of NULL Ambi HOA Encoder; the design
+  //     integrates every product of two harmonics of degree 3 or less exactly, so M_l is the
+  //     rotation of the harmonics of degree l; first order is Ambi Rotator's 3 x 3 matrix
+  //   - Input Format N3D reads ACN order with N3D weights (SN3D x sqrt(2l + 1)), Output Format
+  //     N3D writes them
+  //   - the matrix is built again every 32 samples while a setting or the head moves, and the
+  //     gains glide linearly between two builds
+  // Head tracking: as in Ambi HOA Binaural (Yaw, Pitch, Roll CC on Tracking Channel, 14-bit with
+  // CC + 32 as the low byte, Invert, Centre). MIDI passes through. No latency.
+
+  // the 16 SN3D harmonics (ACN order) of the unit vector x y z into dst
+  function ah_sh(x, y, z, dst)
+  (
+    dst[0] = 1;
+    dst[1] = y;
+    dst[2] = z;
+    dst[3] = x;
+    dst[4] = sqrt(3) * x * y;
+    dst[5] = sqrt(3) * y * z;
+    dst[6] = 0.5 * (3 * z * z - 1);
+    dst[7] = sqrt(3) * x * z;
+    dst[8] = sqrt(3) / 2 * (x * x - y * y);
+    dst[9] = sqrt(5 / 8) * y * (3 * x * x - y * y);
+    dst[10] = sqrt(15) * x * y * z;
+    dst[11] = sqrt(3 / 8) * y * (5 * z * z - 1);
+    dst[12] = 0.5 * z * (5 * z * z - 3);
+    dst[13] = sqrt(3 / 8) * x * (5 * z * z - 1);
+    dst[14] = sqrt(15) / 2 * z * (x * x - y * y);
+    dst[15] = sqrt(5 / 8) * x * (x * x - 3 * y * y);
+  );
+
+  // the rotation of a direction for yaw, pitch and roll in degrees (Ambi Rotator's), into dst
+  // (row-major 3 x 3)
+  function hr_rot(yw, pt, rl, dst) local(cy, sy, cp, sp, cr, sr)
+  (
+    cy = cos(-yw * $pi / 180); sy = sin(-yw * $pi / 180);
+    cp = cos(pt * $pi / 180); sp = sin(pt * $pi / 180);
+    cr = cos(rl * $pi / 180); sr = sin(rl * $pi / 180);
+    dst[0] = cy * cp; dst[1] = cy * sp * sr - sy * cr; dst[2] = -cy * sp * cr - sy * sr;
+    dst[3] = sy * cp; dst[4] = sy * sp * sr + cy * cr; dst[5] = -sy * sp * cr + cy * sr;
+    dst[6] = sp; dst[7] = -cp * sr; dst[8] = cp * cr;
+  );
+
+  // the matrix for the settings and the head's pose (degrees) into TM: out k, in c at TM[k * 16 + c]
+  function hr_build(hy, hp, hr) local(i, j, k, c, l, b, n, x, y, z, w)
+  (
+    hr_rot(myaw, mpitch, mroll, RR);
+    // A = R D, then H^T R D when the head is turned
+    i = 0;
+    loop(3,
+      AA[i * 3] = RR[i * 3] * mx; AA[i * 3 + 1] = RR[i * 3 + 1] * my; AA[i * 3 + 2] = RR[i * 3 + 2] * mz;
+      i += 1;
+    );
+    hy != 0 || hp != 0 || hr != 0 ? (
+      hr_rot(hy, hp, hr, HH);
+      i = 0;
+      loop(3,
+        j = 0;
+        loop(3,
+          BB[i * 3 + j] = HH[i] * AA[j] + HH[3 + i] * AA[3 + j] + HH[6 + i] * AA[6 + j];
+          j += 1;
+        );
+        i += 1;
+      );
+      memcpy(AA, BB, 9);
+    );
+    memset(TM, 0, 256);
+    i = 0;
+    loop(24,
+      x = VX[i]; y = VY[i]; z = VZ[i];
+      ah_sh(x, y, z, SHA);
+      // A^T u_i
+      ah_sh(AA[0] * x + AA[3] * y + AA[6] * z, AA[1] * x + AA[4] * y + AA[7] * z,
+            AA[2] * x + AA[5] * y + AA[8] * z, SHB);
+      l = 0;
+      loop(order + 1,
+        b = l * l;
+        n = 2 * l + 1;
+        w = n / 24;
+        k = b;
+        loop(n,
+          c = b;
+          loop(n, TM[k * 16 + c] += w * SHA[k] * SHB[c]; c += 1;);
+          k += 1;
+        );
+        l += 1;
+      );
+      i += 1;
+    );
+    // the formats and the level
+    l = 0;
+    loop(order + 1,
+      b = l * l;
+      n = 2 * l + 1;
+      w = (fin ? 1 / sqrt(n) : 1) * (fout ? sqrt(n) : 1) * outg;
+      k = b;
+      loop(n,
+        c = b;
+        loop(n, TM[k * 16 + c] *= w; c += 1;);
+        k += 1;
+      );
+      l += 1;
+    );
+  );
+
+  // the head's pose from the tracker's CC (degrees, before Invert and Centre)
+  function ah_angle(msb, lsb, half)
+  (
+    hres ? (msb * 128 + lsb - 8192) / 8192 * half : (msb - 64) / 64 * half;
+  );
+
+  TD = 0;                              // the 7-design's point (a, b, c), then the permutations
+  TD[0] = 0.86624681810782059138; TD[1] = 0.42251865376111152912; TD[2] = 0.26663540151670472033;
+  PP = 4;                              // each permutation and its parity, in itertools order
+  PP[0] = 0; PP[1] = 1; PP[2] = 2; PP[3] = 0;
+  PP[4] = 0; PP[5] = 2; PP[6] = 1; PP[7] = 1;
+  PP[8] = 1; PP[9] = 0; PP[10] = 2; PP[11] = 1;
+  PP[12] = 1; PP[13] = 2; PP[14] = 0; PP[15] = 0;
+  PP[16] = 2; PP[17] = 0; PP[18] = 1; PP[19] = 0;
+  PP[20] = 2; PP[21] = 1; PP[22] = 0; PP[23] = 1;
+  VX = 32; VY = VX + 24; VZ = VY + 24;
+  SHA = VZ + 24; SHB = SHA + 16; RR = SHB + 16; HH = RR + 16; AA = HH + 16; BB = AA + 16;
+  IN = BB + 16; OUTV = IN + 16;
+  TM = OUTV + 16; SM = TM + 256; INC = SM + 256;
+  memset(VX, 0, INC + 256 - VX);
+  // the 24 points: (a, b, c) permuted and signed, the rotations of the cube only
+  i = 0;
+  k = 0;
+  loop(6,
+    s = 0;
+    loop(8,
+      q = (s >= 4) + (s % 4 >= 2) + (s % 2);
+      (q + PP[k * 4 + 3]) % 2 == 0 ? (
+        VX[i] = (s >= 4 ? -1 : 1) * TD[PP[k * 4]];
+        VY[i] = (s % 4 >= 2 ? -1 : 1) * TD[PP[k * 4 + 1]];
+        VZ[i] = (s % 2 ? -1 : 1) * TD[PP[k * 4 + 2]];
+        i += 1;
+      );
+      s += 1;
+    );
+    k += 1;
+  );
+  hr_init = 0;                         // no matrix yet
+  hr_dirty = 0;                        // a setting changed since the last build
+  ah_cnt = 0;                          // samples since the last 32-sample step
+  ah_left = 0;                         // samples left of a glide
+  ah_by = ah_bp = ah_br = 0;           // the pose the matrix was built for
+  ah_ty = ah_tp = ah_tr = 0;
+  ah_ym = ah_pm = ah_rm = 64; ah_yl = ah_pl = ah_rl = 0;
+  ah_cy = ah_cp = ah_cr = 0;
+
+  function update()
+  (
+    order = max(1, min(3, floor(slider1 + 0.5)));
+    nch = (order + 1) * (order + 1);
+    myaw = slider2; mpitch = slider3; mroll = slider4;
+    mx = slider5 == 2 ? -1 : 1;
+    my = slider5 == 1 ? -1 : 1;
+    mz = slider5 == 3 ? -1 : 1;
+    fin = slider6 >= 0.5;
+    fout = slider7 >= 0.5;
+    outg = 10 ^ (slider8 / 20);
+    track = slider9 >= 0.5;
+    tch = floor(slider10 + 0.5);
+    ycc = floor(slider11 + 0.5); pcc = floor(slider12 + 0.5); rcc = floor(slider13 + 0.5);
+    hres = slider14 >= 0.5;
+    inv = floor(slider15 + 0.5);
+    // the first @slider and another order: the matrix at once; any other change glides
+    !hr_init || order != hr_ord ? (
+      hr_ord = order;
+      hr_build(ah_by, ah_bp, ah_br);
+      memcpy(SM, TM, 256);
+      ah_left = 0;
+      hr_init = 1;
+      hr_dirty = 0;
+    ) : (
+      hr_dirty = 1;
+    );
+  );
+
+@slider
+  update();
+
+@block
+  // the tracker's CC on Tracking Channel (Omni: any), every message passed on
+  while (midirecv(ah_o, ah_m1, ah_m2, ah_m3)) (
+    (ah_m1 & 0xF0) == 0xB0 && (tch == 0 || (ah_m1 & 15) == tch - 1) ? (
+      ah_m2 == ycc ? ah_ym = ah_m3 : ah_m2 == ycc + 32 ? ah_yl = ah_m3;
+      ah_m2 == pcc ? ah_pm = ah_m3 : ah_m2 == pcc + 32 ? ah_pl = ah_m3;
+      ah_m2 == rcc ? ah_rm = ah_m3 : ah_m2 == rcc + 32 ? ah_rl = ah_m3;
+    );
+    midisend(ah_o, ah_m1, ah_m2, ah_m3);
+  );
+  ah_hy = ah_angle(ah_ym, ah_yl, 180);
+  ah_hp = ah_angle(ah_pm, ah_pl, 90);
+  ah_hr = ah_angle(ah_rm, ah_rl, 180);
+  // Centre: this pose is straight ahead from now on; Centre goes back to Off
+  slider16 >= 0.5 ? (
+    ah_cy = ah_hy; ah_cp = ah_hp; ah_cr = ah_hr;
+    slider16 = 0;
+    sliderchange(slider16);
+  );
+  // the pose the field turns against: none with Tracking Off
+  ah_ty = track ? (inv >= 1 ? -1 : 1) * (ah_hy - ah_cy) : 0;
+  ah_tp = track ? (inv == 3 ? -1 : 1) * (ah_hp - ah_cp) : 0;
+  ah_tr = track ? (inv >= 2 ? -1 : 1) * (ah_hr - ah_cr) : 0;
+
+@sample
+  // every 32 samples: a new setting or pose builds the matrix again, to glide to over the next 32
+  ah_cnt == 0 && (hr_dirty || ah_ty != ah_by || ah_tp != ah_bp || ah_tr != ah_br) ? (
+    ah_by = ah_ty; ah_bp = ah_tp; ah_br = ah_tr;
+    hr_dirty = 0;
+    hr_build(ah_by, ah_bp, ah_br);
+    ah_k = 0;
+    loop(256, INC[ah_k] = (TM[ah_k] - SM[ah_k]) / 32; ah_k += 1;);
+    ah_left = 32;
+  );
+  ah_left > 0 ? (
+    ah_left -= 1;
+    ah_k = 0;
+    ah_left > 0 ? (
+      loop(256, SM[ah_k] += INC[ah_k]; ah_k += 1;);
+    ) : (
+      memcpy(SM, TM, 256);
+    );
+  );
+  ah_cnt += 1; ah_cnt >= 32 ? ah_cnt = 0;
+
+  IN[0] = spl0; IN[1] = spl1; IN[2] = spl2; IN[3] = spl3;
+  IN[4] = spl4; IN[5] = spl5; IN[6] = spl6; IN[7] = spl7;
+  IN[8] = spl8; IN[9] = spl9; IN[10] = spl10; IN[11] = spl11;
+  IN[12] = spl12; IN[13] = spl13; IN[14] = spl14; IN[15] = spl15;
+  // each degree's block of the matrix; the channels above Order stay silent
+  memset(OUTV, 0, 16);
+  ah_l = 0;
+  loop(order + 1,
+    ah_b = ah_l * ah_l;
+    ah_n = 2 * ah_l + 1;
+    ah_k = ah_b;
+    loop(ah_n,
+      ah_r = ah_k * 16;
+      ah_s = SM[ah_r + ah_b] * IN[ah_b];
+      ah_c = ah_b + 1;
+      loop(ah_n - 1, ah_s += SM[ah_r + ah_c] * IN[ah_c]; ah_c += 1;);
+      OUTV[ah_k] = ah_s;
+      ah_k += 1;
+    );
+    ah_l += 1;
+  );
+  spl0 = OUTV[0];
+  spl1 = OUTV[1];
+  spl2 = OUTV[2];
+  spl3 = OUTV[3];
+  spl4 = OUTV[4];
+  spl5 = OUTV[5];
+  spl6 = OUTV[6];
+  spl7 = OUTV[7];
+  spl8 = OUTV[8];
+  spl9 = OUTV[9];
+  spl10 = OUTV[10];
+  spl11 = OUTV[11];
+  spl12 = OUTV[12];
+  spl13 = OUTV[13];
+  spl14 = OUTV[14];
+  spl15 = OUTV[15];

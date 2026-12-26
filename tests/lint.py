@@ -23,6 +23,10 @@ First-order Ambisonics plugins carry AmbiX (ACN order) on in_pin/out_pin W, Y, Z
 encoder takes in_pin:Left, in_pin:Right in, a binaural decoder puts out_pin:Left, out_pin:Right
 out, a decoder to speakers puts out the twelve bed pins, a rotator keeps the four, and a
 microphone converter takes the four capsules in_pin:FLU, FRD, BLD, BRU (A-format) in.
+The Ambisonics plugins up to third order (Ambi HOA) carry 16 channels the same way, W, Y, Z, X
+and then V, T, R, S, U, Q, O, M, K, L, N, P (ACN 4-15): an encoder takes stereo in, a binaural
+decoder puts stereo out, a rotator keeps the 16, and a decoder to speakers puts out the twelve
+bed pins and then Ltm, Rtm, Lw, Rw (9.1.6, the order of the VST3 9.1.6 arrangement).
 MIDI effects (MIDI in, MIDI out) pass the audio through on the four standard pins.
 
 It also checks that the release version shown in llms.txt and index.html matches FOOTER.
@@ -61,10 +65,19 @@ AMBI_BINAURAL_PINS = [f"in_pin:{c}" for c in FOA] + ["out_pin:Left", "out_pin:Ri
 AMBI_DECODER_PINS = [f"in_pin:{c}" for c in FOA] + [f"out_pin:{c}" for c in BED]
 AMBI_PINS = [f"in_pin:{c}" for c in FOA] + [f"out_pin:{c}" for c in FOA]
 AMBI_MIC_PINS = [f"in_pin:{c}" for c in ["FLU", "FRD", "BLD", "BRU"]] + [f"out_pin:{c}" for c in FOA]
+# Ambisonics up to third order (the HOA plugins): 16 channels, AmbiX (ACN order, SN3D), the
+# first four as FOA, then the five of degree 2 and the seven of degree 3 by their FuMa letters
+HOA = FOA + ["V", "T", "R", "S", "U", "Q", "O", "M", "K", "L", "N", "P"]
+HOA_ENCODER_PINS = ["in_pin:Left", "in_pin:Right"] + [f"out_pin:{c}" for c in HOA]
+HOA_BINAURAL_PINS = [f"in_pin:{c}" for c in HOA] + ["out_pin:Left", "out_pin:Right"]
+HOA_PINS = [f"in_pin:{c}" for c in HOA] + [f"out_pin:{c}" for c in HOA]
+# the 9.1.6 bed of the HOA decoder: the 7.1.4 bed, then the wides and the middle tops
+BED_916 = BED + ["Ltm", "Rtm", "Lw", "Rw"]
+HOA_DECODER_PINS = [f"in_pin:{c}" for c in HOA] + [f"out_pin:{c}" for c in BED_916]
 
 # EEL2 built-ins and keywords that may be read without being assigned first.
 BUILTINS = set("""
-spl0 spl1 spl2 spl3 spl4 spl5 spl6 spl7 spl8 spl9 spl10 spl11 srate samplesblock tempo play_state play_position beat_position ts_num ts_denom num_ch trigger spl
+spl0 spl1 spl2 spl3 spl4 spl5 spl6 spl7 spl8 spl9 spl10 spl11 spl12 spl13 spl14 spl15 srate samplesblock tempo play_state play_position beat_position ts_num ts_denom num_ch trigger spl
 sin cos tan asin acos atan atan2 sqrt pow exp log log10 abs min max sign floor ceil rand invsqrt sqr
 memset memcpy freembuf loop while this local static instance global
 fft ifft fft_permute fft_ipermute fft_real ifft_real convolve_c file_open file_close file_avail file_riff file_mem file_var file_string
@@ -233,11 +246,12 @@ def check(path):
                       "(plus the Snare, Hats and Perc pairs for group outputs)")
     elif category != "Instruments" and pins not in (PINS, SIDECHAIN_PINS, SPLIT_PINS, BAND_PINS, PANNER_PINS, BED_PINS,
                                                     AMBI_ENCODER_PINS, AMBI_BINAURAL_PINS, AMBI_DECODER_PINS, AMBI_PINS,
-                                                    AMBI_MIC_PINS):
+                                                    AMBI_MIC_PINS, HOA_ENCODER_PINS, HOA_BINAURAL_PINS, HOA_PINS,
+                                                    HOA_DECODER_PINS):
         errors.append("pins must be in_pin:Left, in_pin:Right, out_pin:Left, out_pin:Right "
                       "(plus in_pin:Sidechain Left/Right after the main inputs for sidechain plugins, "
                       "the Tonal Left/Right outputs of a split, the eight-channel band layout, a surround bed "
-                      "or first-order Ambisonics, "
+                      "or Ambisonics up to third order, "
                       "see the docstring)")
 
     # --- code ---

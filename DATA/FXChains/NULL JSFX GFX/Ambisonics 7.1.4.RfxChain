@@ -10,7 +10,7 @@ FXID {B33D1EF5-616A-53D0-90CB-0B2FFFACCB83}
 WAK 0 0
 BYPASS 0 0
 <JS null_jsfx/gfx/ambi_rotator_gfx.jsfx ""
-  0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  0 0 0 0 0 0 0 0 0 16 17 18 1 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 >
 <JS_PINMAP
   6AMAACwAAADoAwAADAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAAAAAAACwAAADoAwAADAAAAAQAAAABAAAAAAAAAAIAAAAAAAAABAAAAAAAAAAIAAAA

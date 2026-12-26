@@ -41,6 +41,72 @@
     {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
    ]
   },
+  "ambi_hoa_binaural": {
+   "clap": "tech.nulljsfx.ambi_hoa_binaural", "name": "Ambi HOA Binaural",
+   "states": [],
+   "params": [
+    {"symbol": "order", "name": "Order", "min": 1, "max": 3, "def": 3, "int": true},
+    {"symbol": "decoder", "name": "Decoder", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["BASIC", "MAX-RE"]},
+    {"symbol": "head_size", "name": "Head Size", "min": 14, "max": 20, "def": 17.5},
+    {"symbol": "room", "name": "Room", "min": 0, "max": 100, "def": 20, "int": true},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tracking", "name": "Tracking", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
+    {"symbol": "tracking_channel", "name": "Tracking Channel", "min": 0, "max": 16, "def": 0, "int": true, "enums": ["OMNI", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]},
+    {"symbol": "yaw_cc", "name": "Yaw CC", "min": 0, "max": 127, "def": 16, "int": true},
+    {"symbol": "pitch_cc", "name": "Pitch CC", "min": 0, "max": 127, "def": 17, "int": true},
+    {"symbol": "roll_cc", "name": "Roll CC", "min": 0, "max": 127, "def": 18, "int": true},
+    {"symbol": "resolution", "name": "Resolution", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["7-BIT", "14-BIT"]},
+    {"symbol": "invert", "name": "Invert", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["NONE", "YAW", "YAW + ROLL", "ALL"]},
+    {"symbol": "centre", "name": "Centre", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "SET"]}
+   ]
+  },
+  "ambi_hoa_decoder": {
+   "clap": "tech.nulljsfx.ambi_hoa_decoder", "name": "Ambi HOA Decoder",
+   "states": [],
+   "params": [
+    {"symbol": "order", "name": "Order", "min": 1, "max": 3, "def": 3, "int": true},
+    {"symbol": "layout", "name": "Layout", "min": 0, "max": 5, "def": 4, "int": true, "enums": ["STEREO", "QUAD", "5.1", "7.1", "7.1.4", "9.1.6"]},
+    {"symbol": "decoder", "name": "Decoder", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["BASIC", "MAX-RE"]},
+    {"symbol": "center", "name": "Center", "min": 0, "max": 100, "def": 100, "int": true},
+    {"symbol": "lfe", "name": "LFE", "min": -60, "max": 0, "def": -60},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "ambi_hoa_encoder": {
+   "clap": "tech.nulljsfx.ambi_hoa_encoder", "name": "Ambi HOA Encoder",
+   "states": [],
+   "params": [
+    {"symbol": "order", "name": "Order", "min": 1, "max": 3, "def": 3, "int": true},
+    {"symbol": "input", "name": "Input", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["MONO", "STEREO"]},
+    {"symbol": "azimuth", "name": "Azimuth", "min": -180, "max": 180, "def": 0, "int": true},
+    {"symbol": "elevation", "name": "Elevation", "min": -90, "max": 90, "def": 0, "int": true},
+    {"symbol": "width", "name": "Width", "min": 0, "max": 180, "def": 60, "int": true},
+    {"symbol": "spread", "name": "Spread", "min": 0, "max": 100, "def": 0, "int": true},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+   ]
+  },
+  "ambi_hoa_rotator": {
+   "clap": "tech.nulljsfx.ambi_hoa_rotator", "name": "Ambi HOA Rotator",
+   "states": [],
+   "params": [
+    {"symbol": "order", "name": "Order", "min": 1, "max": 3, "def": 3, "int": true},
+    {"symbol": "yaw", "name": "Yaw", "min": -180, "max": 180, "def": 0, "int": true},
+    {"symbol": "pitch", "name": "Pitch", "min": -90, "max": 90, "def": 0, "int": true},
+    {"symbol": "roll", "name": "Roll", "min": -180, "max": 180, "def": 0, "int": true},
+    {"symbol": "mirror", "name": "Mirror", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["OFF", "L-R", "F-B", "U-D"]},
+    {"symbol": "input_format", "name": "Input Format", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AMBIX", "N3D"]},
+    {"symbol": "output_format", "name": "Output Format", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AMBIX", "N3D"]},
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tracking", "name": "Tracking", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
+    {"symbol": "tracking_channel", "name": "Tracking Channel", "min": 0, "max": 16, "def": 0, "int": true, "enums": ["OMNI", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]},
+    {"symbol": "yaw_cc", "name": "Yaw CC", "min": 0, "max": 127, "def": 16, "int": true},
+    {"symbol": "pitch_cc", "name": "Pitch CC", "min": 0, "max": 127, "def": 17, "int": true},
+    {"symbol": "roll_cc", "name": "Roll CC", "min": 0, "max": 127, "def": 18, "int": true},
+    {"symbol": "resolution", "name": "Resolution", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["7-BIT", "14-BIT"]},
+    {"symbol": "invert", "name": "Invert", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["NONE", "YAW", "YAW + ROLL", "ALL"]},
+    {"symbol": "centre", "name": "Centre", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "SET"]}
+   ]
+  },
   "ambi_mic": {
    "clap": "tech.nulljsfx.ambi_mic", "name": "Ambi Mic",
    "states": [],
@@ -60,7 +126,15 @@
     {"symbol": "mirror", "name": "Mirror", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["OFF", "L-R", "F-B", "U-D"]},
     {"symbol": "input_format", "name": "Input Format", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AMBIX", "FUMA"]},
     {"symbol": "output_format", "name": "Output Format", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["AMBIX", "FUMA"]},
-    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0}
+    {"symbol": "output", "name": "Output", "min": -24, "max": 12, "def": 0},
+    {"symbol": "tracking", "name": "Tracking", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
+    {"symbol": "tracking_channel", "name": "Tracking Channel", "min": 0, "max": 16, "def": 0, "int": true, "enums": ["OMNI", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"]},
+    {"symbol": "yaw_cc", "name": "Yaw CC", "min": 0, "max": 127, "def": 16, "int": true},
+    {"symbol": "pitch_cc", "name": "Pitch CC", "min": 0, "max": 127, "def": 17, "int": true},
+    {"symbol": "roll_cc", "name": "Roll CC", "min": 0, "max": 127, "def": 18, "int": true},
+    {"symbol": "resolution", "name": "Resolution", "min": 0, "max": 1, "def": 1, "int": true, "enums": ["7-BIT", "14-BIT"]},
+    {"symbol": "invert", "name": "Invert", "min": 0, "max": 3, "def": 0, "int": true, "enums": ["NONE", "YAW", "YAW + ROLL", "ALL"]},
+    {"symbol": "centre", "name": "Centre", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "SET"]}
    ]
   },
   "amp_simulator": {

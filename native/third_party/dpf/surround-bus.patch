@@ -2,7 +2,7 @@ diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.c
 index fa10edf1..287ce31c 100644
 --- a/distrho/src/DistrhoPluginVST3.cpp
 +++ b/distrho/src/DistrhoPluginVST3.cpp
-@@ -2752,6 +2752,13 @@ private:
+@@ -2752,6 +2752,20 @@ private:
              V3_SPEAKER_SL | V3_SPEAKER_SR |
              V3_SPEAKER_LC | V3_SPEAKER_RC |
              V3_SPEAKER_C | V3_SPEAKER_S | V3_SPEAKER_LFE);
@@ -13,6 +13,13 @@ index fa10edf1..287ce31c 100644
 +            V3_SPEAKER_LS | V3_SPEAKER_RS |
 +            V3_SPEAKER_SL | V3_SPEAKER_SR |
 +            V3_SPEAKER_TFL | V3_SPEAKER_TFR | V3_SPEAKER_TRL | V3_SPEAKER_TRR);
++        // 9.1.6 (Steinberg k91_6_W, Dolby): the 7.1.4 bed, then Tsl Tsr (bits 24, 25) and Lw Rw (59, 60)
++        case 16: return (
++            V3_SPEAKER_L | V3_SPEAKER_R | V3_SPEAKER_C | V3_SPEAKER_LFE |
++            V3_SPEAKER_LS | V3_SPEAKER_RS |
++            V3_SPEAKER_SL | V3_SPEAKER_SR |
++            V3_SPEAKER_TFL | V3_SPEAKER_TFR | V3_SPEAKER_TRL | V3_SPEAKER_TRR |
++            (v3_speaker_arrangement)3 << 24 | (v3_speaker_arrangement)3 << 59);
          default:
              d_stderr("portCountToSpeaker error: got weirdly big number ports %u in a single bus", portCount);
              return 0;
