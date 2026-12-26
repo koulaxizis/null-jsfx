@@ -1,0 +1,405 @@
+desc:NULL Scratch GFX
+author: Christos Koulaxizis
+tags: scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance gui
+//category: Advanced
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:0<0,1,1{Off,On}>-Hold
+slider2:100<0,100,0.1>-Position (%)
+slider3:1<0.25,4,0.01>-Length (s)
+slider4:40<1,500,1:log>-Inertia (ms)
+slider5:0<0,2,1{Idle,Backspin,Brake}>-Action
+slider6:3<1,8,0.1>-Spin Speed (x)
+slider7:600<50,4000,10>-Spin Time (ms)
+slider8:300<10,4000,10>-Return (ms)
+slider9:0<0,3,1{Off,CC 1,CC 11,CC 74}>-MIDI
+
+in_pin:Left
+in_pin:Right
+out_pin:Left
+out_pin:Right
+
+options:maxmem=33554432
+
+@init
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
+  // NULL Scratch (../scratch.jsfx) with its own interface: same audio code, plus @gfx.
+  // A record under your hand. The last 16 seconds of the input are always kept; Off, the audio
+  // passes untouched.
+  //   - Hold On puts the hand on the record: recording stops, and the record follows Position
+  //     like a platter of some weight (Inertia: the time the platter takes to follow the hand).
+  //     Position is where the hand moves the record, within Length seconds before the place
+  //     where it took hold (100 % = that place, so taking hold is silent until Position moves).
+  //     Move Position (automation, a modulator, a MIDI CC) to scratch: the sound plays at the
+  //     speed the record moves, backwards when it moves back, and fades to silence as it stops.
+  //   - Hold Off lets go: the platter speeds up to normal over Return, then the live signal
+  //     comes back over 10 ms
+  //   - Action Backspin throws the record backwards at Spin Speed; it slows to a stop over
+  //     Spin Time, then the motor brings it back over Return. Brake stops the platter over
+  //     Spin Time, then the same. Action goes back to Idle by itself at the end.
+  //   - MIDI CC 1, 11 or 74: the CC moves Position (0..127), and any held note is the hand on
+  //     the record (as Hold On). Every MIDI message passes through. Off: MIDI is not used.
+  // The record is read with linear interpolation; its level follows the platter's speed
+  // (full from a quarter of normal speed), like a stylus.
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    sz = ceil(srate * 16);
+    bl = 65536;
+    br = bl + sz;
+    memset(bl, 0, 2 * sz);
+    freembuf(br + sz);
+    wabs = 0;         // samples written so far (the write head, never wrapped)
+    p = 0;            // the read head, in the same count
+    v = 0;            // the platter's speed (1 = normal)
+    st = 0;           // 0 live, 1 held, 2 free (slowing, or the motor bringing it back)
+    ph = 0;           // in state 2: 0 slowing to a stop, 1 the motor speeding up
+    tm = 0;           // samples into the phase
+    tn = 1;           // the phase's length in samples
+    v0 = 0;           // the speed the phase started from
+    vt = 0;           // the speed it ends at
+    anc = 0;          // where the hand took hold, plus the share of Length below Position
+    wet = 0;
+    fd = 1 / (0.01 * srate);
+    hand = 0;
+    nh = 0;           // held MIDI notes
+    memset(0, 0, 128);
+    act = 0;          // the Action latch (the slider, reset at the end)
+    pos = slider2 / 100;
+    pos_s = slider2;
+  );
+  evq = 256;        // the MIDI of the block (offset, status, data 1, data 2); 0..127 the held notes
+  null_init();
+
+  // read the record at p (linear)
+  function sc_read() local(i0, fr, a, b)
+  (
+    i0 = floor(p);
+    fr = p - i0;
+    a = i0 - floor(i0 / sz) * sz;
+    b = a + 1;
+    b >= sz ? b = 0;
+    sc_l = bl[a] + (bl[b] - bl[a]) * fr;
+    sc_r = br[a] + (br[b] - br[a]) * fr;
+  );
+
+  // a phase of the free platter: from the speed now to speed s over n samples
+  function sc_phase(s, n)
+  (
+    v0 = v;
+    vt = s;
+    tn = max(1, n);
+    tm = 0;
+  );
+
+  // the hand takes hold (from live, or from a free platter)
+  function sc_grab()
+  (
+    st == 0 ? ( p = wabs - 3; v = 1; );
+    st = 1;
+    anc = p + (1 - pos) * len;
+  );
+  gfx_ext_retina = 1;
+  function update()
+  (
+    slider2 != pos_s ? ( pos = slider2 / 100; pos_s = slider2; );
+    len = slider3 * srate;
+    w = 1 / max(1, slider4 / 1000 * srate);
+    spt = max(1, slider7 / 1000 * srate);
+    ret = max(1, slider8 / 1000 * srate);
+    ccn = slider9 == 1 ? 1 : slider9 == 2 ? 11 : slider9 == 3 ? 74 : -1;
+    slider9 < 0.5 ? ( nh = 0; memset(0, 0, 128); );
+    // an Action starts once, when the slider moves off Idle while the hand is off the record
+    slider5 >= 0.5 && act < 0.5 ? (
+      act = slider5;
+      st != 1 ? (
+        st == 0 ? ( p = wabs - 3; v = 1; );
+        st = 2;
+        ph = 0;
+        act > 1.5 ? sc_phase(0, spt) : ( v = -slider6; sc_phase(0, spt); );
+      );
+    );
+    slider5 < 0.5 ? act = 0;
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 13;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9);
+  ng_hist_init();
+  ng_dice_add(1, 0, 1, 1, 0); ng_dice_add(2, 0, 100, 0.1, 0); ng_dice_add(3, 0.25, 4, 0.01, 0); ng_dice_add(4, 1, 500, 1, 1); ng_dice_add(5, 0, 2, 1, 0); ng_dice_add(6, 1, 8, 0.1, 0); ng_dice_add(7, 50, 4000, 10, 0); ng_dice_add(8, 10, 4000, 10, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 300); ng_slider_set(9, 0); );
+    p == 1 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 0.5); ng_slider_set(4, 20); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 300); ng_slider_set(9, 0); );
+    p == 2 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1.5); ng_slider_set(4, 150); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 600); ng_slider_set(9, 0); );
+    p == 3 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 0.25); ng_slider_set(4, 5); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 100); ng_slider_set(9, 0); );
+    p == 4 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 4); ng_slider_set(4, 60); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 300); ng_slider_set(9, 0); );
+    p == 5 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 4); ng_slider_set(7, 400); ng_slider_set(8, 150); ng_slider_set(9, 0); );
+    p == 6 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 6); ng_slider_set(7, 2000); ng_slider_set(8, 500); ng_slider_set(9, 0); );
+    p == 7 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 8); ng_slider_set(7, 3000); ng_slider_set(8, 300); ng_slider_set(9, 0); );
+    p == 8 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 800); ng_slider_set(8, 250); ng_slider_set(9, 0); );
+    p == 9 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 2500); ng_slider_set(8, 1500); ng_slider_set(9, 0); );
+    p == 10 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 40); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 2000); ng_slider_set(9, 0); );
+    p == 11 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 1); ng_slider_set(4, 30); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 300); ng_slider_set(9, 1); );
+    p == 12 ? ( ng_slider_set(1, 0); ng_slider_set(2, 100); ng_slider_set(3, 0.5); ng_slider_set(4, 15); ng_slider_set(5, 0); ng_slider_set(6, 3); ng_slider_set(7, 600); ng_slider_set(8, 300); ng_slider_set(9, 3); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 0.5) && ng_pre_eq(slider4, 20) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1.5) && ng_pre_eq(slider4, 150) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 600) && ng_pre_eq(slider9, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 0.25) && ng_pre_eq(slider4, 5) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 100) && ng_pre_eq(slider9, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 4) && ng_pre_eq(slider4, 60) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 4) && ng_pre_eq(slider7, 400) && ng_pre_eq(slider8, 150) && ng_pre_eq(slider9, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 6) && ng_pre_eq(slider7, 2000) && ng_pre_eq(slider8, 500) && ng_pre_eq(slider9, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 8) && ng_pre_eq(slider7, 3000) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 800) && ng_pre_eq(slider8, 250) && ng_pre_eq(slider9, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 2500) && ng_pre_eq(slider8, 1500) && ng_pre_eq(slider9, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 40) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 2000) && ng_pre_eq(slider9, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 1) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 0) && ng_pre_eq(slider2, 100) && ng_pre_eq(slider3, 0.5) && ng_pre_eq(slider4, 15) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 3) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 3) ? m = 12;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Baby Scratch";
+    p == 2 ? s = "Heavy Platter";
+    p == 3 ? s = "Light Touch";
+    p == 4 ? s = "Long Record";
+    p == 5 ? s = "Quick Backspin";
+    p == 6 ? s = "Long Backspin";
+    p == 7 ? s = "Rewind";
+    p == 8 ? s = "Turntable Brake";
+    p == 9 ? s = "Power Off Brake";
+    p == 10 ? s = "Slow Motor";
+    p == 11 ? s = "Mod Wheel Scratch";
+    p == 12 ? s = "CC 74 Scratch";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Puts a hand on the record: playback follows Position instead of running live";
+    i == 2 ? s = "Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that";
+    i == 3 ? s = "How much of the recent past the Position range covers";
+    i == 4 ? s = "How heavy the platter is: how slowly the record follows the hand";
+    i == 5 ? s = "Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops";
+    i == 6 ? s = "How fast the record spins backwards at the start of a Backspin";
+    i == 7 ? s = "How long the backspin or the brake takes";
+    i == 8 ? s = "How long the motor takes to bring the record back to normal speed";
+    i == 9 ? s = "With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  // a new sample rate: the setup runs again first, as at load (Bible II.1); REAPER runs @init
+  // then anyway, as this plugin does not set ext_noinit, so the check only guards other hosts
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // MIDI: every message passes through; with MIDI on, notes and the CC are applied at their
+  // offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    midisend(m_ofs, m_1, m_2, m_3);
+    ccn > 0 && mq_n < 255 ? (
+      evq[mq_n * 4] = m_ofs;
+      evq[mq_n * 4 + 1] = m_1;
+      evq[mq_n * 4 + 2] = m_2;
+      evq[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && evq[mq_i * 4] <= si) (
+    m_st = evq[mq_i * 4 + 1] & 0xF0;
+    m_n = evq[mq_i * 4 + 2];
+    m_v = evq[mq_i * 4 + 3];
+    m_st == 0x90 && m_v > 0 ? (
+      m_n[0] < 0.5 ? ( m_n[0] = 1; nh += 1; );
+    ) : m_st == 0x80 || m_st == 0x90 ? (
+      m_n[0] > 0.5 ? ( m_n[0] = 0; nh -= 1; );
+    ) : m_st == 0xB0 ? (
+      m_n == 120 || m_n == 123 ? ( memset(0, 0, 128); nh = 0; );
+      m_n == ccn ? pos = m_v / 127;
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  // the hand on or off the record
+  h_now = slider1 >= 0.5 || nh > 0;
+  h_now && !hand ? sc_grab();
+  !h_now && hand && st == 1 ? (
+    st = 2;
+    ph = 1;
+    sc_phase(1, ret);
+  );
+  hand = h_now;
+
+  // the record is written while the hand is off it
+  st != 1 ? (
+    sw = wabs - floor(wabs / sz) * sz;
+    bl[sw] = spl0;
+    br[sw] = spl1;
+    wabs += 1;
+  );
+
+  st == 1 ? (
+    // the platter follows the hand: a critically damped spring of the Inertia's time
+    tg = min(anc - (1 - pos) * len, wabs - 2);
+    a_s = w * w * (tg - p) - 2 * w * v;
+    v += a_s;
+  ) : st == 2 ? (
+    tm += 1;
+    v = v0 + (vt - v0) * min(1, tm / tn);
+    tm >= tn ? (
+      ph == 0 ? (
+        ph = 1;
+        sc_phase(1, ret);
+      ) : (
+        st = 0;
+        v = 1;
+        act > 0.5 ? (
+          act = 0;
+          slider5 = 0;
+          sliderchange(slider5);
+        );
+      );
+    );
+  ) : (
+    v = 1;
+  );
+
+  wet = st > 0 ? min(1, wet + fd) : max(0, wet - fd);
+
+  wet > 0 ? (
+    p += v;
+    p > wabs - 2 ? p = wabs - 2;
+    p < wabs - sz + 4 ? p = wabs - sz + 4;
+    sc_read();
+    lvl = min(1, abs(v) * 4);
+    spl0 = spl0 * (1 - wet) + sc_l * lvl * wet;
+    spl1 = spl1 * (1 - wet) + sc_r * lvl * wet;
+  );
+
+@gfx 480 380
+  ng_knobs_begin("SCRATCH", "ADVANCED", 480, 120, 2, 0);
+
+  // display: the platter (its label turns with the record, 33 1/3 rpm at normal speed), and the
+  // record under the hand: the Length before the place it was taken hold of, where the hand
+  // pulls it (accent) and where it plays (white); off the record, how far behind live it plays
+  sg_r = ng_vh / 2 - 6;
+  sg_cx = ng_vx + 14 + sg_r;
+  sg_cy = ng_vy + ng_vh / 2;
+  sg_pcx = X(sg_cx);
+  sg_pcy = Y(sg_cy);
+  sg_pr = sg_r * ng_s;
+  ng_col(NG_MUTED, 0.5);
+  gfx_circle(sg_pcx, sg_pcy, sg_pr, 0, 1);
+  ng_col(NG_MUTED, 0.25);
+  gfx_circle(sg_pcx, sg_pcy, sg_pr * 0.72, 0, 1);
+  gfx_circle(sg_pcx, sg_pcy, sg_pr * 0.86, 0, 1);
+  ng_col(NG_ACCENT, 0.35);
+  gfx_circle(sg_pcx, sg_pcy, sg_pr * 0.36, 1, 1);
+  sg_at = (wet > 0 ? p : wabs) / (1.8 * srate);
+  sg_an = (sg_at - floor(sg_at)) * 2 * $pi;
+  ng_col(NG_TEXT, 0.9);
+  gfx_line(sg_pcx, sg_pcy, sg_pcx + sin(sg_an) * sg_pr * 0.95, sg_pcy - cos(sg_an) * sg_pr * 0.95, 1);
+  ng_col(NG_TEXT, 1);
+  gfx_circle(sg_pcx, sg_pcy, 2 * ng_s, 1, 1);
+
+  sg_x = sg_cx + sg_r + 26;
+  ng_font(4, 8, 0);
+  ng_col(NG_MUTED, 1);
+  ng_ptxt(st == 1 ? "HAND ON THE RECORD" : st == 2 ? (ph == 0 ? (act > 1.5 ? "BRAKE" : "BACKSPIN") : "MOTOR") : "LIVE",
+          X(sg_x), Y(ng_vy + 10), 0);
+  ng_font(2, 20, 1);
+  ng_col(NG_TEXT, 1);
+  sg_sp = wet > 0 ? v : 1;
+  sprintf(#sg_t, "%+.2fx", abs(sg_sp) < 0.005 ? 0 : sg_sp);
+  ng_ptxt(#sg_t, X(sg_x), Y(ng_vy + 30), 0);
+  ng_font(4, 8, 0);
+  ng_col(NG_MUTED, 1);
+  ng_ptxt("SPEED", X(sg_x), Y(ng_vy + 48), 0);
+
+  ng_plot(sg_x, ng_vy + 62, ng_vx + ng_vw - 12 - sg_x, 18);
+  ng_col(NG_MUTED, 0.25);
+  gfx_rect(ng_px, ng_py, ng_pw, ng_ph, 0);
+  st == 1 ? (
+    sg_t0 = anc - len;
+    sg_tx = ng_px + ng_pw * min(1, max(0, (min(anc - (1 - pos) * len, wabs - 2) - sg_t0) / max(1, len)));
+    sg_px = ng_px + ng_pw * min(1, max(0, (p - sg_t0) / max(1, len)));
+    ng_col(NG_ACCENT, 0.9);
+    gfx_line(floor(sg_tx) + 0.5, ng_py, floor(sg_tx) + 0.5, ng_py + ng_ph, 0);
+    ng_col(NG_TEXT, 1);
+    gfx_circle(sg_px, ng_py + ng_ph / 2, 3 * ng_s, 1, 1);
+    ng_col(NG_MUTED, 1);
+    sprintf(#sg_t, "%.2f s", len / srate);
+    ng_ptxt(#sg_t, ng_px, ng_py + ng_ph + 8 * ng_s, 0);
+    ng_ptxt("HOLD", ng_px + ng_pw, ng_py + ng_ph + 8 * ng_s, 2);
+  ) : (
+    sg_b = wet > 0 ? (wabs - p) / srate : 0;
+    ng_col(NG_ACCENT, 0.5);
+    gfx_rect(ng_px + ng_pw * (1 - min(1, sg_b / 16)), ng_py + 1, ng_pw * min(1, sg_b / 16), ng_ph - 2, 1);
+    ng_col(NG_MUTED, 1);
+    sprintf(#sg_t, "%.2f s behind live", sg_b);
+    ng_ptxt(#sg_t, ng_px, ng_py + ng_ph + 8 * ng_s, 0);
+    ng_ptxt("16 s", ng_px + ng_pw, ng_py + ng_ph + 8 * ng_s, 2);
+  );
+
+  ng_row(6);
+  ng_select_ctl(1, "HOLD", "OFF|ON", 0) ? update();
+  sprintf(#v2, "%.1f %%", slider2);
+  ng_knob_ctl(2, "POSITION", #v2, 0, 100, 100, 0.1, 0) ? update();
+  sprintf(#v3, "%.2f s", slider3);
+  ng_knob_ctl(3, "LENGTH", #v3, 0.25, 4, 1, 0.01, 0) ? update();
+  sprintf(#v4, "%d ms", slider4);
+  ng_knob_ctl_log(4, "INERTIA", #v4, 1, 500, 40, 1) ? update();
+  ng_select_ctl(5, "ACTION", "IDLE|BACKSPIN|BRAKE", 0) ? update();
+  sprintf(#v6, "%.1fx", slider6);
+  ng_knob_ctl(6, "SPIN SPEED", #v6, 1, 8, 3, 0.1, 0) ? update();
+  ng_row(3);
+  sprintf(#v7, "%d ms", slider7);
+  ng_knob_ctl(7, "SPIN TIME", #v7, 50, 4000, 600, 10, 0) ? update();
+  sprintf(#v8, "%d ms", slider8);
+  ng_knob_ctl(8, "RETURN", #v8, 10, 4000, 300, 10, 0) ? update();
+  ng_select_ctl(9, "MIDI", "OFF|CC 1|CC 11|CC 74", 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

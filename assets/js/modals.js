@@ -2894,6 +2894,30 @@ const guides = {
     demo: 'rotary_speaker',
     page: 'plugins/rotary-speaker/'
   },
+  'scratch': {
+    title: 'SCRATCH',
+    subtitle: 'Scratch, Backspin and Brake Any Track',
+    category: 'Advanced',
+    sliders: [
+      { name: 'Hold', range: 'Off / On', desc: 'Puts a hand on the record: playback follows Position instead of running live.' },
+      { name: 'Position', range: '0 to 100%', desc: 'Where the hand holds the record, across the Length before the moment it was taken hold of (100 % is that moment).' },
+      { name: 'Length', range: '0.25 to 4 s', desc: 'How much of the recent past the Position range covers.' },
+      { name: 'Inertia', range: '1 to 500 ms', desc: 'How heavy the platter is: how slowly the record follows the hand.' },
+      { name: 'Action', range: 'Idle / Backspin / Brake', desc: 'Starts a Backspin (the record spun backwards, then the motor brings it back) or a Brake (the motor stops and starts again); returns to Idle by itself.' },
+      { name: 'Spin Speed', range: '1 to 8 x', desc: 'How fast the record spins backwards at the start of a Backspin.' },
+      { name: 'Spin Time', range: '50 to 4000 ms', desc: 'How long the backspin or the brake takes.' },
+      { name: 'Return', range: '10 to 4000 ms', desc: 'How long the motor takes to bring the record back to normal speed.' },
+      { name: 'MIDI', range: 'Off / CC 1 / CC 11 / CC 74', desc: 'With CC 1, 11 or 74 the CC moves Position and any held note puts the hand on the record; Off: MIDI is not used (it always passes through).' }
+    ],
+    uses: ['Scratches on a drum loop or a vocal, by hand or by automation', 'Backspin transitions at the end of a section', 'Turntable brakes and power-off stops', 'Live scratching from a controller\'s mod wheel or a key'],
+    properties: 'Input → the last 16 s kept → with the hand on, the playhead is pulled to Position by a critically damped spring (Inertia), read with linear interpolation, its level following the platter\'s speed; Backspin and Brake slow the platter to a stop over Spin Time, then the motor brings it back to 1x over Return → 10 ms crossfade back to the live input. Audio passes untouched while idle; zero latency.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/scratch.png',
+    video: 'assets/video/scratch.mp4',
+    studio: true,
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/scratch/'
+  },
   'shimmer-reverb': {
     title: 'SHIMMER REVERB',
     subtitle: 'Pitched Ambient Reverb',
@@ -4655,6 +4679,32 @@ const guides = {
     video: 'assets/video/violin.mp4',
     page: 'plugins/violin/'
   },
+  'voice-keys': {
+    title: 'VOICE KEYS',
+    subtitle: 'Play a Word as a Melody, in 8 Characters',
+    category: 'Instruments',
+    sliders: [
+      { name: 'Sample File', range: 'WAV file in REAPER/Data/null_jsfx_samples', desc: 'The WAV or FLAC file with the word (Data/null_jsfx_samples); none plays a built-in sung "ah-ee-oh".' },
+      { name: 'Character', range: 'Natural / Robot / Whisper / Chipmunk / Giant / Choir / Radio / Vocoder', desc: 'The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder.' },
+      { name: 'Speed', range: '25 to 200%', desc: 'How fast each note moves through the word (100 % is its own speed).' },
+      { name: 'Formant', range: '−12 to +12 st', desc: 'Moves the vowel colour up or down without changing the pitch.' },
+      { name: 'Start', range: '0 to 100%', desc: 'Where in the word each note starts.' },
+      { name: 'Loop', range: 'Off / On', desc: 'Off plays the word once per note; On starts it again from Start until the key is let go.' },
+      { name: 'Attack', range: '0 to 2000 ms', desc: 'How slowly a note fades in.' },
+      { name: 'Release', range: '10 to 5000 ms', desc: 'How long a note rings after the key.' },
+      { name: 'Transpose', range: '−24 to +24 st', desc: 'Moves every note up or down in semitones.' },
+      { name: 'Velocity', range: '0 to 100%', desc: 'How much the key velocity changes the level.' },
+      { name: 'Bend Range', range: '0 to 24 st', desc: 'How far the pitch bend wheel moves the pitch.' },
+      { name: 'Volume', range: '−24 to +12 dB', desc: 'Output level.' }
+    ],
+    uses: ['A sung or spoken word played as a melody or chords', 'Robot, whisper and vocoder hooks from one recording', 'Choir pads and stabs from a single voice', 'Chipmunk and giant voices for sound design'],
+    properties: 'MIDI → 8 voices → the word (mono) cut into grains of two of its periods (measured once by autocorrelation), Hann window, laid at the key\'s period (pitch-synchronous overlap-add) while the place in the word moves at Speed; Formant and Character set the grains\' reading rate; Whisper takes random grains at random times, Vocoder drives 8 bands with a saw at the key\'s pitch → voice envelope (Attack, Release) → Robot comb, Choir chorus or Radio band and soft clip → Volume. Every MIDI message passes on.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/voice_keys.png',
+    video: 'assets/video/voice_keys.mp4',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/voice-keys/'
+  },
   'wind': {
     title: 'WIND',
     subtitle: 'Flute, Clarinet, Sax and Brass by Physics',
@@ -5012,6 +5062,28 @@ const guides = {
     shot: 'assets/img/gfx/note_echo.png',
     video: 'assets/video/note_echo.mp4',
     page: 'plugins/note-echo/'
+  },
+  'pattern-morph': {
+    title: 'PATTERN MORPH',
+    subtitle: 'Morph Step by Step Between Two Patterns',
+    category: 'MIDI',
+    sliders: [
+      { name: 'Morph', range: '0 to 100%', desc: 'How much of pattern B plays: at 0 % every step plays A, at 100 % every step plays B.' },
+      { name: 'Seed', range: '1 to 999', desc: 'Deals out the order in which the steps change from A to B.' },
+      { name: 'Capture', range: 'Off / A / B / Built-in', desc: 'A or B records the next Length steps of incoming notes into that pattern, then goes back to Off; Built-in puts the two built-in drum patterns back.' },
+      { name: 'Length', range: '1 to 32 steps', desc: 'Length of the patterns in steps.' },
+      { name: 'Rate', range: '1/4 / 1/8 / 1/16 / 1/32 / 1/8T / 1/16T', desc: 'Length of one step at the host\'s tempo.' },
+      { name: 'Gate', range: '5 to 95%', desc: 'How long each note lasts, as a share of a step.' },
+      { name: 'Thru', range: 'Off / On', desc: 'Off holds back the incoming notes (they only fill a capture); On lets them through as well.' },
+      { name: 'Run', range: 'Transport / Always', desc: 'Transport plays while the host plays, locked to its beat; Always also runs while it is stopped.' }
+    ],
+    uses: ['Gradual variations between a verse and a chorus groove', 'Automating Morph for builds and fills', 'Blending a Beat Gen or Riff pattern into another', 'New grooves from two played parts and a seed'],
+    properties: 'Host beat (or a free beat at the host\'s tempo) → step = beat / Rate → every step has a rank from Seed (an exact Park-Miller sequence) and plays pattern B when Morph passes its rank, else A (up to 8 notes per step, with their velocity and channel) → note-offs after Gate. Capture records incoming note-ons to their nearest step from the pattern\'s first step. The patterns are saved with the project. Audio passes through.',
+    formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
+    shot: 'assets/img/gfx/pattern_morph.png',
+    video: 'assets/video/pattern_morph.mp4',
+    beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
+    page: 'plugins/pattern-morph/'
   },
   'pitch-to-midi': {
     title: 'PITCH TO MIDI',

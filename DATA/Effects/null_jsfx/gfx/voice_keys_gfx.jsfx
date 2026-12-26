@@ -1,0 +1,877 @@
+desc:NULL Voice Keys GFX
+author: Christos Koulaxizis
+tags: instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac gui
+//category: Instruments
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:/null_jsfx_samples:none:-Sample File
+slider2:0<0,7,1{Natural,Robot,Whisper,Chipmunk,Giant,Choir,Radio,Vocoder}>-Character
+slider3:100<25,200,1>-Speed (%)
+slider4:0<-12,12,0.1>-Formant (st)
+slider5:0<0,100,0.1>-Start (%)
+slider6:0<0,1,1{Off,On}>-Loop
+slider7:5<0,2000,1>-Attack (ms)
+slider8:200<10,5000,1:log>-Release (ms)
+slider9:0<-24,24,1>-Transpose (st)
+slider10:70<0,100,1>-Velocity (%)
+slider11:2<0,24,1>-Bend Range (st)
+slider12:0<-24,12,0.1>-Volume (dB)
+
+in_pin:none
+out_pin:Left
+out_pin:Right
+
+@init
+  // NULL Voice Keys (../voice_keys.jsfx) with its own interface: same audio code, plus @gfx.
+  // A spoken or sung word played as a melody, eight voices. Put a .wav (or .flac) of a word in
+  // REAPER's Data/null_jsfx_samples folder (the Sampler's folder) and pick it with Sample File;
+  // without a file (or when it cannot be read) a built-in sung word plays, "ah-ee-oh". The
+  // file is mixed to mono and kept up to 4,194,304 frames.
+  //   - every key plays the word from Start at its own pitch (A4 = 440 Hz, Transpose and the
+  //     pitch bend over Bend Range), with the word's own vowels: short grains of the word, two
+  //     of its periods long with a Hann window and centred on a whole number of its periods,
+  //     are laid at the key's period (pitch-synchronous overlap-add), so the pitch changes and
+  //     the formants stay. The word's period is measured
+  //     once, when it is loaded (autocorrelation of its loudest part, 70..500 Hz)
+  //   - Speed plays the word faster or slower without changing its pitch; Loop repeats it from
+  //     Start while the key is held, else the voice ends with the word
+  //   - Formant moves the vowels up or down (the grains are read faster or slower)
+  //   - Character: Natural as above; Robot one-period grains through a metallic comb (5 ms);
+  //     Whisper grains at random times and places, so no pitch is left; Chipmunk the vowels
+  //     1.7 times higher; Giant 0.6 times; Choir a three-voice chorus spread in stereo; Radio
+  //     a 400..3000 Hz band and a soft clip; Vocoder an 8-band vocoder: a sawtooth at the key's
+  //     pitch takes the word's spectrum (the word at its place in time)
+  //   - Attack fades a note in, Release fades it out after the key; Velocity sets how much the
+  //     velocity changes the level
+  //   - all notes off (CC 123) releases every voice, all sound off (CC 120) stops them
+  // The random draws of Whisper come from one Park-Miller generator. At most 48 grains sound; a
+  // grain with no free place is skipped. A new key with every voice busy takes the oldest.
+  //
+  // Memory: 4000.. the MIDI of the block, 6000.. the voices (16 values each), 7000.. the grains
+  // (16 values each), 8000.. the vocoder of each voice (80 values each), 9000.. the vocoder's
+  // band coefficients, 10000.. the comb, 16384.. the chorus, 65536.. the word (mono).
+  ext_noinit = 1;
+
+  // the built-in word at the current rate: a sung "ah-ee-oh" at 130 Hz with a little vibrato,
+  // a glottal sawtooth through three formant resonators that glide between the vowels (mono,
+  // 1.2 s), its peak at 0.5. One product per statement, so the native version computes the same
+  function make_builtin() local(i, t, n, ph, f0, vb, s, k, f1, f2, f3, b1, b2, b3, r, c, y,
+                                   a1, a2, a3, p1, p2, p3, q1, q2, q3, e, pk, at, rl, x, sr, tp)
+  (
+    sr = srate > 0 ? srate : 44100;
+    bi_sr = sr;
+    nch = 1;
+    fsr = sr;
+    nfr = floor(1.2 * sr);
+    tp = 2 * $pi;
+    ph = 0;
+    p1 = p2 = p3 = q1 = q2 = q3 = 0;
+    at = floor(0.04 * sr);
+    rl = floor(0.2 * sr);
+    pk = 0;
+    i = 0;
+    loop(nfr,
+      t = i / sr;
+      k = t / 1.2;
+      // the vowels: ah (800, 1200, 2500) -> ee (300, 2300, 3000) -> oh (500, 900, 2400)
+      k < 0.5 ? (
+        x = k * 2;
+        f1 = 800 + (300 - 800) * x; f2 = 1200 + (2300 - 1200) * x; f3 = 2500 + (3000 - 2500) * x;
+      ) : (
+        x = k * 2 - 1;
+        f1 = 300 + (500 - 300) * x; f2 = 2300 + (900 - 2300) * x; f3 = 3000 + (2400 - 3000) * x;
+      );
+      f1 = min(f1, 0.45 * sr); f2 = min(f2, 0.45 * sr); f3 = min(f3, 0.45 * sr);
+      vb = tp * 5.5;
+      vb *= t;
+      vb = sin(vb);
+      vb *= 0.015;
+      f0 = 130 * (1 + vb);
+      x = f0 / sr;
+      ph += x;
+      ph -= floor(ph);
+      s = 1 - 2 * ph;
+      // three two-pole resonators (bandwidths 90, 110, 140 Hz), in parallel
+      r = exp(-$pi * 90 / sr);
+      c = tp * f1;
+      c /= sr;
+      c = cos(c);
+      a1 = 2 * r;
+      a1 *= c;
+      a2 = r * r;
+      y = (1 - r) * s;
+      b1 = y + a1 * p1 - a2 * q1;
+      q1 = p1; p1 = b1;
+      r = exp(-$pi * 110 / sr);
+      c = tp * f2;
+      c /= sr;
+      c = cos(c);
+      a1 = 2 * r;
+      a1 *= c;
+      a2 = r * r;
+      y = (1 - r) * s;
+      b2 = y + a1 * p2 - a2 * q2;
+      q2 = p2; p2 = b2;
+      r = exp(-$pi * 140 / sr);
+      c = tp * f3;
+      c /= sr;
+      c = cos(c);
+      a1 = 2 * r;
+      a1 *= c;
+      a2 = r * r;
+      y = (1 - r) * s;
+      b3 = y + a1 * p3 - a2 * q3;
+      q3 = p3; p3 = b3;
+      y = b1 + 0.6 * b2;
+      y += 0.3 * b3;
+      e = 1;
+      i < at ? e = i / at;
+      n = nfr - i;
+      n < rl ? e = n / rl;
+      y *= e;
+      SBUF[i] = y;
+      pk = max(pk, abs(y));
+      i += 1;
+    );
+    pk > 0 ? (
+      x = 0.5 / pk;
+      i = 0;
+      loop(nfr, SBUF[i] *= x; i += 1;);
+    );
+  );
+
+  // the word's period in frames: the first lag (70..500 Hz) whose autocorrelation over 2048
+  // frames of the loudest part comes within 85 % of the best; 1/150 s when it is not voiced
+  function find_period() local(nb, b, best, e, i, s0, n, lo, hi, l, r, mx, s)
+  (
+    lo = floor(fsr / 500);
+    hi = ceil(fsr / 70);
+    n = 2048;
+    // the loudest block of 2048 frames (its energy from every fourth frame)
+    s0 = 0;
+    best = -1;
+    b = 0;
+    nb = floor(nfr / n);
+    loop(nb,
+      e = 0;
+      i = b * n;
+      loop(n / 4, e += SBUF[i] * SBUF[i]; i += 4;);
+      e > best ? ( best = e; s0 = b * n; );
+      b += 1;
+    );
+    n = min(n, nfr - s0 - hi - 1);
+    w_per = fsr / 150;
+    n > 256 ? (
+      r = 0;
+      i = s0;
+      loop(n, r += SBUF[i] * SBUF[i]; i += 1;);
+      r > 0 ? (
+        mx = 0;
+        l = lo;
+        loop(hi - lo + 1,
+          s = 0;
+          i = s0;
+          loop(n, s += SBUF[i] * SBUF[i + l]; i += 1;);
+          AC[l - lo] = s;
+          s > mx ? mx = s;
+          l += 1;
+        );
+        mx / r > 0.3 ? (
+          l = lo;
+          while (l <= hi && AC[l - lo] < 0.85 * mx) ( l += 1; );
+          // the peak of that first lobe
+          while (l < hi && AC[l + 1 - lo] > AC[l - lo]) ( l += 1; );
+          w_per = l;
+        );
+      );
+    );
+  );
+
+  // read the chosen file (mixed to mono); the built-in word when there is none
+  function load_sample() local(h, ch, rt, n, i, c, s)
+  (
+    file_ok = 0;
+    h = file_open(slider1);
+    h >= 0 ? (
+      ch = rt = 0;
+      file_riff(h, ch, rt);
+      ch > 0 && rt > 0 ? (
+        n = min(file_avail(h), SMAX - SMAX % ch);
+        n -= n % ch;
+        n >= 4096 * ch ? (
+          file_mem(h, SBUF, n);
+          nch = 1;
+          fsr = rt;
+          nfr = n / ch;
+          ch > 1 ? (
+            i = 0;
+            loop(nfr,
+              s = 0;
+              c = 0;
+              loop(ch, s += SBUF[i * ch + c]; c += 1;);
+              SBUF[i] = s / ch;
+              i += 1;
+            );
+          );
+          file_ok = 1;
+        );
+      );
+      file_close(h);
+    );
+    !file_ok ? make_builtin();
+    find_period();
+    smp_id += 1;
+  );
+
+  // the word at frame p, read linearly (silent outside it)
+  function rd(p) local(i, f, a, b)
+  (
+    i = floor(p);
+    f = p - i;
+    a = i >= 0 && i < nfr ? SBUF[i] : 0;
+    b = i + 1 >= 0 && i + 1 < nfr ? SBUF[i + 1] : 0;
+    a + (b - a) * f;
+  );
+
+  // the next Park-Miller draw, 0..1
+  function rnd()
+  (
+    seed *= 16807; seed -= floor(seed / 2147483647) * 2147483647;
+    seed / 2147483647;
+  );
+
+  // the key's period in samples now (its note, Transpose, the bend)
+  function v_period(vb) local(x)
+  (
+    x = vb[V_NOTE] + trans;
+    x += bend_st;
+    x -= 69;
+    x /= 12;
+    srate / (440 * 2 ^ x);
+  );
+
+  // a new grain for voice vb, in the first free place; tp: the key's period
+  function spawn(vb, tp) local(r1, r2, g, gb, s, span, len, x)
+  (
+    r1 = rnd(); r2 = rnd();
+    gb = -1;
+    g = 0;
+    while (gb < 0 && g < NG) (
+      !GRN[g * 16] ? gb = GRN + g * 16;
+      g += 1;
+    );
+    gb >= 0 ? (
+      span = robot ? w_per : 2 * w_per;
+      // the grain is centred on a whole number of the word's periods, so successive grains
+      // start at the same point of a period and the key's period sets the pitch
+      x = vb[V_TPOS] / w_per;
+      x = floor(x + 0.5);
+      s = x * w_per - span / 2;
+      whisper ? s += (r1 * 2 - 1) * w_per;
+      len = span / g_rate;
+      len = max(4, floor(len));
+      gb[G_POS] = s;
+      gb[G_T] = 0;
+      gb[G_LEN] = len;
+      // more grains overlap at higher keys. Aligned grains partly cancel, so the square root of
+      // the overlap keeps the level closer to the word's; Robot's and Whisper's grains add up
+      // like noise, so they are scaled down by the same root
+      x = len / (2 * tp);
+      gb[G_GAIN] = robot || whisper ? 1 / sqrt(x) : sqrt(max(1, x));
+      gb[G_V] = vb;
+      gb[G_ON] = 1;
+    );
+    r2;
+  );
+
+  function note_on(n, v) local(i, vb, bv, ba, bo)
+  (
+    bv = -1;
+    ba = -1;
+    i = 0;
+    loop(NV,
+      vb = VOX + i * 16;
+      vb[V_AGE] += 1;
+      bv < 0 && !vb[V_ON] ? bv = vb;
+      vb[V_AGE] > ba ? ( ba = vb[V_AGE]; bo = vb; );
+      i += 1;
+    );
+    bv < 0 ? bv = bo;
+    bv[V_ON] = 1;
+    bv[V_NOTE] = n;
+    bv[V_GAIN] = 1 - vs + vs * v;
+    bv[V_ENV] = 0;
+    bv[V_ST] = 1;
+    bv[V_CNT] = 0;
+    bv[V_TPOS] = p0;
+    bv[V_PH] = 0;
+    bv[V_AGE] = 0;
+    memset(VOC + (bv - VOX) * 5, 0, 80);
+  );
+
+  function note_off(n) local(i, vb)
+  (
+    i = 0;
+    loop(NV,
+      vb = VOX + i * 16;
+      vb[V_ON] && vb[V_NOTE] == n && vb[V_ST] < 3 ? vb[V_ST] = 3;
+      i += 1;
+    );
+  );
+
+  function release_all() local(i, vb)
+  (
+    i = 0;
+    loop(NV, vb = VOX + i * 16; vb[V_ON] ? vb[V_ST] = 3; i += 1;);
+  );
+
+  function kill_all()
+  (
+    memset(VOX, 0, NV * 16);
+    memset(GRN, 0, NG * 16);
+    memset(VOC, 0, NV * 80);
+  );
+
+  // the effects after the voices (the comb, the chorus, the radio band) start empty
+  function fx_clear()
+  (
+    memset(CMB, 0, 2048);
+    memset(CHO, 0, 16384);
+    cmb_w = cho_w = 0;
+    rh1 = rh2 = rh3 = rh4 = rl1 = rl2 = rl3 = rl4 = 0;
+    cho_t = 0;
+  );
+
+  // an RBJ biquad's coefficients into c0.. (type 0 band-pass at Q, 1 high-pass, 2 low-pass)
+  function bq(type, f, q) local(w0, cs, sn, al, a0)
+  (
+    f = min(f, 0.45 * srate);
+    w0 = 2 * $pi * f / srate;
+    cs = cos(w0);
+    sn = sin(w0);
+    al = sn / (2 * q);
+    a0 = 1 + al;
+    type == 0 ? (
+      bq_b0 = al / a0; bq_b1 = 0; bq_b2 = -al / a0;
+    ) : type == 1 ? (
+      bq_b0 = (1 + cs) / 2 / a0; bq_b1 = -(1 + cs) / a0; bq_b2 = bq_b0;
+    ) : (
+      bq_b0 = (1 - cs) / 2 / a0; bq_b1 = (1 - cs) / a0; bq_b2 = bq_b0;
+    );
+    bq_a1 = -2 * cs / a0;
+    bq_a2 = (1 - al) / a0;
+  );
+
+  // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
+  function null_init()
+  (
+    null_sr = srate;
+    ext_tail_size = -1;
+    NV = 8;
+    NG = 48;
+    MQ = 4000;
+    VOX = 6000;
+    GRN = 7000;
+    VOC = 8000;
+    VBC = 9000;
+    CMB = 10000;
+    CHO = 16384;
+    AC = 40000;
+    SBUF = 65536;
+    SMAX = 4194304;
+    // voice values: on, note, gain, envelope, stage (1 attack, 2 held, 3 release), samples to the
+    // next grain, place in the word (frames), the vocoder's sawtooth phase, age
+    V_ON = 0; V_NOTE = 1; V_GAIN = 2; V_ENV = 3; V_ST = 4; V_CNT = 5; V_TPOS = 6; V_PH = 7; V_AGE = 8;
+    // grain values: on, position (frames), age (samples), length (samples), gain, voice (its
+    // VOX address)
+    G_ON = 0; G_POS = 1; G_T = 2; G_LEN = 3; G_GAIN = 4; G_V = 5;
+    kill_all();
+    fx_clear();
+    seed = 12345;
+    bend_st = 0;
+    bend = 0;
+    // the first @slider reads the file (or makes the built-in word): a flag, as in Granular
+    load_due = 1;
+    // the vocoder's bands: 8 band-passes (Q 4) at 200 .. 8000 Hz, the same for the word and
+    // the sawtooth
+    vbk = 0;
+    loop(8,
+      bq(0, 200 * 1.6936 ^ vbk, 4);
+      VBC[vbk * 5] = bq_b0; VBC[vbk * 5 + 1] = bq_b1; VBC[vbk * 5 + 2] = bq_b2;
+      VBC[vbk * 5 + 3] = bq_a1; VBC[vbk * 5 + 4] = bq_a2;
+      vbk += 1;
+    );
+    bq(1, 400, 0.7071);
+    rh_b0 = bq_b0; rh_b1 = bq_b1; rh_b2 = bq_b2; rh_a1 = bq_a1; rh_a2 = bq_a2;
+    bq(2, 3000, 0.7071);
+    rl_b0 = bq_b0; rl_b1 = bq_b1; rl_b2 = bq_b2; rl_a1 = bq_a1; rl_a2 = bq_a2;
+    env_k = 1 - exp(-1 / (0.005 * srate));
+    cmb_d = floor(0.005 * srate);
+    cho_inc = 1 / srate;
+  );
+  // the slider code (@slider), also run by null_tr()
+  function update() local(x)
+  (
+    // a new file (or the first @slider after @init): read it, the voices stop
+    slider1 != last_file || load_due ? (
+      kill_all();
+      load_sample();
+      last_file = slider1;
+      load_due = 0;
+    );
+    // the built-in word again when the rate is not the one it was made at
+    !file_ok && bi_sr != srate && srate > 0 ? (
+      kill_all();
+      make_builtin();
+      find_period();
+      smp_id += 1;
+    );
+    up_sr = srate;
+    chr = slider2;
+    robot = chr == 1;
+    whisper = chr == 2;
+    vocoder = chr == 7;
+    fmr = chr == 3 ? 1.7 : chr == 4 ? 0.6 : 1;
+    x = slider4 / 12;
+    fmr *= 2 ^ x;
+    base_r = fsr / srate;
+    g_rate = base_r * fmr;
+    x = slider3 / 100;
+    t_inc = base_r * x;
+    x = slider5 / 100;
+    p0 = x * (nfr - 1);
+    loop_on = slider6 >= 0.5;
+    x = slider7 / 1000;
+    x *= srate;
+    att_inc = 1 / max(1, x);
+    x = slider8 / 1000;
+    x *= srate;
+    rel_c = exp(-6.907755278982137 / max(1, x));
+    trans = slider9;
+    vs = slider10 / 100;
+    bend_st = bend * slider11;
+    og = 10 ^ (slider12 / 20);
+    // where a voice's word ends: a grain must still fit before the end
+    t_end = nfr - 1 - 2 * w_per;
+    t_end = max(p0 + 1, t_end);
+  );
+  // the audio state at a transport start (@block, Bible II.1)
+  // (the word stays loaded: last_file is kept)
+  function null_tr()
+  (
+    kill_all();
+    fx_clear();
+    seed = 12345;
+    bend = 0;
+    update();
+  );
+  null_init();
+  gfx_ext_retina = 1;
+  OV = 50000;
+  OVN = 512;
+
+  // the waveform overview: the peak of each of OVN parts of the word
+  function vk_overview() local(j, a, b, i, m)
+  (
+    j = 0;
+    loop(OVN,
+      a = floor(j * nfr / OVN);
+      b = max(a + 1, floor((j + 1) * nfr / OVN));
+      m = 0;
+      i = a;
+      loop(min(b, nfr) - a, m = max(m, abs(SBUF[i])); i += 1;);
+      OV[j] = m;
+      j += 1;
+    );
+    vk_ov_pk = 0;
+    j = 0;
+    loop(OVN, vk_ov_pk = max(vk_ov_pk, OV[j]); j += 1;);
+    vk_ov_id = smp_id;
+  );
+
+  // a time in ms as text: "12 ms", "1.25 s"
+  function vk_ms(str, v) ( v >= 1000 ? sprintf(str, "%.2f s", v / 1000) : sprintf(str, "%d ms", v); );
+
+  // the Sample File cell, like a selector: the left half picks the previous file in
+  // Data/null_jsfx_samples, the right half the next one (wheel steps), as in Granular
+  function vk_file_ctl() local(cx, ry, pw, hover, v)
+  (
+    ng_ctl_id += 1;
+    cx = ng_cellx + ng_cw / 2;
+    ry = ng_rowy;
+    ng_cellx += ng_cw;
+    ng_font(1, 7.5, 1);
+    ng_col(NG_MUTED, 1);
+    ng_txt("FILE", cx, ry + 10, 1, 1.5);
+    pw = ng_cw - 10;
+    hover = mouse_x >= X(cx - pw / 2) && mouse_x < X(cx + pw / 2) && abs(mouse_y - Y(ry + 44)) < 14 * ng_s;
+    ng_col(NG_BG, 1);
+    gfx_roundrect(X(cx - pw / 2), Y(ry + 33), pw * ng_s, 22 * ng_s, 4 * ng_s, 1);
+    gfx_rect(X(cx - pw / 2) + 1, Y(ry + 33) + 1, pw * ng_s - 1, 22 * ng_s - 1);
+    ng_col(hover ? 0x45433f : NG_BORDER, 1);
+    gfx_roundrect(X(cx - pw / 2), Y(ry + 33), pw * ng_s, 22 * ng_s, 4 * ng_s, 1);
+    ng_font(1, 8, 1);
+    ng_col(file_ok ? NG_TEXT : NG_MUTED, 1);
+    file_ok ? sprintf(#vk_f, "FILE %d", slider1 + 1) : strcpy(#vk_f, "BUILT-IN");
+    ng_txt(#vk_f, cx, ry + 44, 1, 0.5);
+    ng_col(NG_MUTED, 1);
+    ng_arrow(cx - pw / 2 + 7, ry + 44, -1);
+    ng_arrow(cx + pw / 2 - 7, ry + 44, 1);
+    v = slider1;
+    hover && ng_click ? v = mouse_x < X(cx) ? max(0, slider1 - 1) : slider1 + 1;
+    hover && mouse_wheel != 0 ? v = mouse_wheel > 0 ? slider1 + 1 : max(0, slider1 - 1);
+    ng_slider_set(1, v);
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 17;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12);
+  ng_hist_init();
+  ng_dice_add(2, 0, 7, 1, 0); ng_dice_add(3, 25, 200, 1, 0); ng_dice_add(4, -12, 12, 0.1, 0); ng_dice_add(5, 0, 100, 0.1, 0); ng_dice_add(6, 0, 1, 1, 0); ng_dice_add(7, 0, 2000, 1, 0); ng_dice_add(8, 10, 5000, 1, 1); ng_dice_add(9, -24, 24, 1, 0); ng_dice_add(10, 0, 100, 1, 0); ng_dice_add(11, 0, 24, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 1 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 30); ng_slider_set(8, 600); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 2 ? ( ng_slider_set(2, 1); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 150); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 3 ? ( ng_slider_set(2, 1); ng_slider_set(3, 60); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 5); ng_slider_set(8, 300); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, -2); );
+    p == 4 ? ( ng_slider_set(2, 2); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 200); ng_slider_set(8, 1500); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 3); );
+    p == 5 ? ( ng_slider_set(2, 3); ng_slider_set(3, 130); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, 12); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 6 ? ( ng_slider_set(2, 4); ng_slider_set(3, 70); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 400); ng_slider_set(9, -12); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 7 ? ( ng_slider_set(2, 5); ng_slider_set(3, 40); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 400); ng_slider_set(8, 2000); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 8 ? ( ng_slider_set(2, 5); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 2); ng_slider_set(8, 120); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 9 ? ( ng_slider_set(2, 6); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, -1); );
+    p == 10 ? ( ng_slider_set(2, 7); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 5); ng_slider_set(8, 300); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 11 ? ( ng_slider_set(2, 7); ng_slider_set(3, 50); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 600); ng_slider_set(8, 2500); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 12 ? ( ng_slider_set(2, 0); ng_slider_set(3, 25); ng_slider_set(4, 0); ng_slider_set(5, 30); ng_slider_set(6, 1); ng_slider_set(7, 150); ng_slider_set(8, 1000); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 13 ? ( ng_slider_set(2, 0); ng_slider_set(3, 200); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, 0); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 14 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, -5); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, -5); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 15 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 5); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, 7); ng_slider_set(10, 70); ng_slider_set(11, 2); ng_slider_set(12, 0); );
+    p == 16 ? ( ng_slider_set(2, 0); ng_slider_set(3, 100); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 5); ng_slider_set(8, 200); ng_slider_set(9, 0); ng_slider_set(10, 30); ng_slider_set(11, 12); ng_slider_set(12, 0); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 30) && ng_pre_eq(slider8, 600) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 150) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 60) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, -2) ? m = 3;
+    m < 0 && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 200) && ng_pre_eq(slider8, 1500) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 3) ? m = 4;
+    m < 0 && ng_pre_eq(slider2, 3) && ng_pre_eq(slider3, 130) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, 12) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 70) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 400) && ng_pre_eq(slider9, -12) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 40) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 400) && ng_pre_eq(slider8, 2000) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 2) && ng_pre_eq(slider8, 120) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider2, 6) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, -1) ? m = 9;
+    m < 0 && ng_pre_eq(slider2, 7) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 300) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider2, 7) && ng_pre_eq(slider3, 50) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 600) && ng_pre_eq(slider8, 2500) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 25) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 30) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 150) && ng_pre_eq(slider8, 1000) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 200) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 13;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, -5) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, -5) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 14;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 5) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, 7) && ng_pre_eq(slider10, 70) && ng_pre_eq(slider11, 2) && ng_pre_eq(slider12, 0) ? m = 15;
+    m < 0 && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 100) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 5) && ng_pre_eq(slider8, 200) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 30) && ng_pre_eq(slider11, 12) && ng_pre_eq(slider12, 0) ? m = 16;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Sung Word";
+    p == 2 ? s = "Talk Box";
+    p == 3 ? s = "Robot Lead";
+    p == 4 ? s = "Ghost Whisper";
+    p == 5 ? s = "Chipmunk Hook";
+    p == 6 ? s = "Giant Bass";
+    p == 7 ? s = "Choir Pad";
+    p == 8 ? s = "Choir Stab";
+    p == 9 ? s = "Old Radio";
+    p == 10 ? s = "Vocoder Keys";
+    p == 11 ? s = "Vocoder Pad";
+    p == 12 ? s = "Frozen Vowel";
+    p == 13 ? s = "Fast Talk";
+    p == 14 ? s = "Deep Voice";
+    p == 15 ? s = "Small Voice";
+    p == 16 ? s = "Wide Bend";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 2 ? s = "The voice: Natural, Robot, Whisper, Chipmunk, Giant, Choir, Radio or Vocoder";
+    i == 3 ? s = "How fast each note moves through the word (100 % is its own speed)";
+    i == 4 ? s = "Moves the vowel colour up or down without changing the pitch";
+    i == 5 ? s = "Where in the word each note starts";
+    i == 6 ? s = "Off plays the word once per note; On starts it again from Start until the key is let go";
+    i == 7 ? s = "How slowly a note fades in";
+    i == 8 ? s = "How long a note rings after the key";
+    i == 9 ? s = "Moves every note up or down in semitones";
+    i == 10 ? s = "How much the key velocity changes the level";
+    i == 11 ? s = "How far the pitch bend wheel moves the pitch";
+    i == 12 ? s = "Output level";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  // a new sample rate: REAPER runs @slider then, but not @init (ext_noinit), so the setup
+  // runs again first, as at load (Bible II.1)
+  srate != null_sr ? null_init();
+  update();
+
+@block
+  // a transport start (Play, Record, a render): REAPER resets the VST3/CLAP there, so the
+  // voices and effect tails start again as after loading; what the plugin keeps (its
+  // settings, files) stays. Not at a jump while playing (Bible II.1)
+  null_pl = play_state == 1 || play_state == 5;
+  null_pl && !null_plw ? null_tr();
+  null_plw = null_pl;
+  // REAPER can run @init and @slider before it knows the rate (srate 0): once the rate is
+  // known (or changes without a new @init), @slider's values (and the built-in word) again
+  srate != up_sr ? update();
+  // the MIDI of this block, played at its offsets in @sample
+  mq_n = 0;
+  while (midirecv(m_ofs, m_1, m_2, m_3)) (
+    // every message goes on to the next plugin too, so instruments can be layered
+    midisend(m_ofs, m_1, m_2, m_3);
+    mq_n < 256 ? (
+      MQ[mq_n * 4] = m_ofs;
+      MQ[mq_n * 4 + 1] = m_1;
+      MQ[mq_n * 4 + 2] = m_2;
+      MQ[mq_n * 4 + 3] = m_3;
+      mq_n += 1;
+    );
+  );
+  mq_i = 0;
+  si = 0;
+
+@sample
+  while (mq_i < mq_n && MQ[mq_i * 4] <= si) (
+    m_s = MQ[mq_i * 4 + 1] & 0xF0;
+    m_n = MQ[mq_i * 4 + 2];
+    m_v = MQ[mq_i * 4 + 3];
+    m_s == 0x90 && m_v > 0 ? note_on(m_n, m_v / 127) :
+    m_s == 0x80 || m_s == 0x90 ? note_off(m_n) :
+    m_s == 0xE0 ? (
+      bend = (m_v * 128 + m_n - 8192) / 8192;
+      bend_st = bend * slider11;
+    ) :
+    m_s == 0xB0 ? (
+      m_n == 123 ? release_all() :
+      m_n == 120 ? kill_all();
+    );
+    mq_i += 1;
+  );
+  si += 1;
+
+  // the voices: envelope, the place in the word, and a grain at every period of the key
+  out = 0;
+  i = 0;
+  loop(NV,
+    vb = VOX + i * 16;
+    vb[V_ON] ? (
+      vb[V_ST] == 1 ? (
+        vb[V_ENV] += att_inc;
+        vb[V_ENV] >= 1 ? ( vb[V_ENV] = 1; vb[V_ST] = 2; );
+      ) : vb[V_ST] == 3 ? (
+        vb[V_ENV] *= rel_c;
+        vb[V_ENV] < 0.0001 ? vb[V_ON] = 0;
+      );
+      vb[V_ON] ? (
+        tp = v_period(vb);
+        vocoder ? (
+          // the sawtooth at the key's pitch takes the word's 8 bands
+          vc = VOC + i * 80;
+          sw = 1 - 2 * vb[V_PH];
+          vb[V_PH] += 1 / tp;
+          vb[V_PH] -= floor(vb[V_PH]);
+          md = rd(vb[V_TPOS]);
+          vo = 0;
+          k = 0;
+          loop(8,
+            cb = VBC + k * 5;
+            vk = vc + k * 10;
+            // the word's band and its level
+            y = cb[0] * md + cb[1] * vk[0] + cb[2] * vk[1] - cb[3] * vk[2] - cb[4] * vk[3];
+            vk[1] = vk[0]; vk[0] = md; vk[3] = vk[2]; vk[2] = y;
+            vk[8] += (abs(y) - vk[8]) * env_k;
+            // the sawtooth's band
+            y = cb[0] * sw + cb[1] * vk[4] + cb[2] * vk[5] - cb[3] * vk[6] - cb[4] * vk[7];
+            vk[5] = vk[4]; vk[4] = sw; vk[7] = vk[6]; vk[6] = y;
+            vo += y * vk[8];
+            k += 1;
+          );
+          x = vb[V_ENV] * vb[V_GAIN];
+          out += vo * x * 12;
+        ) : (
+          vb[V_CNT] -= 1;
+          vb[V_CNT] <= 0 ? (
+            r = spawn(vb, tp);
+            vb[V_CNT] += whisper ? tp * (0.2 + 1.6 * r) : tp;
+          );
+        );
+        vb[V_TPOS] += t_inc;
+        vb[V_TPOS] >= t_end ? (
+          loop_on ? vb[V_TPOS] = p0 : vb[V_ON] = 0;
+        );
+      );
+    );
+    i += 1;
+  );
+
+  // the grains
+  g = 0;
+  loop(NG,
+    gb = GRN + g * 16;
+    gb[G_ON] ? (
+      vb = gb[G_V];
+      w = 0.5 - 0.5 * cos(2 * $pi * gb[G_T] / gb[G_LEN]);
+      a = w * vb[V_ENV];
+      a *= vb[V_GAIN];
+      a *= gb[G_GAIN];
+      out += rd(gb[G_POS]) * a;
+      gb[G_POS] += g_rate;
+      gb[G_T] += 1;
+      gb[G_T] >= gb[G_LEN] ? gb[G_ON] = 0;
+    );
+    g += 1;
+  );
+
+  out *= og;
+  ol = orr = out;
+  chr == 1 ? (
+    // Robot: a metallic comb, 5 ms, feedback 0.6
+    x = cmb_w - cmb_d;
+    x < 0 ? x += 2048;
+    y = out + 0.6 * CMB[x];
+    CMB[cmb_w] = y;
+    cmb_w += 1;
+    cmb_w >= 2048 ? cmb_w = 0;
+    ol = orr = y;
+  ) : chr == 5 ? (
+    // Choir: three slowly moving taps (12, 18, 25 ms, +-3 ms), two to each side
+    CHO[cho_w] = out;
+    cho_t += cho_inc;
+    d1 = 0.012 + 0.003 * sin(2 * $pi * 0.31 * cho_t);
+    d2 = 0.018 + 0.003 * sin(2 * $pi * 0.47 * cho_t + 2);
+    d3 = 0.025 + 0.003 * sin(2 * $pi * 0.63 * cho_t + 4);
+    x = cho_w - d1 * srate; x < 0 ? x += 16384; t1 = CHO[floor(x)] + (CHO[(floor(x) + 1) % 16384] - CHO[floor(x)]) * (x - floor(x));
+    x = cho_w - d2 * srate; x < 0 ? x += 16384; t2 = CHO[floor(x)] + (CHO[(floor(x) + 1) % 16384] - CHO[floor(x)]) * (x - floor(x));
+    x = cho_w - d3 * srate; x < 0 ? x += 16384; t3 = CHO[floor(x)] + (CHO[(floor(x) + 1) % 16384] - CHO[floor(x)]) * (x - floor(x));
+    cho_w += 1;
+    cho_w >= 16384 ? cho_w = 0;
+    ol = 0.6 * out + 0.6 * t1 + 0.3 * t2;
+    orr = 0.6 * out + 0.6 * t3 + 0.3 * t2;
+  ) : chr == 6 ? (
+    // Radio: 400 Hz high-pass, 3 kHz low-pass, a soft clip
+    y = rh_b0 * out + rh_b1 * rh1 + rh_b2 * rh2 - rh_a1 * rh3 - rh_a2 * rh4;
+    rh2 = rh1; rh1 = out; rh4 = rh3; rh3 = y;
+    x = rl_b0 * y + rl_b1 * rl1 + rl_b2 * rl2 - rl_a1 * rl3 - rl_a2 * rl4;
+    rl2 = rl1; rl1 = y; rl4 = rl3; rl3 = x;
+    x *= 2.5;
+    y = x / (1 + abs(x));
+    ol = orr = y * 0.6;
+  );
+  spl0 = ol;
+  spl1 = orr;
+
+@gfx 560 410
+  ng_knobs_begin("VOICE KEYS", "INSTRUMENTS", 560, 150, 2, 0);
+
+  // display: the word's waveform, Start (accent), and where every voice is in the word
+  vk_ov_id != smp_id ? vk_overview();
+  file_ok ? (
+    sprintf(#vk_h, "FILE %d: %.1f KHZ, %.2f S", slider1 + 1, fsr / 1000, nfr / fsr);
+  ) : (
+    sprintf(#vk_h, "BUILT-IN WORD: AH-EE-OH, %.2f S", nfr / fsr);
+  );
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 0.6);
+  ng_txt(#vk_h, 28, 71, 0, 1);
+  vk_n = 0;
+  vk_i = 0;
+  loop(NV, VOX[vk_i * 16] ? vk_n += 1; vk_i += 1;);
+  sprintf(#vk_m, vk_n == 1 ? "WORD %.0f HZ, %d VOICE" : "WORD %.0f HZ, %d VOICES", fsr / w_per, vk_n);
+  ng_txt(#vk_m, 532, 71, 2, 1);
+
+  vk_x0 = 28; vk_w = 504; vk_y0 = 82; vk_ht = 106;
+  vk_mid = vk_y0 + vk_ht / 2;
+  ng_col(NG_BG, 1);
+  gfx_rect(X(vk_x0), Y(vk_y0), vk_w * ng_s, vk_ht * ng_s);
+  ng_col(NG_BORDER, 1);
+  gfx_line(X(vk_x0), Y(vk_mid), X(vk_x0 + vk_w), Y(vk_mid));
+  vk_k = vk_ov_pk > 0 ? 0.9 / vk_ov_pk : 0;
+  ng_col(NG_MUTED, 0.8);
+  vk_j = 0;
+  loop(OVN,
+    vk_xx = X(vk_x0 + vk_w * vk_j / OVN);
+    vk_hh = OV[vk_j] * vk_k * vk_ht / 2;
+    gfx_line(vk_xx, Y(vk_mid - vk_hh), vk_xx, Y(vk_mid + vk_hh));
+    vk_j += 1;
+  );
+  // Start
+  ng_col(NG_ACCENT, 1);
+  vk_xx = X(vk_x0 + vk_w * p0 / max(1, nfr - 1));
+  gfx_line(vk_xx, Y(vk_y0), vk_xx, Y(vk_y0 + vk_ht));
+  // the voices
+  vk_i = 0;
+  loop(NV,
+    vk_v = VOX + vk_i * 16;
+    vk_v[V_ON] ? (
+      ng_col(NG_TEXT, 0.3 + 0.7 * vk_v[V_ENV]);
+      vk_xx = X(vk_x0 + vk_w * vk_v[V_TPOS] / max(1, nfr - 1));
+      gfx_line(vk_xx, Y(vk_y0 + 4), vk_xx, Y(vk_y0 + vk_ht - 4));
+      gfx_circle(vk_xx, Y(vk_y0 + 10 + vk_i * (vk_ht - 20) / 7), 2.5 * ng_s, 1, 1);
+    );
+    vk_i += 1;
+  );
+
+  ng_row(6);
+  vk_file_ctl() ? update();
+  ng_select_ctl(2, "CHARACTER", "NATURAL|ROBOT|WHISPER|CHIPMUNK|GIANT|CHOIR|RADIO|VOCODER", 0) ? update();
+  sprintf(#vk_v3, "%d%%", slider3);
+  ng_knob_ctl(3, "SPEED", #vk_v3, 25, 200, 100, 1, 0) ? update();
+  sprintf(#vk_v4, "%+.1f st", slider4);
+  ng_knob_ctl(4, "FORMANT", #vk_v4, -12, 12, 0, 0.1, 1) ? update();
+  sprintf(#vk_v5, "%.1f%%", slider5);
+  ng_knob_ctl(5, "START", #vk_v5, 0, 100, 0, 0.1, 0) ? update();
+  ng_select_ctl(6, "LOOP", "OFF|ON", 0) ? update();
+
+  ng_row(6);
+  vk_ms(#vk_v7, slider7);
+  ng_knob_ctl(7, "ATTACK", #vk_v7, 0, 2000, 5, 1, 0) ? update();
+  vk_ms(#vk_v8, slider8);
+  ng_knob_ctl_log(8, "RELEASE", #vk_v8, 10, 5000, 200, 1) ? update();
+  sprintf(#vk_v9, "%+d st", slider9);
+  ng_knob_ctl(9, "TRANSPOSE", #vk_v9, -24, 24, 0, 1, 1) ? update();
+  sprintf(#vk_v10, "%d%%", slider10);
+  ng_knob_ctl(10, "VELOCITY", #vk_v10, 0, 100, 70, 1, 0) ? update();
+  sprintf(#vk_v11, "%d st", slider11);
+  ng_knob_ctl(11, "BEND", #vk_v11, 0, 24, 2, 1, 0) ? update();
+  sprintf(#vk_v12, "%+.1f dB", slider12);
+  ng_knob_ctl(12, "VOLUME", #vk_v12, -24, 12, 0, 0.1, 1) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

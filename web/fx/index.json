@@ -1808,6 +1808,20 @@
    "bytes": 54875
   },
   {
+   "id": "scratch",
+   "name": "Scratch",
+   "category": "Advanced",
+   "tags": "scratch turntable vinyl dj backspin brake platter record hand inertia midi cc performance gui",
+   "gfx": [
+    480,
+    380
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 9,
+   "bytes": 63124
+  },
+  {
    "id": "shimmer_reverb",
    "name": "Shimmer Reverb",
    "category": "Advanced",
@@ -2538,6 +2552,20 @@
    "bytes": 114082
   },
   {
+   "id": "voice_keys",
+   "name": "Voice Keys",
+   "category": "Instruments",
+   "tags": "instrument voice vocal word sample keys melodic psola formant robot whisper chipmunk giant choir radio vocoder polyphonic midi wav flac gui",
+   "gfx": [
+    560,
+    410
+   ],
+   "ins": 0,
+   "outs": 2,
+   "sliders": 12,
+   "bytes": 103708
+  },
+  {
    "id": "wind",
    "name": "Wind",
    "category": "Instruments",
@@ -2706,6 +2734,20 @@
    "outs": 2,
    "sliders": 8,
    "bytes": 58804
+  },
+  {
+   "id": "pattern_morph",
+   "name": "Pattern Morph",
+   "category": "MIDI",
+   "tags": "midi pattern morph sequencer step capture variation blend seed drum groove beat tempo sync gui",
+   "gfx": [
+    480,
+    390
+   ],
+   "ins": 2,
+   "outs": 2,
+   "sliders": 8,
+   "bytes": 72929
   },
   {
    "id": "pitch_to_midi",
