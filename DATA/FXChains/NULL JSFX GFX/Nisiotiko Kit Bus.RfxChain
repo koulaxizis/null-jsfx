@@ -1,0 +1,24 @@
+BYPASS 0 0
+<JS null_jsfx/gfx/parametric_eq_gfx.jsfx ""
+  35 0 0.7 4 0 548 0 1 2 0 2236 0 1 2 0 10000 1 1 1 0 15000 0 1 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6CCC2D98-ABAC-53BD-AF99-514B0AE65B64}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/console_buss_gfx.jsfx ""
+  0 15 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {FD5B5E68-7CD1-5804-A2A2-7A1EE179C580}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/glue_comp_gfx.jsfx ""
+  -14 0 4 4 0 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {2163C6FD-1A77-58D6-9C62-C8313C0E0C70}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/gfx/limiter_gfx.jsfx ""
+  0 -2 -1 200 2 1 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {B11B9F72-526D-50BA-8348-AB8E14782F9C}
+WAK 0 0

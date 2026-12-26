@@ -105,6 +105,11 @@ def crumbs(site, items):
         {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 
 
+def native(k, tag):
+    """The kit's Greek name beside its English one, for the Greek genres only."""
+    return f' <{tag} lang="el">{html.escape(k["native"])}</{tag}>' if k.get("native") else ""
+
+
 def page(k, kits, on_site, ctx):
     """kits/<id>/index.html."""
     e = html.escape
@@ -153,7 +158,7 @@ def page(k, kits, on_site, ctx):
         <article class="page-chain">
             <header class="chain-hero">
                 <span class="guide-category">Style Kit &middot; {n_tracks} tracks and a mix bus &middot; <span class="beta-badge">BETA</span></span>
-                <h1>{e(k['name'].upper())} <small lang="el">{e(k['native'])}</small></h1>
+                <h1>{e(k['name'].upper())}{native(k, 'small')}</h1>
                 <p>{e(k['text'])}</p>
                 <ul class="kit-facts">
                     <li><span>Tempo</span><b>{k['tempo']} BPM</b></li>
@@ -211,7 +216,7 @@ def index_page(kits, ctx):
             ". A genre as a set of REAPER tracks, one FX chain per track and a mix bus, from free plugins.")
     image = f"{site}assets/img/chains/{kits[0]['tracks'][0]['c']['slug']}/1.webp"
     ld = [crumbs(site, [("NULL JSFX", site), ("Style Kits", url)])]
-    cards = "".join(f'<a class="related-card" href="/kits/{k["id"]}/"><b>{e(k["name"])} <span lang="el">{e(k["native"])}</span></b>'
+    cards = "".join(f'<a class="related-card" href="/kits/{k["id"]}/"><b>{e(k["name"])}{native(k, "span")}</b>'
                     f'<small>{e(k["text"])}</small></a>' for k in kits)
     return head(title, desc, url, image, ld) + f"""<body class="plugin-page chain-page kit-page">
     <main>

@@ -1447,7 +1447,7 @@ const guides = {
       { name: 'Decay', range: '0 to 100%', desc: 'Comb feedback; higher values give a longer tail (roughly 0.4 s to 4 s at default size).' },
       { name: 'Damping', range: '0 to 100%', desc: 'High-frequency absorption in the tail: 0% is bright, higher values make the tail progressively darker (low-pass from 16 kHz down to 1.2 kHz).' },
       { name: 'Mix', range: '0 to 100%', desc: 'Blend between dry signal and reverb.' },
-      { name: 'Bypass', range: '0 to 1', desc: 'Passes the input unprocessed when set to 1.' },
+      { name: 'Bypass', range: 'Off / On', desc: 'Passes the input unprocessed when On.' },
       { name: 'Pre-Delay', range: '0 to 250 ms', desc: 'Delays the signal feeding the reverb (0–250 ms) so the tail starts after the dry sound; the dry signal is not delayed.' },
       { name: 'Low Cut', range: '20 to 1000 Hz', desc: '12 dB/oct high-pass on the reverb only, to keep the tail out of the low end; off at 20 Hz.' },
       { name: 'High Cut', range: '1000 to 20000 Hz', desc: '12 dB/oct low-pass on the reverb only, for a darker, less splashy tail; off at 20 kHz.' },
@@ -4877,6 +4877,7 @@ const guides = {
     properties: 'A MIDI effect: MIDI in, MIDI out, the audio passes through untouched (place it before one or more instruments). The progression is computed when a control changes; a key of the chord octave plays its step, and the lead zones then follow the step that sounds. Every note-on sent is remembered with the key that made it, so the key\'s release always ends exactly those notes, whatever changed meanwhile; strum notes still waiting are dropped; all notes off (CC 120/123) releases every key of its channel. Keys outside the chord octave and the lead zones pass through on their own channel; other MIDI passes unchanged. Sample-accurate and the same in the JSFX, the GFX version, the VST3/CLAP and the web runtime.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/changes.png',
+    video: 'assets/video/changes.mp4',
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/changes/'
   },

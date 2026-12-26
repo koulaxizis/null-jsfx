@@ -65,6 +65,8 @@ STRINGS = {
                 <span class="sep">&bull;</span>
                 <a href="/privacy/">Privacy</a>
                 <span class="sep">&bull;</span>
+                <a href="/accessibility/">Accessibility</a>
+                <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
                 <span class="sep">&bull;</span>
                 <a href="/">nulljsfx.tech</a>
@@ -135,6 +137,8 @@ STRINGS = {
                 <a href="mailto:koulaxizis@glarolykoi.net">Επικοινωνία</a>
                 <span class="sep">&bull;</span>
                 <a href="/privacy/">Απόρρητο</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/" hreflang="en">Προσβασιμότητα (English)</a>
                 <span class="sep">&bull;</span>
                 <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Νομικά</a>
                 <span class="sep">&bull;</span>

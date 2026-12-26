@@ -1913,7 +1913,7 @@
    {"slider":2,"name":"Decay","label":"Decay (%)","symbol":"decay","param":1,"unit":"%","min":0,"max":100,"def":50,"step":1},
    {"slider":3,"name":"Damping","label":"Damping (%)","symbol":"damping","param":2,"unit":"%","min":0,"max":100,"def":30,"step":1},
    {"slider":4,"name":"Mix","label":"Mix (%)","symbol":"mix","param":3,"unit":"%","min":0,"max":100,"def":30,"step":1},
-   {"slider":5,"name":"Bypass","label":"Bypass","symbol":"bypass","param":4,"unit":"","min":0,"max":1,"def":0,"step":1},
+   {"slider":5,"name":"Bypass","label":"Bypass","symbol":"bypass","param":4,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
    {"slider":6,"name":"Pre-Delay","label":"Pre-Delay (ms)","symbol":"predelay","param":5,"unit":"ms","min":0,"max":250,"def":0,"step":1},
    {"slider":7,"name":"Low Cut","label":"Low Cut (Hz)","symbol":"lowcut","param":6,"unit":"Hz","min":20,"max":1000,"def":20,"step":1,"shape":"log"},
    {"slider":8,"name":"High Cut","label":"High Cut (Hz)","symbol":"highcut","param":7,"unit":"Hz","min":1000,"max":20000,"def":20000,"step":1,"shape":"log"},
