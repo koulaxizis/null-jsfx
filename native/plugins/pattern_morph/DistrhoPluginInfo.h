@@ -10,7 +10,7 @@
 #define DISTRHO_PLUGIN_BRAND   "NULL JSFX"
 #define DISTRHO_PLUGIN_NAME    "Pattern Morph"
 #define DISTRHO_PLUGIN_URI     "https://nulljsfx.tech/plugins/pattern-morph"
-#define DISTRHO_PLUGIN_CLAP_ID "tech.nulljsfx.pattern-morph"
+#define DISTRHO_PLUGIN_CLAP_ID "tech.nulljsfx.pattern_morph"
 
 // VST3 class id is derived by DPF from these two 4-char codes (+ plugin name).
 #define DISTRHO_PLUGIN_BRAND_ID  NulJ

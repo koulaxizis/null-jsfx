@@ -568,7 +568,7 @@ Why the exceptions exist: hosts store the CLAP id in sessions, so the released i
 - 147 Rack presets, Init included.
 
 **Exceptions:**
-- **CLAP ids that differ from the file name** (released, frozen by R3): `tech.nulljsfx.granular-delay`, `tech.nulljsfx.pattern-morph`, `tech.nulljsfx.shimmer-reverb`, `tech.nulljsfx.spring-reverb`, `tech.nulljsfx.vinyl-age`, `tech.nulljsfx.voice-keys`, `tech.nulljsfx.warped-delay`.
+- **CLAP ids that differ from the file name** (released, frozen by R3): `tech.nulljsfx.granular-delay`, `tech.nulljsfx.shimmer-reverb`, `tech.nulljsfx.spring-reverb`, `tech.nulljsfx.vinyl-age`, `tech.nulljsfx.warped-delay`.
 - **No Rack module** (R13): Ambi Binaural, Ambi Decoder, Ambi Encoder, Ambi Mic, Ambi Rotator, Arpeggiator, Assisted Comp, Assisted De-Esser, Assisted Delay, Assisted EQ, Assisted Gate, Assisted Limiter, Assisted Monitor Correction, Assisted Reverb, Assisted Saturation, Assisted Width, Band Splitter, Bass, Bass Management, Beat Gen, Brushes, Changes, Choir, Chords, Downmix Check, Drum Kit, Drum Machine, Drum Trigger, Euclid, Feedback Finder, FM, Foley, Granular, Humanize, Key Detect, Keys, Kick, Loop Mix, Loudness Meter, Mallets, MIDI LFO, MIDI Monitor, MIDI Utility, Modal Piano, Multichannel Loudness, Music Box, Note Echo, Null Test, Organ, Oscilloscope, Pattern Morph, Percussion, Pitch to MIDI, Pluck, Reference, Riff, Sample Keys, Sampler, Scale, Spectral Edit, Spectrum Analyzer, Stereo Scope, String Ensemble, Strum, Studio EQ, Surround Panner, Synth, Transient Split, Tuner, Violin, Visualizer, Voice Keys, VU Meter, Wind.
 
 ### One Slider (27)

@@ -2176,7 +2176,7 @@
    ]
   },
   "pattern_morph": {
-   "clap": "tech.nulljsfx.pattern-morph", "name": "Pattern Morph",
+   "clap": "tech.nulljsfx.pattern_morph", "name": "Pattern Morph",
    "states": ["patterns"],
    "params": [
     {"symbol": "morph", "name": "Morph", "min": 0, "max": 100, "def": 0, "int": true},
@@ -3703,7 +3703,7 @@
    ]
   },
   "voice_keys": {
-   "clap": "tech.nulljsfx.voice-keys", "name": "Voice Keys",
+   "clap": "tech.nulljsfx.voice_keys", "name": "Voice Keys",
    "states": ["sample"],
    "params": [
     {"symbol": "character", "name": "Character", "min": 0, "max": 7, "def": 0, "int": true, "enums": ["Natural", "Robot", "Whisper", "Chipmunk", "Giant", "Choir", "Radio", "Vocoder"]},

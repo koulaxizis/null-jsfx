@@ -10,7 +10,7 @@
 #define DISTRHO_PLUGIN_BRAND   "NULL JSFX"
 #define DISTRHO_PLUGIN_NAME    "Voice Keys"
 #define DISTRHO_PLUGIN_URI     "https://nulljsfx.tech/plugins/voice-keys"
-#define DISTRHO_PLUGIN_CLAP_ID "tech.nulljsfx.voice-keys"
+#define DISTRHO_PLUGIN_CLAP_ID "tech.nulljsfx.voice_keys"
 
 #define DISTRHO_PLUGIN_BRAND_ID  NulJ
 #define DISTRHO_PLUGIN_UNIQUE_ID NVKy
