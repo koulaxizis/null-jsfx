@@ -1,0 +1,14 @@
+[
+  ["Conference Speech", {"Low Limit": 100, "High Limit": 8000}],
+  ["Lectern Gooseneck", {"Low Limit": 150, "High Limit": 8000, "Sensitivity": 11}],
+  ["Lavalier", {"Low Limit": 200, "High Limit": 10000, "Sensitivity": 10, "Width": "1/20 oct"}],
+  ["Handheld Q&A", {"Low Limit": 120, "High Limit": 12000, "Lift": "30 s"}],
+  ["Panel (Many Mics)", {"Low Limit": 100, "High Limit": 10000, "Lift": "5 min"}],
+  ["Worship Speech", {"Low Limit": 100, "High Limit": 10000, "Lift": "5 min", "Max Depth": -15}],
+  ["Music Stage", {"Mode": "Music", "Low Limit": 100, "High Limit": 12000, "Width": "1/20 oct", "Sensitivity": 14}],
+  ["Monitor Wedge", {"Low Limit": 100, "High Limit": 12000, "Max Depth": -15, "Lift": "Never"}],
+  ["Gentle (-6 dB)", {"Max Depth": -6}],
+  ["Safe (-18 dB)", {"Max Depth": -18, "Lift": "Never"}],
+  ["Freeze After Ring-Out", {"Live": "Freeze"}],
+  ["Fixed Notches Only", {"Live": "Off"}]
+]

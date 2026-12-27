@@ -6,7 +6,7 @@ Everything in NULL JSFX that only Christos can do: listening checks of the beta 
 
 **How to answer.** Reply in the project chat with the item number and what you found, e.g. «H17 ok» or «H12: the trails stutter». Claude closes the Bible item and takes off the beta label where the item was the last thing keeping it (rule 32). Do them in any order; skip what you cannot do.
 
-**30 items, about 142 minutes in all.** Covers 69 open items of Bible VIII.C and 17 beta plugins.
+**35 items, about 185 minutes in all.** Covers 78 open items of Bible VIII.C and 21 beta plugins.
 
 ## Answers only
 
@@ -211,6 +211,46 @@ _about 5 min · after the next release · Bible C55_
 
 Reply: «H29 ok, or what felt wrong»
 
+### H32 · Sampler slices, Glitch FX notes and Follow
+
+_about 10 min · after the next release · Bible C58, C56, C57_
+
+1. Sampler: Slice Mode Transient and Beat on a drum loop, play the slices from a keyboard.
+2. Glitch FX: the notes F#3 to G#3 (Filter Sweep, Crush, Half Speed) and the Punch Bar template.
+3. Riff and Arpeggiator with Follow On after NULL Changes: they follow its chords.
+4. The same quickly with the VST3 or CLAP.
+
+Reply: «H32 ok, or what went wrong»
+
+### H33 · Scratch, Voice Keys and Pattern Morph
+
+_about 10 min · Bible C61, C62, C63 · beta: NULL Scratch, NULL Voice Keys, NULL Pattern Morph_
+
+1. Scratch on a loop: the presets and a scratch by hand; does the feel work?
+2. Voice Keys from a MIDI keyboard: the built-in word and a word file of your own.
+3. Pattern Morph before an instrument: morph between two patterns while it plays.
+4. The same quickly with the VST3 or CLAP.
+
+Reply: «H33 ok, or what felt wrong»
+
+### H34 · Single kits and instruments from the Hub
+
+_about 3 min · after the next release · Bible C79_
+
+1. After the next release: in the Hub, Sounds, install one kit and one instrument alone.
+2. They appear in REAPER and play.
+
+Reply: «H34 ok, or what failed»
+
+### H35 · OSARA and the keyboard
+
+_about 10 min · Bible C86_
+
+1. With NVDA and OSARA in REAPER: open a NULL plugin's GFX and a VST3.
+2. Move through the controls with the keyboard: does each one speak its name and value, and change with the arrow keys?
+
+Reply: «H35 ok, or which controls were silent»
+
 ## In REAPER, by ear
 
 Headphones or monitors; a MIDI keyboard helps.
@@ -336,6 +376,16 @@ _about 10 min · Bible C34 · beta: NULL Assisted Monitor Correction_
 3. Measure with REW (or similar) with it on and off.
 
 Reply: «H26 ok, or no mic»
+
+### H31 · Assisted Feedback Suppressor at a ring-out
+
+_about 10 min · Bible C92 · beta: NULL Assisted Feedback Suppressor_
+
+1. At a soundcheck with a speech mic and the PA or wedges: the FX chain Conference Mic on the mic in REAPER.
+2. Learn On, raise the gain slowly with talk: every ring gets a notch (HOLD, then RAISE); Learn Off. How many dB more before feedback than without it?
+3. During talk and Q&A with Live On: does it catch a new ring without touching the voice?
+
+Reply: «H31 ok and the dB you gained, or what it missed or notched wrongly»
 
 ## Waiting for gear we do not have
 
