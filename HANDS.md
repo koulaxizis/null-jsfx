@@ -114,7 +114,7 @@ Reply: «H27 done, plus the .pub line»
 
 ## In REAPER, hands and eyes
 
-Your own REAPER with the suite installed by the Hub. Items marked "after the next release" need the release after 4.7.
+Your own REAPER with the suite installed by the Hub. Items marked "after the next release" need 4.8.
 
 ### H10 · Riff: edit notes with the mouse
 

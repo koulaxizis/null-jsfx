@@ -2,7 +2,7 @@ desc:NULL Ambi HOA Encoder
 author: Christos Koulaxizis
 tags: ambisonics ambix hoa higher order third order encoder panner 360 vr immersive spatial azimuth elevation
 //category: Advanced
-//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.8 • https://nulljsfx.tech • MIT License
 
 slider1:3<1,3,1>Order
 slider2:1<0,1,1{Mono,Stereo}>Input

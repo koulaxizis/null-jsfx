@@ -2,7 +2,7 @@ desc:NULL Foley GFX
 author: Christos Koulaxizis
 tags: instrument foley sound effects sfx wind rain fire stream water whoosh typewriter ambience post-production procedural synth midi gui
 //category: Instruments
-//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.8 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 
