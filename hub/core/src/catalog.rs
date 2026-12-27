@@ -234,6 +234,10 @@ pub struct Catalog {
     pub plugins: Vec<Plugin>,
     #[serde(default)]
     pub chains: Vec<Chain>,
+    /// the Style Kits as REAPER track templates (4.9 on), installed with the FX chains extra under
+    /// REAPER's TrackTemplates; the folders are those of the chains. An older Hub ignores them.
+    #[serde(default)]
+    pub track_templates: Vec<Chain>,
     #[serde(default)]
     pub extras: Vec<Extra>,
     /// starter profiles (4.0 on); a catalog without them shows none
@@ -344,7 +348,7 @@ impl Catalog {
                 }
             }
         }
-        for c in &self.chains {
+        for c in self.chains.iter().chain(&self.track_templates) {
             if !is_file_name(&c.file) {
                 return bad("FX chain file", &c.file);
             }
@@ -440,6 +444,13 @@ mod tests {
             let text = minimal(id, file, folder, version, jsfx);
             assert!(Catalog::parse(&text).unwrap_err().contains("not allowed"), "{id} {file} {folder} {version} {jsfx}");
         }
+        // a track template's names are checked as a chain's
+        let template = |file: &str, folder: &str| {
+            ok.replacen("\"schema\": 1,", &format!("\"schema\": 1, \"track_templates\": [{{\"name\": \"k\", \"file\": \"{file}\", \"plugins\": [\"tilt\"], \"folders\": {{\"jsfx\": \"{folder}\"}}}}],"), 1)
+        };
+        assert_eq!(Catalog::parse(&template("Kit.RTrackTemplate", "NULL JSFX")).unwrap().track_templates.len(), 1);
+        assert!(Catalog::parse(&template("../../x", "NULL JSFX")).unwrap_err().contains("not allowed"));
+        assert!(Catalog::parse(&template("Kit.RTrackTemplate", "..")).unwrap_err().contains("not allowed"));
         let bad_sum = ok.replacen("\"schema\": 1,", "\"schema\": 1, \"sha256\": {\"J.zip\": \"xyz\"},", 1);
         assert!(Catalog::parse(&bad_sum).is_err());
         let good_sum = ok.replacen("\"schema\": 1,", &format!("\"schema\": 1, \"sha256\": {{\"J.zip\": \"{}\"}},", "A".repeat(64)), 1);

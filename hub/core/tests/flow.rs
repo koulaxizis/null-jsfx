@@ -483,7 +483,8 @@ fn extras_round() {
         r#"{{"schema":1,"version":"3.0","repo":"x/y","packages":{{"jsfx":"NULL-JSFX-JSFX.zip","native":{{"{os}":"N.zip"}}}},"hub":{{"version":"1.0"}},
         "plugins":[{{"id":"tilt","name":"Tilt","group":"one-slider","formats":["jsfx","gfx"]}},{{"id":"delay","name":"Delay","group":"essentials","formats":["jsfx","gfx"]}}],
         "chains":[{{"name":"Duo","file":"Duo.RfxChain","plugins":["delay","tilt"],"folders":{{"jsfx":"NULL JSFX","gfx":"NULL JSFX GFX"}}}},
-                  {{"name":"Solo","file":"Solo.RfxChain","plugins":["tilt"],"folders":{{"jsfx":"NULL JSFX","gfx":"NULL JSFX GFX"}}}}]}}"#
+                  {{"name":"Solo","file":"Solo.RfxChain","plugins":["tilt"],"folders":{{"jsfx":"NULL JSFX","gfx":"NULL JSFX GFX"}}}}],
+        "track_templates":[{{"name":"Kit","file":"Kit.RTrackTemplate","plugins":["delay","tilt"],"folders":{{"jsfx":"NULL JSFX","gfx":"NULL JSFX GFX"}}}}]}}"#
     );
     let ini = "[General]\nNbPresets=1\n\n[Preset0]\nData=AA\nLen=1\nName=Factory\n\n";
     let j = make_zip(
@@ -498,6 +499,8 @@ fn extras_round() {
             ("FXChains/NULL JSFX/Solo.RfxChain", "solo"),
             ("FXChains/NULL JSFX GFX/Duo.RfxChain", "duo gfx"),
             ("FXChains/NULL JSFX GFX/Solo.RfxChain", "solo gfx"),
+            ("TrackTemplates/NULL JSFX/Kit.RTrackTemplate", "kit"),
+            ("TrackTemplates/NULL JSFX GFX/Kit.RTrackTemplate", "kit gfx"),
             ("presets/js-null_jsfx_tilt_jsfx.ini", ini),
             ("presets/js-null_jsfx_delay_jsfx.ini", ini),
             ("Remote/reaper_www_root/null_jsfx.html", "page"),
@@ -537,6 +540,7 @@ fn extras_round() {
     assert!(r.join("FXChains/NULL JSFX/Solo.RfxChain").is_file(), "Solo needs only Tilt");
     assert!(!r.join("FXChains/NULL JSFX/Duo.RfxChain").exists(), "Duo needs Delay too");
     assert!(!r.join("FXChains/NULL JSFX GFX").exists(), "no GFX plugins, no GFX chains");
+    assert!(!r.join("TrackTemplates").exists(), "the track template needs Delay too");
     let mine = fs::read_to_string(r.join("presets/js-null_jsfx_tilt_jsfx.ini")).unwrap();
     let names: Vec<&str> = mine.lines().filter_map(|l| l.strip_prefix("Name=")).collect();
     assert_eq!(names, ["Mine", "Factory"], "{mine}");
@@ -549,6 +553,8 @@ fn extras_round() {
     // Delay comes: Duo comes along, and Delay gets its presets
     h.apply(&cat, &Request { install: vec![("delay".into(), Format::Jsfx)], ..Default::default() }, &mut |_| {}).unwrap();
     assert!(r.join("FXChains/NULL JSFX/Duo.RfxChain").is_file());
+    assert_eq!(fs::read_to_string(r.join("TrackTemplates/NULL JSFX/Kit.RTrackTemplate")).unwrap(), "kit", "the track template comes with the chains");
+    assert!(!r.join("TrackTemplates/NULL JSFX GFX").exists());
     assert!(r.join("presets/js-null_jsfx_delay_jsfx.ini").is_file());
     // Tilt goes: both chains go, the folder too, and its factory preset; the user's stays.
     // Removing downloads nothing: the package is gone and the kept copy of the presets is enough.
@@ -559,6 +565,7 @@ fn extras_round() {
     assert_eq!(downloads, 0, "removing must not download");
     files.lock().unwrap().insert("/download/3.0/NULL-JSFX-JSFX.zip".into(), pkg);
     assert!(!r.join("FXChains/NULL JSFX").exists());
+    assert!(!r.join("TrackTemplates/NULL JSFX").exists() && r.join("TrackTemplates").exists(), "its folder goes, REAPER's stays");
     let names = |f: &str| fs::read_to_string(r.join("presets").join(f)).map(|t| t.lines().filter_map(|l| l.strip_prefix("Name=").map(str::to_string)).collect::<Vec<_>>());
     assert_eq!(names("js-null_jsfx_tilt_jsfx.ini").unwrap(), ["Mine"]);
     // remote and fonts off

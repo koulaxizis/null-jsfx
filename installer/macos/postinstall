@@ -18,7 +18,7 @@ S="$N/staging"
 R="$A/REAPER"
 # this can run as root: it never writes through a symbolic link in the home, so a link put
 # there cannot send a file anywhere else
-for d in "$base/Library" "$A" "$N" "$N/receipts" "$S" "$R" "$R/presets" "$R/FXChains" "$R/Scripts" "$R/Scripts/__startup.lua" "$N/startup.txt" "$N/receipts/sounds-files.txt"; do
+for d in "$base/Library" "$A" "$N" "$N/receipts" "$S" "$R" "$R/presets" "$R/FXChains" "$R/TrackTemplates" "$R/Scripts" "$R/Scripts/__startup.lua" "$N/startup.txt" "$N/receipts/sounds-files.txt"; do
   if [ -L "$d" ]; then echo "NULL JSFX: $d is a symbolic link, left alone" >&2; exit 0; fi
 done
 link() { [ -L "$1" ] && echo "NULL JSFX: $1 is a symbolic link, left alone" >&2; }
@@ -60,7 +60,8 @@ for f in "$S"/presets/*.ini; do
   fi
 done
 
-# FX chains: folder|file|plugins it uses; the JSFX chains need the JSFX versions, GFX the GFX ones
+# FX chains and track templates: folder|file|plugins it uses (folder: FXChains/NULL JSFX[ GFX] or
+# TrackTemplates/NULL JSFX[ GFX]); the JSFX ones need the JSFX versions, GFX the GFX ones
 if [ -f "$S/chains/chains.txt" ]; then
   while IFS='|' read -r folder file uses; do
     [ -n "$folder" ] || continue
@@ -72,11 +73,11 @@ if [ -f "$S/chains/chains.txt" ]; then
       esac
     done
     [ "$ok" = 1 ] || continue
-    link "$R/FXChains/$folder" && continue
-    link "$R/FXChains/$folder/$file" && continue
-    mkdir -p "$R/FXChains/$folder"
-    cp "$S/chains/$folder/$file" "$R/FXChains/$folder/$file"
-    note "$R/FXChains/$folder/$file" chains
+    link "$R/$folder" && continue
+    link "$R/$folder/$file" && continue
+    mkdir -p "$R/$folder"
+    cp "$S/chains/$folder/$file" "$R/$folder/$file"
+    note "$R/$folder/$file" chains
   done < "$S/chains/chains.txt"
 fi
 
@@ -169,7 +170,7 @@ fi
 rm -rf "$S"
 # run by root (some Macs): what this made belongs to the user
 if [ "$(id -u)" = 0 ] && [ "$(uname -s)" = Darwin ] && owner="$(stat -f %u "$base")" && [ "$owner" != 0 ]; then
-  chown -R -P "$owner" "$N" "$R/presets" "$R/FXChains" "$R/Scripts" "$R/Data/null_jsfx_kits" "$R/Data/null_jsfx_keys" 2>/dev/null || true
+  chown -R -P "$owner" "$N" "$R/presets" "$R/FXChains" "$R/TrackTemplates" "$R/Scripts" "$R/Data/null_jsfx_kits" "$R/Data/null_jsfx_keys" 2>/dev/null || true
   [ -d "$R/Data" ] && chown -P "$owner" "$R/Data" 2>/dev/null || true
 fi
 exit 0

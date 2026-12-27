@@ -239,6 +239,8 @@ jobs:
           # installers and the Hub add with those formats: REAPER lists them in its own preset list
           python3 tools/build_presets.py --native-ini "$out/presets"
           cp -R DATA/FXChains "$out/FXChains"
+          # the Style Kits as REAPER track templates (tools/build_track_templates.py)
+          cp -R DATA/TrackTemplates "$out/TrackTemplates"
           # REAPER actions that go with plugins (Spectral Edit's "Follow items", the vocal-tuning actions), for Scripts/
           cp -R DATA/Scripts "$out/Scripts"
           mkdir -p "$out/fonts"

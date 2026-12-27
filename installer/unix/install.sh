@@ -91,8 +91,9 @@ remote only when asked for: --extras remote or --all).
   --formats LIST    $fmts or all       e.g. --formats vst3,clap
   --groups LIST     one-slider, essentials, advanced, assisted, instruments, midi or all
   --plugins LIST    single plugins, e.g. --plugins tilt,delay,parametric-eq (see --list)
-  --extras LIST     chains (REAPER FX chains), rack (Rack VST3/CLAP), remote (tablet
-                    remote for REAPER), fonts (Noto Sans for the GFX look), sounds (the
+  --extras LIST     chains (REAPER FX chains and Style Kit track templates), rack
+                    (Rack VST3/CLAP), remote (tablet remote for REAPER), fonts
+                    (Noto Sans for the GFX look), sounds (the
                     kits and instruments of Drum Kit and Sample Keys, about 300 MB,
                     downloaded), all or none
   --sounds-zip FILE NULL-JSFX-Sounds.zip already downloaded (else the one next to this
@@ -192,6 +193,7 @@ if [ "$uninstall" = 1 ]; then
   if [ -f "$STARTUP_NOTE" ]; then startup_out "$(cat "$STARTUP_NOTE")"; rm -f "$STARTUP_NOTE"; fi
   for d in "$REAPER_DIR/Effects/null_jsfx/gfx" "$REAPER_DIR/Effects/null_jsfx" "$REAPER_DIR/Scripts/null_jsfx" \
            "$REAPER_DIR/FXChains/NULL JSFX" "$REAPER_DIR/FXChains/NULL JSFX GFX" \
+           "$REAPER_DIR/TrackTemplates/NULL JSFX" "$REAPER_DIR/TrackTemplates/NULL JSFX GFX" \
            "$VST3_DIR/NULL JSFX" "$CLAP_DIR/NULL JSFX" ${LV2_DIR:+"$LV2_DIR/NULL JSFX"} \
            "$REAPER_DIR/Data/null_jsfx_kits" "$REAPER_DIR/Data/null_jsfx_keys"; do
     rmdir "$d" 2>/dev/null || true
@@ -405,7 +407,7 @@ done
 if [ "$extras_set" = 0 ]; then
   if [ "$interactive" = 1 ]; then
     EXTRAS="$(checklist "Extras" "Anything else?" "$default_extras" \
-      chains "FX chains for REAPER (installed when their plugins are)" \
+      chains "FX chains and Style Kit track templates for REAPER (installed when their plugins are)" \
       rack "Rack: up to 8 NULL JSFX effects in one VST3/CLAP" \
       remote "Tablet remote for REAPER (starts with REAPER; a few steps in REAPER)" \
       fonts "Noto Sans font, for the exact look of the GFX versions" \
@@ -588,7 +590,8 @@ if has "$EXTRAS" chains; then
     case "$folder" in *GFX) has "$FORMATS" gfx || continue ;; *) has "$FORMATS" jsfx || continue ;; esac
     ok=1; for u in $uses; do has "$SELECTED" "$u" || ok=0; done
     [ "$ok" = 1 ] || continue
-    put "$tmp/jsfx/FXChains/$folder/$file" "$REAPER_DIR/FXChains/$folder/$file"
+    # folder: FXChains/NULL JSFX[ GFX] or (the Style Kits) TrackTemplates/NULL JSFX[ GFX]
+    put "$tmp/jsfx/$folder/$file" "$REAPER_DIR/$folder/$file"
     chains=$((chains + 1))
   done <<EOF
 $CHAINS

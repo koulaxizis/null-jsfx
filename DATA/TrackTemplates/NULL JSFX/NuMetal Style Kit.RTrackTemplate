@@ -1,0 +1,210 @@
+<TRACK {27B6B7D6-1F91-58A9-8AEA-3C2F50E32D64}
+  NAME "NuMetal Style Kit"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 1 1
+  REC 0 0 0 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {27B6B7D6-1F91-58A9-8AEA-3C2F50E32D64}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/parametric_eq.jsfx ""
+  30 0 0.7 4 0 400 -2 1 2 0 2236 0 1 2 0 10000 0 1 2 0 15000 0 1 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {C8E326B3-6AF6-5BB2-AB6E-8825C12EDA57}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/glue_comp.jsfx ""
+  -14 1 4 1 0 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {AFE5F142-F72E-5229-AE1F-1CE3EB15EB23}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/limiter.jsfx ""
+  0 -4 -1 200 2 1 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {D4AFBC2B-2DB7-5B35-945E-A7D0C7462228}
+WAK 0 0
+  >
+>
+<TRACK {67F35A5C-FB60-5427-A871-54A54C13EC89}
+  NAME "Drums"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 0 0
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {67F35A5C-FB60-5427-A871-54A54C13EC89}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/drum_machine.jsfx ""
+  12 50 65 30 0 -4 0 0 50 65 0 0 0 50 50 0 0 0 50 50 0 0 0 50 0 -15 0 0 50 30 20 0 0 50 30 20 0 0 50 30 -25 0 0 50 30 25 0 0 50 50 -10 0 0 50 50 10 100 1 0 50 0 8 0 0
+>
+FXID {A0DF6FFC-15D5-5C8E-B626-C3D0D4192CFD}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/transient_shaper.jsfx ""
+  4 -2 100 1 20 20000 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {BDC93466-D28D-584D-9758-2C0AD3E62BE8}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/glue_comp.jsfx ""
+  -14 1 4 1 0 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {C14852BD-D80E-5486-9602-3B5295DA3C97}
+WAK 0 0
+  >
+>
+<TRACK {C99097D2-D3E1-57B3-8B5E-21843C6EC65F}
+  NAME "Guitar"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 0 0
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {C99097D2-D3E1-57B3-8B5E-21843C6EC65F}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/riff.jsfx ""
+  2 5 5 75 8 1 1 80 0 30 60 50 0 1 0 0 0 0 0 0 60 2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {F41F9031-1747-50A2-A7B3-95A10C2D2048}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/chords.jsfx ""
+  0 2 5 5 0 0 -1 0 0 0 0 0 1 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {4C001439-A32D-51E0-92E2-1E2FAD54E34D}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/pluck.jsfx ""
+  6 18 70 100 150 50 50 60 0 1 20 -6 0 0 48 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {F759331B-CD11-57AD-B0B6-F2C593F405B4}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/amp_simulator.jsfx ""
+  6 8 6 4 6 6 5 0 30 1 -2 -60 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {DCD27C45-E942-53F3-ADCD-32B78986D6DD}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/cabinet_simulator.jsfx ""
+  2 35 70 100 0 70 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {CCFBB49F-04B4-5F1E-B155-363D5D3D72E7}
+WAK 0 0
+  >
+>
+<TRACK {16B474B9-3C20-5E34-8632-47BE077BEF6A}
+  NAME "Bass"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 0 0
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {16B474B9-3C20-5E34-8632-47BE077BEF6A}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/riff.jsfx ""
+  2 5 5 75 8 1 1 80 0 30 60 50 0 1 0 0 0 0 0 0 60 2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {94AC8FAF-6DEE-576D-9349-25E40C806B64}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/bass.jsfx ""
+  1 -1 0 40 30 50 1200 20 20 250 2 400 80 40 0 0 50 0 0 0 0 0 48 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {51F0B3FB-4B8D-5B4D-9154-9EBA5672A98A}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/dynamics.jsfx ""
+  0 -18 4 6 10 100 2 0 20 100 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {B4FF24F5-4649-57D7-88E6-3B02447F1B03}
+WAK 0 0
+  >
+>
+<TRACK {0DEA3771-9771-565D-8DCA-4E58147A03C7}
+  NAME "Vocal"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 2 -1
+  REC 0 0 0 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {0DEA3771-9771-565D-8DCA-4E58147A03C7}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/gate.jsfx ""
+  -50 2 150 0 -20 0 0 0 20000 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {9BDEA1E7-83EA-5620-9C1E-FC0BE5721F31}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/dynamics.jsfx ""
+  0 -24 6 3 3 60 8 2 20 100 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {A10828A7-CD28-5114-BCC7-901635839606}
+<PROGRAMENV 6 0
+  PARAMBASE 0.4
+  LFO 0
+  LFOWT 1 1
+  AUDIOCTL 0
+  AUDIOCTLWT 1 1
+  PLINK -0.666667 1:0 1 0.4
+>
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/saturation.jsfx ""
+  20 0 40 1 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {EE97E74B-4A20-5316-8E6B-485603F7B2F9}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/deesser.jsfx ""
+  7000 -6 0 0 -30 -18 0 0 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6E82C42B-04AD-5BFA-8B9D-14CE58CF6254}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/delay.jsfx ""
+  250 15 10 1 1 0 300 5000 0 0 0 50 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {27630FF9-9B17-556B-9F2F-C9E0688A1774}
+<PROGRAMENV 1 0
+  PARAMBASE 0.15
+  LFO 0
+  LFOWT 1 1
+  AUDIOCTL 0
+  AUDIOCTLWT 1 1
+  PLINK 0.833333 4:0 2 -0.083333
+>
+WAK 0 0
+  >
+>
