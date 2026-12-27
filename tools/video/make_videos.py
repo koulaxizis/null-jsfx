@@ -15,6 +15,7 @@ control, end card. tools/video/videos.json can change a plugin's script:
                               none, for an instrument that plays its own groove with the host)
   "play": [instrument, preset] a MIDI effect: the NULL instrument that plays its notes
   "input_label": text         the caption of what goes in (default: the loop, or the MIDI pattern)
+                              (about 40 characters at most: a longer caption shrinks to fit)
   "encode": [plugin, preset]  what goes in is the loop through another NULL plugin at a factory
                               preset (Ambi Binaural gets the loop as B-format from Ambi Encoder);
                               before is still the loop itself
@@ -208,7 +209,7 @@ PATTERNS = {  # name: what the video says is played
     "wrong": "A melody with notes out of key",
     "drums": "A straight drum beat (GM notes)",
     "kick": "A kick on every beat, C1",
-    "changes": "One chord key per bar (C2 to F2) and a line on the lead keys",
+    "changes": "A chord key per bar and a lead line",
 }
 # Changes: the chord key of each bar (white keys of octave 2 play steps 1 to 4) and a line on
 # the lead keys (Inside zone from C4, Colour zone from C5 in the last bar): (beat, length, key)
