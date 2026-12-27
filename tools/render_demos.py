@@ -99,8 +99,11 @@ DEMO = {
 MOVES = {
     "tape_stop": [(3.0, 0, 1), (6.5, 0, 0)],  # stop, then start again
     "spectral_freeze": [(3.0, 0, 1), (7.0, 0, 0)],  # freeze, then let go
-    # the hand on the record, four strokes back and forth (Position 100 % to 85 %), let go, then a backspin
-    "scratch": [(3.0, 0, 1)] + [(3.0 + k * 0.05, 1, 100 - 15 * abs((k % 12) - 6) / 6) for k in range(48)]
+    # the hand on the record at Position 100 % (the place it takes hold; a lower Position in the same
+    # block would aim past the live edge and hold the record still), then four strokes back and forth
+    # (100 % to 85 %), let go, then a backspin
+    "scratch": [(3.0, 0, 1), (3.0, 1, 100)]
+               + [(3.05 + k * 0.05, 1, 100 - 15 * abs((k % 12) - 6) / 6) for k in range(48)]
                + [(5.5, 0, 0), (7.5, 4, 1)],
 }
 # effects that get a NULL JSFX loop instead of the music: drums for the tools that work on hits
