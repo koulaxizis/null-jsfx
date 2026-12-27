@@ -99,11 +99,8 @@ DEMO = {
 MOVES = {
     "tape_stop": [(3.0, 0, 1), (6.5, 0, 0)],  # stop, then start again
     "spectral_freeze": [(3.0, 0, 1), (7.0, 0, 0)],  # freeze, then let go
-    # the hand on the record at Position 100 % (the place it takes hold; a lower Position in the same
-    # block would aim past the live edge and hold the record still), then four strokes back and forth
-    # (100 % to 85 %), let go, then a backspin
-    "scratch": [(3.0, 0, 1), (3.0, 1, 100)]
-               + [(3.05 + k * 0.05, 1, 100 - 15 * abs((k % 12) - 6) / 6) for k in range(48)]
+    # the hand on the record, four strokes back and forth (Position 100 % to 85 %), let go, then a backspin
+    "scratch": [(3.0, 0, 1)] + [(3.0 + k * 0.05, 1, 100 - 15 * abs((k % 12) - 6) / 6) for k in range(48)]
                + [(5.5, 0, 0), (7.5, 4, 1)],
 }
 # effects that get a NULL JSFX loop instead of the music: drums for the tools that work on hits
@@ -300,11 +297,13 @@ def decoded(path):
 
 def encode(raw, dest):
     """Drops the pre-roll, fades in and out, keeps peaks under 0 dBFS, writes an mp3. A file that
-    decodes to the same audio stays as it is (another ffmpeg writes another version tag)."""
+    decodes to the same audio stays as it is (another ffmpeg writes another version tag).
+    -ss is an input option here: the fades then count from the end of the pre-roll (as an output
+    option it left the timestamps of the input, and the fade out ended 2 s before the file did)."""
     fade = f"afade=t=in:d=0.05,afade=t=out:st={LENGTH - 0.6}:d=0.6,alimiter=limit=0.95:level=disabled"
     new = dest.with_name(dest.stem + ".new.mp3")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-",
-                    "-ss", str(PREROLL), "-af", fade, "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2",
+                    "-ss", str(PREROLL), "-i", "-", "-af", fade, "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1",
                     str(new)], input=raw, check=True)
     if dest.exists() and decoded(dest) == decoded(new):
         new.unlink()
