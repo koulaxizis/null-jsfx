@@ -77,6 +77,13 @@ function pluginMap(id, header, sections, native, info, kind) {
       // show labels in the native plugin (Reverb's Bypass: OFF, ON), which changes no value
       if (jsEnums && (nEnums ? nEnums.length : 0) !== jsEnums.length)
         throw new Error(where + "slider" + s.index + " has " + (jsEnums ? jsEnums.length : 0) + " options in the JSFX, " + (nEnums ? nEnums.length : 0) + " in the native plugin");
+      // what a host and a screen reader read is the JSFX's option name (B55a; letter case aside,
+      // so OFF and Off agree); the native window may still draw a short text (hostOptions)
+      if (jsEnums) jsEnums.forEach(function (e, i) {
+        if (String(e).toLowerCase() !== String(nEnums[i]).toLowerCase())
+          throw new Error(where + "slider" + s.index + " option " + i + " is \"" + e + "\" in the JSFX, \"" + nEnums[i] +
+            "\" in the native plugin (give the native slider hostOptions with the JSFX names)");
+      });
       o.symbol = p.symbol;
       o.param = k;
       k++;

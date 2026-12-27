@@ -81,7 +81,7 @@ Name: fmt\gfx; Description: "JSFX GFX: REAPER, with the NULL JSFX interface"; Ty
 Name: fmt\vst3; Description: "VST3: any DAW"; Types: full daw
 Name: fmt\clap; Description: "CLAP: any DAW"; Types: full daw
 Name: extra; Description: "Extras"; Types: full reaper daw
-Name: extra\chains; Description: "FX chains for REAPER (added when their plugins are)"; Types: full reaper
+Name: extra\chains; Description: "FX chains and Style Kit track templates for REAPER (added when their plugins are)"; Types: full reaper
 Name: extra\rack; Description: "Rack: up to 8 NULL JSFX effects in one VST3/CLAP"; Types: full daw
 Name: extra\remote; Description: "Tablet remote for REAPER (its bridge starts with REAPER; a few steps in REAPER after)"
 Name: extra\fonts; Description: "Noto Sans font, for the exact look of the GFX versions"; Types: full reaper

@@ -48,7 +48,7 @@ HUB_ASSETS = {
 
 EXTRAS = [
     {"id": "chains", "name": "FX chains", "formats": ["jsfx", "gfx"],
-     "desc": "Ready-made REAPER FX chains of NULL JSFX plugins. A chain is added when all its plugins are installed."},
+     "desc": "Ready-made REAPER FX chains of NULL JSFX plugins and the Style Kits as REAPER track templates. Each is added when all its plugins are installed."},
     {"id": "presets", "name": "Factory presets", "formats": ["jsfx", "gfx"],
      "desc": "The factory presets in REAPER's preset menu of each JSFX, GFX, VST3 and CLAP version, added after your own presets. Turning this off takes out only the factory presets you did not change."},
     {"id": "remote", "name": "Tablet remote", "formats": ["jsfx", "gfx"],
@@ -226,10 +226,12 @@ def rack():
     }
 
 
-def chains(stems):
-    text = json.loads(CHAIN_TEXT.read_text(encoding="utf-8"))
+def chains(stems, where=CHAINS_DIR, ext="RfxChain", text=None):
+    """The FX chains (or, with the TrackTemplates folder, the Style Kits' track templates): name,
+    file, text, the plugins it uses and its JSFX and GFX folders."""
+    text = json.loads(CHAIN_TEXT.read_text(encoding="utf-8")) if text is None else text
     by_name = {}
-    for path in sorted(CHAINS_DIR.glob("*/*.RfxChain")):
+    for path in sorted(where.glob(f"*/*.{ext}")):
         uses = sorted(set(CHAIN_JS.findall(path.read_text(encoding="utf-8", errors="replace"))))
         unknown = set(uses) - stems
         if uses and unknown and all((ROOT / "DATA/Effects/null_jsfx" / f"{u}.jsfx").exists() for u in unknown):
@@ -288,6 +290,10 @@ def catalog(version, notes, date):
 
         "plugins": plugs + [rack()],
         "chains": chains({p["id"] for p in plugs}),
+        # the Style Kits as REAPER track templates, installed with the chains (4.9 on; older Hubs skip them)
+        "track_templates": chains({p["id"] for p in plugs}, ROOT / "DATA/TrackTemplates", "RTrackTemplate",
+                                  {f"{k['name']} Style Kit": f"The {k['name']} Style Kit as tracks: {k['text']}"
+                                   for k in json.loads((ROOT / "tools/style_kits.json").read_text(encoding="utf-8"))["kits"]}),
         "extras": EXTRAS,
         # Drum Kit's kits and Sample Keys' instruments (4.3 on; null before)
         "sounds": sounds(version),

@@ -80,6 +80,7 @@ jobs:
       # the pictures of the FX chain pages exist and match the chains (tools/site_visuals/chain_shots.py)
       - run: python3 tools/site_visuals/chain_shots.py --check
       - run: python3 tools/build_chains.py --check
+      - run: python3 tools/build_track_templates.py --check
       # the Pocket Kits for orOS Studio (web/kits/pocket_kits.json) match their chains
       - run: python3 tools/build_kits.py --check
       # HANDS.md, the checklist of what needs Christos's hands (tools/hands.json): a warning, not a
@@ -117,6 +118,9 @@ jobs:
       - run: python3 tests/reaper_weekly_test.py
       # the catalog signature (Bible B20): RFC 8032 vectors, an ssh-keygen key, the Hub's vector
       - run: python3 tests/catalog_sign_test.py
+      # the VST3/CLAP tell the host the JSFX's units (B55a; option names: web/tools/params.js)
+      - run: python3 tests/host_units.py --self-test
+      - run: python3 tests/host_units.py
       # released parameters keep their DPF symbol, position, range and options unless
       # tools/param_migrations.json says what an old value becomes (R27); the baseline is
       # native/param_symbols.json in the newest release tag that has it, else on origin/main

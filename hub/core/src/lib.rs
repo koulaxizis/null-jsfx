@@ -679,9 +679,9 @@ impl Hub {
             sounds_record = Some(None);
         }
         for path in &plan.removes {
-            // an emptied NULL JSFX chain folder goes too; REAPER's own folders stay
-            let chains = t.reaper.join("FXChains");
-            let keep = if path.starts_with(&chains) { chains } else { path.parent().map(Path::to_path_buf).unwrap_or_default() };
+            // an emptied NULL JSFX chain or track template folder goes too; REAPER's own folders stay
+            let top = ["FXChains", "TrackTemplates"].into_iter().map(|d| t.reaper.join(d)).find(|d| path.starts_with(d));
+            let keep = top.unwrap_or_else(|| path.parent().map(Path::to_path_buf).unwrap_or_default());
             ops.push(Op::Remove { path: path.clone(), keep: Some(keep) });
         }
         for (id, f) in &req.remove {

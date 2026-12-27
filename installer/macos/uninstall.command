@@ -18,6 +18,7 @@ while IFS= read -r rel; do
 done < <(cat "$N/receipts/"*.txt | sort -u)
 A="$HOME/Library/Application Support/REAPER"
 for d in "$A/Effects/null_jsfx/gfx" "$A/Effects/null_jsfx" "$A/Scripts/null_jsfx" "$A/FXChains/NULL JSFX" "$A/FXChains/NULL JSFX GFX" \
+         "$A/TrackTemplates/NULL JSFX" "$A/TrackTemplates/NULL JSFX GFX" \
          "$A/Data/null_jsfx_kits" "$A/Data/null_jsfx_keys" \
          "$HOME/Library/Audio/Plug-Ins/VST3/NULL JSFX" "$HOME/Library/Audio/Plug-Ins/CLAP/NULL JSFX"; do
   rmdir "$d" 2>/dev/null || true

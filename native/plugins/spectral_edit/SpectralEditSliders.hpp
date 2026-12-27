@@ -12,12 +12,13 @@ namespace nullspedit {
 
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kBaseOptions[] = { "ITEM", "PROJECT" };
+static const char* const kBaseHostOptions[] = { "Source (Item)", "Project" };
 
 // slider1..slider5 of spectral_edit.jsfx, in order (4: the take's playrate, hidden in REAPER)
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Amount", "amount", 0.0f, 200.0f, 100.0f, "%", 1.0f },
     { "Edits", "edits", 0.0f, 1.0f, 1.0f, "", 1.0f, kOffOn },
-    { "Time Base", "time_base", 0.0f, 1.0f, 0.0f, "", 1.0f, kBaseOptions },
+    { "Time Base", "time_base", 0.0f, 1.0f, 0.0f, "", 1.0f, kBaseOptions, kBaseHostOptions },
     { "Playrate", "playrate", 0.01f, 100.0f, 1.0f, "", 0.000001f },
     { "Solo Edit", "solo_edit", 0.0f, 256.0f, 0.0f, "", 1.0f },
 };

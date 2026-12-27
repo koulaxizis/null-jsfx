@@ -11,11 +11,12 @@
 namespace nullenvfollower {
 
 static const char* const kTargetOptions[] = { "LPF", "BPF", "HPF", "VOLUME" };
+static const char* const kTargetHostOptions[] = { "Lowpass", "Bandpass", "Highpass", "Volume" };
 static const char* const kDirectionOptions[] = { "UP", "DOWN" };
 
 // slider1..slider9 of envelope_follower.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Target", "target", 0.0f, 3.0f, 0.0f, "", 1.0f, kTargetOptions },
+    { "Target", "target", 0.0f, 3.0f, 0.0f, "", 1.0f, kTargetOptions, kTargetHostOptions },
     { "Attack", "attack", 0.1f, 100.0f, 5.0f, "ms", 0.1f },
     { "Release", "release", 10.0f, 2000.0f, 150.0f, "ms", 1.0f },
     { "Sensitivity", "sensitivity", -24.0f, 24.0f, 0.0f, "dB", 0.5f },

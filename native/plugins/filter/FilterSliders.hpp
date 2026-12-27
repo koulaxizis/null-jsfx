@@ -11,6 +11,7 @@
 namespace nullfilter {
 
 static const char* const kModeOptions[] = { "LO PASS", "HI PASS", "BAND", "NOTCH" };
+static const char* const kModeHostOptions[] = { "Low Pass", "High Pass", "Band Pass", "Notch" };
 static const char* const kSlopeOptions[] = { "12 dB", "24 dB" };
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kSyncOptions[] = { "OFF", "1/1", "1/2", "1/4", "1/8", "1/16", "1/4T", "1/8T", "1/4D", "1/8D" };
@@ -21,7 +22,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Cutoff", "cutoff", 20.0f, 20000.0f, 1000.0f, "Hz", 1.0f },
     { "Resonance", "resonance", 0.1f, 10.0f, 1.0f, "", 0.1f },
     { "Gain", "gain", -12.0f, 12.0f, 0.0f, "dB", 0.1f },
-    { "Mode", "mode", 0.0f, 3.0f, 0.0f, "", 1.0f, kModeOptions },
+    { "Mode", "mode", 0.0f, 3.0f, 0.0f, "", 1.0f, kModeOptions, kModeHostOptions },
     { "Slope", "slope", 0.0f, 1.0f, 0.0f, "", 1.0f, kSlopeOptions },
     { "Drive", "drive", 0.0f, 100.0f, 0.0f, "%", 1.0f },
     { "LFO Rate", "lfo_rate", 0.05f, 20.0f, 1.0f, "Hz", 0.01f },

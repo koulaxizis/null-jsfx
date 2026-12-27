@@ -122,6 +122,8 @@ const EL = {
   "FX chains": "Αλυσίδες FX",
   "Ready-made REAPER FX chains of NULL JSFX plugins. A chain is added when all its plugins are installed.":
     "Έτοιμες αλυσίδες FX του REAPER με NULL JSFX plugins. Μια αλυσίδα μπαίνει όταν εγκατασταθούν όλα τα plugins της.",
+  "Ready-made REAPER FX chains of NULL JSFX plugins and the Style Kits as REAPER track templates. Each is added when all its plugins are installed.":
+    "Έτοιμες αλυσίδες FX του REAPER με NULL JSFX plugins και τα Style Kits ως track templates του REAPER. Καθεμία μπαίνει όταν εγκατασταθούν όλα τα plugins της.",
   "Factory presets": "Εργοστασιακά presets",
   "The factory presets in REAPER's preset menu of each JSFX, GFX, VST3 and CLAP version, added after your own presets. Turning this off takes out only the factory presets you did not change.":
     "Τα εργοστασιακά presets στο μενού presets του REAPER για κάθε εκδοχή JSFX, GFX, VST3 και CLAP, μετά από τα δικά σου. Αν το κλείσεις, φεύγουν μόνο τα εργοστασιακά presets που δεν άλλαξες.",

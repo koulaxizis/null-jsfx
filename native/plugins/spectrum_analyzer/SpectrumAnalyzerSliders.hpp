@@ -17,6 +17,7 @@ static const char* const kHoldOptions[] = { "OFF", "2 S", "INFINITE" };
 static const char* const kChannelOptions[] = { "MID", "LEFT", "RIGHT", "SIDE" };
 static const char* const kMonitorOptions[] = { "STEREO", "SOLO" };
 static const char* const kViewOptions[] = { "SPECTRUM", "SONOGRAM" };
+static const char* const kViewHostOptions[] = { "Spectrum", "Spectrogram" };
 static const char* const kOffOn[] = { "OFF", "ON" };
 
 // slider1..slider9 of spectrum_analyzer.jsfx, in order
@@ -28,7 +29,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Peak Hold", "peak_hold", 0.0f, 2.0f, 1.0f, "", 1.0f, kHoldOptions },
     { "Channel", "channel", 0.0f, 3.0f, 0.0f, "", 1.0f, kChannelOptions },
     { "Monitor", "monitor", 0.0f, 1.0f, 0.0f, "", 1.0f, kMonitorOptions },
-    { "View", "view", 0.0f, 1.0f, 0.0f, "", 1.0f, kViewOptions },
+    { "View", "view", 0.0f, 1.0f, 0.0f, "", 1.0f, kViewOptions, kViewHostOptions },
     { "Sidechain", "sidechain", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);

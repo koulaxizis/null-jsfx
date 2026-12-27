@@ -74,15 +74,17 @@ pub fn sound_files_here(t: &Targets) -> Vec<PathBuf> {
 /// A file an extra puts on the computer: (place, path in the JSFX package).
 pub type File = (PathBuf, String);
 
-/// The FX chains that fit what will be installed: a chain comes in a JSFX and a GFX version, and
-/// each is added when every plugin it uses is installed in that format.
+/// The FX chains and the Style Kits' track templates that fit what will be installed: each comes in
+/// a JSFX and a GFX version, and each is added when every plugin it uses is installed in that format.
 pub fn chain_files(t: &Targets, catalog: &Catalog, installed: &BTreeSet<(String, Format)>) -> Vec<File> {
     let mut out = Vec::new();
-    for c in &catalog.chains {
-        for (key, folder) in &c.folders {
-            let Some(f) = Format::from_key(key) else { continue };
-            if c.plugins.iter().all(|p| installed.contains(&(p.clone(), f))) {
-                out.push((t.reaper.join("FXChains").join(folder).join(&c.file), format!("FXChains/{folder}/{}", c.file)));
+    for (top, list) in [("FXChains", &catalog.chains), ("TrackTemplates", &catalog.track_templates)] {
+        for c in list {
+            for (key, folder) in &c.folders {
+                let Some(f) = Format::from_key(key) else { continue };
+                if c.plugins.iter().all(|p| installed.contains(&(p.clone(), f))) {
+                    out.push((t.reaper.join(top).join(folder).join(&c.file), format!("{top}/{folder}/{}", c.file)));
+                }
             }
         }
     }

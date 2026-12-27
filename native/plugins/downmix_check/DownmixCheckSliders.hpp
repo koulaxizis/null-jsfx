@@ -12,12 +12,13 @@ namespace nulldmx {
 
 static const char* const kBedOptions[] = { "5.1", "7.1", "7.1.4" };
 static const char* const kMonitorOptions[] = { "BED", "5.1", "LO/RO", "MONO" };
+static const char* const kMonitorHostOptions[] = { "Bed", "5.1", "Stereo Lo/Ro", "Mono" };
 static const char* const kSoloOptions[] = { "OFF", "L", "R", "C", "LFE", "LS", "RS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR" };
 
 // slider1..slider8 of downmix_check.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Bed", "bed", 0.0f, 2.0f, 2.0f, "", 1.0f, kBedOptions },
-    { "Monitor", "monitor", 0.0f, 3.0f, 2.0f, "", 1.0f, kMonitorOptions },
+    { "Monitor", "monitor", 0.0f, 3.0f, 2.0f, "", 1.0f, kMonitorOptions, kMonitorHostOptions },
     { "Center Mix", "center_mix", -6.0f, 0.0f, -3.0f, "dB", 0.5f },
     { "Surround Mix", "surround_mix", -6.0f, 0.0f, -3.0f, "dB", 0.5f },
     { "Height Mix", "height_mix", -6.0f, 0.0f, -3.0f, "dB", 0.5f },

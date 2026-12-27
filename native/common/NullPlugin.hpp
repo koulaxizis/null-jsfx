@@ -151,7 +151,7 @@ protected:
         p.name       = in.name;
         p.shortName  = in.name;
         p.symbol     = in.symbol;
-        p.unit       = in.unit;
+        p.unit       = in.hostUnit ? in.hostUnit : in.unit;
         p.ranges.min = in.min;
         p.ranges.max = in.max;
         p.ranges.def = in.def;
@@ -167,7 +167,7 @@ protected:
             for (int i = 0; i < n; ++i)
             {
                 p.enumValues.values[i].value = in.min + float(i);
-                p.enumValues.values[i].label = in.options[i];
+                p.enumValues.values[i].label = in.hostOptions ? in.hostOptions[i] : in.options[i];
             }
         }
     }

@@ -171,10 +171,10 @@ def page(k, kits, on_site, ctx):
             <section class="chain-section">
                 <h2>Set it up in REAPER</h2>
                 <ol class="chain-steps-how">
-                    <li>Install NULL JSFX with the <a href="/#hub">Hub</a> or the JSFX download: the kit's chains come in its <code>FXChains</code> folder.</li>
+                    <li>Install NULL JSFX with the <a href="/#hub">Hub</a> or the JSFX download, with its FX chains: the kit's chains come in REAPER's <code>FXChains</code> folder and, from 4.9, the whole kit as a track template in <code>TrackTemplates</code>.</li>
                     <li>Set the project to <b>{k['tempo']} BPM</b> in <b>{e(k['signature'])}</b>.</li>
-                    <li>Insert {n_tracks} tracks. On each, open the FX window, pick <b>FX &#8594; Add FX chain</b>, then <b>NULL JSFX</b> (REAPER's sliders) or <b>NULL JSFX GFX</b> (our interfaces), and the chain of the track below.</li>
-                    <li>Put <b>{e(bus['name'])}</b> on the master track, or on a folder track that holds the others.</li>
+                    <li>In one move (4.9 on, beta): <b>Track &#8594; Insert track from template</b>, then <b>NULL JSFX</b> (REAPER's sliders) or <b>NULL JSFX GFX</b> (our interfaces) and <b>{e(k['name'])} Style Kit</b>. It adds a folder track with the mix bus and the {n_tracks} tracks below inside it, each with its chain, ready for MIDI.</li>
+                    <li>Or by hand: insert {n_tracks} tracks. On each, open the FX window, pick <b>FX &#8594; Add FX chain</b>, then <b>NULL JSFX</b> or <b>NULL JSFX GFX</b> and the chain of the track below. Put <b>{e(bus['name'])}</b> on the master track, or on a folder track that holds the others.</li>
                     <li>Arm the tracks that need notes, press Play and play what each track asks for; every control stays free to change.</li>
                 </ol>
             </section>
