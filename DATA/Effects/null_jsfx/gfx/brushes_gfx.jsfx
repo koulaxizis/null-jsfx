@@ -2,7 +2,7 @@ desc:NULL Brushes GFX
 author: Christos Koulaxizis
 tags: instrument brushes brush drums snare jazz ballad bossa waltz swirl sweep groove acoustic synth midi gui
 //category: Instruments
-//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.8 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

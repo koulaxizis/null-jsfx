@@ -49,14 +49,17 @@ RATE = 48000
 START, LENGTH, PREROLL = 20.0, 10.0, 2.0  # seconds; the pre-roll fills delays and reverbs
 BEAT = 0.5  # 120 BPM, as demo_render's transport
 # analyzers, meters, generators of test signals, multichannel (ambisonic, surround) tools, and tools
-# that wait for what none of the sources has: breaths, sibilance, plosives, a voice to follow
+# that wait for what none of the sources has: breaths, sibilance, plosives, a voice to follow,
+# feedback to suppress
 SKIP = {
     "loudness_meter", "spectrum_analyzer", "stereo_scope", "noise_generator", "band_splitter",
     "oscilloscope", "tuner", "vu_meter", "visualizer", "multichannel_loudness", "downmix_check",
     "feedback_finder", "key_detect", "midi_monitor", "null_test", "test_signal", "reference",
     "ambi_binaural", "ambi_decoder", "ambi_encoder", "ambi_mic", "ambi_rotator", "bass_management",
+    "ambi_hoa_binaural", "ambi_hoa_decoder", "ambi_hoa_encoder", "ambi_hoa_rotator",
     "surround_panner", "loop_mix", "looper", "room_tone",
     "breath_control", "auto_leveler", "deesser", "de_plosive", "assisted_deesser",
+    "assisted_feedback_suppressor",
     # and tools that need a hand first: a measurement (Monitor Correction), a learnt source (Assisted
     # Gate: it hears no gaps in a mix), a drawn edit (Spectral Edit's Default is no edit)
     "assisted_monitor_correction", "assisted_gate", "spectral_edit",
@@ -297,11 +300,13 @@ def decoded(path):
 
 def encode(raw, dest):
     """Drops the pre-roll, fades in and out, keeps peaks under 0 dBFS, writes an mp3. A file that
-    decodes to the same audio stays as it is (another ffmpeg writes another version tag)."""
+    decodes to the same audio stays as it is (another ffmpeg writes another version tag).
+    -ss is an input option here: the fades then count from the end of the pre-roll (as an output
+    option it left the timestamps of the input, and the fade out ended 2 s before the file did)."""
     fade = f"afade=t=in:d=0.05,afade=t=out:st={LENGTH - 0.6}:d=0.6,alimiter=limit=0.95:level=disabled"
     new = dest.with_name(dest.stem + ".new.mp3")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-",
-                    "-ss", str(PREROLL), "-af", fade, "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "2",
+                    "-ss", str(PREROLL), "-i", "-", "-af", fade, "-c:a", "libmp3lame", "-b:a", "96k", "-map_metadata", "-1",
                     str(new)], input=raw, check=True)
     if dest.exists() and decoded(dest) == decoded(new):
         new.unlink()
