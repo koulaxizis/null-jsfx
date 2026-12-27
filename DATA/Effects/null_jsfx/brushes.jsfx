@@ -2,7 +2,7 @@ desc:NULL Brushes
 author: Christos Koulaxizis
 tags: instrument brushes brush drums snare jazz ballad bossa waltz swirl sweep groove acoustic synth midi
 //category: Instruments
-//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.8 • https://nulljsfx.tech • MIT License
 
 slider1:0<0,4,1{Snare,Floor Tom,Ride,Hi-Hat,Frame Drum}>Drum
 slider2:2<0,9,1{Off,Custom,Ballad,Jazz Swing,Bossa,Waltz,Shuffle,Train,Brush Pop,Laiko Slow}>Groove
