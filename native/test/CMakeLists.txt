@@ -409,7 +409,7 @@ if(NULL_NODE)
         ${_p} $<TARGET_FILE:compare> "${_jsfx_dir}/${_p}.jsfx" "${_sm_bin}")
     endif()
   endforeach()
-  # (after 4.7) Drum Machine's step conditions, ratchets and track speeds, with the settings
+  # (4.8) Drum Machine's step conditions, ratchets and track speeds, with the settings
   # changing while it plays, and the GFX JSFX with the same state (tolerance 0)
   if(TARGET null_jsfx_drum_machine-clap)
     if(APPLE)
