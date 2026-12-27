@@ -48,6 +48,16 @@ FX chains (REAPER), from NULL-JSFX-JSFX.zip
     the null_jsfx folder installed as above. In REAPER: FX window > FX >
     Add FX chain, or the FX Chains folder of the FX browser.
 
+Style Kits as track templates (REAPER), from NULL-JSFX-JSFX.zip (beta)
+    One template per Style Kit (Laiko, Epirus, Nisiotiko, Lo-Fi, House,
+    Synthwave, NuMetal): a folder track with the kit's mix bus and one track
+    per part, each with its FX chain. Copy the two folders inside
+    TrackTemplates ("NULL JSFX", "NULL JSFX GFX") into REAPER's TrackTemplates
+    folder (Options > Show REAPER resource path > TrackTemplates). In REAPER:
+    Track > Insert track from template. Set the tempo and meter the kit's page
+    gives (nulljsfx.tech/kits/). The installers and the Hub add them with the
+    FX chains.
+
 REAPER actions, from NULL-JSFX-JSFX.zip (beta)
     Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua keeps Spectral
     Edit's edits on the sound when you move, trim or speed up an item that has

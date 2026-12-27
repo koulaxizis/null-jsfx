@@ -92,13 +92,17 @@ def plugins(jsfx, native):
 
 
 def chains(jsfx):
-    """[(folder, file name, [plugin stems])] for every FX chain in the package."""
+    """[(folder, file name, [plugin stems])] for every FX chain and track template in the package;
+    the folder is its place under REAPER's resource folder ("FXChains/NULL JSFX GFX",
+    "TrackTemplates/NULL JSFX"), the same in the package. A package without track templates
+    (before the Style Kits' ones) has only chains."""
     out = []
-    for path in sorted((jsfx / "FXChains").glob("*/*.RfxChain")):
-        uses = sorted(set(CHAIN_JS.findall(path.read_text(encoding="utf-8", errors="replace"))))
-        if not uses:
-            sys.exit(f"build_installer: {path}: no NULL JSFX plugins found in it")
-        out.append((path.parent.name, path.name, uses))
+    for top, ext in (("FXChains", "RfxChain"), ("TrackTemplates", "RTrackTemplate")):
+        for path in sorted((jsfx / top).glob(f"*/*.{ext}")):
+            uses = sorted(set(CHAIN_JS.findall(path.read_text(encoding="utf-8", errors="replace"))))
+            if not uses:
+                sys.exit(f"build_installer: {path}: no NULL JSFX plugins found in it")
+            out.append((f"{top}/{path.parent.name}", path.name, uses))
     return out
 
 
@@ -177,7 +181,7 @@ def windows(args, plugs, chain_list):
     for folder, name, uses in chain_list:
         fmt = "fmt\\gfx" if folder.endswith("GFX") else "fmt\\jsfx"
         need = " and ".join(f"fx\\{group_key(next(p[2] for p in plugs if p[0] == u), 1)}\\{u}" for u in uses)
-        files.append(f"Source: {src(jsfx / 'FXChains' / folder / name)}; DestDir: {q(R + 'FXChains' + BS + folder)}; "
+        files.append(f"Source: {src(jsfx / folder / name)}; DestDir: {q(R + folder.replace('/', BS))}; "
                      f"Components: extra\\chains and {fmt} and {need}; Flags: ignoreversion")
     files.append(f"Source: {src(jsfx / 'Remote/reaper_www_root/null_jsfx.html')}; DestDir: {q(R + 'reaper_www_root')}; "
                  "Components: extra\\remote; Flags: ignoreversion")
@@ -200,7 +204,7 @@ def windows(args, plugs, chain_list):
     for notice in ("LICENSE.md", "THIRD_PARTY_NOTICES.md"):
         files.append(f"Source: {src(jsfx / notice)}; DestDir: \"{{app}}\"; Flags: ignoreversion")
     (out / "components.iss").write_text("\n".join(comp + [""] + files) + "\n", encoding="utf-8-sig")
-    print(f"build_installer: {out / 'components.iss'}: {len(plugs)} plugins, {len(chain_list)} FX chains")
+    print(f"build_installer: {out / 'components.iss'}: {len(plugs)} plugins, {len(chain_list)} FX chains and track templates")
 
 
 def preset_file(jsfx, ini, when):
@@ -256,7 +260,7 @@ def unix(args, plugs, chain_list):
     path = args.out / f"NULL-JSFX-Installer-{args.os}{arch_suffix(args)}.sh"
     path.write_bytes(script.encode("utf-8") + payload.getvalue())
     os.chmod(path, 0o755)
-    print(f"build_installer: {path}: {len(plugs)} plugins, {len(chain_list)} FX chains, {path.stat().st_size // 1024} KB")
+    print(f"build_installer: {path}: {len(plugs)} plugins, {len(chain_list)} FX chains and track templates, {path.stat().st_size // 1024} KB")
 
 
 def clean(info):
@@ -383,9 +387,9 @@ def pkg_parts(args, plugs, chain_list, base):
     staged.write_text(f"{sounds_url(args.version)}\n{args.sounds_sha256}\n", encoding="utf-8")
     extras.append(part)
     # the chains go in last: postinstall adds only those whose plugins are installed by then
-    part = Part(base, "chains", "REAPER FX chains", "Ready chains of NULL JSFX plugins, for the JSFX versions you install")
+    part = Part(base, "chains", "REAPER FX chains", "Ready chains of NULL JSFX plugins and the Style Kits as track templates, for the JSFX versions you install")
     for folder, name, _ in chain_list:
-        part.stage(jsfx / "FXChains" / folder / name, f"chains/{folder}/{name}")
+        part.stage(jsfx / folder / name, f"chains/{folder}/{name}")
     lines = "".join(f"{folder}|{name}|{' '.join(uses)}\n" for folder, name, uses in chain_list)
     (part.root / DATA_REL / "staging/chains/chains.txt").write_text(lines, encoding="utf-8")
     extras.append(part)

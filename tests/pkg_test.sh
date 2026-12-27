@@ -70,7 +70,7 @@ install() {  # install HOME PART...: those parts and not the rest; "default": as
 
 uninstall() {
   echo y | HOME="$1" bash "$1/$N/Uninstall NULL JSFX.command" > "$work/uninstall.log" || { cat "$work/uninstall.log"; fail "uninstall"; }
-  for d in "$R/Effects/null_jsfx" "$R/FXChains/NULL JSFX" "$R/FXChains/NULL JSFX GFX" "$V" "$C" "$N" \
+  for d in "$R/Effects/null_jsfx" "$R/FXChains/NULL JSFX" "$R/FXChains/NULL JSFX GFX" "$R/TrackTemplates/NULL JSFX" "$V" "$C" "$N" \
            "$R/reaper_www_root/null_jsfx.html" "$R/Scripts/null_jsfx_remote_bridge.lua" "$R/Scripts/__startup.lua" \
            "$R/Scripts/null_jsfx/null_jsfx_spectral_edit_follow_items.lua" "$R/Scripts/null_jsfx/null_jsfx_tune_audition.lua"; do
     [ ! -e "$1/$d" ] || fail "left after uninstalling: $d"
@@ -118,6 +118,9 @@ cmp -s "$h/$R/Scripts/__startup.lua" "$(dirname "$0")/../installer/actions_start
 chains=$(count "$h/$R/FXChains/NULL JSFX" '*.RfxChain')
 [ "$chains" -gt 20 ] || fail "all: only $chains FX chains"
 expect "all: GFX chains" "$(count "$h/$R/FXChains/NULL JSFX GFX" '*.RfxChain')" "$chains"
+tt=$(count "$(dirname "$0")/../DATA/TrackTemplates/NULL JSFX" '*.RTrackTemplate')
+expect "all: Style Kit track templates" "$(count "$h/$R/TrackTemplates/NULL JSFX" '*.RTrackTemplate')" "$tt"
+expect "all: GFX track templates" "$(count "$h/$R/TrackTemplates/NULL JSFX GFX" '*.RTrackTemplate')" "$tt"
 head -7 "$h/$R/presets/$ini" | grep -q '^Name=My Own Tilt$' || fail "all: the user's preset is not first"
 grep -q '^NbPresets=1$' "$h/$R/presets/$ini" && fail "all: no factory presets added to $ini"
 [ "$(grep -c '^Name=' "$h/$R/presets/$ini")" -gt 2 ] || fail "all: factory presets missing in $ini"

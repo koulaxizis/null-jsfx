@@ -68,6 +68,9 @@ echo "ok   all: the bridge starts with REAPER and the actions are in its action 
 chains=$(count "$h/$reaper/FXChains/NULL JSFX" '*.RfxChain')
 expect "all: GFX chains" "$(count "$h/$reaper/FXChains/NULL JSFX GFX" '*.RfxChain')" "$chains"
 [ "$chains" -gt 20 ] || fail "all: only $chains FX chains"
+tt=$(count "$(dirname "$0")/../DATA/TrackTemplates/NULL JSFX" '*.RTrackTemplate')
+expect "all: Style Kit track templates" "$(count "$h/$reaper/TrackTemplates/NULL JSFX" '*.RTrackTemplate')" "$tt"
+expect "all: GFX track templates" "$(count "$h/$reaper/TrackTemplates/NULL JSFX GFX" '*.RTrackTemplate')" "$tt"
 cmp -s "$h/$reaper/Effects/null_jsfx/tilt.jsfx" "$(dirname "$0")/../DATA/Effects/null_jsfx/tilt.jsfx" ||
   fail "all: tilt.jsfx differs from DATA"
 

@@ -1,0 +1,158 @@
+<TRACK {6C2FD21A-E7E1-542E-BF42-92E7869BA90E}
+  NAME "House Style Kit"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 1 1
+  REC 0 0 0 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {6C2FD21A-E7E1-542E-BF42-92E7869BA90E}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/parametric_eq.jsfx ""
+  25 0 0.7 4 0 548 0 1 2 0 2236 0 1 2 0 12000 1.5 1 1 0 15000 0 1 2 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {8D405F13-42B9-5DE1-B54E-2382E3E698E1}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/glue_comp.jsfx ""
+  -12 1 4 1 0 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {B5862773-B2A8-58A5-A4C0-5C5E394617E5}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/limiter.jsfx ""
+  0 -4 -1 200 2 1 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {D8B4FF05-114E-5E36-9A48-D8E35FE4D789}
+WAK 0 0
+  >
+>
+<TRACK {8C4F2F82-FF89-5926-A005-3B5DDF7BFD43}
+  NAME "Drums"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 0 0
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {8C4F2F82-FF89-5926-A005-3B5DDF7BFD43}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/drum_machine.jsfx ""
+  2 58 50 0 0 0 0 0 50 70 0 0 0 50 50 0 0 0 50 60 0 0 0 50 0 -15 0 0 50 30 20 0 0 40 30 20 0 0 50 30 -25 0 0 50 30 25 0 0 50 50 -10 0 0 50 50 10 100 1 0 50 0 2 0 0
+>
+FXID {7CFCA0D4-0664-542C-A1D6-6B3499777054}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/glue_comp.jsfx ""
+  -12 1 4 1 0 100 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6BE84BB9-E76B-5E9D-845B-D88592E46CC5}
+WAK 0 0
+  >
+>
+<TRACK {76044C17-A924-5FB4-9D5E-FBD0D2E26449}
+  NAME "Bass"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 0 0
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {76044C17-A924-5FB4-9D5E-FBD0D2E26449}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/bass.jsfx ""
+  1 0 0 30 30 10 800 35 60 200 2 250 30 60 0 30 50 3 5 0 0 0 48 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {FB1000B9-E68B-56A9-8FB6-1B6233A0B0AB}
+WAK 0 0
+  >
+>
+<TRACK {F85E1AB3-B52D-5914-9C5B-6E2E95B03F53}
+  NAME "Chords"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 0 0
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {F85E1AB3-B52D-5914-9C5B-6E2E95B03F53}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/chords.jsfx ""
+  1 9 0 1 0 0 0 0 0 0 2 0 1 0 0 1 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {67B2D85B-CA17-578D-B443-3D2B1E9FFA02}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/organ.jsfx ""
+  0 0 8 8 0 0 0 0 0 1 0 0 0 30 4 10 1 100 50 0 0 0 0 0 48 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {C4D98BE2-BBD3-50B5-865F-35278A201B80}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/pumper.jsfx ""
+  45 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {CE2A9617-E3E9-5025-8190-FB00045A1336}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/delay.jsfx ""
+  250 25 15 1 7 0 400 20000 0 0 0 0 0 0 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {6CAA38AD-DA31-5002-9ECC-964F1C749A25}
+WAK 0 0
+  >
+>
+<TRACK {E19C1F60-E553-531D-9172-4F9F4EA2C7B0}
+  NAME "Strings"
+  VOLPAN 1 0 -1 -1 1
+  MUTESOLO 0 0 0
+  ISBUS 2 -1
+  REC 0 6112 1 0 0 0 0 0
+  NCHAN 2
+  FX 1
+  TRACKID {E19C1F60-E553-531D-9172-4F9F4EA2C7B0}
+  MAINSEND 1 0
+  <FXCHAIN
+    SHOW 0
+    LASTSEL 0
+    DOCKED 0
+BYPASS 0 0
+<JS null_jsfx/string_ensemble.jsfx ""
+  100 70 30 40 600 75 80 0 -6 0 0 0 48 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {30189AB9-EDAA-5CB3-95E5-1443F9F00A42}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/pumper.jsfx ""
+  35 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {DDAA3FC3-1C0A-5F2E-B820-05F77F94166E}
+WAK 0 0
+BYPASS 0 0
+<JS null_jsfx/reverb.jsfx ""
+  60 50 30 18 0 0 20 20000 100 0 0 0 0 -80 150 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+>
+FXID {8B71D15B-9A96-5665-897B-4A3C7E5FB358}
+WAK 0 0
+  >
+>
