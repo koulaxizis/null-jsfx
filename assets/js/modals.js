@@ -2245,6 +2245,7 @@ const guides = {
     properties: 'Input: Ambisonics of order 1, 2 or 3 in AmbiX, ACN order (16 pins), SN3D. Signal chain: Head Tracking (the field turned against the head\'s Yaw, Pitch and Roll from MIDI CC, rebuilt every 32 samples with a linear glide) → Sampling Decoder to Virtual Speakers (Order 1: the eight of Ambi Binaural on a cube, the same sound; Order 2 and 3: 24 on a spherical 7-design, exact to third order; Basic or max-rE, the feeds of a plane wave sum to W) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data. No latency. Tracking Off needs no MIDI and sounds the same with or without it; every MIDI message passes on. In REAPER put it on a 16-channel track with the tracker\'s MIDI; it writes Left and Right on pins 1 and 2. Beta: checked by simulated tests only, not yet with a real head tracker.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_hoa_binaural.png',
+    video: 'assets/video/ambi_hoa_binaural.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-hoa-binaural/'
@@ -2265,6 +2266,7 @@ const guides = {
     properties: 'Input: Ambisonics of order 1, 2 or 3 in AmbiX, ACN order (16 pins), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles and, for 9.1.6, the middle tops Ltm Rtm at 90 degrees and the wides Lw Rw at 60 on pins 13 to 16 (the order of the VST3 9.1.6 arrangement), so the first twelve pins are the same as 7.1.4. AllRAD as Ambi Decoder: virtual speakers on a Fibonacci lattice and its mirror image (Ambi Decoder\'s 64 at Order 1, so it sounds the same; 240 at Order 2 and 3) sample the field (Basic or the max-rE weights of the order), and Surround Panner\'s power-normalised VBAP pans each to the real speakers; above 45 degrees the tops share the power more and more evenly. Measured at Order 3 over 1000 directions at ear level and above: the energy within -1.0 to +1.1 dB on 7.1.4 and -0.9 to +1.8 dB on 9.1.6, the direction within 3.3 degrees in azimuth up to 30 degrees up. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Sixteen pins: in REAPER set the track to 16 channels and route the pins to your speakers. Beta: checked by simulated tests only, not yet on a real speaker system.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_hoa_decoder.png',
+    video: 'assets/video/ambi_hoa_decoder.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-hoa-decoder/'
@@ -2286,6 +2288,7 @@ const guides = {
     properties: 'Output: Ambisonics of order 1, 2 or 3 in AmbiX, ACN channel order (W Y Z X, then the five harmonics of degree 2 and the seven of degree 3, 16 pins) with SN3D normalisation, as the IEM Plug-in Suite and SPARTA read it. The channels are the real spherical harmonics of the source\'s direction in closed form; at Order 1 the output is that of Ambi Encoder to the bit. Spread scales degree l by (1 − Spread)^l and keeps the N3D energy of the plane wave at (Order + 1)². The gains glide over about 20 ms. No latency. Sixteen output pins: in REAPER set the track to 16 channels. The player on this site plays pins 1 and 2 only (W and Y). Beta: checked by simulated tests only.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_hoa_encoder.png',
+    video: 'assets/video/ambi_hoa_encoder.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-hoa-encoder/'
@@ -2316,6 +2319,7 @@ const guides = {
     properties: 'Input and output: Ambisonics of order 1, 2 or 3 on 16 pins, ACN order, AmbiX (SN3D) by default or N3D when a format says so. The scene is mirrored first, then Roll, Pitch and Yaw turn it as in Ambi Rotator (at Order 1 it is Ambi Rotator), then it turns against the head of a MIDI CC tracker. The matrix of each degree is the exact projection on a spherical 7-design of 24 points, so every order turns exactly (block diagonal, 84 gains). It is built again every 32 samples while a setting or the head moves and glides linearly, so automation and a tracker make no zipper. Tracking Off needs no MIDI and sounds the same with or without it; every MIDI message passes on. No latency. In REAPER put it on a 16-channel track. Beta: checked by simulated tests only, not yet with a real head tracker.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/ambi_hoa_rotator.png',
+    video: 'assets/video/ambi_hoa_rotator.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/ambi-hoa-rotator/'
@@ -4018,6 +4022,7 @@ const guides = {
     properties: 'Beta: checked only in simulated rooms (a closed loop of speaker, room and microphone at 44.1, 48 and 96 kHz), not yet in a real one. The detector is Feedback Finder\'s, made faster: a Hann window and FFT (4096 points up to 48 kHz, 8192 up to 96 kHz, 16384 above) every eighth of a frame, each bin against the mean of its 1/3-octave neighbourhood; a ring is a narrow peak at least Sensitivity dB above it, within 30 dB of the loudest bin, steady within one bin for Hold time (Learn 0.4 s, Speech 0.5 s, Music 1 s) and not falling (Music: growing by at least 6 dB/s in each quarter of it). Only the loudest ring within 12 dB of the loudest bin acts in a frame, so a howl\'s distortion products wait their turn. Each ring gets a notch at its frequency (parabolic interpolation), an RBJ peaking filter of the chosen width starting at -6 dB and deepened by 3 dB each time it rings again, up to Max Depth; the depth glides over 50 ms. Twelve fixed notches (Learn, saved in the project) and twelve live ones per channel (Lift time, then up 3 dB/s). In simulated rooms the fixed notches gave 2 to 5 dB more gain before feedback (at least 70 % of the best placement of twelve -6 dB notches), and the show stayed stable 1.5 dB above that with Live On; a voice alone and held notes (Mode Music) set no notch. It cannot replace a good mic position and a ring-out: notching is the last 3 to 6 dB. No latency (the FFT only analyses), no Rack module. Presets leave the learned notches, Learn and Clear alone.',
     formats: ['JSFX', 'GFX', 'VST3', 'CLAP', 'LV2'],
     shot: 'assets/img/gfx/assisted_feedback_suppressor.png',
+    video: 'assets/video/assisted_feedback_suppressor.mp4',
     studio: true,
     beta: 'Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.',
     page: 'plugins/assisted-feedback-suppressor/'
