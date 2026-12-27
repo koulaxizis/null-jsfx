@@ -150,7 +150,13 @@ public:
 
         if (fSt == 1)
         {
-            const double tg = std::min(fAnc - (1 - fPos) * fLen, fW - 2);
+            double tg = fAnc - (1 - fPos) * fLen;
+            if (tg > fW - 2)
+            {
+                // the record never runs past where the hand took hold: the hand slides along
+                fAnc -= tg - (fW - 2);
+                tg = fW - 2;
+            }
             const double a = fWk * fWk * (tg - fP) - 2 * fWk * fV;
             fV += a;
         }

@@ -10,7 +10,7 @@
  * up to 48 grains, read linearly. The word's period is measured once, by autocorrelation of its
  * loudest 2048 frames (findPeriod, the JSFX's find_period). Character picks the grains' reading
  * rate (Chipmunk, Giant), random times and places (Whisper), an 8-band vocoder (Vocoder) and an
- * effect after the voices: a comb (Robot), a chorus (Choir), a band and a soft clip (Radio).
+ * effect after the voices: a comb (Robot), a chorus (Choir), a clip in a band (Radio).
  */
 
 #pragma once
@@ -148,10 +148,12 @@ public:
             bq(0, 200 * std::pow(1.6936, double(k)), 4);
             fVbc[k][0] = fB0; fVbc[k][1] = fB1; fVbc[k][2] = fB2; fVbc[k][3] = fA1; fVbc[k][4] = fA2;
         }
-        bq(1, 400, 0.7071);
+        bq(1, 600, 1);
         fRh[0] = fB0; fRh[1] = fB1; fRh[2] = fB2; fRh[3] = fA1; fRh[4] = fA2;
-        bq(2, 3000, 0.7071);
+        bq(2, 2500, 1.4);
         fRl[0] = fB0; fRl[1] = fB1; fRl[2] = fB2; fRl[3] = fA1; fRl[4] = fA2;
+        bq(0, 1400, 1);
+        fRb[0] = fB0; fRb[1] = fB1; fRb[2] = fB2; fRb[3] = fA1; fRb[4] = fA2;
         fEnvK = 1 - std::exp(-1 / (0.005 * sr));
         fCmbD = std::floor(0.005 * sr);
         fChoInc = 1 / sr;
@@ -326,31 +328,34 @@ public:
             }
             else if (fChr == 5)
             {
-                // Choir: three slowly moving taps, two to each side
+                // Choir: three moving taps (voices a little out of tune), two to each side
                 fCho[size_t(fChoW)] = out;
                 fChoT += fChoInc;
-                const double d1 = 0.012 + 0.003 * std::sin(2 * kPi * 0.31 * fChoT);
-                const double d2 = 0.018 + 0.003 * std::sin(2 * kPi * 0.47 * fChoT + 2);
-                const double d3 = 0.025 + 0.003 * std::sin(2 * kPi * 0.63 * fChoT + 4);
+                const double d1 = 0.015 + 0.005 * std::sin(2 * kPi * 0.31 * fChoT);
+                const double d2 = 0.023 + 0.005 * std::sin(2 * kPi * 0.47 * fChoT + 2);
+                const double d3 = 0.031 + 0.005 * std::sin(2 * kPi * 0.63 * fChoT + 4);
                 const double t1 = tap(fChoW - d1 * fSr);
                 const double t2 = tap(fChoW - d2 * fSr);
                 const double t3 = tap(fChoW - d3 * fSr);
                 fChoW += 1;
                 if (fChoW >= 16384)
                     fChoW = 0;
-                ol = 0.6 * out + 0.6 * t1 + 0.3 * t2;
-                orr = 0.6 * out + 0.6 * t3 + 0.3 * t2;
+                ol = 0.5 * out + 0.7 * t1 + 0.4 * t2;
+                orr = 0.5 * out + 0.7 * t3 + 0.4 * t2;
             }
             else if (fChr == 6)
             {
-                // Radio: 400 Hz high-pass, 3 kHz low-pass, a soft clip
+                // Radio: a 600 Hz high-pass, a hard-driven clip, then a 2.5 kHz low-pass with a
+                // peak and a band-pass at 1.4 kHz (they take away the clip's highs and lows too)
                 const double y = fRh[0] * out + fRh[1] * fRh1 + (fRh[2] * fRh2 - fRh[3] * fRh3 - fRh[4] * fRh4);
                 fRh2 = fRh1; fRh1 = out; fRh4 = fRh3; fRh3 = y;
-                double x = fRl[0] * y + fRl[1] * fRl1 + (fRl[2] * fRl2 - fRl[3] * fRl3 - fRl[4] * fRl4);
-                fRl2 = fRl1; fRl1 = y; fRl4 = fRl3; fRl3 = x;
-                x *= 2.5;
-                const double z = x / (1 + std::fabs(x));
-                ol = orr = z * 0.6;
+                double x = y * 6;
+                x = x / (1 + std::fabs(x));
+                const double z = fRl[0] * x + fRl[1] * fRl1 + (fRl[2] * fRl2 - fRl[3] * fRl3 - fRl[4] * fRl4);
+                fRl2 = fRl1; fRl1 = x; fRl4 = fRl3; fRl3 = z;
+                const double b = fRb[0] * z + fRb[1] * fRb1 + (fRb[2] * fRb2 - fRb[3] * fRb3 - fRb[4] * fRb4);
+                fRb2 = fRb1; fRb1 = z; fRb4 = fRb3; fRb3 = b;
+                ol = orr = b;
             }
             outL[s] = float(ol);
             outR[s] = float(orr);
@@ -630,6 +635,7 @@ private:
         std::fill(fCho.begin(), fCho.end(), 0.0);
         fCmbW = fChoW = 0;
         fRh1 = fRh2 = fRh3 = fRh4 = fRl1 = fRl2 = fRl3 = fRl4 = 0;
+        fRb1 = fRb2 = fRb3 = fRb4 = 0;
         fChoT = 0;
     }
 
@@ -641,12 +647,12 @@ private:
     double fBend = 0, fBendSt = 0, fTEnd = 1;
     double fSeed = 12345.0;
     double fB0 = 0, fB1 = 0, fB2 = 0, fA1 = 0, fA2 = 0;
-    double fVbc[8][5] = {}, fRh[5] = {}, fRl[5] = {};
+    double fVbc[8][5] = {}, fRh[5] = {}, fRl[5] = {}, fRb[5] = {};
     double fEnvK = 0, fCmbD = 0, fChoInc = 0;
     double fCmb[2048] = {};
     std::vector<double> fCho = std::vector<double>(16384, 0.0);
     double fCmbW = 0, fChoW = 0, fChoT = 0;
-    double fRh1 = 0, fRh2 = 0, fRh3 = 0, fRh4 = 0, fRl1 = 0, fRl2 = 0, fRl3 = 0, fRl4 = 0;
+    double fRh1 = 0, fRh2 = 0, fRh3 = 0, fRh4 = 0, fRl1 = 0, fRl2 = 0, fRl3 = 0, fRl4 = 0, fRb1 = 0, fRb2 = 0, fRb3 = 0, fRb4 = 0;
     Voice fV[kVoices];
     Grain fG[kGrains];
     std::vector<double> fFile, fBuiltin;
