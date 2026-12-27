@@ -68,7 +68,7 @@ var CASES = {
       // last option (Waltz, 50), so the whole Pattern list carries over (fromDpf(toDpf) must give
       // them back, and the CLAP plays them)
       if (a.length >= 187) [1, 22, 5, 50, 19, 37, 3, 0, 2, 4, 1, 16, 1, 3, 1, 1].forEach(function (v, i) { a[171 + i] = v; });
-      // (after 4.7) step conditions (every one, Fill and Not Fill too), ratchets and track speeds
+      // (4.8) step conditions (every one, Fill and Not Fill too), ratchets and track speeds
       if (a.length >= 517) {
         for (k = 0; k < 160; k++) { a[187 + k] = (k * 5 + (k >> 4)) % 11; a[347 + k] = (k * 3 + (k >> 3)) % 4; }
         [0, 1, 0, 3, 2, 0, 1, 3, 0, 2].forEach(function (v, t) { a[507 + t] = v; });

@@ -2,7 +2,7 @@ desc:NULL Ambi HOA Binaural
 author: Christos Koulaxizis
 tags: ambisonics ambix hoa higher order third order decoder binaural headphones head tracking 360 vr immersive spatial
 //category: Advanced
-//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.8 • https://nulljsfx.tech • MIT License
 
 slider1:3<1,3,1>Order
 slider2:1<0,1,1{Basic,max-rE}>Decoder
