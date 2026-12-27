@@ -886,7 +886,10 @@ def frame(st, ui, info, seg, p, vals, spec_b, spec_a, dry, wet, end_s, t, total)
     else:
         top, big = "", ""
     d.text((rx, 446), top, font=font(True, 18), fill=MUTED)
-    d.text((rx, 470), big, font=font(True, 40), fill=TEXT)
+    bf = font(True, 40)
+    while d.textlength(big, font=bf) > rw and bf.size > 22:  # a long caption shrinks to fit, never runs off the frame
+        bf = font(True, bf.size - 1)
+    d.text((rx, 470), big, font=bf, fill=TEXT)
     if kind == "sweep":
         k = sw[0]
         s = info["sliders"][k]
