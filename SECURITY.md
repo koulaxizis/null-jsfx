@@ -11,7 +11,7 @@ ships as a new release, and NULL JSFX Hub and the Android remotes offer it as an
 ## Checking a download
 
 Every package, installer and Hub of a release is built by GitHub Actions in this repository. From
-the first release after 4.7 on, each comes with a build attestation (signed through Sigstore and
+4.8 on, each comes with a build attestation (signed through Sigstore and
 kept by GitHub). With the GitHub CLI you can check that a file you downloaded is the one this repository built:
 
 ```
