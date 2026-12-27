@@ -49,14 +49,17 @@ RATE = 48000
 START, LENGTH, PREROLL = 20.0, 10.0, 2.0  # seconds; the pre-roll fills delays and reverbs
 BEAT = 0.5  # 120 BPM, as demo_render's transport
 # analyzers, meters, generators of test signals, multichannel (ambisonic, surround) tools, and tools
-# that wait for what none of the sources has: breaths, sibilance, plosives, a voice to follow
+# that wait for what none of the sources has: breaths, sibilance, plosives, a voice to follow,
+# feedback to suppress
 SKIP = {
     "loudness_meter", "spectrum_analyzer", "stereo_scope", "noise_generator", "band_splitter",
     "oscilloscope", "tuner", "vu_meter", "visualizer", "multichannel_loudness", "downmix_check",
     "feedback_finder", "key_detect", "midi_monitor", "null_test", "test_signal", "reference",
     "ambi_binaural", "ambi_decoder", "ambi_encoder", "ambi_mic", "ambi_rotator", "bass_management",
+    "ambi_hoa_binaural", "ambi_hoa_decoder", "ambi_hoa_encoder", "ambi_hoa_rotator",
     "surround_panner", "loop_mix", "looper", "room_tone",
     "breath_control", "auto_leveler", "deesser", "de_plosive", "assisted_deesser",
+    "assisted_feedback_suppressor",
     # and tools that need a hand first: a measurement (Monitor Correction), a learnt source (Assisted
     # Gate: it hears no gaps in a mix), a drawn edit (Spectral Edit's Default is no edit)
     "assisted_monitor_correction", "assisted_gate", "spectral_edit",
