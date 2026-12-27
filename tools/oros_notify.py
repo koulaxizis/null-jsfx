@@ -18,6 +18,11 @@ address is never printed: errors name only the HTTP status or the kind of failur
 
   oros_notify.py release-ready --version 4.8 --pr-url URL [--run-url URL] [--send]
   oros_notify.py beta-merged --files FILE --number N --title T --pr-url URL [--send]
+  oros_notify.py test --run-url URL [--send]
+
+test sends one notice marked ΔΟΚΙΜΗ (workflow_dispatch of oros-notify.yml with webhook_test):
+it starts like a beta-merged notice so that orOS's rule for "[NULL JSFX] Beta" fires once, and
+nothing is built, labelled or released.
 
 Without --send the text is printed, so the workflow and the tests can see it. beta-merged reads
 FILE (one changed path per line, as `gh api .../pulls/N/files` lists them) and prints nothing
@@ -117,6 +122,13 @@ def beta_text(number, title, plugins, pr_url):
     )
 
 
+def test_text(run_url):
+    return fit(
+        f"{PREFIX}Beta ΔΟΚΙΜΗ: δοκιμαστικό μήνυμα του webhook από το null-jsfx. Δεν άλλαξε "
+        f"κανένα plugin, δεν έγινε build, beta ή release. Σβήσε αυτή την εργασία.\n{run_url}"
+    )
+
+
 def send(text, url=None, timeout=20):
     """POST {"text": text} to the webhook. 0 on success or when no address is set, 1 on failure."""
     url = os.environ.get(ENV, "") if url is None else url
@@ -159,7 +171,9 @@ def main(argv=None):
     b.add_argument("--number", required=True)
     b.add_argument("--title", required=True)
     b.add_argument("--pr-url", required=True)
-    for p in (r, b):
+    t = sub.add_parser("test")
+    t.add_argument("--run-url", required=True)
+    for p in (r, b, t):
         p.add_argument("--send", action="store_true")
     a = ap.parse_args(argv)
 
@@ -168,6 +182,8 @@ def main(argv=None):
             print(f"::error::{a.version!r} is not a version")
             return 1
         text = release_text(a.version, a.pr_url, a.run_url)
+    elif a.event == "test":
+        text = test_text(a.run_url)
     else:
         paths = Path(a.files).read_text(encoding="utf-8").splitlines()
         beta = beta_plugins(changed_plugins(paths))

@@ -119,5 +119,12 @@ check(code == 1 and "not delivered (" in out and "127.0.0.1" not in out, f"conne
 code, out = run(["release-ready", "--version", "4.8", "--pr-url", "u", "--send"], {n.ENV: "ftp://example.org/hook"})
 check(code == 1 and "example.org" not in out, "non-https refused, not printed")
 
+# the hand-run test notice: marked ΔΟΚΙΜΗ, matches orOS's "[NULL JSFX] Beta" rule, ends with the link
+code, out = run(["test", "--run-url", "https://example.org/run/1"])
+check(code == 0 and out.startswith("[NULL JSFX] Beta ΔΟΚΙΜΗ:") and out.rstrip().endswith("https://example.org/run/1"),
+      f"test notice text: {out!r}")
+code, out = run(["test", "--run-url", "r", "--send"])
+check(code == 0 and "is not set" in out, "test notice skips quietly without the secret")
+
 print("oros_notify_test: " + ("OK" if not fails else f"{fails} failed"))
 sys.exit(1 if fails else 0)
