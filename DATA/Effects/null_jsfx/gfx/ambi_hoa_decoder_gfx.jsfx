@@ -2,7 +2,7 @@ desc:NULL Ambi HOA Decoder GFX
 author: Christos Koulaxizis
 tags: ambisonics ambix hoa higher order third order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 9.1.6 atmos bed immersive spatial max-re gui
 //category: Advanced
-//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+//NULL JSFX v4.8 • https://nulljsfx.tech • MIT License
 
 import null_gfx.jsfx-inc
 

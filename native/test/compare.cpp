@@ -189,7 +189,7 @@ static double maxDiff(const Channels& a, const Channels& b, size_t* where, size_
 }
 
 // the notes an instrument gets: (sample, note, velocity); --notes a,b,... plays those in turn
-// instead (Drum Machine's A1 fill and A#1 ending keys, after 4.7)
+// instead (Drum Machine's A1 fill and A#1 ending keys, 4.8)
 struct TestNote { uint32_t at; uint8_t note, vel; };
 static std::vector<uint8_t> g_notes; // --notes
 static std::vector<TestNote> testNotes(double sr, uint32_t frames)
