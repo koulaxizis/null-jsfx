@@ -99,6 +99,9 @@ endif()
 #   vst3-reaper-take.patch  in REAPER, a take FX's frame is the take's time (project position - item
 #                     position + start offset / playrate, through IReaperHostApplication), as REAPER gives
 #                     a JSFX (play_position) and a CLAP; REAPER gives a VST3 the project position
+#   wrapper-presets.patch  the factory presets in the host's own preset list (DISTRHO_NULL_PRESETS, Bible
+#                     B45): VST3 IUnitInfo with one program list and a program-change parameter after
+#                     every other parameter (no id moves); CLAP preset-discovery factory and preset-load
 file(GLOB _dpf_patches "${CMAKE_CURRENT_SOURCE_DIR}/third_party/dpf/*.patch")
 list(SORT _dpf_patches)
 set(_dpf_patch_command PATCH_COMMAND git reset -q --hard ${DPF_GIT_SHA} COMMAND git clean -fdq)
@@ -233,16 +236,25 @@ foreach(_p ${_plugins})
   # write the LV2 manifest for a single object (ui:binary = lv2:binary); without MONOLITHIC the DSP
   # binary had no lv2ui_descriptor and Carla and other LV2 hosts showed no interface (issue #297).
   # Only the LV2 build changes; VST3, CLAP, AU and JACK are built the same way with or without it.
+  # the factory presets the VST3 and CLAP list to the host (common/NullFactoryPresets.cpp, DPF patch
+  # wrapper-presets.patch); the Rack has DPF's own programs (RackPresets.hpp)
+  set(_presets)
+  if(EXISTS "${_dir}/FactoryPresets.hpp" AND NOT _p STREQUAL "rack")
+    set(_presets "${CMAKE_CURRENT_SOURCE_DIR}/common/NullFactoryPresets.cpp")
+  endif()
   dpf_add_plugin(null_jsfx_${_p}
     TARGETS ${_pt}
     MONOLITHIC
     UI_TYPE opengl
-    FILES_DSP "${_dir}/Plugin.cpp"
+    FILES_DSP "${_dir}/Plugin.cpp" ${_presets}
     FILES_UI  ${_ui})
   foreach(_n ${_names})
     target_include_directories(${_n} PUBLIC "${_dir}" "${CMAKE_CURRENT_SOURCE_DIR}/common")
     if(NOT _ui)
       target_compile_definitions(${_n} PUBLIC NULL_NO_UI=1)
+    endif()
+    if(_presets)
+      target_compile_definitions(${_n} PUBLIC DISTRHO_NULL_PRESETS=1)
     endif()
   endforeach()
   list(APPEND NULL_BUILT_PLUGINS ${_p})
