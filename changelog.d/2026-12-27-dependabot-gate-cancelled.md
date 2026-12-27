@@ -1,0 +1,6 @@
+### 2026-12-27 — CI — Dependabot gate: a cancelled run is not a failed check
+- **Why:** bug found by the Hub Dependabot thread: the gate labelled PRs #403 and #404 `needs-claude` ("a check failed") because the first attempt of their runs was cancelled; the re-runs (attempt 2) were green.
+- **Changes:** `tools/dependabot_gate.py` keeps only the latest attempt of each workflow per event, newest by start time (a late re-run of an older run beats a newer cancelled one). A cancelled latest attempt counts as not finished for 12 h (`STALE_HOURS`); after that the gate re-runs it once with `rerun-failed-jobs` while it has fewer than 3 attempts (`MAX_ATTEMPT`, as `tools/ci_rerun_no_runner.py`) and waits; only a run still cancelled at attempt 3 is red. A real failure stays red at once. New self-test cases for both PRs' case, concurrency cancels, late re-runs, events and the attempt limit.
+- **Files:** `tools/dependabot_gate.py`, this Bible (V.1 row of `dependabot-gate.yml`).
+- **Tests:** `python3 -I tools/dependabot_gate.py --self-test` (OK); `--dry-run` against the live repo: #403 and #404 now read "merge (every check green)", #405 stays labelled (major).
+- **Version:** none (the next release carries it).

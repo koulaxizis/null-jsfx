@@ -4,10 +4,14 @@
 Christos 2026-12-24 (plan Σ19): Dependabot replaces the weekly dependency routine, and Claude is
 woken only when a Dependabot PR fails its tests or needs a decision. For every open PR by
 dependabot[bot] this script:
-  waits   while any workflow run on the PR's head commit is still queued or running, or none has
+  waits   while any workflow run on the PR's head commit is still queued or running, or none has,
+          or the latest attempt of a run was cancelled less than STALE_HOURS ago (a concurrency
+          cancel is followed by a newer run, a no-runner cancel by ci-rerun.yml's re-run)
+  re-runs a run whose latest attempt is still cancelled after STALE_HOURS (rerun-failed-jobs,
+          while it has fewer than MAX_ATTEMPT attempts), then waits
   labels  `needs-claude` (with one comment saying why) when a check failed, when the update is a
-          major one (a decision for Christos), when the update type cannot be read, or when the
-          PR cannot be merged (conflict)
+          major one (a decision for Christos), when the update type cannot be read, when a run
+          stays cancelled after MAX_ATTEMPT attempts, or when the PR cannot be merged (conflict)
   merges  (squash) a minor or patch update whose checks are all green, then starts on main the
           workflows its files touch, because a merge made with the workflow token starts no push
           workflows by itself
@@ -20,6 +24,7 @@ writes into its commit messages. Uses the `gh` CLI (GH_TOKEN, GH_REPO).
 Exit status 0; the report lists what was done.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -30,6 +35,8 @@ LABEL = "needs-claude"
 BOT = "dependabot[bot]"
 GATE = "Dependabot gate"  # this workflow's own runs, never counted
 OK = {"success", "neutral", "skipped"}
+STALE_HOURS = 12  # a cancelled attempt younger than this is not judged yet (the gate runs twice a day)
+MAX_ATTEMPT = 3  # as tools/ci_rerun_no_runner.py: the first run plus at most two re-runs
 # workflows to start on main after a merge, by the files the PR changed (workflow_dispatch)
 DISPATCH = [
     (re.compile(r"^hub/"), "hub.yml"),
@@ -61,14 +68,37 @@ def pages(path):
         page += 1
 
 
+def _when(r):
+    """When this attempt of a run started (ISO 8601 sorts as text), then its id and attempt."""
+    return (r.get("run_started_at") or r.get("created_at") or "", r.get("id", 0), r.get("run_attempt", 1))
+
+
 def latest_runs(runs):
-    """The newest attempt of each workflow (a re-run replaces the failed one)."""
+    """The newest attempt of each workflow per event: a re-run replaces the failed attempt, and a
+    newer run (after a concurrency cancel) replaces the older one. The newest is the one that
+    started last, so a late re-run of an older run still counts as newer."""
     best = {}
     for r in runs:
-        key = r.get("workflow_id", r.get("name"))
-        if key not in best or (r.get("run_attempt", 1), r.get("id", 0)) > (best[key].get("run_attempt", 1), best[key].get("id", 0)):
+        key = (r.get("workflow_id", r.get("name")), r.get("event"))
+        if key not in best or _when(r) > _when(best[key]):
             best[key] = r
     return list(best.values())
+
+
+def _age_hours(r, now):
+    t = r.get("updated_at") or r.get("run_started_at") or r.get("created_at")
+    if not t:
+        return 0.0
+    then = datetime.datetime.fromisoformat(t.replace("Z", "+00:00"))
+    return (now - then).total_seconds() / 3600
+
+
+def cancelled_runs(runs, now):
+    """(fresh, stale) cancelled latest attempts: fresh ones may still be replaced, stale ones not."""
+    runs = [r for r in runs if r.get("name") != GATE and r.get("status") == "completed"
+            and r.get("conclusion") == "cancelled"]
+    fresh = [r for r in runs if _age_hours(r, now) < STALE_HOURS]
+    return fresh, [r for r in runs if r not in fresh]
 
 
 def update_types(messages):
@@ -79,9 +109,12 @@ def update_types(messages):
     return found
 
 
-def checks_state(runs, statuses):
-    """'pending', 'red' or 'green' for the workflow runs and commit statuses of one commit.
-    Whole workflow runs, not check runs: a job that waits on another has no check run yet."""
+def checks_state(runs, statuses, now=None):
+    """'pending', 'rerun', 'red' or 'green' for the latest workflow runs (latest_runs) and the
+    commit statuses of one commit. Whole workflow runs, not check runs: a job that waits on
+    another has no check run yet. A cancelled run is not a failure: it is not finished while it
+    is fresh, 'rerun' once it is stale with attempts left, and 'red' only after MAX_ATTEMPT."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
     runs = [r for r in runs if r.get("name") != GATE]
     if not runs and not statuses:
         return "pending"
@@ -89,6 +122,13 @@ def checks_state(runs, statuses):
         return "pending"
     if any(s.get("state") == "pending" for s in statuses):
         return "pending"
+    if any(r.get("conclusion") not in OK | {"cancelled"} for r in runs):
+        return "red"  # a real failure is final, whatever else was cancelled
+    fresh, stale = cancelled_runs(runs, now)
+    if fresh:
+        return "pending"
+    if any(r.get("run_attempt", 1) < MAX_ATTEMPT for r in stale):
+        return "rerun"
     if any(r.get("conclusion") not in OK for r in runs):
         return "red"
     if any(s.get("state") in ("failure", "error") for s in statuses):
@@ -100,6 +140,8 @@ def decide(state, types, mergeable):
     """(action, reason) for one PR: wait, label or merge."""
     if state == "pending":
         return "wait", "checks still running"
+    if state == "rerun":
+        return "rerun", "a run stayed cancelled: re-run once"
     if state == "red":
         return "label", "a check failed"
     if not types:
@@ -136,6 +178,31 @@ def self_test():
     old = {"workflow_id": 1, "id": 5, "run_attempt": 1, "conclusion": "failure"}
     new = {"workflow_id": 1, "id": 5, "run_attempt": 2, "conclusion": "success"}
     assert latest_runs([old, new]) == [new]
+    # PR #403/#404: attempt 1 cancelled, the re-run (attempt 2) green -> only attempt 2 counts
+    now = datetime.datetime(2026, 12, 26, 12, 0, tzinfo=datetime.timezone.utc)
+    c = {"workflow_id": 2, "id": 7, "run_attempt": 1, "event": "pull_request", "name": "Hub",
+         "status": "completed", "conclusion": "cancelled", "run_started_at": "2026-12-25T23:10:00Z",
+         "updated_at": "2026-12-25T23:25:00Z"}
+    c2 = dict(c, run_attempt=2, conclusion="success", run_started_at="2026-12-25T23:30:00Z",
+              updated_at="2026-12-25T23:50:00Z")
+    assert latest_runs([c, c2]) == [c2]
+    assert checks_state(latest_runs([c, c2]), [], now) == "green"
+    # concurrency cancel: an older run cancelled, a newer run of the same workflow green
+    newer = dict(c, id=9, conclusion="success", run_started_at="2026-12-25T23:20:00Z")
+    late_rerun = dict(c, run_attempt=2, run_started_at="2026-12-25T23:40:00Z")
+    assert latest_runs([c, newer]) == [newer]
+    assert latest_runs([newer, late_rerun]) == [late_rerun]  # judged by start time, not attempt
+    # the same workflow on another event is its own check
+    push = dict(c2, id=11, event="push")
+    assert len(latest_runs([c2, push])) == 2
+    # a cancelled attempt is not a failure: wait while fresh, re-run when stale, red after 3 tries
+    assert checks_state([c, done], [], datetime.datetime(2026, 12, 26, 1, 0, tzinfo=datetime.timezone.utc)) == "pending"
+    assert checks_state([c, done], [], now) == "rerun"
+    assert checks_state([dict(c, run_attempt=2), done], [], now) == "rerun"
+    assert checks_state([dict(c, run_attempt=3), done], [], now) == "red"
+    assert checks_state([dict(c, conclusion="failure"), done], [], now) == "red"
+    assert decide("rerun", {"patch"}, True)[0] == "rerun"
+    assert checks_state([c, dict(done, conclusion="failure")], [], now - datetime.timedelta(hours=11)) == "red"
     assert checks_state([done, {"status": "in_progress", "name": "b"}], []) == "pending"
     assert checks_state([done, {"status": "completed", "conclusion": "failure", "name": "b"}], []) == "red"
     assert checks_state([done, {"status": "completed", "conclusion": "skipped", "name": "b"}], []) == "green"
@@ -184,6 +251,10 @@ def main():
             action, reason = "wait", "a release PR is open"
         if action == "label" and LABEL in labels:
             action = "already"
+        if action == "rerun":
+            _, stale = cancelled_runs(runs, datetime.datetime.now(datetime.timezone.utc))
+            stale = [r for r in stale if r.get("run_attempt", 1) < MAX_ATTEMPT]
+            reason += " (" + ", ".join(f"{r.get('name')} attempt {r.get('run_attempt', 1)}" for r in stale) + ")"
         lines.append(f"- #{n} {p['title']}: {action} ({reason}; types {sorted(types) or '?'})")
         if a.dry_run or action in ("wait", "already"):
             continue
@@ -197,6 +268,13 @@ def main():
             gh(f"repos/{repo}/issues/{n}/comments", "-f",
                f"body=Dependabot gate: {reason}. Labelled `{LABEL}`: the Monday digest hands it "
                "to Claude (Bible Part 0.5).\n\n---\n_Dependabot gate workflow (no model)_")
+        elif action == "rerun":
+            for r in stale:
+                try:
+                    gh(f"repos/{repo}/actions/runs/{r['id']}/rerun-failed-jobs", "-X", "POST")
+                    lines.append(f"  - re-ran {r.get('name')} (run {r['id']})")
+                except RuntimeError as e:
+                    lines.append(f"  - could not re-run {r.get('name')} (run {r['id']}): {e}")
         elif action == "merge":
             files = [f["filename"] for f in pages(f"repos/{repo}/pulls/{n}/files")]
             gh(f"repos/{repo}/pulls/{n}/merge", "-X", "PUT", "-f", "merge_method=squash", "-f", f"sha={sha}")
