@@ -13,7 +13,9 @@ namespace nullrt {
 
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kModeOptions[] = { "GAPS", "BED" };
+static const char* const kModeHostOptions[] = { "Fill gaps", "Constant bed" };
 static const char* const kListenOptions[] = { "OUTPUT", "FILL" };
+static const char* const kListenHostOptions[] = { "Output", "Fill only" };
 
 // slider1..slider7 of room_tone.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
@@ -22,8 +24,8 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Fill Level", "fill_level", -20.0f, 6.0f, 0.0f, "dB", 0.5f },
     { "Fade", "fade", 5.0f, 200.0f, 40.0f, "ms", 1.0f },
     { "Hold", "hold", 0.0f, 500.0f, 80.0f, "ms", 1.0f },
-    { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeOptions },
-    { "Listen", "listen", 0.0f, 1.0f, 0.0f, "", 1.0f, kListenOptions },
+    { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeOptions, kModeHostOptions },
+    { "Listen", "listen", 0.0f, 1.0f, 0.0f, "", 1.0f, kListenOptions, kListenHostOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 

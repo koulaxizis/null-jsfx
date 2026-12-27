@@ -18,6 +18,10 @@ struct SliderInfo {
     const char* unit;   // e.g. "%" or ""
     float step = 0;     // the JSFX slider step; 1 or more makes an integer parameter
     const char* const* options = nullptr; // enum labels for min, min+1, ... max (JSFX {A,B,C})
+    // What a host shows and a screen reader reads, where the interface's short text differs from
+    // the JSFX (Bible B55a, 2026-12-27): the JSFX option names and unit. nullptr: options / unit.
+    const char* const* hostOptions = nullptr;
+    const char* hostUnit = nullptr;
 };
 
 // a float as the decimal number the JSFX header writes (7 significant digits): 0.1f -> 0.1

@@ -13,10 +13,11 @@
 namespace nulltapestop {
 
 static const char* const kTriggerOptions[] = { "IDLE", "STOP" };
+static const char* const kTriggerHostOptions[] = { "Idle", "Trigger" };
 
 // slider1..slider3 of tape_stop.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Trigger", "trigger", 0.0f, 1.0f, 0.0f, "", 1.0f, kTriggerOptions },
+    { "Trigger", "trigger", 0.0f, 1.0f, 0.0f, "", 1.0f, kTriggerOptions, kTriggerHostOptions },
     { "Stop Time", "stop", 50.0f, 5000.0f, 500.0f, "ms", 10.0f },
     { "Start Time", "start", 50.0f, 5000.0f, 500.0f, "ms", 10.0f },
 };

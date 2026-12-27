@@ -13,12 +13,13 @@
 namespace nullphase {
 
 static const char* const kSourceOptions[] = { "R TO L", "SIDECHAIN" };
+static const char* const kSourceHostOptions[] = { "Right to Left", "Track to Sidechain" };
 static const char* const kOffOnOptions[] = { "OFF", "ON" };
 static const char* const kListenOptions[] = { "NORMAL", "MONO SUM" };
 
 // slider1..slider8 of phase_align.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Source", "source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceOptions },
+    { "Source", "source", 0.0f, 1.0f, 0.0f, "", 1.0f, kSourceOptions, kSourceHostOptions },
     { "Delay", "delay", -10.0f, 10.0f, 0.0f, "ms", 0.01f },
     { "Fine", "fine", -1.0f, 1.0f, 0.0f, "samples", 0.01f },
     { "Invert Left", "invert_left", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOnOptions },

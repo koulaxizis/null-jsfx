@@ -15,19 +15,21 @@ namespace nullvolshaper {
 
 static const char* const kShapeOptions[] = { "PUMP", "PUMP HD", "SAW DN", "SAW UP", "GATE",
                                              "TRANCE", "SINE", "TRIANGLE", "HALFTIME", "STUTTER" };
+static const char* const kShapeHostOptions[] = { "Pump", "Pump Hard", "Saw Down", "Saw Up", "Gate 1/16", "Trance 1/8", "Sine", "Triangle", "Half-time Pump", "Stutter" };
 static const char* const kRateOptions[] = { "1/1", "1/2", "1/4", "1/8", "1/16", "1/4T", "1/8T" };
 static const char* const kTriggerOptions[] = { "TEMPO", "MIDI", "SIDE" };
+static const char* const kTriggerHostOptions[] = { "Tempo", "MIDI", "Sidechain" };
 static const char* const kOffOn[] = { "OFF", "ON" };
 
 // slider1..slider25 of volume_shaper.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Shape", "shape", 0.0f, 9.0f, 0.0f, "", 1.0f, kShapeOptions },
+    { "Shape", "shape", 0.0f, 9.0f, 0.0f, "", 1.0f, kShapeOptions, kShapeHostOptions },
     { "Rate", "rate", 0.0f, 6.0f, 2.0f, "", 1.0f, kRateOptions },
     { "Depth", "depth", 0.0f, 100.0f, 80.0f, "%", 1.0f },
     { "Smooth", "smooth", 0.0f, 30.0f, 3.0f, "ms", 1.0f },
     { "Phase", "phase", 0.0f, 100.0f, 0.0f, "%", 1.0f },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
-    { "Trigger", "trigger", 0.0f, 2.0f, 0.0f, "", 1.0f, kTriggerOptions },
+    { "Trigger", "trigger", 0.0f, 2.0f, 0.0f, "", 1.0f, kTriggerOptions, kTriggerHostOptions },
     { "Threshold", "threshold", -60.0f, 0.0f, -20.0f, "dB", 1.0f },
     // 4.0: the drawn shape (appended)
     { "Custom", "custom", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },

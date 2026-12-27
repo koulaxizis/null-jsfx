@@ -13,6 +13,7 @@
 namespace nullladder {
 
 static const char* const kModeOptions[] = { "LP", "HP" };
+static const char* const kModeHostOptions[] = { "Lowpass", "Highpass" };
 static const char* const kOsOptions[] = { "OFF", "2X", "4X" };
 
 // slider1..slider6 of ladder_filter.jsfx, in order
@@ -20,7 +21,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Cutoff", "cutoff", 20.0f, 20000.0f, 1000.0f, "Hz", 1.0f },
     { "Resonance", "resonance", 0.0f, 4.0f, 0.5f, "", 0.1f },
     { "Drive", "drive", 0.0f, 100.0f, 0.0f, "%", 1.0f },
-    { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeOptions },
+    { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeOptions, kModeHostOptions },
     { "Gain", "gain", -12.0f, 12.0f, 0.0f, "dB", 0.1f },
     { "Oversampling", "oversampling", 0.0f, 2.0f, 0.0f, "", 1.0f, kOsOptions },
 };

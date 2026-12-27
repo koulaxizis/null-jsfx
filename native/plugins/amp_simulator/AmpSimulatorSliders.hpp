@@ -13,12 +13,13 @@
 namespace nullamp {
 
 static const char* const kModelOptions[] = { "CLEAN", "CRUNCH", "LEAD", "BASS", "JAZZ", "BRITISH", "MODERN", "FUZZ" };
+static const char* const kModelHostOptions[] = { "Clean", "Crunch", "Lead", "Bass", "Jazz Clean", "British", "Modern High Gain", "Fuzz" };
 static const char* const kBrightOptions[] = { "OFF", "ON" };
 static const char* const kOsOptions[] = { "2X", "4X" };
 
 // slider1..slider12 of amp_simulator.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Model", "model", 0.0f, 7.0f, 1.0f, "", 1.0f, kModelOptions },
+    { "Model", "model", 0.0f, 7.0f, 1.0f, "", 1.0f, kModelOptions, kModelHostOptions },
     { "Gain", "gain", 0.0f, 10.0f, 5.0f, "", 0.1f },
     { "Bass", "bass", 0.0f, 10.0f, 5.0f, "", 0.1f },
     { "Mid", "mid", 0.0f, 10.0f, 5.0f, "", 0.1f },

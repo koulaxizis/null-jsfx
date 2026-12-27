@@ -13,12 +13,13 @@
 namespace nullsubbloom {
 
 static const char* const kOctaveOptions[] = { "-1", "-2", "BOTH" };
+static const char* const kOctaveHostOptions[] = { "-1 Octave", "-2 Octaves", "Both" };
 
 // slider1..slider5 of sub_bloom.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Source Frequency", "source", 50.0f, 300.0f, 100.0f, "Hz", 1.0f },
     { "Sub Level", "sub", 0.0f, 100.0f, 50.0f, "%", 1.0f },
-    { "Sub Octave", "octave", 0.0f, 2.0f, 0.0f, "", 1.0f, kOctaveOptions },
+    { "Sub Octave", "octave", 0.0f, 2.0f, 0.0f, "", 1.0f, kOctaveOptions, kOctaveHostOptions },
     { "Original Mix", "original", 0.0f, 100.0f, 80.0f, "%", 1.0f },
     { "Output", "output", -12.0f, 12.0f, 0.0f, "dB", 1.0f },
 };

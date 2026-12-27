@@ -15,9 +15,10 @@
 namespace nullconv {
 
 static const char* const kSourceOptions[] = { "SMALL", "LARGE", "HALL", "PLATE", "CHURCH", "IR FILE" };
+static const char* const kSourceHostOptions[] = { "Small Room", "Large Room", "Hall", "Plate", "Cathedral", "IR File" };
 
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Source", "source", 0.0f, 5.0f, 2.0f, "", 1.0f, kSourceOptions },
+    { "Source", "source", 0.0f, 5.0f, 2.0f, "", 1.0f, kSourceOptions, kSourceHostOptions },
     { "Length", "length", 10.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Pre-Delay", "predelay", 0.0f, 200.0f, 0.0f, "ms", 1.0f },
     { "Low Cut", "lowcut", 20.0f, 1000.0f, 80.0f, "Hz", 1.0f },

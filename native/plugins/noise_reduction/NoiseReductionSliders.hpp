@@ -13,6 +13,7 @@ namespace nullnr {
 
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kListenOptions[] = { "OUTPUT", "REMOVED" };
+static const char* const kListenHostOptions[] = { "Output", "Removed noise" };
 static const char* const kAutoModes[] = { "MINIMUM", "PAUSES" };
 
 // slider1..slider9, slider11 and slider12 of noise_reduction.jsfx, in order (slider10, the Noise File, is
@@ -25,7 +26,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Smoothing", "smoothing", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Attack", "attack", 0.0f, 100.0f, 10.0f, "ms", 1.0f },
     { "Release", "release", 10.0f, 1000.0f, 150.0f, "ms", 1.0f },
-    { "Listen", "listen", 0.0f, 1.0f, 0.0f, "", 1.0f, kListenOptions },
+    { "Listen", "listen", 0.0f, 1.0f, 0.0f, "", 1.0f, kListenOptions, kListenHostOptions },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Use Noise File", "use_noise_file", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn }, // 4.2, appended
     { "Auto Mode", "auto_mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kAutoModes },        // appended in 4.7

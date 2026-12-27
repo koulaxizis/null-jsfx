@@ -406,6 +406,468 @@
    "symbol": "kit",
    "change": "options",
    "note": "The reserved slot Kit 15 (value 14) took the name of the kit that fills it, Found Objects (household objects, synthetic, beta), as Chris approved on 2026-12-23 (old studio apps study, Σ4). The slot played nothing before, so no value moves; every other kit keeps its index. The reserved slots Kit 9 to Kit 14 (values 8 to 13) took the names of the six Pocket kits that fill them (Pocket Lo-Fi, Pocket Trap, Pocket House, Pocket Laiko, Pocket Epirus, Pocket Ambient; NULL JSFX Sounds); no value moves, and a project that chose an empty slot now hears that kit."
+  },
+  {
+   "plugin": "ambi_hoa_rotator",
+   "version": "4.9",
+   "symbol": "mirror",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Left-Right, Front-Back, Up-Down; before: OFF, L-R, F-B, U-D), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "ambi_rotator",
+   "version": "4.9",
+   "symbol": "mirror",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Left-Right, Front-Back, Up-Down; before: OFF, L-R, F-B, U-D), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "amp_simulator",
+   "version": "4.9",
+   "symbol": "model",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Clean, Crunch, Lead, Bass, Jazz Clean, British, Modern High Gain, Fuzz; before: CLEAN, CRUNCH, LEAD, BASS, JAZZ, BRITISH, MODERN, FUZZ), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "bass_management",
+   "version": "4.9",
+   "symbol": "mains",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Bass Managed, Full Range; before: SPLIT, FULL), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "bass_management",
+   "version": "4.9",
+   "symbol": "listen",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (All, Sub Only, Mains Only; before: ALL, SUB, MAINS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "binaural_panner",
+   "version": "4.9",
+   "symbol": "input",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Mono sum, Stereo; before: MONO, STEREO), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "bloom_delay",
+   "version": "4.9",
+   "symbol": "sync",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, 1/16, 1/8, 1/8 Dotted, 1/4, 1/4 Dotted, 1/2, 1/1; before: OFF, 1/16, 1/8, 1/8 D, 1/4, 1/4 D, 1/2, 1/1), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "cabinet_simulator",
+   "version": "4.9",
+   "symbol": "cabinet",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (1x12 Open Back, 2x12 Combo, 4x12 Closed Back, 1x15 Bass, Small Radio, 1x10 Tweed, 2x10 Bass, 4x10 Vintage; before: 1X12, 2X12, 4X12, 1X15, RADIO, 1X10, 2X10, 4X10), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "channel_utility",
+   "version": "4.9",
+   "symbol": "input_pad",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (None, -6, -12; before: NONE, -6 dB, -12 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "channel_utility",
+   "version": "4.9",
+   "symbol": "phase_left",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Normal, Inverted; before: OFF, ON), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "channel_utility",
+   "version": "4.9",
+   "symbol": "phase_right",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Normal, Inverted; before: OFF, ON), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "comb_filter",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Feed-Forward, Feed-Backward; before: FWD, BACK), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "convolution",
+   "version": "4.9",
+   "symbol": "source",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Small Room, Large Room, Hall, Plate, Cathedral, IR File; before: SMALL, LARGE, HALL, PLATE, CHURCH, IR FILE), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "crossfeed",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Crossfeed, Speakers; before: BS2B, SPEAKERS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "downmix_check",
+   "version": "4.9",
+   "symbol": "monitor",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Bed, 5.1, Stereo Lo/Ro, Mono; before: BED, 5.1, LO/RO, MONO), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "dynamics",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Compressor, Expander; before: COMP, EXPAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "dynamics",
+   "version": "4.9",
+   "symbol": "sidechain",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Internal, External; before: INT, EXT), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "envelope_follower",
+   "version": "4.9",
+   "symbol": "target",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Lowpass, Bandpass, Highpass, Volume; before: LPF, BPF, HPF, VOLUME), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "filter",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Low Pass, High Pass, Band Pass, Notch; before: LO PASS, HI PASS, BAND, NOTCH), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "gate",
+   "version": "4.9",
+   "symbol": "sidechain",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Internal, External; before: INT, EXT), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "harmonizer",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Semitones, Scale, MIDI; before: SEMI, SCALE, MIDI), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "harmonizer",
+   "version": "4.9",
+   "symbol": "scale",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Major, Minor, Dorian, Mixolydian, Harmonic Minor, Pentatonic Major, Pentatonic Minor; before: MAJOR, MINOR, DORIAN, MIXOLYD, HARM MIN, PENT MAJ, PENT MIN), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "ladder_filter",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Lowpass, Highpass; before: LP, HP), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "limiter",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Limiter, Clipper, Brickwall; before: LIMITER, CLIPPER, BRICK), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "master_eq",
+   "version": "4.9",
+   "symbol": "band1_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "master_eq",
+   "version": "4.9",
+   "symbol": "band2_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "master_eq",
+   "version": "4.9",
+   "symbol": "band3_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "master_eq",
+   "version": "4.9",
+   "symbol": "band4_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "master_eq",
+   "version": "4.9",
+   "symbol": "cut_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "master_eq",
+   "version": "4.9",
+   "symbol": "phase",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Zero Latency, Linear Phase; before: ZERO LAT, LINEAR), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "noise_reduction",
+   "version": "4.9",
+   "symbol": "listen",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Output, Removed noise; before: OUTPUT, REMOVED), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "parametric_eq",
+   "version": "4.9",
+   "symbol": "low_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Low Shelf, High Shelf, Peaking, Low Pass, High Pass, Notch, Band Pass, All Pass; before: L SHELF, H SHELF, PEAK, LO PASS, HI PASS, NOTCH, BAND, ALLPASS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "parametric_eq",
+   "version": "4.9",
+   "symbol": "low_mid_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Low Shelf, High Shelf, Peaking, Low Pass, High Pass, Notch, Band Pass, All Pass; before: L SHELF, H SHELF, PEAK, LO PASS, HI PASS, NOTCH, BAND, ALLPASS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "parametric_eq",
+   "version": "4.9",
+   "symbol": "mid_high_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Low Shelf, High Shelf, Peaking, Low Pass, High Pass, Notch, Band Pass, All Pass; before: L SHELF, H SHELF, PEAK, LO PASS, HI PASS, NOTCH, BAND, ALLPASS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "parametric_eq",
+   "version": "4.9",
+   "symbol": "high_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Low Shelf, High Shelf, Peaking, Low Pass, High Pass, Notch, Band Pass, All Pass; before: L SHELF, H SHELF, PEAK, LO PASS, HI PASS, NOTCH, BAND, ALLPASS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "parametric_eq",
+   "version": "4.9",
+   "symbol": "ultra_high_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Low Shelf, High Shelf, Peaking, Low Pass, High Pass, Notch, Band Pass, All Pass; before: L SHELF, H SHELF, PEAK, LO PASS, HI PASS, NOTCH, BAND, ALLPASS), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "phase_align",
+   "version": "4.9",
+   "symbol": "source",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Right to Left, Track to Sidechain; before: R TO L, SIDECHAIN), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "pitch_correction",
+   "version": "4.9",
+   "symbol": "scale",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Chromatic, Major, Minor, Harmonic Minor, Pentatonic Major, Pentatonic Minor, Blues, Dorian, Mixolydian; before: CHROM, MAJOR, MINOR, HARM MIN, PENTA MAJ, PENTA MIN, BLUES, DORIAN, MIXOLYD), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "room_tone",
+   "version": "4.9",
+   "symbol": "mode",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Fill gaps, Constant bed; before: GAPS, BED), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "room_tone",
+   "version": "4.9",
+   "symbol": "listen",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Output, Fill only; before: OUTPUT, FILL), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "shaper",
+   "version": "4.9",
+   "symbol": "symmetry",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Symmetric, Asymmetric; before: SYM, ASYM), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "sidechain_ducker",
+   "version": "4.9",
+   "symbol": "key",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Sidechain, Main Input; before: SIDE, MAIN), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "spectral_edit",
+   "version": "4.9",
+   "symbol": "time_base",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Source (Item), Project; before: ITEM, PROJECT), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "spectrum_analyzer",
+   "version": "4.9",
+   "symbol": "view",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Spectrum, Spectrogram; before: SPECTRUM, SONOGRAM), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band1_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band1_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band2_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band2_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band3_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band3_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band4_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band4_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band5_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band5_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band6_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band6_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band7_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band7_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band8_type",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Off, Bell, Low Shelf, High Shelf, Low Cut, High Cut, Notch, Band Pass; before: OFF, BELL, LO SHELF, HI SHELF, LOW CUT, HIGH CUT, NOTCH, BAND), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "band8_slope",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (6 dB/oct, 12 dB/oct, 18 dB/oct, 24 dB/oct, 36 dB/oct, 48 dB/oct, 72 dB/oct, 96 dB/oct; before: 6 dB, 12 dB, 18 dB, 24 dB, 36 dB, 48 dB, 72 dB, 96 dB), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "studio_eq",
+   "version": "4.9",
+   "symbol": "phase",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Zero Latency, Linear Phase; before: ZERO LAT, LINEAR), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "sub_bloom",
+   "version": "4.9",
+   "symbol": "octave",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (-1 Octave, -2 Octaves, Both; before: -1, -2, BOTH), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "tape_stop",
+   "version": "4.9",
+   "symbol": "trigger",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Idle, Trigger; before: IDLE, STOP), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "vocoder",
+   "version": "4.9",
+   "symbol": "carrier",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Right Input, Saw, Pulse, Noise; before: RIGHT, SAW, PULSE, NOISE), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "volume_shaper",
+   "version": "4.9",
+   "symbol": "shape",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Pump, Pump Hard, Saw Down, Saw Up, Gate 1/16, Trance 1/8, Sine, Triangle, Half-time Pump, Stutter; before: PUMP, PUMP HD, SAW DN, SAW UP, GATE, TRANCE, SINE, TRIANGLE, HALFTIME, STUTTER), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
+  },
+  {
+   "plugin": "volume_shaper",
+   "version": "4.9",
+   "symbol": "trigger",
+   "change": "options",
+   "note": "The VST3/CLAP option names became the JSFX's (Tempo, MIDI, Sidechain; before: TEMPO, MIDI, SIDE), so a host and a screen reader read the same words in every form (Bible B55a, Christos 2026-12-27). Only the names changed: every value keeps its meaning and no value moves. The plugin window still shows the short text."
   }
  ]
 }
