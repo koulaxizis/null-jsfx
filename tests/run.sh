@@ -40,6 +40,13 @@
 #                           fixed notches against the best placement, the saved notches, Live in the
 #                           show, a voice and held notes that set none, the GFX JSFX (0) and the
 #                           native DSP (1e-5) (when no plugins are given, or the suppressor is)
+#  11c. tests/ambi_hoa_test - (P14) the Ambisonics plugins up to third order: the Encoder's
+#                           harmonics and Spread, Order 1 against the FOA plugins, the Binaural's
+#                           7-design, decoder and head tracking (CC, Centre, Invert, a turned head),
+#                           the Rotator's exact rotations, N3D and tracking, the Decoder against Ambi
+#                           Decoder and its energy and direction on 7.1.4 and 9.1.6, Ambi Rotator's
+#                           head tracking, the GFX JSFX (0) and the native DSP (1e-5) (when no
+#                           plugins are given, or an Ambi HOA plugin or Ambi Rotator is)
 #  12. tests/riff_edit_test - (4.5) Riff's edited pattern in the saved state: ties, rests, accents
 #                           and velocities, the GFX JSFX and the native DSP, an older project
 #                           (when no plugins are given, or riff is)
@@ -72,7 +79,7 @@
 #                                         only one part of the checks above, so CI can run the parts as
 #                                         parallel jobs (test.yml job test); together they are the whole run:
 #                                           render  - 1, 2 and 4 (lint, renders, GFX library)
-#                                           suites  - 3, 5, 7 to 12 (11b too) and 17 (chains, Assisted, the state and
+#                                           suites  - 3, 5, 7 to 12 (11b, 11c too) and 17 (chains, Assisted, the state and
 #                                                     file tests of single plugins)
 #                                           display - 6 and 13 to 16 (presets, GFX display memory, sample
 #                                                     rate change, transport reset, MIDI flood)
@@ -200,6 +207,19 @@ if [ $ff_new -eq 1 ]; then
     "$here/feedback_finder_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/feedback_finder_test"
 fi
 
+# the Ambi HOA test compiles the native DSP it compares against (and Ambi Rotator's)
+hoa_src=("$here/ambi_hoa_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/ambi_hoa_*/AmbiHoa*DSP.hpp "$root"/native/plugins/ambi_hoa_*/AmbiHoa*Sliders.hpp
+         "$root"/native/plugins/ambi_rotator/AmbiRotator*.hpp)
+hoa_new=0
+[ -x "$build/ambi_hoa_test" ] || hoa_new=1
+for f in "${hoa_src[@]}"; do [ "$f" -nt "$build/ambi_hoa_test" ] && hoa_new=1; done
+if [ $hoa_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -DNULL_HOA_NATIVE -I "$build/ysfx/include" -I "$root/native/common" \
+    -I "$root/native/plugins/ambi_hoa_encoder" -I "$root/native/plugins/ambi_hoa_binaural" \
+    -I "$root/native/plugins/ambi_hoa_rotator" -I "$root/native/plugins/ambi_hoa_decoder" \
+    -I "$root/native/plugins/ambi_rotator" "$here/ambi_hoa_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/ambi_hoa_test"
+fi
+
 # the Feedback Suppressor test compiles the native DSP it compares against
 afs_src=("$here/assisted_feedback_suppressor_test.cpp" "$build/ysfx/build/libysfx.a" "$root"/native/plugins/assisted_feedback_suppressor/AssistedFeedbackSuppressorDSP.hpp)
 afs_new=0
@@ -322,6 +342,11 @@ if want suites; then
   for f in "$@"; do case "$f" in */assisted_feedback_suppressor.jsfx|*/assisted_feedback_suppressor_gfx.jsfx) fs=1 ;; esac; done
   if [ $fs -eq 1 ]; then
     "$build/assisted_feedback_suppressor_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
+  fi
+  ah=$chains
+  for f in "$@"; do case "$f" in */ambi_hoa_*.jsfx|*/ambi_rotator*.jsfx) ah=1 ;; esac; done
+  if [ $ah -eq 1 ]; then
+    "$build/ambi_hoa_test" "$root/DATA/Effects/null_jsfx" | grep -v '^ok ' || status=1
   fi
   rf=$chains
   for f in "$@"; do case "$f" in */riff.jsfx|*/riff_gfx.jsfx) rf=1 ;; esac; done

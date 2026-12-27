@@ -19,3 +19,7 @@ ambi_encoder       # 2026-12-11: four channels out (AmbiX), auval -strict -50 in
 ambi_decoder       # 2026-12-11: four channels in, twelve out, auval -strict -50 in AudioUnitRender like surround_panner
 ambi_mic           # 2026-12-11: four channels in and out, auval -strict -50 in AudioUnitRender like surround_panner
 ambi_rotator       # 2026-12-11: four channels in and out (AmbiX), auval -strict -50 in AudioUnitRender like surround_panner
+ambi_hoa_encoder   # 2026-12-26: sixteen channels out (AmbiX, third order), like ambi_encoder
+ambi_hoa_binaural  # 2026-12-26: sixteen channels in (AmbiX, third order), like ambi_binaural
+ambi_hoa_rotator   # 2026-12-26: sixteen channels in and out (AmbiX, third order), like ambi_rotator
+ambi_hoa_decoder   # 2026-12-26: sixteen channels in and out, like ambi_decoder

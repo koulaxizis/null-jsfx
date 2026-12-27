@@ -1,0 +1,14 @@
+[
+  ["Basic Decoder", {"Decoder": "Basic"}],
+  ["Dry", {"Room": 0}],
+  ["Small Room", {"Room": 40}],
+  ["Large Room", {"Room": 75}],
+  ["Small Head", {"Head Size": 15.5}],
+  ["Large Head", {"Head Size": 19}],
+  ["Second Order", {"Order": 2}],
+  ["First Order", {"Order": 1}],
+  ["Head Tracker 14-bit", {"Tracking": "On"}],
+  ["Head Tracker 7-bit", {"Tracking": "On", "Resolution": "7-bit"}],
+  ["Tracker Yaw Roll Flipped", {"Tracking": "On", "Invert": "Yaw + Roll"}],
+  ["Head Tracker Channel 1", {"Tracking": "On", "Tracking Channel": "1"}]
+]

@@ -5151,7 +5151,7 @@
   },
   "ambi_rotator": {
     "card_desc": "Turn, Tilt and Mirror First-Order Ambisonics",
-    "keywords": "ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter b-format 360 vr youtube immersive spatial",
+    "keywords": "ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter b-format 360 vr youtube immersive spatial head tracker midi",
     "slider_desc": [
       "Turns the whole scene around the listener: positive turns it to the right, so a source at azimuth a ends at a + Yaw",
       "Tilts the scene: positive lifts what is in front and lowers what is behind",
@@ -5159,15 +5159,23 @@
       "Flips the scene left-right, front-back or up-down before it turns",
       "Reads the four input pins as AmbiX (W Y Z X, SN3D) or FuMa (W X Y Z, W at -3 dB)",
       "Writes the four output pins as AmbiX or FuMa",
-      "Output level"
+      "Output level",
+      "On turns the sound field against the head's turns sent by a head tracker as MIDI CC",
+      "MIDI channel of the tracker, or Omni for any",
+      "CC number of the head's turn (yaw); in 14-bit this CC + 32 is the low byte",
+      "CC number of the head's tilt up and down (pitch)",
+      "CC number of the head's tilt to the side (roll)",
+      "7-bit CC (steps of 2.8 degrees) or 14-bit pairs",
+      "Flips the angles a tracker sends the other way round",
+      "Set takes the head's pose as straight ahead, then goes back to Off"
     ],
     "uses": [
       "Turn a 360 recording so the action is in front",
       "Level a first-order microphone recording that was tilted",
-      "Automate Yaw from a head tracker for headphone playback with Ambi Binaural",
+      "Follow a MIDI head tracker for headphone playback with Ambi Binaural (or automate Yaw)",
       "Convert FuMa B-format recordings to AmbiX, or back"
     ],
-    "properties": "Input and output: first-order Ambisonics on pins 1 to 4, AmbiX (ACN order W Y Z X, SN3D) by default or FuMa (W X Y Z, W at -3 dB) when a format says so, so the plugin also converts between the two. The scene is mirrored first, then Roll, Pitch and Yaw turn it (yaw after pitch after roll); W stays, the first-order part turns like a direction. The 4x4 matrix glides over about 20 ms, so automated head tracking does not click. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only (W and Y).",
+    "properties": "Input and output: first-order Ambisonics on pins 1 to 4, AmbiX (ACN order W Y Z X, SN3D) by default or FuMa (W X Y Z, W at -3 dB) when a format says so, so the plugin also converts between the two. The scene is mirrored first, then Roll, Pitch and Yaw turn it (yaw after pitch after roll); W stays, the first-order part turns like a direction. The 4x4 matrix glides over about 20 ms, so automation does not click. Head tracking (off by default, beta: not yet tried with a real tracker): the Yaw, Pitch and Roll CC of a MIDI head tracker turn the scene against the head after the sliders, as in Ambi HOA Binaural; every MIDI message passes on, and with Tracking Off the plugin sounds as before. No latency. In REAPER put it on a 4-channel track. The player on this site plays pins 1 and 2 only (W and Y).",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-rotator\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"2\" opacity=\"0.5\"/><path d=\"M14,24 A20,20 0 0,1 46,14\" fill=\"none\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M46,14 L44,22 M46,14 L38,13\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-rotator)\"/><path d=\"M32,32 L46,40\" stroke=\"url(#icon-ambi-rotator)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/><circle cx=\"46\" cy=\"40\" r=\"3.5\" fill=\"url(#icon-ambi-rotator)\"/></svg>"
   },
   "ambi_decoder": {
@@ -5280,5 +5288,107 @@
     ],
     "properties": "Host beat (or a free beat at the host's tempo) → step = beat / Rate → every step has a rank from Seed (an exact Park-Miller sequence) and plays pattern B when Morph passes its rank, else A (up to 8 notes per step, with their velocity and channel) → note-offs after Gate. Capture records incoming note-ons to their nearest step from the pattern's first step. The patterns are saved with the project. Audio passes through.",
     "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-pm\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><rect x=\"8\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><rect x=\"20\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"32\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><rect x=\"44\" y=\"14\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"8\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"20\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><rect x=\"32\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\" opacity=\"0.4\"/><rect x=\"44\" y=\"38\" width=\"8\" height=\"12\" fill=\"url(#icon-pm)\"/><path d=\"M 12,28 L 24,36 M 36,28 L 48,36\" stroke=\"url(#icon-pm)\" stroke-width=\"1.2\" opacity=\"0.6\"/></svg>"
+  },
+  "ambi_hoa_encoder": {
+    "card_desc": "Mono or Stereo into Third-Order Ambisonics",
+    "keywords": "ambisonics ambix hoa higher order third order second order encoder 16 channels 360 vr youtube immersive spatial panner azimuth elevation acn sn3d",
+    "slider_desc": [
+      "Ambisonics order: 1 (4 channels), 2 (9) or 3 (16); the channels above it are silent",
+      "Mono sums the two inputs into one source; Stereo places the left and right inputs as two sources",
+      "Direction of the source around the listener: 0 in front, 90 right, 180 behind, -90 left",
+      "Height of the source: -90 straight below, 0 at ear level, 90 straight overhead",
+      "In Stereo, the angle between the left and right inputs (60 is the front pair)",
+      "Makes the source less directional, up to an all-around sound, at the same loudness",
+      "Output level"
+    ],
+    "uses": [
+      "Place mono and stereo sources in a 360 video or VR mix with a sharper image than first order",
+      "Build a third-order scene to play on headphones with Ambi HOA Binaural",
+      "Feed AmbiX tools and players that read third-order ACN/SN3D (IEM, SPARTA)",
+      "Make a first-order scene at Order 1, the same as Ambi Encoder"
+    ],
+    "properties": "Output: Ambisonics of order 1, 2 or 3 in AmbiX, ACN channel order (W Y Z X, then the five harmonics of degree 2 and the seven of degree 3, 16 pins) with SN3D normalisation, as the IEM Plug-in Suite and SPARTA read it. The channels are the real spherical harmonics of the source's direction in closed form; at Order 1 the output is that of Ambi Encoder to the bit. Spread scales degree l by (1 − Spread)^l and keeps the N3D energy of the plane wave at (Order + 1)². The gains glide over about 20 ms. No latency. Sixteen output pins: in REAPER set the track to 16 channels. The player on this site plays pins 1 and 2 only (W and Y). Beta: checked by simulated tests only.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-hoa-encoder\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-encoder)\" stroke-width=\"2\" opacity=\"0.5\"/><ellipse cx=\"32\" cy=\"32\" rx=\"22\" ry=\"8\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-encoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><ellipse cx=\"32\" cy=\"32\" rx=\"8\" ry=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-encoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-hoa-encoder)\"/><circle cx=\"46\" cy=\"18\" r=\"4\" fill=\"url(#icon-ambi-hoa-encoder)\"/><path d=\"M36,28 L43,21\" stroke=\"url(#icon-ambi-hoa-encoder)\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"0.6\"/></svg>"
+  },
+  "ambi_hoa_binaural": {
+    "card_desc": "Third-Order Ambisonics on Headphones, Head Tracking",
+    "keywords": "ambisonics ambix hoa higher order third order decoder binaural headphones head tracking head tracker midi 360 vr youtube immersive spatial virtual speakers max-re t-design",
+    "slider_desc": [
+      "Ambisonics order of the input: 1 (4 channels), 2 (9) or 3 (16)",
+      "Basic gives the full sound field; max-rE gives a sharper image with smaller side lobes",
+      "Diameter of the listener's head: sets the time difference between the ears",
+      "Early reflections that place the sound outside the head",
+      "Output level",
+      "On turns the sound field against the head's turns sent by a head tracker as MIDI CC",
+      "MIDI channel of the tracker, or Omni for any",
+      "CC number of the head's turn (yaw); in 14-bit this CC + 32 is the low byte",
+      "CC number of the head's tilt up and down (pitch)",
+      "CC number of the head's tilt to the side (roll)",
+      "7-bit CC (steps of 2.8 degrees) or 14-bit pairs",
+      "Flips the angles a tracker sends the other way round",
+      "Set takes the head's pose as straight ahead, then goes back to Off"
+    ],
+    "uses": [
+      "Listen to a third-order Ambisonics mix or a 360 video soundtrack on headphones",
+      "Keep the sound field still in the room while the head turns, with a MIDI head tracker",
+      "Check a scene made with Ambi HOA Encoder without a speaker array",
+      "Play first-order recordings at Order 1, the same as Ambi Binaural"
+    ],
+    "properties": "Input: Ambisonics of order 1, 2 or 3 in AmbiX, ACN order (16 pins), SN3D. Signal chain: Head Tracking (the field turned against the head's Yaw, Pitch and Roll from MIDI CC, rebuilt every 32 samples with a linear glide) → Sampling Decoder to Virtual Speakers (Order 1: the eight of Ambi Binaural on a cube, the same sound; Order 2 and 3: 24 on a spherical 7-design, exact to third order; Basic or max-rE, the feeds of a plane wave sum to W) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data. No latency. Tracking Off needs no MIDI and sounds the same with or without it; every MIDI message passes on. In REAPER put it on a 16-channel track with the tracker's MIDI; it writes Left and Right on pins 1 and 2. Beta: checked by simulated tests only, not yet with a real head tracker.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-hoa-binaural\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"34\" r=\"8\" fill=\"url(#icon-ambi-hoa-binaural)\"/><path d=\"M32,26 L36,22\" stroke=\"url(#icon-ambi-hoa-binaural)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"24\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"50\" cy=\"24\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"22\" cy=\"12\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"42\" cy=\"12\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"14\" cy=\"46\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"50\" cy=\"46\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"32\" cy=\"56\" r=\"3\" fill=\"url(#icon-ambi-hoa-binaural)\"/><circle cx=\"32\" cy=\"34\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-binaural)\" stroke-width=\"1.5\" opacity=\"0.4\"/></svg>"
+  },
+  "ambi_hoa_decoder": {
+    "card_desc": "Third-Order Ambisonics to Speakers, Stereo to 9.1.6",
+    "keywords": "ambisonics ambix hoa higher order third order decoder allrad speakers loudspeakers surround stereo quad 5.1 7.1 7.1.4 9.1.6 atmos bed immersive spatial max-re vbap lfe",
+    "slider_desc": [
+      "Ambisonics order of the input: 1 (4 channels), 2 (9) or 3 (16)",
+      "The speakers it decodes to: Stereo, Quad, 5.1, 7.1, 7.1.4 on the pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr, or 9.1.6, which adds the middle tops Ltm Rtm and the wides Lw Rw on pins 13 to 16 (the pins a layout does not use stay silent)",
+      "Basic gives the full sound field; max-rE gives a sharper image with smaller side lobes",
+      "In 5.1 and up, how much of the front plays from the centre speaker; below 100 % it moves into a phantom centre between L and R",
+      "Sends W through a 120 Hz low-pass to the LFE, from -60 dB (Off) to 0 dB",
+      "Gain on every pin"
+    ],
+    "uses": [
+      "Play a third-order Ambisonics mix or 360 soundtrack on 7.1.4 or 9.1.6",
+      "Render a scene made with Ambi HOA Encoder to a surround bed",
+      "Fold a higher-order scene down to stereo, quad or 5.1",
+      "Decode first-order recordings at Order 1, the same as Ambi Decoder"
+    ],
+    "properties": "Input: Ambisonics of order 1, 2 or 3 in AmbiX, ACN order (16 pins), SN3D. Output: the bed pins of Surround Panner (L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr Rtr) at its angles and, for 9.1.6, the middle tops Ltm Rtm at 90 degrees and the wides Lw Rw at 60 on pins 13 to 16 (the order of the VST3 9.1.6 arrangement), so the first twelve pins are the same as 7.1.4. AllRAD as Ambi Decoder: virtual speakers on a Fibonacci lattice and its mirror image (Ambi Decoder's 64 at Order 1, so it sounds the same; 240 at Order 2 and 3) sample the field (Basic or the max-rE weights of the order), and Surround Panner's power-normalised VBAP pans each to the real speakers; above 45 degrees the tops share the power more and more evenly. Measured at Order 3 over 1000 directions at ear level and above: the energy within -1.0 to +1.1 dB on 7.1.4 and -0.9 to +1.8 dB on 9.1.6, the direction within 3.3 degrees in azimuth up to 30 degrees up. The LFE is W through a 4th-order Linkwitz-Riley low-pass at 120 Hz. No latency. Sixteen pins: in REAPER set the track to 16 channels and route the pins to your speakers. Beta: checked by simulated tests only, not yet on a real speaker system.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-hoa-decoder\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-decoder)\" stroke-width=\"1.5\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"32\" r=\"12\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-decoder)\" stroke-width=\"1.5\" opacity=\"0.4\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"29\" y=\"7\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"17\" y=\"11\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"41\" y=\"11\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"7\" y=\"29\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"51\" y=\"29\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"13\" y=\"45\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"45\" y=\"45\" width=\"6\" height=\"6\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"22\" y=\"22\" width=\"5\" height=\"5\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"37\" y=\"22\" width=\"5\" height=\"5\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"22\" y=\"37\" width=\"5\" height=\"5\" fill=\"url(#icon-ambi-hoa-decoder)\"/><rect x=\"37\" y=\"37\" width=\"5\" height=\"5\" fill=\"url(#icon-ambi-hoa-decoder)\"/></svg>"
+  },
+  "ambi_hoa_rotator": {
+    "card_desc": "Turn, Tilt and Mirror Third-Order Ambisonics, Head Tracking",
+    "keywords": "ambisonics ambix n3d hoa higher order third order rotator rotate yaw pitch roll head tracking head tracker midi mirror format converter 360 vr youtube immersive spatial",
+    "slider_desc": [
+      "Ambisonics order of the field: 1 (4 channels), 2 (9) or 3 (16); the channels above it are silent",
+      "Turns the whole scene around the listener: positive turns it to the right, so a source at azimuth a ends at a + Yaw",
+      "Tilts the scene: positive lifts what is in front and lowers what is behind",
+      "Rolls the scene: positive lifts the right side and lowers the left",
+      "Flips the scene left-right, front-back or up-down before it turns",
+      "Reads the 16 input pins as AmbiX (SN3D) or N3D, both in ACN order",
+      "Writes the 16 output pins as AmbiX or N3D",
+      "Output level",
+      "On turns the sound field against the head's turns sent by a head tracker as MIDI CC",
+      "MIDI channel of the tracker, or Omni for any",
+      "CC number of the head's turn (yaw); in 14-bit this CC + 32 is the low byte",
+      "CC number of the head's tilt up and down (pitch)",
+      "CC number of the head's tilt to the side (roll)",
+      "7-bit CC (steps of 2.8 degrees) or 14-bit pairs",
+      "Flips the angles a tracker sends the other way round",
+      "Set takes the head's pose as straight ahead, then goes back to Off"
+    ],
+    "uses": [
+      "Turn a third-order 360 mix so the action is in front",
+      "Keep the field still in the room for a head tracker before a decoder or a binaural renderer",
+      "Convert N3D material from other tools to AmbiX, or back",
+      "Mirror or level a scene made with Ambi HOA Encoder"
+    ],
+    "properties": "Input and output: Ambisonics of order 1, 2 or 3 on 16 pins, ACN order, AmbiX (SN3D) by default or N3D when a format says so. The scene is mirrored first, then Roll, Pitch and Yaw turn it as in Ambi Rotator (at Order 1 it is Ambi Rotator), then it turns against the head of a MIDI CC tracker. The matrix of each degree is the exact projection on a spherical 7-design of 24 points, so every order turns exactly (block diagonal, 84 gains). It is built again every 32 samples while a setting or the head moves and glides linearly, so automation and a tracker make no zipper. Tracking Off needs no MIDI and sounds the same with or without it; every MIDI message passes on. No latency. In REAPER put it on a 16-channel track. Beta: checked by simulated tests only, not yet with a real head tracker.",
+    "beta": true,
+    "icon": "<svg viewBox=\"0 0 64 64\" width=\"48\" height=\"48\"><defs><linearGradient id=\"icon-ambi-hoa-rotator\" x1=\"0%\" y1=\"100%\" x2=\"0%\" y2=\"0%\"><stop offset=\"0%\" stop-color=\"#888888\"/><stop offset=\"100%\" stop-color=\"#aaaaaa\"/></linearGradient></defs><circle cx=\"32\" cy=\"32\" r=\"22\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-rotator)\" stroke-width=\"2\" opacity=\"0.5\"/><circle cx=\"32\" cy=\"32\" r=\"14\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-rotator)\" stroke-width=\"1.5\" opacity=\"0.4\"/><path d=\"M14,24 A20,20 0 0,1 46,14\" fill=\"none\" stroke=\"url(#icon-ambi-hoa-rotator)\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M46,14 L44,22 M46,14 L38,13\" stroke=\"url(#icon-ambi-hoa-rotator)\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"32\" r=\"5\" fill=\"url(#icon-ambi-hoa-rotator)\"/><circle cx=\"46\" cy=\"40\" r=\"3\" fill=\"url(#icon-ambi-hoa-rotator)\"/><circle cx=\"20\" cy=\"42\" r=\"3\" fill=\"url(#icon-ambi-hoa-rotator)\"/><circle cx=\"32\" cy=\"18\" r=\"3\" fill=\"url(#icon-ambi-hoa-rotator)\"/></svg>"
   }
 }

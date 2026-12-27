@@ -2,7 +2,7 @@ diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.c
 index 30799850..352c5b31 100644
 --- a/distrho/src/DistrhoPluginVST3.cpp
 +++ b/distrho/src/DistrhoPluginVST3.cpp
-@@ -2778,6 +2778,12 @@ private:
+@@ -2778,6 +2778,17 @@ private:
              return V3_SPEAKER_L | V3_SPEAKER_R;
          }
  
@@ -11,6 +11,11 @@ index 30799850..352c5b31 100644
 +        if (busId < busInfo.groups && fPlugin.getAudioPortCountWithGroupId(isInput, portGroupId) == 4
 +            && fPlugin.getPortGroupSymbolForId(portGroupId) == "ambix_foa")
 +            return (v3_speaker_arrangement)0xf << 20;
++
++        // and "ambix_hoa3" with 16 ports third-order Ambisonics (kAmbi3rdOrderACN: ACN0..3 = bits 20..23, ACN4..15 = bits 38..49)
++        if (busId < busInfo.groups && fPlugin.getAudioPortCountWithGroupId(isInput, portGroupId) == 16
++            && fPlugin.getPortGroupSymbolForId(portGroupId) == "ambix_hoa3")
++            return (v3_speaker_arrangement)0xf << 20 | (v3_speaker_arrangement)0xfff << 38;
 +
          if (busId < busInfo.groups)
              return portCountToSpeaker(fPlugin.getAudioPortCountWithGroupId(isInput, portGroupId));

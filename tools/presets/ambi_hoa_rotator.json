@@ -1,0 +1,18 @@
+[
+  ["Turn Right 90", {"Yaw": 90}],
+  ["Turn Left 90", {"Yaw": -90}],
+  ["Turn Around", {"Yaw": 180}],
+  ["Front Up 30", {"Pitch": 30}],
+  ["Front Down 30", {"Pitch": -30}],
+  ["Right Side Up 30", {"Roll": 30}],
+  ["Mirror Left-Right", {"Mirror": "Left-Right"}],
+  ["Mirror Front-Back", {"Mirror": "Front-Back"}],
+  ["Mirror Up-Down", {"Mirror": "Up-Down"}],
+  ["N3D to AmbiX", {"Input Format": "N3D"}],
+  ["AmbiX to N3D", {"Output Format": "N3D"}],
+  ["Second Order", {"Order": 2}],
+  ["First Order", {"Order": 1}],
+  ["Head Tracker 14-bit", {"Tracking": "On"}],
+  ["Head Tracker 7-bit", {"Tracking": "On", "Resolution": "7-bit"}],
+  ["Tracker Yaw Roll Flipped", {"Tracking": "On", "Invert": "Yaw + Roll"}]
+]

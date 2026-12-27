@@ -31,6 +31,30 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-hoa-binaural/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-hoa-decoder/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-hoa-encoder/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/plugins/ambi-hoa-rotator/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/plugins/ambi-mic/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
@@ -1219,6 +1243,12 @@
         <priority>0.6</priority>
     </url>
     <url>
+        <loc>https://nulljsfx.tech/chains/a-format-head-tracked/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://nulljsfx.tech/chains/a-format-to-headphones/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
@@ -1562,6 +1592,18 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/chains/hat-shine/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/hoa-7-1-4/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/chains/hoa-headphones/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -2294,6 +2336,30 @@
     </url>
     <url>
         <loc>https://nulljsfx.tech/el/plugins/ambi-encoder/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/el/plugins/ambi-hoa-binaural/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/el/plugins/ambi-hoa-decoder/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/el/plugins/ambi-hoa-encoder/</loc>
+        <lastmod>2026-12-23</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://nulljsfx.tech/el/plugins/ambi-hoa-rotator/</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>

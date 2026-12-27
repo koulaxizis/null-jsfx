@@ -9,5 +9,8 @@
   ["Mirror Front-Back", {"Mirror": "Front-Back"}],
   ["Mirror Up-Down", {"Mirror": "Up-Down"}],
   ["FuMa to AmbiX", {"Input Format": "FuMa"}],
-  ["AmbiX to FuMa", {"Output Format": "FuMa"}]
+  ["AmbiX to FuMa", {"Output Format": "FuMa"}],
+  ["Head Tracker 14-bit", {"Tracking": "On"}],
+  ["Head Tracker 7-bit", {"Tracking": "On", "Resolution": "7-bit"}],
+  ["Tracker Yaw Roll Flipped", {"Tracking": "On", "Invert": "Yaw + Roll"}]
 ]

@@ -27,6 +27,56 @@
    {"slider":5,"name":"Spread","label":"Spread (%)","symbol":"spread","param":4,"unit":"%","min":0,"max":100,"def":0,"step":1},
    {"slider":6,"name":"Output","label":"Output (dB)","symbol":"output","param":5,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
   ]},
+  "ambi_hoa_binaural": {"name":"Ambi HOA Binaural","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi HOA Binaural","path":"null_jsfx/ambi_hoa_binaural.jsfx","gfx":"null_jsfx/gfx/ambi_hoa_binaural_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_hoa_binaural","reaper":"CLAP: Ambi HOA Binaural (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_hoa_binaural.vst3","reaper":"VST3: Ambi HOA Binaural (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_hoa_binaural","states":[],"xy":{"x":1,"y":3}, "sliders": [
+   {"slider":1,"name":"Order","label":"Order","symbol":"order","param":0,"unit":"","min":1,"max":3,"def":3,"step":1},
+   {"slider":2,"name":"Decoder","label":"Decoder","symbol":"decoder","param":1,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Basic","max-rE"]},
+   {"slider":3,"name":"Head Size","label":"Head Size (cm)","symbol":"head_size","param":2,"unit":"cm","min":14,"max":20,"def":17.5,"step":0.1},
+   {"slider":4,"name":"Room","label":"Room (%)","symbol":"room","param":3,"unit":"%","min":0,"max":100,"def":20,"step":1},
+   {"slider":5,"name":"Output","label":"Output (dB)","symbol":"output","param":4,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
+   {"slider":6,"name":"Tracking","label":"Tracking","symbol":"tracking","param":5,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":7,"name":"Tracking Channel","label":"Tracking Channel","symbol":"tracking_channel","param":6,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Omni","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},
+   {"slider":8,"name":"Yaw CC","label":"Yaw CC","symbol":"yaw_cc","param":7,"unit":"","min":0,"max":127,"def":16,"step":1},
+   {"slider":9,"name":"Pitch CC","label":"Pitch CC","symbol":"pitch_cc","param":8,"unit":"","min":0,"max":127,"def":17,"step":1},
+   {"slider":10,"name":"Roll CC","label":"Roll CC","symbol":"roll_cc","param":9,"unit":"","min":0,"max":127,"def":18,"step":1},
+   {"slider":11,"name":"Resolution","label":"Resolution","symbol":"resolution","param":10,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["7-bit","14-bit"]},
+   {"slider":12,"name":"Invert","label":"Invert","symbol":"invert","param":11,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["None","Yaw","Yaw + Roll","All"]},
+   {"slider":13,"name":"Centre","label":"Centre","symbol":"centre","param":12,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Set"]}
+  ]},
+  "ambi_hoa_decoder": {"name":"Ambi HOA Decoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi HOA Decoder","path":"null_jsfx/ambi_hoa_decoder.jsfx","gfx":"null_jsfx/gfx/ambi_hoa_decoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_hoa_decoder","reaper":"CLAP: Ambi HOA Decoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_hoa_decoder.vst3","reaper":"VST3: Ambi HOA Decoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_hoa_decoder","states":[],"xy":{"x":1,"y":4}, "sliders": [
+   {"slider":1,"name":"Order","label":"Order","symbol":"order","param":0,"unit":"","min":1,"max":3,"def":3,"step":1},
+   {"slider":2,"name":"Layout","label":"Layout","symbol":"layout","param":1,"unit":"","min":0,"max":5,"def":4,"step":1,"enums":["Stereo","Quad","5.1","7.1","7.1.4","9.1.6"]},
+   {"slider":3,"name":"Decoder","label":"Decoder","symbol":"decoder","param":2,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Basic","max-rE"]},
+   {"slider":4,"name":"Center","label":"Center (%)","symbol":"center","param":3,"unit":"%","min":0,"max":100,"def":100,"step":1},
+   {"slider":5,"name":"LFE","label":"LFE (dB)","symbol":"lfe","param":4,"unit":"dB","min":-60,"max":0,"def":-60,"step":0.1},
+   {"slider":6,"name":"Output","label":"Output (dB)","symbol":"output","param":5,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
+  "ambi_hoa_encoder": {"name":"Ambi HOA Encoder","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi HOA Encoder","path":"null_jsfx/ambi_hoa_encoder.jsfx","gfx":"null_jsfx/gfx/ambi_hoa_encoder_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_hoa_encoder","reaper":"CLAP: Ambi HOA Encoder (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_hoa_encoder.vst3","reaper":"VST3: Ambi HOA Encoder (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_hoa_encoder","states":[],"xy":{"x":1,"y":3}, "sliders": [
+   {"slider":1,"name":"Order","label":"Order","symbol":"order","param":0,"unit":"","min":1,"max":3,"def":3,"step":1},
+   {"slider":2,"name":"Input","label":"Input","symbol":"input","param":1,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["Mono","Stereo"]},
+   {"slider":3,"name":"Azimuth","label":"Azimuth (deg)","symbol":"azimuth","param":2,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
+   {"slider":4,"name":"Elevation","label":"Elevation (deg)","symbol":"elevation","param":3,"unit":"deg","min":-90,"max":90,"def":0,"step":1},
+   {"slider":5,"name":"Width","label":"Width (deg)","symbol":"width","param":4,"unit":"deg","min":0,"max":180,"def":60,"step":1},
+   {"slider":6,"name":"Spread","label":"Spread (%)","symbol":"spread","param":5,"unit":"%","min":0,"max":100,"def":0,"step":1},
+   {"slider":7,"name":"Output","label":"Output (dB)","symbol":"output","param":6,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+  ]},
+  "ambi_hoa_rotator": {"name":"Ambi HOA Rotator","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi HOA Rotator","path":"null_jsfx/ambi_hoa_rotator.jsfx","gfx":"null_jsfx/gfx/ambi_hoa_rotator_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_hoa_rotator","reaper":"CLAP: Ambi HOA Rotator (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_hoa_rotator.vst3","reaper":"VST3: Ambi HOA Rotator (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_hoa_rotator","states":[],"xy":{"x":1,"y":2}, "sliders": [
+   {"slider":1,"name":"Order","label":"Order","symbol":"order","param":0,"unit":"","min":1,"max":3,"def":3,"step":1},
+   {"slider":2,"name":"Yaw","label":"Yaw (deg)","symbol":"yaw","param":1,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
+   {"slider":3,"name":"Pitch","label":"Pitch (deg)","symbol":"pitch","param":2,"unit":"deg","min":-90,"max":90,"def":0,"step":1},
+   {"slider":4,"name":"Roll","label":"Roll (deg)","symbol":"roll","param":3,"unit":"deg","min":-180,"max":180,"def":0,"step":1},
+   {"slider":5,"name":"Mirror","label":"Mirror","symbol":"mirror","param":4,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","Left-Right","Front-Back","Up-Down"]},
+   {"slider":6,"name":"Input Format","label":"Input Format","symbol":"input_format","param":5,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["AmbiX","N3D"]},
+   {"slider":7,"name":"Output Format","label":"Output Format","symbol":"output_format","param":6,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["AmbiX","N3D"]},
+   {"slider":8,"name":"Output","label":"Output (dB)","symbol":"output","param":7,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
+   {"slider":9,"name":"Tracking","label":"Tracking","symbol":"tracking","param":8,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":10,"name":"Tracking Channel","label":"Tracking Channel","symbol":"tracking_channel","param":9,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Omni","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},
+   {"slider":11,"name":"Yaw CC","label":"Yaw CC","symbol":"yaw_cc","param":10,"unit":"","min":0,"max":127,"def":16,"step":1},
+   {"slider":12,"name":"Pitch CC","label":"Pitch CC","symbol":"pitch_cc","param":11,"unit":"","min":0,"max":127,"def":17,"step":1},
+   {"slider":13,"name":"Roll CC","label":"Roll CC","symbol":"roll_cc","param":12,"unit":"","min":0,"max":127,"def":18,"step":1},
+   {"slider":14,"name":"Resolution","label":"Resolution","symbol":"resolution","param":13,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["7-bit","14-bit"]},
+   {"slider":15,"name":"Invert","label":"Invert","symbol":"invert","param":14,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["None","Yaw","Yaw + Roll","All"]},
+   {"slider":16,"name":"Centre","label":"Centre","symbol":"centre","param":15,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Set"]}
+  ]},
   "ambi_mic": {"name":"Ambi Mic","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Ambi Mic","path":"null_jsfx/ambi_mic.jsfx","gfx":"null_jsfx/gfx/ambi_mic_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.ambi_mic","reaper":"CLAP: Ambi Mic (NULL JSFX)"},"vst3":{"file":"null_jsfx_ambi_mic.vst3","reaper":"VST3: Ambi Mic (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/ambi_mic","states":[],"xy":{"x":2,"y":null}, "sliders": [
    {"slider":1,"name":"Mount","label":"Mount","symbol":"mount","param":0,"unit":"","min":0,"max":2,"def":0,"step":1,"enums":["Upright","Upside Down","Endfire"]},
    {"slider":2,"name":"Capsule Pattern","label":"Capsule Pattern (%)","symbol":"capsule_pattern","param":1,"unit":"%","min":10,"max":90,"def":50,"step":1},
@@ -39,7 +89,15 @@
    {"slider":4,"name":"Mirror","label":"Mirror","symbol":"mirror","param":3,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["Off","Left-Right","Front-Back","Up-Down"]},
    {"slider":5,"name":"Input Format","label":"Input Format","symbol":"input_format","param":4,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["AmbiX","FuMa"]},
    {"slider":6,"name":"Output Format","label":"Output Format","symbol":"output_format","param":5,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["AmbiX","FuMa"]},
-   {"slider":7,"name":"Output","label":"Output (dB)","symbol":"output","param":6,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1}
+   {"slider":7,"name":"Output","label":"Output (dB)","symbol":"output","param":6,"unit":"dB","min":-24,"max":12,"def":0,"step":0.1},
+   {"slider":8,"name":"Tracking","label":"Tracking","symbol":"tracking","param":7,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","On"]},
+   {"slider":9,"name":"Tracking Channel","label":"Tracking Channel","symbol":"tracking_channel","param":8,"unit":"","min":0,"max":16,"def":0,"step":1,"enums":["Omni","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},
+   {"slider":10,"name":"Yaw CC","label":"Yaw CC","symbol":"yaw_cc","param":9,"unit":"","min":0,"max":127,"def":16,"step":1},
+   {"slider":11,"name":"Pitch CC","label":"Pitch CC","symbol":"pitch_cc","param":10,"unit":"","min":0,"max":127,"def":17,"step":1},
+   {"slider":12,"name":"Roll CC","label":"Roll CC","symbol":"roll_cc","param":11,"unit":"","min":0,"max":127,"def":18,"step":1},
+   {"slider":13,"name":"Resolution","label":"Resolution","symbol":"resolution","param":12,"unit":"","min":0,"max":1,"def":1,"step":1,"enums":["7-bit","14-bit"]},
+   {"slider":14,"name":"Invert","label":"Invert","symbol":"invert","param":13,"unit":"","min":0,"max":3,"def":0,"step":1,"enums":["None","Yaw","Yaw + Roll","All"]},
+   {"slider":15,"name":"Centre","label":"Centre","symbol":"centre","param":14,"unit":"","min":0,"max":1,"def":0,"step":1,"enums":["Off","Set"]}
   ]},
   "amp_simulator": {"name":"Amp Simulator","category":"Advanced","kind":"effect","jsfx":{"desc":"NULL Amp Simulator","path":"null_jsfx/amp_simulator.jsfx","gfx":"null_jsfx/gfx/amp_simulator_gfx.jsfx","serialize":false},"clap":{"id":"tech.nulljsfx.amp_simulator","reaper":"CLAP: Amp Simulator (NULL JSFX)"},"vst3":{"file":"null_jsfx_amp_simulator.vst3","reaper":"VST3: Amp Simulator (NULL JSFX)"},"lv2":"https://nulljsfx.tech/plugins/amp_simulator","states":[],"xy":{"x":3,"y":4}, "sliders": [
    {"slider":1,"name":"Model","label":"Model","symbol":"model","param":0,"unit":"","min":0,"max":7,"def":1,"step":1,"enums":["Clean","Crunch","Lead","Bass","Jazz Clean","British","Modern High Gain","Fuzz"]},

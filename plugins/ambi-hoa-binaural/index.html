@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambi HOA Binaural: free audio plugin for REAPER | NULL JSFX</title>
+    <meta name="description" content="Ambi HOA Binaural: Third-Order Ambisonics on Headphones, Head Tracking. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <link rel="canonical" href="https://nulljsfx.tech/plugins/ambi-hoa-binaural/">
+    <link rel="alternate" hreflang="en" href="https://nulljsfx.tech/plugins/ambi-hoa-binaural/">
+    <link rel="alternate" hreflang="el" href="https://nulljsfx.tech/el/plugins/ambi-hoa-binaural/">
+    <link rel="alternate" hreflang="x-default" href="https://nulljsfx.tech/plugins/ambi-hoa-binaural/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Ambi HOA Binaural: Third-Order Ambisonics on Headphones, Head Tracking">
+    <meta property="og:description" content="Ambi HOA Binaural: Third-Order Ambisonics on Headphones, Head Tracking. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta property="og:url" content="https://nulljsfx.tech/plugins/ambi-hoa-binaural/">
+    <meta property="og:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ambi HOA Binaural: Third-Order Ambisonics on Headphones, Head Tracking">
+    <meta name="twitter:description" content="Ambi HOA Binaural: Third-Order Ambisonics on Headphones, Head Tracking. Free audio plugin for REAPER and any DAW: JSFX, VST3, CLAP, LV2.">
+    <meta name="twitter:image" content="https://nulljsfx.tech/assets/img/social-preview.jpg">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NULL Ambi HOA Binaural", "description": "Third-Order Ambisonics on Headphones, Head Tracking", "url": "https://nulljsfx.tech/plugins/ambi-hoa-binaural/", "image": "https://nulljsfx.tech/assets/img/social-preview.jpg", "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio audio plugin", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "4.7", "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Christos Koulaxizis"}, "isPartOf": {"@type": "SoftwareApplication", "name": "NULL JSFX", "url": "https://nulljsfx.tech/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NULL JSFX", "item": "https://nulljsfx.tech/"}, {"@type": "ListItem", "position": 2, "name": "Advanced", "item": "https://nulljsfx.tech/#effects"}, {"@type": "ListItem", "position": 3, "name": "Ambi HOA Binaural", "item": "https://nulljsfx.tech/plugins/ambi-hoa-binaural/"}]}</script>
+</head>
+<body class="plugin-page">
+    <main>
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="/" class="page-home"><img src="/assets/img/favicon.svg" alt="NULL JSFX" width="28" height="28"></a>
+            <a href="/">NULL JSFX</a> <span>/</span> <a href="/">Effects</a> <span>/</span> <span>Ambi HOA Binaural</span>
+            <a class="page-lang" href="/el/plugins/ambi-hoa-binaural/" hreflang="el" lang="el" title="Αυτή η σελίδα στα ελληνικά">Ελληνικά</a>
+        </nav>
+        <article class="page-plugin">
+            <header class="guide-header page-header">
+                <span class="guide-category">Advanced</span>
+                <h1>AMBI HOA BINAURAL <span class="beta-badge">BETA</span></h1>
+                <p>Third-Order Ambisonics on Headphones, Head Tracking</p>
+                <p class="beta-note">Beta: its rules have been tested on test signals so far and may still be tuned from your feedback, so a project saved now can sound a little different after an update.</p>
+            </header>
+            <img class="guide-shot" src="/assets/img/gfx/ambi_hoa_binaural.png" alt="Ambi HOA Binaural interface" width="720" height="480">
+            <div class="page-actions">
+                <a class="featured-btn" href="/#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download free</span></a>
+                <small>Part of NULL JSFX 4.7: 205 plugins, free and open source (MIT). Easiest with <a href="/#hub">NULL JSFX Hub</a>.</small>
+            </div>
+            <div class="guide-body">
+                <section class="guide-section">
+                    <h2>Controls</h2>
+                    <ul class="guide-sliders"><li><span class="slider-name">Order</span><span class="slider-desc">1 to 3 — Ambisonics order of the input: 1 (4 channels), 2 (9) or 3 (16)</span></li><li><span class="slider-name">Decoder</span><span class="slider-desc">Basic / max-rE — Basic gives the full sound field; max-rE gives a sharper image with smaller side lobes</span></li><li><span class="slider-name">Head Size</span><span class="slider-desc">14 to 20 cm — Diameter of the listener&#x27;s head: sets the time difference between the ears</span></li><li><span class="slider-name">Room</span><span class="slider-desc">0 to 100% — Early reflections that place the sound outside the head</span></li><li><span class="slider-name">Output</span><span class="slider-desc">−24 to +12 dB — Output level</span></li><li><span class="slider-name">Tracking</span><span class="slider-desc">Off / On — On turns the sound field against the head&#x27;s turns sent by a head tracker as MIDI CC</span></li><li><span class="slider-name">Tracking Channel</span><span class="slider-desc">Omni / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 — MIDI channel of the tracker, or Omni for any</span></li><li><span class="slider-name">Yaw CC</span><span class="slider-desc">0 to 127 — CC number of the head&#x27;s turn (yaw); in 14-bit this CC + 32 is the low byte</span></li><li><span class="slider-name">Pitch CC</span><span class="slider-desc">0 to 127 — CC number of the head&#x27;s tilt up and down (pitch)</span></li><li><span class="slider-name">Roll CC</span><span class="slider-desc">0 to 127 — CC number of the head&#x27;s tilt to the side (roll)</span></li><li><span class="slider-name">Resolution</span><span class="slider-desc">7-bit / 14-bit — 7-bit CC (steps of 2.8 degrees) or 14-bit pairs</span></li><li><span class="slider-name">Invert</span><span class="slider-desc">None / Yaw / Yaw + Roll / All — Flips the angles a tracker sends the other way round</span></li><li><span class="slider-name">Centre</span><span class="slider-desc">Off / Set — Set takes the head&#x27;s pose as straight ahead, then goes back to Off</span></li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Best uses</h2>
+                    <ul class="use-cases"><li>Listen to a third-order Ambisonics mix or a 360 video soundtrack on headphones</li><li>Keep the sound field still in the room while the head turns, with a MIDI head tracker</li><li>Check a scene made with Ambi HOA Encoder without a speaker array</li><li>Play first-order recordings at Order 1, the same as Ambi Binaural</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Properties</h2>
+                    <p class="page-props">Input: Ambisonics of order 1, 2 or 3 in AmbiX, ACN order (16 pins), SN3D. Signal chain: Head Tracking (the field turned against the head&#x27;s Yaw, Pitch and Roll from MIDI CC, rebuilt every 32 samples with a linear glide) → Sampling Decoder to Virtual Speakers (Order 1: the eight of Ambi Binaural on a cube, the same sound; Order 2 and 3: 24 on a spherical 7-design, exact to third order; Basic or max-rE, the feeds of a plane wave sum to W) → per Speaker the Spherical-Head Model of Binaural Panner at 1 m (Air, Rear Pinna Shelf, Elevation Notch, Woodworth Interaural Delay, Brown–Duda Head Shadow) → + Six Early Reflections of the Omni Part (Room) → Output. No measured HRTF data. No latency. Tracking Off needs no MIDI and sounds the same with or without it; every MIDI message passes on. In REAPER put it on a 16-channel track with the tracker&#x27;s MIDI; it writes Left and Right on pins 1 and 2. Beta: checked by simulated tests only, not yet with a real head tracker.</p>
+                </section>
+                <section class="guide-section">
+                    <h2>Formats</h2>
+                    <ul class="guide-formats"><li><span class="format-tag">JSFX</span>JSFX for REAPER, with REAPER&#x27;s own sliders</li><li><span class="format-tag">GFX</span>JSFX GFX for REAPER, with its own interface</li><li><span class="format-tag">VST3</span>VST3 for any DAW</li><li><span class="format-tag">CLAP</span>CLAP for any DAW</li><li><span class="format-tag">LV2</span>LV2 for Linux DAWs such as Ardour, Carla and Qtractor</li></ul>
+                </section>
+                <section class="guide-section">
+                    <h2>Factory presets</h2>
+                    <p class="page-list">Basic Decoder · Dry · Small Room · Large Room · Small Head · Large Head · Second Order · First Order · Head Tracker 14-bit · Head Tracker 7-bit · Tracker Yaw Roll Flipped · Head Tracker Channel 1</p>
+                </section>
+                <section class="guide-section">
+                    <h2>In the FX chains and Rack presets</h2>
+                    <p class="page-list">A-Format Head Tracked · HOA Headphones</p>
+                    <p class="page-more"><a href="/#fx-chains">See every FX chain</a></p>
+                </section>
+                <section class="guide-section">
+                    <h2>Try it</h2>
+                    <a class="try-studio guide-studio" href="https://useoros.online/studio/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg><span class="try-studio-text"><b>Try it on orOS Studio</b><small>Add it to a track in your browser, with its own interface. Nothing to install.</small></span></a>
+                </section>
+            </div>
+        </article>
+        <section class="page-related">
+            <h2 class="section-title">Goes well with</h2>
+            <div class="related-grid"><a class="related-card" href="/plugins/ambi-hoa-rotator/"><b>Ambi HOA Rotator</b><small>Turn, Tilt and Mirror Third-Order Ambisonics, Head Tracking</small></a><a class="related-card" href="/plugins/amp-simulator/"><b>Amp Simulator</b><small>Guitar &amp; Bass Amp, No Cabinet</small></a><a class="related-card" href="/plugins/noise-reduction/"><b>Noise Reduction</b><small>Spectral Noise Reducer</small></a><a class="related-card" href="/plugins/phase-distortion/"><b>Phase Distortion</b><small>Signal-Driven Phase Bending</small></a><a class="related-card" href="/plugins/transient-split/"><b>Transient Split</b><small>Transient and Tonal Splitter</small></a><a class="related-card" href="/plugins/warped-delay/"><b>Warped Delay</b><small>Modulated Degrading Delay</small></a></div>
+            <p class="page-more"><a href="/">All 205 NULL JSFX plugins</a></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-content">
+            Designed with &#9825; by <a href="https://koulaxizis.gr" target="_blank" rel="noopener">Christos Koulaxizis</a>.
+            <div class="footer-links">
+                <a href="/support/">Support NULL JSFX</a>
+                <span class="sep">&bull;</span>
+                <a href="/tutorials/">Tutorials</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/work-with-me/?lang=en#null-jsfx" target="_blank" rel="noopener">Work with me</a>
+                <span class="sep">&bull;</span>
+                <a href="https://github.com/koulaxizis/null-jsfx" target="_blank" rel="noopener">GitHub</a>
+                <span class="sep">&bull;</span>
+                <a href="mailto:koulaxizis@glarolykoi.net">Contact</a>
+                <span class="sep">&bull;</span>
+                <a href="/privacy/">Privacy</a>
+                <span class="sep">&bull;</span>
+                <a href="/accessibility/">Accessibility</a>
+                <span class="sep">&bull;</span>
+                <a href="https://koulaxizis.gr/privacy/#controller" target="_blank" rel="noopener">Legal</a>
+                <span class="sep">&bull;</span>
+                <a href="/">nulljsfx.tech</a>
+            </div>
+            <div class="footer-links footer-projects">
+                More free projects:
+                <a href="https://useoros.online/" target="_blank" rel="noopener" title="orOS: a static operating system in your browser">orOS</a>
+                <span class="sep">&bull;</span>
+                <a href="https://noxpress.tech/" target="_blank" rel="noopener" title="Noxpress: WordPress and WooCommerce plugins">Noxpress</a>
+                <span class="sep">&bull;</span>
+                <a href="https://waymarked.site/" target="_blank" rel="noopener" title="Waymark: tools for sound engineering, AV and conferences (in testing)">Waymark</a>
+                <span class="sep">&bull;</span>
+                <a href="https://soffitta.site/" target="_blank" rel="noopener" title="Soffitta: small free tools for Windows, Linux and macOS">Soffitta</a>
+            </div>
+            <div class="footer-links footer-licence">Code: MIT. The music in the videos and audio demos: <a href="https://github.com/koulaxizis/null-jsfx/blob/main/LICENSE-MUSIC.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, made in orOS Studio with NULL JSFX.</div>
+        </div>
+    </footer>
+    <button id="theme-toggle" class="theme-toggle-floating" aria-label="Toggle color theme" title="Switch between light/dark theme">
+        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2 M12 21v2 M4.22 4.22l1.42 1.42 M18.36 18.36l1.42 1.42 M1 12h2 M21 12h2 M4.22 19.78l1.42-1.42 M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/demo.js"></script>
+</body>
+</html>

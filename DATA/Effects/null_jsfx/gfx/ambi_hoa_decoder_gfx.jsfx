@@ -1,0 +1,551 @@
+desc:NULL Ambi HOA Decoder GFX
+author: Christos Koulaxizis
+tags: ambisonics ambix hoa higher order third order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 9.1.6 atmos bed immersive spatial max-re gui
+//category: Advanced
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:3<1,3,1>-Order
+slider2:4<0,5,1{Stereo,Quad,5.1,7.1,7.1.4,9.1.6}>-Layout
+slider3:1<0,1,1{Basic,max-rE}>-Decoder
+slider4:100<0,100,1>-Center (%)
+slider5:-60<-60,0,0.1>-LFE (dB)
+slider6:0<-24,12,0.1>-Output (dB)
+
+in_pin:W
+in_pin:Y
+in_pin:Z
+in_pin:X
+in_pin:V
+in_pin:T
+in_pin:R
+in_pin:S
+in_pin:U
+in_pin:Q
+in_pin:O
+in_pin:M
+in_pin:K
+in_pin:L
+in_pin:N
+in_pin:P
+out_pin:L
+out_pin:R
+out_pin:C
+out_pin:LFE
+out_pin:Ls
+out_pin:Rs
+out_pin:Lrs
+out_pin:Rrs
+out_pin:Ltf
+out_pin:Rtf
+out_pin:Ltr
+out_pin:Rtr
+out_pin:Ltm
+out_pin:Rtm
+out_pin:Lw
+out_pin:Rw
+
+@init
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
+  // NULL Ambi HOA Decoder (../ambi_hoa_decoder.jsfx) with its own interface: same audio code, plus @gfx.
+  gfx_ext_retina = 1;
+  // the field view's buffer (the GFX only): 512 samples of the 16 channels
+  FB = 20000; FSH = FB + 8192; FE = FSH + 16; FL = FE + 96;
+  fb_p = 0;
+  // Decodes Ambisonics of order 1, 2 or 3 (AmbiX: ACN order, SN3D, 16 pins) to speakers, as NULL
+  // Ambi Decoder does for first order, on the bed pins of NULL Surround Panner (L R C LFE Ls Rs
+  // Lrs Rrs Ltf Rtf Ltr Rtr) and then, for 9.1.6, the middle tops Ltm Rtm and the wides Lw Rw;
+  // the pins a layout does not use stay silent. Stereo, Quad, 5.1, 7.1 and 7.1.4 as in Ambi
+  // Decoder; 9.1.6 adds Lw Rw at 60 degrees and Ltm Rtm above Ls Rs at 90.
+  //   - AllRAD: the field is sampled by virtual speakers spread evenly over the sphere (a
+  //     Fibonacci lattice and its mirror image left-right: Ambi Decoder's 64 at Order 1, 240 at
+  //     Order 2 and 3), s_j = the sum over the channels of (2l + 1) g_l Y(v_j) B / N, Y the SN3D
+  //     harmonics of NULL Ambi HOA Encoder, g_l = 1 (Basic) or the max-rE weights of the order
+  //     (P_l(rE), rE the largest root of P_(order+1)), and each virtual speaker is panned to the
+  //     real ones by Surround Panner's VBAP: the ear-level ring, Center crossfading into a
+  //     phantom centre, and in 7.1.4 and 9.1.6 the height of a virtual speaker above the ears
+  //     moving its power to the tops. Stereo folds the back onto the front.
+  //   - the matrix is scaled so a plane wave gives the speakers a power of 1 on average over the
+  //     virtual directions
+  //   - LFE sends W through a 120 Hz Linkwitz-Riley low-pass (Off at -60 dB)
+  // No latency.
+  NCH = 16;
+  DM = 0;                              // decoder matrix: pin i, channel c at DM[i * 16 + c]
+  SPK = 256;                           // the ring: azimuth, pin (pairs)
+  TMP = SPK + 32;                      // gains of one virtual speaker
+  SHV = TMP + 16;                      // the harmonics of one direction
+  CW = SHV + 16;                       // the order weights (2l + 1) g_l per degree
+  IN = CW + 4;
+  VP = IN + 16;                        // the virtual speakers: x, y, z (front, left, up)
+  memset(0, 0, VP + 3 * 240);
+  lz1 = lz2 = lw1 = lw2 = 0;            // the LFE filter starts silent
+
+  // the 16 SN3D harmonics (ACN order) of the unit vector x y z into dst
+  function ah_sh(x, y, z, dst)
+  (
+    dst[0] = 1;
+    dst[1] = y;
+    dst[2] = z;
+    dst[3] = x;
+    dst[4] = sqrt(3) * x * y;
+    dst[5] = sqrt(3) * y * z;
+    dst[6] = 0.5 * (3 * z * z - 1);
+    dst[7] = sqrt(3) * x * z;
+    dst[8] = sqrt(3) / 2 * (x * x - y * y);
+    dst[9] = sqrt(5 / 8) * y * (3 * x * x - y * y);
+    dst[10] = sqrt(15) * x * y * z;
+    dst[11] = sqrt(3 / 8) * y * (5 * z * z - 1);
+    dst[12] = 0.5 * z * (5 * z * z - 3);
+    dst[13] = sqrt(3 / 8) * x * (5 * z * z - 1);
+    dst[14] = sqrt(15) / 2 * z * (x * x - y * y);
+    dst[15] = sqrt(5 / 8) * x * (x * x - 3 * y * y);
+  );
+
+  // nv points of a Fibonacci lattice: nv / 2 and their mirror images left-right (Ambi Decoder's)
+  function hd_lattice(nv) local(k, vz, vr, vf)
+  (
+    k = 0;
+    loop(nv / 2,
+      vz = 1 - (2 * k + 1) / (nv / 2);
+      vr = sqrt(1 - vz * vz);
+      vf = k * $pi * (3 - sqrt(5));
+      VP[k * 3] = vr * cos(vf);
+      VP[k * 3 + 1] = vr * sin(vf);
+      VP[k * 3 + 2] = vz;
+      VP[(k + nv / 2) * 3] = VP[k * 3];
+      VP[(k + nv / 2) * 3 + 1] = -VP[k * 3 + 1];
+      VP[(k + nv / 2) * 3 + 2] = vz;
+      k += 1;
+    );
+  );
+
+  // VBAP of the point at azimuth a (deg) on the ring of n speakers at SPK (sorted by azimuth),
+  // added as power x w into the gains at dst (Surround Panner's sp_vbap)
+  function ad_vbap(a, n, dst, w) local(i, j, a1, a2, x, d, g1, g2, k)
+  (
+    i = n - 1;
+    k = 0;
+    loop(n, SPK[k * 2] <= a ? i = k; k += 1;);
+    a < SPK[0] ? i = n - 1;
+    j = i + 1;
+    j >= n ? j = 0;
+    a1 = SPK[i * 2];
+    a2 = SPK[j * 2];
+    x = a - a1; x < 0 ? x += 360;
+    d = a2 - a1; d <= 0 ? d += 360;
+    a1 = 0;
+    a2 = d * $pi / 180;
+    x *= $pi / 180;
+    d = sin(a2);
+    g1 = (cos(x) * sin(a2) - sin(x) * cos(a2)) / d;
+    g2 = sin(x) / d;
+    d = g1 * g1 + g2 * g2;
+    d > 0 ? (
+      dst[SPK[i * 2 + 1]] += w * g1 * g1 / d;
+      dst[SPK[j * 2 + 1]] += w * g2 * g2 / d;
+    );
+  );
+
+  // the ring of the layout's ear level (with or without C) or of the tops, at SPK; returns its size
+  function ad_ring(top, withc) local(n)
+  (
+    n = 0;
+    top ? (
+      lay == 5 ? (
+        SPK[0] = -135; SPK[1] = 10; SPK[2] = -90; SPK[3] = 12; SPK[4] = -45; SPK[5] = 8;
+        SPK[6] = 45; SPK[7] = 9; SPK[8] = 90; SPK[9] = 13; SPK[10] = 135; SPK[11] = 11;
+        n = 6;
+      ) : (
+        SPK[0] = -135; SPK[1] = 10; SPK[2] = -45; SPK[3] = 8; SPK[4] = 45; SPK[5] = 9; SPK[6] = 135; SPK[7] = 11;
+        n = 4;
+      );
+    ) : lay == 0 ? (
+      SPK[0] = -30; SPK[1] = 0; SPK[2] = 30; SPK[3] = 1;
+      n = 2;
+    ) : lay == 1 ? (
+      SPK[0] = -135; SPK[1] = 4; SPK[2] = -45; SPK[3] = 0; SPK[4] = 45; SPK[5] = 1; SPK[6] = 135; SPK[7] = 5;
+      n = 4;
+    ) : lay == 2 ? (
+      SPK[0] = -110; SPK[1] = 4; SPK[2] = -30; SPK[3] = 0;
+      withc ? ( SPK[4] = 0; SPK[5] = 2; SPK[6] = 30; SPK[7] = 1; SPK[8] = 110; SPK[9] = 5; n = 5; )
+            : ( SPK[4] = 30; SPK[5] = 1; SPK[6] = 110; SPK[7] = 5; n = 4; );
+    ) : lay == 5 ? (
+      SPK[0] = -150; SPK[1] = 6; SPK[2] = -90; SPK[3] = 4; SPK[4] = -60; SPK[5] = 14; SPK[6] = -30; SPK[7] = 0;
+      withc ? ( SPK[8] = 0; SPK[9] = 2; SPK[10] = 30; SPK[11] = 1; SPK[12] = 60; SPK[13] = 15; SPK[14] = 90; SPK[15] = 5;
+                SPK[16] = 150; SPK[17] = 7; n = 9; )
+            : ( SPK[8] = 30; SPK[9] = 1; SPK[10] = 60; SPK[11] = 15; SPK[12] = 90; SPK[13] = 5; SPK[14] = 150; SPK[15] = 7;
+                n = 8; );
+    ) : (
+      SPK[0] = -150; SPK[1] = 6; SPK[2] = -90; SPK[3] = 4; SPK[4] = -30; SPK[5] = 0;
+      withc ? ( SPK[6] = 0; SPK[7] = 2; SPK[8] = 30; SPK[9] = 1; SPK[10] = 90; SPK[11] = 5; SPK[12] = 150; SPK[13] = 7; n = 7; )
+            : ( SPK[6] = 30; SPK[7] = 1; SPK[8] = 90; SPK[9] = 5; SPK[10] = 150; SPK[11] = 7; n = 6; );
+    );
+    n;
+  );
+
+  // the power gains (into TMP) of a virtual speaker at azimuth a, elevation e (degrees)
+  function ad_point(a, e) local(n, c, hasc, z, k)
+  (
+    memset(TMP, 0, NCH);
+    a = a - floor((a + 180) / 360) * 360;
+    // Stereo: the back folds onto the front, and beyond L or R stays on L or R
+    lay == 0 ? (
+      a > 90 ? a = 180 - a;
+      a < -90 ? a = -180 - a;
+      a = max(-30, min(30, a));
+    );
+    c = lay >= 4 && e > 0 ? cos(e * $pi / 180) : 1;
+    c *= c;
+    hasc = lay >= 2;
+    hasc && cen > 0 ? ( n = ad_ring(0, 1); ad_vbap(a, n, TMP, c * cen); );
+    !hasc || cen < 1 ? ( n = ad_ring(0, 0); ad_vbap(a, n, TMP, c * (hasc ? 1 - cen : 1)); );
+    lay >= 4 && e > 0 ? (
+      // above 45 degrees the tops share the power more and more evenly, all alike straight up
+      // (AllRAD's imaginary speaker at the zenith, spread over the tops); not at Order 1, which
+      // stays Ambi Decoder
+      z = order > 1 && e > 45 ? (e - 45) / 45 : 0;
+      z *= z;
+      n = ad_ring(1, 0);
+      ad_vbap(a, n, TMP, (1 - c) * (1 - z));
+      z > 0 ? ( k = 0; loop(n, TMP[SPK[k * 2 + 1]] += (1 - c) * z / n; k += 1;); );
+    );
+  );
+
+  // Linkwitz-Riley 120 Hz low-pass for the LFE: two Butterworth biquads
+  function ad_lp(x) local(y)
+  (
+    y = lb0 * x + lz1;
+    lz1 = lb1 * x - la1 * y + lz2;
+    lz2 = lb2 * x - la2 * y;
+    x = y;
+    y = lb0 * x + lw1;
+    lw1 = lb1 * x - la1 * y + lw2;
+    lw2 = lb2 * x - la2 * y;
+    y;
+  );
+
+  // the feed of pin i: its row times the channels of the order
+  function hd_out(i) local(r, c, s)
+  (
+    r = i * 16;
+    s = DM[r] * IN[0];
+    c = 1;
+    loop(hch - 1, s += DM[r + c] * IN[c]; c += 1;);
+    s;
+  );
+
+  function update()
+  (
+    order = max(1, min(3, floor(slider1 + 0.5)));
+    hch = (order + 1) * (order + 1);
+    lay = max(0, min(5, floor(slider2 + 0.5)));
+    maxre = slider3 >= 0.5;
+    cen = slider4 / 100;
+    outg = 10 ^ (slider6 / 20);
+    lfe = slider5 > -60 ? 10 ^ (slider5 / 20) * outg : 0;
+    NV = order == 1 ? 64 : 240;
+    hd_lattice(NV);
+    // the order weights (2l + 1) g_l
+    re = order == 1 ? 1 / sqrt(3) : order == 2 ? sqrt(3 / 5) : sqrt((3 + 2 * sqrt(6 / 5)) / 7);
+    CW[0] = 1;
+    CW[1] = 3 * (maxre ? re : 1);
+    CW[2] = 5 * (maxre ? (3 * re * re - 1) / 2 : 1);
+    CW[3] = 7 * (maxre ? (5 * re * re * re - 3 * re) / 2 : 1);
+    // AllRAD: each virtual speaker's sampling row, through its VBAP gains
+    memset(DM, 0, 16 * NCH);
+    j = 0;
+    loop(NV,
+      vx = VP[j * 3]; vy = VP[j * 3 + 1]; vz = VP[j * 3 + 2];
+      ad_point(-atan2(vy, vx) * 180 / $pi, asin(vz) * 180 / $pi);
+      ah_sh(vx, vy, vz, SHV);
+      i = 0;
+      loop(NCH,
+        TMP[i] > 0 ? (
+          vg = sqrt(TMP[i]) / NV;
+          c = 0;
+          loop(hch,
+            l = c < 1 ? 0 : c < 4 ? 1 : c < 9 ? 2 : 3;
+            DM[i * 16 + c] += vg * CW[l] * SHV[c];
+            c += 1;
+          );
+        );
+        i += 1;
+      );
+      j += 1;
+    );
+    // the power of a plane wave, averaged over the virtual directions, made 1
+    ad_e = 0;
+    j = 0;
+    loop(NV,
+      ah_sh(VP[j * 3], VP[j * 3 + 1], VP[j * 3 + 2], SHV);
+      i = 0;
+      loop(NCH,
+        vg = DM[i * 16] * SHV[0];
+        c = 1;
+        loop(hch - 1, vg += DM[i * 16 + c] * SHV[c]; c += 1;);
+        ad_e += vg * vg;
+        i += 1;
+      );
+      j += 1;
+    );
+    ad_n = ad_e > 0 ? outg / sqrt(ad_e / NV) : 0;
+    i = 0;
+    loop(16 * NCH, DM[i] *= ad_n; i += 1;);
+    // the LFE low-pass
+    lp_k = tan($pi * min(120, 0.45 * srate) / srate);
+    lp_n = 1 / (1 + sqrt(2) * lp_k + lp_k * lp_k);
+    lb0 = lp_k * lp_k * lp_n; lb1 = 2 * lb0; lb2 = lb0;
+    la1 = 2 * (lp_k * lp_k - 1) * lp_n;
+    la2 = (1 - sqrt(2) * lp_k + lp_k * lp_k) * lp_n;
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 12;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6);
+  ng_hist_init();
+  ng_dice_add(1, 1, 3, 1, 0); ng_dice_add(2, 0, 5, 1, 0); ng_dice_add(3, 0, 1, 1, 0); ng_dice_add(4, 0, 100, 1, 0); ng_dice_add(5, -60, 0, 0.1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 3); ng_slider_set(2, 4); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 1 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 2 ? ( ng_slider_set(1, 3); ng_slider_set(2, 1); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 3 ? ( ng_slider_set(1, 3); ng_slider_set(2, 2); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 4 ? ( ng_slider_set(1, 3); ng_slider_set(2, 3); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 5 ? ( ng_slider_set(1, 3); ng_slider_set(2, 4); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -10); ng_slider_set(6, 0); );
+    p == 6 ? ( ng_slider_set(1, 3); ng_slider_set(2, 5); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 7 ? ( ng_slider_set(1, 3); ng_slider_set(2, 5); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -10); ng_slider_set(6, 0); );
+    p == 8 ? ( ng_slider_set(1, 3); ng_slider_set(2, 4); ng_slider_set(3, 0); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 9 ? ( ng_slider_set(1, 3); ng_slider_set(2, 4); ng_slider_set(3, 1); ng_slider_set(4, 0); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 10 ? ( ng_slider_set(1, 2); ng_slider_set(2, 4); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+    p == 11 ? ( ng_slider_set(1, 1); ng_slider_set(2, 2); ng_slider_set(3, 1); ng_slider_set(4, 100); ng_slider_set(5, -60); ng_slider_set(6, 0); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 1) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 3) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -10) && ng_pre_eq(slider6, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 5) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -10) && ng_pre_eq(slider6, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 4) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, 2) && ng_pre_eq(slider3, 1) && ng_pre_eq(slider4, 100) && ng_pre_eq(slider5, -60) && ng_pre_eq(slider6, 0) ? m = 11;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Stereo";
+    p == 2 ? s = "Quad";
+    p == 3 ? s = "5.1";
+    p == 4 ? s = "7.1";
+    p == 5 ? s = "7.1.4 With LFE";
+    p == 6 ? s = "9.1.6";
+    p == 7 ? s = "9.1.6 With LFE";
+    p == 8 ? s = "Basic Decoder";
+    p == 9 ? s = "Phantom Center";
+    p == 10 ? s = "Second Order 7.1.4";
+    p == 11 ? s = "First Order 5.1";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Ambisonics order of the input: 1 (4 channels), 2 (9) or 3 (16)";
+    i == 2 ? s = "The speakers it decodes to: Stereo, Quad, 5.1, 7.1, 7.1.4 on the pins L R C LFE Ls Rs Lrs Rrs Ltf Rtf Ltr";
+    i == 3 ? s = "Basic gives the full sound field; max-rE gives a sharper image with smaller side lobes";
+    i == 4 ? s = "In 5.1 and up, how much of the front plays from the centre speaker";
+    i == 5 ? s = "Sends W through a 120 Hz low-pass to the LFE, from -60 dB (Off) to 0 dB";
+    i == 6 ? s = "Gain on every pin";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@sample
+  IN[0] = spl0; IN[1] = spl1; IN[2] = spl2; IN[3] = spl3;
+  IN[4] = spl4; IN[5] = spl5; IN[6] = spl6; IN[7] = spl7;
+  IN[8] = spl8; IN[9] = spl9; IN[10] = spl10; IN[11] = spl11;
+  IN[12] = spl12; IN[13] = spl13; IN[14] = spl14; IN[15] = spl15;
+  spl0 = hd_out(0);
+  spl1 = hd_out(1);
+  spl2 = hd_out(2);
+  spl3 = ad_lp(IN[0]) * lfe;
+  spl4 = hd_out(4);
+  spl5 = hd_out(5);
+  spl6 = hd_out(6);
+  spl7 = hd_out(7);
+  spl8 = hd_out(8);
+  spl9 = hd_out(9);
+  spl10 = hd_out(10);
+  spl11 = hd_out(11);
+  spl12 = hd_out(12);
+  spl13 = hd_out(13);
+  spl14 = hd_out(14);
+  spl15 = hd_out(15);
+  // the field view (the GFX only): the last 512 input samples
+  fb_k = fb_p * 16;
+  fb_j = 0;
+  loop(16, FB[fb_k + fb_j] = IN[fb_j]; fb_j += 1;);
+  fb_p = (fb_p + 1) & 511;
+
+@gfx 640 414
+  ng_knobs_begin("AMBI HOA DECODER", "ADVANCED", 640, 240, 1, 0);
+  // the field view: the energy of the field in the last 512 samples (every 4th), at 48 directions
+  // around the head from above (az) and 48 in the vertical plane front to back (side), into FE
+  function fv_energy(nc) local(k, d, s, e, b, j, t, x, y, z)
+  (
+    d = 0;
+    loop(96,
+      t = (d % 48) * 2 * $pi / 48;
+      d < 48 ? ( x = cos(t); y = -sin(t); z = 0; ) : ( x = cos(t); y = 0; z = sin(t); );
+      ah_sh(x, y, z, FSH);
+      e = 0;
+      s = 0;
+      loop(128,
+        k = ((fb_p - 1 - s * 4) & 511) * 16;
+        b = FSH[0] * FB[k];
+        j = 1;
+        loop(nc - 1, b += FSH[j] * FB[k + j]; j += 1;);
+        e += b * b;
+        s += 1;
+      );
+      FE[d] = e;
+      d += 1;
+    );
+  );
+
+  // a ring of 48 energies at FE[o] around cx cy, radius r, the loudest at r
+  function fv_draw(o, cx, cy, r, mx, side) local(d, t, q, x, y, x0, y0, x1, y1)
+  (
+    ng_col(NG_BORDER, 1);
+    gfx_circle(X(cx), Y(cy), r * ng_s, 0, 1);
+    gfx_line(X(cx - r), Y(cy), X(cx + r), Y(cy), 1);
+    gfx_line(X(cx), Y(cy - r), X(cx), Y(cy + r), 1);
+    ng_col(NG_ACCENT, 1);
+    d = 0;
+    loop(49,
+      t = (d % 48) * 2 * $pi / 48;
+      q = mx > 0 ? r * (0.12 + 0.88 * sqrt(FE[o + d % 48] / mx)) : r * 0.12;
+      // above: front up, azimuth to the right; side: front to the right, up up
+      side ? ( x = cx + q * cos(t); y = cy - q * sin(t); ) : ( x = cx + q * sin(t); y = cy - q * cos(t); );
+      d > 0 ? gfx_line(X(x0), Y(y0), X(x), Y(y), 1);
+      x0 = x; y0 = y;
+      d += 1;
+    );
+  );
+
+  // the field coming in from above and from the side, then the speakers of the layout, lit by level
+  fv_energy(hch);
+  fv_mx = 0; fv_k = 0; loop(96, fv_mx = max(fv_mx, FE[fv_k]); fv_k += 1;);
+  fv_w = 190;
+  fv_r = ng_vh / 2 - 18;
+  ng_col(NG_BG, 1);
+  gfx_rect(X(ng_vx), Y(ng_vy), fv_w * ng_s, ng_vh * ng_s);
+  gfx_rect(X(ng_vx + fv_w + 8), Y(ng_vy), fv_w * ng_s, ng_vh * ng_s);
+  gfx_rect(X(ng_vx + 2 * fv_w + 16), Y(ng_vy), (ng_vw - 2 * fv_w - 16) * ng_s, ng_vh * ng_s);
+  fv_draw(0, ng_vx + fv_w / 2, ng_vy + ng_vh / 2 + 4, fv_r, fv_mx, 0);
+  fv_draw(48, ng_vx + fv_w + 8 + fv_w / 2, ng_vy + ng_vh / 2 + 4, fv_r, fv_mx, 1);
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("FIELD TOP", ng_vx + 6, ng_vy + 4, 0, 1.2);
+  ng_txt("FIELD SIDE", ng_vx + fv_w + 14, ng_vy + 4, 0, 1.2);
+  ng_col(NG_TEXT, 1);
+  ng_txt(order == 1 ? "1ST ORDER" : order == 2 ? "2ND ORDER" : "3RD ORDER", ng_vx + fv_w - 6, ng_vy + 4, 2, 1.2);
+  ng_txt(maxre ? "MAX-RE" : "BASIC", ng_vx + 2 * fv_w + 8 - 6, ng_vy + 4, 2, 1.2);
+  // the speakers from above, each lit by its level (the last 512 samples)
+  fv_sx = ng_vx + 2 * fv_w + 16;
+  fv_sw = ng_vw - 2 * fv_w - 16;
+  fv_cx = fv_sx + fv_sw / 2; fv_cy = ng_vy + ng_vh / 2 + 6; fv_sr = min(fv_sw, ng_vh) / 2 - 24;
+  ng_col(NG_MUTED, 1);
+  ng_txt(lay == 0 ? "STEREO" : lay == 1 ? "QUAD" : lay == 2 ? "5.1" : lay == 3 ? "7.1" : lay == 4 ? "7.1.4" : "9.1.6", fv_sx + 6, ng_vy + 4, 0, 1.2);
+  ng_col(NG_BORDER, 1);
+  gfx_circle(X(fv_cx), Y(fv_cy), fv_sr * ng_s, 0, 1);
+  gfx_circle(X(fv_cx), Y(fv_cy), fv_sr * 0.55 * ng_s, 0, 1);
+  fv_lm = 0;
+  // the level of each pin: its row times the field (Basic power estimate from the buffer)
+  fv_i = 0;
+  loop(16,
+    fv_i != 3 ? (
+      fv_e = 0;
+      fv_s = 0;
+      loop(64,
+        fv_k = ((fb_p - 1 - fv_s * 8) & 511) * 16;
+        fv_b = DM[fv_i * 16] * FB[fv_k];
+        fv_j = 1;
+        loop(hch - 1, fv_b += DM[fv_i * 16 + fv_j] * FB[fv_k + fv_j]; fv_j += 1;);
+        fv_e += fv_b * fv_b;
+        fv_s += 1;
+      );
+      FL[fv_i] = fv_e;
+      fv_lm = max(fv_lm, fv_e);
+    );
+    fv_i += 1;
+  );
+  fv_i = 0;
+  loop(16,
+    // the pins this layout uses, at their angles (tops on the inner ring)
+    fv_use = fv_i == 0 || fv_i == 1 || (lay >= 2 && fv_i == 2) || (lay >= 1 && (fv_i == 4 || fv_i == 5))
+             || (lay >= 3 && (fv_i == 6 || fv_i == 7)) || (lay >= 4 && fv_i >= 8 && fv_i <= 11) || (lay == 5 && fv_i >= 12);
+    fv_use ? (
+      fv_a = fv_i == 0 ? (lay == 1 ? -45 : -30) : fv_i == 1 ? (lay == 1 ? 45 : 30) : fv_i == 2 ? 0
+           : fv_i == 4 ? (lay == 1 ? -135 : lay == 2 ? -110 : -90) : fv_i == 5 ? (lay == 1 ? 135 : lay == 2 ? 110 : 90)
+           : fv_i == 6 ? -150 : fv_i == 7 ? 150 : fv_i == 8 ? -45 : fv_i == 9 ? 45 : fv_i == 10 ? -135 : fv_i == 11 ? 135
+           : fv_i == 12 ? -90 : fv_i == 13 ? 90 : fv_i == 14 ? -60 : 60;
+      fv_rr = fv_i >= 8 && fv_i <= 13 ? fv_sr * 0.55 : fv_sr;
+      fv_x = fv_cx + fv_rr * sin(fv_a * $pi / 180); fv_y = fv_cy - fv_rr * cos(fv_a * $pi / 180);
+      fv_lv = fv_lm > 0 ? sqrt(FL[fv_i] / fv_lm) : 0;
+      ng_col(NG_BORDER, 1);
+      gfx_circle(X(fv_x), Y(fv_y), 6 * ng_s, 1, 1);
+      ng_col(NG_ACCENT, 0.2 + 0.8 * fv_lv);
+      gfx_circle(X(fv_x), Y(fv_y), (2 + 4 * fv_lv) * ng_s, 1, 1);
+    );
+    fv_i += 1;
+  );
+  ng_col(NG_MUTED, 1);
+  gfx_circle(X(fv_cx), Y(fv_cy), 4 * ng_s, 1, 1);
+
+  ng_row(6);
+  ng_select_ctl(1, "ORDER", "1ST|2ND|3RD", 1) ? update();
+  ng_select_ctl(2, "LAYOUT", "STEREO|QUAD|5.1|7.1|7.1.4|9.1.6", 0) ? update();
+  ng_select_ctl(3, "DECODER", "BASIC|MAX-RE", 0) ? update();
+  sprintf(#v4, "%d%%", slider4);
+  ng_knob_ctl(4, "CENTER", #v4, 0, 100, 100, 1, 0) ? update();
+  slider5 <= -60 ? strcpy(#v5, "OFF") : sprintf(#v5, "%.1f dB", slider5);
+  ng_knob_ctl(5, "LFE", #v5, -60, 0, -60, 0.1, 0) ? update();
+  sprintf(#v6, "%.1f dB", slider6);
+  ng_knob_ctl(6, "OUTPUT", #v6, -24, 12, 0, 0.1, 1) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

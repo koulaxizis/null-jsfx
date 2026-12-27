@@ -59,9 +59,10 @@
  * as in REAPER, so a plugin that took it for the position fails; --steady -1 gives -1 (CLAP's
  * "not available") and --timeline beats gives song_pos_beats without song_pos_seconds.
  *
- * Surround beds (a JSFX with more than four input pins, up to twelve): pins 5-12 get eight more
+ * Surround beds (a JSFX with more than four input pins, up to sixteen): pins 5-16 get twelve more
  * channels made from the program and the key (delayed, scaled, some inverted), so every pin of
- * a 7.1.4 bed carries its own signal.
+ * a 7.1.4 bed or a third-order Ambisonics bus carries its own signal (pins 13-16 since
+ * 2026-12-26; pins 5-12 are as before).
  *
  * Every output pin the reference JSFX declares is compared (two for most plugins, eight for the
  * Band Splitter); the CLAP's output ports are numbered across like the pins.
@@ -142,13 +143,13 @@ static Stereo makeSignal(double sr)
     return s;
 }
 
-// pins 5-12 of a surround bed: the program's sides delayed by 97 samples a step, scaled down,
-// every third one inverted, with a little of the key
+// pins 5-16 of a surround bed or an Ambisonics bus: the program's sides delayed by 97 samples a
+// step, scaled down, every third one inverted, with a little of the key
 static Channels makeBed(const Stereo& in, const Stereo& sc)
 {
     const size_t frames = in.l.size();
-    Channels b(8, std::vector<float>(frames));
-    for (size_t k = 0; k < 8; ++k) {
+    Channels b(12, std::vector<float>(frames));
+    for (size_t k = 0; k < 12; ++k) {
         const std::vector<float>& src = k % 2 ? in.r : in.l;
         const size_t d = 97 * (k + 1);
         const double g = (0.9 - 0.08 * k) * (k % 3 == 2 ? -1 : 1);
@@ -447,8 +448,8 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
     for (const auto& fv : g_fileValues)
         ysfx_slider_set_value(fx, fv.first - 1, fv.second);
     const uint32_t frames = uint32_t(in.l.size());
-    // pins 3/4: the sidechain; 5-12: the rest of a surround bed
-    const uint32_t numIns = ysfx_get_num_inputs(fx) > 4 ? std::min<uint32_t>(12, ysfx_get_num_inputs(fx))
+    // pins 3/4: the sidechain; 5-16: the rest of a surround bed or an Ambisonics bus
+    const uint32_t numIns = ysfx_get_num_inputs(fx) > 4 ? std::min<uint32_t>(16, ysfx_get_num_inputs(fx))
                           : ysfx_get_num_inputs(fx) > 2 ? 4 : 2;
     const std::vector<MidiMsg> fxMidi = testInput(sr, frames);
     size_t nextFx = 0, nextChange = 0;
@@ -484,8 +485,8 @@ static bool renderJsfx(const char* path, double sr, const std::vector<Slider>& s
             }
             ysfx_set_time_info(fx, &ti);
         }
-        const float* ins[12] = { in.l.data() + pos, in.r.data() + pos, sc.l.data() + pos, sc.r.data() + pos };
-        for (uint32_t c = 4; c < 12; ++c)
+        const float* ins[16] = { in.l.data() + pos, in.r.data() + pos, sc.l.data() + pos, sc.r.data() + pos };
+        for (uint32_t c = 4; c < 16; ++c)
             ins[c] = (*g_bed)[c - 4].data() + pos;
         std::vector<float*> outs(out.size());
         for (size_t c = 0; c < out.size(); ++c)
@@ -747,12 +748,12 @@ static bool renderClap(const char* path, double sr, const std::vector<double>& v
                 transport.tsig_denom = uint16_t(den);
             }
         }
-        float* srcs[12] = { const_cast<float*>(in.l.data()) + pos, const_cast<float*>(in.r.data()) + pos,
+        float* srcs[16] = { const_cast<float*>(in.l.data()) + pos, const_cast<float*>(in.r.data()) + pos,
                             const_cast<float*>(sc.l.data()) + pos, const_cast<float*>(sc.r.data()) + pos };
-        for (uint32_t c = 4; c < 12; ++c)
+        for (uint32_t c = 4; c < 16; ++c)
             srcs[c] = const_cast<float*>((*g_bed)[c - 4].data()) + pos;
         for (uint32_t c = 0; c < totalIns; ++c)
-            inPtrs[c] = c < 12 ? srcs[c] : silence.data();
+            inPtrs[c] = c < 16 ? srcs[c] : silence.data();
         for (uint32_t p = 0, c = 0; p < inChannels.size(); c += inChannels[p], ++p) {
             ibs[p] = clap_audio_buffer_t {};
             ibs[p].data32 = inPtrs.data() + c;

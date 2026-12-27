@@ -291,6 +291,23 @@ CHAINS = [
         ("ambi_rotator", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
         ("ambi_binaural", {}, ([0, 1, 2, 3], [0, 1])),
     ]),
+    # (2026-12-26, P14) third-order Ambisonics: the track carries AmbiX of order 3 on channels 1-16
+    ("HOA Headphones", [
+        ("ambi_hoa_encoder", {}, ([0, 1], list(range(16)))),
+        ("ambi_hoa_rotator", {}, (list(range(16)), list(range(16)))),
+        ("ambi_hoa_binaural", {}, (list(range(16)), [0, 1])),
+    ]),
+    ("HOA 7.1.4", [
+        ("ambi_hoa_encoder", {}, ([0, 1], list(range(16)))),
+        ("ambi_hoa_rotator", {}, (list(range(16)), list(range(16)))),
+        ("ambi_hoa_decoder", {"Layout": "7.1.4"}, (list(range(16)), list(range(12)) + [None] * 4)),
+    ]),
+    # a tetrahedral recording on headphones with a head tracker: Ambi Mic's AmbiX into the HOA
+    # Binaural at Order 1 (which is Ambi Binaural), on the first four of its pins
+    ("A-Format Head Tracked", [
+        ("ambi_mic", {}, ([0, 1, 2, 3], [0, 1, 2, 3])),
+        ("ambi_hoa_binaural", {"Order": 1, "Tracking": "On"}, ([0, 1, 2, 3] + [None] * 12, [0, 1])),
+    ]),
     # the Pocket Kits (after 4.6): six genre sets that open the same in REAPER and in orOS Studio's
     # Pocket. Each is a Beat track (Drum Machine) and a Keys track (Chords into an instrument),
     # both from the plugins' "Pocket <Genre>" presets; tools/pocket_kits.json ties them together
@@ -616,6 +633,7 @@ CHAINS = [
 REAPER_ONLY = {"Drum Replace", "Transient Verb", "Mix Check", "Acid Line", "Arp Pluck", "Chord Pad",
                "Lo-Fi Keys", "Hum to Synth", "Strummed Guitar", "Generative Beat", "Generative Riff", "Chord Jam",
                "Laiko Groove", "Brass Band", "Ambisonics Headphones", "Ambisonics 7.1.4", "A-Format to Headphones",
+               "HOA Headphones", "HOA 7.1.4", "A-Format Head Tracked",
                *(f"Pocket {g} {t}" for g in ("Lo-Fi", "Trap", "House", "Laiko", "Epirus", "Ambient")
                  for t in ("Beat", "Keys")),
                *(f"{k} Kit {t}" for k, ts in (("Laiko", ("Drums", "Darbuka", "Bass", "Bouzouki", "Rhythm")),

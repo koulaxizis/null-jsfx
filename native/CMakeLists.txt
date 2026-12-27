@@ -70,7 +70,10 @@ endif()
 # checkout needs them applied by hand). The reset (and the clean, for files a patch adds) first
 # makes the step idempotent.
 #   ambisonic-bus.patch  a VST3 bus of 4 ports in a group with the symbol "ambix_foa" is first-order
-#                     Ambisonics in ACN order (kAmbi1stOrderACN), not quadraphonic
+#                     Ambisonics in ACN order (kAmbi1stOrderACN), not quadraphonic; 16 ports in a
+#                     group "ambix_hoa3" are third order (kAmbi3rdOrderACN); DPF calls initPortGroup()
+#                     only for a group id below the number of groups, so a plugin whose only group
+#                     is the Ambisonics one gives it the id 0
 #   clap-reset.patch  CLAP reset() clears the plugin at once (deactivate + activate, as VST3's
 #                     setProcessing does) instead of asking the host for a restart, which REAPER
 #                     carried out mid-render and left a latency-long gap of silence
@@ -83,7 +86,8 @@ endif()
 #   single-sample-blocks.patch  a host block of 1 sample is legal: no DPF assertion message
 #   state-load.patch  CLAP/VST3 state load: a string cut by a short stream read is not ended early
 #   state-reject.patch  CLAP state load: a state with none of the wrapper's sections is rejected
-#   surround-bus.patch  a 12-channel VST3 bus is a 7.1.4 speaker arrangement
+#   surround-bus.patch  a 12-channel VST3 bus is a 7.1.4 speaker arrangement, a 16-channel one 9.1.6
+#                     (Steinberg k91_6_W: the 7.1.4 bed, then Tsl Tsr Lw Rw)
 #   time-signature.patch  bar/beat/tick count the time signature's beats in VST3 (a 9/8 bar is 4.5
 #                     quarters, not 4) and in CLAP (song_pos_beats is in quarters), as in LV2
 #   transport-frame.patch  the frame is the song position: CLAP song_pos_seconds (else song_pos_beats at

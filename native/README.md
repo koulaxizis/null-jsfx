@@ -268,13 +268,17 @@ short reads. `state-reject.patch`: the CLAP wrapper rejects a state that holds n
 sections it writes (random bytes, another plugin's data) instead of accepting it.
 `single-sample-blocks.patch`: a host block size of 1 sample is legal and no longer prints a DPF
 assertion. `surround-bus.patch`: a 12-channel VST3 bus (the surround beds) is a 7.1.4 speaker
-arrangement; DPF gave it none, which failed pluginval's bus layout test. `program-state.patch`: after a VST3
+arrangement and a 16-channel one (Ambi HOA Decoder's outputs) 9.1.6 (Steinberg `k91_6_W`: the 7.1.4
+bed, then Tsl Tsr Lw Rw); DPF gave them none, which failed pluginval's bus layout test. `program-state.patch`: after a VST3
 state load the Current Program parameter reports the program the state restored (DPF loaded it
 but kept reporting the old one, which failed pluginval's discrete state test at strictness 10).
 `ambisonic-bus.patch`: a VST3 bus of four ports whose port group has the symbol `ambix_foa`
 (Ambi Encoder's outputs, Ambi Binaural's inputs) is first-order Ambisonics in ACN order
-(`kAmbi1stOrderACN`); DPF called every 4-port bus quadraphonic. CLAP and LV2 see four plain
-channels in one port. `vst3-idle-params.patch`: a parameter the host sets through the VST3 edit
+(`kAmbi1stOrderACN`); DPF called every 4-port bus quadraphonic. Sixteen ports in a group
+`ambix_hoa3` are third order (`kAmbi3rdOrderACN`: ACN 0 to 3 on bits 20 to 23, ACN 4 to 15 on bits
+38 to 49). DPF calls `initPortGroup()` only for a group id below the number of groups, so a plugin
+whose only group is the Ambisonics one must give it the id 0, or the group keeps no symbol. CLAP
+and LV2 see plain channels in one port. `vst3-idle-params.patch`: a parameter the host sets through the VST3 edit
 controller (`setParamNormalized`) reaches the plugin at once. Our plugins are one VST3 component
 (`DISTRHO_PLUGIN_WANT_DIRECT_ACCESS`), and DPF applied such a value only in its separate-controller
 build, so a host that calls no `process()` (REAPER with its audio engine stopped, a script's

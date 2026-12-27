@@ -642,6 +642,28 @@
    "reply": "H35 ok, or which controls were silent"
   },
   {
+   "id": "H36",
+   "group": "listen",
+   "refs": [
+    "C93"
+   ],
+   "plugins": [
+    "ambi_hoa_encoder",
+    "ambi_hoa_binaural",
+    "ambi_hoa_rotator",
+    "ambi_hoa_decoder"
+   ],
+   "title": "The Ambi HOA plugins on a 16-channel track",
+   "minutes": 15,
+   "steps": [
+    "In REAPER load the FX chain HOA Headphones on a track set to 16 channels and listen on headphones at Order 1, 2 and 3: does a source sit where Azimuth and Elevation put it, sharper at Order 3?",
+    "Insert the VST3 of Ambi HOA Rotator: does REAPER show a 16-channel bus (3rd-order Ambisonics), not stereo or quad?",
+    "Open a project saved with Ambi Rotator (VST3 and CLAP) from before this update: same values and routing?",
+    "Only if you have a head tracker that sends MIDI CC: Tracking On in Ambi HOA Binaural; does the scene stay put while the head turns?"
+   ],
+   "reply": "H36 ok, or what sounded or showed wrong"
+  },
+  {
    "id": "C10",
    "group": "nohw",
    "refs": [

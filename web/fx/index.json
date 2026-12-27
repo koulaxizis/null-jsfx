@@ -1276,6 +1276,62 @@
    "bytes": 59981
   },
   {
+   "id": "ambi_hoa_binaural",
+   "name": "Ambi HOA Binaural",
+   "category": "Advanced",
+   "tags": "ambisonics ambix hoa higher order third order decoder binaural headphones head tracking 360 vr immersive spatial gui",
+   "gfx": [
+    640,
+    460
+   ],
+   "ins": 16,
+   "outs": 2,
+   "sliders": 13,
+   "bytes": 222586
+  },
+  {
+   "id": "ambi_hoa_decoder",
+   "name": "Ambi HOA Decoder",
+   "category": "Advanced",
+   "tags": "ambisonics ambix hoa higher order third order decoder allrad speakers surround stereo quad 5.1 7.1 7.1.4 9.1.6 atmos bed immersive spatial max-re gui",
+   "gfx": [
+    640,
+    414
+   ],
+   "ins": 16,
+   "outs": 16,
+   "sliders": 6,
+   "bytes": 94949
+  },
+  {
+   "id": "ambi_hoa_encoder",
+   "name": "Ambi HOA Encoder",
+   "category": "Advanced",
+   "tags": "ambisonics ambix hoa higher order third order encoder panner 360 vr immersive spatial azimuth elevation gui",
+   "gfx": [
+    560,
+    344
+   ],
+   "ins": 2,
+   "outs": 16,
+   "sliders": 7,
+   "bytes": 72179
+  },
+  {
+   "id": "ambi_hoa_rotator",
+   "name": "Ambi HOA Rotator",
+   "category": "Advanced",
+   "tags": "ambisonics ambix hoa higher order third order rotator rotate yaw pitch roll head tracking mirror n3d format converter 360 vr immersive spatial gui",
+   "gfx": [
+    640,
+    546
+   ],
+   "ins": 16,
+   "outs": 16,
+   "sliders": 16,
+   "bytes": 106540
+  },
+  {
    "id": "ambi_mic",
    "name": "Ambi Mic",
    "category": "Advanced",
@@ -1296,12 +1352,12 @@
    "tags": "ambisonics ambix fuma foa first order rotator rotate yaw pitch roll head tracking mirror format converter 360 vr immersive spatial gui",
    "gfx": [
     480,
-    410
+    496
    ],
    "ins": 4,
    "outs": 4,
-   "sliders": 7,
-   "bytes": 59567
+   "sliders": 15,
+   "bytes": 78237
   },
   {
    "id": "amp_simulator",

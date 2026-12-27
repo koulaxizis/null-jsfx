@@ -12,8 +12,15 @@ namespace nullar {
 
 static const char* const kMirrorOptions[] = { "OFF", "L-R", "F-B", "U-D" };
 static const char* const kFormatOptions[] = { "AMBIX", "FUMA" };
+static const char* const kOffOn[] = { "OFF", "ON" };
+static const char* const kChannelOptions[] = { "OMNI", "1", "2", "3", "4", "5", "6", "7", "8",
+                                               "9", "10", "11", "12", "13", "14", "15", "16" };
+static const char* const kResolutionOptions[] = { "7-BIT", "14-BIT" };
+static const char* const kInvertOptions[] = { "NONE", "YAW", "YAW + ROLL", "ALL" };
+static const char* const kCentreOptions[] = { "OFF", "SET" };
 
-// slider1..slider7 of ambi_rotator.jsfx, in order
+// slider1..slider15 of ambi_rotator.jsfx, in order (head tracking appended 2026-12-26, off by
+// default: the first seven keep their indices)
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Yaw", "yaw", -180.0f, 180.0f, 0.0f, "deg", 1.0f },
     { "Pitch", "pitch", -90.0f, 90.0f, 0.0f, "deg", 1.0f },
@@ -22,6 +29,14 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Input Format", "input_format", 0.0f, 1.0f, 0.0f, "", 1.0f, kFormatOptions },
     { "Output Format", "output_format", 0.0f, 1.0f, 0.0f, "", 1.0f, kFormatOptions },
     { "Output", "output", -24.0f, 12.0f, 0.0f, "dB", 0.1f },
+    { "Tracking", "tracking", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },
+    { "Tracking Channel", "tracking_channel", 0.0f, 16.0f, 0.0f, "", 1.0f, kChannelOptions },
+    { "Yaw CC", "yaw_cc", 0.0f, 127.0f, 16.0f, "", 1.0f },
+    { "Pitch CC", "pitch_cc", 0.0f, 127.0f, 17.0f, "", 1.0f },
+    { "Roll CC", "roll_cc", 0.0f, 127.0f, 18.0f, "", 1.0f },
+    { "Resolution", "resolution", 0.0f, 1.0f, 1.0f, "", 1.0f, kResolutionOptions },
+    { "Invert", "invert", 0.0f, 3.0f, 0.0f, "", 1.0f, kInvertOptions },
+    { "Centre", "centre", 0.0f, 1.0f, 0.0f, "", 1.0f, kCentreOptions },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);
 

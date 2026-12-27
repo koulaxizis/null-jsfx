@@ -1,0 +1,587 @@
+desc:NULL Ambi HOA Rotator GFX
+author: Christos Koulaxizis
+tags: ambisonics ambix hoa higher order third order rotator rotate yaw pitch roll head tracking mirror n3d format converter 360 vr immersive spatial gui
+//category: Advanced
+//NULL JSFX v4.7 • https://nulljsfx.tech • MIT License
+
+import null_gfx.jsfx-inc
+
+slider1:3<1,3,1>-Order
+slider2:0<-180,180,1>-Yaw (deg)
+slider3:0<-90,90,1>-Pitch (deg)
+slider4:0<-180,180,1>-Roll (deg)
+slider5:0<0,3,1{Off,Left-Right,Front-Back,Up-Down}>-Mirror
+slider6:0<0,1,1{AmbiX,N3D}>-Input Format
+slider7:0<0,1,1{AmbiX,N3D}>-Output Format
+slider8:0<-24,12,0.1>-Output (dB)
+slider9:0<0,1,1{Off,On}>-Tracking
+slider10:0<0,16,1{Omni,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}>-Tracking Channel
+slider11:16<0,127,1>-Yaw CC
+slider12:17<0,127,1>-Pitch CC
+slider13:18<0,127,1>-Roll CC
+slider14:1<0,1,1{7-bit,14-bit}>-Resolution
+slider15:0<0,3,1{None,Yaw,Yaw + Roll,All}>-Invert
+slider16:0<0,1,1{Off,Set}>-Centre
+
+in_pin:W
+in_pin:Y
+in_pin:Z
+in_pin:X
+in_pin:V
+in_pin:T
+in_pin:R
+in_pin:S
+in_pin:U
+in_pin:Q
+in_pin:O
+in_pin:M
+in_pin:K
+in_pin:L
+in_pin:N
+in_pin:P
+out_pin:W
+out_pin:Y
+out_pin:Z
+out_pin:X
+out_pin:V
+out_pin:T
+out_pin:R
+out_pin:S
+out_pin:U
+out_pin:Q
+out_pin:O
+out_pin:M
+out_pin:K
+out_pin:L
+out_pin:N
+out_pin:P
+
+@init
+  // no ext_noinit: REAPER runs @init at Play, seek and render, where it resets the VST3/CLAP too (Bible II.1)
+  // NULL Ambi HOA Rotator (../ambi_hoa_rotator.jsfx) with its own interface: same audio code, plus @gfx.
+  gfx_ext_retina = 1;
+  // the field view's buffer (the GFX only): 512 samples of the 16 channels
+  FB = 20000; FSH = FB + 8192; FE = FSH + 16;
+  fb_p = 0;
+  // Turns, tilts and mirrors an Ambisonics sound field of order 1, 2 or 3 (AmbiX: ACN order,
+  // SN3D, 16 pins), with head tracking over MIDI. The channels above Order are silent.
+  //   - the scene is mirrored first (Left-Right flips y, Front-Back x, Up-Down z), then Roll,
+  //     Pitch and Yaw turn it as in NULL Ambi Rotator (a source at azimuth a ends at a + Yaw),
+  //     then it turns against the head of a tracker: a source at the direction v ends at A v,
+  //     A = H^T R D (D the mirror, R Ambi Rotator's yaw after pitch after roll, H the head's
+  //     rotation as in NULL Ambi HOA Binaural)
+  //   - the matrix of each degree l is the exact projection on a spherical 7-design of 24 points
+  //     u_i (the one of Ambi HOA Binaural): M_l = (2l + 1) / 24 x the sum over i of
+  //     Y_l(u_i) Y_l(A^T u_i)^T, Y the SN3D harmonics of NULL Ambi HOA Encoder; the design
+  //     integrates every product of two harmonics of degree 3 or less exactly, so M_l is the
+  //     rotation of the harmonics of degree l; first order is Ambi Rotator's 3 x 3 matrix
+  //   - Input Format N3D reads ACN order with N3D weights (SN3D x sqrt(2l + 1)), Output Format
+  //     N3D writes them
+  //   - the matrix is built again every 32 samples while a setting or the head moves, and the
+  //     gains glide linearly between two builds
+  // Head tracking: as in Ambi HOA Binaural (Yaw, Pitch, Roll CC on Tracking Channel, 14-bit with
+  // CC + 32 as the low byte, Invert, Centre). MIDI passes through. No latency.
+
+  // the 16 SN3D harmonics (ACN order) of the unit vector x y z into dst
+  function ah_sh(x, y, z, dst)
+  (
+    dst[0] = 1;
+    dst[1] = y;
+    dst[2] = z;
+    dst[3] = x;
+    dst[4] = sqrt(3) * x * y;
+    dst[5] = sqrt(3) * y * z;
+    dst[6] = 0.5 * (3 * z * z - 1);
+    dst[7] = sqrt(3) * x * z;
+    dst[8] = sqrt(3) / 2 * (x * x - y * y);
+    dst[9] = sqrt(5 / 8) * y * (3 * x * x - y * y);
+    dst[10] = sqrt(15) * x * y * z;
+    dst[11] = sqrt(3 / 8) * y * (5 * z * z - 1);
+    dst[12] = 0.5 * z * (5 * z * z - 3);
+    dst[13] = sqrt(3 / 8) * x * (5 * z * z - 1);
+    dst[14] = sqrt(15) / 2 * z * (x * x - y * y);
+    dst[15] = sqrt(5 / 8) * x * (x * x - 3 * y * y);
+  );
+
+  // the rotation of a direction for yaw, pitch and roll in degrees (Ambi Rotator's), into dst
+  // (row-major 3 x 3)
+  function hr_rot(yw, pt, rl, dst) local(cy, sy, cp, sp, cr, sr)
+  (
+    cy = cos(-yw * $pi / 180); sy = sin(-yw * $pi / 180);
+    cp = cos(pt * $pi / 180); sp = sin(pt * $pi / 180);
+    cr = cos(rl * $pi / 180); sr = sin(rl * $pi / 180);
+    dst[0] = cy * cp; dst[1] = cy * sp * sr - sy * cr; dst[2] = -cy * sp * cr - sy * sr;
+    dst[3] = sy * cp; dst[4] = sy * sp * sr + cy * cr; dst[5] = -sy * sp * cr + cy * sr;
+    dst[6] = sp; dst[7] = -cp * sr; dst[8] = cp * cr;
+  );
+
+  // the matrix for the settings and the head's pose (degrees) into TM: out k, in c at TM[k * 16 + c]
+  function hr_build(hy, hp, hr) local(i, j, k, c, l, b, n, x, y, z, w)
+  (
+    hr_rot(myaw, mpitch, mroll, RR);
+    // A = R D, then H^T R D when the head is turned
+    i = 0;
+    loop(3,
+      AA[i * 3] = RR[i * 3] * mx; AA[i * 3 + 1] = RR[i * 3 + 1] * my; AA[i * 3 + 2] = RR[i * 3 + 2] * mz;
+      i += 1;
+    );
+    hy != 0 || hp != 0 || hr != 0 ? (
+      hr_rot(hy, hp, hr, HH);
+      i = 0;
+      loop(3,
+        j = 0;
+        loop(3,
+          BB[i * 3 + j] = HH[i] * AA[j] + HH[3 + i] * AA[3 + j] + HH[6 + i] * AA[6 + j];
+          j += 1;
+        );
+        i += 1;
+      );
+      memcpy(AA, BB, 9);
+    );
+    memset(TM, 0, 256);
+    i = 0;
+    loop(24,
+      x = VX[i]; y = VY[i]; z = VZ[i];
+      ah_sh(x, y, z, SHA);
+      // A^T u_i
+      ah_sh(AA[0] * x + AA[3] * y + AA[6] * z, AA[1] * x + AA[4] * y + AA[7] * z,
+            AA[2] * x + AA[5] * y + AA[8] * z, SHB);
+      l = 0;
+      loop(order + 1,
+        b = l * l;
+        n = 2 * l + 1;
+        w = n / 24;
+        k = b;
+        loop(n,
+          c = b;
+          loop(n, TM[k * 16 + c] += w * SHA[k] * SHB[c]; c += 1;);
+          k += 1;
+        );
+        l += 1;
+      );
+      i += 1;
+    );
+    // the formats and the level
+    l = 0;
+    loop(order + 1,
+      b = l * l;
+      n = 2 * l + 1;
+      w = (fin ? 1 / sqrt(n) : 1) * (fout ? sqrt(n) : 1) * outg;
+      k = b;
+      loop(n,
+        c = b;
+        loop(n, TM[k * 16 + c] *= w; c += 1;);
+        k += 1;
+      );
+      l += 1;
+    );
+  );
+
+  // the head's pose from the tracker's CC (degrees, before Invert and Centre)
+  function ah_angle(msb, lsb, half)
+  (
+    hres ? (msb * 128 + lsb - 8192) / 8192 * half : (msb - 64) / 64 * half;
+  );
+
+  TD = 0;                              // the 7-design's point (a, b, c), then the permutations
+  TD[0] = 0.86624681810782059138; TD[1] = 0.42251865376111152912; TD[2] = 0.26663540151670472033;
+  PP = 4;                              // each permutation and its parity, in itertools order
+  PP[0] = 0; PP[1] = 1; PP[2] = 2; PP[3] = 0;
+  PP[4] = 0; PP[5] = 2; PP[6] = 1; PP[7] = 1;
+  PP[8] = 1; PP[9] = 0; PP[10] = 2; PP[11] = 1;
+  PP[12] = 1; PP[13] = 2; PP[14] = 0; PP[15] = 0;
+  PP[16] = 2; PP[17] = 0; PP[18] = 1; PP[19] = 0;
+  PP[20] = 2; PP[21] = 1; PP[22] = 0; PP[23] = 1;
+  VX = 32; VY = VX + 24; VZ = VY + 24;
+  SHA = VZ + 24; SHB = SHA + 16; RR = SHB + 16; HH = RR + 16; AA = HH + 16; BB = AA + 16;
+  IN = BB + 16; OUTV = IN + 16;
+  TM = OUTV + 16; SM = TM + 256; INC = SM + 256;
+  memset(VX, 0, INC + 256 - VX);
+  // the 24 points: (a, b, c) permuted and signed, the rotations of the cube only
+  i = 0;
+  k = 0;
+  loop(6,
+    s = 0;
+    loop(8,
+      q = (s >= 4) + (s % 4 >= 2) + (s % 2);
+      (q + PP[k * 4 + 3]) % 2 == 0 ? (
+        VX[i] = (s >= 4 ? -1 : 1) * TD[PP[k * 4]];
+        VY[i] = (s % 4 >= 2 ? -1 : 1) * TD[PP[k * 4 + 1]];
+        VZ[i] = (s % 2 ? -1 : 1) * TD[PP[k * 4 + 2]];
+        i += 1;
+      );
+      s += 1;
+    );
+    k += 1;
+  );
+  hr_init = 0;                         // no matrix yet
+  hr_dirty = 0;                        // a setting changed since the last build
+  ah_cnt = 0;                          // samples since the last 32-sample step
+  ah_left = 0;                         // samples left of a glide
+  ah_by = ah_bp = ah_br = 0;           // the pose the matrix was built for
+  ah_ty = ah_tp = ah_tr = 0;
+  ah_ym = ah_pm = ah_rm = 64; ah_yl = ah_pl = ah_rl = 0;
+  ah_cy = ah_cp = ah_cr = 0;
+
+  function update()
+  (
+    order = max(1, min(3, floor(slider1 + 0.5)));
+    nch = (order + 1) * (order + 1);
+    myaw = slider2; mpitch = slider3; mroll = slider4;
+    mx = slider5 == 2 ? -1 : 1;
+    my = slider5 == 1 ? -1 : 1;
+    mz = slider5 == 3 ? -1 : 1;
+    fin = slider6 >= 0.5;
+    fout = slider7 >= 0.5;
+    outg = 10 ^ (slider8 / 20);
+    track = slider9 >= 0.5;
+    tch = floor(slider10 + 0.5);
+    ycc = floor(slider11 + 0.5); pcc = floor(slider12 + 0.5); rcc = floor(slider13 + 0.5);
+    hres = slider14 >= 0.5;
+    inv = floor(slider15 + 0.5);
+    // the first @slider and another order: the matrix at once; any other change glides
+    !hr_init || order != hr_ord ? (
+      hr_ord = order;
+      hr_build(ah_by, ah_bp, ah_br);
+      memcpy(SM, TM, 256);
+      ah_left = 0;
+      hr_init = 1;
+      hr_dirty = 0;
+    ) : (
+      hr_dirty = 1;
+    );
+  );
+
+  // ---- factory presets: generated by tools/build_presets.py, do not edit ----
+  ng_pre_n = 17;
+  strcpy(#ng_h_ix, "");
+  ng_hist_add(1); ng_hist_add(2); ng_hist_add(3); ng_hist_add(4); ng_hist_add(5); ng_hist_add(6); ng_hist_add(7); ng_hist_add(8); ng_hist_add(9); ng_hist_add(10); ng_hist_add(11); ng_hist_add(12); ng_hist_add(13); ng_hist_add(14); ng_hist_add(15);
+  ng_hist_init();
+  ng_dice_add(1, 1, 3, 1, 0); ng_dice_add(2, -180, 180, 1, 0); ng_dice_add(3, -90, 90, 1, 0); ng_dice_add(4, -180, 180, 1, 0); ng_dice_add(5, 0, 3, 1, 0); ng_dice_add(9, 0, 1, 1, 0); ng_dice_add(11, 0, 127, 1, 0); ng_dice_add(12, 0, 127, 1, 0); ng_dice_add(13, 0, 127, 1, 0); ng_dice_add(14, 0, 1, 1, 0); ng_dice_add(15, 0, 3, 1, 0);
+
+  function ng_preset_load(p)
+  (
+    p == 0 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 1 ? ( ng_slider_set(1, 3); ng_slider_set(2, 90); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 2 ? ( ng_slider_set(1, 3); ng_slider_set(2, -90); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 3 ? ( ng_slider_set(1, 3); ng_slider_set(2, 180); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 4 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 30); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 5 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, -30); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 6 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 30); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 7 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 1); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 8 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 2); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 9 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 3); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 10 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 1); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 11 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 1); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 12 ? ( ng_slider_set(1, 2); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 13 ? ( ng_slider_set(1, 1); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 0); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 14 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 0); );
+    p == 15 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 0); ng_slider_set(15, 0); );
+    p == 16 ? ( ng_slider_set(1, 3); ng_slider_set(2, 0); ng_slider_set(3, 0); ng_slider_set(4, 0); ng_slider_set(5, 0); ng_slider_set(6, 0); ng_slider_set(7, 0); ng_slider_set(8, 0); ng_slider_set(9, 1); ng_slider_set(10, 0); ng_slider_set(11, 16); ng_slider_set(12, 17); ng_slider_set(13, 18); ng_slider_set(14, 1); ng_slider_set(15, 2); );
+  );
+
+  // the first preset every slider matches, or -1
+  function ng_preset_match() local(m)
+  (
+    m = -1;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 0;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 90) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 1;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, -90) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 2;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 180) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 3;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 30) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 4;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, -30) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 5;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 30) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 6;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 1) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 7;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 2) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 8;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 3) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 9;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 1) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 10;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 1) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 11;
+    m < 0 && ng_pre_eq(slider1, 2) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 12;
+    m < 0 && ng_pre_eq(slider1, 1) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 0) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 13;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 0) ? m = 14;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 0) && ng_pre_eq(slider15, 0) ? m = 15;
+    m < 0 && ng_pre_eq(slider1, 3) && ng_pre_eq(slider2, 0) && ng_pre_eq(slider3, 0) && ng_pre_eq(slider4, 0) && ng_pre_eq(slider5, 0) && ng_pre_eq(slider6, 0) && ng_pre_eq(slider7, 0) && ng_pre_eq(slider8, 0) && ng_pre_eq(slider9, 1) && ng_pre_eq(slider10, 0) && ng_pre_eq(slider11, 16) && ng_pre_eq(slider12, 17) && ng_pre_eq(slider13, 18) && ng_pre_eq(slider14, 1) && ng_pre_eq(slider15, 2) ? m = 16;
+    m;
+  );
+
+  function ng_preset_name(p) local(s)
+  (
+    s = "";
+    p == 0 ? s = "Default";
+    p == 1 ? s = "Turn Right 90";
+    p == 2 ? s = "Turn Left 90";
+    p == 3 ? s = "Turn Around";
+    p == 4 ? s = "Front Up 30";
+    p == 5 ? s = "Front Down 30";
+    p == 6 ? s = "Right Side Up 30";
+    p == 7 ? s = "Mirror Left-Right";
+    p == 8 ? s = "Mirror Front-Back";
+    p == 9 ? s = "Mirror Up-Down";
+    p == 10 ? s = "N3D to AmbiX";
+    p == 11 ? s = "AmbiX to N3D";
+    p == 12 ? s = "Second Order";
+    p == 13 ? s = "First Order";
+    p == 14 ? s = "Head Tracker 14-bit";
+    p == 15 ? s = "Head Tracker 7-bit";
+    p == 16 ? s = "Tracker Yaw Roll Flipped";
+    s;
+  );
+
+  // the hint line under the controls: a short help text per slider (from tools/site_content.json)
+  function ng_hint_text(i) local(s)
+  (
+    s = "";
+    i == 1 ? s = "Ambisonics order of the field: 1 (4 channels), 2 (9) or 3 (16); the channels above it are silent";
+    i == 2 ? s = "Turns the whole scene around the listener: positive turns it to the right, so a source at azimuth a ends";
+    i == 3 ? s = "Tilts the scene: positive lifts what is in front and lowers what is behind";
+    i == 4 ? s = "Rolls the scene: positive lifts the right side and lowers the left";
+    i == 5 ? s = "Flips the scene left-right, front-back or up-down before it turns";
+    i == 6 ? s = "Reads the 16 input pins as AmbiX (SN3D) or N3D, both in ACN order";
+    i == 7 ? s = "Writes the 16 output pins as AmbiX or N3D";
+    i == 8 ? s = "Output level";
+    i == 9 ? s = "On turns the sound field against the head's turns sent by a head tracker as MIDI CC";
+    i == 10 ? s = "MIDI channel of the tracker, or Omni for any";
+    i == 11 ? s = "CC number of the head's turn (yaw); in 14-bit this CC + 32 is the low byte";
+    i == 12 ? s = "CC number of the head's tilt up and down (pitch)";
+    i == 13 ? s = "CC number of the head's tilt to the side (roll)";
+    i == 14 ? s = "7-bit CC (steps of 2.8 degrees) or 14-bit pairs";
+    i == 15 ? s = "Flips the angles a tracker sends the other way round";
+    i == 16 ? s = "Set takes the head's pose as straight ahead, then goes back to Off";
+    s;
+  );
+
+  function ng_presets() local(i)
+  (
+    ng_hint_i > 0 && !ng_pre_open ? ng_hint(ng_hint_text(ng_hint_i));
+    ng_pre_req >= 0 ? ( ng_preset_load(ng_pre_req); update(); ng_pre_req = -1; );
+    ng_hist() ? update();
+    ng_pre_cur = ng_preset_match();
+    ng_pre_open ? (
+      ng_pre_menu_begin();
+      i = 0;
+      loop(ng_pre_n, ng_pre_item(i, ng_preset_name(i)); i += 1;);
+      ng_pre_menu_end();
+    );
+    strcpy(#ng_pre_name, ng_pre_cur >= 0 ? ng_preset_name(ng_pre_cur) : "CUSTOM");
+  );
+  // ---- end of factory presets ----
+
+@slider
+  update();
+
+@block
+  // the tracker's CC on Tracking Channel (Omni: any), every message passed on
+  while (midirecv(ah_o, ah_m1, ah_m2, ah_m3)) (
+    (ah_m1 & 0xF0) == 0xB0 && (tch == 0 || (ah_m1 & 15) == tch - 1) ? (
+      ah_m2 == ycc ? ah_ym = ah_m3 : ah_m2 == ycc + 32 ? ah_yl = ah_m3;
+      ah_m2 == pcc ? ah_pm = ah_m3 : ah_m2 == pcc + 32 ? ah_pl = ah_m3;
+      ah_m2 == rcc ? ah_rm = ah_m3 : ah_m2 == rcc + 32 ? ah_rl = ah_m3;
+    );
+    midisend(ah_o, ah_m1, ah_m2, ah_m3);
+  );
+  ah_hy = ah_angle(ah_ym, ah_yl, 180);
+  ah_hp = ah_angle(ah_pm, ah_pl, 90);
+  ah_hr = ah_angle(ah_rm, ah_rl, 180);
+  // Centre: this pose is straight ahead from now on; Centre goes back to Off
+  slider16 >= 0.5 ? (
+    ah_cy = ah_hy; ah_cp = ah_hp; ah_cr = ah_hr;
+    slider16 = 0;
+    sliderchange(slider16);
+  );
+  // the pose the field turns against: none with Tracking Off
+  ah_ty = track ? (inv >= 1 ? -1 : 1) * (ah_hy - ah_cy) : 0;
+  ah_tp = track ? (inv == 3 ? -1 : 1) * (ah_hp - ah_cp) : 0;
+  ah_tr = track ? (inv >= 2 ? -1 : 1) * (ah_hr - ah_cr) : 0;
+
+@sample
+  // every 32 samples: a new setting or pose builds the matrix again, to glide to over the next 32
+  ah_cnt == 0 && (hr_dirty || ah_ty != ah_by || ah_tp != ah_bp || ah_tr != ah_br) ? (
+    ah_by = ah_ty; ah_bp = ah_tp; ah_br = ah_tr;
+    hr_dirty = 0;
+    hr_build(ah_by, ah_bp, ah_br);
+    ah_k = 0;
+    loop(256, INC[ah_k] = (TM[ah_k] - SM[ah_k]) / 32; ah_k += 1;);
+    ah_left = 32;
+  );
+  ah_left > 0 ? (
+    ah_left -= 1;
+    ah_k = 0;
+    ah_left > 0 ? (
+      loop(256, SM[ah_k] += INC[ah_k]; ah_k += 1;);
+    ) : (
+      memcpy(SM, TM, 256);
+    );
+  );
+  ah_cnt += 1; ah_cnt >= 32 ? ah_cnt = 0;
+
+  IN[0] = spl0; IN[1] = spl1; IN[2] = spl2; IN[3] = spl3;
+  IN[4] = spl4; IN[5] = spl5; IN[6] = spl6; IN[7] = spl7;
+  IN[8] = spl8; IN[9] = spl9; IN[10] = spl10; IN[11] = spl11;
+  IN[12] = spl12; IN[13] = spl13; IN[14] = spl14; IN[15] = spl15;
+  // each degree's block of the matrix; the channels above Order stay silent
+  memset(OUTV, 0, 16);
+  ah_l = 0;
+  loop(order + 1,
+    ah_b = ah_l * ah_l;
+    ah_n = 2 * ah_l + 1;
+    ah_k = ah_b;
+    loop(ah_n,
+      ah_r = ah_k * 16;
+      ah_s = SM[ah_r + ah_b] * IN[ah_b];
+      ah_c = ah_b + 1;
+      loop(ah_n - 1, ah_s += SM[ah_r + ah_c] * IN[ah_c]; ah_c += 1;);
+      OUTV[ah_k] = ah_s;
+      ah_k += 1;
+    );
+    ah_l += 1;
+  );
+  spl0 = OUTV[0];
+  spl1 = OUTV[1];
+  spl2 = OUTV[2];
+  spl3 = OUTV[3];
+  spl4 = OUTV[4];
+  spl5 = OUTV[5];
+  spl6 = OUTV[6];
+  spl7 = OUTV[7];
+  spl8 = OUTV[8];
+  spl9 = OUTV[9];
+  spl10 = OUTV[10];
+  spl11 = OUTV[11];
+  spl12 = OUTV[12];
+  spl13 = OUTV[13];
+  spl14 = OUTV[14];
+  spl15 = OUTV[15];
+  // the field view (the GFX only): the last 512 output samples
+  fb_k = fb_p * 16;
+  fb_j = 0;
+  loop(16, FB[fb_k + fb_j] = OUTV[fb_j]; fb_j += 1;);
+  fb_p = (fb_p + 1) & 511;
+
+@gfx 640 546
+  ng_knobs_begin("AMBI HOA ROTATOR", "ADVANCED", 640, 200, 3, 0);
+  // the field view: the energy of the field in the last 512 samples (every 4th), at 48 directions
+  // around the head from above (az) and 48 in the vertical plane front to back (side), into FE
+  function fv_energy(nc) local(k, d, s, e, b, j, t, x, y, z)
+  (
+    d = 0;
+    loop(96,
+      t = (d % 48) * 2 * $pi / 48;
+      d < 48 ? ( x = cos(t); y = -sin(t); z = 0; ) : ( x = cos(t); y = 0; z = sin(t); );
+      ah_sh(x, y, z, FSH);
+      e = 0;
+      s = 0;
+      loop(128,
+        k = ((fb_p - 1 - s * 4) & 511) * 16;
+        b = FSH[0] * FB[k];
+        j = 1;
+        loop(nc - 1, b += FSH[j] * FB[k + j]; j += 1;);
+        e += b * b;
+        s += 1;
+      );
+      FE[d] = e;
+      d += 1;
+    );
+  );
+
+  // a ring of 48 energies at FE[o] around cx cy, radius r, the loudest at r
+  function fv_draw(o, cx, cy, r, mx, side) local(d, t, q, x, y, x0, y0, x1, y1)
+  (
+    ng_col(NG_BORDER, 1);
+    gfx_circle(X(cx), Y(cy), r * ng_s, 0, 1);
+    gfx_line(X(cx - r), Y(cy), X(cx + r), Y(cy), 1);
+    gfx_line(X(cx), Y(cy - r), X(cx), Y(cy + r), 1);
+    ng_col(NG_ACCENT, 1);
+    d = 0;
+    loop(49,
+      t = (d % 48) * 2 * $pi / 48;
+      q = mx > 0 ? r * (0.12 + 0.88 * sqrt(FE[o + d % 48] / mx)) : r * 0.12;
+      // above: front up, azimuth to the right; side: front to the right, up up
+      side ? ( x = cx + q * cos(t); y = cy - q * sin(t); ) : ( x = cx + q * sin(t); y = cy - q * cos(t); );
+      d > 0 ? gfx_line(X(x0), Y(y0), X(x), Y(y), 1);
+      x0 = x; y0 = y;
+      d += 1;
+    );
+  );
+
+  // the field after the rotation from above and from the side, then the turn
+  fv_energy(nch);
+  fv_mx = 0; fv_k = 0; loop(96, fv_mx = max(fv_mx, FE[fv_k]); fv_k += 1;);
+  fv_w = 200;
+  fv_r = ng_vh / 2 - 18;
+  ng_col(NG_BG, 1);
+  gfx_rect(X(ng_vx), Y(ng_vy), fv_w * ng_s, ng_vh * ng_s);
+  gfx_rect(X(ng_vx + fv_w + 8), Y(ng_vy), fv_w * ng_s, ng_vh * ng_s);
+  gfx_rect(X(ng_vx + 2 * fv_w + 16), Y(ng_vy), (ng_vw - 2 * fv_w - 16) * ng_s, ng_vh * ng_s);
+  fv_draw(0, ng_vx + fv_w / 2, ng_vy + ng_vh / 2 + 4, fv_r, fv_mx, 0);
+  fv_draw(48, ng_vx + fv_w + 8 + fv_w / 2, ng_vy + ng_vh / 2 + 4, fv_r, fv_mx, 1);
+  ng_font(1, 7, 1);
+  ng_col(NG_MUTED, 1);
+  ng_txt("TOP", ng_vx + 6, ng_vy + 4, 0, 1.2);
+  ng_txt("SIDE", ng_vx + fv_w + 14, ng_vy + 4, 0, 1.2);
+  ng_col(NG_TEXT, 1);
+  ng_txt(order == 1 ? "1ST ORDER" : order == 2 ? "2ND ORDER" : "3RD ORDER", ng_vx + fv_w - 6, ng_vy + 4, 2, 1.2);
+  ng_txt(fin ? (fout ? "N3D > N3D" : "N3D > AMBIX") : (fout ? "AMBIX > N3D" : "AMBIX > AMBIX"), ng_vx + 2 * fv_w + 8 - 6, ng_vy + 4, 2, 1);
+  fv_tx = ng_vx + 2 * fv_w + 16;
+  fv_tw = ng_vw - 2 * fv_w - 16;
+  ng_col(NG_MUTED, 1);
+  ng_txt("TURN", fv_tx + 6, ng_vy + 4, 0, 1.2);
+  ng_col(track ? NG_ACCENT : NG_BORDER, 1);
+  gfx_circle(X(fv_tx + fv_tw - 12), Y(ng_vy + 8), 3.5 * ng_s, 1, 1);
+  fv_k = 0;
+  loop(3,
+    fv_v = fv_k == 0 ? slider2 : fv_k == 1 ? slider3 : slider4;
+    fv_h = fv_k == 0 ? ah_by : fv_k == 1 ? ah_bp : ah_br;
+    fv_lim = fv_k == 1 ? 90 : 180;
+    fv_yy = ng_vy + 40 + fv_k * 42;
+    ng_font(1, 7, 1);
+    ng_col(NG_MUTED, 1);
+    ng_txt(fv_k == 0 ? "YAW" : fv_k == 1 ? "PITCH" : "ROLL", fv_tx + 8, fv_yy - 12, 0, 1);
+    sprintf(#fv_s, track ? "%d / HEAD %.0f" : "%d deg", fv_v, fv_h);
+    ng_col(NG_TEXT, 1);
+    ng_txt(#fv_s, fv_tx + fv_tw - 8, fv_yy - 12, 2, 0);
+    ng_col(NG_BORDER, 1);
+    gfx_rect(X(fv_tx + 8), Y(fv_yy), (fv_tw - 16) * ng_s, 4 * ng_s);
+    ng_col(NG_ACCENT, 1);
+    gfx_circle(X(fv_tx + 8 + (fv_tw - 16) * (0.5 + 0.5 * fv_v / fv_lim)), Y(fv_yy + 2), 4 * ng_s, 1, 1);
+    track ? (
+      ng_col(NG_MUTED, 1);
+      gfx_circle(X(fv_tx + 8 + (fv_tw - 16) * (0.5 + 0.5 * max(-1, min(1, fv_h / fv_lim)))), Y(fv_yy + 2), 3 * ng_s, 0, 1);
+    );
+    fv_k += 1;
+  );
+  slider5 >= 1 ? (
+    ng_font(1, 6.5, 1);
+    ng_col(NG_MUTED, 1);
+    ng_txt(slider5 == 1 ? "MIRROR L-R" : slider5 == 2 ? "MIRROR F-B" : "MIRROR U-D", fv_tx + 8, ng_vy + ng_vh - 14, 0, 0.6);
+  );
+
+  ng_row(6);
+  ng_select_ctl(1, "ORDER", "1ST|2ND|3RD", 1) ? update();
+  sprintf(#v2, "%d deg", slider2);
+  ng_knob_ctl(2, "YAW", #v2, -180, 180, 0, 1, 1) ? update();
+  sprintf(#v3, "%d deg", slider3);
+  ng_knob_ctl(3, "PITCH", #v3, -90, 90, 0, 1, 1) ? update();
+  sprintf(#v4, "%d deg", slider4);
+  ng_knob_ctl(4, "ROLL", #v4, -180, 180, 0, 1, 1) ? update();
+  ng_select_ctl(5, "MIRROR", "OFF|L-R|F-B|U-D", 0) ? update();
+  sprintf(#v8, "%.1f dB", slider8);
+  ng_knob_ctl(8, "OUTPUT", #v8, -24, 12, 0, 0.1, 1) ? update();
+  ng_row(5);
+  ng_select_ctl(6, "INPUT", "AMBIX|N3D", 0) ? update();
+  ng_select_ctl(7, "OUTPUT FMT", "AMBIX|N3D", 0) ? update();
+  ng_select_ctl(9, "TRACKING", "OFF|ON", 0) ? update();
+  ng_select_ctl(10, "CHANNEL", "OMNI|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16", 0) ? update();
+  ng_select_ctl(14, "RESOLUTION", "7-BIT|14-BIT", 0) ? update();
+  ng_row(5);
+  sprintf(#v11, "CC %d", slider11);
+  ng_knob_ctl(11, "YAW CC", #v11, 0, 127, 16, 1, 0) ? update();
+  sprintf(#v12, "CC %d", slider12);
+  ng_knob_ctl(12, "PITCH CC", #v12, 0, 127, 17, 1, 0) ? update();
+  sprintf(#v13, "CC %d", slider13);
+  ng_knob_ctl(13, "ROLL CC", #v13, 0, 127, 18, 1, 0) ? update();
+  ng_select_ctl(15, "INVERT", "NONE|YAW|YAW+ROLL|ALL", 0) ? update();
+  ng_select_ctl(16, "CENTRE", "OFF|SET", 0) ? update();
+
+  ng_end();
+
+  ng_presets(); // the preset list (generated by tools/build_presets.py)

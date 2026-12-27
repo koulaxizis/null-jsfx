@@ -109,6 +109,10 @@ KEPT_NAMES = {
     "feedback_finder": ("Clear",),
     # so is Feedback Suppressor's Clear
     "assisted_feedback_suppressor": ("Clear",),
+    # the Centre of the head-tracking plugins takes the head's pose once
+    "ambi_hoa_binaural": ("Centre",),
+    "ambi_hoa_rotator": ("Centre",),
+    "ambi_rotator": ("Centre",),
     # Looper's Mode acts when it changes (Record, Stop, Clear): a preset never touches the loop
     "looper": ("Mode",),
 }

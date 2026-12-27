@@ -11,6 +11,14 @@ slider4:0<0,3,1{Off,Left-Right,Front-Back,Up-Down}>Mirror
 slider5:0<0,1,1{AmbiX,FuMa}>Input Format
 slider6:0<0,1,1{AmbiX,FuMa}>Output Format
 slider7:0<-24,12,0.1>Output (dB)
+slider8:0<0,1,1{Off,On}>Tracking
+slider9:0<0,16,1{Omni,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}>Tracking Channel
+slider10:16<0,127,1>Yaw CC
+slider11:17<0,127,1>Pitch CC
+slider12:18<0,127,1>Roll CC
+slider13:1<0,1,1{7-bit,14-bit}>Resolution
+slider14:0<0,3,1{None,Yaw,Yaw + Roll,All}>Invert
+slider15:0<0,1,1{Off,Set}>Centre
 
 in_pin:W
 in_pin:Y
@@ -31,43 +39,121 @@ out_pin:X
   //     the scene to the right, the suite's azimuth convention: a source at azimuth a ends at a +
   //     Yaw) turn it; the first-order part X Y Z turns like a direction, W stays
   //   - the 4x4 matrix glides over about 20 ms, so automated head tracking does not click
+  // Head tracking (2026-12-26, off by default): CC from a head tracker, as in NULL Ambi HOA
+  // Binaural (Yaw, Pitch, Roll CC on Tracking Channel, 14-bit with CC + 32 as the low byte,
+  // Invert, Centre), turns the scene against the head after the sliders: a source at the
+  // direction v ends at H^T R D v (H the head's rotation). The head's pose is read every 32
+  // samples; with Tracking Off the plugin is as before. MIDI passes through.
   TM = 0; SM = 16;                     // target and smoothed matrix: out row r, in column c at r * 4 + c
   memset(0, 0, 32);
   ar_init = 0;
+  ar_cnt = 0;                          // samples since the last 32-sample step
+  ah_by = ah_bp = ah_br = 0;           // the head's pose the matrix was built for
+  ah_ty = ah_tp = ah_tr = 0;
+  ah_ym = ah_pm = ah_rm = 64; ah_yl = ah_pl = ah_rl = 0;
+  ah_cy = ah_cp = ah_cr = 0;
+
+  // the head's pose from the tracker's CC (degrees, before Invert and Centre)
+  function ah_angle(msb, lsb, half)
+  (
+    hres ? (msb * 128 + lsb - 8192) / 8192 * half : (msb - 64) / 64 * half;
+  );
+
+  // the target matrix TM from the rotation r00..r22, turned against the head's pose (degrees)
+  function ar_fill(hy, hp, hr) local(cy, sy, cp, sp, cr, sr, h00, h01, h02, h10, h11, h12, h20, h21, h22,
+                                      q00, q01, q02, q10, q11, q12, q20, q21, q22)
+  (
+    q00 = r00; q01 = r01; q02 = r02;
+    q10 = r10; q11 = r11; q12 = r12;
+    q20 = r20; q21 = r21; q22 = r22;
+    hy != 0 || hp != 0 || hr != 0 ? (
+      cy = cos(-hy * $pi / 180); sy = sin(-hy * $pi / 180);
+      cp = cos(hp * $pi / 180); sp = sin(hp * $pi / 180);
+      cr = cos(hr * $pi / 180); sr = sin(hr * $pi / 180);
+      h00 = cy * cp; h01 = cy * sp * sr - sy * cr; h02 = -cy * sp * cr - sy * sr;
+      h10 = sy * cp; h11 = sy * sp * sr + cy * cr; h12 = -sy * sp * cr + cy * sr;
+      h20 = sp; h21 = -cp * sr; h22 = cp * cr;
+      // H^T R
+      q00 = h00 * r00 + h10 * r10 + h20 * r20; q01 = h00 * r01 + h10 * r11 + h20 * r21; q02 = h00 * r02 + h10 * r12 + h20 * r22;
+      q10 = h01 * r00 + h11 * r10 + h21 * r20; q11 = h01 * r01 + h11 * r11 + h21 * r21; q12 = h01 * r02 + h11 * r12 + h21 * r22;
+      q20 = h02 * r00 + h12 * r10 + h22 * r20; q21 = h02 * r01 + h12 * r11 + h22 * r21; q22 = h02 * r02 + h12 * r12 + h22 * r22;
+    );
+    memset(TM, 0, 16);
+    TM[0] = (fin ? sqrt(2) : 1) * (fout ? sqrt(0.5) : 1) * outg;
+    TM[ox * 4 + ix] = q00 * mx * outg; TM[ox * 4 + iy] = q01 * my * outg; TM[ox * 4 + iz] = q02 * mz * outg;
+    TM[oy * 4 + ix] = q10 * mx * outg; TM[oy * 4 + iy] = q11 * my * outg; TM[oy * 4 + iz] = q12 * mz * outg;
+    TM[oz * 4 + ix] = q20 * mx * outg; TM[oz * 4 + iy] = q21 * my * outg; TM[oz * 4 + iz] = q22 * mz * outg;
+  );
+
+  function update()
+  (
+    ar_y = -slider1 * $pi / 180;
+    ar_p = slider2 * $pi / 180;
+    ar_r = slider3 * $pi / 180;
+    outg = 10 ^ (slider7 / 20);
+    // the rotation of a direction (x front, y left, z up): yaw after pitch after roll
+    cy = cos(ar_y); sy = sin(ar_y);
+    cp = cos(ar_p); sp = sin(ar_p);
+    cr = cos(ar_r); sr = sin(ar_r);
+    // roll about x: y' = y cr + z sr, z' = -y sr + z cr; pitch about y: x' = x cp - z sp,
+    // z' = x sp + z cp; yaw about z: x' = x cy - y sy, y' = x sy + y cy
+    r00 = cy * cp; r01 = cy * sp * sr - sy * cr; r02 = -cy * sp * cr - sy * sr;
+    r10 = sy * cp; r11 = sy * sp * sr + cy * cr; r12 = -sy * sp * cr + cy * sr;
+    r20 = sp; r21 = -cp * sr; r22 = cp * cr;
+    // the mirror flips one input axis
+    mx = slider4 == 2 ? -1 : 1;
+    my = slider4 == 1 ? -1 : 1;
+    mz = slider4 == 3 ? -1 : 1;
+    // the pins of the input and the output: W, then x y z (AmbiX: W Y Z X; FuMa: W X Y Z)
+    fin = slider5 >= 0.5;
+    fout = slider6 >= 0.5;
+    ix = fin ? 1 : 3; iy = fin ? 2 : 1; iz = fin ? 3 : 2;
+    ox = fout ? 1 : 3; oy = fout ? 2 : 1; oz = fout ? 3 : 2;
+    track = slider8 >= 0.5;
+    tch = floor(slider9 + 0.5);
+    ycc = floor(slider10 + 0.5); pcc = floor(slider11 + 0.5); rcc = floor(slider12 + 0.5);
+    hres = slider13 >= 0.5;
+    inv = floor(slider14 + 0.5);
+    ar_fill(ah_by, ah_bp, ah_br);
+    // the first @slider: no glide
+    !ar_init ? ( memcpy(SM, TM, 16); ar_init = 1; );
+    sm_c = exp(-1 / (0.02 * srate / 3));
+  );
 
 @slider
-  ar_y = -slider1 * $pi / 180;
-  ar_p = slider2 * $pi / 180;
-  ar_r = slider3 * $pi / 180;
-  outg = 10 ^ (slider7 / 20);
-  // the rotation of a direction (x front, y left, z up): yaw after pitch after roll
-  cy = cos(ar_y); sy = sin(ar_y);
-  cp = cos(ar_p); sp = sin(ar_p);
-  cr = cos(ar_r); sr = sin(ar_r);
-  // roll about x: y' = y cr + z sr, z' = -y sr + z cr; pitch about y: x' = x cp - z sp,
-  // z' = x sp + z cp; yaw about z: x' = x cy - y sy, y' = x sy + y cy
-  r00 = cy * cp; r01 = cy * sp * sr - sy * cr; r02 = -cy * sp * cr - sy * sr;
-  r10 = sy * cp; r11 = sy * sp * sr + cy * cr; r12 = -sy * sp * cr + cy * sr;
-  r20 = sp; r21 = -cp * sr; r22 = cp * cr;
-  // the mirror flips one input axis
-  mx = slider4 == 2 ? -1 : 1;
-  my = slider4 == 1 ? -1 : 1;
-  mz = slider4 == 3 ? -1 : 1;
-  // the pins of the input and the output: W, then x y z (AmbiX: W Y Z X; FuMa: W X Y Z)
-  fin = slider5 >= 0.5;
-  fout = slider6 >= 0.5;
-  ix = fin ? 1 : 3; iy = fin ? 2 : 1; iz = fin ? 3 : 2;
-  ox = fout ? 1 : 3; oy = fout ? 2 : 1; oz = fout ? 3 : 2;
-  memset(TM, 0, 16);
-  TM[0] = (fin ? sqrt(2) : 1) * (fout ? sqrt(0.5) : 1) * outg;
-  TM[ox * 4 + ix] = r00 * mx * outg; TM[ox * 4 + iy] = r01 * my * outg; TM[ox * 4 + iz] = r02 * mz * outg;
-  TM[oy * 4 + ix] = r10 * mx * outg; TM[oy * 4 + iy] = r11 * my * outg; TM[oy * 4 + iz] = r12 * mz * outg;
-  TM[oz * 4 + ix] = r20 * mx * outg; TM[oz * 4 + iy] = r21 * my * outg; TM[oz * 4 + iz] = r22 * mz * outg;
-  // the first @slider: no glide
-  !ar_init ? ( memcpy(SM, TM, 16); ar_init = 1; );
-  sm_c = exp(-1 / (0.02 * srate / 3));
+  update();
+
+@block
+  // the tracker's CC on Tracking Channel (Omni: any), every message passed on
+  while (midirecv(ah_o, ah_m1, ah_m2, ah_m3)) (
+    (ah_m1 & 0xF0) == 0xB0 && (tch == 0 || (ah_m1 & 15) == tch - 1) ? (
+      ah_m2 == ycc ? ah_ym = ah_m3 : ah_m2 == ycc + 32 ? ah_yl = ah_m3;
+      ah_m2 == pcc ? ah_pm = ah_m3 : ah_m2 == pcc + 32 ? ah_pl = ah_m3;
+      ah_m2 == rcc ? ah_rm = ah_m3 : ah_m2 == rcc + 32 ? ah_rl = ah_m3;
+    );
+    midisend(ah_o, ah_m1, ah_m2, ah_m3);
+  );
+  ah_hy = ah_angle(ah_ym, ah_yl, 180);
+  ah_hp = ah_angle(ah_pm, ah_pl, 90);
+  ah_hr = ah_angle(ah_rm, ah_rl, 180);
+  // Centre: this pose is straight ahead from now on; Centre goes back to Off
+  slider15 >= 0.5 ? (
+    ah_cy = ah_hy; ah_cp = ah_hp; ah_cr = ah_hr;
+    slider15 = 0;
+    sliderchange(slider15);
+  );
+  // the pose the field turns against: none with Tracking Off
+  ah_ty = track ? (inv >= 1 ? -1 : 1) * (ah_hy - ah_cy) : 0;
+  ah_tp = track ? (inv == 3 ? -1 : 1) * (ah_hp - ah_cp) : 0;
+  ah_tr = track ? (inv >= 2 ? -1 : 1) * (ah_hr - ah_cr) : 0;
 
 @sample
+  // every 32 samples: a new pose of the head gives a new target, which the matrix glides to
+  ar_cnt == 0 && (ah_ty != ah_by || ah_tp != ah_bp || ah_tr != ah_br) ? (
+    ah_by = ah_ty; ah_bp = ah_tp; ah_br = ah_tr;
+    ar_fill(ah_by, ah_bp, ah_br);
+  );
+  ar_cnt += 1; ar_cnt >= 32 ? ar_cnt = 0;
   i0 = spl0; i1 = spl1; i2 = spl2; i3 = spl3;
   k = 0;
   loop(16, SM[k] = TM[k] + (SM[k] - TM[k]) * sm_c; k += 1;);
