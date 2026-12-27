@@ -7,8 +7,16 @@ name: Notify orOS
 #                  waits for Christos's Approve and ends only after the release is published
 #   beta-merged    a PR merged into main (not a release PR) added or changed a plugin that the site
 #                  labels beta: a listening check is due
+#   webhook-test   run by hand (workflow_dispatch, webhook_test true): one notice marked ΔΟΚΙΜΗ
+#                  that starts "[NULL JSFX] Beta", to check the secret and orOS's rule
 
 on:
+  workflow_dispatch:
+    inputs:
+      webhook_test:
+        description: Send one test notice marked ΔΟΚΙΜΗ to orOS
+        type: boolean
+        default: false
   pull_request:
     types: [closed]
     branches: [main]
@@ -52,3 +60,17 @@ jobs:
             printf '%s\n' "$got" >> "$files"
           done
           python3 tools/oros_notify.py beta-merged --files "$files" --number "$PR" --title "$TITLE" --pr-url "$PR_URL" --send
+
+  webhook-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.webhook_test
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OROS_WEBHOOK_URL: ${{ secrets.OROS_WEBHOOK_URL }}
+        run: python3 tools/oros_notify.py test --run-url "$RUN_URL" --send
