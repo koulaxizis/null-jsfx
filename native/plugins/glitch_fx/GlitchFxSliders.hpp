@@ -19,7 +19,7 @@ static const char* const kTriggerOptions[] = { "AUTO", "MIDI" };
 // slider1..slider21 of glitch_fx.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Rate", "rate", 0.1f, 20.0f, 4.0f, "Hz", 0.1f },
-    { "Stutter Length", "length", 1.0f, 64.0f, 8.0f, "", 1.0f },
+    { "Stutter Length", "length", 1.0f, 64.0f, 8.0f, "", 1.0f, nullptr, nullptr, "1/x notes" },
     { "Stutter", "stutter", 0.0f, 1.0f, 1.0f, "", 1.0f, kOnOff },
     { "Gate Depth", "gate_depth", 0.0f, 100.0f, 30.0f, "%", 1.0f },
     { "Gate", "gate", 0.0f, 1.0f, 0.0f, "", 1.0f, kOnOff },

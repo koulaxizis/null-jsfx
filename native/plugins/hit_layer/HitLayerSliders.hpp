@@ -16,7 +16,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Tone", "tone", 30.0f, 2000.0f, 60.0f, "Hz", 1.0f },
     { "Tone Level", "tone_level", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Tone Decay", "tone_decay", 10.0f, 2000.0f, 200.0f, "ms", 1.0f },
-    { "Pitch Drop", "pitch_drop", 0.0f, 24.0f, 12.0f, "st", 0.1f },
+    { "Pitch Drop", "pitch_drop", 0.0f, 24.0f, 12.0f, "st", 0.1f, nullptr, nullptr, "semitones" },
     { "Noise Level", "noise_level", 0.0f, 100.0f, 30.0f, "%", 1.0f },
     { "Noise Decay", "noise_decay", 5.0f, 1000.0f, 80.0f, "ms", 1.0f },
     { "Noise Color", "noise_color", 200.0f, 16000.0f, 4000.0f, "Hz", 1.0f },

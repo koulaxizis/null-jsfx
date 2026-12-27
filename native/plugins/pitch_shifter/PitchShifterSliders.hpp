@@ -14,8 +14,8 @@ namespace nullpitchshifter {
 
 // slider1..slider4 of pitch_shifter.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Octave", "octave", -2.0f, 2.0f, 0.0f, "oct", 1.0f },
-    { "Semitones", "semitones", -12.0f, 12.0f, 0.0f, "st", 1.0f },
+    { "Octave", "octave", -2.0f, 2.0f, 0.0f, "oct", 1.0f, nullptr, nullptr, "" },
+    { "Semitones", "semitones", -12.0f, 12.0f, 0.0f, "st", 1.0f, nullptr, nullptr, "" },
     { "Fine", "fine", -50.0f, 50.0f, 0.0f, "cents", 0.1f },
     { "Mix", "mix", 0.0f, 100.0f, 50.0f, "%", 1.0f },
 };

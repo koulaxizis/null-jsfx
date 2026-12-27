@@ -15,6 +15,7 @@ namespace nullpitchcorrection {
 static const char* const kKeyOptions[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 static const char* const kScaleOptions[] = { "CHROM", "MAJOR", "MINOR", "HARM MIN", "PENTA MAJ",
                                              "PENTA MIN", "BLUES", "DORIAN", "MIXOLYD" };
+static const char* const kScaleHostOptions[] = { "Chromatic", "Major", "Minor", "Harmonic Minor", "Pentatonic Major", "Pentatonic Minor", "Blues", "Dorian", "Mixolydian" };
 static const char* const kTargetOptions[] = { "SCALE", "MIDI" };
 static const char* const kNoNoteOptions[] = { "SCALE", "DRY" };
 static const char* const kDromosOptions[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH" };
@@ -22,15 +23,15 @@ static const char* const kDromosOptions[] = { "OFF", "USAK", "HIJAZ", "HIJAZKIAR
 // slider1..slider12 of pitch_correction.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Key", "key", 0.0f, 11.0f, 0.0f, "", 1.0f, kKeyOptions },
-    { "Scale", "scale", 0.0f, 8.0f, 0.0f, "", 1.0f, kScaleOptions },
+    { "Scale", "scale", 0.0f, 8.0f, 0.0f, "", 1.0f, kScaleOptions, kScaleHostOptions },
     { "Retune Speed", "retune", 0.0f, 400.0f, 20.0f, "ms", 1.0f },
     { "Humanize", "humanize", 0.0f, 100.0f, 20.0f, "%", 1.0f },
-    { "Transpose", "transpose", -12.0f, 12.0f, 0.0f, "st", 1.0f },
+    { "Transpose", "transpose", -12.0f, 12.0f, 0.0f, "st", 1.0f, nullptr, nullptr, "semitones" },
     { "Sensitivity", "sensitivity", 0.0f, 100.0f, 50.0f, "%", 1.0f },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Target", "target", 0.0f, 1.0f, 0.0f, "", 1.0f, kTargetOptions },
     { "Vibrato Rate", "vibrato_rate", 0.0f, 10.0f, 5.0f, "Hz", 0.1f },
-    { "Vibrato Depth", "vibrato_depth", 0.0f, 100.0f, 0.0f, "ct", 1.0f },
+    { "Vibrato Depth", "vibrato_depth", 0.0f, 100.0f, 0.0f, "ct", 1.0f, nullptr, nullptr, "cents" },
     { "Dromos", "dromos", 0.0f, 11.0f, 0.0f, "", 1.0f, kDromosOptions },
     { "No Note", "no_note", 0.0f, 1.0f, 0.0f, "", 1.0f, kNoNoteOptions },
 };

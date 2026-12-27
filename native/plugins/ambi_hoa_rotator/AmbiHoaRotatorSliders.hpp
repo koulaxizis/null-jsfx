@@ -11,6 +11,7 @@
 namespace nullhr {
 
 static const char* const kMirrorOptions[] = { "OFF", "L-R", "F-B", "U-D" };
+static const char* const kMirrorHostOptions[] = { "Off", "Left-Right", "Front-Back", "Up-Down" };
 static const char* const kFormatOptions[] = { "AMBIX", "N3D" };
 static const char* const kOffOn[] = { "OFF", "ON" };
 static const char* const kChannelOptions[] = { "OMNI", "1", "2", "3", "4", "5", "6", "7", "8",
@@ -25,7 +26,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Yaw", "yaw", -180.0f, 180.0f, 0.0f, "deg", 1.0f },
     { "Pitch", "pitch", -90.0f, 90.0f, 0.0f, "deg", 1.0f },
     { "Roll", "roll", -180.0f, 180.0f, 0.0f, "deg", 1.0f },
-    { "Mirror", "mirror", 0.0f, 3.0f, 0.0f, "", 1.0f, kMirrorOptions },
+    { "Mirror", "mirror", 0.0f, 3.0f, 0.0f, "", 1.0f, kMirrorOptions, kMirrorHostOptions },
     { "Input Format", "input_format", 0.0f, 1.0f, 0.0f, "", 1.0f, kFormatOptions },
     { "Output Format", "output_format", 0.0f, 1.0f, 0.0f, "", 1.0f, kFormatOptions },
     { "Output", "output", -24.0f, 12.0f, 0.0f, "dB", 0.1f },

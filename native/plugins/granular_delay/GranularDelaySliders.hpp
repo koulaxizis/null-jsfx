@@ -15,7 +15,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Delay Time", "time", 10.0f, 2000.0f, 300.0f, "ms", 1.0f },
     { "Grain Size", "size", 10.0f, 500.0f, 80.0f, "ms", 1.0f },
     { "Density", "density", 1.0f, 100.0f, 20.0f, "grains/s", 1.0f },
-    { "Pitch", "pitch", -24.0f, 24.0f, 0.0f, "st", 0.1f },
+    { "Pitch", "pitch", -24.0f, 24.0f, 0.0f, "st", 0.1f, nullptr, nullptr, "semitones" },
     { "Spray", "spray", 0.0f, 100.0f, 30.0f, "%", 1.0f },
     { "Reverse", "reverse", 0.0f, 100.0f, 0.0f, "%", 1.0f },
     { "Feedback", "feedback", 0.0f, 95.0f, 40.0f, "%", 1.0f },

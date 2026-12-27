@@ -13,12 +13,13 @@
 namespace nullcomb {
 
 static const char* const kModeOptions[] = { "FWD", "BACK" };
+static const char* const kModeHostOptions[] = { "Feed-Forward", "Feed-Backward" };
 
 // slider1..slider4 of comb_filter.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
     { "Frequency", "frequency", 20.0f, 20000.0f, 500.0f, "Hz", 1.0f },
     { "Feedback", "feedback", 0.0f, 0.99f, 0.5f, "", 0.01f },
-    { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeOptions },
+    { "Mode", "mode", 0.0f, 1.0f, 0.0f, "", 1.0f, kModeOptions, kModeHostOptions },
     { "Gain", "gain", -12.0f, 12.0f, 0.0f, "dB", 0.1f },
 };
 static constexpr uint32_t kNumSliders = sizeof(kSliders) / sizeof(kSliders[0]);

@@ -13,15 +13,17 @@
 namespace nullchannelutility {
 
 static const char* const kPadOptions[] = { "NONE", "-6 dB", "-12 dB" };
+static const char* const kPadHostOptions[] = { "None", "-6", "-12" };
 static const char* const kOffOn[] = { "OFF", "ON" };
+static const char* const kPhaseHostOptions[] = { "Normal", "Inverted" };
 static const char* const kMonoOptions[] = { "STEREO", "MONO" };
 
 // slider1..slider13 of channel_utility.jsfx, in order
 static const DISTRHO::SliderInfo kSliders[] = {
-    { "Input Pad", "input_pad", 0.0f, 2.0f, 0.0f, "", 1.0f, kPadOptions },
+    { "Input Pad", "input_pad", 0.0f, 2.0f, 0.0f, "", 1.0f, kPadOptions, kPadHostOptions },
     { "Input Gain", "input_gain", -12.0f, 18.0f, 0.0f, "dB", 0.1f },
-    { "Phase Left", "phase_left", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },
-    { "Phase Right", "phase_right", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn },
+    { "Phase Left", "phase_left", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn, kPhaseHostOptions },
+    { "Phase Right", "phase_right", 0.0f, 1.0f, 0.0f, "", 1.0f, kOffOn, kPhaseHostOptions },
     { "DC Block Freq", "dc_freq", 10.0f, 100.0f, 20.0f, "Hz", 1.0f },
     { "DC Block Mix", "dc_mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
     { "Balance Left", "balance_left", -6.0f, 6.0f, 0.0f, "dB", 0.1f },

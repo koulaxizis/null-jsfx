@@ -14,6 +14,7 @@ namespace nullshaper {
 
 static const char* const kShapeOptions[] = { "CUSTOM", "SOFT", "HARD", "TUBE", "FOLD", "SINE", "STEPS", "ASYM" };
 static const char* const kSymmetryOptions[] = { "SYM", "ASYM" };
+static const char* const kSymmetryHostOptions[] = { "Symmetric", "Asymmetric" };
 static const char* const kOversamplingOptions[] = { "OFF", "2X", "4X" };
 
 // slider1..slider24 of shaper.jsfx, in order
@@ -21,7 +22,7 @@ static const DISTRHO::SliderInfo kSliders[] = {
     { "Shape", "shape", 0.0f, 7.0f, 1.0f, "", 1.0f, kShapeOptions },
     { "Drive", "drive", 0.0f, 36.0f, 6.0f, "dB", 0.1f },
     { "Bias", "bias", -50.0f, 50.0f, 0.0f, "%", 1.0f },
-    { "Symmetry", "symmetry", 0.0f, 1.0f, 0.0f, "", 1.0f, kSymmetryOptions },
+    { "Symmetry", "symmetry", 0.0f, 1.0f, 0.0f, "", 1.0f, kSymmetryOptions, kSymmetryHostOptions },
     { "Oversampling", "oversampling", 0.0f, 2.0f, 1.0f, "", 1.0f, kOversamplingOptions },
     { "Tone", "tone", 1000.0f, 20000.0f, 20000.0f, "Hz", 1.0f },
     { "Mix", "mix", 0.0f, 100.0f, 100.0f, "%", 1.0f },
