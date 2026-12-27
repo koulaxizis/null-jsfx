@@ -9,7 +9,8 @@
 # instance (instrument_reset_test.cpp, 2026-12-22), midi_hang_test that Euclid and Beat Gen end a
 # note sounding at a reset (midi_hang_test.cpp, 2026-12-22), vst3params_<name> its parameters set while the host calls no process()
 # (vst3_param_test.cpp, needs no ysfx), vst3bend_<name> its pitch bend at full up and elsewhere
-# (vst3_param_test.cpp --pitchbend, 2026-12-21). A plugin that follows the host's beat position
+# (vst3_param_test.cpp --pitchbend, 2026-12-21), presetlist_<name> its factory presets in the host's own
+# list (preset_list_test.cpp, 2026-12-27). A plugin that follows the host's beat position
 # also gets tsig98_<name> and tsig78_<name> (the CLAP against the JSFX in 9/8 and 7/8), tsigmap_<name>
 # (the same through 2/4, 3/8, 5/16 and 3/4 in one render, 2026-12-19), clapfloor_<name> and
 # clapceil_<name> (4/4 with the CLAP's fixed-point position cut down or up, 2026-12-22) and
@@ -67,6 +68,15 @@ target_include_directories(vst3_param_test PRIVATE "${dpf_SOURCE_DIR}/distrho/sr
 target_link_libraries(vst3_param_test PRIVATE ${CMAKE_DL_LIBS})
 if(APPLE)
   set_target_properties(vst3_param_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
+endif()
+# preset_list_test: presetlist_<name> checks the factory presets the host lists (DPF patch
+# wrapper-presets.patch, 2026-12-27): CLAP preset discovery and preset-load, VST3 IUnitInfo and a
+# program-change parameter after every other one (no id moves), the same values in both formats
+add_executable(preset_list_test preset_list_test.cpp)
+target_include_directories(preset_list_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src")
+target_link_libraries(preset_list_test PRIVATE ${CMAKE_DL_LIBS})
+if(APPLE)
+  set_target_properties(preset_list_test PROPERTIES OSX_ARCHITECTURES "${CMAKE_HOST_SYSTEM_PROCESSOR}")
 endif()
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
   set(_vst3_arch x86_64)
@@ -175,6 +185,12 @@ foreach(_p ${NULL_BUILT_PLUGINS})
       set(_vst3 "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.vst3/Contents/${_vst3_arch}-linux/null_jsfx_${_p}.so")
     endif()
     add_test(NAME vst3params_${_p} COMMAND vst3_param_test "${_vst3}")
+    # the factory presets in the host's own list, the same in the CLAP and the VST3 (B45, 2026-12-27);
+    # the Rack (DPF's own programs) skips it
+    if(TARGET null_jsfx_${_p}-clap)
+      add_test(NAME presetlist_${_p} COMMAND preset_list_test "${_bin}" "${_vst3}")
+      set_tests_properties(presetlist_${_p} PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
     # the pitch bend a host hands over as a normalised parameter reaches the plugin as the right
     # 14-bit value, full up (1.0) included (2026-12-21, DPF patch vst3-pitchbend.patch); a plugin
     # without MIDI input skips it

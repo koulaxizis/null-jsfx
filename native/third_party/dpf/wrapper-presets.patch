@@ -1,0 +1,1076 @@
+diff --git a/distrho/src/DistrhoPluginCLAP.cpp b/distrho/src/DistrhoPluginCLAP.cpp
+index acb31b1a..983d3ac3 100644
+--- a/distrho/src/DistrhoPluginCLAP.cpp
++++ b/distrho/src/DistrhoPluginCLAP.cpp
+@@ -57,6 +57,8 @@
+ #include "clap/ext/state.h"
+ #include "clap/ext/thread-check.h"
+ #include "clap/ext/timer-support.h"
++#include "clap/ext/preset-load.h"
++#include "clap/factory/preset-discovery.h"
+ 
+ #if defined(DISTRHO_OS_MAC) || defined(DISTRHO_OS_WINDOWS)
+ # define DPF_CLAP_USING_HOST_TIMER 0
+@@ -70,6 +72,20 @@
+ 
+ START_NAMESPACE_DISTRHO
+ 
++// NULL JSFX: factory presets for the host's own preset browser (wrapper-presets.patch). A plugin built with
++// DISTRHO_NULL_PRESETS (and no DISTRHO_PLUGIN_WANT_PROGRAMS) defines these three functions
++// (native/common/NullFactoryPresets.cpp). The CLAP declares them through a preset-discovery factory (one
++// location of kind PLUGIN, a preset per factory preset, its load key the preset's number) and loads one
++// through the preset-load extension, setting the parameters as a state load does.
++#if defined(DISTRHO_NULL_PRESETS) && DISTRHO_NULL_PRESETS && ! DISTRHO_PLUGIN_WANT_PROGRAMS
++# define DPF_CLAP_NULL_PRESETS 1
++uint32_t nullPresetCount() noexcept;
++const char* nullPresetName(uint32_t preset) noexcept;
++bool nullPresetValue(uint32_t preset, uint32_t index, float& value) noexcept;
++#else
++# define DPF_CLAP_NULL_PRESETS 0
++#endif
++
+ // --------------------------------------------------------------------------------------------------------------------
+ 
+ typedef std::map<const String, String> StringMap;
+@@ -1813,6 +1829,56 @@ public:
+         return true;
+     }
+ 
++   #if DPF_CLAP_NULL_PRESETS
++    // ----------------------------------------------------------------------------------------------------------------
++    // preset-load (NULL JSFX): a factory preset, by its number, as stateLoad sets parameters (main thread)
++
++    bool presetLoad(const uint32_t preset)
++    {
++        if (preset >= nullPresetCount())
++            return false;
++
++       #if DISTRHO_PLUGIN_HAS_UI
++        ClapUI* const ui = fUI.get();
++       #endif
++
++        for (uint32_t j=0; j<fCachedParameters.numParams; ++j)
++        {
++            if (fPlugin.isParameterOutputOrTrigger(j))
++                continue;
++            float fvalue;
++            if (! nullPresetValue(preset, j, fvalue))
++                continue;
++            fvalue = fPlugin.getParameterRanges(j).getFixedValue(fvalue);
++
++            fCachedParameters.values[j] = fvalue;
++           #if DISTRHO_PLUGIN_HAS_UI
++            if (ui != nullptr)
++                fCachedParameters.changed[j] = true;
++           #endif
++            fPlugin.setParameterValue(j, fvalue);
++        }
++
++        if (fHostExtensions.params != nullptr)
++            fHostExtensions.params->rescan(fHost, CLAP_PARAM_RESCAN_VALUES|CLAP_PARAM_RESCAN_TEXT);
++
++       #if DISTRHO_PLUGIN_HAS_UI
++        if (ui != nullptr)
++        {
++            for (uint32_t i=0; i<fCachedParameters.numParams; ++i)
++            {
++                if (fPlugin.isParameterOutputOrTrigger(i))
++                    continue;
++                fCachedParameters.changed[i] = false;
++                ui->setParameterValueFromPlugin(i, fCachedParameters.values[i]);
++            }
++        }
++       #endif
++
++        return true;
++    }
++   #endif
++
+     // ----------------------------------------------------------------------------------------------------------------
+     // render
+ 
+@@ -2520,6 +2586,42 @@ static const clap_plugin_render_t clap_plugin_render = {
+     clap_plugin_render_set
+ };
+ 
++#if DPF_CLAP_NULL_PRESETS
++// --------------------------------------------------------------------------------------------------------------------
++// preset-load (NULL JSFX)
++
++static bool null_preset_load_key(const char* const load_key, uint32_t& preset)
++{
++    if (load_key == nullptr || *load_key == '\0')
++        return false;
++    uint32_t value = 0;
++    for (const char* c = load_key; *c != '\0'; ++c)
++    {
++        if (*c < '0' || *c > '9' || value > 100000)
++            return false;
++        value = value * 10 + static_cast<uint32_t>(*c - '0');
++    }
++    preset = value;
++    return value < nullPresetCount();
++}
++
++static bool CLAP_ABI clap_plugin_preset_load_from_location(const clap_plugin_t* const plugin,
++                                                           const uint32_t location_kind,
++                                                           const char*,
++                                                           const char* const load_key)
++{
++    PluginCLAP* const instance = static_cast<PluginCLAP*>(plugin->plugin_data);
++    uint32_t preset;
++    if (location_kind != CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN || ! null_preset_load_key(load_key, preset))
++        return false;
++    return instance->presetLoad(preset);
++}
++
++static const clap_plugin_preset_load_t clap_plugin_preset_load = {
++    clap_plugin_preset_load_from_location
++};
++#endif
++
+ // --------------------------------------------------------------------------------------------------------------------
+ // plugin
+ 
+@@ -2585,6 +2687,10 @@ static const void* CLAP_ABI clap_plugin_get_extension(const clap_plugin_t*, cons
+         return &clap_plugin_state;
+     if (std::strcmp(id, CLAP_EXT_RENDER) == 0)
+         return &clap_plugin_render;
++   #if DPF_CLAP_NULL_PRESETS
++    if (std::strcmp(id, CLAP_EXT_PRESET_LOAD) == 0 || std::strcmp(id, CLAP_EXT_PRESET_LOAD_COMPAT) == 0)
++        return &clap_plugin_preset_load;
++   #endif
+    #if DISTRHO_PLUGIN_NUM_INPUTS+DISTRHO_PLUGIN_NUM_OUTPUTS != 0
+     if (std::strcmp(id, CLAP_EXT_AUDIO_PORTS) == 0)
+         return &clap_plugin_audio_ports;
+@@ -2701,6 +2807,113 @@ static const clap_plugin_factory_t clap_plugin_factory = {
+     clap_create_plugin
+ };
+ 
++#if DPF_CLAP_NULL_PRESETS
++// --------------------------------------------------------------------------------------------------------------------
++// preset discovery factory (NULL JSFX): one provider, one location of kind PLUGIN (the presets are inside the
++// plugin), a preset per factory preset with its number as the load key
++
++static const clap_preset_discovery_provider_descriptor_t* null_preset_provider_descriptor()
++{
++    static const String id(String(DISTRHO_PLUGIN_CLAP_ID) + ".presets");
++    static const String name(String(sPlugin->getName()) + " factory presets");
++    static const clap_preset_discovery_provider_descriptor_t descriptor = {
++        CLAP_VERSION,
++        id.buffer(),
++        name.buffer(),
++        sPlugin->getMaker()
++    };
++    return &descriptor;
++}
++
++struct NullPresetProvider {
++    clap_preset_discovery_provider_t provider;
++    const clap_preset_discovery_indexer_t* indexer;
++};
++
++static bool CLAP_ABI null_preset_provider_init(const clap_preset_discovery_provider_t* const provider)
++{
++    const NullPresetProvider* const self = static_cast<const NullPresetProvider*>(provider->provider_data);
++    const clap_preset_discovery_location_t location = {
++        CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT,
++        "Factory Presets",
++        CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,
++        nullptr
++    };
++    return self->indexer->declare_location(self->indexer, &location);
++}
++
++static void CLAP_ABI null_preset_provider_destroy(const clap_preset_discovery_provider_t* const provider)
++{
++    delete static_cast<NullPresetProvider*>(provider->provider_data);
++}
++
++static bool CLAP_ABI null_preset_provider_get_metadata(const clap_preset_discovery_provider_t*,
++                                                       const uint32_t location_kind,
++                                                       const char* const location,
++                                                       const clap_preset_discovery_metadata_receiver_t* const receiver)
++{
++    if (location_kind != CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN || location != nullptr || receiver == nullptr)
++        return false;
++
++    const clap_universal_plugin_id_t pluginId = { "clap", DISTRHO_PLUGIN_CLAP_ID };
++    char key[16];
++
++    for (uint32_t i=0, count=nullPresetCount(); i<count; ++i)
++    {
++        std::snprintf(key, sizeof(key), "%u", i);
++        if (! receiver->begin_preset(receiver, nullPresetName(i), key))
++            break;
++        receiver->add_plugin_id(receiver, &pluginId);
++        receiver->set_flags(receiver, CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT);
++        receiver->add_creator(receiver, sPlugin->getMaker());
++    }
++
++    return true;
++}
++
++static const void* CLAP_ABI null_preset_provider_get_extension(const clap_preset_discovery_provider_t*, const char*)
++{
++    return nullptr;
++}
++
++static uint32_t CLAP_ABI null_preset_factory_count(const clap_preset_discovery_factory_t*)
++{
++    return 1;
++}
++
++static const clap_preset_discovery_provider_descriptor_t* CLAP_ABI
++null_preset_factory_get_descriptor(const clap_preset_discovery_factory_t*, const uint32_t index)
++{
++    return index == 0 ? null_preset_provider_descriptor() : nullptr;
++}
++
++static const clap_preset_discovery_provider_t* CLAP_ABI
++null_preset_factory_create(const clap_preset_discovery_factory_t*,
++                           const clap_preset_discovery_indexer_t* const indexer,
++                           const char* const provider_id)
++{
++    if (indexer == nullptr || provider_id == nullptr ||
++        std::strcmp(provider_id, null_preset_provider_descriptor()->id) != 0)
++        return nullptr;
++
++    NullPresetProvider* const self = new NullPresetProvider;
++    self->indexer = indexer;
++    self->provider.desc = null_preset_provider_descriptor();
++    self->provider.provider_data = self;
++    self->provider.init = null_preset_provider_init;
++    self->provider.destroy = null_preset_provider_destroy;
++    self->provider.get_metadata = null_preset_provider_get_metadata;
++    self->provider.get_extension = null_preset_provider_get_extension;
++    return &self->provider;
++}
++
++static const clap_preset_discovery_factory_t clap_preset_discovery_factory = {
++    null_preset_factory_count,
++    null_preset_factory_get_descriptor,
++    null_preset_factory_create
++};
++#endif
++
+ // --------------------------------------------------------------------------------------------------------------------
+ // plugin entry
+ 
+@@ -2741,6 +2954,11 @@ static const void* CLAP_ABI clap_plugin_entry_get_factory(const char* const fact
+ {
+     if (std::strcmp(factory_id, CLAP_PLUGIN_FACTORY_ID) == 0)
+         return &clap_plugin_factory;
++   #if DPF_CLAP_NULL_PRESETS
++    if (std::strcmp(factory_id, CLAP_PRESET_DISCOVERY_FACTORY_ID) == 0 ||
++        std::strcmp(factory_id, CLAP_PRESET_DISCOVERY_FACTORY_ID_COMPAT) == 0)
++        return &clap_preset_discovery_factory;
++   #endif
+     return nullptr;
+ }
+ 
+diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
+index 7a04553b..49b7cd8c 100644
+--- a/distrho/src/DistrhoPluginVST3.cpp
++++ b/distrho/src/DistrhoPluginVST3.cpp
+@@ -53,6 +53,7 @@
+ #include "travesty/edit_controller.h"
+ #include "travesty/factory.h"
+ #include "travesty/host.h"
++#include "travesty/unit.h"
+ 
+ #include <map>
+ #include <string>
+@@ -60,6 +61,21 @@
+ 
+ START_NAMESPACE_DISTRHO
+ 
++// NULL JSFX: factory presets for the host's own preset list (wrapper-presets.patch). A plugin built
++// with DISTRHO_NULL_PRESETS (and no DISTRHO_PLUGIN_WANT_PROGRAMS) defines these three functions
++// (native/common/NullFactoryPresets.cpp). The VST3 lists them through IUnitInfo as one program list
++// with a program-change parameter that comes AFTER every other parameter, so no parameter id moves
++// (DPF's own programs put it before the user parameters). Loading one sets the plugin's parameters
++// to the preset's values and leaves a parameter alone where nullPresetValue() returns false.
++#if defined(DISTRHO_NULL_PRESETS) && DISTRHO_NULL_PRESETS && ! DISTRHO_PLUGIN_WANT_PROGRAMS
++# define DPF_VST3_NULL_PRESETS 1
++uint32_t nullPresetCount() noexcept;
++const char* nullPresetName(uint32_t preset) noexcept;
++bool nullPresetValue(uint32_t preset, uint32_t index, float& value) noexcept;
++#else
++# define DPF_VST3_NULL_PRESETS 0
++#endif
++
+ // --------------------------------------------------------------------------------------------------------------------
+ 
+ #if ! DISTRHO_PLUGIN_WANT_MIDI_OUTPUT
+@@ -616,7 +632,7 @@ public:
+           fHostApplication(host),
+         #endif
+           fParameterCount(fPlugin.getParameterCount()),
+-          fVst3ParameterCount(fParameterCount + kVst3InternalParameterCount),
++          fVst3ParameterCount(fParameterCount + kVst3InternalParameterCount + (DPF_VST3_NULL_PRESETS ? 1 : 0)),
+           fCachedParameterValues(nullptr),
+           fDummyAudioBuffer(nullptr),
+           fParameterValuesChangedDuringProcessing(nullptr)
+@@ -1647,6 +1663,12 @@ public:
+                 const v3_param_id rindex = v3_cpp_obj(queue)->get_param_id(queue);
+                 DISTRHO_SAFE_ASSERT_UINT_BREAK(rindex < fVst3ParameterCount, rindex);
+ 
++               #if DPF_VST3_NULL_PRESETS
++                // the preset parameter is loaded through the edit controller (main thread) only
++                if (rindex == nullPresetParam())
++                    continue;
++               #endif
++
+                #if DPF_VST3_HAS_INTERNAL_PARAMETERS
+                 if (rindex < kVst3InternalParameterCount)
+                 {
+@@ -1711,6 +1733,12 @@ public:
+                 const v3_param_id rindex = v3_cpp_obj(queue)->get_param_id(queue);
+                 DISTRHO_SAFE_ASSERT_UINT_BREAK(rindex < fVst3ParameterCount, rindex);
+ 
++               #if DPF_VST3_NULL_PRESETS
++                // the preset parameter is loaded through the edit controller (main thread) only
++                if (rindex == nullPresetParam())
++                    continue;
++               #endif
++
+                #if DPF_VST3_HAS_INTERNAL_PARAMETERS
+                 if (rindex < kVst3InternalParameterCount)
+                     continue;
+@@ -1757,6 +1785,18 @@ public:
+         // TODO hash the parameter symbol
+         info->param_id = rindex;
+ 
++       #if DPF_VST3_NULL_PRESETS
++        if (static_cast<v3_param_id>(rindex) == nullPresetParam())
++        {
++            info->flags = V3_PARAM_IS_LIST | V3_PARAM_PROGRAM_CHANGE | V3_PARAM_IS_HIDDEN;
++            info->step_count = nullPresetCount() > 1 ? int32_t(nullPresetCount() - 1) : 1;
++            info->unit_id = 0; // the root unit, whose program list is the factory presets
++            strncpy_utf16(info->title, "Preset", 128);
++            strncpy_utf16(info->short_title, "Preset", 128);
++            return V3_OK;
++        }
++       #endif
++
+       #if DPF_VST3_USES_SEPARATE_CONTROLLER || DISTRHO_PLUGIN_WANT_LATENCY || DISTRHO_PLUGIN_WANT_PROGRAMS
+         switch (rindex)
+         {
+@@ -1867,6 +1907,15 @@ public:
+     {
+         DISTRHO_SAFE_ASSERT_RETURN(normalized >= 0.0 && normalized <= 1.0, V3_INVALID_ARG);
+ 
++       #if DPF_VST3_NULL_PRESETS
++        if (rindex == nullPresetParam())
++        {
++            const uint32_t preset = d_roundToIntPositive(normalized * nullPresetLast());
++            strncpy_utf16(output, preset < nullPresetCount() ? nullPresetName(preset) : "", 128);
++            return V3_OK;
++        }
++       #endif
++
+       #if DPF_VST3_USES_SEPARATE_CONTROLLER || DISTRHO_PLUGIN_WANT_LATENCY || DISTRHO_PLUGIN_WANT_PROGRAMS
+         switch (rindex)
+         {
+@@ -1937,6 +1986,21 @@ public:
+ 
+     v3_result getParameterValueForString(const v3_param_id rindex, int16_t* const input, double* const output)
+     {
++       #if DPF_VST3_NULL_PRESETS
++        if (rindex == nullPresetParam())
++        {
++            for (uint32_t i=0, count=nullPresetCount(); i < count; ++i)
++            {
++                if (strcmp_utf16(input, nullPresetName(i)))
++                {
++                    *output = static_cast<double>(i) / nullPresetLast();
++                    return V3_OK;
++                }
++            }
++            return V3_INVALID_ARG;
++        }
++       #endif
++
+       #if DPF_VST3_USES_SEPARATE_CONTROLLER || DISTRHO_PLUGIN_WANT_LATENCY || DISTRHO_PLUGIN_WANT_PROGRAMS
+         switch (rindex)
+         {
+@@ -2007,6 +2071,11 @@ public:
+     {
+         DISTRHO_SAFE_ASSERT_RETURN(normalized >= 0.0 && normalized <= 1.0, 0.0);
+ 
++       #if DPF_VST3_NULL_PRESETS
++        if (rindex == nullPresetParam())
++            return std::round(normalized * nullPresetLast());
++       #endif
++
+       #if DPF_VST3_USES_SEPARATE_CONTROLLER || DISTRHO_PLUGIN_WANT_LATENCY || DISTRHO_PLUGIN_WANT_PROGRAMS
+         switch (rindex)
+         {
+@@ -2054,6 +2123,11 @@ public:
+ 
+     double plainParameterToNormalized(const v3_param_id rindex, const double plain)
+     {
++       #if DPF_VST3_NULL_PRESETS
++        if (rindex == nullPresetParam())
++            return std::max<double>(0.0, std::min<double>(1.0, plain / nullPresetLast()));
++       #endif
++
+       #if DPF_VST3_USES_SEPARATE_CONTROLLER || DISTRHO_PLUGIN_WANT_LATENCY || DISTRHO_PLUGIN_WANT_PROGRAMS
+         switch (rindex)
+         {
+@@ -2087,6 +2161,11 @@ public:
+ 
+     double getParameterNormalized(const v3_param_id rindex)
+     {
++       #if DPF_VST3_NULL_PRESETS
++        if (rindex == nullPresetParam())
++            return std::max<double>(0.0, std::min<double>(1.0, fNullPreset / nullPresetLast()));
++       #endif
++
+        #if DISTRHO_PLUGIN_WANT_MIDI_INPUT
+         // TODO something to do here?
+         if (
+@@ -2124,6 +2203,14 @@ public:
+     {
+         DISTRHO_SAFE_ASSERT_RETURN(normalized >= 0.0 && normalized <= 1.0, V3_INVALID_ARG);
+ 
++       #if DPF_VST3_NULL_PRESETS
++        if (rindex == nullPresetParam())
++        {
++            nullPresetLoad(d_roundToIntPositive(normalized * nullPresetLast()));
++            return V3_OK;
++        }
++       #endif
++
+        #if DISTRHO_PLUGIN_WANT_MIDI_INPUT
+         // TODO something to do here?
+         if (
+@@ -2543,7 +2630,7 @@ private:
+ 
+     // Temporary data
+     const uint32_t fParameterCount;
+-    const uint32_t fVst3ParameterCount; // full offset + real
++    const uint32_t fVst3ParameterCount; // full offset + real (+ the NULL JSFX preset parameter)
+     float* fCachedParameterValues; // basic offset + real
+     float* fDummyAudioBuffer;
+     bool* fParameterValuesChangedDuringProcessing; // basic offset + real
+@@ -2576,6 +2663,39 @@ private:
+     uint32_t fCurrentProgram;
+     const uint32_t fProgramCountMinusOne;
+    #endif
++   #if DPF_VST3_NULL_PRESETS
++    uint32_t fNullPreset = 0; // the factory preset last loaded through the preset parameter
++
++    // the preset parameter: the last VST3 parameter, after the internal and the plugin's own ones
++    v3_param_id nullPresetParam() const noexcept { return kVst3InternalParameterCount + fParameterCount; }
++    double nullPresetLast() const noexcept { return nullPresetCount() > 1 ? double(nullPresetCount() - 1) : 1.0; }
++
++    // sets every parameter the preset holds, as a state load does (main thread)
++    void nullPresetLoad(const uint32_t preset)
++    {
++        if (preset >= nullPresetCount())
++            return;
++        fNullPreset = preset;
++
++        for (uint32_t i=0; i<fParameterCount; ++i)
++        {
++            if (fPlugin.isParameterOutputOrTrigger(i))
++                continue;
++            float value;
++            if (! nullPresetValue(preset, i, value))
++                continue;
++            value = fPlugin.getParameterRanges(i).getFixedValue(value);
++            fCachedParameterValues[kVst3InternalParameterBaseCount + i] = value;
++           #if DISTRHO_PLUGIN_HAS_UI
++            fParameterValueChangesForUI[kVst3InternalParameterBaseCount + i] = true;
++           #endif
++            fPlugin.setParameterValue(i, value);
++        }
++
++        if (fComponentHandler != nullptr)
++            v3_cpp_obj(fComponentHandler)->restart_component(fComponentHandler, V3_RESTART_PARAM_VALUES_CHANGED);
++    }
++   #endif
+    #if DISTRHO_PLUGIN_WANT_STATE
+     StringMap fStateMap;
+    #endif
+@@ -3550,6 +3670,134 @@ struct dpf_midi_mapping : v3_midi_mapping_cpp {
+ };
+ #endif // DISTRHO_PLUGIN_WANT_MIDI_INPUT
+ 
++#if DPF_VST3_NULL_PRESETS
++// --------------------------------------------------------------------------------------------------------------------
++// dpf_unit_information (NULL JSFX, wrapper-presets.patch): one root unit with one program list, the factory
++// presets, which the preset parameter (PluginVst3::nullPresetParam) loads. Static: the names come from the
++// plugin's FactoryPresets.hpp, the same for every instance.
++
++struct dpf_unit_information : v3_unit_information_cpp {
++    dpf_unit_information()
++    {
++        // v3_funknown, static
++        query_interface = query_interface_unit_information;
++        ref = dpf_static_ref;
++        unref = dpf_static_unref;
++
++        // v3_unit_information
++        unit.get_unit_count = get_unit_count;
++        unit.get_unit_info = get_unit_info;
++        unit.get_program_list_count = get_program_list_count;
++        unit.get_program_list_info = get_program_list_info;
++        unit.get_program_name = get_program_name;
++        unit.get_program_info = get_program_info;
++        unit.has_program_pitch_names = has_program_pitch_names;
++        unit.get_program_pitch_name = get_program_pitch_name;
++        unit.get_selected_unit = get_selected_unit;
++        unit.select_unit = select_unit;
++        unit.get_unit_by_bus = get_unit_by_bus;
++        unit.set_unit_program_data = set_unit_program_data;
++    }
++
++    static v3_result V3_API query_interface_unit_information(void* const self, const v3_tuid iid, void** const iface)
++    {
++        if (v3_tuid_match(iid, v3_funknown_iid) ||
++            v3_tuid_match(iid, v3_unit_information_iid))
++        {
++            *iface = self;
++            return V3_OK;
++        }
++
++        *iface = nullptr;
++        return V3_NO_INTERFACE;
++    }
++
++    static int32_t V3_API get_unit_count(void*)
++    {
++        return 1;
++    }
++
++    static v3_result V3_API get_unit_info(void*, const int32_t unit_idx, v3_unit_info* const info)
++    {
++        DISTRHO_SAFE_ASSERT_RETURN(info != nullptr, V3_INVALID_ARG);
++        DISTRHO_SAFE_ASSERT_INT_RETURN(unit_idx == 0, unit_idx, V3_INVALID_ARG);
++
++        std::memset(info, 0, sizeof(v3_unit_info));
++        info->id = 0;              // the root unit
++        info->parent_unit_id = -1; // none
++        strncpy_utf16(info->name, "Root", 128);
++        info->program_list_id = 0;
++        return V3_OK;
++    }
++
++    static int32_t V3_API get_program_list_count(void*)
++    {
++        return 1;
++    }
++
++    static v3_result V3_API get_program_list_info(void*, const int32_t list_idx, v3_program_list_info* const info)
++    {
++        DISTRHO_SAFE_ASSERT_RETURN(info != nullptr, V3_INVALID_ARG);
++        DISTRHO_SAFE_ASSERT_INT_RETURN(list_idx == 0, list_idx, V3_INVALID_ARG);
++
++        std::memset(info, 0, sizeof(v3_program_list_info));
++        info->id = 0;
++        strncpy_utf16(info->name, "Factory Presets", 128);
++        info->programCount = static_cast<int32_t>(nullPresetCount());
++        return V3_OK;
++    }
++
++    static v3_result V3_API get_program_name(void*, const int32_t list_id, const int32_t program_idx, v3_str_128 name)
++    {
++        DISTRHO_SAFE_ASSERT_INT_RETURN(list_id == 0, list_id, V3_INVALID_ARG);
++        DISTRHO_SAFE_ASSERT_INT_RETURN(program_idx >= 0 && static_cast<uint32_t>(program_idx) < nullPresetCount(),
++                                       program_idx, V3_INVALID_ARG);
++
++        strncpy_utf16(name, nullPresetName(static_cast<uint32_t>(program_idx)), 128);
++        return V3_OK;
++    }
++
++    static v3_result V3_API get_program_info(void*, int32_t, int32_t, const char*, v3_str_128)
++    {
++        return V3_NOT_IMPLEMENTED;
++    }
++
++    static v3_result V3_API has_program_pitch_names(void*, int32_t, int32_t)
++    {
++        return V3_FALSE;
++    }
++
++    static v3_result V3_API get_program_pitch_name(void*, int32_t, int32_t, int16_t, v3_str_128)
++    {
++        return V3_NOT_IMPLEMENTED;
++    }
++
++    static int32_t V3_API get_selected_unit(void*)
++    {
++        return 0;
++    }
++
++    static v3_result V3_API select_unit(void*, const int32_t unit_id)
++    {
++        return unit_id == 0 ? V3_OK : V3_INVALID_ARG;
++    }
++
++    static v3_result V3_API get_unit_by_bus(void*, int32_t, int32_t, int32_t, int32_t, int32_t* const unit_id)
++    {
++        DISTRHO_SAFE_ASSERT_RETURN(unit_id != nullptr, V3_INVALID_ARG);
++        *unit_id = 0;
++        return V3_OK;
++    }
++
++    static v3_result V3_API set_unit_program_data(void*, int32_t, int32_t, v3_bstream**)
++    {
++        return V3_NOT_IMPLEMENTED;
++    }
++
++    DISTRHO_PREVENT_HEAP_ALLOCATION
++};
++#endif // DPF_VST3_NULL_PRESETS
++
+ // --------------------------------------------------------------------------------------------------------------------
+ // dpf_edit_controller
+ 
+@@ -3678,6 +3926,16 @@ struct dpf_edit_controller : v3_edit_controller_cpp {
+            #endif
+         }
+ 
++       #if DPF_VST3_NULL_PRESETS
++        if (v3_tuid_match(iid, v3_unit_information_iid))
++        {
++            static dpf_unit_information unit_information;
++            static dpf_unit_information* unit_information_ptr = &unit_information;
++            *iface = &unit_information_ptr;
++            return V3_OK;
++        }
++       #endif
++
+         if (v3_tuid_match(iid, v3_connection_point_iid))
+         {
+            #if DPF_VST3_USES_SEPARATE_CONTROLLER
+diff --git a/distrho/src/clap/ext/preset-load.h b/distrho/src/clap/ext/preset-load.h
+new file mode 100644
+index 00000000..e2c19e36
+--- /dev/null
++++ b/distrho/src/clap/ext/preset-load.h
+@@ -0,0 +1,53 @@
++#pragma once
++
++#include "../plugin.h"
++
++static CLAP_CONSTEXPR const char CLAP_EXT_PRESET_LOAD[] = "clap.preset-load/2";
++
++// The latest draft is 100% compatible.
++// This compat ID may be removed in 2026.
++static CLAP_CONSTEXPR const char CLAP_EXT_PRESET_LOAD_COMPAT[] = "clap.preset-load.draft/2";
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++typedef struct clap_plugin_preset_load {
++   // Loads a preset in the plugin native preset file format from a location.
++   // The preset discovery provider defines the location and load_key to be passed to this function.
++   // Returns true on success.
++   // [main-thread]
++   bool(CLAP_ABI *from_location)(const clap_plugin_t *plugin,
++                                 uint32_t             location_kind,
++                                 const char          *location,
++                                 const char          *load_key);
++} clap_plugin_preset_load_t;
++
++typedef struct clap_host_preset_load {
++   // Called if clap_plugin_preset_load.from_location() failed.
++   // os_error: the operating system error, if applicable. If not applicable set it to a non-error
++   // value, eg: 0 on unix and Windows.
++   //
++   // [main-thread]
++   void(CLAP_ABI *on_error)(const clap_host_t *host,
++                            uint32_t           location_kind,
++                            const char        *location,
++                            const char        *load_key,
++                            int32_t            os_error,
++                            const char        *msg);
++
++   // Informs the host that the following preset has been loaded.
++   // This contributes to keep in sync the host preset browser and plugin preset browser.
++   // If the preset was loaded from a container file, then the load_key must be set, otherwise it
++   // must be null.
++   //
++   // [main-thread]
++   void(CLAP_ABI *loaded)(const clap_host_t *host,
++                          uint32_t           location_kind,
++                          const char        *location,
++                          const char        *load_key);
++} clap_host_preset_load_t;
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/distrho/src/clap/factory/preset-discovery.h b/distrho/src/clap/factory/preset-discovery.h
+new file mode 100644
+index 00000000..fbb0244a
+--- /dev/null
++++ b/distrho/src/clap/factory/preset-discovery.h
+@@ -0,0 +1,313 @@
++/*
++   Preset Discovery API.
++
++   Preset Discovery enables a plug-in host to identify where presets are found, what
++   extensions they have, which plug-ins they apply to, and other metadata associated with the
++   presets so that they can be indexed and searched for quickly within the plug-in host's browser.
++
++   This has a number of advantages for the user:
++   - it allows them to browse for presets from one central location in a consistent way
++   - the user can browse for presets without having to commit to a particular plug-in first
++
++   The API works as follow to index presets and presets metadata:
++   1. clap_plugin_entry.get_factory(CLAP_PRESET_DISCOVERY_FACTORY_ID)
++   2. clap_preset_discovery_factory_t.create(...)
++   3. clap_preset_discovery_provider.init() (only necessary the first time, declarations
++   can be cached)
++        `-> clap_preset_discovery_indexer.declare_filetype()
++        `-> clap_preset_discovery_indexer.declare_location()
++        `-> clap_preset_discovery_indexer.declare_soundpack() (optional)
++        `-> clap_preset_discovery_indexer.set_invalidation_watch_file() (optional)
++   4. crawl the given locations and monitor file system changes
++        `-> clap_preset_discovery_indexer.get_metadata() for each presets files
++
++   Then to load a preset, use ext/draft/preset-load.h.
++   TODO: create a dedicated repo for other plugin abi preset-load extension.
++
++   The design of this API deliberately does not define a fixed set tags or categories. It is the
++   plug-in host's job to try to intelligently map the raw list of features that are found for a
++   preset and to process this list to generate something that makes sense for the host's tagging and
++   categorization system. The reason for this is to reduce the work for a plug-in developer to add
++   Preset Discovery support for their existing preset file format and not have to be concerned with
++   all the different hosts and how they want to receive the metadata.
++
++   VERY IMPORTANT:
++   - the whole indexing process has to be **fast**
++      - clap_preset_provider->get_metadata() has to be fast and avoid unnecessary operations
++   - the whole indexing process must not be interactive
++      - don't show dialogs, windows, ...
++      - don't ask for user input
++*/
++
++#pragma once
++
++#include "../private/std.h"
++#include "../private/macros.h"
++#include "../timestamp.h"
++#include "../version.h"
++#include "../universal-plugin-id.h"
++
++// Use it to retrieve const clap_preset_discovery_factory_t* from
++// clap_plugin_entry.get_factory()
++static const CLAP_CONSTEXPR char CLAP_PRESET_DISCOVERY_FACTORY_ID[] =
++   "clap.preset-discovery-factory/2";
++
++// The latest draft is 100% compatible.
++// This compat ID may be removed in 2026.
++static const CLAP_CONSTEXPR char CLAP_PRESET_DISCOVERY_FACTORY_ID_COMPAT[] =
++   "clap.preset-discovery-factory/draft-2";
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++enum clap_preset_discovery_location_kind {
++   // The preset are located in a file on the OS filesystem.
++   // The location is then a path which works with the OS file system functions (open, stat, ...)
++   // So both '/' and '\' shall work on Windows as a separator.
++   CLAP_PRESET_DISCOVERY_LOCATION_FILE = 0,
++
++   // The preset is bundled within the plugin DSO itself.
++   // The location must then be null, as the preset are within the plugin itself and then the plugin
++   // will act as a preset container.
++   CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN = 1,
++};
++
++enum clap_preset_discovery_flags {
++   // This is for factory or sound-pack presets.
++   CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT = 1 << 0,
++
++   // This is for user presets.
++   CLAP_PRESET_DISCOVERY_IS_USER_CONTENT = 1 << 1,
++
++   // This location is meant for demo presets, those are preset which may trigger
++   // some limitation in the plugin because they require additional features which the user
++   // needs to purchase or the content itself needs to be bought and is only available in
++   // demo mode.
++   CLAP_PRESET_DISCOVERY_IS_DEMO_CONTENT = 1 << 2,
++
++   // This preset is a user's favorite
++   CLAP_PRESET_DISCOVERY_IS_FAVORITE = 1 << 3,
++};
++
++// Receiver that receives the metadata for a single preset file.
++// The host would define the various callbacks in this interface and the preset parser function
++// would then call them.
++//
++// This interface isn't thread-safe.
++typedef struct clap_preset_discovery_metadata_receiver {
++   void *receiver_data; // reserved pointer for the metadata receiver
++
++   // If there is an error reading metadata from a file this should be called with an error
++   // message.
++   // os_error: the operating system error, if applicable. If not applicable set it to a non-error
++   // value, eg: 0 on unix and Windows.
++   void(CLAP_ABI *on_error)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                            int32_t                                               os_error,
++                            const char                                           *error_message);
++
++   // This must be called for every preset in the file and before any preset metadata is
++   // sent with the calls below.
++   //
++   // If the preset file is a preset container then name and load_key are mandatory, otherwise
++   // they are optional.
++   //
++   // The load_key is a machine friendly string used to load the preset inside the container via a
++   // the preset-load plug-in extension. The load_key can also just be the subpath if that's what
++   // the plugin wants but it could also be some other unique id like a database primary key or a
++   // binary offset. It's use is entirely up to the plug-in.
++   //
++   // If the function returns false, then the provider must stop calling back into the receiver.
++   bool(CLAP_ABI *begin_preset)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                                const char                                           *name,
++                                const char                                           *load_key);
++
++   // Adds a plug-in id that this preset can be used with.
++   void(CLAP_ABI *add_plugin_id)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                                 const clap_universal_plugin_id_t                     *plugin_id);
++
++   // Sets the sound pack to which the preset belongs to.
++   void(CLAP_ABI *set_soundpack_id)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                                    const char *soundpack_id);
++
++   // Sets the flags, see clap_preset_discovery_flags.
++   // If unset, they are then inherited from the location.
++   void(CLAP_ABI *set_flags)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                             uint32_t                                              flags);
++
++   // Adds a creator name for the preset.
++   void(CLAP_ABI *add_creator)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                               const char                                           *creator);
++
++   // Sets a description of the preset.
++   void(CLAP_ABI *set_description)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                                   const char *description);
++
++   // Sets the creation time and last modification time of the preset.
++   // If one of the times isn't known, set it to CLAP_TIMESTAMP_UNKNOWN.
++   // If this function is not called, then the indexer may look at the file's creation and
++   // modification time.
++   void(CLAP_ABI *set_timestamps)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                                  clap_timestamp creation_time,
++                                  clap_timestamp modification_time);
++
++   // Adds a feature to the preset.
++   //
++   // The feature string is arbitrary, it is the indexer's job to understand it and remap it to its
++   // internal categorization and tagging system.
++   //
++   // However, the strings from plugin-features.h should be understood by the indexer and one of the
++   // plugin category could be provided to determine if the preset will result into an audio-effect,
++   // instrument, ...
++   //
++   // Examples:
++   // kick, drum, tom, snare, clap, cymbal, bass, lead, metalic, hardsync, crossmod, acid,
++   // distorted, drone, pad, dirty, etc...
++   void(CLAP_ABI *add_feature)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                               const char                                           *feature);
++
++   // Adds extra information to the metadata.
++   void(CLAP_ABI *add_extra_info)(const struct clap_preset_discovery_metadata_receiver *receiver,
++                                  const char                                           *key,
++                                  const char                                           *value);
++} clap_preset_discovery_metadata_receiver_t;
++
++typedef struct clap_preset_discovery_filetype {
++   const char *name;
++   const char *description; // optional
++
++   // `.' isn't included in the string.
++   // If empty or NULL then every file should be matched.
++   const char *file_extension;
++} clap_preset_discovery_filetype_t;
++
++// Defines a place in which to search for presets
++typedef struct clap_preset_discovery_location {
++   uint32_t    flags; // see enum clap_preset_discovery_flags
++   const char *name;  // name of this location
++   uint32_t    kind;  // See clap_preset_discovery_location_kind
++
++   // Actual location in which to crawl presets.
++   // For FILE kind, the location can be either a path to a directory or a file.
++   // For PLUGIN kind, the location must be null.
++   const char *location;
++} clap_preset_discovery_location_t;
++
++// Describes an installed sound pack.
++typedef struct clap_preset_discovery_soundpack {
++   uint32_t       flags;             // see enum clap_preset_discovery_flags
++   const char    *id;                // sound pack identifier
++   const char    *name;              // name of this sound pack
++   const char    *description;       // optional, reasonably short description of the sound pack
++   const char    *homepage_url;      // optional, url to the pack's homepage
++   const char    *vendor;            // optional, sound pack's vendor
++   const char    *image_path;        // optional, an image on disk
++   clap_timestamp release_timestamp; // release date, CLAP_TIMESTAMP_UNKNOWN if unavailable
++} clap_preset_discovery_soundpack_t;
++
++// Describes a preset provider
++typedef struct clap_preset_discovery_provider_descriptor {
++   clap_version_t clap_version; // initialized to CLAP_VERSION
++   const char    *id;           // see plugin.h for advice on how to choose a good identifier
++   const char    *name;         // eg: "Diva's preset provider"
++   const char    *vendor;       // optional, eg: u-he
++} clap_preset_discovery_provider_descriptor_t;
++
++// This interface isn't thread-safe.
++typedef struct clap_preset_discovery_provider {
++   const clap_preset_discovery_provider_descriptor_t *desc;
++
++   void *provider_data; // reserved pointer for the provider
++
++   // Initialize the preset provider.
++   // It should declare all its locations, filetypes and sound packs.
++   // Returns false if initialization failed.
++   bool(CLAP_ABI *init)(const struct clap_preset_discovery_provider *provider);
++
++   // Destroys the preset provider
++   void(CLAP_ABI *destroy)(const struct clap_preset_discovery_provider *provider);
++
++   // reads metadata from the given file and passes them to the metadata receiver
++   // Returns true on success.
++   bool(CLAP_ABI *get_metadata)(const struct clap_preset_discovery_provider     *provider,
++                                uint32_t                                         location_kind,
++                                const char                                      *location,
++                                const clap_preset_discovery_metadata_receiver_t *metadata_receiver);
++
++   // Query an extension.
++   // The returned pointer is owned by the provider.
++   // It is forbidden to call it before provider->init().
++   // You can call it within provider->init() call, and after.
++   const void *(CLAP_ABI *get_extension)(const struct clap_preset_discovery_provider *provider,
++                                         const char                                  *extension_id);
++} clap_preset_discovery_provider_t;
++
++// This interface isn't thread-safe
++typedef struct clap_preset_discovery_indexer {
++   clap_version_t clap_version; // initialized to CLAP_VERSION
++   const char    *name;         // eg: "Bitwig Studio"
++   const char    *vendor;       // optional, eg: "Bitwig GmbH"
++   const char    *url;          // optional, eg: "https://bitwig.com"
++   const char *version; // optional, eg: "4.3", see plugin.h for advice on how to format the version
++
++   void *indexer_data; // reserved pointer for the indexer
++
++   // Declares a preset filetype.
++   // Don't callback into the provider during this call.
++   // Returns false if the filetype is invalid.
++   bool(CLAP_ABI *declare_filetype)(const struct clap_preset_discovery_indexer *indexer,
++                                    const clap_preset_discovery_filetype_t     *filetype);
++
++   // Declares a preset location.
++   // Don't callback into the provider during this call.
++   // Returns false if the location is invalid.
++   bool(CLAP_ABI *declare_location)(const struct clap_preset_discovery_indexer *indexer,
++                                    const clap_preset_discovery_location_t     *location);
++
++   // Declares a sound pack.
++   // Don't callback into the provider during this call.
++   // Returns false if the sound pack is invalid.
++   bool(CLAP_ABI *declare_soundpack)(const struct clap_preset_discovery_indexer *indexer,
++                                     const clap_preset_discovery_soundpack_t    *soundpack);
++
++   // Query an extension.
++   // The returned pointer is owned by the indexer.
++   // It is forbidden to call it before provider->init().
++   // You can call it within provider->init() call, and after.
++   const void *(CLAP_ABI *get_extension)(const struct clap_preset_discovery_indexer *indexer,
++                                         const char                                 *extension_id);
++} clap_preset_discovery_indexer_t;
++
++// Every methods in this factory must be thread-safe.
++// It is encouraged to perform preset indexing in background threads, maybe even in background
++// process.
++//
++// The host may use clap_plugin_invalidation_factory to detect filesystem changes
++// which may change the factory's content.
++typedef struct clap_preset_discovery_factory {
++   // Get the number of preset providers available.
++   // [thread-safe]
++   uint32_t(CLAP_ABI *count)(const struct clap_preset_discovery_factory *factory);
++
++   // Retrieves a preset provider descriptor by its index.
++   // Returns null in case of error.
++   // The descriptor must not be freed.
++   // [thread-safe]
++   const clap_preset_discovery_provider_descriptor_t *(CLAP_ABI *get_descriptor)(
++      const struct clap_preset_discovery_factory *factory, uint32_t index);
++
++   // Create a preset provider by its id.
++   // The returned pointer must be freed by calling preset_provider->destroy(preset_provider);
++   // The preset provider is not allowed to use the indexer callbacks in the create method.
++   // It is forbidden to call back into the indexer before the indexer calls provider->init().
++   // Returns null in case of error.
++   // [thread-safe]
++   const clap_preset_discovery_provider_t *(CLAP_ABI *create)(
++      const struct clap_preset_discovery_factory *factory,
++      const clap_preset_discovery_indexer_t      *indexer,
++      const char                                 *provider_id);
++} clap_preset_discovery_factory_t;
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/distrho/src/clap/timestamp.h b/distrho/src/clap/timestamp.h
+new file mode 100644
+index 00000000..63d2caba
+--- /dev/null
++++ b/distrho/src/clap/timestamp.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++#include "private/std.h"
++#include "private/macros.h"
++
++// This type defines a timestamp: the number of seconds since UNIX EPOCH.
++// See C's time_t time(time_t *).
++typedef uint64_t clap_timestamp;
++
++// Value for unknown timestamp.
++static const CLAP_CONSTEXPR clap_timestamp CLAP_TIMESTAMP_UNKNOWN = 0;
+diff --git a/distrho/src/clap/universal-plugin-id.h b/distrho/src/clap/universal-plugin-id.h
+new file mode 100644
+index 00000000..b039d035
+--- /dev/null
++++ b/distrho/src/clap/universal-plugin-id.h
+@@ -0,0 +1,26 @@
++#pragma once
++
++// Pair of plugin ABI and plugin identifier.
++//
++// If you want to represent other formats please send us an update to the comment with the
++// name of the abi and the representation of the id.
++typedef struct clap_universal_plugin_id {
++   // The plugin ABI name, in lowercase and null-terminated.
++   // eg: "clap", "vst3", "vst2", "au", ...
++   const char *abi;
++
++   // The plugin ID, null-terminated and formatted as follows:
++   //
++   // CLAP: use the plugin id
++   //   eg: "com.u-he.diva"
++   //
++   // AU: format the string like "type:subt:manu"
++   //   eg: "aumu:SgXT:VmbA"
++   //
++   // VST2: print the id as a signed 32-bits integer
++   //   eg: "-4382976"
++   //
++   // VST3: print the id as a standard UUID
++   //   eg: "123e4567-e89b-12d3-a456-426614174000"
++   const char *id;
++} clap_universal_plugin_id_t;
