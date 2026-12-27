@@ -28,7 +28,9 @@ options:maxmem=33554432
   //   - Hold On puts the hand on the record: recording stops, and the record follows Position
   //     like a platter of some weight (Inertia: the time the platter takes to follow the hand).
   //     Position is where the hand moves the record, within Length seconds before the place
-  //     where it took hold (100 % = that place, so taking hold is silent until Position moves).
+  //     where it took hold, which is where Position stood then (taking hold is silent until
+  //     Position moves). The record never runs past that place: moving Position further up
+  //     slides the hand along, so the next move down plays at once.
   //     Move Position (automation, a modulator, a MIDI CC) to scratch: the sound plays at the
   //     speed the record moves, backwards when it moves back, and fades to silence as it stops.
   //   - Hold Off lets go: the platter speeds up to normal over Return, then the live signal
@@ -178,7 +180,8 @@ options:maxmem=33554432
 
   st == 1 ? (
     // the platter follows the hand: a critically damped spring of the Inertia's time
-    tg = min(anc - (1 - pos) * len, wabs - 2);
+    tg = anc - (1 - pos) * len;
+    tg > wabs - 2 ? ( anc -= tg - (wabs - 2); tg = wabs - 2; );
     a_s = w * w * (tg - p) - 2 * w * v;
     v += a_s;
   ) : st == 2 ? (

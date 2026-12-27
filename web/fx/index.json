@@ -1875,7 +1875,7 @@
    "ins": 2,
    "outs": 2,
    "sliders": 9,
-   "bytes": 67648
+   "bytes": 67771
   },
   {
    "id": "shimmer_reverb",
@@ -2633,7 +2633,7 @@
    "ins": 0,
    "outs": 2,
    "sliders": 12,
-   "bytes": 108243
+   "bytes": 108645
   },
   {
    "id": "wind",
