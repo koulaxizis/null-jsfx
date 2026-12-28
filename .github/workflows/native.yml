@@ -146,6 +146,14 @@ jobs:
           cc -O2 -I native/build/_deps/dpf-src/dgl/src/nanovg tests/font_subset_test.c -lm -o tests/.build/font_subset_test
           tests/.build/font_subset_test native/common/fonts
 
+      # the plugin window opens again at the size the user gave it, CLAP and VST3 (issue #427):
+      # ui_size_test needs an X display, so ctest skips it in Build and it runs here under Xvfb
+      - name: Check that the window keeps its size (Xvfb)
+        if: runner.os == 'Linux' && matrix.test != ''
+        run: |
+          sudo apt-get install -y xvfb
+          xvfb-run -a ctest --test-dir native/build -R uisize_ --output-on-failure
+
       - name: Check the LV2 plugins against the JSFX (lilv)
         # needs the ysfx of the comparison tests (not built on Linux-ARM64, Bible B17)
         if: runner.os == 'Linux' && matrix.test != ''

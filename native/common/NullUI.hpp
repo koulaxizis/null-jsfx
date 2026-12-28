@@ -50,9 +50,20 @@ public:
         // automatic scaling, which stretches a 1x frame and blurs the text when resized.
         const double sf = getScaleFactor();
         setGeometryConstraints(uint(kWidth * sf), uint(kHeight * sf), true, false);
-        if (sf != 1.0)
+        // the size this instance's window had when it was closed (issue #427, NullWindowSize.hpp),
+        // read before any resize below can overwrite it
+        uint w = uint(kWidth * sf), h = uint(kHeight * sf);
+        if (NullPluginWindow* const p = pluginWindow())
+            if (p->uiZoomW > 0.0 && p->uiZoomH > 0.0)
+            {
+                w = std::max(w, uint(std::lround(double(kWidth) * sf * p->uiZoomW)));
+                h = std::max(h, uint(std::lround(double(kHeight) * sf * p->uiZoomH)));
+                fAnnounceSize = w != uint(kWidth * sf) || h != uint(kHeight * sf);
+            }
+        fSizeReady = true;
+        if (w != getWidth() || h != getHeight())
         {
-            setSize(uint(kWidth * sf), uint(kHeight * sf));
+            setSize(w, h);
             // An embedded window is not "closed", so DPF's Window::setSize leaves the widget at
             // the design size and waits for a configure event, which Windows does not send for
             // the first size (issue #329). The frame (NanoVG, widget size) then stays 1x and is
@@ -62,9 +73,65 @@ public:
         }
         createFontFromMemory("noto", kNotoSansRegular, sizeof(kNotoSansRegular), false);
         createFontFromMemory("noto-bold", kNotoSansBold, sizeof(kNotoSansBold), false);
+        // A VST3 host learns the size from DPF right after the interface is built (postInit), a
+        // CLAP host only from a request: it asked get_size before the interface existed and got
+        // the default. So a window that opens at a kept size asks the host once, from the first
+        // idle (after DPF's initialisation, when setSize reaches the host).
+        if (fAnnounceSize)
+            getWindow().addIdleCallback(&fSizeAnnouncer);
+    }
+
+    ~NullUI() override
+    {
+        if (fAnnounceSize)
+            getWindow().removeIdleCallback(&fSizeAnnouncer);
     }
 
 protected:
+    // ---- window size (issue #427) --------------------------------------------------------------
+
+    // the plugin instance's kept window size (NullWindowSize.hpp)
+    NullPluginWindow* pluginWindow() const
+    {
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+        return static_cast<NullPluginWindow*>(getPluginInstancePointer());
+#else
+        return nullptr;
+#endif
+    }
+
+    // every resize (the user dragging the host's window, the host's own sizes) is kept by the
+    // instance, as a factor of the default size, for the next time the window opens
+    void onResize(const ResizeEvent& ev) override
+    {
+        UI::onResize(ev);
+        if (!fSizeReady)
+            return;
+        NullPluginWindow* const p = pluginWindow();
+        const double sf = getScaleFactor();
+        if (p == nullptr || ev.size.getWidth() == 0 || ev.size.getHeight() == 0 || sf <= 0.0)
+            return;
+        p->uiZoomW = double(ev.size.getWidth()) / (double(kWidth) * sf);
+        p->uiZoomH = double(ev.size.getHeight()) / (double(kHeight) * sf);
+    }
+
+    struct SizeAnnouncer : public DGL_NAMESPACE::IdleCallback
+    {
+        NullUI& ui;
+        bool pending = true;
+        explicit SizeAnnouncer(NullUI& u) : ui(u) {}
+        void idleCallback() override
+        {
+            if (!pending)
+                return;
+            pending = false;
+            ui.setSize(ui.getWidth(), ui.getHeight()); // after initialisation DPF asks the host
+        }
+    };
+    bool fSizeReady = false;
+    bool fAnnounceSize = false;
+    SizeAnnouncer fSizeAnnouncer { *this };
+
     // ---- layout export ------------------------------------------------------------------------
     // For the 3D hardware renders (tools/hardware/layout.py): with NULL_UI_LAYOUT=<file> in the
     // environment, every frame writes what it drew (cards, knobs, sliders, selectors, tabs, the

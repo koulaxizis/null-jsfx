@@ -665,3 +665,29 @@ foreach(_p bass string_ensemble mallets synth)
       ENVIRONMENT "HOME=${_tun_home};XDG_CONFIG_HOME=${_tun_home};APPDATA=${_tun_home};USERPROFILE=${_tun_home}")
   endif()
 endforeach()
+
+# ui_size_test: uisize_<name> / uisize_vst3_<name> open a plugin's window in a stand-in X11 host,
+# make it bigger, close it and open it again: it must come back at the bigger size, and a second
+# instance at the default (issue #427, native/common/NullWindowSize.hpp). Linux only; it needs an
+# X display, so it skips (77) without one and CI runs it under Xvfb (native.yml, ctest -R uisize_).
+# One plugin of each interface kind: One Slider, knobs, the Rack, Assisted, a pattern editor, a
+# full-window display.
+if(UNIX AND NOT APPLE)
+  find_package(X11 QUIET)
+  if(X11_FOUND)
+    add_executable(ui_size_test ui_size_test.cpp)
+    target_include_directories(ui_size_test PRIVATE "${dpf_SOURCE_DIR}/distrho/src" ${X11_INCLUDE_DIR})
+    target_link_libraries(ui_size_test PRIVATE ${X11_LIBRARIES} ${CMAKE_DL_LIBS})
+    foreach(_p tilt delay rack assisted_comp drum_machine visualizer)
+      if(TARGET null_jsfx_${_p}-clap)
+        add_test(NAME uisize_${_p} COMMAND ui_size_test "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.clap")
+        set_tests_properties(uisize_${_p} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+      if(TARGET null_jsfx_${_p}-vst3)
+        add_test(NAME uisize_vst3_${_p} COMMAND ui_size_test --vst3
+          "${CMAKE_BINARY_DIR}/bin/null_jsfx_${_p}.vst3/Contents/${_vst3_arch}-linux/null_jsfx_${_p}.so")
+        set_tests_properties(uisize_vst3_${_p} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
+  endif()
+endif()
