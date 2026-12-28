@@ -29,6 +29,7 @@
 #include "NullBeatClock.hpp"
 #include "NullSliders.hpp"
 #include "NullTaps.hpp"
+#include "NullWindowSize.hpp"
 
 #include <atomic>
 #include <cmath>
@@ -42,11 +43,11 @@
 START_NAMESPACE_DISTRHO
 
 // the Taps (meters, scopes) and the metadata every NULL JSFX plugin shares
-class NullPluginBase : public Plugin
+class NullPluginBase : public NullPluginWindow
 {
 public:
     explicit NullPluginBase(uint32_t parameters, uint32_t states = 0)
-        : Plugin(parameters, 0, states) {}
+        : NullPluginWindow(parameters, 0, states) {}
 
     nulljsfx::Taps taps;
 

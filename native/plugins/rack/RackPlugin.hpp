@@ -9,6 +9,7 @@
 
 #include "DistrhoPlugin.hpp"
 #include "NullBeatClock.hpp"
+#include "NullWindowSize.hpp"
 #include "RackEngine.hpp"
 #include "../loudness_meter/LoudnessMeterDSP.hpp"
 
@@ -20,11 +21,11 @@
 
 START_NAMESPACE_DISTRHO
 
-class RackPluginBase : public Plugin
+class RackPluginBase : public NullPluginWindow
 {
 public:
     RackPluginBase(const nulljsfx::ModuleDesc* const* modules, uint32_t numModules)
-        : Plugin(rack::kNumParams, rack::kNumPresets, 6), // 4.0: + "scenes", 4.2: + "noiseprofiles", + "lufstarget"
+        : NullPluginWindow(rack::kNumParams, rack::kNumPresets, 6), // 4.0: + "scenes", 4.2: + "noiseprofiles", + "lufstarget"
           fEngine(new rack::RackEngine(modules, numModules)),
           fLoud(new nullloud::LoudnessMeter()), fLoudView(new nullloud::View())
     {

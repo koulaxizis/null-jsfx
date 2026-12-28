@@ -81,6 +81,10 @@ def scenarios(pwsh):
             shutil.copytree(RR, pack / 'harness')
             for f in ('weekly/weekly.ps1', 'weekly/bootstrap.ps1', 'sweep_all.ps1'):
                 to_linux(RR / f, pack / 'harness' / f)
+            # the repo's own pause ranges (the trip, 2026-12-28..2027-01-03) would skip every round of
+            # this test on those days: the pack keeps only the comments, each case adds its own ranges
+            pz = pack / 'harness' / 'weekly' / 'pause.txt'
+            pz.write_text(''.join(l for l in pz.read_text().splitlines(True) if l.lstrip().startswith('#')))
             (pack / 'sha.txt').write_text('abcdef1234\n')
             (pack / 'plugins.tsv').write_text('tilt\tOne Slider\t0\n')
             (pack / 'changed.txt').write_text('')
