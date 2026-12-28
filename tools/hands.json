@@ -440,7 +440,8 @@
    "id": "H30",
    "group": "listen",
    "refs": [
-    "C76"
+    "C76",
+    "C94"
    ],
    "after": true,
    "title": "Style Kits Laiko and Epirus by ear",
@@ -448,7 +449,8 @@
    "steps": [
     "Open a kit's page on nulljsfx.tech: set the project to its tempo and meter, load its chains on their tracks and the bus preset on the master.",
     "Play what the page asks: is the balance between the tracks right? Do the tsifteteli and tsamiko parts feel right together?",
-    "The Riff lines: Seed 9 (Hijaz bouzouki) and Seed 21 (pentatonic klarino); and the bus."
+    "The Riff lines: Seed 9 (Hijaz bouzouki) and Seed 21 (pentatonic klarino); and the bus.",
+    "Track > Insert track from template > NULL JSFX (and NULL JSFX GFX) > each kit: the folder track carries the bus, every track its chain, and nothing is armed or monitored by surprise."
    ],
    "reply": "H30 ok, or what to change"
   },
@@ -662,6 +664,36 @@
     "Only if you have a head tracker that sends MIDI CC: Tracking On in Ambi HOA Binaural; does the scene stay put while the head turns?"
    ],
    "reply": "H36 ok, or what sounded or showed wrong"
+  },
+  {
+   "id": "H37",
+   "group": "reaper",
+   "refs": [
+    "C95"
+   ],
+   "after": true,
+   "title": "The factory presets in the VST3 and CLAP preset menus",
+   "minutes": 10,
+   "steps": [
+    "Open the preset menu of a few NULL VST3 and CLAP plugins: are the factory presets listed, and are any listed twice next to the .ini presets?",
+    "Load one, save the project, close and open it: is the preset still there?"
+   ],
+   "reply": "H37 ok, or which plugin shows duplicates or loses its preset"
+  },
+  {
+   "id": "H38",
+   "group": "reaper",
+   "refs": [
+    "C96"
+   ],
+   "after": true,
+   "title": "The plugin window keeps its size",
+   "minutes": 5,
+   "steps": [
+    "Make a NULL VST3 and a CLAP window bigger, floating and in the FX chain; close it and open it again: the same size?",
+    "Do the same with a GFX JSFX, with Preferences > Plug-ins > \"Auto-resize FX window\" on and then off: which way keeps its size?"
+   ],
+   "reply": "H38 ok, or which window came back small (and with which setting)"
   },
   {
    "id": "C10",
