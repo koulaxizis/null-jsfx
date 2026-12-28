@@ -6,7 +6,7 @@ Everything in NULL JSFX that only Christos can do: listening checks of the beta 
 
 **How to answer.** Reply in the project chat with the item number and what you found, e.g. «H17 ok» or «H12: the trails stutter». Claude closes the Bible item and takes off the beta label where the item was the last thing keeping it (rule 32). Do them in any order; skip what you cannot do.
 
-**36 items, about 200 minutes in all.** Covers 79 open items of Bible VIII.C and 25 beta plugins.
+**38 items, about 215 minutes in all.** Covers 82 open items of Bible VIII.C and 25 beta plugins.
 
 ## Answers only
 
@@ -251,6 +251,24 @@ _about 10 min · Bible C86_
 
 Reply: «H35 ok, or which controls were silent»
 
+### H37 · The factory presets in the VST3 and CLAP preset menus
+
+_about 10 min · after the next release · Bible C95_
+
+1. Open the preset menu of a few NULL VST3 and CLAP plugins: are the factory presets listed, and are any listed twice next to the .ini presets?
+2. Load one, save the project, close and open it: is the preset still there?
+
+Reply: «H37 ok, or which plugin shows duplicates or loses its preset»
+
+### H38 · The plugin window keeps its size
+
+_about 5 min · after the next release · Bible C96_
+
+1. Make a NULL VST3 and a CLAP window bigger, floating and in the FX chain; close it and open it again: the same size?
+2. Do the same with a GFX JSFX, with Preferences > Plug-ins > "Auto-resize FX window" on and then off: which way keeps its size?
+
+Reply: «H38 ok, or which window came back small (and with which setting)»
+
 ## In REAPER, by ear
 
 Headphones or monitors; a MIDI keyboard helps.
@@ -297,11 +315,12 @@ Reply: «H20 ok, or which preset sounds wrong»
 
 ### H30 · Style Kits Laiko and Epirus by ear
 
-_about 10 min · after the next release · Bible C76_
+_about 10 min · after the next release · Bible C76, C94_
 
 1. Open a kit's page on nulljsfx.tech: set the project to its tempo and meter, load its chains on their tracks and the bus preset on the master.
 2. Play what the page asks: is the balance between the tracks right? Do the tsifteteli and tsamiko parts feel right together?
 3. The Riff lines: Seed 9 (Hijaz bouzouki) and Seed 21 (pentatonic klarino); and the bus.
+4. Track > Insert track from template > NULL JSFX (and NULL JSFX GFX) > each kit: the folder track carries the bus, every track its chain, and nothing is armed or monitored by surprise.
 
 Reply: «H30 ok, or what to change»
 
