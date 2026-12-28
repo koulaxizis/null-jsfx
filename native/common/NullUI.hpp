@@ -200,6 +200,28 @@ protected:
     // JSFX by the em size; Noto Sans has ascent + descent = 1.362 em
     static constexpr float kNotoLineToEm = 1.362f;
 
+    // DPF's NanoVG::text and textBounds print an assertion ("string != nullptr && string[0] !=
+    // '\0'") for an empty string and draw nothing. A display line with nothing to show (Delay's
+    // status lines at the defaults) did that every frame, hundreds of lines a second on the
+    // host's console. These hide NanoVG's two for every NullUI and skip an empty string quietly:
+    // nothing drawn, as before, so nothing looks different. GFX's gfx_drawstr("") is silent already.
+    float text(float x, float y, const char* str, const char* end)
+    {
+        if (str == nullptr || str[0] == '\0')
+            return x;
+        return NanoVG::text(x, y, str, end);
+    }
+
+    float textBounds(float x, float y, const char* str, const char* end, Rectangle<float>& bounds)
+    {
+        if (str == nullptr || str[0] == '\0')
+        {
+            bounds = Rectangle<float>(x, y, 0.0f, 0.0f);
+            return 0.0f;
+        }
+        return NanoVG::textBounds(x, y, str, end, bounds);
+    }
+
     // text with letter spacing, in Noto Sans (bold from the bold face, like the GFX 'b' flag)
     void label(float x, float y, int align, float size, float spacing, uint32_t rgb, const char* str, bool bold = false)
     {
