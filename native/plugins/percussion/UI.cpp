@@ -111,7 +111,7 @@ protected:
         textLetterSpacing(spacing);
         textAlign(align | ALIGN_MIDDLE);
         fillColor(c);
-        NanoVG::text(x, y, str, nullptr);
+        text(x, y, str, nullptr);
         textLetterSpacing(0.0f);
         if (bold)
             fontFace("noto");

@@ -187,7 +187,7 @@ protected:
         textLetterSpacing(spacing);
         textAlign(align | ALIGN_MIDDLE);
         fillColor(col(rgb, alpha));
-        NanoVG::text(x, y, str, nullptr);
+        text(x, y, str, nullptr);
         textLetterSpacing(0.0f);
         if (bold)
             fontFace("noto");
@@ -288,7 +288,7 @@ protected:
             textLetterSpacing(1.0f);
             textAlign(ALIGN_LEFT | ALIGN_MIDDLE);
             fillColor(sel ? col(theme::kText) : mix(theme::kMuted, theme::kText, fFlash[t]));
-            NanoVG::text(31.0f, yy + 7.5f, kNames[t], nullptr);
+            text(31.0f, yy + 7.5f, kNames[t], nullptr);
             textLetterSpacing(0.0f);
             fontFace("noto");
             fFlash[t] *= 0.8f;
