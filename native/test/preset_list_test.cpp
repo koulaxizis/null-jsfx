@@ -16,6 +16,10 @@
  * values in the CLAP and the VST3 (to 1e-5, relative above 1); "Default" (preset 0) must give every
  * parameter its default, except the parameters a preset leaves alone (kKeep), which must keep the
  * 63 % value in every preset, in both formats.
+ * Each format runs in a process of its own: the CLAP in a child (fork), which hands its lists back
+ * through a pipe, the VST3 in this process. On macOS the two binaries of one plugin hold the same
+ * Objective-C classes (DGL_..._PuglWindow and the others), and loading both into one process
+ * crashed the test (2026-12-31), as no host ever loads both.
  * Exit code 0 when everything matches; 77 (skipped) when the plugin lists no presets (the Rack,
  * which has DPF's own programs).
  */
@@ -34,8 +38,11 @@
 #include "travesty/unit.h"
 
 #include <dlfcn.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <algorithm>
 #include <cmath>
+#include <csignal>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -231,6 +238,100 @@ static bool clapCheck(const char* path, ClapSide& out)
     return true;
 }
 
+// the CLAP side in a child process: it prints its own FAIL lines and writes its lists to the pipe
+// (doubles as hex floats, so they come back bit for bit); this process never loads the CLAP
+
+static void writeVec(FILE* f, const std::vector<double>& v)
+{
+    std::fprintf(f, "%zu", v.size());
+    for (double x : v)
+        std::fprintf(f, " %a", x);
+    std::fprintf(f, "\n");
+}
+
+static bool readVec(FILE* f, std::vector<double>& v)
+{
+    size_t n = 0;
+    if (std::fscanf(f, "%zu", &n) != 1 || n > 100000)
+        return false;
+    v.resize(n);
+    for (double& x : v)
+        if (std::fscanf(f, "%lf", &x) != 1)
+            return false;
+    return true;
+}
+
+static bool readLine(FILE* f, std::string& s)
+{
+    s.clear();
+    for (int c; (c = std::fgetc(f)) != EOF;) {
+        if (c == '\n')
+            return true;
+        s += char(c);
+    }
+    return false;
+}
+
+static bool clapCheckInChild(const char* path, ClapSide& out)
+{
+    int fd[2];
+    if (pipe(fd) != 0)
+        return false;
+    std::fflush(stdout);
+    std::fflush(stderr);
+    const pid_t pid = fork();
+    if (pid < 0)
+        return false;
+    if (pid == 0) {
+        close(fd[0]);
+        ClapSide side;
+        const bool ok = clapCheck(path, side);
+        FILE* f = fdopen(fd[1], "w");
+        std::fprintf(f, "%d %d\n%zu\n", ok ? 1 : 0, failures, side.names.size());
+        for (const std::string& name : side.names)
+            std::fprintf(f, "%s\n", name.c_str());
+        writeVec(f, side.defaults);
+        writeVec(f, side.preset63);
+        std::fprintf(f, "%zu\n", side.values.size());
+        for (const auto& v : side.values)
+            writeVec(f, v);
+        std::fclose(f);
+        std::fflush(stdout);
+        std::fflush(stderr);
+        _exit(0); // no static destructors of the plugin: it was destroyed above
+    }
+    close(fd[1]);
+    FILE* f = fdopen(fd[0], "r");
+    int ok = 0, childFailures = 0;
+    size_t names = 0, presets = 0;
+    bool read = f && std::fscanf(f, "%d %d %zu", &ok, &childFailures, &names) == 3;
+    std::string line;
+    read = read && readLine(f, line); // the rest of the count's line
+    for (size_t k = 0; read && k < names; ++k) {
+        read = readLine(f, line);
+        out.names.push_back(line);
+    }
+    read = read && readVec(f, out.defaults) && readVec(f, out.preset63) && std::fscanf(f, "%zu", &presets) == 1;
+    for (size_t k = 0; read && k < presets; ++k) {
+        out.values.emplace_back();
+        read = readVec(f, out.values.back());
+    }
+    if (f)
+        std::fclose(f);
+    int status = 0;
+    waitpid(pid, &status, 0);
+    if (WIFSIGNALED(status)) {
+        std::printf("FAIL the CLAP side died of signal %d (%s)\n", WTERMSIG(status), strsignal(WTERMSIG(status)));
+        return false;
+    }
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0 || !read) {
+        std::printf("FAIL the CLAP side gave no complete answer\n");
+        return false;
+    }
+    failures += childFailures;
+    return ok != 0;
+}
+
 // ---------------------------------------------------------------------------------------------
 // VST3
 
@@ -254,8 +355,11 @@ static bool vst3Check(const char* path, Vst3Side& out, const ClapSide& clap)
         std::fprintf(stderr, "dlopen: %s\n", dlerror());
         return false;
     }
+    // Linux: ModuleEntry; macOS: bundleEntry, as a host calls them (and as vst3_param_test does)
     if (auto entry = reinterpret_cast<bool (*)(void*)>(dlsym(lib, "ModuleEntry")))
         entry(lib);
+    else if (auto bentry = reinterpret_cast<bool (*)()>(dlsym(lib, "bundleEntry")))
+        bentry();
     auto getFactory = reinterpret_cast<v3_plugin_factory** (*)()>(dlsym(lib, "GetPluginFactory"));
     if (!getFactory)
         return false;
@@ -373,7 +477,7 @@ int main(int argc, char** argv)
         return 2;
     }
     ClapSide clap;
-    if (!clapCheck(argv[1], clap)) {
+    if (!clapCheckInChild(argv[1], clap)) {
         std::printf("FAIL the CLAP side could not run\n");
         return 1;
     }
