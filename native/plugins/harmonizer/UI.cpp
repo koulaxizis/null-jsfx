@@ -30,7 +30,7 @@ static const NullKnobsUI::Control kControls[] = {
     { 16, NullKnobsUI::kKnob, "LEVEL 4", 2, -1, false },
     { 17, NullKnobsUI::kSelect, "SUSTAIN", 2, -1, false },
     { 19, NullKnobsUI::kSelect, "LATENCY", 2, -1, false },
-    { 20, NullKnobsUI::kKnob, "STABILIZER", 2, -1, false },
+    { 20, NullKnobsUI::kKnob, "STABILIZE", 2, -1, false },
 };
 
 class UIHarmonizer : public NullKnobsUI

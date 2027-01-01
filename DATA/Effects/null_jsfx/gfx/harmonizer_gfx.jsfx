@@ -930,7 +930,7 @@ out_pin:Right
   ng_select_ctl(18, "SUSTAIN", "OFF|ON", 0) ? update();
   ng_select_ctl(20, "LATENCY", "TINY|LOW|NORMAL|HIGH", 0) ? update();
   sprintf(#v21, "%d%%", slider21);
-  ng_knob_ctl(21, "STABILIZER", #v21, 0, 100, 0, 1, 0) ? update();
+  ng_knob_ctl(21, "STABILIZE", #v21, 0, 100, 0, 1, 0) ? update();
 
   ng_end();
 
