@@ -29,6 +29,10 @@
 #      tests/sampler_slices_test - Sampler's Slice Mode (Equal, Transient, Beat) on a drum loop:
 #                           the slices found, the GFX JSFX, the native DSP, and Equal as before
 #                           (when no plugins are given, or sampler is)
+#      tests/harmonizer_latency_test - (4.9) Harmonizer's Latency and Stabilizer: the Formant
+#                           voices' delay per setting, the lowest tracked voice, Stabilizer, a
+#                           Latency change while playing, the GFX JSFX and the native DSP (when no
+#                           plugins are given, or harmonizer is)
 #      tests/glitch_notes_test - Glitch FX's held notes F#3..G#3 (Filter Sweep, Crush, Half Speed):
 #                           what each does, the GFX JSFX and the native DSP (when no plugins are
 #                           given, or glitch_fx is)
@@ -178,6 +182,15 @@ if [ $ss_new -eq 1 ]; then
     "$here/sampler_slices_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/sampler_slices_test"
 fi
 
+hl_new=0
+for f in "$here/harmonizer_latency_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/harmonizer/HarmonizerDSP.hpp" "$root/native/plugins/harmonizer/HarmonizerSliders.hpp"; do
+  [ ! -x "$build/harmonizer_latency_test" ] || [ "$f" -nt "$build/harmonizer_latency_test" ] && hl_new=1
+done
+if [ $hl_new -eq 1 ]; then
+  g++ -O2 -std=c++17 -I "$build/ysfx/include" -I "$root/native/common" -I "$root/native/plugins/harmonizer" \
+    "$here/harmonizer_latency_test.cpp" "$build/ysfx/build/libysfx.a" -lpthread -ldl -o "$build/harmonizer_latency_test"
+fi
+
 gn_new=0
 for f in "$here/glitch_notes_test.cpp" "$build/ysfx/build/libysfx.a" "$root/native/plugins/glitch_fx/GlitchFxDSP.hpp" "$root/native/plugins/glitch_fx/GlitchFxSliders.hpp"; do
   [ ! -x "$build/glitch_notes_test" ] || [ "$f" -nt "$build/glitch_notes_test" ] && gn_new=1
@@ -317,6 +330,11 @@ if want suites; then
     "$build/sampler_path_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_path" 2>/dev/null | grep -v '^ok ' || status=1
     rm -rf "$build/sampler_slices"
     "$build/sampler_slices_test" "$root/DATA/Effects/null_jsfx" "$build/sampler_slices" 2>/dev/null | grep -v '^ok ' || status=1
+  fi
+  hl=$chains
+  for f in "$@"; do case "$f" in */harmonizer.jsfx|*/harmonizer_gfx.jsfx) hl=1 ;; esac; done
+  if [ $hl -eq 1 ]; then
+    "$build/harmonizer_latency_test" "$root/DATA/Effects/null_jsfx" 2>/dev/null | grep -v '^ok ' | grep -v '^     ' || status=1
   fi
   gn=$chains
   for f in "$@"; do case "$f" in */glitch_fx.jsfx|*/glitch_fx_gfx.jsfx) gn=1 ;; esac; done

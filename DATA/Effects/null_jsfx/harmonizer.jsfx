@@ -23,6 +23,8 @@ slider16:-6<-48,0,0.5>Voice 3 Level (dB)
 slider17:-6<-48,0,0.5>Voice 4 Level (dB)
 slider18:0<0,1,1{Off,On}>Sustain Pedal
 slider19:0<0,11,1{Off,Usak,Hijaz,Hijazkiar,Sabah,Rast,Nikriz,Pireotikos,Kiourdi,Niavent,Houzam,Segiah}>Dromos
+slider20:3<0,3,1{Tiny (350 Hz+),Low (200 Hz+),Normal (120 Hz+),High (70 Hz+)}>Latency
+slider21:0<0,100,1>Stabilizer (%)
 
 in_pin:Left
 in_pin:Right
@@ -46,6 +48,15 @@ out_pin:Right
   // struck again counts as the latest note. The voices still sing the 2 to 4 latest notes, so a
   // new chord takes over while the pedal stays down. Off (the default) ignores the pedal as
   // before. CC 120/123 clear the held notes and the pedal.
+  // Latency (4.9, issue #446) sets how late the tracked voices come: a shorter analysis frame,
+  // hop and PSOLA grain, and a shorter two-tap shifter window. Tiny, Low, Normal, High track
+  // down to 350, 200, 120, 70 Hz (a lower voice is not tracked there: the intervals hold and
+  // PSOLA uses its unvoiced grain); with Formant Preserve the voices come about 9, 15, 24, 39 ms
+  // late. High (the default) is the code before 4.9. A change while playing fades the voices out
+  // in 5 ms, clears the PSOLA grains and fades them back in; the dry signal is untouched.
+  // Stabilizer (4.9) smooths the tracked pitch (Mode Scale and MIDI): a one-pole with time
+  // constant amount^2 x 140 ms, changes under amount x 0.1 semitone ignored, jumps over 1.5
+  // semitones taken at once. 0 (the default) uses the raw pitch as before.
 
   function tap(d) local(rp, i, f, i2)
   (
@@ -182,7 +193,17 @@ out_pin:Right
     per_a = per;
     voiced ? (
       per = min(tf * dec, hm);
-      det = 69 + (12 * log(fa / tf / 440)) / ln2;
+      raw_d = 69 + (12 * log(fa / tf / 440)) / ln2;
+      st_on ? (
+        !was_v || abs(raw_d - det_f) > 1.5 ? (
+          det_f = raw_d;
+        ) : abs(raw_d - det_f) > st_db ? (
+          det_f += (raw_d - det_f) * st_k;
+        );
+        det = det_f;
+      ) : (
+        det = det_f = raw_d;
+      );
       hmode == 1 ? (
         best = 0; bd = 100;
         k = floor(det + 0.5) - 6;
@@ -273,6 +294,35 @@ out_pin:Right
     t1;
   );
 
+  // Stabilizer: the smoothing step per analysis hop
+  function stab_set()
+  (
+    st_k = st_tau > 0.0001 ? 1 - exp(-hop_s / st_tau) : 1;
+  );
+
+  // Latency: the analysis frame, hop, grain and shifter window of setting i (3 = High, as before
+  // 4.9); the rings stay sized for High
+  function lat_set(i) local(mf)
+  (
+    mf = i == 0 ? 350 : i == 1 ? 200 : i == 2 ? 120 : 70;
+    hop = i == 0 ? 32 : i == 1 ? 48 : 64;
+    win = floor(srate * (i == 0 ? 0.007 : i == 1 ? 0.014 : i == 2 ? 0.026 : 0.05));
+    tmax = ceil(fa / mf);
+    hop_s = (hop * dec) / srate;
+    hm = ceil(srate / mf);
+    mlag = tmax * dec + floor((hop * dec) / 2);
+    lat = mlag + ceil(1.5 * hm) + 4;
+    hold_n = floor(0.06 / hop_s) + 1;
+    stab_set();
+  );
+
+  // a Latency change, at the bottom of the fade: the PSOLA grains start again
+  function lat_clr()
+  (
+    memset(acc1, 0, 8 * bs);           // acc1, acc2, aw1, aw2, acc3, acc4, aw3, aw4
+    sn1 = sn2 = sn3 = sn4 = nabs;
+  );
+
   // the setup: run here, and again from @slider when the sample rate changes (Bible II.1)
   function null_init()
   (
@@ -353,10 +403,27 @@ out_pin:Right
     stamp = 0; mn1 = mn2 = mn3 = mn4 = -1;
     sus = 0;                           // the sustain pedal is down
     m_ofs = m_1 = m_2 = m_3 = 0;
+    det_f = 60;                        // Stabilizer: the smoothed pitch
+    lat_cur = -1;                      // Latency: the slider code sets it at once
+    lf = 1; lf_st = 0;                 // Latency change fade: level, -1 down, 1 up, 0 none
+    lf_d = 1 / (srate * 0.005);
   );
   // the slider code (@slider), also run by null_tr()
-  function update()
+  function update() local(li)
   (
+    st_a = slider21 / 100;
+    st_on = st_a > 0;
+    st_tau = (st_a * st_a) * 0.14;
+    st_db = st_a * 0.1;
+    li = max(0, min(3, floor(slider20 + 0.5)));
+    lat_cur < 0 ? (
+      lat_set(li);
+      lat_cur = li;
+    ) : (
+      stab_set();
+      lat_req = li;
+      li != lat_cur ? lf_st = -1;
+    );
     sped = slider18 >= 0.5;
     !sped ? sus_up();
     r1 = 2 ^ ((slider1 + slider5 / 100) / 12);
@@ -580,6 +647,24 @@ out_pin:Right
       w_l += v4 * cos(p4);
       w_r += v4 * sin(p4);
     );
+  );
+  // a Latency change: the voices fade out, the new setting starts, they fade back in
+  lf_st != 0 ? (
+    lf_st < 0 ? (
+      lf -= lf_d;
+      lf <= 0 ? (
+        lf = 0;
+        lat_set(lat_req);
+        lat_cur = lat_req;
+        lat_clr();
+        lf_st = 1;
+      );
+    ) : (
+      lf += lf_d;
+      lf >= 1 ? ( lf = 1; lf_st = 0; );
+    );
+    w_l *= lf;
+    w_r *= lf;
   );
   spl0 = spl0 * dry_g + w_l * wet_g;
   spl1 = spl1 * dry_g + w_r * wet_g;

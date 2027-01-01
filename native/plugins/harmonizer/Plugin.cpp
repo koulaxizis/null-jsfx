@@ -8,7 +8,8 @@
  * their levels (Mode MIDI fades), aux[4] = 1 + the note the scale is on (0 = none yet),
  * aux[5] = 1 while the input is pitched, aux[6..7] = 1 + the held notes voice 1 and 2 sing,
  * aux[8] = 1 when the pitch-tracking path runs, aux[9..10] and aux[11..12] the intervals and
- * levels of voices 3 and 4, aux[13..14] = 1 + their held notes.
+ * levels of voices 3 and 4, aux[13..14] = 1 + their held notes, aux[15] = how late the Formant
+ * Preserve voices come (ms, Latency).
  */
 
 #include "NullPlugin.hpp"
@@ -73,6 +74,7 @@ protected:
         taps.aux[12].store(float(fDsp.gate4()), std::memory_order_relaxed);
         taps.aux[13].store(float(fDsp.note3() + 1), std::memory_order_relaxed);
         taps.aux[14].store(float(fDsp.note4() + 1), std::memory_order_relaxed);
+        taps.aux[15].store(float(fDsp.voiceDelayMs()), std::memory_order_relaxed);
     }
 
 private:

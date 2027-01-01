@@ -8,30 +8,31 @@ namespace nullpresets {
 
 struct FactoryPreset {
     const char* name;
-    float values[19];
+    float values[21];
 };
 
 static const FactoryPreset kPresets[] = {
-    { "Default", { 4.0f, 7.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Minor Harmony", { 3.0f, 7.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Power Fifths", { 7.0f, -5.0f, -6.0f, -6.0f, 6.0f, 10.0f, 60.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Octave Doubler", { 12.0f, -12.0f, -9.0f, -9.0f, 5.0f, 10.0f, 50.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Sub Octave Thickener", { -12.0f, 0.0f, -6.0f, -12.0f, 12.0f, 12.0f, 40.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Wide Vocal Double", { 0.0f, 0.0f, -6.0f, -6.0f, 12.0f, 25.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Low Harmony Pair", { -5.0f, -9.0f, -8.0f, -8.0f, 8.0f, 15.0f, 70.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Harmony Only Print", { 4.0f, 7.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Thirds Above (C Major)", { 2.0f, 4.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Thirds Below (A Minor)", { -2.0f, -4.0f, -7.0f, -9.0f, 8.0f, 15.0f, 70.0f, 50.0f, 1.0f, 9.0f, 1.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Natural Duet (G Major)", { 2.0f, 0.0f, -6.0f, -48.0f, 4.0f, 20.0f, 40.0f, 50.0f, 1.0f, 7.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "MIDI Choir", { 4.0f, 7.0f, -4.0f, -4.0f, 6.0f, 12.0f, 90.0f, 55.0f, 2.0f, 0.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Formant Octave Up", { 12.0f, 0.0f, -6.0f, -48.0f, 0.0f, 0.0f, 0.0f, 40.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Four Part Choir (C)", { 2.0f, 4.0f, -7.0f, -8.0f, 6.0f, 12.0f, 90.0f, 50.0f, 1.0f, 0.0f, 0.0f, 1.0f, 2.0f, 7.0f, -3.0f, -10.0f, -9.0f, 0.0f, 0.0f } },
-    { "MIDI Quartet", { 4.0f, 7.0f, -5.0f, -5.0f, 6.0f, 12.0f, 100.0f, 55.0f, 2.0f, 0.0f, 0.0f, 1.0f, 2.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f } },
-    { "Octave Stack", { 7.0f, 12.0f, -9.0f, -10.0f, 5.0f, 8.0f, 70.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, -12.0f, -12.0f, -9.0f, -6.0f, 0.0f, 0.0f } },
-    { "D Hijaz Thirds", { 2.0f, 4.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 2.0f } },
+    { "Default", { 4.0f, 7.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Minor Harmony", { 3.0f, 7.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Power Fifths", { 7.0f, -5.0f, -6.0f, -6.0f, 6.0f, 10.0f, 60.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Octave Doubler", { 12.0f, -12.0f, -9.0f, -9.0f, 5.0f, 10.0f, 50.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Sub Octave Thickener", { -12.0f, 0.0f, -6.0f, -12.0f, 12.0f, 12.0f, 40.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Wide Vocal Double", { 0.0f, 0.0f, -6.0f, -6.0f, 12.0f, 25.0f, 100.0f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Low Harmony Pair", { -5.0f, -9.0f, -8.0f, -8.0f, 8.0f, 15.0f, 70.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Harmony Only Print", { 4.0f, 7.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 100.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Thirds Above (C Major)", { 2.0f, 4.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Thirds Below (A Minor)", { -2.0f, -4.0f, -7.0f, -9.0f, 8.0f, 15.0f, 70.0f, 50.0f, 1.0f, 9.0f, 1.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Natural Duet (G Major)", { 2.0f, 0.0f, -6.0f, -48.0f, 4.0f, 20.0f, 40.0f, 50.0f, 1.0f, 7.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "MIDI Choir", { 4.0f, 7.0f, -4.0f, -4.0f, 6.0f, 12.0f, 90.0f, 55.0f, 2.0f, 0.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Formant Octave Up", { 12.0f, 0.0f, -6.0f, -48.0f, 0.0f, 0.0f, 0.0f, 40.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Four Part Choir (C)", { 2.0f, 4.0f, -7.0f, -8.0f, 6.0f, 12.0f, 90.0f, 50.0f, 1.0f, 0.0f, 0.0f, 1.0f, 2.0f, 7.0f, -3.0f, -10.0f, -9.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "MIDI Quartet", { 4.0f, 7.0f, -5.0f, -5.0f, 6.0f, 12.0f, 100.0f, 55.0f, 2.0f, 0.0f, 0.0f, 1.0f, 2.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "Octave Stack", { 7.0f, 12.0f, -9.0f, -10.0f, 5.0f, 8.0f, 70.0f, 45.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, -12.0f, -12.0f, -9.0f, -6.0f, 0.0f, 0.0f, 3.0f, 0.0f } },
+    { "D Hijaz Thirds", { 2.0f, 4.0f, -6.0f, -6.0f, 8.0f, 15.0f, 70.0f, 50.0f, 1.0f, 2.0f, 0.0f, 0.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 0.0f, 2.0f, 3.0f, 0.0f } },
+    { "Live MIDI Harmony", { 4.0f, 7.0f, -4.0f, -4.0f, 6.0f, 0.0f, 80.0f, 55.0f, 2.0f, 0.0f, 0.0f, 1.0f, 0.0f, 12.0f, -12.0f, -6.0f, -6.0f, 1.0f, 0.0f, 1.0f, 40.0f } },
 };
 static constexpr uint32_t kNumPresets = sizeof(kPresets) / sizeof(kPresets[0]);
-static constexpr uint32_t kNumValues = 19;
+static constexpr uint32_t kNumValues = 21;
 
 // the hint line under the controls: a short help text per parameter (from tools/site_content.json)
 #define NULL_UI_HINTS 1
@@ -55,6 +56,8 @@ static const char* const kHints[] = {
     "Level of voice 4",
     "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal",
     "Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz",
+    "Beta (4.9): how late the tracked voices come, for live use",
+    "Beta (4.9): in Modes Scale and MIDI, smooths the tracked pitch so the voices warble less when the pitch",
 };
 
 // the parameters the header's dice moves (tools/build_presets.py dice()): index, range, step, log scale
@@ -79,6 +82,7 @@ static const DiceParam kDice[] = {
     { 14, -12.0f, 12.0f, 1.0f, false },
     { 17, 0.0f, 1.0f, 1.0f, false },
     { 18, 0.0f, 11.0f, 1.0f, false },
+    { 20, 0.0f, 100.0f, 1.0f, false },
 };
 static constexpr uint32_t kNumDice = sizeof(kDice) / sizeof(kDice[0]);
 

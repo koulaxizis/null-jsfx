@@ -14,7 +14,10 @@
  * runs the original code only. Voices 3 or 4 adds voice 3 and 4 (Detune +-half, Delay x1.71 and
  * x2.09, panned halfway; in Mode MIDI the third and fourth latest held notes); at Voices 2 they
  * are skipped. Sustain Pedal On (Mode MIDI): while CC 64 is down a released key stays held, and
- * pedal up (or the slider Off) lets go of them; Off ignores the pedal.
+ * pedal up (or the slider Off) lets go of them; Off ignores the pedal. Latency (4.9) sets the
+ * analysis frame, hop, PSOLA grain and two-tap window (Tiny, Low, Normal, High: down to 350, 200,
+ * 120, 70 Hz; High is the code before 4.9); a change fades the voices out in 5 ms, clears the
+ * grains and fades them in. Stabilizer (4.9) smooths the tracked pitch (0 = the raw pitch).
  */
 
 #pragma once
@@ -65,6 +68,7 @@ public:
         std::fill(std::begin(fHeld), std::end(fHeld), 0.0);
         std::fill(std::begin(fPend), std::end(fPend), 0.0);
 
+        fHop = kHop;
         fHoldN = std::floor(0.06 / fHopS) + 1.0;
         fTuv = std::floor(sr / 200.0);
         fLn2 = std::log(2.0);
@@ -91,11 +95,32 @@ public:
         fHk = 1.0 - std::exp(-1.0 / (sr * 0.01));
         fStamp = 0.0; fMn1 = fMn2 = fMn3 = fMn4 = -1;
         fSus = false;
+        fDetF = 60.0;
+        fLatCur = -1;
+        fLf = 1.0; fLfSt = 0;
+        fLfD = 1.0 / (sr * 0.005);
     }
 
-    // @slider; s[0..18] = slider1..slider19
+    // @slider; s[0..20] = slider1..slider21
     void setParams(const double* s)
     {
+        fStA = s[20] / 100.0;
+        fStOn = fStA > 0.0;
+        fStTau = (fStA * fStA) * 0.14;
+        fStDb = fStA * 0.1;
+        const int li = int(std::max(0.0, std::min(3.0, std::floor(s[19] + 0.5))));
+        if (fLatCur < 0)
+        {
+            latSet(li);
+            fLatCur = li;
+        }
+        else
+        {
+            stabSet();
+            fLatReq = li;
+            if (li != fLatCur)
+                fLfSt = -1;
+        }
         fSped = s[17] >= 0.5;
         if (!fSped)
             susUp();
@@ -205,6 +230,7 @@ public:
     int note3() const noexcept { return fMn3; }
     int note4() const noexcept { return fMn4; }
     int voices() const noexcept { return fNv; }
+    double voiceDelayMs() const noexcept { return std::floor(fLat / fSr * 1000.0 + 0.5); }
 
     // @sample (the MIDI messages due at this sample already given to midi())
     void processSample(double& l, double& r)
@@ -234,14 +260,14 @@ public:
                 fDbuf[fDw] = yb;
                 if (++fDw >= kDbs)
                     fDw = 0;
-                if (++fHcnt >= kHop)
+                if (++fHcnt >= fHop)
                 {
                     fHcnt = 0;
                     analyze();
                     control();
                 }
             }
-            const double hph = (double(fHcnt) * fDec + double(fDcnt)) / (kHop * fDec);
+            const double hph = (double(fHcnt) * fDec + double(fDcnt)) / (fHop * fDec);
             fPerI = fPerA + (fPer - fPerA) * hph;
             // the voices glide to their intervals (and, in Mode MIDI, fade in and out)
             if (fHsNew)
@@ -372,6 +398,33 @@ public:
                 wr += v4 * std::sin(p4);
             }
         }
+        // a Latency change: the voices fade out, the new setting starts, they fade back in
+        if (fLfSt != 0)
+        {
+            if (fLfSt < 0)
+            {
+                fLf -= fLfD;
+                if (fLf <= 0.0)
+                {
+                    fLf = 0.0;
+                    latSet(fLatReq);
+                    fLatCur = fLatReq;
+                    latClr();
+                    fLfSt = 1;
+                }
+            }
+            else
+            {
+                fLf += fLfD;
+                if (fLf >= 1.0)
+                {
+                    fLf = 1.0;
+                    fLfSt = 0;
+                }
+            }
+            wl *= fLf;
+            wr *= fLf;
+        }
         l = xl * fDry + wl * fWet;
         r = xr * fDry + wr * fWet;
     }
@@ -393,6 +446,42 @@ private:
     static constexpr double kTiny = 0.000000000000000000000000000001;
     static constexpr int kHop = 64;
     static constexpr int kDbs = 1024;
+
+    // Stabilizer: the smoothing step per analysis hop
+    void stabSet() noexcept
+    {
+        fStK = fStTau > 0.0001 ? 1.0 - std::exp(-fHopS / fStTau) : 1.0;
+    }
+
+    // Latency: the analysis frame, hop, grain and shifter window of setting i (3 = High, as
+    // before 4.9); the rings stay sized for High
+    void latSet(int i) noexcept
+    {
+        const double mf = i == 0 ? 350.0 : i == 1 ? 200.0 : i == 2 ? 120.0 : 70.0;
+        fHop = i == 0 ? 32 : i == 1 ? 48 : 64;
+        fWin = std::floor(fSr * (i == 0 ? 0.007 : i == 1 ? 0.014 : i == 2 ? 0.026 : 0.05));
+        fTmax = std::ceil(fFa / mf);
+        fHopS = fHop * fDec / fSr;
+        fHm = std::ceil(fSr / mf);
+        fMlag = fTmax * fDec + std::floor(fHop * fDec / 2.0);
+        fLat = fMlag + std::ceil(1.5 * fHm) + 4.0;
+        fHoldN = std::floor(0.06 / fHopS) + 1.0;
+        stabSet();
+    }
+
+    // a Latency change, at the bottom of the fade: the PSOLA grains start again
+    void latClr() noexcept
+    {
+        std::fill(fAcc1.begin(), fAcc1.end(), 0.0);
+        std::fill(fAcc2.begin(), fAcc2.end(), 0.0);
+        std::fill(fAw1.begin(), fAw1.end(), 0.0);
+        std::fill(fAw2.begin(), fAw2.end(), 0.0);
+        std::fill(fAcc3.begin(), fAcc3.end(), 0.0);
+        std::fill(fAcc4.begin(), fAcc4.end(), 0.0);
+        std::fill(fAw3.begin(), fAw3.end(), 0.0);
+        std::fill(fAw4.begin(), fAw4.end(), 0.0);
+        fSn1 = fSn2 = fSn3 = fSn4 = fN;
+    }
 
     double tap(double d) const noexcept
     {
@@ -565,7 +654,17 @@ private:
         if (fVoiced)
         {
             fPer = std::min(fTf * fDec, fHm);
-            fDet = 69.0 + 12.0 * std::log(fFa / fTf / 440.0) / fLn2;
+            const double rawD = 69.0 + 12.0 * std::log(fFa / fTf / 440.0) / fLn2;
+            if (fStOn)
+            {
+                if (!fWasV || std::fabs(rawD - fDetF) > 1.5)
+                    fDetF = rawD;
+                else if (std::fabs(rawD - fDetF) > fStDb)
+                    fDetF += (rawD - fDetF) * fStK;
+                fDet = fDetF;
+            }
+            else
+                fDet = fDetF = rawD;
             if (fMode == 1)
             {
                 double best = 0.0, bd = 100.0;
@@ -737,6 +836,12 @@ private:
     // Sustain Pedal: the slider is On, the pedal is down, released keys the pedal still holds
     bool fSped = false, fSus = false;
     double fPend[128] = {};
+
+    // Latency and Stabilizer (4.9)
+    int fHop = kHop, fLatCur = -1, fLatReq = 3, fLfSt = 0;
+    double fLf = 1.0, fLfD = 0.0, fDetF = 60.0;
+    double fStA = 0.0, fStTau = 0.0, fStDb = 0.0, fStK = 1.0;
+    bool fStOn = false;
 };
 
 } // namespace nullharmonizer
