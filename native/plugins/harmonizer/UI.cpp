@@ -29,6 +29,8 @@ static const NullKnobsUI::Control kControls[] = {
     { 15, NullKnobsUI::kKnob, "LEVEL 3", 2, -1, false },
     { 16, NullKnobsUI::kKnob, "LEVEL 4", 2, -1, false },
     { 17, NullKnobsUI::kSelect, "SUSTAIN", 2, -1, false },
+    { 19, NullKnobsUI::kSelect, "LATENCY", 2, -1, false },
+    { 20, NullKnobsUI::kKnob, "STABILIZE", 2, -1, false },
 };
 
 class UIHarmonizer : public NullKnobsUI
@@ -165,7 +167,8 @@ protected:
         if (value(11) >= 0.5f)
         {
             char m[64];
-            std::snprintf(m, sizeof(m), mode > 0 ? "%s  FORMANT" : "%sFORMANT", buf);
+            std::snprintf(m, sizeof(m), mode > 0 ? "%s  FORMANT %d MS" : "%sFORMANT %d MS", buf,
+                          t ? int(std::lround(t->aux[15].load(std::memory_order_relaxed))) : 0);
             std::snprintf(buf, sizeof(buf), "%s", m);
         }
         label(fPX + 6.0f, fPY + fPH - 8.0f, ALIGN_LEFT, 8.0f, 0.0f, theme::kText, buf);

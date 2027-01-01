@@ -1693,7 +1693,9 @@
     {"symbol": "level3", "name": "Voice 3 Level", "min": -48, "max": 0, "def": -6},
     {"symbol": "level4", "name": "Voice 4 Level", "min": -48, "max": 0, "def": -6},
     {"symbol": "sustain", "name": "Sustain Pedal", "min": 0, "max": 1, "def": 0, "int": true, "enums": ["OFF", "ON"]},
-    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH"]}
+    {"symbol": "dromos", "name": "Dromos", "min": 0, "max": 11, "def": 0, "int": true, "enums": ["OFF", "USAK", "HIJAZ", "HIJAZKIAR", "SABAH", "RAST", "NIKRIZ", "PIREOTIKOS", "KIOURDI", "NIAVENT", "HOUZAM", "SEGIAH"]},
+    {"symbol": "latency", "name": "Latency", "min": 0, "max": 3, "def": 3, "int": true, "enums": ["Tiny (350 Hz+)", "Low (200 Hz+)", "Normal (120 Hz+)", "High (70 Hz+)"]},
+    {"symbol": "stabilizer", "name": "Stabilizer", "min": 0, "max": 100, "def": 0, "int": true}
    ]
   },
   "hit_layer": {

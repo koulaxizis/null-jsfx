@@ -6,7 +6,7 @@ Everything in NULL JSFX that only Christos can do: listening checks of the beta 
 
 **How to answer.** Reply in the project chat with the item number and what you found, e.g. «H17 ok» or «H12: the trails stutter». Claude closes the Bible item and takes off the beta label where the item was the last thing keeping it (rule 32). Do them in any order; skip what you cannot do.
 
-**38 items, about 215 minutes in all.** Covers 82 open items of Bible VIII.C and 25 beta plugins.
+**39 items, about 225 minutes in all.** Covers 83 open items of Bible VIII.C and 25 beta plugins.
 
 ## Answers only
 
@@ -268,6 +268,16 @@ _about 5 min · after the next release · Bible C96_
 2. Do the same with a GFX JSFX, with Preferences > Plug-ins > "Auto-resize FX window" on and then off: which way keeps its size?
 
 Reply: «H38 ok, or which window came back small (and with which setting)»
+
+### H39 · Harmonizer Latency and Stabilizer with a singer
+
+_about 10 min · after the next release · Bible C97_
+
+1. Harmonizer on a live vocal, Mode MIDI, Formant Preserve On, a MIDI keyboard: sing with Latency High, then Normal, Low and Tiny. Which one feels immediate, and at which setting does a low voice stop being tracked?
+2. Stabilizer 0, 40 and 100 % on a voice with vibrato: do the voices warble less, and do they lag a slide?
+3. Change Latency while singing: a short gap without a click?
+
+Reply: «H39 ok and the Latency you would use live, or what sounded wrong»
 
 ## In REAPER, by ear
 

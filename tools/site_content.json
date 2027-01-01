@@ -2259,7 +2259,9 @@
       "Level of voice 3",
       "Level of voice 4",
       "MIDI mode: with On, the sustain pedal (CC 64) keeps the voices of released keys singing until the pedal comes up, for smooth chord changes; Off ignores the pedal",
-      "Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before."
+      "Beta (4.5): in Mode Scale, the voices count the degrees of one of eleven Greek dromoi (Usak, Hijaz, Hijazkiar, Sabah, Rast, Nikriz, Pireotikos, Kiourdi, Niavent, and since 4.7 Houzam and Segiah in the bouzouki players' tempered form), tempered to the nearest semitone, instead of Scale. Off uses Scale as before.",
+      "Beta (4.9): how late the tracked voices come, for live use. Tiny, Low, Normal and High track the voice down to 350, 200, 120 and 70 Hz; with Formant Preserve the voices come about 9, 15, 24 and 39 ms after the dry signal (plus Delay). Pick Tiny or Low only for voices that stay above that pitch: a lower voice is not tracked and the harmony holds its last interval. High is the sound before 4.9. The dry signal is never delayed, so the plugin reports no latency to the host.",
+      "Beta (4.9): in Modes Scale and MIDI, smooths the tracked pitch so the voices warble less when the pitch detection jitters; higher values follow the singer more slowly. 0% uses the raw pitch as before."
     ],
     "uses": [
       "Instant backing vocal harmonies",

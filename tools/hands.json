@@ -696,6 +696,22 @@
    "reply": "H38 ok, or which window came back small (and with which setting)"
   },
   {
+   "id": "H39",
+   "group": "reaper",
+   "refs": [
+    "C97"
+   ],
+   "after": true,
+   "title": "Harmonizer Latency and Stabilizer with a singer",
+   "minutes": 10,
+   "steps": [
+    "Harmonizer on a live vocal, Mode MIDI, Formant Preserve On, a MIDI keyboard: sing with Latency High, then Normal, Low and Tiny. Which one feels immediate, and at which setting does a low voice stop being tracked?",
+    "Stabilizer 0, 40 and 100 % on a voice with vibrato: do the voices warble less, and do they lag a slide?",
+    "Change Latency while singing: a short gap without a click?"
+   ],
+   "reply": "H39 ok and the Latency you would use live, or what sounded wrong"
+  },
+  {
    "id": "C10",
    "group": "nohw",
    "refs": [

@@ -1594,8 +1594,8 @@
    ],
    "ins": 2,
    "outs": 2,
-   "sliders": 19,
-   "bytes": 119748
+   "sliders": 21,
+   "bytes": 127611
   },
   {
    "id": "key_detect",
