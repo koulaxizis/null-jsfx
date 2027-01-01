@@ -2020,8 +2020,9 @@ a.download-option:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 1px solid var(--border);
     border-radius: 50%;
@@ -2031,11 +2032,11 @@ a.download-option:hover {
     transition: color 0.2s, border-color 0.2s;
 }
 
-/* a 26 px touch target around the 22 px circle (WCAG 2.2 AA 2.5.8), invisible */
+/* the circle itself is 24 px (WCAG 2.2 AA 2.5.8, legal check 2027-01-01); an invisible 28 px touch area around it */
 .demo-play::before {
     content: "";
     position: absolute;
-    inset: -3px;
+    inset: -2px;
     border-radius: 50%;
 }
 
@@ -2554,6 +2555,11 @@ a.download-option:hover {
 
 .apps-banner-other code.fp {
     word-break: break-all;
+}
+
+/* long URLs and ids in <code> wrap instead of running off a 320 px screen (WCAG 1.4.10 Reflow, legal check 2027-01-01) */
+code {
+    overflow-wrap: anywhere;
 }
 
 .apps-banner p.apps-banner-alt {
